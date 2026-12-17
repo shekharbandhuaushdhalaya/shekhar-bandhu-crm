@@ -226,7 +226,7 @@ and the repository scaffolding.
 - [x] **Pin the Docker base image digest.** Both Dockerfiles pin
   `node:24-alpine@sha256:0b0195…` with the command that moves it.
 
-- [x] **Assess the Expo upgrade (F8).** `docs/EXPO_58_UPGRADE_ASSESSMENT.md`:
+- [x] **Assess the Expo upgrade (F8).** `docs/archive/EXPO_58_UPGRADE_ASSESSMENT.md`:
   all 22 findings are build and test tooling, none in the browser bundle; two SDK
   majors, New Architecture only, two to three days. Not applied. `npm audit --omit=dev` in `admin-crm` reports 21
   findings (20 moderate, 1 low), all in build and test tooling — `@expo/cli`,

@@ -104,7 +104,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.bomSchema),
     // derive it from the material master so bottles, caps, labels, cartons, etc.
     // are still deducted as packaging rather than formulation ingredients.
     const materialIds = validatedIngredients.map(i => new mongoose.Types.ObjectId(i.rawMaterialId));
-    const materialDocs = await RawMaterial.find({ _id: { $in: materialIds } })
+    const materialDocs = await RawMaterial.find({ _id: { $in: materialIds } }).limit(materialIds.length)
       .select('_id materialType category')
       .lean();
     const materialMap = new Map(materialDocs.map(m => [m._id.toString(), m]));

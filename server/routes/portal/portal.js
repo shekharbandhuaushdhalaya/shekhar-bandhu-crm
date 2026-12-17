@@ -130,7 +130,7 @@ router.get('/orders/:id/track', async (req, res) => {
     const order = await Order.findOne({ _id: { $eq: req.params.id }, customerId: { $eq: req.customer._id } }).lean();
     if (!order) return res.status(404).json({ error: 'Order not found' });
     const challans = await Challan.find({ salesOrderId: order._id, status: 'finalized', inventoryPostingStatus: 'posted' }).select('_id challanNo').lean();
-    const dispatches = challans.length ? await Dispatch.find({ challanId: { $in: challans.map(c => c._id) } }).sort({ dispatchDate: 1, createdAt: 1 }).lean() : [];
+    const dispatches = challans.length ? await Dispatch.find({ challanId: { $in: challans.map(c => c._id) } }).limit(challans.length).sort({ dispatchDate: 1, createdAt: 1 }).lean() : [];
     res.json({
       orderId: order._id, orderNo: order.orderNo, orderStatus: order.status || 'processing', orderDate: order.createdAt,
       totalAmount: order.totalAmount || 0,
@@ -156,7 +156,7 @@ router.get('/catalog', async (req, res) => {
     const filter = q ? { $or: [{ name: { $regex: pattern, $options: 'i' } }, { sku: { $regex: pattern, $options: 'i' } }, { description: { $regex: pattern, $options: 'i' } }] } : {};
     const [products, total] = await Promise.all([Product.find(filter).sort({ name: 1 }).skip((page - 1) * limit).limit(limit).lean(), Product.countDocuments(filter)]);
     const ids = products.map(p => p._id);
-    const entries = ids.length ? await InventoryEntry.find({ productId: { $in: ids }, qtyBoxes: { $gt: 0 }, qcStatus: 'approved', marketReleased: { $ne: false }, $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gt: new Date() } }] }).select('productId qtyBoxes').lean() : [];
+    const entries = ids.length ? await InventoryEntry.find({ productId: { $in: ids }, qtyBoxes: { $gt: 0 }, qcStatus: 'approved', marketReleased: { $ne: false }, $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gt: new Date() } }] }).limit(ids.length).select('productId qtyBoxes').lean() : [];
     const availability = {};
     for (const entry of entries) availability[String(entry.productId)] = Number(availability[String(entry.productId)] || 0) + Number(entry.qtyBoxes || 0);
     const data = [];

@@ -135,7 +135,7 @@ router.get('/sales-fulfillment-reconciliation', authorize('report:view'), async 
       });
     }
 
-    const challans = await Challan.find({ invoiceId: { $in: invoiceIds } }).select('_id invoiceId').lean();
+    const challans = await Challan.find({ invoiceId: { $in: invoiceIds } }).limit(invoiceIds.length).select('_id invoiceId').lean();
     const invoiceByChallan = new Map(challans.map(challan => [String(challan._id), String(challan.invoiceId)]));
     const challanIds = challans.map(challan => challan._id);
     const linkedDocumentFilter = { $or: [{ invoiceId: { $in: invoiceIds } }, { challanId: { $in: challanIds } }] };

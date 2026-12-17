@@ -50,7 +50,7 @@ router.get('/:mrId/my-day', authorize('mr:view'), requireMrParamScope('mrId'), a
   // that explicitly link to a Customer. Do not infer ownership from names or promises.
   const assignedDoctorIds=assignments.filter(a=>a.entityType==='doctor'&&a.entityId).map(a=>a.entityId);
   const linkedDoctors=assignedDoctorIds.length
-   ? await Doctor.find({_id:{$in:assignedDoctorIds},isActive:true,approvalStatus:'approved'}).select('linkedCustomerId').lean()
+   ? await Doctor.find({_id:{$in:assignedDoctorIds},isActive:true,approvalStatus:'approved'}).limit(assignedDoctorIds.length).select('linkedCustomerId').lean()
    : [];
   const directCustomerIds=assignments
    .filter(a=>['chemist','stockist','institution','distributor'].includes(a.entityType)&&a.entityId)

@@ -383,3 +383,31 @@ sale is dispatched within credit control, invoiced, e-invoiced, delivered and co
 stockist claim is settled; an MR is paid an incentive; and the month closes with a P&L that
 agrees to the documents underneath it — with every regulated record signed, immutable and
 printable.
+
+---
+
+## 15. Item-level status, with the file that proves it
+
+Every row names the model, the route and the test that exist today, so a status can be
+checked instead of believed. `node scripts/check-doc-links.js docs/OPERATION_COVERAGE.md`
+fails the build when a cited file is renamed or deleted.
+
+| Item | Status | Model | Route | Test |
+| --- | --- | --- | --- | --- |
+| Unit of measure with conversions | partial — `Uom` and `quantity.js` exist; 12 models still carry a free-text unit | `server/models/Uom.js`, `server/utils/quantity.js` | `server/services/uomService.js` | `server/__tests__/uom.test.js` |
+| Ledger and journals | partial — documents post, production posting is behind a flag | `server/models/JournalEntry.js` | `server/routes/accounting/index.js` | `server/__tests__/documentPosting.test.js` |
+| Cost of goods sold | partial — implemented behind `LEDGER_COGS_ENABLED`, default off, awaiting accountant sign-off | `server/models/JournalEntry.js` | `server/routes/accounting/index.js` | `server/__tests__/cogsPosting.test.js` |
+| Production posting (WIP and finished goods) | absent — a batch consumes material and receives stock, but nothing posts to a journal | `server/models/BatchProduction.js` | `server/routes/manufacturing/materialDispensing.js` | — |
+| Decision engine (one approval path) | partial — `PurchaseOrder` and a second route use it; 16 models still carry their own approval fields | `server/models/Decision.js` | `server/routes/system/decisions.js` | `server/__tests__/decisionEngine.test.js` |
+| Stocktake | partial — count, variance and posting exist; variance approval does not go through the Decision engine | `server/models/Stocktake.js` | `server/routes/inventory/stocktakes.js` | `server/__tests__/stocktakeLifecycle.test.js` |
+| Write-off | partial — reduces stock and posts nothing without the COGS flag | `server/models/InventoryEntry.js` | `server/routes/inventory/compliance.js` | `server/__tests__/complianceAndOperations.test.js` |
+| FEFO allocation on stock issue | partial — the sales order reserves first-expiry-first-out; not every issue path enforces it and an override needs no reason | `server/models/InventoryEntry.js` | `server/services/productionPlanReservationService.js` | `server/__tests__/salesOrderFefo.test.js` |
+| Drug licence register and expiry alerts | partial — the register exists; the 90/60/30-day alert and the dispatch block do not | `server/models/DrugLicense.js` | `server/routes/manufacturing/drugLicenses.js` | `server/__tests__/complianceAndOperations.test.js` |
+| Payment promise and dunning | partial — `PaymentPromise` is recorded and read; there is no dunning list | `server/models/PaymentPromise.js` | `server/routes/sales/salesIntelligence.js` | `server/__tests__/complianceAndOperations.test.js` |
+| Training records | partial — recorded on a batch stage as operator evidence; no employee training register | `server/models/TrainingRecord.js` | `server/routes/manufacturing/batchProductions/lifecycle.js` | `server/__tests__/batchProductionEvidenceSummary.test.js` |
+| Tally sync | partial — a sync route exists; the client surfaces nothing | `server/models/JournalEntry.js` | `server/routes/finance/tallySync.js` | `server/__tests__/complianceAndOperations.test.js` |
+| Consent capture for doctors | absent — no consent file, no refusal on an outbound message | — | — | — |
+| DLT template registry | absent — no template table, no reference from the sender | — | — | — |
+
+Items marked **absent** have no row in `server/models` and no route; that is the measurement,
+not an opinion.

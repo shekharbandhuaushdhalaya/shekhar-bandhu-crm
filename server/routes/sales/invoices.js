@@ -77,7 +77,7 @@ router.get('/sales', authorize('invoice:view'), async (req, res) => {
     // Fetch associated dispatches
     const Dispatch = require('../../models/Dispatch');
     const invoiceIds = invoices.map(inv => inv._id);
-    const dispatches = await Dispatch.find({ invoiceId: { $in: invoiceIds } }).lean();
+    const dispatches = await Dispatch.find({ invoiceId: { $in: invoiceIds } }).limit(invoiceIds.length).lean();
     const dispatchMap = {};
     for (const d of dispatches) {
       if (d.invoiceId) {

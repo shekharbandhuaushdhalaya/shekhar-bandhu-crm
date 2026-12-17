@@ -109,7 +109,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       // If multi-size yields specified, validate each product belongs to this product family
       if (effectiveYields) {
         const yieldIds = effectiveYields.map(y => y.productId);
-        const familyProducts = await Product.find({ _id: { $in: yieldIds }, $or: [{ _id: productId }, { parentId: productId }] }).session(session);
+        const familyProducts = await Product.find({ _id: { $in: yieldIds }, $or: [{ _id: productId }, { parentId: productId }] }).limit(yieldIds.length).session(session);
         const foundIds = familyProducts.map(c => c._id.toString());
         for (const y of effectiveYields) {
           if (!foundIds.includes(y.productId.toString())) {
@@ -261,7 +261,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
           const transferred = transferPlanReservations(linkedPlan, blockGroup);
           const reservationEntryIds = [...new Set(transferred.map(item => String(item.rawMaterialEntryId)))];
           const reservationEntries = reservationEntryIds.length
-            ? await RawMaterialEntry.find({ _id: { $in: reservationEntryIds } }).session(session)
+            ? await RawMaterialEntry.find({ _id: { $in: reservationEntryIds } }).limit(reservationEntryIds.length).session(session)
             : [];
           const reservationEntriesById = new Map(
             reservationEntries.map(entry => [String(entry._id), entry])

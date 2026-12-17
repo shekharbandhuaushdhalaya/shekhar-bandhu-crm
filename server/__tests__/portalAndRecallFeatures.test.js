@@ -1,4 +1,5 @@
 const express = require('express');
+const { withLimit } = require('./helpers/mockQuery');
 const request = require('supertest');
 
 // Mocks
@@ -157,7 +158,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
   // Feature 7 Tests
   describe('Feature 7: Customer Portal Self-Service Order & Dispatch Tracking', () => {
     test('GET /api/portal/orders lists customer orders', async () => {
-      Order.find.mockReturnValue({
+      Order.find.mockReturnValue(withLimit({
         sort: jest.fn().mockReturnValue({
           skip: jest.fn().mockReturnValue({
             limit: jest.fn().mockReturnValue({
@@ -167,7 +168,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
             })
           })
         })
-      });
+      }));
 
       const res = await request(app).get('/api/portal/orders');
       expect(res.status).toBe(200);
@@ -190,13 +191,13 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         })
       });
 
-      Challan.find.mockReturnValue({
+      Challan.find.mockReturnValue(withLimit({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([{ _id: 'challan_1', challanNo: 'CH-0001' }])
         })
-      });
+      }));
 
-      Dispatch.find.mockReturnValue({
+      Dispatch.find.mockReturnValue(withLimit({
         sort: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([{
             _id: 'disp_1',
@@ -207,7 +208,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
             dispatchDate: new Date('2026-09-01')
           }])
         })
-      });
+      }));
 
       const res = await request(app).get('/api/portal/orders/ord_1/track');
       expect(res.status).toBe(200);
@@ -235,13 +236,13 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
   // Feature 8 Tests
   describe('Feature 8: AYUSH Retention Sample Disposal & Recall Audit Log', () => {
     test('GET /api/retention-samples/due-for-disposal lists expired retention samples', async () => {
-      RetentionSample.find.mockReturnValue({
+      RetentionSample.find.mockReturnValue(withLimit({
         sort: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
             { _id: 'ret_1', batchNo: 'B-2023-01', productName: 'Ashwagandha Churna', status: 'stored' }
           ])
         })
-      });
+      }));
 
       const res = await request(app).get('/api/retention-samples/due-for-disposal');
       expect(res.status).toBe(200);
@@ -462,14 +463,14 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         affectedDispatches: [{ challanId: 'challan-1', challanNo: 'CH-1', customerName: 'Customer A', suppliedQty: 10, notified: true, recoveredQty: 0 }]
       };
       Recall.findById.mockResolvedValue(recall);
-      SalesReturn.find.mockReturnValue({
+      SalesReturn.find.mockReturnValue(withLimit({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
             { challanId: 'challan-1', items: [{ batchNo: 'BATCH-REC-1', qty: 3 }, { batchNo: 'OTHER-BATCH', qty: 4 }] },
             { challanId: 'challan-1', items: [{ batchNo: 'BATCH-REC-1', qty: 2 }] }
           ])
         })
-      });
+      }));
       const response = await request(app).patch('/api/recalls/recall-recovery/reconcile-recovery');
       expect(response.status).toBe(200);
       expect(SalesReturn.find).toHaveBeenCalledWith({

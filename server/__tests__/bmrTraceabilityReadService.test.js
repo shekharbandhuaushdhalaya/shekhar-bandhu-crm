@@ -8,9 +8,7 @@ const {
   loadBmrTraceabilityReadData
 } = require('../services/bmrTraceabilityReadService');
 
-function queryResult(value) {
-  return { select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(value) }) };
-}
+const { queryResult } = require('./helpers/mockQuery');
 
 describe('BMR traceability read batching', () => {
   beforeEach(() => jest.clearAllMocks());

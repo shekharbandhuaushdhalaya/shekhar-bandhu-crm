@@ -307,7 +307,7 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 
 - Parallelized the independent low-stock product, recent completed-batch and customer-order reads in the AI insights endpoint after permission checks and reporting-window calculation.
 - Retained permission-based query suppression, existing filters/projections, signal calculations, aggregate-only external AI prompt and response shape.
-- Added a regression guard for the parallel read grouping and recorded the change in `docs/PERFORMANCE_ROADMAP.md`.
+- Added a regression guard for the parallel read grouping and recorded the change in `docs/archive/PERFORMANCE_ROADMAP.md`.
 - Exact-head CI is required before this optimisation is considered verified.
 
 
@@ -316,7 +316,7 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Scoped the live raw-material stock aggregation to the material IDs on the requested result page; empty pages no longer scan/group stock entries.
 - Kept warehouse filtering, quantity/reservation arithmetic, legacy unpaginated arrays, simple mode, and enriched paginated response contracts unchanged.
 - Started the page query and filtered count query concurrently; added tests for page-scoped aggregation and no-row query suppression.
-- Documented the optimisation in `docs/PERFORMANCE_ROADMAP.md`; awaiting exact-head CI verification.
+- Documented the optimisation in `docs/archive/PERFORMANCE_ROADMAP.md`; awaiting exact-head CI verification.
 
 
 ### Manufacturing — QC retest CAPA read batching — 2026-12-11

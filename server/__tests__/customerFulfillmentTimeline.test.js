@@ -1,4 +1,5 @@
 const express = require('express');
+const { withLimit } = require('./helpers/mockQuery');
 const request = require('supertest');
 
 jest.mock('../middleware/authorize', () => ({ authorize: () => (_req, _res, next) => next() }));
@@ -17,11 +18,11 @@ const Dispatch = require('../models/Dispatch');
 const router = require('../routes/sales/orders');
 
 function selectedRows(model, rows) {
-  model.find.mockReturnValue({
+  model.find.mockReturnValue(withLimit({
     select: jest.fn().mockReturnValue({
       lean: jest.fn().mockResolvedValue(rows)
     })
-  });
+  }));
 }
 
 describe('Customer fulfillment timeline source enrichment', () => {
@@ -39,7 +40,7 @@ describe('Customer fulfillment timeline source enrichment', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    Order.find.mockReturnValue({
+    Order.find.mockReturnValue(withLimit({
       sort: jest.fn().mockReturnValue({
         lean: jest.fn().mockResolvedValue([{
           _id: orderId,
@@ -50,7 +51,7 @@ describe('Customer fulfillment timeline source enrichment', () => {
           invoiceIds: []
         }])
       })
-    });
+    }));
     selectedRows(Challan, [{
       _id: challanId,
       salesOrderId: orderId,

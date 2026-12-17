@@ -40,7 +40,7 @@ router.get('/reconciliation/material-consumption', authorize('manufacturing:view
     const limit = Math.min(1000, Math.max(1, Number.parseInt(req.query.limit, 10) || 500));
     const batches = await BatchProduction.find(filter).sort({ startDate: -1 }).limit(limit).lean();
     const dispensingRecords = batches.length
-      ? await MaterialDispensing.find({ batchId: { $in: batches.map(batch => batch._id) } }).lean()
+      ? await MaterialDispensing.find({ batchId: { $in: batches.map(batch => batch._id) } }).limit(batches.length).lean()
       : [];
     const recordsByBatch = new Map();
     dispensingRecords.forEach(record => {

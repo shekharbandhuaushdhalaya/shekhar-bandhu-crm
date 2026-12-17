@@ -1,4 +1,5 @@
 const express = require('express');
+const { withLimit } = require('./helpers/mockQuery');
 const request = require('supertest');
 
 jest.mock('../models/BatchProduction');
@@ -77,9 +78,9 @@ describe('Batch production material reservation gate', () => {
       [formulaMaterialId]: { _id: formulaMaterialId, name: 'Herbal Base', unit: 'kg', category: 'Herb' },
       [packagingMaterialId]: { _id: packagingMaterialId, name: 'Bottle', unit: 'pcs', category: 'Packaging' }
     };
-    RawMaterial.find.mockReturnValue({
+    RawMaterial.find.mockReturnValue(withLimit({
       session: jest.fn().mockResolvedValue(Object.values(materials))
-    });
+    }));
     RawMaterial.findById.mockImplementation(id => ({
       session: jest.fn().mockResolvedValue(materials[String(id)])
     }));
@@ -104,7 +105,7 @@ describe('Batch production material reservation gate', () => {
         const eligible = Object.values(entries).filter(entry =>
           filter._id.$in.map(String).includes(String(entry._id))
         );
-        return { session: jest.fn().mockResolvedValue(eligible) };
+        return withLimit({ session: jest.fn().mockResolvedValue(eligible) });
       }
       const ids = filter.rawMaterialId?.$in || [filter.rawMaterialId];
       const expiryCutoff = filter.expiryDate?.$gt;

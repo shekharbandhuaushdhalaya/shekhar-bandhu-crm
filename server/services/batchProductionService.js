@@ -93,7 +93,7 @@ async function deductPackagingMaterials(batch, outputQtyOrYields) {
  */
 async function calculateAggregateMaterialSufficiency(batchIds = []) {
   const BatchProduction = require('../models/BatchProduction');
-  const batches = await BatchProduction.find({ _id: { $in: batchIds } })
+  const batches = await BatchProduction.find({ _id: { $in: batchIds } }).limit(batchIds.length)
     .populate('bomId').populate('productId').lean();
 
   const demandMap = {};
@@ -147,8 +147,8 @@ async function calculateAggregateMaterialSufficiency(batchIds = []) {
   }
 
   const rmIds = Object.keys(demandMap);
-  const rawMaterials = await RawMaterial.find({ _id: { $in: rmIds } }).lean();
-  const rmEntries = await RawMaterialEntry.find({ rawMaterialId: { $in: rmIds }, qcStatus: 'approved', $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }] }).lean();
+  const rawMaterials = await RawMaterial.find({ _id: { $in: rmIds } }).limit(rmIds.length).lean();
+  const rmEntries = await RawMaterialEntry.find({ rawMaterialId: { $in: rmIds }, qcStatus: 'approved', $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date() } }] }).limit(rmIds.length).lean();
 
   const report = [];
   let overallSufficient = true;

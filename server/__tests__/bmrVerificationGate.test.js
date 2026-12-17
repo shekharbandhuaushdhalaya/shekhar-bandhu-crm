@@ -1,4 +1,5 @@
 const express = require('express');
+const { queryResult, withLimit } = require('./helpers/mockQuery');
 const request = require('supertest');
 
 jest.mock('../models/BatchProduction');
@@ -80,10 +81,10 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     RolePermission.getEffectivePermissions.mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
-    DeviationCapa.find.mockReturnValue({
+    DeviationCapa.find.mockReturnValue(withLimit({
       lean: jest.fn().mockResolvedValue([]),
       session: jest.fn().mockReturnThis()
-    });
+    }));
     Recall.findOne.mockReturnValue({
       select: jest.fn().mockReturnThis(),
       session: jest.fn().mockReturnThis(),
@@ -102,12 +103,12 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       save: jest.fn().mockResolvedValue(true)
     };
     BatchProduction.findById.mockResolvedValue(mockBatch);
-    RawMaterial.find.mockReturnValue({
+    RawMaterial.find.mockReturnValue(withLimit({
       lean: jest.fn().mockResolvedValue([{ _id: 'rm_1', name: 'ASHWAGANDHA', botanicalName: 'Withania somnifera' }])
-    });
-    PharmacopoeiaEntry.find.mockReturnValue({
+    }));
+    PharmacopoeiaEntry.find.mockReturnValue(withLimit({
       lean: jest.fn().mockResolvedValue([{ ayurvedicName: 'ASHWAGANDHA', verified: true, source: 'manual' }])
-    });
+    }));
 
     const res = await request(app).patch('/api/batch-productions/batch_verified_1/approve-bmr').send({});
     expect(res.status).toBe(200);
@@ -126,12 +127,12 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       save: jest.fn()
     };
     BatchProduction.findById.mockResolvedValue(mockBatch);
-    RawMaterial.find.mockReturnValue({
+    RawMaterial.find.mockReturnValue(withLimit({
       lean: jest.fn().mockResolvedValue([{ _id: 'rm_2', name: 'UNVERIFIED_HERB', botanicalName: 'Unverified species' }])
-    });
-    PharmacopoeiaEntry.find.mockReturnValue({
+    }));
+    PharmacopoeiaEntry.find.mockReturnValue(withLimit({
       lean: jest.fn().mockResolvedValue([{ ayurvedicName: 'UNVERIFIED_HERB', verified: false, source: 'AI-generated' }])
-    });
+    }));
 
     const res = await request(app).patch('/api/batch-productions/batch_unverified_1/approve-bmr').send({});
     expect(res.status).toBe(400);
@@ -151,12 +152,12 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       save: jest.fn().mockResolvedValue(true)
     };
     BatchProduction.findById.mockResolvedValue(mockBatch);
-    RawMaterial.find.mockReturnValue({
+    RawMaterial.find.mockReturnValue(withLimit({
       lean: jest.fn().mockResolvedValue([{ _id: 'rm_2', name: 'UNVERIFIED_HERB', botanicalName: 'Unverified species' }])
-    });
-    PharmacopoeiaEntry.find.mockReturnValue({
+    }));
+    PharmacopoeiaEntry.find.mockReturnValue(withLimit({
       lean: jest.fn().mockResolvedValue([{ ayurvedicName: 'UNVERIFIED_HERB', verified: false, source: 'AI-generated' }])
-    });
+    }));
 
     const res = await request(app)
       .patch('/api/batch-productions/batch_unverified_2/approve-bmr')
@@ -170,12 +171,12 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
 
   test('GET /api/batch-productions/:id/bmr-report returns hasUnverifiedReferences and unverifiedIngredients', async () => {
     SystemSettings.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue({}) });
-    LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
-    RetentionSample.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
-    MaterialDispensing.find.mockReturnValue({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
-    Product.find.mockReturnValue({
+    LineClearance.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]) }));
+    RetentionSample.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]) }));
+    MaterialDispensing.find.mockReturnValue(withLimit({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }));
+    Product.find.mockReturnValue(withLimit({
       select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) })
-    });
+    }));
 
     BatchProduction.findById.mockReturnValue({
       populate: jest.fn().mockReturnValue({
@@ -196,15 +197,15 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       })
     });
 
-    RawMaterialEntry.find.mockReturnValue({
+    RawMaterialEntry.find.mockReturnValue(withLimit({
       select: jest.fn().mockReturnValue({
         lean: jest.fn().mockResolvedValue([{ _id: 'entry_1', purchaseRate: 100 }])
       })
-    });
+    }));
 
-    PharmacopoeiaEntry.find.mockReturnValue({
+    PharmacopoeiaEntry.find.mockReturnValue(withLimit({
       lean: jest.fn().mockResolvedValue([{ ayurvedicName: 'UNVERIFIED_HERB', verified: false, source: 'AI-generated' }])
-    });
+    }));
 
     const res = await request(app).get('/api/batch-productions/batch_report_1/bmr-report');
     expect(res.status).toBe(200);
@@ -313,7 +314,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
         save: jest.fn()
       };
       BatchProduction.findById.mockResolvedValue(batch);
-      Product.find.mockResolvedValue([{ _id: '111111111111111111111111', name: 'Test Product', mrp: 10 }]);
+      Product.find.mockReturnValue(withLimit(queryResult([{ _id: '111111111111111111111111', name: 'Test Product', mrp: 10 }])));
 
       const res = await request(app)
         .patch('/api/batch-productions/batch-completion-gate-1/complete')
@@ -348,7 +349,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
         save: jest.fn()
       };
       BatchProduction.findById.mockResolvedValue(batch);
-      Product.find.mockResolvedValue([{ _id: '131313131313131313131313', name: 'Vendor Packed Product', mrp: 10 }]);
+      Product.find.mockReturnValue(withLimit(queryResult([{ _id: '131313131313131313131313', name: 'Vendor Packed Product', mrp: 10 }])));
       Warehouse.findById.mockResolvedValue(null);
 
       const res = await request(app)
@@ -389,7 +390,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
         save: jest.fn()
       };
       BatchProduction.findById.mockResolvedValue(batch);
-      Product.find.mockResolvedValue([{ _id: '121212121212121212121212', name: 'Test Product', mrp: 10 }]);
+      Product.find.mockReturnValue(withLimit(queryResult([{ _id: '121212121212121212121212', name: 'Test Product', mrp: 10 }])));
 
       const res = await request(app)
         .patch('/api/batch-productions/batch-missing-dispensing/complete')
@@ -426,7 +427,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
         save: jest.fn()
       };
       BatchProduction.findById.mockResolvedValue(batch);
-      Product.find.mockResolvedValue([{ _id: batch.productId, name: 'Test Product', mrp: 10 }]);
+      Product.find.mockReturnValue(withLimit(queryResult([{ _id: batch.productId, name: 'Test Product', mrp: 10 }])));
       Warehouse.findById.mockResolvedValue({ _id: '222222222222222222222222', name: 'Finished Goods' });
       Warehouse.findOne.mockResolvedValue({ _id: '333333333333333333333333', name: 'Production House' });
       const { completeProductionReceiptAndCreateTransfer } = require('../services/challanInventoryService');
@@ -471,7 +472,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
         save: jest.fn()
       };
       BatchProduction.findById.mockResolvedValue(batch);
-      Product.find.mockResolvedValue([{ _id: '333333333333333333333333', name: 'Test Product', mrp: 10 }]);
+      Product.find.mockReturnValue(withLimit(queryResult([{ _id: '333333333333333333333333', name: 'Test Product', mrp: 10 }])));
 
       const res = await request(app)
         .patch('/api/batch-productions/batch-completion-gate-2/complete')
@@ -503,7 +504,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
         packagingMode: 'packed_by_vendor', packagingDeducted: false, save: jest.fn()
       };
       BatchProduction.findById.mockResolvedValue(batch);
-      Product.find.mockResolvedValue([{ _id: '666666666666666666666666', name: 'Test Product', mrp: 10 }]);
+      Product.find.mockReturnValue(withLimit(queryResult([{ _id: '666666666666666666666666', name: 'Test Product', mrp: 10 }])));
       Warehouse.findById.mockResolvedValue(null);
 
       const res = await request(app)
@@ -600,7 +601,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
         }]
       };
       BatchProduction.findById.mockResolvedValue(batch);
-      Product.find.mockResolvedValue([{ _id: productId, name: 'QC Isolation Product', mrp: 10, price: 10, size: 'Std' }]);
+      Product.find.mockReturnValue(withLimit(queryResult([{ _id: productId, name: 'QC Isolation Product', mrp: 10, price: 10, size: 'Std' }])));
       Warehouse.findById.mockResolvedValue(destinationWarehouse);
       Warehouse.findOne.mockResolvedValue(productionWarehouse);
 
@@ -641,7 +642,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
         save: jest.fn()
       };
       BatchProduction.findById.mockResolvedValue(batch);
-      Product.find.mockResolvedValue([{ _id: '444444444444444444444444', name: 'Test Product', mrp: 10 }]);
+      Product.find.mockReturnValue(withLimit(queryResult([{ _id: '444444444444444444444444', name: 'Test Product', mrp: 10 }])));
 
       const res = await request(app)
         .patch('/api/batch-productions/batch-qc-bypass-1/complete')
@@ -671,7 +672,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
         save: jest.fn()
       };
       BatchProduction.findById.mockResolvedValue(batch);
-      Product.find.mockResolvedValue([{ _id: '555555555555555555555555', name: 'Test Product', mrp: 10 }]);
+      Product.find.mockReturnValue(withLimit(queryResult([{ _id: '555555555555555555555555', name: 'Test Product', mrp: 10 }])));
 
       const res = await request(app)
         .patch('/api/batch-productions/batch-qc-reject-bypass-1/complete')
@@ -715,18 +716,18 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       save: jest.fn().mockResolvedValue(true)
     });
     const mockVerifiedDispensing = () => {
-      MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([{
+      MaterialDispensing.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([{
         dispensingNo: 'DSP-1', batchNo: 'BATCH-RELEASE-1', stageIndex: 0, stageName: 'Mixing',
         status: 'verified', dispensedBy: 'material-operator',
         verifiedBy: 'material-reviewer', verifiedAt: new Date(),
         items: [{ rawMaterialEntryId: 'entry-1', rawMaterialId: 'rm-1', lotNo: 'LOT-1', qtyDispensed: 10, qtyWasted: 0 }]
-      }]) });
+      }]) }));
     };
     const makeClearances = () => ['manufacturing', 'filling', 'packing'].map(phase => ({
       phase, cleared: true, submittedBy: 'line-operator', submittedAt: new Date(), clearedBy: 'clearance-reviewer', clearedAt: new Date(), verifiedBy: 'clearance-reviewer', verifiedAt: new Date(),
       checklist: { equipmentCleaned: true, previousMaterialsRemoved: true, previousLabelsDocumentsRemoved: true, areaVisuallyInspected: true }
     }));
-    const mockRetentionSample = () => RetentionSample.find.mockReturnValue({
+    const mockRetentionSample = () => RetentionSample.find.mockReturnValue(withLimit({
       session: jest.fn().mockReturnThis(),
       lean: jest.fn().mockResolvedValue([{
         batchNo: 'BATCH-RELEASE-1',
@@ -738,8 +739,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
         retentionUntil: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
         status: 'stored'
       }])
-    });
-    const mockVerifiedDispensingWithPackaging = () => MaterialDispensing.find.mockReturnValue({
+    }));
+    const mockVerifiedDispensingWithPackaging = () => MaterialDispensing.find.mockReturnValue(withLimit({
       session: jest.fn().mockReturnThis(),
       lean: jest.fn().mockResolvedValue([{
         dispensingNo: 'DSP-1', batchNo: 'BATCH-RELEASE-1', stageIndex: 0, stageName: 'Mixing',
@@ -750,7 +751,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
           { rawMaterialEntryId: 'entry-pack-1', rawMaterialId: 'pack-1', lotNo: 'PACK-LOT-1', qtyDispensed: 10, qtyWasted: 0 }
         ]
       }])
-    });
+    }));
     const approvedSpec = {
       _id: 'spec-release-1', productId: 'product-release-1', status: 'approved',
       approvedBy: 'spec-approver', approvedAt: new Date(), tests: [{ code: 'IDENTITY', mandatory: true }]
@@ -786,7 +787,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
       mockVerifiedDispensing();
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').set('x-test-user', 'qc-analyst-1').send({});
@@ -800,7 +801,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
       mockVerifiedDispensing();
       mockRetentionSample();
       BatchProduction.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue(batch) });
@@ -818,15 +819,15 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
       mockVerifiedDispensing();
       mockRetentionSample();
-      DeviationCapa.find.mockReturnValue({
+      DeviationCapa.find.mockReturnValue(withLimit({
         lean: jest.fn().mockResolvedValue([{
           _id: 'deviation-open-1', deviationNo: 'DEV-00001', sourceTestCode: 'IDENTITY', status: 'open'
         }]),
         session: jest.fn().mockReturnThis()
-      });
+      }));
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').set('x-test-user', 'qa-reviewer-1').send({});
 
@@ -840,9 +841,9 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
       mockVerifiedDispensing();
-      RetentionSample.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
+      RetentionSample.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]) }));
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').set('x-test-user', 'qa-reviewer-1').send({});
 
@@ -864,7 +865,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       });
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
       mockVerifiedDispensingWithPackaging();
       mockRetentionSample();
 
@@ -881,9 +882,9 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       batch.ingredientsConsumed = [];
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
-      MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([]) });
-    DeviationCapa.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() });
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
+      MaterialDispensing.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([]) }));
+    DeviationCapa.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() }));
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').set('x-test-user', 'qa-reviewer-1').send({});
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('MATERIAL_GENEALOGY_INCOMPLETE');
@@ -896,7 +897,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       batch.ingredientsConsumed[0].qtyConsumed = 11;
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
       mockVerifiedDispensing();
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').set('x-test-user', 'qa-reviewer-1').send({});
@@ -913,7 +914,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       batch.ingredientsConsumed[0].wastageReason = 'Unmatched spillage note';
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
       mockVerifiedDispensing();
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').set('x-test-user', 'qa-reviewer-1').send({});
@@ -928,12 +929,12 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
-      MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([{
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
+      MaterialDispensing.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([{
         dispensingNo: 'DSP-1', status: 'pending_verification', dispensedBy: 'material-operator',
         verifiedBy: null, verifiedAt: null,
         items: [{ rawMaterialEntryId: 'entry-1', rawMaterialId: 'rm-1', qtyDispensed: 10 }]
-      }]) });
+      }]) }));
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release').set('x-test-user', 'qa-reviewer-1').send({});
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('MATERIAL_GENEALOGY_INCOMPLETE');
@@ -960,15 +961,15 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
       mockRetentionSample();
-      DeviationCapa.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() });
-      MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([{
+      DeviationCapa.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() }));
+      MaterialDispensing.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([{
         dispensingNo: 'DSP-1', batchNo: 'ANOTHER-BATCH', stageIndex: 0, stageName: 'Mixing',
         status: 'verified', dispensedBy: 'material-operator',
         verifiedBy: 'material-reviewer', verifiedAt: new Date(),
         items: [{ rawMaterialEntryId: 'entry-1', rawMaterialId: 'rm-1', lotNo: 'LOT-1', qtyDispensed: 10, qtyWasted: 0 }]
-      }]) });
+      }]) }));
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release')
         .set('x-test-user', 'qa-reviewer-1').send({});
@@ -983,16 +984,16 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
       mockRetentionSample();
-      DeviationCapa.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() });
+      DeviationCapa.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() }));
       const record = {
         dispensingNo: 'DSP-DUPLICATE', batchNo: 'BATCH-RELEASE-1', stageIndex: 0, stageName: 'Mixing',
         status: 'verified', dispensedBy: 'material-operator',
         verifiedBy: 'material-reviewer', verifiedAt: new Date(),
         items: [{ rawMaterialEntryId: 'entry-1', rawMaterialId: 'rm-1', lotNo: 'LOT-1', qtyDispensed: 10, qtyWasted: 0 }]
       };
-      MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([record, { ...record, _id: 'duplicate-record-id' }]) });
+      MaterialDispensing.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([record, { ...record, _id: 'duplicate-record-id' }]) }));
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release')
         .set('x-test-user', 'qa-reviewer-1').send({});
@@ -1008,10 +1009,10 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       batch.ingredientsConsumed.push({ ...batch.ingredientsConsumed[0] });
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
       mockVerifiedDispensing();
       mockRetentionSample();
-      DeviationCapa.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() });
+      DeviationCapa.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() }));
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release')
         .set('x-test-user', 'qa-reviewer-1').send({});
@@ -1026,10 +1027,10 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       const batch = makeReleaseBatch();
       BatchProduction.findById.mockResolvedValue(batch);
       ProductQualitySpecification.findById.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(approvedSpec) });
-      LineClearance.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) });
+      LineClearance.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(makeClearances()) }));
       mockRetentionSample();
-      DeviationCapa.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() });
-      MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([{
+      DeviationCapa.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]), session: jest.fn().mockReturnThis() }));
+      MaterialDispensing.find.mockReturnValue(withLimit({ session: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([{
         dispensingNo: 'DSP-1', batchNo: 'BATCH-RELEASE-1', stageIndex: 0, stageName: 'Mixing',
         status: 'verified', dispensedBy: 'material-operator',
         verifiedBy: 'material-reviewer', verifiedAt: new Date(),
@@ -1037,7 +1038,7 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
           { rawMaterialEntryId: 'entry-1', rawMaterialId: 'rm-1', lotNo: 'LOT-1', qtyDispensed: 10, qtyWasted: 0 },
           { rawMaterialEntryId: 'entry-1', rawMaterialId: 'rm-1', lotNo: 'LOT-1', qtyDispensed: 10, qtyWasted: 0 }
         ]
-      }]) });
+      }]) }));
 
       const res = await request(app).patch('/api/batch-productions/batch-release-1/release')
         .set('x-test-user', 'qa-reviewer-1').send({});

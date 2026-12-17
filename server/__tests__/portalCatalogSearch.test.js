@@ -26,7 +26,7 @@ const router = require('../routes/portal/portal');
 describe('portal catalog search and availability', () => {
   let app;
   const productChain = value => { const c = { sort: jest.fn(() => c), skip: jest.fn(() => c), limit: jest.fn(() => c), lean: jest.fn(() => Promise.resolve(value)) }; return c; };
-  const entryChain = value => { const c = { select: jest.fn(() => c), lean: jest.fn(() => Promise.resolve(value)) }; return c; };
+  const entryChain = value => { const c = { select: jest.fn(() => c), limit: jest.fn(() => c), lean: jest.fn(() => Promise.resolve(value)) }; return c; };
 
   beforeAll(() => {
     app = express();

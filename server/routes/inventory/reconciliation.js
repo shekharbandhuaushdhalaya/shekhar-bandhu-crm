@@ -53,7 +53,7 @@ router.get('/position', authorize('inventory:view'), async (req, res) => {
     }
     const batchIds = [...new Set(entries.map(entry => entry.productionBatchId).filter(Boolean).map(String))];
     const recalled = batchIds.length
-      ? await BatchProduction.find({ _id: { $in: batchIds }, 'recallHold.active': true }).select('_id').lean()
+      ? await BatchProduction.find({ _id: { $in: batchIds }, 'recallHold.active': true }).limit(batchIds.length).select('_id').lean()
       : [];
     const position = summarizeInventoryPosition(entries, { now: new Date(), recalledBatchIds: new Set(recalled.map(batch => String(batch._id))) });
     return res.json({ ...position, checkedLots: entries.length, generatedAt: new Date().toISOString() });

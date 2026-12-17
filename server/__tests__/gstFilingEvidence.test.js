@@ -1,4 +1,5 @@
 const express = require('express');
+const { withLimit } = require('./helpers/mockQuery');
 const request = require('supertest');
 
 jest.mock('../models/Invoice');
@@ -104,11 +105,11 @@ describe('GST filing evidence controls', () => {
 
   test('builds a filing queue that marks unfiled past-due returns and reports recorded evidence', async () => {
     jest.useFakeTimers().setSystemTime(new Date('2026-12-15T00:00:00.000Z'));
-    GstFiling.find = jest.fn().mockReturnValue({
+    GstFiling.find = jest.fn().mockReturnValue(withLimit({
       lean: jest.fn().mockResolvedValue([
         { period: '2026-11', returnType: 'gstr1', arn: 'AA091126000001X', filedDate: new Date('2026-12-09'), filedBy: 'Finance Controller' },
       ]),
-    });
+    }));
 
     const response = await request(app).get('/api/gst/filing-queue?months=3');
     jest.useRealTimers();
@@ -130,7 +131,7 @@ describe('GST filing evidence controls', () => {
   });
 
   test('caps the filing queue window so one request cannot scan years of periods', async () => {
-    GstFiling.find = jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
+    GstFiling.find = jest.fn().mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]) }));
 
     const response = await request(app).get('/api/gst/filing-queue?months=99');
 

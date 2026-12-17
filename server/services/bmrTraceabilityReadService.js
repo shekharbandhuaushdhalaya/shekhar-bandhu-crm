@@ -8,7 +8,7 @@ function idOf(value) {
 async function loadRawMaterialEntriesById(ingredients = [], RawMaterialEntry) {
   const ids = [...new Set(ingredients.map(item => idOf(item.rawMaterialEntryId)).filter(Boolean))];
   if (!ids.length) return new Map();
-  const entries = await RawMaterialEntry.find({ _id: { $in: ids } })
+  const entries = await RawMaterialEntry.find({ _id: { $in: ids } }).limit(ids.length)
     .select('_id batchNo purchaseRate vendorName qty expiryDate')
     .lean();
   return new Map(entries.map(entry => [String(entry._id), entry]));

@@ -288,7 +288,7 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, valida
           e.code = 'PLAN_BATCHES_NOT_COMPLETED';
           throw e;
         }
-        const linkedBatches = await BatchProduction.find({ _id: { $in: batchIds } })
+        const linkedBatches = await BatchProduction.find({ _id: { $in: batchIds } }).limit(batchIds.length)
           .select('status').session(session).lean();
         if (linkedBatches.length !== batchIds.length || linkedBatches.some(batch => batch.status !== 'completed')) {
           const e = new Error('Every linked production batch must be completed before the production plan can be completed');
@@ -377,7 +377,7 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, valida
       }
 
       if (status === 'cancelled' && Array.isArray(plan.batchIds) && plan.batchIds.length) {
-        const linkedBatches = await BatchProduction.find({ _id: { $in: plan.batchIds } })
+        const linkedBatches = await BatchProduction.find({ _id: { $in: plan.batchIds } }).limit(plan.batchIds.length)
           .select('status').session(session).lean();
         const allBatchesCancelled = linkedBatches.length === plan.batchIds.length &&
           linkedBatches.every(batch => batch.status === 'cancelled');

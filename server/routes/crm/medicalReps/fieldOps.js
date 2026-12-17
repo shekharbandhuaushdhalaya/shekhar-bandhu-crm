@@ -8,6 +8,7 @@ const { getHaversineDistanceInMeters } = require('../../../services/medicalRepSe
 const { getMRInvoicedSalesSummary } = require('../../../services/medicalRepService');
 const idempotency = require('../../../middleware/idempotency');
 const logger = require('../../../utils/logger');
+const { LIST_CAP } = require('../../../utils/queryLimits');
 const mrSchemas = require('../../../validation/mrSchemas');
 const { parsePagination } = require('../../../utils/pagination');
 const { requireMrBodyScope } = require('../../../middleware/requireMrScope');
@@ -42,7 +43,7 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
     if (!targetMr) return res.status(404).json({ error: 'Medical representative not found' });
 
     if (uniqueDoctorIds.length) {
-      const doctors = await Doctor.find({ _id: { $in: uniqueDoctorIds } })
+      const doctors = await Doctor.find({ _id: { $in: uniqueDoctorIds } }).limit(uniqueDoctorIds.length)
         .select('_id assignedMrId approvalStatus isActive')
         .lean();
       if (doctors.length !== uniqueDoctorIds.length) return res.status(404).json({ error: 'One or more doctors were not found' });
@@ -69,7 +70,7 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
     let totalAssigned = 0;
     if (uniqueDoctorIds.length) {
       totalAssigned = await withTransaction(async session => {
-        const freshDoctors = await Doctor.find({ _id: { $in: uniqueDoctorIds } }).session(session).lean();
+        const freshDoctors = await Doctor.find({ _id: { $in: uniqueDoctorIds } }).limit(uniqueDoctorIds.length).session(session).lean();
         if (freshDoctors.length !== uniqueDoctorIds.length) {
           throw Object.assign(new Error('One or more doctors were changed or removed; reload the portfolio'), { status: 409, code: 'DOCTOR_ASSIGNMENT_CONFLICT' });
         }
@@ -302,7 +303,7 @@ router.post('/:mrId/optimize-route', authorize('mr:view'), requireMrParamScope()
     if (dayOfWeek) filter.preferredVisitDay = { $eq: dayOfWeek };
     if (areaName) filter.areaName = { $eq: areaName };
 
-    const rawDoctors = await Doctor.find(filter).lean();
+    const rawDoctors = await Doctor.find(filter).limit(LIST_CAP).lean();
 
     const doctors = rawDoctors.map(c => ({
       _id: c._id,

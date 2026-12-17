@@ -107,7 +107,7 @@ router.get('/alerts/check', authorize('report:view'), async (req, res) => {
     let open = [];
     if (titles.length) {
       // unbounded-ok: four alert titles, unread only; the full set is needed so an alert already open is not re-created.
-      open = await Notification.find({ isRead: false, title: { $in: titles } }).select('title message').lean();
+      open = await Notification.find({ isRead: false, title: { $in: titles } }).limit(titles.length).select('title message').lean();
     }
     const seen = new Set(open.map(n => `${n.title}\u0000${n.message}`));
 

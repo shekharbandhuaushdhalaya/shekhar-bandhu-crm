@@ -423,7 +423,7 @@ directly: 0 commits on the branch are missing from `main`, 0 from the
 integration branch, and 0 files that exist on the branch are deleted on `main`.
 The branch's own artifacts are byte-identical on `main`:
 `features/manufacturing/modals/ConfirmDeleteModal.tsx`,
-`docs/CODE_ALIGNMENT_AND_UI_REVIEW.md`, `docs/PROJECT_GAP_ANALYSIS.md`,
+`docs/archive/CODE_ALIGNMENT_AND_UI_REVIEW.md`, `docs/archive/PROJECT_GAP_ANALYSIS.md`,
 `docs/UI_MINIMALISATION_ROADMAP.md`, `server/__tests__/routeValidationCoverage.test.js`
 (ratchet at 0), `admin-crm/utils/permissionKeys.ts`, `server/utils/tenantPlugin.js`.
 
@@ -1982,7 +1982,7 @@ route screens; 102 route files and 604 route declarations on the server.
    with 32 routes, and those tests are why it cannot be split cheaply. See
    `docs/BATCH_PRODUCTIONS_MODULE_BOUNDARY.md`.
 3. **76 exports nothing calls**, 59 of them API client pass-throughs. Inventoried in
-   `docs/CLIENT_DEAD_CODE.md` rather than deleted in bulk, because the same scan
+   `docs/archive/CLIENT_DEAD_CODE.md` rather than deleted in bulk, because the same scan
    also reports eight live things as dead.
 4. **`utils/webStyles.ts` set `outline: 'none'`.** Deleted. It was outside the
    `no-outline-none` scan roots, which is the general lesson: a rule only protects
@@ -1991,7 +1991,7 @@ route screens; 102 route files and 604 route declarations on the server.
    scheduler suite and the manufacturing batch-search tenant isolation suite fail
    intermittently in CI and pass locally. They are why `actions/setup-python` PR 167
    is red.
-6. **The dependency tree is one Expo SDK behind in three places.** `docs/DEPENDENCY_TRIAGE.md`
+6. **The dependency tree is one Expo SDK behind in three places.** `docs/archive/DEPENDENCY_TRIAGE.md`
    has the twelve open PRs; the short version is that two merge today, one is green
    but wrong, and two are the same SDK upgrade wearing two hats.
 

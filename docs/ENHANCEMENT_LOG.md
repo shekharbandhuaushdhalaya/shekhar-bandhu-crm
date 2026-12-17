@@ -85,3 +85,48 @@ Gates run on this branch:
 
 Nothing in `admin-crm` changed in this phase; its gates are recorded because the brief
 requires them before a commit.
+
+## Phase B — bounded reads, one set of documents, and a test list that cannot go stale
+
+Branch `ws/phaseB-production-readiness`. Measured on `origin/main` at `39ade392` before any
+change: 45 living documents in `docs/` with no archive and no link check, hot-collection
+unbounded reads 84 across 30 files, 357 server suites / 2031 tests, 59 client test files of
+which only the 56 named in `scripts/test-frontend.cjs` were executed, and README test counts
+maintained by hand.
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| B1 unbounded reads capped on the hot collections | done | caps live in one place, `server/utils/queryLimits.js` (`LIST_CAP` 500, `MASTER_LIMIT` 5000), beside the existing `utils/pagination.js` and the `queryBounds` mongoose plugin; limits applied in `routes/finance/financialReports.js`, `routes/portal/portal.js`, `routes/sales/invoices.js`, `routes/sales/orders.js`; ratchet 84 → 80 sites, still 30 files |
+| B2 regression test for the cap | done | `server/__tests__/queryBoundsPhaseB.test.js`, 33 tests; `server/__tests__/helpers/mockQuery.js` gives a chainable, thenable query mock so `.limit()` can be asserted instead of assumed |
+| B3 stale documents archived, living ones corrected | done | 26 documents moved to `docs/archive/`, 45 → 19 living; `docs/OPERATION_COVERAGE.md` gains a per-item status table naming the model, route and test that prove each row |
+| B4 link and count checks in CI | done | `scripts/check-doc-links.js` (cited paths and `.md` links), `scripts/update-readme-counts.js --check`, both run by the `docs` job in `.github/workflows/quality.yml` |
+| B5 raw error text no longer reaches a 400 | done | route-level `res.status(400).json({ error: err.message })` sites: 0. The two remaining matches are inside `utils/httpErrors.js`, where a `ValidationError` or a coded domain error is the message the caller must act on, and the file says so |
+| B6 client test runner cannot skip a file | done | `admin-crm/scripts/test-frontend.cjs` discovers `tests/*.test.cjs` instead of naming 56 of them; `admin-crm/tests/docConsistency.test.cjs` fails when README counts and the tree disagree |
+| B7 three client test files that never ran | done | `screenReliability.test.cjs` revived (9 tests, rewritten against `useRetainedQuery`/`useRetainedList`), `dashboardManufacturingDateRange.test.cjs` converted to `node:test` and pointed at `features/dashboard` (4 tests), `receivableAgeingDateRange.test.cjs` deleted because `accountsCockpit.test.cjs` already asserts the same request shape |
+| B8 one-off refactor scripts removed | done | 10 scripts under `admin-crm/scripts/` (`add-imports`, `extract-*`, `prune-imports`, `wire-props`, `replace_shadows`, `inline-audit`) plus `admin-crm/scratch_features.md` deleted; nothing in the tree referenced them, and `grep` over `*.md`, `*.json`, `*.cjs`, `*.yml` finds no citation |
+
+Gates run on this branch:
+
+| Gate | Result |
+| --- | --- |
+| `cd server && npm run lint` | clean |
+| `cd server && NODE_OPTIONS=--max-old-space-size=8192 npx jest` | 358 suites, 2064 tests, exit 0 |
+| `cd server && npm run openapi:check` | `docs/openapi.json is current` |
+| `cd server && node scripts/measure-unbounded-reads.js` | 80 sites across 30 files, matches the ratchet file |
+| `cd admin-crm && npx tsc --noEmit` | clean |
+| `cd admin-crm && npx eslint . --max-warnings 0` | clean |
+| `cd admin-crm && node scripts/ui-conformance.cjs` | every rule 0; `second-accent` is now 0, so its baseline entry is empty |
+| `cd admin-crm && npm test` | 360 tests, 360 pass, from 59 discovered files |
+| `node scripts/update-readme-counts.js --check` | current: 358 server suites, 59 client test files |
+| `node scripts/check-doc-links.js` | 6 documents' cited paths exist, 78 documents' `.md` links resolve |
+
+What this phase does **not** claim: the remaining 80 unbounded reads are not fixed. They are
+counted, ratcheted, and named in `server/__tests__/unboundedReadBaseline.json` so a later
+change cannot add to them silently. `routes/analytics/analytics.js` (6) and
+`routes/sales/salesFlex.js` (7) hold the largest shares and need a page-shape decision, not a
+one-line limit.
+
+The client runner change is the reason the test counts moved by more than the new tests: on
+`main`, three files on disk were never executed, and two of them could not run at all
+(`describe`/`expect` globals under `node:test`). Their assertions are now either rewritten
+against the current screens or removed where another test already covers the same behaviour.

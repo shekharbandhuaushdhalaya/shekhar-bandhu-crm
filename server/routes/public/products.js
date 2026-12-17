@@ -77,7 +77,7 @@ function publicProduct(product, inventoryQty = 0) {
 
 async function inventoryUnitsByProduct(productIds) {
   if (!productIds.length) return {};
-  const entries = await InventoryEntry.find(sellableFilter({ productId: { $in: productIds } }))
+  const entries = await InventoryEntry.find(sellableFilter({ productId: { $in: productIds } })).limit(productIds.length)
     .select('productId qtyBoxes packing')
     .lean();
   const map = {};

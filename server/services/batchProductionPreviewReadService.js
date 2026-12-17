@@ -23,7 +23,7 @@ async function loadBatchPreviewReadData({
     return { manufacturingWarehouse: null, materialsById, availableQtyByMaterialId };
   }
 
-  const materials = await RawMaterial.find({ _id: { $in: rawMaterialIds } }).lean();
+  const materials = await RawMaterial.find({ _id: { $in: rawMaterialIds } }).limit(rawMaterialIds.length).lean();
   for (const material of materials) {
     materialsById.set(String(material._id).toLowerCase(), material);
   }

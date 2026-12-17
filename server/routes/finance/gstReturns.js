@@ -396,7 +396,7 @@ router.get('/filing-queue', authorize('report:view'), async (req, res) => {
       periods.push(`${cursor.getUTCFullYear()}-${String(cursor.getUTCMonth() + 1).padStart(2, '0')}`);
     }
 
-    const filings = await GstFiling.find({ period: { $in: periods } }).lean();
+    const filings = await GstFiling.find({ period: { $in: periods } }).limit(periods.length).lean();
     const evidence = new Map((filings || []).map(filing => [`${filing.period}:${filing.returnType}`, filing]));
 
     const rows = [];

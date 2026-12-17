@@ -162,8 +162,8 @@ Also done: `app/ageing` (38 -> 2), `app/inventorydispatch` (36 -> 3),
 count from 1,598 to 865, then `app/compliance` (26 -> 0), `app/credit-notes`
 (25 -> 4) and `ConfirmDeleteModal` (25 -> 1) took it to 794 across 90 files.
 
-Two mechanical notes from it, both now scripted in
-`scripts/extract-inline-styles.py`:
+Two mechanical notes from it (the one-off extraction script has since been deleted; the
+rules stand):
 
 - A literal is extractable when its body references nothing but theme tokens.
   Most of the "conditional by nature" leftovers were not conditional at all; an

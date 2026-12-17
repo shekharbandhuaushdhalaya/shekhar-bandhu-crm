@@ -38,25 +38,44 @@ test('dashboard overview widgets are extracted and remain in the dashboard compo
   assert.doesNotMatch(route, /getActivities/);
 });
 
-test('compliance requests ignore stale responses and provide an actual retry action', () => {
-  const source = read('screens/integrated/RouteScreen_compliance.tsx');
-  assert.match(source, /const loadRequestRef = useRef\(0\)/);
-  assert.match(source, /requestId !== loadRequestRef\.current/);
-  assert.match(source, /mountedRef\.current = false/);
-  assert.match(source, /const warehouseRequestRef = useRef\(0\)/);
-  assert.match(source, /Retry compliance records/);
-  assert.match(source, /onPress=\{load\}/);
+// These four screens used to hand-roll a request counter per load. That rule now lives in
+// useRetainedQuery/useRetainedList, so the screens are checked for delegating to it instead
+// of re-growing a private copy, and the hook is checked for the rule itself.
+test('the retained-query hook is the one place that decides which response may paint', () => {
+  const hook = read('utils/useRetainedQuery.ts');
+  assert.match(hook, /const requestId = \+\+requestRef\.current/);
+  assert.match(hook, /if \(requestId !== requestRef\.current\) return/);
+  assert.match(hook, /current\.key === key/);
 });
 
-test('medical representative data loads are sequenced and invalidated on unmount', () => {
+test('compliance loads through the retained-query hook and offers an actual retry action', () => {
+  const source = read('screens/integrated/RouteScreen_compliance.tsx');
+  assert.match(source, /useRetainedQuery\(/);
+  assert.doesNotMatch(source, /RequestRef = useRef\(0\)/);
+  assert.match(source, /Retry compliance records/);
+  assert.match(source, /onPress=\{\(\) => void load\(\)\}/);
+});
+
+test('medical representative loads go through the retained hooks', () => {
   const source = readScreen('app/medicalreps/index.tsx');
-  assert.match(source, /mountedRef\.current = false/);
-  assert.match(source, /mrRequestRef\.current \+= 1/);
-  assert.match(source, /activityRequestRef\.current \+= 1/);
-  assert.match(source, /productsRequestRef\.current \+= 1/);
-  assert.match(source, /dashboardRequestRef\.current \+= 1/);
-  assert.match(source, /requestId === dashboardRequestRef\.current/);
-  assert.match(source, /requestId === productsRequestRef\.current/);
+  assert.match(source, /useRetainedList</);
+  assert.doesNotMatch(source, /mrRequestRef/);
+});
+
+test('campaign list and social-account requests are invalidated when their effects clean up', () => {
+  const source = readScreen('screens/integrated/RouteScreen_campaigns.tsx', ['features/campaigns']);
+  assert.match(source, /useRetainedList</);
+  assert.match(source, /return \(\) => \{ socialAccountsRequestRef\.current \+= 1; \}/);
+  assert.match(source, /requestId === socialAccountsRequestRef\.current/);
+});
+
+test('GRN and incoming-QC pending list/detail requests are invalidated on unmount', () => {
+  const grn = read('screens/integrated/RouteScreen_grn.tsx');
+  const qc = read('screens/integrated/RouteScreen_incoming-qc.tsx');
+  assert.match(grn, /useRetainedList</);
+  assert.match(grn, /detailRequestSequence\.current \+= 1/);
+  assert.match(qc, /useRetainedList</);
+  assert.match(qc, /useRetainedQuery\(/);
 });
 
 test('MR removal confirmation accurately describes history-preserving deactivation', () => {
@@ -76,13 +95,6 @@ test('MR dashboard distinguishes order enquiries from invoiced sales and does no
   assert.doesNotMatch(source, /const roi = m\.expenses > 0/);
 });
 
-test('campaign list and social-account requests are invalidated when their effects clean up', () => {
-  const source = readScreen('screens/integrated/RouteScreen_campaigns.tsx', ['features/campaigns']);
-  assert.match(source, /socialAccountsRequestRef\.current \+= 1/);
-  assert.match(source, /requestId === socialAccountsRequestRef\.current/);
-  assert.match(source, /return \(\) => \{ requestSequence\.current \+= 1; \}/);
-});
-
 test('desktop sidebar keeps one row per workspace and filters by permission', () => {
   const source = read('components/Sidebar.tsx');
   // One navigation surface: workspaces only, no child rows and no expand chevron.
@@ -90,12 +102,4 @@ test('desktop sidebar keeps one row per workspace and filters by permission', ()
   assert.match(source, /accessibilityState=\{\{ selected: isActive \}\}/);
   assert.doesNotMatch(source, /accessibilityState=\{\{ expanded \}\}/);
   assert.doesNotMatch(source, /visibleItems\.map\(item =>/);
-});
-
-test('GRN and incoming-QC pending list/detail requests are invalidated on unmount', () => {
-  const grn = read('screens/integrated/RouteScreen_grn.tsx');
-  const qc = read('screens/integrated/RouteScreen_incoming-qc.tsx');
-  assert.match(grn, /loadRequestSequence\.current \+= 1/);
-  assert.match(grn, /detailRequestSequence\.current \+= 1/);
-  assert.match(qc, /loadRequestRef\.current \+= 1/);
 });

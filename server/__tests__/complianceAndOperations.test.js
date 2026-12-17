@@ -1,4 +1,5 @@
 const express = require('express');
+const { withLimit } = require('./helpers/mockQuery');
 const request = require('supertest');
 
 // Mock Mongoose models
@@ -105,11 +106,11 @@ describe('Compliance and Operations Features', () => {
       const mockEntries = [
         { batchNo: 'B-100', expiryDate: new Date(), qtyBoxes: 5 }
       ];
-      InventoryEntry.find.mockReturnValue({
+      InventoryEntry.find.mockReturnValue(withLimit({
         sort: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue(mockEntries)
         })
-      });
+      }));
 
       const response = await request(app).get('/api/inventory/compliance/near-expiry');
       expect(response.status).toBe(200);
@@ -118,16 +119,16 @@ describe('Compliance and Operations Features', () => {
     });
 
     test('GET /license-alerts returns expiring customer and vendor drug licenses', async () => {
-      Customer.find.mockReturnValue({
+      Customer.find.mockReturnValue(withLimit({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([{ name: 'Cust A', drugLicenseExpiry: new Date() }])
         })
-      });
-      Vendor.find.mockReturnValue({
+      }));
+      Vendor.find.mockReturnValue(withLimit({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([{ name: 'Vend B', manufacturingLicenseExpiry: new Date() }])
         })
-      });
+      }));
 
       const response = await request(app).get('/api/inventory/compliance/license-alerts');
       expect(response.status).toBe(200);
@@ -137,11 +138,11 @@ describe('Compliance and Operations Features', () => {
 
     test('GET /low-stock returns items below threshold', async () => {
       const mockLowStock = [{ name: 'Paracetamol', stockLevel: 2, minReorder: 10 }];
-      Product.find.mockReturnValue({
+      Product.find.mockReturnValue(withLimit({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue(mockLowStock)
         })
-      });
+      }));
 
       const response = await request(app).get('/api/inventory/compliance/low-stock');
       expect(response.status).toBe(200);
@@ -152,15 +153,15 @@ describe('Compliance and Operations Features', () => {
 
   describe('Centralized Notification Center Check', () => {
     test('GET /alerts/check scans compliance lists and inserts notifications', async () => {
-      Product.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([{ name: 'Aspirin', minReorder: 10, stockLevel: 1 }]) });
-      Customer.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
-      Vendor.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
-      InventoryEntry.find.mockReturnValue({ populate: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
+      Product.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([{ name: 'Aspirin', minReorder: 10, stockLevel: 1 }]) }));
+      Customer.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]) }));
+      Vendor.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]) }));
+      InventoryEntry.find.mockReturnValue(withLimit({ populate: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }));
 
       // Mock finding no existing notifications
-      Notification.find.mockReturnValue({
+      Notification.find.mockReturnValue(withLimit({
         select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) })
-      });
+      }));
       Notification.insertMany.mockResolvedValue([{ title: 'Low Stock Warning', message: 'Test Alert' }]);
 
       const response = await request(app).get('/api/notifications/alerts/check');
@@ -173,8 +174,8 @@ describe('Compliance and Operations Features', () => {
 
   describe('Tally Accounting Export', () => {
     test('GET /finance/export/tally returns plain text CSV content', async () => {
-      Invoice.find.mockReturnValue({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ invoiceNo: 'INV-123', type: 'sale', amount: 500 }]) }) });
-      Payment.find.mockReturnValue({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
+      Invoice.find.mockReturnValue(withLimit({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ invoiceNo: 'INV-123', type: 'sale', amount: 500 }]) }) }));
+      Payment.find.mockReturnValue(withLimit({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }));
 
       const response = await request(app).get('/api/finance/export/tally');
       expect(response.status).toBe(200);
@@ -216,15 +217,15 @@ describe('Compliance and Operations Features', () => {
 
     test('GET /medical-reps/commission/calculate reports invoice-backed sales without inventing commission', async () => {
       const mrId = '507f1f77bcf86cd799439031';
-      MedicalRepresentative.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([{ _id: mrId, name: 'Rajesh', monthlyTarget: 10000 }]) });
-      Invoice.find.mockReturnValue({
+      MedicalRepresentative.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([{ _id: mrId, name: 'Rajesh', monthlyTarget: 10000 }]) }));
+      Invoice.find.mockReturnValue(withLimit({
         select: jest.fn().mockReturnThis(),
         lean: jest.fn().mockResolvedValue([{ _id: '507f1f77bcf86cd799439041', mrId, amount: 12000 }])
-      });
-      CreditNote.find.mockReturnValue({
+      }));
+      CreditNote.find.mockReturnValue(withLimit({
         select: jest.fn().mockReturnThis(),
         lean: jest.fn().mockResolvedValue([])
-      });
+      }));
 
       const response = await request(app).get('/api/medical-reps/commission/calculate?month=07&year=2026');
       expect(response.status).toBe(200);

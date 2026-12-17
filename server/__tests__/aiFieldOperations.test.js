@@ -1,4 +1,5 @@
 const request = require('supertest');
+const { withLimit } = require('./helpers/mockQuery');
 const express = require('express');
 const medicalRepsRouter = require('../routes/crm/medicalReps');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
@@ -34,12 +35,12 @@ describe('Module 1: AI & Intelligent Field Operations', () => {
 
   describe('POST /api/medical-reps/:mrId/optimize-route', () => {
     test('clusters assigned doctors by priority tier & generates optimized itinerary', async () => {
-      Doctor.find.mockReturnValue({
+      Doctor.find.mockReturnValue(withLimit({
         lean: jest.fn().mockResolvedValue([
           { _id: 'c1', name: 'Dr. Sharma', category: 'B', preferredVisitDay: 'Monday', latitude: 25.31, longitude: 82.97 },
           { _id: 'c2', name: 'Dr. Gupta (Key KOL)', category: 'A', preferredVisitDay: 'Monday', latitude: 25.32, longitude: 82.98 }
         ])
-      });
+      }));
 
       const res = await request(app)
         .post('/api/medical-reps/507f1f77bcf86cd799439011/optimize-route')

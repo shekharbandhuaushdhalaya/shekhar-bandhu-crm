@@ -422,7 +422,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
     (batch.plannedYields || []).forEach(y => { if (y.productId) yieldProdIds.add(y.productId.toString()); });
     (batch.yields || []).forEach(y => { if (y.productId) yieldProdIds.add(y.productId.toString()); });
     const yieldProducts = yieldProdIds.size > 0
-      ? await Product.find({ _id: { $in: [...yieldProdIds] } }).select('name size sku category').lean()
+      ? await Product.find({ _id: { $in: [...yieldProdIds] } }).limit(yieldProdIds.size).select('name size sku category').lean()
       : [];
     const yieldProdMap = {};
     yieldProducts.forEach(p => { yieldProdMap[p._id.toString()] = p; });

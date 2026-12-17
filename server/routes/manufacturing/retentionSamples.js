@@ -8,6 +8,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
+const { LIST_CAP } = require('../../utils/queryLimits');
 
 const numeric = z.union([z.number(), z.string()]);
 const retentionSchemas = {
@@ -43,7 +44,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       filter.status = { $eq: 'stored' };
     }
 
-    const list = await RetentionSample.find(filter).sort({ retentionUntil: 1 }).lean();
+    const list = await RetentionSample.find(filter).limit(LIST_CAP).sort({ retentionUntil: 1 }).lean();
     res.json(list);
   } catch (err) {
     sendInternalError(err, req, res);

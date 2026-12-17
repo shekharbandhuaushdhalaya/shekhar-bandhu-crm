@@ -131,7 +131,7 @@ router.patch('/:id/approve-bmr', authorize('manufacturing:approveBmr'), idempote
       if (item.rawMaterialId) rmIds.add(item.rawMaterialId.toString());
     }
 
-    const rawMaterials = await RawMaterial.find({ _id: { $in: Array.from(rmIds) } }).lean();
+    const rawMaterials = await RawMaterial.find({ _id: { $in: Array.from(rmIds) } }).limit(rmIds.size).lean();
     const pharmacopoeiaByMaterialId = await loadBmrPharmacopoeiaReadData({
       rawMaterials,
       PharmacopoeiaEntry
@@ -596,7 +596,7 @@ router.patch('/:id/complete', authorize('manufacturing:complete'), validate(sche
     // Validate products exist
     const Product = require('../../../models/Product');
     const productIds = yieldsList.map(y => y.productId);
-    const products = await Product.find({ _id: { $in: productIds } });
+    const products = await Product.find({ _id: { $in: productIds } }).limit(productIds.length);
     const productMap = {};
     products.forEach(p => { productMap[p._id.toString()] = p; });
 

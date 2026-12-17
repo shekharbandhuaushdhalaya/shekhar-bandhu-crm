@@ -26,6 +26,8 @@ export const PLATFORM_ACCENT: Record<string, string> = {
   google: SOCIAL_PLATFORMS.google.color,
   whatsapp: SOCIAL_PLATFORMS.whatsapp.color,
   linkedin: SOCIAL_PLATFORMS.linkedin.color,
+  email: SOCIAL_PLATFORMS.email.color,
+  sms: SOCIAL_PLATFORMS.sms.color,
 };
 
 // Which accounts the firm has linked. Replace with the settings payload once

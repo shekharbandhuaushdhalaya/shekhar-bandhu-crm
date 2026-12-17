@@ -8,6 +8,7 @@ const PharmacopoeiaEntry = require('../../models/PharmacopoeiaEntry');
 const { PHARMACOPOEIA_SEED_DATA } = require('../../utils/pharmacopoeiaSeedData');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const logger = require('../../utils/logger');
+const { LIST_CAP, MASTER_LIMIT } = require('../../utils/queryLimits');
 const pharmaSchemas = {
   importToRawMaterials: z.object({ monographId: z.string().optional(), importAll: z.boolean().optional() }).passthrough().default({}),
   create: z.object({ ayurvedicName: z.string().optional(), botanicalName: z.string().optional() }).passthrough(),
@@ -58,7 +59,7 @@ async function ensureSeedSynced() {
         }
       } else {
         const existingNames = new Set(
-          (await PharmacopoeiaEntry.find({}, 'ayurvedicName').lean()).map(e => e.ayurvedicName)
+          (await PharmacopoeiaEntry.find({}, 'ayurvedicName').limit(MASTER_LIMIT).lean()).map(e => e.ayurvedicName)
         );
         const missingSeeds = PHARMACOPOEIA_SEED_DATA.filter(item => !existingNames.has(item.ayurvedicName));
         if (missingSeeds.length > 0) {
@@ -187,7 +188,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 // GET /api/pharmacopoeia/unverified — List all unverified pharmacopoeia monographs
 router.get('/unverified', authorize('manufacturing:view'), async (req, res) => {
   try {
-    const unverifiedEntries = await PharmacopoeiaEntry.find({ verified: false }).sort({ createdAt: -1 }).lean();
+    const unverifiedEntries = await PharmacopoeiaEntry.find({ verified: false }).limit(LIST_CAP).sort({ createdAt: -1 }).lean();
     res.json(unverifiedEntries);
   } catch (err) {
     sendInternalError(err, req, res);

@@ -1,8 +1,6 @@
 const { loadBatchPreviewReadData } = require('../services/batchProductionPreviewReadService');
 
-function queryResult(value) {
-  return { lean: jest.fn().mockResolvedValue(value) };
-}
+const { queryResult } = require('./helpers/mockQuery');
 
 describe('batch production preview bulk reads', () => {
   test('loads material metadata and approved stock in one query per model', async () => {

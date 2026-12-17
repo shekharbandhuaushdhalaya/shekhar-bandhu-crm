@@ -1,4 +1,5 @@
 const express = require('express');
+const { withLimit } = require('./helpers/mockQuery');
 const request = require('supertest');
 
 // Mocks
@@ -86,10 +87,10 @@ describe('5 CRM Enhancements Integration Suite', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     RolePermission.getEffectivePermissions.mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
-    DeviationCapa.find.mockReturnValue({
+    DeviationCapa.find.mockReturnValue(withLimit({
       lean: jest.fn().mockResolvedValue([]),
       session: jest.fn().mockReturnThis()
-    });
+    }));
     if (PharmacopoeiaEntry.findOne) {
       PharmacopoeiaEntry.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue({ verified: true, source: 'manual' }) });
     }
@@ -100,12 +101,12 @@ describe('5 CRM Enhancements Integration Suite', () => {
       Doctor.findById.mockReturnValue({
         lean: jest.fn().mockResolvedValue({ _id: 'doc_123', name: 'Dr. V. K. Sharma' })
       });
-      Invoice.find.mockReturnValue({
+      Invoice.find.mockReturnValue(withLimit({
         lean: jest.fn().mockResolvedValue([
           { _id: 'inv_1', invoiceNo: 'INV-001', amount: 5000, customerName: 'Apollomed' },
           { _id: 'inv_2', invoiceNo: 'INV-002', amount: 3500, customerName: 'City Chemist' }
         ])
-      });
+      }));
 
       const res = await request(app).get('/api/doctors/doc_123/rx-analytics');
       expect(res.status).toBe(200);
@@ -117,11 +118,11 @@ describe('5 CRM Enhancements Integration Suite', () => {
 
   describe('2. MR Field Bag Sample Stock', () => {
     test('GET /api/medical-reps/:mrId/sample-stock returns MR bag inventory', async () => {
-      MrSampleBag.find.mockReturnValue({
+      MrSampleBag.find.mockReturnValue(withLimit({
         populate: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([{ mrId: '507f1f77bcf86cd799439033', qty: 10 }])
         })
-      });
+      }));
 
       const res = await request(app).get('/api/medical-reps/507f1f77bcf86cd799439033/sample-stock');
       expect(res.status).toBe(200);
@@ -150,13 +151,13 @@ describe('5 CRM Enhancements Integration Suite', () => {
       const Firm = require('../models/Firm');
       const DoctorGreetingDelivery = require('../models/DoctorGreetingDelivery');
       const { sendMultiChannelNotification } = require('../services/smsFallbackService');
-      Firm.find.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ _id: '507f1f77bcf86cd799439099' }]) }) });
+      Firm.find.mockReturnValue(withLimit({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ _id: '507f1f77bcf86cd799439099' }]) }) }));
       DoctorGreetingDelivery.findOneAndUpdate.mockResolvedValue(null);
       DoctorGreetingDelivery.create.mockResolvedValue({ _id: 'delivery_1' });
       DoctorGreetingDelivery.updateOne.mockResolvedValue({ modifiedCount: 1 });
       sendMultiChannelNotification.mockResolvedValue({ success: true, channel: 'sms' });
       const today = new Date();
-      Doctor.find.mockReturnValue({
+      Doctor.find.mockReturnValue(withLimit({
         populate: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([
             {
@@ -168,7 +169,7 @@ describe('5 CRM Enhancements Integration Suite', () => {
             }
           ])
         })
-      });
+      }));
 
       Notification.create.mockResolvedValue({});
 
@@ -188,18 +189,18 @@ describe('5 CRM Enhancements Integration Suite', () => {
       const Product = require('../models/Product');
       const PharmacopoeiaEntry = require('../models/PharmacopoeiaEntry');
 
-      MaterialDispensing.find.mockReturnValue({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
-      PharmacopoeiaEntry.find.mockReturnValue({
+      MaterialDispensing.find.mockReturnValue(withLimit({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }));
+      PharmacopoeiaEntry.find.mockReturnValue(withLimit({
         lean: jest.fn().mockResolvedValue([{ ayurvedicName: 'Ashwagandha', verified: true, source: 'manual' }])
-      });
+      }));
       SystemSettings.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue({}) });
-      LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
-      RetentionSample.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
-      Product.find.mockReturnValue({
+      LineClearance.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]) }));
+      RetentionSample.find.mockReturnValue(withLimit({ lean: jest.fn().mockResolvedValue([]) }));
+      Product.find.mockReturnValue(withLimit({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([])
         })
-      });
+      }));
 
       BatchProduction.findById.mockReturnValue({
         populate: jest.fn().mockReturnValue({
@@ -221,11 +222,11 @@ describe('5 CRM Enhancements Integration Suite', () => {
       });
 
       // The BMR report now loads every consumed lot in one batched query.
-      RawMaterialEntry.find.mockReturnValue({
+      RawMaterialEntry.find.mockReturnValue(withLimit({
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue([{ _id: 'rm_entry_1', purchaseRate: 150 }])
         })
-      });
+      }));
 
       const res = await request(app).get('/api/batch-productions/batch_1/bmr-report');
       if (res.status !== 200) console.log('BMR REPORT ERROR PAYLOAD:', res.body);
@@ -242,12 +243,12 @@ describe('5 CRM Enhancements Integration Suite', () => {
         { _id: 'doctor_a', name: 'Dr. A', clinicName: 'Clinic A', category: 'A', specialization: 'Ayurveda', assignedMrId: { _id: 'mr_1', name: 'MR One', code: 'MR1' } },
         { _id: 'doctor_b', name: 'Dr. B', clinicName: 'Clinic B', category: 'B', specialization: 'General', assignedMrId: { _id: 'mr_2', name: 'MR Two', code: 'MR2' } }
       ];
-      Doctor.find.mockReturnValue({
+      Doctor.find.mockReturnValue(withLimit({
         populate: jest.fn().mockReturnValue({
           lean: jest.fn().mockResolvedValue(doctors)
         })
-      });
-      MrVisit.find.mockReturnValue({
+      }));
+      MrVisit.find.mockReturnValue(withLimit({
         lean: jest.fn().mockResolvedValue([
           { doctorId: 'doctor_a', doctorName: 'Dr. A' },
           { doctorId: 'doctor_a', doctorName: 'Dr. A' },
@@ -255,7 +256,7 @@ describe('5 CRM Enhancements Integration Suite', () => {
           { doctorId: 'doctor_b', doctorName: 'Dr. B' },
           { doctorId: 'doctor_b', doctorName: 'Dr. B' }
         ])
-      });
+      }));
 
       const res = await request(app).get('/api/doctors/matrix');
 
@@ -278,12 +279,12 @@ describe('5 CRM Enhancements Integration Suite', () => {
 
   describe('5. Doctor Route Map Clustering', () => {
     test('POST /api/medical-reps/:mrId/optimize-route clusters doctors and returns area summary', async () => {
-      Doctor.find.mockReturnValue({
+      Doctor.find.mockReturnValue(withLimit({
         lean: jest.fn().mockResolvedValue([
           { _id: 'd1', name: 'Dr. A', areaName: 'Varanasi Central', category: 'A', latitude: 25.31, longitude: 82.97 },
           { _id: 'd2', name: 'Dr. B', areaName: 'Varanasi Central', category: 'B', latitude: 25.32, longitude: 82.98 }
         ])
-      });
+      }));
 
       const res = await request(app)
         .post('/api/medical-reps/507f1f77bcf86cd799439032/optimize-route')
