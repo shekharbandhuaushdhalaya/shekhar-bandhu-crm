@@ -259,3 +259,67 @@ first giving a draft PO a submitted state — which means a status, a screen act
 entry of its own. Doing it halfway (a band check bolted onto the existing route while the
 maker check stays in the route) would leave two authorities for one rule, which is the defect
 W3 was written to remove. It gets its own PR.
+
+---
+
+## W6 — purchase orders move onto the engine
+
+**The blocker I named in W5, and how it dissolved.** I said a purchase order had no waiting
+state to hang a decision on. That was half right: there is no *submit* step, but the approval
+queue has always listed a `draft` order as waiting for approval. A draft PO *is* the waiting
+state — the operator's mental model already had it. So creation raises the request, and no
+status, screen action or queue entry had to be invented.
+
+**A defect this flow exposed in W3, and the fix.**
+
+Migrating a PO would have taken approvals away from the purchase head. `pickBand` falls back
+to `DEFAULT_BAND`, whose only approver role is `admin` — so any flow that adopts the engine
+without a configured policy would suddenly answer "waiting on admin" to the very people who
+approve it today. Requisitions and supplier returns shipped with that hole in W4 and W5; this
+PR closes it for all three.
+
+The rule now: **a decision raised without a policy carries a step that names no role.** The
+caller's route permission stays the gate — exactly what it was before the migration — while
+four eyes still applies, because that check runs before the role check. `role` is no longer
+`required` on a step, and the queue shows a role-free step to anyone holding the permission.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `services/decisionService.js` | role-free step when no policy; `canAct` honours it |
+| `models/Decision.js` | step `role` defaults to empty rather than being required |
+| `services/purchaseOrderApproval.js` | New: raise on creation, mirror the outcome |
+| `models/PurchaseOrder.js` | `decisionId` |
+| `routes/procurement/purchaseOrders.js` | both creation paths raise the request; approve decides through the engine; qualification extracted to `assertVendorQualified` and run on both paths |
+| `services/decisionSubjectSync.js`, `approvalQueueService.js` | PO registered; draft rows carrying a decision are not listed twice |
+
+**A rejection cancels the order.** The PO workflow has no rejection state and the queue never
+offered a reject action. The engine does allow one, so the inbox would have been able to leave
+an order stranded in draft with a rejected decision beside it. A rejected order is cancelled,
+and the reason lives on the decision — the record of why.
+
+**Tests.** `__tests__/purchaseOrderDecisionMigration.test.js`, 10 on real Mongo: the decision
+carries the order and its total (₹26,250); approving records the approver on both records; the
+buyer cannot approve their own; **without a policy the purchase role still approves**; a
+configured band naming only `owner` refuses the purchase head and admits the owner; two
+simultaneous approvals give one 200 and one 409; an unqualified vendor is still refused on the
+engine path (`VENDOR_MATERIAL_NOT_QUALIFIED`, order stays draft); an inbox approval settles the
+order; an inbox rejection cancels it; the queue lists the order once.
+
+`__tests__/decisionConcurrency.test.js` gained the engine-level case: a request raised without
+a policy admits a `finance` actor, and still refuses the person who raised it.
+
+Two existing unit suites needed their mocks brought up to the route's new read
+(`PurchaseOrder.findById` now supports `.lean()`), and the approve route gained
+`validate(poSchemas.purchaseOrderApprove)` because it now reads an optional `comment` — the
+coverage gate caught the missing validation before I did.
+
+**Tests.** Server suite **2106 pass in 363 suites** (W5: 2095 in 362). `eslint` clean,
+`openapi` current.
+
+**Where this leaves the programme.** Three of the twelve approval fields now run on the engine:
+requisitions, supplier returns, purchase orders. The next flow is a choice rather than a
+sequence — the remaining nine are listed in `DECISION_COVERAGE.md` — and the policy console
+(phase 2) can now be built against three real subjects instead of a hypothetical one, which is
+the point at which its screens can be judged.

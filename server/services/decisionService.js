@@ -76,7 +76,9 @@ async function createRequest({
     currency,
     policyId: policy ? policy._id : null,
     status: autoApprove ? 'auto_approved' : 'pending',
-    steps: autoApprove ? [] : buildSteps(band),
+    // Without a configured policy there is no band to name a role, so the step names none:
+    // whoever the route admits may act, and four eyes still applies.
+    steps: autoApprove ? [] : (policy ? buildSteps(band) : [{ order: 1, role: null, status: 'pending' }]),
     currentStep: 0,
     evidence,
     requestedBy,
@@ -104,6 +106,12 @@ function canAct(decision, policy, actor) {
   if (fourEyes && decision.requestedBy && String(decision.requestedBy) === String(actor.id)) {
     return 'the person who raised this cannot approve it';
   }
+  // No policy for this subject means the firm has not said who may approve it, so the
+  // caller's route permission stays the gate — but four eyes above still applies. Reading
+  // the default band's `admin` here instead would quietly take approvals away from the
+  // purchase head the moment a flow moved onto the engine.
+  if (!policy) return null;
+  if (!step.role && !step.userId) return null;
   if (actor.role === 'admin') return null;
   if (step.userId && String(step.userId) === String(actor.id)) return null;
   if (step.role && step.role === actor.role) return null;

@@ -3,7 +3,9 @@ const tenantPlugin = require('../utils/tenantPlugin');
 
 const stepSchema = new mongoose.Schema({
   order: { type: Number, required: true },
-  role: { type: String, required: true },
+  // Empty when the decision was raised without a policy: no band named a role, so the
+  // caller's route permission is the gate. Four eyes still applies.
+  role: { type: String, default: '' },
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   status: { type: String, enum: ['pending', 'approved', 'rejected', 'skipped'], default: 'pending' },
   decidedAt: { type: Date, default: null },

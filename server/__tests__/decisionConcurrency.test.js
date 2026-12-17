@@ -58,6 +58,24 @@ beforeEach(async () => {
   await Promise.all([Decision.deleteMany({}), DecisionPolicy.deleteMany({}), DecisionLog.deleteMany({})]);
 });
 
+describe('a request raised without a policy', () => {
+  test('lets the route permission decide, but still refuses the person who raised it', async () => {
+    const decision = await raise(null);
+    const finance = { id: new mongoose.Types.ObjectId().toString(), role: 'finance' };
+
+    const approved = await asFirm(() => decisionService.decide({ decisionId: decision._id, actor: finance, outcome: 'approve' }));
+    expect(approved.status).toBe('approved');
+    expect(approved.steps[0].role || '').toBe('');
+
+    const second = await raise(null);
+    await expect(asFirm(() => decisionService.decide({
+      decisionId: second._id,
+      actor: { id: String(second.requestedBy), role: 'finance' },
+      outcome: 'approve',
+    }))).rejects.toMatchObject({ status: 403 });
+  });
+});
+
 describe('deciding a request once, even when two people press at the same time', () => {
   test('two simultaneous approvals produce one winner and one conflict', async () => {
     const policy = await policyFor();

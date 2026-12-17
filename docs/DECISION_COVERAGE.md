@@ -252,6 +252,12 @@ from the vendor, and without the owner becoming a systems administrator.
    approval). Migrate the twelve existing approval fields onto it. Nothing else on this
    page is possible without it.
 
+   *Step 1d, done:* purchase orders go through the engine too. Creating one raises the
+   request, so a draft is what the queue already shows; approving from the order screen or
+   the inbox settles both, and a rejection cancels the order because the workflow has no
+   rejection state. Vendor qualification stays in the route: it is a domain rule, not a
+   question of who may approve.
+
    *Step 1c, done:* supplier returns go through the engine too. The return and its decision
    are created in one transaction, reviewing from either screen settles both, and the queue
    lists a migrated return once. Their bands are role-based only: a return carries a quantity

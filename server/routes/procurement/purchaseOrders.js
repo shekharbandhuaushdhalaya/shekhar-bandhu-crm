@@ -33,6 +33,7 @@ const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const supplierReturnApproval = require('../../services/supplierReturnApproval');
+const purchaseOrderApproval = require('../../services/purchaseOrderApproval');
 const decisionService = require('../../services/decisionService');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
@@ -57,6 +58,9 @@ const poSchemas = {
     decision: z.string().optional(),
     reviewNotes: z.string().optional(),
     rejectionReason: z.string().optional(),
+  }).passthrough().default({}),
+  purchaseOrderApprove: z.object({
+    comment: z.string().max(2000).optional(),
   }).passthrough().default({}),
   supplierReturnDispatch: z.object({ dispatchRef: z.string().optional() }).passthrough().default({}),
   supplierReturnResolve: z.object({
@@ -224,6 +228,11 @@ router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchem
         requisition.status = 'converted';
         requisition.purchaseOrderId = created._id;
         await requisition.save({ session });
+        await purchaseOrderApproval.openDecision({
+          purchaseOrder: created,
+          user: { id: req.user?.id || req.user?._id, name: req.user?.name || 'System' },
+          session,
+        });
         return created;
       });
       req.io?.emit('po_updated', { type: 'created', id: po._id });
@@ -274,17 +283,64 @@ router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchem
       totalAmount: Number((subtotal + taxAmount).toFixed(2)), status: 'draft', notes,
       createdBy: req.user?.name || 'System', createdByUserId: req.user?.id || null
     });
+    await purchaseOrderApproval.openDecision({
+      purchaseOrder: po,
+      user: { id: req.user?.id || req.user?._id, name: req.user?.name || 'System' },
+    });
     req.io?.emit('po_updated', { type: 'created', id: po._id });
     res.status(201).json(po);
   } catch (err) { res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to complete the purchase order operation'), ...(err.code ? { code: err.code } : {}) }); }
 });
 
 
-router.patch('/:id/approve', authorize('vendor:edit'), idempotency, async (req, res) => {
+// Qualification is a domain rule, not a question of authority: it runs before the engine is
+// asked who may approve, and on both the engine path and the legacy one.
+async function assertVendorQualified(po, session = null) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  for (const item of (po.items || []).filter(line => line.rawMaterialId)) {
+    const query = VendorQualification.findOne({
+      vendorId: po.vendorId, qualificationStatus: 'approved',
+      verifiedByUserId: { $ne: null }, verifiedAt: { $ne: null },
+      nextAuditDue: { $gte: today }, rawMaterialIds: item.rawMaterialId
+    });
+    if (session) query.session(session);
+    const qualified = await query.lean();
+    if (!qualified) throw Object.assign(
+      new Error('Vendor has no current approved qualification for raw material ' + item.name),
+      { statusCode: 409, code: 'VENDOR_MATERIAL_NOT_QUALIFIED', rawMaterialId: item.rawMaterialId }
+    );
+  }
+}
+
+router.patch('/:id/approve', authorize('vendor:edit'), idempotency, validate(poSchemas.purchaseOrderApprove), async (req, res) => {
   try {
     const approverId = req.user?.id || req.user?._id;
     if (!approverId) return res.status(403).json({ error: 'Authenticated approver identity is required' });
     const approverName = req.user?.name || req.user?.email || 'Approver';
+
+    const existing = await PurchaseOrder.findById(req.params.id).lean();
+    if (!existing) throw Object.assign(new Error('Purchase Order not found'), { statusCode: 404 });
+    if (existing.status !== 'draft') throw Object.assign(new Error('Only draft purchase orders can be approved'), { statusCode: 409, code: 'PO_APPROVAL_CONFLICT' });
+    if (existing.decisionId) {
+      await assertVendorQualified(existing);
+      const made = await decisionService.decide({
+        decisionId: existing.decisionId,
+        actor: { id: approverId, role: req.user?.role },
+        outcome: 'approve',
+        comment: String((req.body && req.body.comment) || ''),
+      });
+      if (made.status !== 'approved') {
+        // A multi-step policy: this approval moved the order on but did not settle it.
+        req.io?.emit('po_updated', { type: 'approval_step', id: existing._id });
+        return res.json({ ...existing, decisionStatus: made.status, decisionStep: made.currentStep });
+      }
+      const mirrored = await purchaseOrderApproval.mirrorOutcome({ decision: made, actor: { id: approverId, name: approverName }, outcome: 'approve' });
+      if (!mirrored) throw Object.assign(new Error('Purchase order changed while approval was being prepared; reload and review it again'), { statusCode: 409, code: 'PO_APPROVAL_CONFLICT' });
+      req.io?.emit('po_updated', { type: 'approved', id: mirrored._id });
+      return res.json(mirrored);
+    }
+
     const approvedPo = await withTransaction(async session => {
       const po = await PurchaseOrder.findById(req.params.id).session(session);
       if (!po) throw Object.assign(new Error('Purchase Order not found'), { statusCode: 404 });
@@ -292,19 +348,7 @@ router.patch('/:id/approve', authorize('vendor:edit'), idempotency, async (req, 
       if (po.createdByUserId && String(po.createdByUserId) === String(approverId)) {
         throw Object.assign(new Error('Purchase order creator cannot approve their own purchase order'), { statusCode: 403, code: 'PO_MAKER_CHECKER_REQUIRED' });
       }
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      for (const item of (po.items || []).filter(line => line.rawMaterialId)) {
-        const qualified = await VendorQualification.findOne({
-          vendorId: po.vendorId, qualificationStatus: 'approved',
-          verifiedByUserId: { $ne: null }, verifiedAt: { $ne: null },
-          nextAuditDue: { $gte: today }, rawMaterialIds: item.rawMaterialId
-        }).session(session).lean();
-        if (!qualified) throw Object.assign(
-          new Error('Vendor has no current approved qualification for raw material ' + item.name),
-          { statusCode: 409, code: 'VENDOR_MATERIAL_NOT_QUALIFIED', rawMaterialId: item.rawMaterialId }
-        );
-      }
+      await assertVendorQualified(po, session);
       const filter = { _id: po._id, status: 'draft' };
       if (po.updatedAt) filter.updatedAt = po.updatedAt;
       const updated = await PurchaseOrder.findOneAndUpdate(filter, {
@@ -319,7 +363,7 @@ router.patch('/:id/approve', authorize('vendor:edit'), idempotency, async (req, 
     req.io?.emit('po_updated', { type: 'approved', id: approvedPo._id });
     res.json(approvedPo);
   } catch (err) {
-    res.status(err.statusCode || 500).json({ error: safeMessage(err, 'Unable to complete the purchase order operation'), ...(err.code ? { code: err.code } : {}) });
+    res.status(err.statusCode || err.status || 500).json({ error: safeMessage(err, 'Unable to complete the purchase order operation'), ...(err.code ? { code: err.code } : {}) });
   }
 });
 
