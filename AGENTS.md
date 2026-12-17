@@ -178,3 +178,18 @@ The refresh cookie is set on the API origin with `path=/api/auth`, so a browser 
 different origin (the static export on `127.0.0.1:12001`, say) never sends it back. Every
 hard page load therefore lands on the sign-in form and the session lives only in memory —
 sign in once and move between screens with in-app links, not the address bar.
+
+## Feature flags and credit control
+
+`server/utils/featureFlags.js` reads each switch from the environment, and a switch is on
+only for an exact value — a typo leaves the feature off rather than half on. The live ones:
+`LEDGER_COGS_ENABLED` and `CREDIT_CONTROL_MODE` (`off` | `warn` | `block`, default `off`);
+`LEDGER_PRODUCTION_POSTING_ENABLED` arrives with the production-posting PR.
+
+Credit control has three entry points that must stay in step: challan creation, the Sales
+Workspace fulfil path (`salesOrderService.createDraftFulfillment`), and challan finalize —
+the last is the one that moves stock, so it re-checks even when the draft passed. All three
+call `creditControlService.assessDispatch`; none of them re-implements the rules. A blocked
+dispatch answers `409` with `code: 'CREDIT_BLOCKED'` and a `reasons` array; the client turns
+that into one sentence through `admin-crm/utils/creditBlock.ts` rather than showing
+"Request failed".

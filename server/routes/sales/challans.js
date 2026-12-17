@@ -19,6 +19,7 @@ const { withTransaction } = require('../../utils/withTransaction');
 const { financialYearIST } = require('../../utils/istDate');
 const logger = require('../../utils/logger');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
+const { assessDispatch } = require('../../services/creditControlService');
 
 const challanDocSchemas = {
   addDocument: z.object({
@@ -154,6 +155,29 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), i
       data.partyName = customer.company || customer.name || data.partyName;
       data.gstin = data.gstin || customer.gstin || '';
       data.stateOfSupply = data.stateOfSupply || customer.state || '';
+
+      const credit = await assessDispatch({
+        customer,
+        order,
+        amount: Number(data.nettTotal || 0) || Number(order.totalAmount || 0),
+      });
+      if (credit.blocked) {
+        return res.status(409).json({
+          error: credit.reasons[0]?.message || 'This dispatch is on hold.',
+          code: 'CREDIT_BLOCKED',
+          reasons: credit.reasons,
+        });
+      }
+      if (credit.record) {
+        data.creditAssessment = credit.record;
+        if (credit.release) {
+          data.creditRelease = {
+            decisionId: credit.release._id,
+            approvedAt: credit.release.decidedAt || null,
+            reasons: credit.reasons.map(reason => reason.code),
+          };
+        }
+      }
     }
 
     if (typeof data.warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(data.warehouseId)) {
@@ -291,6 +315,32 @@ router.patch('/:id/finalize', authorize('challan:finalize'), idempotency, async 
 
     if (challan.challanType !== 'sale' && !challan.destinationWarehouseId) {
       return res.status(400).json({ error: 'Destination warehouse is required for a transfer Challan', code: 'DESTINATION_WAREHOUSE_REQUIRED' });
+    }
+
+    // Finalizing is the moment stock leaves, and the credit position can have moved since
+    // the draft was written, so the gate is checked again here.
+    if (challan.challanType === 'sale' && challan.salesOrderId) {
+      const [order, customer] = await Promise.all([
+        Order.findById(challan.salesOrderId),
+        challan.customerId ? Customer.findById(challan.customerId) : null,
+      ]);
+      if (order && customer) {
+        const credit = await assessDispatch({ customer, order, amount: Number(challan.nettTotal || 0) });
+        if (credit.blocked) {
+          return res.status(409).json({
+            error: credit.reasons[0]?.message || 'This dispatch is on hold.',
+            code: 'CREDIT_BLOCKED',
+            reasons: credit.reasons,
+          });
+        }
+        if (credit.record) {
+          challan.creditAssessment = credit.record;
+          challan.creditRelease = credit.release
+            ? { decisionId: credit.release._id, approvedAt: credit.release.decidedAt || null, reasons: credit.reasons.map(reason => reason.code) }
+            : { decisionId: null, approvedAt: null, reasons: [] };
+          await challan.save();
+        }
+      }
     }
 
     const posted = await postChallanInventory(challan, {

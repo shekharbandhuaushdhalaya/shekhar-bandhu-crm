@@ -10,6 +10,7 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { Spacing } from '../../constants/theme';
 import { Order } from '../../utils/api';
 import { formatDate, formatMoneyAuto } from '../../utils/format';
+import { label } from '../../constants/creditControl';
 import { rowKey } from '../../utils/listKey';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createStyles } from './orderStyles';
@@ -21,6 +22,7 @@ export function OrderDetailDrawer({
   onCreateChallan,
   onUpdateStatus,
   onCreateInvoice,
+  onAskForRelease,
 }: {
   order: Order;
   onClose: () => void;
@@ -28,6 +30,7 @@ export function OrderDetailDrawer({
   onCreateChallan: (order: Order) => void;
   onUpdateStatus: (orderId: string, status: 'pending' | 'processing') => void;
   onCreateInvoice: () => void;
+  onAskForRelease: (order: Order) => void;
 }) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
@@ -115,6 +118,14 @@ export function OrderDetailDrawer({
             </TouchableOpacity>
           )}
 
+          {!['fulfilled', 'cancelled', 'delivered'].includes(order.status) && (
+            <WorkspaceButton
+              label={label('askToRelease')}
+              onPress={() => onAskForRelease(order)}
+              variant="secondary"
+              icon="lock-open-outline"
+            />
+          )}
           {order.status === 'pending' && (
             <WorkspaceButton label="Start Processing" onPress={() => onUpdateStatus(order._id, 'processing')} variant="primary" color={colors.warning} icon="cog-outline" />
           )}

@@ -3918,6 +3918,20 @@
         "x-permission": "order:cancel"
       }
     },
+    "/orders/:id/credit-release": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "POST /orders/:id/credit-release",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:edit"
+      }
+    },
     "/orders/:id/invoice": {
       "post": {
         "tags": [

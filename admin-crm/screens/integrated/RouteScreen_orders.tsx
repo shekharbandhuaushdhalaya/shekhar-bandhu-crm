@@ -24,6 +24,8 @@ import { FormField } from '../../components/FormField';
 import { InlineAlert } from '../../components/InlineAlert'
 import { Money } from '../../components/Money';
 import { messageOf } from '../../utils/errorMessage';
+import { label } from '../../constants/creditControl';
+import { useConfirm } from '../../utils/ConfirmContext';
 import { OrderDetailDrawer } from '../../features/orders/OrderDetailDrawer';
 import { createStyles } from '../../features/orders/orderStyles';
 
@@ -68,6 +70,7 @@ export default function OrdersScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { showToast } = useToast();
+  const { confirm } = useConfirm();
   const router = useRouter();
 
   const handleCreateChallan = (order: Order) => {
@@ -107,6 +110,29 @@ export default function OrdersScreen() {
       sub3.remove();
     };
   }, [refreshOrders]);
+
+  const handleAskForRelease = (order: Order) => {
+    confirm({
+      title: label('confirmTitle'),
+      description: label('confirmBody'),
+      confirmLabel: label('confirmAction'),
+      iconName: 'lock-open-outline',
+      onConfirm: async () => {
+        try {
+          await api.requestJson(`/orders/${order._id}/credit-release`, {
+            method: 'POST',
+            headers: { 'Idempotency-Key': `ui-credit-release-${order._id}` },
+            body: JSON.stringify({}),
+          });
+          showToast(label('asked'), 'success');
+          setSelectedOrder(null);
+          await list.refresh();
+        } catch (err) {
+          showToast(messageOf(err, label('failed')), 'error');
+        }
+      },
+    });
+  };
 
   const handleUpdateStatus = async (id: string, newStatus: 'pending' | 'processing') => {
     setActionLoading(id);
@@ -366,6 +392,7 @@ export default function OrdersScreen() {
           onCreateChallan={handleCreateChallan}
           onUpdateStatus={handleUpdateStatus}
           onCreateInvoice={() => setSelectedOrder(null)}
+          onAskForRelease={handleAskForRelease}
         />
       )}
 

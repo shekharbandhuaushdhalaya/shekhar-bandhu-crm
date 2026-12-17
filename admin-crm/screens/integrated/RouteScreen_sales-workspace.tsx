@@ -6,6 +6,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { View, ScrollView, RefreshControl, FlatList, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { messageOf } from '../../utils/errorMessage';
+import { creditBlockMessage, isCreditBlock } from '../../utils/creditBlock';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api } from '../../utils/api';
 import { Spacing, getStatusTone } from '../../constants/theme';
@@ -254,7 +255,7 @@ export default function SalesWorkspace() {
       await load();
       showToast(`Challan prepared: ${out.challan.challanNo} is a draft. Review and finalize it to move stock.`, 'success');
     } catch (error: unknown) {
-      showToast(`Fulfillment: ${messageOf(error, 'Request failed')}`, 'error');
+      showToast(isCreditBlock(error) ? creditBlockMessage(error, 'This dispatch is on hold.') : `Fulfillment: ${messageOf(error, 'Request failed')}`, 'error');
     } finally { setBusyAction(''); }
   };
 

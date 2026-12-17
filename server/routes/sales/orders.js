@@ -12,10 +12,18 @@ const schemas = require('../../validation/schemas');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
+const Customer = require('../../models/Customer');
+const DecisionPolicy = require('../../models/DecisionPolicy');
+const decisionService = require('../../services/decisionService');
+const { approvalReason, evaluate, findRelease } = require('../../services/creditControlService');
 
 const orderSchemas = {
   status: z.object({ status: z.string().optional() }).passthrough().default({}),
   reject: z.object({ reason: z.string().optional() }).passthrough().default({}),
+  creditRelease: z.object({
+    note: z.string().max(2000).optional(),
+    expiresAt: z.string().datetime().optional(),
+  }).passthrough().default({}),
 };
 
 const router = express.Router();
@@ -168,6 +176,58 @@ router.put('/:id', authorize('order:edit'), validate(schemas.orderSchema.partial
     if (req.io) req.io.emit('order_updated', { type: 'updated', id: order._id });
     res.json(order);
   } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the order request' }); }
+});
+
+/**
+ * Ask for a recorded release of whatever is holding this order. The answer is a Decision
+ * in the existing inbox: the person who raised the order cannot approve it, and the
+ * dispatch reads that approval instead of a free-text note.
+ */
+router.post('/:id/credit-release', authorize('order:edit'), idempotency, validate(orderSchemas.creditRelease), async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ error: 'Order not found', code: 'ORDER_NOT_FOUND' });
+    if (['cancelled', 'fulfilled', 'delivered'].includes(order.status)) {
+      return res.status(409).json({ error: `Order is ${order.status} and cannot be released`, code: 'ORDER_NOT_RELEASABLE' });
+    }
+    const customer = await Customer.findById(order.customerId);
+    if (!customer) return res.status(404).json({ error: 'Customer not found', code: 'CUSTOMER_NOT_FOUND' });
+
+    const amount = Number(order.totalAmount || 0);
+    const assessment = await evaluate({ customer, amount });
+    const reasons = [...assessment.reasons];
+    const orderReason = approvalReason(order);
+    if (orderReason) reasons.unshift(orderReason);
+
+    if (!reasons.length) {
+      return res.status(409).json({ error: 'Nothing is holding this order, so there is nothing to release', code: 'NOTHING_TO_RELEASE' });
+    }
+
+    const existing = await findRelease({ orderId: order._id, amount });
+    if (existing) return res.json({ decision: existing, reasons, alreadyReleased: true });
+
+    const policy = await DecisionPolicy.findOne({ subjectType: 'credit_release', isActive: true }).lean();
+    const decision = await decisionService.createRequest({
+      type: 'credit_release',
+      subjectModel: 'Order',
+      subjectId: order._id,
+      subjectLabel: order.orderNo || String(order._id),
+      amount,
+      evidence: {
+        reasons,
+        credit: assessment.credit,
+        licence: assessment.licence,
+        hold: assessment.hold,
+        balance: assessment.balance,
+        coversAll: true,
+        note: typeof req.body?.note === 'string' ? req.body.note.slice(0, 2000) : '',
+        expiresAt: req.body?.expiresAt || null,
+      },
+      requestedBy: req.user?.id || req.user?._id || null,
+      policy,
+    });
+    res.status(201).json({ decision, reasons });
+  } catch (error) { sendInternalError(error, req, res); }
 });
 
 router.patch('/:id/approve', authorize('order:approve'), idempotency, async (req, res) => {

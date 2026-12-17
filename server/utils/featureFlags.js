@@ -15,4 +15,14 @@ function cogsEnabled(env = process.env) {
   return readFlag(env, 'LEDGER_COGS_ENABLED');
 }
 
-module.exports = { cogsEnabled, readFlag };
+/**
+ * Credit control at dispatch. 'off' keeps the pre-W1 behaviour, 'warn' records the
+ * assessment on the document without holding it, 'block' refuses the dispatch until a
+ * credit_release Decision exists for that order.
+ */
+function creditControlMode(env = process.env) {
+  const mode = String(env?.CREDIT_CONTROL_MODE ?? '').trim().toLowerCase();
+  return ['warn', 'block'].includes(mode) ? mode : 'off';
+}
+
+module.exports = { cogsEnabled, creditControlMode, readFlag };
