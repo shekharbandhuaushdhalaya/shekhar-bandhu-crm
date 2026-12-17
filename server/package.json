@@ -11,6 +11,7 @@
     "migrate:production": "node scripts/migrate-production.js",
     "migrate:line-clearance-phases": "node scripts/migrate-line-clearance-phases.js",
     "backup:database": "node scripts/backup-database.js",
+    "audit:stock-level": "node scripts/stock-level-audit.js",
     "restore:database": "node scripts/restore-database.js",
     "drill:restore": "node scripts/drill-restore.js",
     "reset:dev": "node scripts/reset-dev-db.js",

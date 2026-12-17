@@ -817,3 +817,51 @@ inbox and appears in history.
 
 **Next.** Phase 4 should start with `Product.stockLevel`: one field, two units, and every
 inventory number downstream of it.
+
+---
+
+## W16 — one field, two units, and the audit before the flip
+
+The plan for phase 4 was to migrate `Product.stockLevel`. I started with the audit I said I would
+do first, and the audit changed the plan.
+
+**What the field actually is.** Eight writers, and all eight move it in boxes: stock receipts,
+manual adjustments, write-offs, GRN receipts, challan transfers, sale reversals, production
+receipts, and the disposal added in W14. The field is not random. It is boxes, everywhere.
+
+**What the readers think it is.** Three of them — the compliance dashboard, analytics, and the
+nightly low-stock notification — compare it against `minReorder` as though it were pieces. Two
+others, the reorder rule and the inventory alerts, do not read the field at all: they sum the lots
+in pieces, which is the correct thing. So the firm has two low-stock answers that disagree by a
+factor of `packing`. For a product packed ten to a box, the dashboard says 3 and the reorder rule
+says 30.
+
+**Why boxes cannot win.** A product's lots can carry different packing sizes. Two boxes of ten and
+three boxes of four is five boxes and thirty-two pieces; five boxes is not a stock figure, it is a
+count of unlike containers. Pieces are the only unit that adds up, which is why `baseQtyOf` exists.
+
+**So I built the measurement, not the migration.** `services/productStockService.js` audits every
+product — cache, lots in boxes, lots in pieces, and a verdict — and repairs the cache from the
+lots in pieces, dry run by default, skipping any product whose lot has unknown packing rather than
+counting it as zero. `GET /api/inventory/stock-level-audit`,
+`POST /api/inventory/stock-level-audit/repair`, and `npm run audit:stock-level [-- --apply]`.
+
+**Why not flip the writers now.** If the eight writers change unit in the same commit as the audit,
+the audit's findings stop being verifiable: after the flip there is no way to separate drift the
+flip caused from drift that was already there. The honest order is measure, repair, then flip one
+writer at a time with the slot-versus-ledger reconciliation run after each. That order is written
+down in `docs/STOCK_LEVEL_AUDIT.md` with the evidence behind it.
+
+**Tests.** `__tests__/productStockAudit.test.js`, 12: a figure matching boxes is called boxes and
+one matching pieces is called pieces; a figure matching neither is called neither rather than
+rounded into one; lots with different packing sizes are reported in both units so the box count
+cannot be mistaken for a total; an unconvertible lot makes the product ambiguous, not zero; only
+approved and market-released stock counts as sellable; the repair is a dry run unless asked, is
+idempotent, and never zeroes an unconvertible product; and the routes answer and validate.
+
+**Tests.** Server suite **2218 pass in 373 suites** (W15: 2206 in 372). `openapi.json` regenerated.
+The route-validation gate caught the repair route shipping without a body schema — added.
+
+**Next.** Run the audit against real data and read the verdict summary. If the `neither` count is
+large, there is a writer this audit has not found, and that is worth knowing before anything is
+rewritten.

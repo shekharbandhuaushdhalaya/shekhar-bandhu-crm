@@ -2692,6 +2692,34 @@
         "x-permission": "inventory:view"
       }
     },
+    "/inventory/stock-level-audit": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Which unit is Product.stockLevel actually in? Read-only, per product, with the evidence.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory/stock-level-audit/repair": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Rewrites the cache from the lots, in pieces. Dry run unless `apply` is true.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
     "/inventory/transfers": {
       "get": {
         "tags": [
