@@ -120,6 +120,12 @@ Gates run on this branch:
 | `node scripts/update-readme-counts.js --check` | current: 358 server suites, 59 client test files |
 | `node scripts/check-doc-links.js` | 6 documents' cited paths exist, 78 documents' `.md` links resolve |
 
+Merge order: this branch is cut from `origin/main` and describes production posting as absent,
+because that code lives on `ws/phaseA-production-ledger`. If Phase A merges first, change that row
+in `docs/OPERATION_COVERAGE.md` back to "partial — behind `LEDGER_PRODUCTION_POSTING_ENABLED`" and
+cite `server/__tests__/productionPosting.test.js`; it is the only intentional overlap between the
+two branches.
+
 What this phase does **not** claim: the remaining 80 unbounded reads are not fixed. They are
 counted, ratcheted, and named in `server/__tests__/unboundedReadBaseline.json` so a later
 change cannot add to them silently. `routes/analytics/analytics.js` (6) and
