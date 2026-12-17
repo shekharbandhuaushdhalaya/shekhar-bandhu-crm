@@ -7,13 +7,11 @@ const { respondWithError } = require('../../utils/httpErrors');
 
 const router = express.Router();
 
+// Shape only. Which keys a rule accepts is the rule's own business, checked in
+// automationRules.updateRule against that rule's strict schema.
 const rulePatchSchema = z.object({
   enabled: z.boolean().optional(),
-  config: z.object({
-    warningDays: z.number().int().min(1).max(365).optional(),
-    includeQcStatus: z.array(z.enum(['approved', 'under_test', 'rejected'])).optional(),
-    minQty: z.number().min(0).optional(),
-  }).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
 });
 
 router.get('/rules', authorize('decision:view'), async (req, res) => {

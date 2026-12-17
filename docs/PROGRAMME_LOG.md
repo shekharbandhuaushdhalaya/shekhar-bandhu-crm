@@ -436,3 +436,53 @@ reports what it did.
 
 **Next.** Dunning and the payment run are the same shape — a scheduled rule raising decisions
 under a policy — and the registry is now the place to add them.
+
+---
+
+## W9 — dunning, and rules that can be added without touching each other
+
+**The rule.** `dunning` scans finalised sale invoices whose due date is older than a
+configured grace period and whose balance is above a configured floor, and raises one
+`dunning` decision per invoice carrying the balance, the days overdue, the ageing band and the
+action that band suggests — reminder call, written reminder, hold new orders, hold credit and
+start recovery.
+
+**The bands are the report's bands.** `b0_30`, `b31_60`, `b61_90`, `b90_plus`, the same four
+the ageing report uses, so a conversation about a customer and a report about a customer
+describe the same thing.
+
+**Idempotence is per band, not per invoice.** An invoice already waiting on a decision for its
+current band is skipped. An invoice that drifts from `b0_30` into `b61_90` is asked about
+again, because the suggested action changed and the earlier decision answered a different
+question. That is the one place this differs from the expiry watch, and it is deliberate.
+
+**Purchase invoices are out.** Collecting from a supplier is a different conversation with a
+different owner; `type: 'sale'` is the filter.
+
+**Rules now carry their own config schema.** `expiry_watch` accepted `warningDays` because a
+shared zod object said so, and adding `dunning` to that object would have quietly let every
+rule accept every other rule's fields. Each rule module exports a strict `configSchema` and a
+`configFields` list; the route validates the body's shape, the registry validates against that
+rule's schema, and the screen renders whatever fields the rule declares instead of a
+hard-coded "warning window". A field from another rule is now a 400 rather than a silent no-op.
+
+**Tests.** `__tests__/automationDunning.test.js`, 11 on real Mongo: an overdue invoice raises
+with its band and suggested action; an invoice inside the grace period does not; only the
+unpaid balance is asked about (₹25,000 invoiced, ₹20,000 paid, ₹5,000 raised); a paid invoice
+is not examined at all; a balance below the floor is skipped; a second run raises nothing; an
+invoice that moves into a worse band is asked about again; the band boundaries match the
+report; the configured collection policy supplies the approver; purchase invoices are outside
+the rule; and a config field belonging to another rule is refused.
+
+The route-validation gate caught my first attempt at per-rule validation, because it was
+hidden inside a middleware the gate could not see. The body shape is now validated at the
+route and the rule's own schema in the service — both are real checks, and the gate can read
+one of them.
+
+**Tests.** Server suite **2145 pass in 366 suites** (W8: 2134 in 365). Client 350 pass,
+`tsc --noEmit` and `eslint` clean.
+
+**Next.** The payment run and reorder follow the same shape. Reorder is the more interesting
+of the two: `RawMaterial.minReorder` and `Product.minReorderLevel` are already checked by the
+notification job, so the question there is the same one the expiry watch answered — who owns
+the consequence.

@@ -1,3 +1,4 @@
+const { z } = require('zod');
 const InventoryEntry = require('../../models/InventoryEntry');
 const Decision = require('../../models/Decision');
 const DecisionPolicy = require('../../models/DecisionPolicy');
@@ -12,6 +13,16 @@ const DEFAULTS = {
   includeQcStatus: ['approved'],
   minQty: 1,
 };
+
+const configSchema = z.object({
+  warningDays: z.number().int().min(1).max(365).optional(),
+  includeQcStatus: z.array(z.enum(['approved', 'under_test', 'rejected'])).optional(),
+  minQty: z.number().min(0).optional(),
+}).strict();
+
+const configFields = [
+  { key: 'warningDays', label: 'Warning window in days', kind: 'integer' },
+];
 
 function configOf(rule) {
   const config = (rule && rule.config) || {};
@@ -91,4 +102,4 @@ async function run({ rule, now = new Date() }) {
   return summary;
 }
 
-module.exports = { SUBJECT_TYPE, DEFAULTS, configOf, valueOf, run };
+module.exports = { SUBJECT_TYPE, DEFAULTS, configSchema, configFields, configOf, valueOf, run };

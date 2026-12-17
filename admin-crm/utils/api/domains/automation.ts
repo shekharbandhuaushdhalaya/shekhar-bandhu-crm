@@ -1,10 +1,12 @@
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey } from '../core';
 
-export type AutomationRuleConfig = {
-  warningDays?: number;
-  includeQcStatus?: ('approved' | 'under_test' | 'rejected')[];
-  minQty?: number;
+export type AutomationRuleConfig = Record<string, number | string[] | undefined>;
+
+export type AutomationConfigField = {
+  key: string;
+  label: string;
+  kind: 'integer' | 'number';
 };
 
 export type AutomationRule = {
@@ -14,6 +16,7 @@ export type AutomationRule = {
   subjectType: string;
   enabled: boolean;
   config: AutomationRuleConfig;
+  configFields: AutomationConfigField[];
   lastRunAt: string | null;
   lastRunSummary: {
     examined: number;

@@ -1,5 +1,6 @@
 const AutomationRule = require('../models/AutomationRule');
 const expiryWatch = require('./rules/expiryWatch');
+const dunning = require('./rules/dunning');
 
 /**
  * The rules a firm can turn on. Each entry names the policy subject it raises under, so the
@@ -11,7 +12,18 @@ const REGISTRY = {
     description: 'Raises a disposal decision for every lot inside the warning window, so an expiring batch has an owner instead of a notification.',
     subjectType: expiryWatch.SUBJECT_TYPE,
     defaults: expiryWatch.DEFAULTS,
+    configSchema: expiryWatch.configSchema,
+    configFields: expiryWatch.configFields,
     run: expiryWatch.run,
+  },
+  dunning: {
+    label: 'Overdue customer invoices',
+    description: 'Raises a collection decision for each overdue invoice past the grace period, in the same ageing buckets as the report.',
+    subjectType: dunning.SUBJECT_TYPE,
+    defaults: dunning.DEFAULTS,
+    configSchema: dunning.configSchema,
+    configFields: dunning.configFields,
+    run: dunning.run,
   },
 };
 
@@ -33,7 +45,13 @@ async function ensureRules() {
 
 async function listRules() {
   const rules = await ensureRules();
-  return rules.map((rule) => ({ ...rule, ...REGISTRY[rule.type] ? { label: REGISTRY[rule.type].label, description: REGISTRY[rule.type].description, subjectType: REGISTRY[rule.type].subjectType } : {} }));
+  return rules.map((rule) => ({
+    ...rule,
+    label: REGISTRY[rule.type].label,
+    description: REGISTRY[rule.type].description,
+    subjectType: REGISTRY[rule.type].subjectType,
+    configFields: REGISTRY[rule.type].configFields,
+  }));
 }
 
 async function updateRule(type, patch) {
@@ -41,9 +59,26 @@ async function updateRule(type, patch) {
   await ensureRules();
   const set = {};
   if (patch.enabled !== undefined) set.enabled = Boolean(patch.enabled);
-  if (patch.config !== undefined) set.config = { ...REGISTRY[type].defaults, ...patch.config };
+  if (patch.config !== undefined) {
+    // Validated here as well as in the route: a job or a script can call this directly.
+    const parsed = REGISTRY[type].configSchema.safeParse(patch.config);
+    if (!parsed.success) {
+      throw Object.assign(new Error('Invalid rule config'), {
+        status: 400,
+        code: 'VALIDATION_ERROR',
+        fields: parsed.error.flatten().fieldErrors,
+      });
+    }
+    set.config = { ...REGISTRY[type].defaults, ...parsed.data };
+  }
   const rule = await AutomationRule.findOneAndUpdate({ type }, { $set: set }, { new: true, runValidators: true });
-  return { ...rule.toObject(), label: REGISTRY[type].label, subjectType: REGISTRY[type].subjectType };
+  return {
+    ...rule.toObject(),
+    label: REGISTRY[type].label,
+    description: REGISTRY[type].description,
+    subjectType: REGISTRY[type].subjectType,
+    configFields: REGISTRY[type].configFields,
+  };
 }
 
 /**

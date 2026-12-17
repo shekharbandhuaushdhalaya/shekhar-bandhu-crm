@@ -166,9 +166,10 @@ describe('the rule routes', () => {
   test('a rule appears on first read, disabled, with its defaults', async () => {
     const response = await asFirm(() => request(app).get('/api/automation/rules'));
     expect(response.status).toBe(200);
-    expect(response.body).toHaveLength(1);
-    expect(response.body[0]).toMatchObject({ type: 'expiry_watch', enabled: false, label: 'Lots nearing expiry' });
-    expect(response.body[0].config.warningDays).toBe(90);
+    const rule = response.body.find((entry) => entry.type === 'expiry_watch');
+    expect(rule).toMatchObject({ enabled: false, label: 'Lots nearing expiry' });
+    expect(rule.config.warningDays).toBe(90);
+    expect(rule.configFields).toEqual([{ key: 'warningDays', label: 'Warning window in days', kind: 'integer' }]);
   });
 
   test('a rule can be turned on and reconfigured', async () => {
@@ -187,7 +188,7 @@ describe('the rule routes', () => {
   });
 
   test('an unknown rule is a 404 rather than a silent no-op', async () => {
-    const response = await asFirm(() => request(app).post('/api/automation/rules/dunning/run'));
+    const response = await asFirm(() => request(app).post('/api/automation/rules/payment_run/run'));
     expect(response.status).toBe(404);
     expect(response.body.code).toBe('AUTOMATION_RULE_UNKNOWN');
   });

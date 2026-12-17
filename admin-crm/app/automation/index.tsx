@@ -33,7 +33,7 @@ export default function AutomationScreen() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState('');
-  const [warningDays, setWarningDays] = useState<Record<string, string>>({});
+  const [configDraft, setConfigDraft] = useState<Record<string, Record<string, string>>>({});
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -42,7 +42,10 @@ export default function AutomationScreen() {
       .then(next => {
         if (!active) return;
         setRules(next);
-        setWarningDays(Object.fromEntries(next.map(rule => [rule.type, String(rule.config?.warningDays ?? '')])));
+        setConfigDraft(Object.fromEntries(next.map(rule => [
+          rule.type,
+          Object.fromEntries((rule.configFields || []).map(field => [field.key, String(rule.config?.[field.key] ?? '')])),
+        ])));
         setError('');
       })
       .catch(loadError => {
@@ -51,7 +54,11 @@ export default function AutomationScreen() {
     return () => { active = false; };
   }, [reloadKey]);
 
-  const saveRule = async (rule: AutomationRule, patch: { enabled?: boolean; config?: { warningDays?: number } }) => {
+  const setConfigValue = (type: string, key: string, value: string) => {
+    setConfigDraft(current => ({ ...current, [type]: { ...current[type], [key]: value } }));
+  };
+
+  const saveRule = async (rule: AutomationRule, patch: { enabled?: boolean; config?: Record<string, number> }) => {
     if (busy) return;
     setBusy(rule.type);
     setNotice('');
@@ -101,27 +108,32 @@ export default function AutomationScreen() {
             </View>
             <Text style={styles.cardBody}>{rule.description}</Text>
             <Text style={styles.muted}>Raises {rule.subjectType} requests</Text>
-            <View style={styles.inlineRow}>
-              <View style={styles.grow}>
-                <FormField label="Warning window in days" tight>
-                  <AppTextInput
-                    value={warningDays[rule.type] ?? ''}
-                    onChangeText={value => setWarningDays(current => ({ ...current, [rule.type]: value }))}
-                    keyboardType="numeric"
-                    editable={canManage && !busy}
-                    accessibilityLabel={`${rule.label} warning window in days`}
-                  />
-                </FormField>
-              </View>
-              <View style={styles.alignEnd}>
+            {(rule.configFields || []).map(field => (
+              <FormField key={field.key} label={field.label} tight>
+                <AppTextInput
+                  value={configDraft[rule.type]?.[field.key] ?? ''}
+                  onChangeText={value => setConfigValue(rule.type, field.key, value)}
+                  keyboardType="numeric"
+                  editable={canManage && !busy}
+                  accessibilityLabel={`${rule.label} ${field.label}`}
+                />
+              </FormField>
+            ))}
+            {canManage && (rule.configFields || []).length ? (
+              <View style={styles.cardActions}>
                 <WorkspaceButton
-                  label="Save window"
+                  label="Save settings"
                   variant="secondary"
-                  disabled={!canManage || Boolean(busy)}
-                  onPress={() => saveRule(rule, { config: { warningDays: Number(warningDays[rule.type]) } })}
+                  disabled={Boolean(busy)}
+                  onPress={() => saveRule(rule, {
+                    config: Object.fromEntries((rule.configFields || []).map(field => [
+                      field.key,
+                      Number(configDraft[rule.type]?.[field.key] ?? 0),
+                    ])),
+                  })}
                 />
               </View>
-            </View>
+            ) : null}
             <Text style={styles.muted}>{describeRun(rule)}</Text>
             {canManage ? (
               <View style={styles.cardActions}>
@@ -153,9 +165,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   cardTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
   cardBody: { ...Typography.bodySm, color: colors.text.secondary },
-  inlineRow: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.sm },
-  grow: { flex: 1 },
-  alignEnd: { paddingBottom: 2 },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
   empty: { alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.xl },
   emptyTitle: { ...Typography.body, color: colors.text.primary },
