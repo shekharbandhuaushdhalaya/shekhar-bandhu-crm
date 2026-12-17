@@ -2622,6 +2622,34 @@
         "x-permission": "inventory:view"
       }
     },
+    "/inventory/reconciliation/run": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "drift. Nothing is repaired.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/inventory/reconciliation/runs": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "list, not an export.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
     "/inventory/transfers": {
       "get": {
         "tags": [

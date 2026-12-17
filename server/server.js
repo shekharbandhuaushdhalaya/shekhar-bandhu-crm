@@ -32,6 +32,7 @@ setIo(io);
 const { startWorker, stopWorker } = require('./services/jobQueue');
 require('./services/notificationJobs');
 require('./services/automationJobs');
+require('./services/reconciliationJob');
 let serverStarted = false;
 function startApplication() {
   if (serverStarted) return;
@@ -165,6 +166,17 @@ mongoose
           });
         }
       }).catch(err => logger.error('❌ Automation rule scheduler failed:', err.message));
+    });
+    // Stock drift check. Read-only, per firm, and recorded, so a discrepancy has a date.
+    cron.schedule('15 3 * * *', () => {
+      withSchedulerLock('inventory-reconcile-daily', 60 * 60 * 1000, async () => {
+        const Firm = require('./models/Firm');
+        const { enqueue } = require('./services/jobQueue');
+        const firms = await Firm.find({}).select('_id').limit(500).lean();
+        for (const firm of firms) {
+          await enqueue('inventory.reconcile', {}, { firmId: firm._id });
+        }
+      }).catch(err => logger.error('❌ Inventory reconciliation scheduler failed:', err.message));
     });
     if (process.env.RUN_STARTUP_MIGRATIONS === 'true') {
       if (config.isProduction) {

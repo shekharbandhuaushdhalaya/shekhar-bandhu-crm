@@ -601,3 +601,60 @@ What is still missing from phase 3, in the order I would take it:
    in as many words, not just a status field.
 3. **A disposal workflow.** `stock_disposal` decisions are recorded and nothing consumes them;
    the stock leaves through a supplier return or an adjustment, which is honest but incomplete.
+
+---
+
+## W12 — the reconciliation report now runs without anybody opening it
+
+**What was already there.** `utils/inventoryReconciliation.js` compares every stock slot against
+the append-only ledger, checks raw-material lots against their own ledger, and finds challans
+posted to stock with no ledger row behind them. It is a good report: read-only, it refuses to
+guess, and it flags its own truncation rather than pretending the sample is the whole.
+
+Its only problem was that it ran when a human opened the screen. Drift found in March and drift
+found today were the same page.
+
+**The pass.** `services/reconciliationJob.js` runs the report, writes a `ReconciliationRun` row,
+and raises one `reconciliation` decision when the counts are non-zero, carrying the counts, how
+much was checked, and a ten-row sample. The job is registered as `inventory.reconcile`, a cron
+enqueues it per firm at 03:15, and `POST /api/inventory/reconciliation/run` runs it on demand.
+
+**A run is recorded even when it finds nothing.** "Checked at 03:15, clean, 4,812 slots and
+9,204 ledger rows" is the sentence that makes the next clean night worth anything. A pass that
+failed is recorded with its error rather than thrown away, so a job that has been broken for a
+week is visible as a week of failed rows rather than as silence.
+
+**Nothing is repaired.** The decision offers three answers — correct the ledger, correct the
+lots, leave it and record why — because a number that moved on its own needs somebody to say
+which side was right. Automatic repair of an accounting figure is not a feature.
+
+**One decision at a time.** Drift is a standing condition, not an event, so an open
+`reconciliation` decision suppresses new ones. When it is settled and the drift is still there,
+the next pass raises a fresh decision, which is the correct reading: somebody looked and it is
+still wrong.
+
+**The screen** gained a "Scheduled checks" panel: the last five passes with their date, counts
+and status, and a Run now button for `inventory:edit`.
+
+**A test I had to write honestly.** The first version of the failure-path test spied on the
+report function, which cannot work because the job destructures it at load time — and a mock
+would have tested the mock. The report function is now an injectable parameter of
+`runReconciliation`, and the test passes a function that throws, exercising the real catch
+block that writes the failed run.
+
+**Tests.** `__tests__/reconciliationJob.test.js`, 9 on real Mongo: a clean firm records a run and
+no decision; drift raises exactly one decision and a second pass raises none; the decision names
+the counts and shows `storedQty 5` against `ledgerQty 0` for the drifted slot; drift that clears
+lets a fresh decision be raised; a failing pass is recorded with its error; the summary caps the
+sample at ten; and on the routes, history answers with what happened, a manual run reports its
+findings, and the history limit is bounded.
+
+**Tests.** Server suite **2177 pass in 369 suites** (W11: 2168 in 368). Client 350 pass,
+`tsc --noEmit` and `eslint` clean.
+
+**Honest limits.** The report caps at 2,000 slots per pass and says so with `truncated`; a firm
+larger than that is checked in part, and the decision carries the flag rather than hiding it.
+Raw-material and finished-goods drift are separate counts because they are separate ledgers, and
+merging them would hide which one moved.
+
+**Next.** Auto-approve bands, and the audit trail they need before they can be trusted.

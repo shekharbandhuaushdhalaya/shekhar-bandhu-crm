@@ -252,6 +252,11 @@ from the vendor, and without the owner becoming a systems administrator.
    approval). Migrate the twelve existing approval fields onto it. Nothing else on this
    page is possible without it.
 
+   *Step 3e, done:* reconciliation on a schedule. The read-only drift report now runs nightly
+   per firm, every pass is recorded in `ReconciliationRun`, and drift raises one
+   `reconciliation` decision naming the counts and a sample of the discrepancies. History at
+   `GET /api/inventory/reconciliation/runs`, on demand at `POST /run`.
+
    *Step 3d, done:* payment run. Vendor bills falling due inside a horizon are batched by
    vendor into one `payment_run` decision, so a run is approved before it is late and the
    policy bands price the approval by the size of the run.
