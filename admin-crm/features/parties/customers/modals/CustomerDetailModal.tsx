@@ -216,31 +216,31 @@ const CustomerDetailBody = ({
             ) : isCash ? (
               <View style={[styles.cdBadge, styles.cdBadgeWarning]}>
                 <Ionicons name="cash" size={11} color={colors.warning} />
-                <Text style={[styles.cdBadgeText, styles.cdBadgeTextWarning]}>Cash Customer</Text>
+                <Text style={[styles.cdBadgeText, styles.cdBadgeTextWarning]}>Cash customer</Text>
               </View>
             ) : (
               <View style={[styles.cdBadge, styles.cdBadgePrimary]}>
                 <Ionicons name="business" size={11} color={colors.primary} />
-                <Text style={[styles.cdBadgeText, styles.cdBadgeTextPrimary]}>GST Customer</Text>
+                <Text style={[styles.cdBadgeText, styles.cdBadgeTextPrimary]}>GST customer</Text>
               </View>
             )}
           </EntityHeader>
 
           <View style={styles.infoGrid}>
             <View style={styles.infoSectionHeader}>
-              <Text style={styles.infoSectionTitle}>General Profile</Text>
+              <Text style={styles.infoSectionTitle}>General profile</Text>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="person" size={16} color={colors.primary} style={styles.infoIcon} />
               <View>
-                <Text style={styles.infoLabel}>Contact Person</Text>
+                <Text style={styles.infoLabel}>Contact person</Text>
                 <Text style={styles.infoValue}>{customer.contactPerson || customer.name || 'N/A'}</Text>
               </View>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="call" size={16} color={colors.success} style={styles.infoIcon} />
               <View>
-                <Text style={styles.infoLabel}>Phone Number</Text>
+                <Text style={styles.infoLabel}>Phone number</Text>
                 <Text style={styles.infoValue}>{customer.phone || 'N/A'}</Text>
               </View>
             </View>
@@ -282,7 +282,7 @@ const CustomerDetailBody = ({
             )}
 
             <View style={styles.infoSectionHeader}>
-              <Text style={styles.infoSectionTitle}>Billing Address</Text>
+              <Text style={styles.infoSectionTitle}>Billing address</Text>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="location" size={16} color={colors.text.muted} style={styles.infoIcon} />
@@ -298,7 +298,7 @@ const CustomerDetailBody = ({
             </View>
 
             <View style={styles.infoSectionHeader}>
-              <Text style={styles.infoSectionTitle}>Shipping Address</Text>
+              <Text style={styles.infoSectionTitle}>Shipping address</Text>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="location-outline" size={16} color={colors.text.muted} style={styles.infoIcon} />

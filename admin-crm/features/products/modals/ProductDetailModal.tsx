@@ -92,7 +92,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                   <Ionicons name="flask" size={16} color={colors.info} />
                 </View>
                 <View style={styles.flexFill}>
-                  <Text style={styles.infoLabel}>Key Ingredients</Text>
+                  <Text style={styles.infoLabel}>Key ingredients</Text>
                   <Text style={[styles.infoValue, { fontStyle: 'italic' }]}>
                     {product.ingredients}
                   </Text>
@@ -144,7 +144,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                   <Ionicons name="sparkles" size={16} color={colors.success} />
                 </View>
                 <View style={styles.flexFill}>
-                  <Text style={styles.infoLabel}>Health Benefits</Text>
+                  <Text style={styles.infoLabel}>Health benefits</Text>
                   <Text style={styles.infoValue}>{product.benefits}</Text>
                 </View>
               </View>
@@ -156,7 +156,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                   <Ionicons name="restaurant" size={16} color={colors.primary} />
                 </View>
                 <View style={styles.flexFill}>
-                  <Text style={styles.infoLabel}>Suggested Dosage</Text>
+                  <Text style={styles.infoLabel}>Suggested dosage</Text>
                   <Text style={styles.infoValue}>{product.suggestedDosage}</Text>
                 </View>
               </View>
@@ -172,7 +172,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             <View style={styles.variantTable}>
               <View style={styles.variantHeaderRow}>
                 <Text style={styles.colValueWide}>Size</Text>
-                <Text style={styles.colValueMedium}>B2B Price</Text>
+                <Text style={styles.colValueMedium}>B2B price</Text>
                 <Text style={styles.colValueMedium}>MRP</Text>
                 <Text style={styles.colValueNarrow}>Stock</Text>
               </View>

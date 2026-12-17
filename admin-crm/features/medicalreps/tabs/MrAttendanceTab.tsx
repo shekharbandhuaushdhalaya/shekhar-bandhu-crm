@@ -169,7 +169,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
             })}
 
             {attendanceLogs.length === 0 && !activityErrors.attendance && (
-              <EmptyState title={<>No Attendance Records</>} message={<>Selected MR has not submitted any field check-ins yet.</>} />
+              <EmptyState title={<>No attendance records</>} message={<>Selected MR has not submitted any field check-ins yet.</>} />
             )}
           </View>
           {activityLoadingMore ? <WorkspaceLoading title="Loading more attendance…" /> : null}
@@ -255,7 +255,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
           </View>
 
           <View style={styles.formField}>
-            <Text style={styles.fieldLabelText}>End Location</Text>
+            <Text style={styles.fieldLabelText}>End location</Text>
             <TextInput style={styles.fieldInput} value={checkOutForm.location} onChangeText={v => setCheckOutForm({ ...checkOutForm, location: v })} placeholder="e.g. Home Base" placeholderTextColor={colors.text.muted} />
           </View>
           <View style={styles.formField}>

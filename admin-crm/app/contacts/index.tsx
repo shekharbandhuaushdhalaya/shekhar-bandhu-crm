@@ -102,7 +102,7 @@ function ContactDetailBody({ contact, visible, onClose, onDeleted }: ContactDeta
     >
       {logVisible && (
         <View style={[styles.logSheet, { marginBottom: Spacing.lg }]}>
-          <Text style={styles.logTitle}>Log Interaction</Text>
+          <Text style={styles.logTitle}>Log interaction</Text>
           <View style={styles.logTypes}>
             {['Call', 'Email', 'Meeting', 'Note'].map(t => (
               <TouchableOpacity key={t} onPress={() => setLogType(t)} style={[styles.logTypeBtn, logType === t && { backgroundColor: colors.primary }]}>
@@ -135,7 +135,7 @@ function ContactDetailBody({ contact, visible, onClose, onDeleted }: ContactDeta
           </View>
 
           {/* Timeline */}
-          <Text style={[styles.sectionTitle, { marginTop: Spacing.xl }]}>Activity Timeline</Text>
+          <Text style={[styles.sectionTitle, { marginTop: Spacing.xl }]}>Activity timeline</Text>
           {currentContact.interactions.map((int, i) => (
             <View key={rowKey(int, i)} style={styles.timelineItem}>
               <View style={styles.timelineDot}>
@@ -222,7 +222,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
         </FormField>
       ))}
 
-          <Text style={[styles.groupLabel, { marginTop: Spacing.sm }]}>Product Interest</Text>
+          <Text style={[styles.groupLabel, { marginTop: Spacing.sm }]}>Product interest</Text>
           <View style={styles.stageSelector}>
         {availableInterests.map(int => {
           const isSelected = productInterests.includes(int);
@@ -241,7 +241,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
         })}
           </View>
 
-          <Text style={[styles.groupLabel, { marginTop: Spacing.lg }]}>Lead Source</Text>
+          <Text style={[styles.groupLabel, { marginTop: Spacing.lg }]}>Lead source</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.lg }}>
         {leadSources.map(s => (
           <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: colors.bg.secondary, borderColor: colors.success }]} onPress={() => setLeadSource(s)}>

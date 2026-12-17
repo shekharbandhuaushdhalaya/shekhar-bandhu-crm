@@ -392,7 +392,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                     onPress={() => router.push({ pathname: '/pack-serialisation', params: { batchId: batch._id } })}
                   >
                     <Ionicons name="qr-code-outline" size={15} color={colors.success} />
-                    <Text style={styles.outlineBtnTextSuccess}>Pack QR Labels</Text>
+                    <Text style={styles.outlineBtnTextSuccess}>Pack QR labels</Text>
                   </TouchableOpacity>
                 </>}
               </View>

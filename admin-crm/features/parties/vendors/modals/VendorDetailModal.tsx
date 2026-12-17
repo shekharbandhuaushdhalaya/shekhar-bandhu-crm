@@ -106,19 +106,19 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
 
           <View style={styles.infoGrid}>
             <View style={styles.infoSectionHeader}>
-              <Text style={styles.infoSectionTitle}>General Profile</Text>
+              <Text style={styles.infoSectionTitle}>General profile</Text>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="person" size={16} color={colors.primary} style={styles.infoIcon} />
               <View>
-                <Text style={styles.infoLabel}>Contact Person</Text>
+                <Text style={styles.infoLabel}>Contact person</Text>
                 <Text style={styles.infoValue}>{vendor.contactPerson || 'N/A'}</Text>
               </View>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="call" size={16} color={colors.success} style={styles.infoIcon} />
               <View>
-                <Text style={styles.infoLabel}>Phone Number</Text>
+                <Text style={styles.infoLabel}>Phone number</Text>
                 <Text style={styles.infoValue}>{vendor.phone || 'N/A'}</Text>
               </View>
             </View>
@@ -158,7 +158,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
               <View style={styles.infoItem}>
                 <Ionicons name="calendar" size={16} color={colors.danger} style={styles.infoIcon} />
                 <View>
-                  <Text style={styles.infoLabel}>License Expiry Date</Text>
+                  <Text style={styles.infoLabel}>License expiry date</Text>
                   <Text style={styles.infoValue}>{formatDate(vendor.manufacturingLicenseExpiry, 'dayNumeric')}</Text>
                 </View>
               </View>
@@ -179,19 +179,19 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
             </View>
 
             <View style={styles.infoSectionHeader}>
-              <Text style={styles.infoSectionTitle}>Bank Settlement Details</Text>
+              <Text style={styles.infoSectionTitle}>Bank settlement details</Text>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="business" size={16} color={colors.primary} style={styles.infoIcon} />
               <View>
-                <Text style={styles.infoLabel}>Bank Account Number</Text>
+                <Text style={styles.infoLabel}>Bank account number</Text>
                 <Text style={styles.infoValue}>{vendor.bankAccountNumber || 'N/A'}</Text>
               </View>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="ribbon" size={16} color={colors.success} style={styles.infoIcon} />
               <View>
-                <Text style={styles.infoLabel}>IFSC Code</Text>
+                <Text style={styles.infoLabel}>IFSC code</Text>
                 <Text style={styles.infoValue}>{vendor.bankIfsc || 'N/A'}</Text>
               </View>
             </View>
@@ -340,7 +340,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
           {canViewSupplierLedger ? (
             <View style={styles.mtComfortable}>
               <View style={styles.infoSectionHeader}>
-                <Text style={styles.infoSectionTitle}>Recent Financial Activity</Text>
+                <Text style={styles.infoSectionTitle}>Recent financial activity</Text>
               </View>
               {supplierLedgerLoading ? (
                 <ActivityIndicator color={colors.primary} style={styles.marginVerticalCompact} />

@@ -112,9 +112,9 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
             <table>
               <thead>
                 <tr>
-                  <th>Analytical Parameter</th>
+                  <th>Analytical parameter</th>
                   <th>Ayurvedic Pharmacopoeia (API) Specification</th>
-                  <th>Observed Test Result</th>
+                  <th>Observed test result</th>
                   <th>Verdict</th>
                 </tr>
               </thead>

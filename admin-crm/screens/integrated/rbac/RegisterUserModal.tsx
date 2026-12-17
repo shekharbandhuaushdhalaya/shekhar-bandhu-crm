@@ -102,7 +102,7 @@ export function RegisterUserModal({ visible, onClose, busy, error, draft, availa
     >
       <View style={styles.modalCashAccessRow}>
         <View style={styles.cashAccessCopy}>
-          <Text style={styles.modalCashLabel}>Grant Cash Access</Text>
+          <Text style={styles.modalCashLabel}>Grant cash access</Text>
           <Text style={styles.modalCashDesc}>Allows view/edit actions for cash transactions and ledger tabs.</Text>
         </View>
         <Switch value={draft.canAccessCash} onValueChange={canAccessCash => onChange({ canAccessCash })} disabled={draft.role === 'admin'}

@@ -138,7 +138,7 @@ export default function PurchaseInvoicesScreen() {
     return (
       <View style={styles.stateScreen}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={styles.headingSpaced}>Access Denied</Text>
+        <Text style={styles.headingSpaced}>Access denied</Text>
         <Text style={styles.mutedHintCentered}>You do not have permission to access purchase invoices.</Text>
       </View>
     );

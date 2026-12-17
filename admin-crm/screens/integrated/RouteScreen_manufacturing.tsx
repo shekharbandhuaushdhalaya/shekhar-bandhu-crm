@@ -533,7 +533,7 @@ export default function ManufacturingScreen() {
           onPress={() => setPharmacopoeiaModalVisible(true)}
         >
           <Ionicons name="book-outline" size={15} color={colors.success} style={styles.marginRightXs} />
-          <Text style={styles.libraryButtonText}> Ayurvedic Library</Text>
+          <Text style={styles.libraryButtonText}> Ayurvedic library</Text>
         </TouchableOpacity>
       </View>
 

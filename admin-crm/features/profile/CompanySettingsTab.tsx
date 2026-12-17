@@ -139,7 +139,7 @@ export default function CompanySettingsTab(props: Props) {
                 Configure your Google AI Studio API Key to power the natural language Business AI Assistant and executive CRM analytics.
               </Text>
 
-              <Text style={styles.label}>Google Gemini API Key</Text>
+              <Text style={styles.label}>Google gemini API key</Text>
               <View style={styles.inlineInputRow}>
                 <TextInput
                   style={[styles.input, styles.inlineInput]}
@@ -160,10 +160,10 @@ export default function CompanySettingsTab(props: Props) {
           <View style={styles.card}>
             <View style={styles.cardHeader}>
               <Ionicons name="server-outline" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>App Server Settings</Text>
+              <Text style={styles.cardTitle}>App server settings</Text>
             </View>
             <View style={styles.cardContent}>
-              <Text style={styles.label}>Base API Server URL</Text>
+              <Text style={styles.label}>Base API server URL</Text>
               <View style={styles.inlineInputRow}>
                 <TextInput
                   style={[styles.input, styles.inlineInput]}

@@ -294,7 +294,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
         { label: customer ? 'Save customer' : 'Add customer', primary: true, onPress: handleSave, loading: saving },
       ]}
     >
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Business Segment</Text></View>
+          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Business segment</Text></View>
           {customer?.customerSegment === 'doctor' ? (
             <Text style={styles.customerHint}>Doctor / Healthcare Professional records are managed through the MR approval workflow and are read-only in this customer form.</Text>
           ) : (
@@ -398,7 +398,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
             </>
           )}
 
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>General Profile</Text></View>
+          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>General profile</Text></View>
 
           {customerSegment === 'b2b' && customerType === 'gst' ? (
             <FormField label="Company / Business Name" required error={showErrors && !company.trim() ? 'Company Name is required' : undefined}>

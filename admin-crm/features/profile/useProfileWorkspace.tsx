@@ -454,7 +454,7 @@ export function useProfileWorkspace({ prefill }: { prefill: ProfileWorkspacePref
                         onPress={() => handleOpenEditUnit(unit)}
                       >
                         <Ionicons name="pencil" size={12} color={colors.primary} />
-                        <Text style={styles.captionPrimary}>Edit Unit</Text>
+                        <Text style={styles.captionPrimary}>Edit unit</Text>
                       </TouchableOpacity>
                     )}
                   </View>

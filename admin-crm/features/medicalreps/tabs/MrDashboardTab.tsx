@@ -113,7 +113,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
 
         {/* MR Performance Breakdown */}
         {mrData.length === 0 ? (
-          <EmptyState title={<>No Activity Records</>} message={<>No doctor visits or field logs recorded for the selected window.</>} />
+          <EmptyState title={<>No activity records</>} message={<>No doctor visits or field logs recorded for the selected window.</>} />
         ) : (
           <View style={styles.marginTopMd}>
             <View style={styles.sectionHeaderRow}>
@@ -172,11 +172,11 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
                     </View>
                     <View style={styles.statGridCell}>
                       <Text style={styles.statGridValue}>{m.daysWorked}</Text>
-                      <Text style={styles.statGridLabel}>Days Field</Text>
+                      <Text style={styles.statGridLabel}>Days field</Text>
                     </View>
                     <View style={styles.statGridCell}>
                       <Text style={styles.statGridValue}>{formatNumber(m.totalDistance, { maxDecimals: 0 })} km</Text>
-                      <Text style={styles.statGridLabel}>GPS Dist.</Text>
+                      <Text style={styles.statGridLabel}>GPS dist.</Text>
                     </View>
                   </View>
                 </View>

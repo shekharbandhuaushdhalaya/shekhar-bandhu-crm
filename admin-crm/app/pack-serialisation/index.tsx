@@ -115,7 +115,7 @@ export default function PackSerialisationScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={{ padding: Spacing.lg, maxWidth: 1100, width: '100%', alignSelf: 'center' }}>
       <View style={styles.header}>
         <View style={styles.flexFill}>
-          <Text style={styles.title}>Retail Pack QR Serialisation</Text>
+          <Text style={styles.title}>Retail pack QR serialisation</Text>
           <Text style={styles.subtitle}>Batch {data?.batchNo || '—'} · Unique verification identity for each retail unit.</Text>
         </View>
         <WorkspaceButton label="Back" variant="ghost" onPress={() => router.back()} />

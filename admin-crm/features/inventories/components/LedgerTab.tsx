@@ -13,7 +13,7 @@ export default function LedgerTab({ onGoToStock }: { onGoToStock: () => void }) 
   return (
             <View style={styles.panelCard}>
               <Ionicons name="list" size={48} color={colors.text.muted} />
-              <Text style={styles.ledgerHeading}>Stock Ledger</Text>
+              <Text style={styles.ledgerHeading}>Stock ledger</Text>
               <Text style={styles.emptyCaption}>
                 To view the ledger for a specific item, go to the Stock tab and click the "Ledger" button next to it.
               </Text>

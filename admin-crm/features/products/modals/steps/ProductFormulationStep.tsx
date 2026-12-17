@@ -75,7 +75,7 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
     </FormField>
 
     <View style={styles.statusRow}>
-      <Text style={styles.groupLabel}>Formulation Status</Text>
+      <Text style={styles.groupLabel}>Formulation status</Text>
       <View style={styles.statusToggleGroup}>
 <TouchableOpacity
   onPress={() => setBomIsActive(true)}

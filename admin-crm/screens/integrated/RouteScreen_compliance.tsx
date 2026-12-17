@@ -331,7 +331,7 @@ export default function ComplianceScreen() {
                             }}
                           >
                             <Ionicons name="checkmark-done-circle-outline" size={14} color={colors.onPrimary} />
-                            <Text style={styles.onPrimaryBodyStrong}>Log Calibration</Text>
+                            <Text style={styles.onPrimaryBodyStrong}>Log calibration</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -455,7 +455,7 @@ export default function ComplianceScreen() {
           activeOpacity={0.8}
         >
           <Ionicons name="refresh-outline" size={18} color={colors.text.primary} style={styles.iconSpacing} />
-          <Text style={styles.strongPrimaryInline}>Refresh Data</Text>
+          <Text style={styles.strongPrimaryInline}>Refresh data</Text>
         </TouchableOpacity>
       </View>
 

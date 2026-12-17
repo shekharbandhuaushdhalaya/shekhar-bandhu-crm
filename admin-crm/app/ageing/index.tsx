@@ -85,7 +85,7 @@ export default function AgeingScreen() {
     return (
       <View style={styles.loadingBox}>
         <TableSkeleton rows={6} columns={7} />
-        <Text style={styles.calculatingNote}>Calculating Brackets...</Text>
+        <Text style={styles.calculatingNote}>Calculating brackets...</Text>
       </View>
     );
   }

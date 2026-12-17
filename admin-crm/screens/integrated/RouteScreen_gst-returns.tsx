@@ -137,7 +137,7 @@ function GstReturnsPage() {
             }}
           >
             <Ionicons name="code-download-outline" size={15} color={colors.primary} />
-            <Text style={styles.exportBtnTextPrimary}>Download JSON Utility</Text>
+            <Text style={styles.exportBtnTextPrimary}>Download JSON utility</Text>
           </TouchableOpacity>
 
           <TouchableOpacity 
@@ -229,11 +229,11 @@ function GstReturnsPage() {
                 onPress={() => Platform.OS === 'web' ? window.open(filing.supportingDocuments[0].url, '_blank') : Linking.openURL(filing.supportingDocuments[0].url).catch(() => showToast('Unable to open the receipt.', 'error'))}
               >
                 <Ionicons name="document-attach" size={13} color={colors.primary} />
-                <Text style={styles.receiptChipText}>View Receipt</Text>
+                <Text style={styles.receiptChipText}>View receipt</Text>
               </TouchableOpacity>
             ) : (
               <View style={styles.receiptEmpty}>
-                <Text style={styles.receiptEmptyText}>No Receipt Attached</Text>
+                <Text style={styles.receiptEmptyText}>No receipt attached</Text>
               </View>
             )
           ) : (

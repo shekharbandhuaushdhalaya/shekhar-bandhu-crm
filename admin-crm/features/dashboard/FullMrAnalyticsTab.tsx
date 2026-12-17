@@ -39,7 +39,7 @@ export default function FullMrAnalyticsTab() {
         ) : (
           <>
             <ActivityIndicator size="small" color={colors.primary} />
-            <Text style={styles.loadingText}>Loading MR Field Analytics...</Text>
+            <Text style={styles.loadingText}>Loading MR field analytics...</Text>
           </>
         )}
       </View>
@@ -73,7 +73,7 @@ export default function FullMrAnalyticsTab() {
           activeOpacity={0.8}
         >
           <Ionicons name="footsteps-outline" size={16} color={colors.onPrimary} />
-          <Text style={styles.bannerCtaText}>View GPS Attendance</Text>
+          <Text style={styles.bannerCtaText}>View GPS attendance</Text>
         </TouchableOpacity>
       </View>
 

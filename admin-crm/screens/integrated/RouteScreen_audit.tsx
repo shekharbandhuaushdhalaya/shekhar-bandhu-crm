@@ -311,23 +311,23 @@ export default function AuditLogsScreen() {
                   </Text>
                 </View>
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Action Event</Text>
+                  <Text style={styles.detailLabel}>Action event</Text>
                   <Text style={[styles.detailVal, { ...Semibold, color: colors.primary }]}>
                     {selectedLog.action}
                   </Text>
                 </View>
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>User Operator</Text>
+                  <Text style={styles.detailLabel}>User operator</Text>
                   <Text style={styles.detailVal}>
                     {selectedLog.userName} ({selectedLog.userEmail || 'anonymous'})
                   </Text>
                 </View>
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>IP Address</Text>
+                  <Text style={styles.detailLabel}>IP address</Text>
                   <Text style={styles.detailVal}>{selectedLog.ipAddress || '—'}</Text>
                 </View>
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Client User-Agent</Text>
+                  <Text style={styles.detailLabel}>Client user-Agent</Text>
                   <Text style={styles.detailVal}>{selectedLog.deviceInfo || '—'}</Text>
                 </View>
                 <View style={[styles.detailRow, { borderBottomWidth: 0 }]}>
@@ -337,7 +337,7 @@ export default function AuditLogsScreen() {
 
                 {selectedLog.details != null && (
                   <View style={styles.jsonContainer}>
-                    <Text style={styles.jsonLabel}>Payload Metadata</Text>
+                    <Text style={styles.jsonLabel}>Payload metadata</Text>
                     <View style={styles.jsonBox}>
                       <Text style={styles.jsonText}>
                         {JSON.stringify(selectedLog.details, null, 2)}

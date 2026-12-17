@@ -41,7 +41,7 @@ export function UserDirectoryCard({
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <Text style={styles.cardTitleText}>System User Directory</Text>
+        <Text style={styles.cardTitleText}>System user directory</Text>
         <WorkspaceButton
           label={isDesktop ? 'Add user' : undefined}
           accessibilityLabel="Add user"

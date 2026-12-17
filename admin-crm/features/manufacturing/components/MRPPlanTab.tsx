@@ -79,12 +79,12 @@ export default function MRPPlanTab({
       {loading ? (
         <View style={[styles.card, { padding: Spacing.xxxl, alignItems: 'center', backgroundColor: colors.bg.card, borderColor: colors.border }]}>
           <WorkspaceLoading />
-          <Text style={styles.mutedIntro}>Calculating Material Requirements Plan...</Text>
+          <Text style={styles.mutedIntro}>Calculating material requirements plan...</Text>
         </View>
       ) : suggestions.length === 0 ? (
         <View style={[styles.card, { padding: Spacing.xxxl, alignItems: 'center', backgroundColor: colors.bg.card, borderColor: colors.border }]}>
           <Ionicons name="checkmark-circle-outline" size={48} color={colors.success} />
-          <Text style={styles.emptyTitle}>Raw Material Stock Sufficient</Text>
+          <Text style={styles.emptyTitle}>Raw material stock sufficient</Text>
           <Text style={styles.emptyHint}>
             No raw material purchase recommendations found. All current stocks satisfy projected production demand and safety stock thresholds.
           </Text>

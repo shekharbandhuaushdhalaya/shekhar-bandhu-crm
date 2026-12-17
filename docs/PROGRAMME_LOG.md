@@ -1091,8 +1091,8 @@ throughout, while every sentence of prose was sentence case. Half the interface 
 letter of every word and the other half was not, and the split ran through the same screens: the
 Customers toolbar said `New Customer` while the empty state under it said `Clear Search`.
 
-Every label, column header, metric, dialog title and page title is sentence case now — 523 strings
-across 126 files. Capitals survive where the trade uses them: GST, MR, HSN, BMR, CoA, UPI, AYUSH, QR,
+Every label, column header, metric, dialog title, page title and line of inline text is sentence
+case now — 751 strings across 147 files. Capitals survive where the trade uses them: GST, MR, HSN, BMR, CoA, UPI, AYUSH, QR,
 ID, MRP, FY. `action-label-case` in `scripts/ui-conformance.cjs` holds the rule for the three places
 an action label is declared (`primaryAction`, `actionLabel`, `emptyStateActionLabel`), and
 `docs/UI_STANDARDS.md` states it for the rest.

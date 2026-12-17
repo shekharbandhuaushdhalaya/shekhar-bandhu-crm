@@ -132,7 +132,7 @@ export default function DoctorsScreen() {
                 search.trim() || selectedCategory !== 'all' ? (
                   <EmptyState title={<>No matching doctors found</>} message="Try a different search or category." actionLabel="Clear filters" onAction={() => { setSearch(''); setSelectedCategory('all'); }} />
                 ) : (
-                  <EmptyState title={<>No Doctor Records Found</>} message={<>Add doctors to your field force directory to manage MR promotions and sample quotas.</>} />
+                  <EmptyState title={<>No doctor records found</>} message={<>Add doctors to your field force directory to manage MR promotions and sample quotas.</>} />
                 )
               ) : (
             <ScrollView
@@ -308,7 +308,7 @@ export default function DoctorsScreen() {
       {activeTab === 'approvals' && (
         <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>Doctor Onboarding Approval Queue</Text>
+            <Text style={styles.sectionTitle}>Doctor onboarding approval queue</Text>
             <Text style={styles.sectionSub}>Review only the requests assigned to your current hierarchy level. Approval advances to the next configured superior.</Text>
             {tabErrors.approvals ? <WorkspaceError message={tabErrors.approvals} onRetry={loadApprovalInbox} /> : null}
             {!tabErrors.approvals && approvalInbox.length === 0 ? <EmptyState title="No doctor nominations awaiting your approval" /> : null}
@@ -352,7 +352,7 @@ export default function DoctorsScreen() {
       {activeTab === 'my-requests' && (
         <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>My Doctor Nominations</Text>
+            <Text style={styles.sectionTitle}>My doctor nominations</Text>
             {tabErrors['my-requests'] ? <WorkspaceError message={tabErrors['my-requests']} onRetry={loadMyDoctorRequests} /> : null}
             {!tabErrors['my-requests'] && myDoctorRequests.length === 0 ? <EmptyState title="No doctor nominations submitted yet" /> : null}
             {!tabErrors['my-requests'] ? myDoctorRequests.map(request => (
@@ -420,7 +420,7 @@ export default function DoctorsScreen() {
 
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>Tier Category</Text>
+                  <Text style={styles.label}>Tier category</Text>
                   <View style={styles.footerActions}>
                     {(['A', 'B', 'C'] as const).map(cat => (
                       <TouchableOpacity

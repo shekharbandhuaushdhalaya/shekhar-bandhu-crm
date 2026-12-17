@@ -61,7 +61,7 @@ export function OrderDetailDrawer({
 
         <View style={styles.customerBox}>
           <View style={styles.orderRowBetween}>
-            <Text style={styles.boxTitle}>Customer Contact Details</Text>
+            <Text style={styles.boxTitle}>Customer contact details</Text>
             <WorkspaceButton label="Edit" onPress={() => onEdit(order)} variant="secondary" icon="pencil-outline" />
           </View>
           <Text style={styles.customerName}>{order.name}</Text>
@@ -80,7 +80,7 @@ export function OrderDetailDrawer({
         ) : null}
 
         <View style={styles.itemsBox}>
-          <Text style={styles.boxTitle}>Ordered Items Breakdown</Text>
+          <Text style={styles.boxTitle}>Ordered items breakdown</Text>
           {order.items.map((item, index) => (
             <View key={rowKey(item, index)} style={styles.itemRow}>
               <Text style={styles.itemNameText}>• {item.name} ({item.size})</Text>

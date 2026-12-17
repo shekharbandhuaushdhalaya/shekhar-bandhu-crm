@@ -307,10 +307,10 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
               <Text style={styles.colProduct}>Material / Packaging *</Text>
               <Text style={styles.colWide110Center}>Qty / Unit *</Text>
               <Text style={styles.colWide95Right}>Rate (₹)</Text>
-              <Text style={styles.colWide100}>Batch No</Text>
+              <Text style={styles.colWide100}>Batch no</Text>
               <Text style={styles.colNarrow44Center}>Exp</Text>
               {mode === 'regular' && (
-                <Text style={styles.colWide75Center}>GST Rate</Text>
+                <Text style={styles.colWide75Center}>GST rate</Text>
               )}
               <Text style={styles.colWide120Right}>Line Total (₹)</Text>
               <View style={styles.colNarrow} />
@@ -586,7 +586,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
       )}
 
       {/* Status */}
-      <Text style={[styles.groupLabel, { marginTop: Spacing.lg }]}>Payment Status</Text>
+      <Text style={[styles.groupLabel, { marginTop: Spacing.lg }]}>Payment status</Text>
       <View style={styles.statusSelector}>
         {['pending', 'paid'].map(s => (
           <TouchableOpacity key={s} style={[styles.statusBtn, status === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setStatus(s)}>

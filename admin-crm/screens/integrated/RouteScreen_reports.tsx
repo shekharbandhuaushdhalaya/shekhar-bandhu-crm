@@ -94,7 +94,7 @@ export default function ReportsScreen() {
                     <Ionicons name="document-text" size={20} color={colors.primary} />
                   </View>
                   <View style={styles.flexFill}>
-                    <Text style={styles.sectionCardTitle}>Monthly Accounting Report</Text>
+                    <Text style={styles.sectionCardTitle}>Monthly accounting report</Text>
                     <Text style={styles.sectionCardSubtitle}>Generate printable GST-compliant Sale / Purchase register PDF</Text>
                   </View>
                 </View>
@@ -209,19 +209,19 @@ export default function ReportsScreen() {
                 return (
                   <View style={[styles.previewGrid, { marginTop: Spacing.xl }]}>
                     <View style={styles.previewCell}>
-                      <Text style={styles.previewCellLabel}>Invoices Found</Text>
+                      <Text style={styles.previewCellLabel}>Invoices found</Text>
                       <Text style={[styles.previewCellValue, { color: colors.primary }]}>{filtered.length}</Text>
                     </View>
                     <View style={styles.previewCell}>
-                      <Text style={styles.previewCellLabel}>Total Value</Text>
+                      <Text style={styles.previewCellLabel}>Total value</Text>
                       <Money value={total} compact style={[styles.previewCellValue, { color: colors.text.primary }]} />
                     </View>
                     <View style={styles.previewCell}>
-                      <Text style={styles.previewCellLabel}>GST in Period</Text>
+                      <Text style={styles.previewCellLabel}>GST in period</Text>
                       <Money value={totalTax} compact style={[styles.previewCellValue, { color: colors.warning }]} />
                     </View>
                     <View style={styles.previewCell}>
-                      <Text style={styles.previewCellLabel}>Report Period</Text>
+                      <Text style={styles.previewCellLabel}>Report period</Text>
                       <Text style={[styles.previewCellValue, { ...Typography.body, color: colors.text.secondary }]}>{MONTHS_SHORT[reportMonth]} {reportYear}</Text>
                     </View>
                   </View>
@@ -274,7 +274,7 @@ export default function ReportsScreen() {
                     <View style={[styles.itcBanner, { backgroundColor: colors.bg.secondary, borderColor: colors.warning }]}>
                       <Ionicons name="alert-circle" size={22} color={colors.warning} />
                       <View>
-                        <Text style={[styles.itcBannerTitle, { color: colors.warning }]}>Net GST Payable</Text>
+                        <Text style={[styles.itcBannerTitle, { color: colors.warning }]}>Net GST payable</Text>
                         <Money value={netPayable} compact style={styles.itcBannerValue} />
                         <Text style={styles.itcBannerDesc}>Tax exceeds inward credits.</Text>
                       </View>
@@ -312,7 +312,7 @@ export default function ReportsScreen() {
                     <Ionicons name="time" size={20} color={colors.warning} />
                   </View>
                   <View style={styles.flexFill}>
-                    <Text style={styles.sectionCardTitle}>Receivables Aging Report</Text>
+                    <Text style={styles.sectionCardTitle}>Receivables aging report</Text>
                     <Text style={styles.sectionCardSubtitle}>Outstanding unpaid invoice balances by overdue period</Text>
                   </View>
                 </View>
@@ -340,7 +340,7 @@ export default function ReportsScreen() {
               <View style={[styles.overdueAlert, { borderColor: colors.danger, backgroundColor: colors.bg.secondary }]}>
                 <Ionicons name="alert-circle" size={20} color={colors.danger} />
                 <View style={styles.flexFill}>
-                  <Text style={[styles.overdueAlertTitle, { color: colors.danger }]}>Total Overdue Receivables</Text>
+                  <Text style={[styles.overdueAlertTitle, { color: colors.danger }]}>Total overdue receivables</Text>
                   <Money value={agingData.totalOverdue} compact style={[styles.overdueAlertValue, { color: colors.danger }]} />
                   <Text style={styles.overdueAlertDesc}>Total outstanding cash flow tied up in overdue invoices.</Text>
                 </View>
@@ -349,7 +349,7 @@ export default function ReportsScreen() {
 
             {/* Overdue Invoice Detail */}
             <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
-              <Text style={styles.sectionCardTitle}>Overdue Invoice Breakdown</Text>
+              <Text style={styles.sectionCardTitle}>Overdue invoice breakdown</Text>
               <View style={styles.divider} />
               {saleInvs.filter(inv => {
                 if (!inv.isFinalized || inv.status === 'paid') return false;
@@ -405,7 +405,7 @@ export default function ReportsScreen() {
                     <Ionicons name="analytics" size={20} color={colors.primary} />
                   </View>
                   <View style={styles.flexFill}>
-                    <Text style={styles.sectionCardTitle}>Manufacturing Asset Valuation</Text>
+                    <Text style={styles.sectionCardTitle}>Manufacturing asset valuation</Text>
                     <Text style={styles.sectionCardSubtitle}>Live raw material & finished goods inventory value</Text>
                   </View>
                 </View>
@@ -418,7 +418,7 @@ export default function ReportsScreen() {
                   <View style={styles.mfgValIcon}>
                     <Ionicons name="leaf-outline" size={22} color={colors.success} />
                   </View>
-                  <Text style={styles.mfgValLabel}>Raw Stock Valuation</Text>
+                  <Text style={styles.mfgValLabel}>Raw stock valuation</Text>
                   <Text style={[styles.mfgValValue, { color: colors.success }]}>
                     {mfgAnalytics?.valuationHidden ? '—' : `${formatMoney((mfgAnalytics?.netRawMaterialValue || 0))}`}
                   </Text>
@@ -428,7 +428,7 @@ export default function ReportsScreen() {
                   <View style={styles.mfgValIcon}>
                     <Ionicons name="cube-outline" size={22} color={colors.primary} />
                   </View>
-                  <Text style={styles.mfgValLabel}>Finished Goods Value</Text>
+                  <Text style={styles.mfgValLabel}>Finished goods value</Text>
                   <Text style={[styles.mfgValValue, { color: colors.primary }]}>
                     {mfgAnalytics?.valuationHidden ? '—' : `${formatMoney((mfgAnalytics?.netFinishedGoodsValue || 0))}`}
                   </Text>
@@ -438,7 +438,7 @@ export default function ReportsScreen() {
                   <View style={styles.mfgValIcon}>
                     <Ionicons name="wallet-outline" size={22} color={colors.warning} />
                   </View>
-                  <Text style={styles.mfgValLabel}>Total Facility Assets</Text>
+                  <Text style={styles.mfgValLabel}>Total facility assets</Text>
                   <Text style={[styles.mfgValValue, { color: colors.warning }]}>
                     {mfgAnalytics?.valuationHidden ? '—' : `${formatMoney(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)))}`}
                   </Text>
@@ -497,7 +497,7 @@ export default function ReportsScreen() {
                   <Ionicons name="calendar" size={20} color={colors.info || colors.primary} />
                 </View>
                 <View style={styles.flexFill}>
-                  <Text style={styles.sectionCardTitle}>Production Run Timeline</Text>
+                  <Text style={styles.sectionCardTitle}>Production run timeline</Text>
                   <Text style={styles.sectionCardSubtitle}>Recent 20 production runs and their status</Text>
                 </View>
               </View>

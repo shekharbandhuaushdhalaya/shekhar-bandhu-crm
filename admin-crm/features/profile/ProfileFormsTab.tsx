@@ -134,12 +134,12 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
           <View style={[styles.card, { flex: 1, width: '100%' }]}>
             <View style={styles.cardHeader}>
               <Ionicons name="key-outline" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>Change Account Password</Text>
+              <Text style={styles.cardTitle}>Change account password</Text>
             </View>
             <View style={[styles.cardContent, { justifyContent: 'space-between', flex: 1 }]}>
               <View style={styles.fieldStack}>
                 <View>
-                  <Text style={styles.label}>Current Password</Text>
+                  <Text style={styles.label}>Current password</Text>
                   <View style={styles.fieldWrap}>
                     <TextInput
                       style={[styles.input, { paddingRight: Spacing.xxxl }]}
@@ -160,7 +160,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
 
                 <View style={[styles.splitRowTight, isDesktop ? styles.splitRowWide : styles.splitRowNarrow]}>
                   <View style={styles.flexFill}>
-                    <Text style={styles.label}>New Password</Text>
+                    <Text style={styles.label}>New password</Text>
                     <View style={styles.fieldWrap}>
                       <TextInput
                         style={[styles.input, { paddingRight: Spacing.xxxl }]}
@@ -191,7 +191,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                   </View>
 
                   <View style={styles.flexFill}>
-                    <Text style={styles.label}>Confirm New Password</Text>
+                    <Text style={styles.label}>Confirm new password</Text>
                     <View style={styles.fieldWrap}>
                       <TextInput
                         style={[styles.input, { paddingRight: Spacing.xxxl }]}

@@ -267,7 +267,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
       </View>
 
       <View style={styles.sectionHeaderRow}>
-        <Text style={styles.sectionTitle}>Invoice Items</Text>
+        <Text style={styles.sectionTitle}>Invoice items</Text>
         <WorkspaceButton label="Add item" icon="add" onPress={addItemRow} variant="secondary" />
       </View>
 

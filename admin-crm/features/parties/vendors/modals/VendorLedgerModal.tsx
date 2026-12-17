@@ -257,7 +257,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
     <thead>
       <tr>
         <th style="width: 12%">Date</th>
-        <th style="width: 30%">Ref No.</th>
+        <th style="width: 30%">Ref no.</th>
         <th style="width: 10%">Mode</th>
         <th style="width: 16%">Debit (DR)</th>
         <th style="width: 16%">Credit (CR)</th>
@@ -343,7 +343,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                 ]}
               >
                 <Ionicons name="cash" size={16} color={activeLedgerMode === 'cash' ? colors.warning : colors.text.muted} />
-                <Text style={[{ ...Typography.bodySm, ...Semibold, color: colors.text.muted }, activeLedgerMode === 'cash' && { color: colors.warning }]}>Cash Ledger</Text>
+                <Text style={[{ ...Typography.bodySm, ...Semibold, color: colors.text.muted }, activeLedgerMode === 'cash' && { color: colors.warning }]}>Cash ledger</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -351,7 +351,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
           {/* Date Filter */}
           <View style={styles.tableToolbar}>
             <View style={styles.flexFill3}>
-              <Text style={styles.fieldLabel}>From Date</Text>
+              <Text style={styles.fieldLabel}>From date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? <WebDateInput
@@ -365,7 +365,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
               </View>
             </View>
             <View style={styles.flexFill3}>
-              <Text style={styles.fieldLabel}>To Date</Text>
+              <Text style={styles.fieldLabel}>To date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? <WebDateInput
@@ -399,7 +399,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                 {rows.length > 0 && (
                   <View style={[styles.ledgerRow, { backgroundColor: colors.bg.secondary, borderBottomWidth: 2, borderBottomColor: colors.border }]}>
                     <Text style={[styles.ledgerCell, { width: 100 }]}></Text>
-                    <Text style={[styles.ledgerCell, { width: 160, ...Semibold, color: colors.text.primary }]}>Closing Balance</Text>
+                    <Text style={[styles.ledgerCell, { width: 160, ...Semibold, color: colors.text.primary }]}>Closing balance</Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
@@ -475,7 +475,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                 {/* Opening balance */}
                 <View style={[styles.ledgerRow, { backgroundColor: colors.bg.secondary, borderTopWidth: 2, borderTopColor: colors.border }]}>
                   <Text style={[styles.ledgerCell, { ...Typography.caption, width: 100, color: colors.text.muted }]}>Opening</Text>
-                  <Text style={[styles.ledgerCell, { width: 160, color: colors.text.muted }]}>Opening Balance</Text>
+                  <Text style={[styles.ledgerCell, { width: 160, color: colors.text.muted }]}>Opening balance</Text>
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 120 }]}></Text>

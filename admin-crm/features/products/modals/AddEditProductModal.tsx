@@ -199,7 +199,7 @@ function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<
       <ScrollView ref={scrollRef} contentContainerStyle={{ padding: Spacing.xxl }}>
       
       <View style={styles.galleryBlock}>
-      <Text style={styles.groupLabel}>Product Gallery</Text>
+      <Text style={styles.groupLabel}>Product gallery</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.galleryScroll} contentContainerStyle={styles.galleryScrollContent}>
       {Platform.OS === 'web' && (
       <input
@@ -240,7 +240,7 @@ function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<
                     style={styles.thumbAdd}
                     >
                     <Ionicons name="add" size={24} color={colors.primary} />
-                    <Text style={styles.thumbAddText}>Add Photo</Text>
+                    <Text style={styles.thumbAddText}>Add photo</Text>
                     </TouchableOpacity>
                     </ScrollView>
                     </View>

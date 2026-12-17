@@ -89,7 +89,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                   {v.orderTaken ? (
                     <StatusPill tone="success" label={`Order: ${formatMoneyAuto((v.orderAmount || 0))}`} />
                   ) : (
-                    <StatusPill  label={<>No Order Taken</>} textStyle={{ ...Typography.caption, color: colors.text.muted }} />
+                    <StatusPill  label={<>No order taken</>} textStyle={{ ...Typography.caption, color: colors.text.muted }} />
                   )}
                 </View>
 
@@ -120,7 +120,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             ))}
 
             {visits.length === 0 && !activityErrors.visits && (
-              <EmptyState title={<>No Doctor Visits Recorded</>} message={<>No doctor calls or clinic visits logged for this Medical representative.</>} />
+              <EmptyState title={<>No doctor visits recorded</>} message={<>No doctor calls or clinic visits logged for this Medical representative.</>} />
             )}
           </View>
           {activityLoadingMore ? <WorkspaceLoading title="Loading more visits…" /> : null}
@@ -214,7 +214,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
           </View>
 
           <View style={styles.formField}>
-            <Text style={styles.fieldLabelText}>Visit Purpose</Text>
+            <Text style={styles.fieldLabelText}>Visit purpose</Text>
             <View style={styles.purposeChips}>
               {['promotion', 'sampling', 'collection', 'followup', 'meeting'].map(p => (
                 <TouchableOpacity key={p} style={[styles.chipPill, visitForm.purpose === p && styles.chipPillActive]} onPress={() => setVisitForm({ ...visitForm, purpose: p })}>
@@ -296,7 +296,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
           )}
 
           <View style={styles.formField}>
-            <Text style={styles.fieldLabelText}>Doctor Feedback</Text>
+            <Text style={styles.fieldLabelText}>Doctor feedback</Text>
             <TextInput style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }]} value={visitForm.feedback} onChangeText={v => setVisitForm({ ...visitForm, feedback: v })} placeholder="Doctor response / product feedback..." placeholderTextColor={colors.text.muted} multiline />
           </View>
         </View>

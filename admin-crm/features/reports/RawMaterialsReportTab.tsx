@@ -60,7 +60,7 @@ export default function RawMaterialsReportTab({
                       <Ionicons name="leaf" size={20} color={colors.success} />
                     </View>
                     <View style={styles.flexFill2}>
-                      <Text style={styles.sectionCardTitle}>Raw Materials Stock Report</Text>
+                      <Text style={styles.sectionCardTitle}>Raw materials stock report</Text>
                       <Text style={styles.sectionCardSubtitle}>Live inventory, batch register & expiry alerts</Text>
                     </View>
                   </View>
@@ -74,15 +74,15 @@ export default function RawMaterialsReportTab({
                 {/* KPI row */}
                 <View style={styles.previewGrid}>
                   <View style={styles.previewCell}>
-                    <Text style={styles.previewCellLabel}>Total Materials</Text>
+                    <Text style={styles.previewCellLabel}>Total materials</Text>
                     <Text style={[styles.previewCellValue, { color: colors.primary }]}>{rawMaterials.length}</Text>
                   </View>
                   <View style={styles.previewCell}>
-                    <Text style={styles.previewCellLabel}>Active Batches</Text>
+                    <Text style={styles.previewCellLabel}>Active batches</Text>
                     <Text style={[styles.previewCellValue, { color: colors.text.primary }]}>{totalActiveBatches}</Text>
                   </View>
                   <View style={styles.previewCell}>
-                    <Text style={styles.previewCellLabel}>Stock Value</Text>
+                    <Text style={styles.previewCellLabel}>Stock value</Text>
                     <Money
                       value={totalStockValue}
                       decimals={{ min: 0, max: 0 }}
@@ -90,13 +90,13 @@ export default function RawMaterialsReportTab({
                     />
                   </View>
                   <View style={[styles.previewCell, lowStockCount > 0 && { borderColor: colors.danger, borderWidth: 1 }]}>
-                    <Text style={styles.previewCellLabel}>Low Stock</Text>
+                    <Text style={styles.previewCellLabel}>Low stock</Text>
                     <Text style={[styles.previewCellValue, { color: lowStockCount > 0 ? colors.danger : colors.success }]}>
                       {lowStockCount} items
                     </Text>
                   </View>
                   <View style={[styles.previewCell, expiryAlerts.length > 0 && { borderColor: colors.warning, borderWidth: 1 }]}>
-                    <Text style={styles.previewCellLabel}>Near Expiry</Text>
+                    <Text style={styles.previewCellLabel}>Near expiry</Text>
                     <Text style={[styles.previewCellValue, { color: expiryAlerts.length > 0 ? colors.warning : colors.success }]}>
                       {expiryAlerts.length} batches
                     </Text>

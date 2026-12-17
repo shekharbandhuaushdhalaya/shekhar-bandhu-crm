@@ -137,7 +137,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         titleAdornment={(
           <TouchableOpacity style={styles.successPill} onPress={handleUploadInvoiceDoc}>
             <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
-            <Text style={styles.eyebrowColorSuccessFontWeight600}>Upload Receipt</Text>
+            <Text style={styles.eyebrowColorSuccessFontWeight600}>Upload receipt</Text>
           </TouchableOpacity>
         )}
       />
@@ -194,11 +194,11 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
       {invoice.items && invoice.items.length > 0 && (
         <View style={styles.mtComfortable}>
-          <Text style={[styles.groupLabel, { ...Typography.body, marginBottom: Spacing.sm, color: colors.text.primary }]}>Invoice Items</Text>
+          <Text style={[styles.groupLabel, { ...Typography.body, marginBottom: Spacing.sm, color: colors.text.primary }]}>Invoice items</Text>
           <View style={styles.detailTable}>
             {/* Table Header */}
             <View style={styles.detailTableHeader}>
-              <Text style={[styles.detailTableHeaderCell, { flex: 3.5 }]}>Raw Material</Text>
+              <Text style={[styles.detailTableHeaderCell, { flex: 3.5 }]}>Raw material</Text>
               <Text style={[styles.detailTableHeaderCell, { flex: 1.2, textAlign: 'center' }]}>Qty / Unit</Text>
               <Text style={[styles.detailTableHeaderCell, { flex: 1.0, textAlign: 'right' }]}>Rate (₹)</Text>
               <Text style={[styles.detailTableHeaderCell, { flex: 0.8, textAlign: 'center' }]}>GST</Text>
@@ -280,7 +280,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             }}
           >
             <Ionicons name="checkmark-done-circle" size={18} color={colors.onPrimary} />
-            <Text style={styles.printBtnText}>Finalize Invoice</Text>
+            <Text style={styles.printBtnText}>Finalize invoice</Text>
           </TouchableOpacity>
         )}
 

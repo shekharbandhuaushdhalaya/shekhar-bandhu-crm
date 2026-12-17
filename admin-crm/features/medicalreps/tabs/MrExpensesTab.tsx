@@ -167,7 +167,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             })}
 
             {expenses.length === 0 && (
-              <EmptyState title={<>No Expense Claims</>} message={<>No travel or field expenses logged for this Medical representative.</>} />
+              <EmptyState title={<>No expense claims</>} message={<>No travel or field expenses logged for this Medical representative.</>} />
             )}
           </View>
           {activityLoadingMore ? <WorkspaceLoading title="Loading more expenses…" /> : null}

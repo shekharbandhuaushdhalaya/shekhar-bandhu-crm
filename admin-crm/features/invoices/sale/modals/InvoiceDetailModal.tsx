@@ -199,7 +199,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         )}
       </View>
 
-      <Text style={styles.sectionTitle}>Items Details</Text>
+      <Text style={styles.sectionTitle}>Items details</Text>
       <View style={styles.itemsCard}>
         {(invoice.items || []).map((it, idx) => {
           const rate = it.rate || 0;
@@ -242,7 +242,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           <View style={styles.totalsBlock}>
             {(invoice.totalMrp || 0) > 0 && (
               <View style={styles.totalRow}>
-                <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.muted }]}>Total Item MRP</Text>
+                <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.muted }]}>Total item MRP</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.muted }]}>
                   {formatMoney((invoice.totalMrp || 0))}
                 </Text>
@@ -250,14 +250,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             )}
             {(invoice.totalDiscount || 0) > 0 && (
               <View style={styles.totalRowCentered}>
-                <Text style={[styles.itemNameText, { ...Typography.bodySm, ...Semibold, color: colors.success }]}>Total Discount Saved</Text>
+                <Text style={[styles.itemNameText, { ...Typography.bodySm, ...Semibold, color: colors.success }]}>Total discount saved</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.bodySm, ...Semibold, color: colors.success }]}>
                   - {formatMoney((invoice.totalDiscount || 0))}
                 </Text>
               </View>
             )}
             <View style={styles.totalRow}>
-              <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Taxable Base Amount</Text>
+              <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Taxable base amount</Text>
               <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
                 {formatMoney((invoice.baseAmount || 0))}
               </Text>
@@ -286,7 +286,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               </View>
             )}
             <View style={styles.nettTotalRow}>
-              <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Nett Total</Text>
+              <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Nett total</Text>
               <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
                 {formatMoney((invoice.amount || 0))}
               </Text>
@@ -294,7 +294,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           </View>
         ) : (
           <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.lg, marginTop: Spacing.xs }]}>
-            <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Grand Total</Text>
+            <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Grand total</Text>
             <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
               {formatMoney((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)))}
             </Text>
@@ -324,7 +324,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             }}
           >
             <Ionicons name="checkmark-done-circle" size={18} color={colors.onPrimary} />
-            <Text style={styles.printBtnText}>Finalize Invoice</Text>
+            <Text style={styles.printBtnText}>Finalize invoice</Text>
           </TouchableOpacity>
         )}
 
@@ -373,7 +373,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               }}
             >
               <Ionicons name="globe-outline" size={18} color={colors.onPrimary} />
-              <Text style={styles.printBtnText}>Pay Online</Text>
+              <Text style={styles.printBtnText}>Pay online</Text>
             </TouchableOpacity>
           </>
         )}

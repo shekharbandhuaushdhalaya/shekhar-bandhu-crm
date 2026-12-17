@@ -63,17 +63,17 @@ export default function LeadsScreen() {
       {/* Summary Bar */}
       <View style={styles.summaryBar}>
         <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Active Pipeline</Text>
+          <Text style={styles.summaryLabel}>Active pipeline</Text>
           <Money value={totalPipeline} abbreviate style={styles.summaryValue} />
         </View>
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Won Revenue</Text>
+          <Text style={styles.summaryLabel}>Won revenue</Text>
           <Money value={wonTotal} abbreviate style={[styles.summaryValue, { color: colors.success }]} />
         </View>
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Total Leads</Text>
+          <Text style={styles.summaryLabel}>Total leads</Text>
           <Text style={styles.summaryValue}>{summary.totalLeads || filteredContacts.length}</Text>
         </View>
       </View>

@@ -27,7 +27,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
   return (
     <View style={styles.tabContent}>
       <View style={styles.sectionHeaderRow}>
-        <Text style={styles.sectionTitle}>Visual Batch Timeline</Text>
+        <Text style={styles.sectionTitle}>Visual batch timeline</Text>
       </View>
 
       {mfgAnalytics?.timeline && mfgAnalytics.timeline.length > 0 ? (

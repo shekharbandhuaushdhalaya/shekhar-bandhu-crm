@@ -208,7 +208,7 @@ export default function QueriesScreen() {
                   />
                   <View style={styles.zoomOverlay}>
                     <Ionicons name="search-outline" size={20} color={colors.onPrimary} />
-                    <Text style={styles.zoomText}>View Photo</Text>
+                    <Text style={styles.zoomText}>View photo</Text>
                   </View>
                 </TouchableOpacity>
               </View>
@@ -252,7 +252,7 @@ export default function QueriesScreen() {
               <TableSkeleton rows={5} columns={3} />
             </View>
           ) : (
-  <EmptyState title={<>No Queries Found</>} message={<>
+  <EmptyState title={<>No queries found</>} message={<>
               {activeTab === 'all' 
                 ? 'No inquiries have been submitted yet.' 
                 : `No queries with status "${activeTab}" found.`}

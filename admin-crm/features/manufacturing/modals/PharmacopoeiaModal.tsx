@@ -159,7 +159,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
           {viewTab === 'all' && (
             <View style={styles.phBanner}>
               <View style={styles.phBannerBody}>
-                <Text style={styles.phBannerTitle}>Bulk Import Ayurvedic Ingredients</Text>
+                <Text style={styles.phBannerTitle}>Bulk import ayurvedic ingredients</Text>
                 <Text style={styles.phBannerText}>
                   Instantly populate your Raw Materials Master with all standard Ayurvedic herbs, oils & Rasa Shastra minerals.
                 </Text>

@@ -121,7 +121,7 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
         <tr style="background:#f3f4f6; border-bottom:1px solid #000;">
           <th style="padding:6px; border-right:1px solid #000; text-align:left;">Description / Particulars</th>
           <th style="padding:6px; border-right:1px solid #000; width:20%; text-align:right;">Taxable Base (₹)</th>
-          <th style="padding:6px; border-right:1px solid #000; width:15%; text-align:right;">GST Rate</th>
+          <th style="padding:6px; border-right:1px solid #000; width:15%; text-align:right;">GST rate</th>
           <th style="padding:6px; width:25%; text-align:right;">Adjustment Value (₹)</th>
         </tr>
       </thead>

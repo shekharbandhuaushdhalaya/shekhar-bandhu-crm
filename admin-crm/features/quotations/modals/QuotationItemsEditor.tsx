@@ -149,7 +149,7 @@ export function QuotationItemsEditor({
   return (
     <View>
             <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>Quotation Items</Text>
+              <Text style={styles.sectionTitle}>Quotation items</Text>
               <WorkspaceButton label="Add item" icon="add" onPress={addItemRow} variant="secondary" />
             </View>
 

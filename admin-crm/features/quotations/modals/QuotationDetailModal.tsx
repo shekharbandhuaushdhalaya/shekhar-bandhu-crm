@@ -97,7 +97,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
             <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
           </View>
 
-          <Text style={styles.sectionTitle}>Items Details</Text>
+          <Text style={styles.sectionTitle}>Items details</Text>
           <View style={styles.itemsCard}>
             {(invoice.items || []).map((it, idx) => {
               const rate = it.rate || 0;
@@ -129,7 +129,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
             {invoice.mode === 'pakka' && ((invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 || (invoice.igst || 0) > 0) ? (
               <View style={styles.totalsDivider}>
                 <View style={styles.rowBetween}>
-                  <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Base Amount</Text>
+                  <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Base amount</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
                     {formatMoney((invoice.baseAmount || 0))}
                   </Text>
@@ -158,7 +158,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                   </View>
                 )}
                 <View style={styles.totalsRow}>
-                  <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Nett Total</Text>
+                  <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Nett total</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
                     {formatMoney((invoice.amount || 0))}
                   </Text>
@@ -166,7 +166,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
               </View>
             ) : (
               <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.lg, marginTop: Spacing.xs }]}>
-                <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Grand Total</Text>
+                <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Grand total</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
                   {formatMoney((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)))}
                 </Text>
@@ -189,7 +189,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
               }}
             >
               <Ionicons name="checkmark-done-circle" size={18} color={colors.onPrimary} />
-              <Text style={styles.printBtnText}>Finalize Quotation</Text>
+              <Text style={styles.printBtnText}>Finalize quotation</Text>
             </TouchableOpacity>
           )}
 

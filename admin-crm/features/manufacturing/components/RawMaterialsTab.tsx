@@ -164,7 +164,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       ) : null}
                       {rm.isScheduleE1 ? (
                         <View style={[styles.rmTag, styles.rmTagDanger]}>
-                          <Text style={styles.rmTagDangerText}> Schedule E1 Poison</Text>
+                          <Text style={styles.rmTagDangerText}> Schedule E1 poison</Text>
                         </View>
                       ) : null}
                     </View>

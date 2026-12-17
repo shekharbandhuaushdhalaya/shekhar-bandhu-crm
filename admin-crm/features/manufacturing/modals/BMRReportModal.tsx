@@ -89,11 +89,11 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             <table>
               <thead>
                 <tr>
-                  <th>Ingredient Common Name</th>
-                  <th>Botanical Binomial Name</th>
-                  <th>Part Used</th>
-                  <th>Inward Batch No</th>
-                  <th>Qty Consumed</th>
+                  <th>Ingredient common name</th>
+                  <th>Botanical binomial name</th>
+                  <th>Part used</th>
+                  <th>Inward batch no</th>
+                  <th>Qty consumed</th>
                   <th>Standard</th>
                 </tr>
               </thead>
@@ -116,10 +116,10 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Stage Name</th>
+                  <th>Stage name</th>
                   <th>Status</th>
-                  <th>Started At</th>
-                  <th>Completed At</th>
+                  <th>Started at</th>
+                  <th>Completed at</th>
                   <th>Operator / Chemist</th>
                 </tr>
               </thead>
@@ -149,9 +149,9 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             <table>
               <thead>
                 <tr>
-                  <th>Test Parameter</th>
-                  <th>Pharmacopoeial Limit</th>
-                  <th>Observed Test Result</th>
+                  <th>Test parameter</th>
+                  <th>Pharmacopoeial limit</th>
+                  <th>Observed test result</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -312,9 +312,9 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               <View style={bmrStyles.padSm}>
                 <View style={bmrStyles.tableRowTinted}>
                   <Text style={bmrStyles.colHeaderWide}>Ingredient & Botanical Name</Text>
-                  <Text style={bmrStyles.colHeaderNarrow}>Part Used</Text>
-                  <Text style={bmrStyles.colHeaderNarrow}>Inward Batch</Text>
-                  <Text style={bmrStyles.narrowHeader}>Qty Consumed</Text>
+                  <Text style={bmrStyles.colHeaderNarrow}>Part used</Text>
+                  <Text style={bmrStyles.colHeaderNarrow}>Inward batch</Text>
+                  <Text style={bmrStyles.narrowHeader}>Qty consumed</Text>
                   <Text style={bmrStyles.narrowHeader}>Pharmacopoeia</Text>
                 </View>
                 {bmrReport.ingredients.map((ing, idx) => (
@@ -324,7 +324,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                         <Text style={bmrStyles.bodyStrongPrimary}>{ing.name}</Text>
                         {ing.isScheduleE1 && (
                           <View style={bmrStyles.badgeDanger}>
-                            <Text style={bmrStyles.eyebrowDanger}> E1 Poison</Text>
+                            <Text style={bmrStyles.eyebrowDanger}> E1 poison</Text>
                           </View>
                         )}
                       </View>
@@ -362,9 +362,9 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               <View style={bmrStyles.padSm}>
                 <View style={bmrStyles.tableRowTinted}>
                   <Text style={bmrStyles.colHeaderIndex}>#</Text>
-                  <Text style={bmrStyles.colHeaderWide}>Stage Operation Name</Text>
+                  <Text style={bmrStyles.colHeaderWide}>Stage operation name</Text>
                   <Text style={bmrStyles.colHeaderUnit}>Status</Text>
-                  <Text style={bmrStyles.colHeaderMedium}>Completed At</Text>
+                  <Text style={bmrStyles.colHeaderMedium}>Completed at</Text>
                   <Text style={bmrStyles.colHeaderMedium}>Operator / Chemist</Text>
                 </View>
                 {bmrReport.stages.map((s, idx) => {

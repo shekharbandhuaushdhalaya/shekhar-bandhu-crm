@@ -50,7 +50,7 @@ export function CustomerAddressFields({
         <InputShell icon="map-outline" placeholder="State name" placeholderTextColor={colors.text.muted} value={billing.state} onChangeText={state => onChangeBilling({ state })} />
       </FormField>
 
-      <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Shipping Address</Text></View>
+      <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Shipping address</Text></View>
 
       <TouchableOpacity
         style={styles.customerRowSpaced}

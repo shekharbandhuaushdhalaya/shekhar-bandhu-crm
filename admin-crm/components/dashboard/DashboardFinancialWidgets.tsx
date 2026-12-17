@@ -95,7 +95,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
   return (
     <View style={[styles.chartCard, { zIndex: 10 }]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg, flexWrap: 'wrap', gap: Spacing.sm, zIndex: 100 }}>
-        <Text style={styles.chartTitle}>Monthly Sales Breakdown</Text>
+        <Text style={styles.chartTitle}>Monthly sales breakdown</Text>
         
         {/* Dropdown Selector for Financial Year */}
         <View style={{ position: 'relative', zIndex: 200 }}>
@@ -220,7 +220,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: Spacing.xs }}>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
-          <Text style={styles.legendText}>Sales Revenue</Text>
+          <Text style={styles.legendText}>Sales revenue</Text>
         </View>
       </View>
     </View>

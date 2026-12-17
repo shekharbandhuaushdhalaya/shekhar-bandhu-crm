@@ -104,7 +104,7 @@ export default function BOMModal({
               <TextInput style={styles.input} placeholder="e.g. 100" placeholderTextColor={colors.text.muted} value={bomYield} onChangeText={setBomYield} keyboardType="numeric" />
             </FormField>
 
-            <Text style={styles.inputLabel}>Default Production Type</Text>
+            <Text style={styles.inputLabel}>Default production type</Text>
             <View style={styles.pickerWrapper}>
               <ResponsiveSelect
                 value={bomDefaultProductionType}
@@ -121,7 +121,7 @@ export default function BOMModal({
 
             {bomDefaultProductionType === 'job_work' && (
               <>
-                <Text style={styles.inputLabel}>Default Job Work Mode</Text>
+                <Text style={styles.inputLabel}>Default job work mode</Text>
                 <View style={styles.pickerWrapper}>
                   <ResponsiveSelect
                     value={bomDefaultJobWorkMode}

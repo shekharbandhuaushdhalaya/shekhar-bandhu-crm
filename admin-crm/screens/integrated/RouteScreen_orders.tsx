@@ -408,7 +408,7 @@ export default function OrdersScreen() {
         ]}
       >
         <View>
-            <Text style={styles.sectionHeaderTitle}>Customer Contact Info</Text>
+            <Text style={styles.sectionHeaderTitle}>Customer contact info</Text>
 
             <View style={styles.formGroup}>
               <FormField label="Customer name">

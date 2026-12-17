@@ -32,7 +32,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
         ) : (
           <>
             <WorkspaceLoading />
-            <Text style={styles.loadingText}>Loading Manufacturing Analytics...</Text>
+            <Text style={styles.loadingText}>Loading manufacturing analytics...</Text>
           </>
         )}
       </View>

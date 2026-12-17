@@ -338,7 +338,7 @@ export default function RbacScreen() {
     return (
       <View style={styles.loadingContainer}>
         <WorkspaceLoading />
-        <Text style={styles.loadingText}>Loading Access Controls...</Text>
+        <Text style={styles.loadingText}>Loading access controls...</Text>
       </View>
     );
   }
@@ -384,7 +384,7 @@ export default function RbacScreen() {
           <View>
             <View style={styles.card}>
               <View style={styles.cardHeader}>
-                <Text style={styles.cardTitleText}>Granular Role Permissions</Text>
+                <Text style={styles.cardTitleText}>Granular role permissions</Text>
                 <View style={styles.rowGapSm}>
                   <WorkspaceButton
                     label={isDesktop ? 'New role' : undefined}

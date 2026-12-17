@@ -72,7 +72,7 @@ export function CompanyGeneralTab({
   <View style={[styles.card, !canEdit && styles.cardReadOnly]}>
     <View style={styles.cardHeader}>
       <Ionicons name="business-outline" size={18} color={colors.primary} />
-      <Text style={styles.cardTitle}>Firm Details</Text>
+      <Text style={styles.cardTitle}>Firm details</Text>
     </View>
     <View style={[styles.cardContent, canEdit ? styles.editable : styles.locked]}>
       {/* Row 1: Firm Name, GSTIN, Phone */}
@@ -164,7 +164,7 @@ export function CompanyGeneralTab({
         </Field>
 
         <View style={styles.field}>
-          <Text style={styles.label}>Valid Till</Text>
+          <Text style={styles.label}>Valid till</Text>
           <CustomDatePicker
             value={licenseValidTill}
             onChange={setLicenseValidTill}
@@ -186,7 +186,7 @@ export function CompanyGeneralTab({
         </Field>
 
         <View style={styles.field}>
-          <Text style={styles.label}>GMP Valid Till</Text>
+          <Text style={styles.label}>GMP valid till</Text>
           <CustomDatePicker
             value={gmpValidTill}
             onChange={setGmpValidTill}
@@ -251,7 +251,7 @@ export function CompanyGeneralTab({
           <View style={styles.rowDesktop}>
             <View style={styles.field}>
               <View style={styles.autoFillRow}>
-                <Text style={styles.label}>Bank Name</Text>
+                <Text style={styles.label}>Bank name</Text>
                 <Text style={styles.autoFillNote}>(Auto-filled)</Text>
               </View>
               <TextInput
@@ -265,7 +265,7 @@ export function CompanyGeneralTab({
 
             <View style={styles.field}>
               <View style={styles.autoFillRow}>
-                <Text style={styles.label}>Branch Name</Text>
+                <Text style={styles.label}>Branch name</Text>
                 <Text style={styles.autoFillNote}>(Auto-filled)</Text>
               </View>
               <TextInput
@@ -303,7 +303,7 @@ export function CompanyGeneralTab({
                 </FormField>
               </View>
 
-              <Text style={styles.label}>QR Code Image</Text>
+              <Text style={styles.label}>QR code image</Text>
               <TouchableOpacity
                 style={styles.qrUploadBtn}
                 onPress={() => {

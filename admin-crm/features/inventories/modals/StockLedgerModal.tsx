@@ -118,9 +118,9 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               <View style={styles.ledgerHeaderRow}>
                 <Text style={[styles.ledgerHeaderCell, { flex: 1.2 }]}>Date &amp; Time</Text>
                 <Text style={[styles.ledgerHeaderCell, { flex: 1.5 }]}>Godown</Text>
-                <Text style={[styles.ledgerHeaderCell, { width: 90 }]}>Tx Type</Text>
+                <Text style={[styles.ledgerHeaderCell, { width: 90 }]}>Tx type</Text>
                 <Text style={[styles.ledgerHeaderCell, { width: 90, textAlign: 'center' }]}>Packing</Text>
-                <Text style={[styles.ledgerHeaderCell, { width: 100, textAlign: 'right' }]}>Qty Change</Text>
+                <Text style={[styles.ledgerHeaderCell, { width: 100, textAlign: 'right' }]}>Qty change</Text>
                 <Text style={[styles.ledgerHeaderCell, { width: 100, textAlign: 'right' }]}>Balance</Text>
                 <Text style={[styles.ledgerHeaderCell, { flex: 2.5 }]}>Ref / Note / Mfg Unit</Text>
                 <Text style={[styles.ledgerHeaderCell, { flex: 1 }]}>User</Text>

@@ -278,7 +278,7 @@ export default function PaymentsScreen() {
         <View style={styles.bankReviewCard}>
           <View style={styles.bankReviewHeader}>
             <View style={styles.flexFill}>
-              <Text style={styles.cardTitle}>Bank Statement Verification</Text>
+              <Text style={styles.cardTitle}>Bank statement verification</Text>
               <Text style={styles.mutedCaption}>Every statement line requires finance-authority review before it is considered reconciled.</Text>
             </View>
             <TouchableOpacity onPress={() => void loadBankReview()} disabled={bankReviewLoading}>

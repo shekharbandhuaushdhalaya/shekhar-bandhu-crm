@@ -259,7 +259,7 @@ export function useReportsWorkspace() {
     let extraHeadersHtml = '';
     let extraFootersHtml = '';
     if (reportType === 'purchase') {
-      extraHeadersHtml = `<th class="right">V.Freight</th><th class="right">V.Cartage</th><th>Transporter</th><th>Vehicle No</th><th>GR/E-way</th><th class="right">Int.Fr.Exp</th>`;
+      extraHeadersHtml = `<th class="right">V.Freight</th><th class="right">V.Cartage</th><th>Transporter</th><th>Vehicle no</th><th>GR/E-way</th><th class="right">Int.Fr.Exp</th>`;
       extraFootersHtml = `<td class="right">${money(totVFr)}</td><td class="right">${money(totVCa)}</td><td colspan="3"></td><td class="right">${money(totIntFr)}</td>`;
     }
 
@@ -298,11 +298,11 @@ export function useReportsWorkspace() {
           <table>
             <thead>
               <tr>
-                <th>Sl No.</th><th>Invoice No</th><th>Date</th><th>Party Name</th><th>GSTIN</th>
+                <th>Sl no.</th><th>Invoice no</th><th>Date</th><th>Party name</th><th>GSTIN</th>
                 ${extraHeadersHtml}${hsnHeaders}
-                <th class="right">Total Qty</th><th class="right">Taxable Val</th>
+                <th class="right">Total qty</th><th class="right">Taxable val</th>
                 <th class="right">CGST</th><th class="right">SGST</th><th class="right">IGST</th>
-                <th class="right">Round Off</th><th class="right">Total Val</th>
+                <th class="right">Round off</th><th class="right">Total val</th>
               </tr>
             </thead>
             <tbody>
@@ -439,9 +439,9 @@ export function useReportsWorkspace() {
           <table>
             <thead>
               <tr>
-                <th>Sl</th><th>Material Name</th><th>SKU</th>
-                <th class="right">Stock Qty</th><th>Unit</th>
-                <th class="right">Min Reorder</th><th class="right">Stock Value (₹)</th><th>Status</th>
+                <th>Sl</th><th>Material name</th><th>SKU</th>
+                <th class="right">Stock qty</th><th>Unit</th>
+                <th class="right">Min reorder</th><th class="right">Stock Value (₹)</th><th>Status</th>
               </tr>
             </thead>
             <tbody>
@@ -459,7 +459,7 @@ export function useReportsWorkspace() {
           <table>
             <thead>
               <tr>
-                <th>Sl</th><th>Material</th><th>Batch No.</th>
+                <th>Sl</th><th>Material</th><th>Batch no.</th>
                 <th class="right">Qty</th><th>Unit</th>
                 <th class="right">Rate (₹)</th><th class="right">Batch Value (₹)</th>
                 <th>Vendor</th><th>Expiry</th>

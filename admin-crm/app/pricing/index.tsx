@@ -281,17 +281,17 @@ export default function PricingScreen() {
         <View style={styles.statCard}>
           <Ionicons name="cube-outline" size={18} color={colors.primary} />
           <Text style={styles.statValue}>{rows.length}</Text>
-          <Text style={styles.statLabel}>Total Products</Text>
+          <Text style={styles.statLabel}>Total products</Text>
         </View>
         <View style={styles.statCard}>
           <Ionicons name="pricetag-outline" size={18} color={colors.warning} />
           <Text style={styles.statValue}>{activePromoCount}</Text>
-          <Text style={styles.statLabel}>Active Promos</Text>
+          <Text style={styles.statLabel}>Active promos</Text>
         </View>
         <View style={styles.statCard}>
           <Ionicons name="pencil-outline" size={18} color={colors.success} />
           <Text style={styles.statValue}>{dirtyCount}</Text>
-          <Text style={styles.statLabel}>Unsaved Changes</Text>
+          <Text style={styles.statLabel}>Unsaved changes</Text>
         </View>
 
         {canEdit && (

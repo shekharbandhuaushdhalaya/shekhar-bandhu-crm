@@ -51,7 +51,7 @@ export default function FactoryTasks() {
     >
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>My Tasks</Text>
+          <Text style={styles.title}>My tasks</Text>
           <Text style={styles.subtitle}>{batches.length} batch{batches.length === 1 ? '' : 'es'} in the queue</Text>
         </View>
         <TouchableOpacity style={styles.scanButton} onPress={() => router.push('/factory/scan')} accessibilityRole="button" accessibilityLabel="Scan a batch code">

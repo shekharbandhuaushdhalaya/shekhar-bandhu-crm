@@ -74,7 +74,7 @@ export default function CampaignsScreen() {
     return (
       <View style={styles.loadingContainer}>
         <WorkspaceLoading />
-        <Text style={styles.loadingText}>Loading Campaigns...</Text>
+        <Text style={styles.loadingText}>Loading campaigns...</Text>
       </View>
     );
   }
@@ -268,7 +268,7 @@ export default function CampaignsScreen() {
               <View style={styles.feedCardMetrics}>
                 <View style={styles.feedMetricItem}>
                   <Text style={styles.feedMetricValue}>{post.metrics.reach}</Text>
-                  <Text style={styles.feedMetricLabel}>Est. Reach</Text>
+                  <Text style={styles.feedMetricLabel}>Est. reach</Text>
                 </View>
                 <View style={styles.feedMetricItem}>
                   <Text style={styles.feedMetricValue}>{post.metrics.clicks}</Text>
@@ -327,11 +327,11 @@ export default function CampaignsScreen() {
             </View>
             <View style={styles.formRow}>
               <View style={styles.flexFill}>
-                <Text style={styles.inputLabel}>Start Date</Text>
+                <Text style={styles.inputLabel}>Start date</Text>
                 <CustomDatePicker value={form.startDate} onChange={v => setForm(p => ({ ...p, startDate: v }))} placeholder="YYYY-MM-DD" />
               </View>
               <View style={styles.flexFill}>
-                <Text style={styles.inputLabel}>End Date</Text>
+                <Text style={styles.inputLabel}>End date</Text>
                 <CustomDatePicker value={form.endDate} onChange={v => setForm(p => ({ ...p, endDate: v }))} placeholder="YYYY-MM-DD" />
               </View>
             </View>
@@ -362,7 +362,7 @@ export default function CampaignsScreen() {
               
                 {publishSocialNow && (
                   <>
-                    <Text style={styles.inputLabel}>Social Platforms</Text>
+                    <Text style={styles.inputLabel}>Social platforms</Text>
                     <View style={[styles.platformSelectorRow, { marginBottom: Spacing.md, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }]}>
                       {(['facebook', 'instagram', 'linkedin', 'whatsapp'] as const).map(id => {
                         const acc = { id, ...SOCIAL_PLATFORMS[id], connected: CONNECTED_SOCIAL_PLATFORMS[id] };

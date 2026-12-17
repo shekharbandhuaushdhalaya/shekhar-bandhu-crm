@@ -374,7 +374,7 @@ export default function RawMaterialModal({
               <Text style={styles.formSectionHintSpaced}>{isPackaging ? 'Capture physical packaging details.' : 'Add the physical and botanical details used for purchasing and quality control.'}</Text>
 
               {isPackaging && <>
-                <Text style={styles.inputLabel}>Packaging Sub-type</Text>
+                <Text style={styles.inputLabel}>Packaging sub-type</Text>
                 <View style={styles.chipRowTight}>
                   {['bottle','cap','label','carton','corrugated_box','pouch','sachet','foil','shrink_wrap','insert','tape','other'].map(type => <TouchableOpacity key={type} onPress={() => setRmPackagingType(type)} style={[styles.chip, rmPackagingType === type && styles.chipSelectedSoft]}><Text style={[styles.chipText, rmPackagingType === type && styles.chipTextSelectedSoft]}>{type.replace('_',' ')}</Text></TouchableOpacity>)}
                 </View>
@@ -402,7 +402,7 @@ export default function RawMaterialModal({
               <Text style={styles.formSectionHintSpaced}>Standards and safety information used during procurement and quality review.</Text>
               <Text style={styles.inputLabel}>Material Category / AYUSH Type</Text>
               <View style={styles.chipRowLoose}>{CATEGORIES.map(c => { const selected = rmCategory === c.key; return <TouchableOpacity key={c.key} onPress={() => setRmCategory(c.key)} style={[styles.chip, selected && styles.chipSelected]}><Text style={[styles.chipText, selected && styles.chipTextSelected]}>{c.label}</Text></TouchableOpacity>; })}</View>
-              <Text style={styles.inputLabel}>Pharmacopoeial Standard</Text>
+              <Text style={styles.inputLabel}>Pharmacopoeial standard</Text>
               <View style={styles.standardsRow}>{STANDARDS.map(s => { const selected = rmPharmacopoeialStandard === s.key; return <TouchableOpacity key={s.key} onPress={() => setRmPharmacopoeialStandard(s.key)} style={[styles.chip, selected && styles.chipSelectedSoft]}><Text style={[styles.chipText, selected && styles.chipTextSelectedSoft]}>{s.label}</Text></TouchableOpacity>; })}</View>
               <FormField label="Monograph Reference / Page">
                 <TextInput style={styles.input} placeholder="e.g. API Part I, Vol II, Page 45" placeholderTextColor={colors.text.muted} value={rmMonographRef} onChangeText={setRmMonographRef} />

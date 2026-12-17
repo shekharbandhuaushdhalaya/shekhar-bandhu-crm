@@ -137,7 +137,7 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
                 }}
               >
                 <Ionicons name="options" size={16} color={type === 'ADJUSTMENT' ? colors.primary : colors.text.muted} />
-                <Text style={[styles.adjustmentTypeBtnText, type === 'ADJUSTMENT' && { color: colors.primary }]}>Set Total</Text>
+                <Text style={[styles.adjustmentTypeBtnText, type === 'ADJUSTMENT' && { color: colors.primary }]}>Set total</Text>
               </TouchableOpacity>
             </View>
           ),

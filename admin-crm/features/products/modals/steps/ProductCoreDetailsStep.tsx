@@ -32,7 +32,7 @@ export default function ProductCoreDetailsStep({
 }: Props) {
   return (
   <>
-    <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Core Product Specifications</Text></View>
+    <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Core product specifications</Text></View>
 
     <FormField label="Ayurvedic formulation name" required error={showErrors && !name.trim() ? 'Ayurvedic Formulation Name is required' : undefined}>
       <TextInput

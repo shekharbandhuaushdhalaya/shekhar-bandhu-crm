@@ -59,7 +59,7 @@ export function Gstr1View({ data }: { data: Gstr1Summary }) {
             <Text style={styles.noteCount}>{table9B_DN.count || 0} Debit Notes</Text>
           </View>
           <View>
-            <Text style={styles.label}>Net Tax Adjustment</Text>
+            <Text style={styles.label}>Net tax adjustment</Text>
             <Text style={[styles.value, styles.valuePrimary]}>
               {formatMoneyAuto(((table9B_DN.cgst + table9B_DN.sgst + table9B_DN.igst) - (table9B_CN.cgst + table9B_CN.sgst + table9B_CN.igst)))}
             </Text>
@@ -84,18 +84,18 @@ export function Gstr1View({ data }: { data: Gstr1Summary }) {
       {/* B2C Summary */}
       {data.b2c && (
         <View style={styles.summaryCard}>
-          <Text style={styles.sectionTitle}>B2C Unregistered Sales Summary</Text>
+          <Text style={styles.sectionTitle}>B2C unregistered sales summary</Text>
           <View style={styles.noteRow}>
             <View>
-              <Text style={styles.label}>B2C Invoices Count</Text>
+              <Text style={styles.label}>B2C invoices count</Text>
               <Text style={styles.value}>{data.b2c.count || 0}</Text>
             </View>
             <View>
-              <Text style={styles.label}>B2C Taxable Value</Text>
+              <Text style={styles.label}>B2C taxable value</Text>
               <Money value={(data.b2c.totalTaxableValue || 0)} compact style={styles.value} />
             </View>
             <View>
-              <Text style={styles.label}>B2C Total GST</Text>
+              <Text style={styles.label}>B2C total GST</Text>
               <Money value={(data.b2c.totalGST || 0)} compact style={[styles.value, styles.valueSuccess]} />
             </View>
           </View>

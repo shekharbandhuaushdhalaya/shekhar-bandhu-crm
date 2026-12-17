@@ -222,7 +222,7 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
                 }
               }}
             >
-              <Text style={styles.fillBalanceText}>Fill Due</Text>
+              <Text style={styles.fillBalanceText}>Fill due</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -289,7 +289,7 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
         )}
           
           <View style={styles.fieldBlock}>
-            <Text style={styles.label}>Payment Method</Text>
+            <Text style={styles.label}>Payment method</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.methodStrip}>
               {methods.map(m => (
                 <TouchableOpacity
@@ -375,12 +375,12 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
                 <Text style={styles.detailValue}>{payment.mode === 'regular' ? 'GST (Regular)' : 'Cash'} - {payment.paymentMethod}</Text>
               </View>
               <View style={styles.alignEnd}>
-                <Text style={styles.detailLabel}>Reference No</Text>
+                <Text style={styles.detailLabel}>Reference no</Text>
                 <Text style={styles.detailValue}>{payment.referenceNo || 'N/A'}</Text>
               </View>
             </View>
             <View style={styles.fieldBlock}>
-              <Text style={styles.detailLabel}>Approving Authority</Text>
+              <Text style={styles.detailLabel}>Approving authority</Text>
               <Text style={styles.detailValue}>{payment.approvedByName || payment.createdByName || 'Not recorded (legacy payment)'}</Text>
               {payment.approvedAt ? <Text style={styles.detailMeta}>Recorded {formatDate(payment.approvedAt, 'dateTime')}</Text> : null}
             </View>
@@ -512,7 +512,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         </View>
 
         <View style={styles.netDepositCard}>
-          <Text style={styles.netDepositLabel}>Net Bank Deposit</Text>
+          <Text style={styles.netDepositLabel}>Net bank deposit</Text>
           <Money value={netDeposited} compact style={styles.netDepositValue} />
           <Text style={styles.netDepositMeta}>
             (Gross <Money value={Number(grossAmount || 0)} compact /> − Fee <Money value={Number(feeAmount || 0)} compact />)

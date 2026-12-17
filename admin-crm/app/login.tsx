@@ -293,7 +293,7 @@ export default function LoginScreen() {
                     <View style={styles.brandBadge}>
                       <Ionicons name="shield-checkmark-outline" size={30} color={colors.primary} />
                     </View>
-                    <Text style={styles.mfaTitle}>Two-Factor Authentication</Text>
+                    <Text style={styles.mfaTitle}>Two-Factor authentication</Text>
                     <Text style={styles.bodySmColorSecondaryTextAlignCenter}>
                       Open Google Authenticator and enter the 6-digit code for your account.
                     </Text>
