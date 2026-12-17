@@ -252,6 +252,10 @@ from the vendor, and without the owner becoming a systems administrator.
    approval). Migrate the twelve existing approval fields onto it. Nothing else on this
    page is possible without it.
 
+   *Step 3a, done:* rules automation starts with the expiry watch — lots inside the warning
+   window raise a `stock_disposal` request instead of a notification nobody owns. Rules live in
+   `AutomationRule`, run daily per firm through the job queue, and can be run by hand.
+
    *Step 2, done:* the policy console's server contract. Bands must meet end to end with an
    open top, approver roles must exist, one policy may be active per subject, delegations are
    accepted and honoured, and `GET /policies/effective` answers what a policy would do with an
