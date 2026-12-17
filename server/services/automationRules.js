@@ -2,6 +2,7 @@ const AutomationRule = require('../models/AutomationRule');
 const expiryWatch = require('./rules/expiryWatch');
 const dunning = require('./rules/dunning');
 const reorder = require('./rules/reorder');
+const paymentRun = require('./rules/paymentRun');
 
 /**
  * The rules a firm can turn on. Each entry names the policy subject it raises under, so the
@@ -34,6 +35,15 @@ const REGISTRY = {
     configSchema: reorder.configSchema,
     configFields: reorder.configFields,
     run: reorder.run,
+  },
+  payment_run: {
+    label: 'Vendor bills coming due',
+    description: 'Batches the bills falling due within the horizon by vendor and raises one payment decision per vendor, so the run is approved before it is late.',
+    subjectType: paymentRun.SUBJECT_TYPE,
+    defaults: paymentRun.DEFAULTS,
+    configSchema: paymentRun.configSchema,
+    configFields: paymentRun.configFields,
+    run: paymentRun.run,
   },
 };
 

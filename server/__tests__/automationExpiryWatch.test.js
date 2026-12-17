@@ -188,7 +188,7 @@ describe('the rule routes', () => {
   });
 
   test('an unknown rule is a 404 rather than a silent no-op', async () => {
-    const response = await asFirm(() => request(app).post('/api/automation/rules/payment_run/run'));
+    const response = await asFirm(() => request(app).post('/api/automation/rules/not_a_rule/run'));
     expect(response.status).toBe(404);
     expect(response.body.code).toBe('AUTOMATION_RULE_UNKNOWN');
   });

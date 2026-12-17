@@ -252,6 +252,10 @@ from the vendor, and without the owner becoming a systems administrator.
    approval). Migrate the twelve existing approval fields onto it. Nothing else on this
    page is possible without it.
 
+   *Step 3d, done:* payment run. Vendor bills falling due inside a horizon are batched by
+   vendor into one `payment_run` decision, so a run is approved before it is late and the
+   policy bands price the approval by the size of the run.
+
    *Step 3c, done:* reorder. Materials and products at or under their own reorder point raise a
    `reorder` decision with the shortfall and a suggested order quantity. Stock is read from the
    lots, which also fixed the low-stock alert and the reorder endpoint — both compared a legacy

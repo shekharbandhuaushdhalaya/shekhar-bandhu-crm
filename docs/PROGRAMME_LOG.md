@@ -541,3 +541,63 @@ same figures as the rule.
 
 **Next.** The payment run is the last rule in this group and the simplest: a scheduled batch
 of approved payments is a policy question, not a stock question.
+
+---
+
+## W11 — payment run, and what approval does not mean
+
+**The rule.** `payment_run` looks ahead a configurable horizon (seven days by default), collects
+finalised purchase invoices falling due in that window, and batches them **by vendor**. Each
+vendor with a balance above the configured floor raises one `payment_run` decision carrying the
+total, the number of bills, the overdue part of it, and the bills themselves — newest due date
+last, capped at twenty with a `truncated` flag.
+
+**One decision per vendor, not per bill.** A payment run is a single instruction to the bank.
+The owner answers "pay Herb Traders ₹2,40,000", not twenty separate questions about twenty
+bills from the same supplier.
+
+**The bands price the approval.** The decision's amount is the vendor's total, so the policy
+that says a ₹5 lakh run needs the owner and a ₹5,000 run needs the accountant applies here
+without any new machinery. That is the whole reason the engine takes an amount.
+
+**Approval is not payment, and the rule says so.** Approving a payment run records the
+instruction; it does not mark the bills paid and it does not move money. The bills stay unpaid,
+so the next pass asks again for the same vendor — including the bills that were already
+approved. A test asserts exactly that (`₹1,000` approved, a new `₹2,000` bill lands, the next
+run asks for `₹3,000`), because the alternative — silently assuming an approved run was executed
+— would be the more dangerous mistake.
+
+**Tests.** `__tests__/automationPaymentRun.test.js`, 12 on real Mongo: two bills from one vendor
+raise one decision for the total; two vendors raise two; a bill beyond the horizon is excluded;
+an overdue bill is included and its overdue part reported; only the unpaid balance counts; a
+paid bill and a sale invoice are outside the run; a run below the floor is skipped; a second run
+does not repeat; an approved run is asked about again while its bills are unpaid; the policy
+band follows the total; and a long list is capped at twenty with `truncated: true`.
+
+One test I wrote failed for the right reason: I expected the re-run to total `₹2,000` and got
+`₹3,000`. The code was right and my expectation was the naive one — the earlier bill had not
+been paid, only approved. I changed the expectation and the test name rather than the code.
+
+**Tests.** Server suite **2168 pass in 368 suites** (W10: 2156 in 367). Client 350 pass,
+`tsc --noEmit` and `eslint` clean.
+
+---
+
+## Where phase 3 stands
+
+Four rules now sit on one registry — expiry watch, dunning, reorder, payment run — each with
+its own strict config schema, its own idempotence rule, and one daily pass per firm through the
+job queue. Adding a fifth means writing a module that exports `configSchema`, `configFields`
+and `run`, and registering it; the route, the screen and the scheduler need no changes.
+
+What is still missing from phase 3, in the order I would take it:
+
+1. **The reconciliation queue.** `stockQuantityService.reconcile` can find drift between stock
+   slots and the ledger, and nothing calls it on a schedule. Drift that nobody looks at is how a
+   unit migration goes wrong quietly. This is the largest of the remaining pieces and the one I
+   would do next.
+2. **Auto-approve bands.** `DecisionPolicy.autoApprove` exists and is validated, but a band that
+   auto-approves is still a decision a human never sees. That needs an audit trail that says so
+   in as many words, not just a status field.
+3. **A disposal workflow.** `stock_disposal` decisions are recorded and nothing consumes them;
+   the stock leaves through a supplier return or an adjustment, which is honest but incomplete.
