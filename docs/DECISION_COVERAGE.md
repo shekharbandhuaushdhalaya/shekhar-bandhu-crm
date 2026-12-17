@@ -252,6 +252,15 @@ from the vendor, and without the owner becoming a systems administrator.
    approval). Migrate the twelve existing approval fields onto it. Nothing else on this
    page is possible without it.
 
+   *Step 3g, done:* the disposal workflow closes the loop. `POST /api/decisions/:id/dispose`
+   carries out an approved `stock_disposal` through `services/stockDisposal.js`: the lot, the
+   ledger row and the decision's `execution` block are written in one transaction, the movement
+   is referenced as `DISPOSAL:<decisionId>`, and the decision log gets an `executed` entry.
+   Refused: pending or auto-approved decisions (a ceiling does not approve a write-off), a
+   second execution, another decision type, a lot that has gone, and more boxes than the lot
+   holds. Admin-crm `app/approval-centre/write-offs.tsx` lists both halves — waiting, and
+   approved-but-still-on-the-books.
+
    *Step 3f, done:* auto-approve is auditable. The auto-approved signature now hashes the real
    decision id, the log names the policy, the ceiling and the approvers it skipped, settled
    decisions are visible to anyone with `decision:view`, and

@@ -1778,6 +1778,20 @@
         "x-permission": "decision:approve"
       }
     },
+    "/decisions/:id/dispose": {
+      "post": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "request that takes it off the lot, and it only accepts the lot the approval named.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
     "/decisions/auto-approved/summary": {
       "get": {
         "tags": [

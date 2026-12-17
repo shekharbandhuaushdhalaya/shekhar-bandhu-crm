@@ -46,6 +46,17 @@ const decisionSchema = new mongoose.Schema({
     at: { type: Date, default: null },
     hash: { type: String, default: '' },
   },
+  // Approval says the stock may go. This records that it went: which movement carried it out,
+  // how much, by whom. Without it an approved write-off and a completed one look the same.
+  execution: {
+    at: { type: Date, default: null },
+    byUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    byName: { type: String, default: '' },
+    qtyBoxes: { type: Number, default: null },
+    movementReference: { type: String, default: '' },
+    reason: { type: String, default: '' },
+    witnessName: { type: String, default: '' },
+  },
 }, { timestamps: true });
 
 decisionSchema.index({ status: 1, dueAt: 1 });

@@ -33,7 +33,7 @@ export interface NavigationGroupMetadata {
 }
 
 export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
-  { key: 'approvals', label: 'Approvals', icon: 'checkmark-done-outline', defaultPath: '/approval-centre', routePaths: ['/approval-centre', '/automation'] },
+  { key: 'approvals', label: 'Approvals', icon: 'checkmark-done-outline', defaultPath: '/approval-centre', routePaths: ['/approval-centre', '/approval-centre/write-offs', '/automation'] },
   { key: 'sales', label: 'Sell', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/sales-intelligence', '/parties/customers', '/leads', '/contacts', '/salescrm', '/pipeline'] },
   { key: 'field', label: 'Field', icon: 'briefcase-outline', defaultPath: '/medicalreps', routePaths: ['/medicalreps', '/mr-my-day', '/doctors', '/campaigns', '/queries'] },
   { key: 'inventory', label: 'Inventory', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/manufacturing', '/compliance', '/licences'] },
@@ -46,6 +46,7 @@ export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
 /** Known application routes, with the longest/specific paths listed first. */
 export const APP_ROUTES: RouteMetadata[] = [
   { path: '/approval-centre', title: 'Approval Centre', icon: 'checkmark-done-outline', activeIcon: 'checkmark-done', navigationGroup: 'approvals', profiles: ['accounts'] },
+  { path: '/approval-centre/write-offs', title: 'Stock write-offs', icon: 'trash-outline', activeIcon: 'trash', navigationGroup: 'approvals', profiles: ['accounts'] },
   { path: '/automation', title: 'Automation', icon: 'flash-outline', activeIcon: 'flash', permission: 'decision:view', navigationGroup: 'approvals' },
   // Sales & Orders
   { path: '/sales-returns', title: 'Sales Returns', icon: 'return-up-back-outline', activeIcon: 'return-up-back', permission: 'invoice:view', navigationGroup: 'sales', profiles: ['accounts'] },

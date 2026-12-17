@@ -6,6 +6,7 @@ const Decision = require('../../models/Decision');
 const DecisionPolicy = require('../../models/DecisionPolicy');
 const DecisionLog = require('../../models/DecisionLog');
 const decisionService = require('../../services/decisionService');
+const { executeDisposal } = require('../../services/stockDisposal');
 const decisionSubjectSync = require('../../services/decisionSubjectSync');
 const policyValidation = require('../../services/decisionPolicyValidation');
 const User = require('../../models/User');
@@ -49,6 +50,12 @@ function policyPayload(body = {}) {
   return Object.fromEntries(POLICY_FIELDS.filter((key) => body[key] !== undefined).map((key) => [key, body[key]]));
 }
 
+const disposeSchema = z.object({
+  qtyBoxes: z.number().positive().optional(),
+  reason: z.string().max(500).optional(),
+  witnessName: z.string().max(120).optional(),
+});
+
 const decideSchema = z.object({
   outcome: z.enum(['approve', 'reject', 'return']),
   comment: z.string().max(2000).optional(),
@@ -63,9 +70,14 @@ router.get('/', authorize('decision:view'), async (req, res) => {
     if (typeof status !== 'string') {
       return res.status(400).json({ error: 'status must be a single value', code: 'INVALID_DECISION_STATUS' });
     }
+    const type = req.query.type;
+    if (type !== undefined && (typeof type !== 'string' || !/^[a-z_]{3,40}$/.test(type))) {
+      return res.status(400).json({ error: 'type must be a single decision type', code: 'INVALID_DECISION_TYPE' });
+    }
     const decisions = await decisionService.listForUser({
       user: { id: req.user.id, role: req.user.role },
       status,
+      type,
       limit: Math.min(Number(req.query.limit) || 100, 200),
     });
     res.json(decisions);
@@ -85,6 +97,28 @@ router.get('/auto-approved/summary', authorize('decision:view'), async (req, res
     res.json(await decisionService.autoApprovedSummary({ days }));
   } catch (err) {
     respondWithError(res, err, req, { message: 'Unable to summarise auto-approved decisions' });
+  }
+});
+
+// The second half of an approval. A disposal decision says the stock may go; this is the
+// request that takes it off the lot, and it only accepts the lot the approval named.
+router.post('/:id/dispose', authorize('inventory:edit'), validate(disposeSchema), async (req, res) => {
+  try {
+    const result = await executeDisposal({
+      decisionId: req.params.id,
+      qtyBoxes: req.body.qtyBoxes,
+      reason: req.body.reason || '',
+      witnessName: req.body.witnessName || '',
+      actor: { id: req.user.id, role: req.user.role, name: req.user.name || req.user.username || '' },
+    });
+    res.json({
+      decision: result.decision,
+      entry: result.entry,
+      movement: result.movement,
+    });
+  } catch (err) {
+    if (err.code) return res.status(err.status || 400).json({ error: err.message, code: err.code });
+    return respondWithError(res, err, req, { message: 'Unable to carry out the disposal' });
   }
 });
 

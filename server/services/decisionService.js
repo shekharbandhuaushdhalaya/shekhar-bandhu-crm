@@ -260,9 +260,10 @@ async function escalateOverdue({ now = new Date() } = {}) {
   return escalated;
 }
 
-async function listForUser({ user, status = 'pending', limit = 100 }) {
+async function listForUser({ user, status = 'pending', type = null, limit = 100 }) {
   const resolvedStatus = status == null ? 'pending' : String(status);
   const query = { status: resolvedStatus };
+  if (type) query.type = String(type);
   // The step filter is an inbox rule: it answers "which of these is mine to act on". A
   // settled decision, including one a policy auto-approved, has no step to wait on, and
   // filtering it by role would hide the firm's own approval record from everyone but an

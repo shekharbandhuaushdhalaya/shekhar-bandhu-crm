@@ -50,6 +50,43 @@ export async function getAutoApprovedSummary(this: ApiClient, days = 30): Promis
   return (await this.request(`${API_BASE}/decisions/auto-approved/summary?days=${days}`)).json();
 }
 
+export type StockDisposalDecision = {
+  _id: string;
+  type: string;
+  status: string;
+  subjectModel: string;
+  subjectId: string;
+  subjectLabel: string;
+  amount: number;
+  currency: string;
+  evidence: { batchNo?: string; qtyBoxes?: number; expiryDate?: string; daysLeft?: number; warehouseName?: string; options?: string[] };
+  execution?: { at?: string | null; byName?: string; qtyBoxes?: number | null; movementReference?: string; reason?: string; witnessName?: string };
+  createdAt: string;
+};
+
+export async function listDisposals(this: ApiClient, status: string, limit = 50): Promise<StockDisposalDecision[]> {
+  const params = new URLSearchParams({ status, type: 'stock_disposal', limit: String(limit) });
+  return (await this.request(`${API_BASE}/decisions?${params.toString()}`)).json();
+}
+
+export async function decideDisposal(this: ApiClient, id: string, outcome: 'approve' | 'reject', comment: string): Promise<unknown> {
+  const res = await this.request(`${API_BASE}/decisions/${id}/decide`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createMutationKey(`disposal-${outcome}-${id}`) },
+    body: JSON.stringify({ outcome, comment }),
+  });
+  return res.json();
+}
+
+export async function executeDisposal(this: ApiClient, id: string, body: { qtyBoxes?: number; reason?: string; witnessName?: string }): Promise<unknown> {
+  const res = await this.request(`${API_BASE}/decisions/${id}/dispose`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createMutationKey(`disposal-execute-${id}`) },
+    body: JSON.stringify(body),
+  });
+  return res.json();
+}
+
 export async function createDecisionPolicy(this: ApiClient, body: DecisionPolicyDraft): Promise<DecisionPolicy> {
   const res = await this.request(`${API_BASE}/decisions/policies`, {
     method: 'POST',
@@ -72,6 +109,9 @@ declare module '../client' {
   interface ApiClient {
     getDecisionPolicies(subjectType?: string): Promise<DecisionPolicy[]>;
     getAutoApprovedSummary(days?: number): Promise<AutoApprovedSummary>;
+    listDisposals(status: string, limit?: number): Promise<StockDisposalDecision[]>;
+    decideDisposal(id: string, outcome: 'approve' | 'reject', comment: string): Promise<unknown>;
+    executeDisposal(id: string, body: { qtyBoxes?: number; reason?: string; witnessName?: string }): Promise<unknown>;
     createDecisionPolicy(body: DecisionPolicyDraft): Promise<DecisionPolicy>;
     updateDecisionPolicy(id: string, body: Partial<DecisionPolicyDraft>): Promise<DecisionPolicy>;
   }
@@ -80,6 +120,9 @@ declare module '../client' {
 export const decisionMethods = {
   getDecisionPolicies,
   getAutoApprovedSummary,
+  listDisposals,
+  decideDisposal,
+  executeDisposal,
   createDecisionPolicy,
   updateDecisionPolicy,
 };

@@ -708,3 +708,70 @@ Mongoose timestamps overwrite. Both were my errors, not the code's, and I fixed 
 
 **Next.** The disposal workflow: `stock_disposal` decisions are recorded and nothing consumes
 them.
+
+---
+
+## W14 — approval said the stock may go; nothing took it off the shelf
+
+**The gap.** Expiry watch has raised `stock_disposal` decisions since W8. Somebody approves
+one. Then what? Nothing. The lot sat in `InventoryEntry` with its boxes and its value, and the
+only way to move it was a manual stock adjustment that knew nothing about the decision — no
+link, no quantity check, no record on the decision that its approval had been used.
+
+So a firm could approve twenty write-offs, execute none, and see a clean approval log. Approval
+is permission, not movement. This phase adds the movement.
+
+**`services/stockDisposal.js`.** One transaction writes the lot's new quantity, the `OUT` ledger
+row and the decision's `execution` block. The ledger row carries `reference: DISPOSAL:<id>` and
+the decision carries `movementReference` back — so from the ledger you can reach the approval and
+from the approval you can reach the movement. `movementKey` is derived from the decision id, so
+a retried request cannot post twice even if two callers race.
+
+**What it refuses.** Each refusal is a code, not a shrug:
+
+- `DISPOSAL_NOT_APPROVED` — including `auto_approved`. A policy ceiling that waves through a
+  ₹4,000 purchase has not agreed that a batch of medicine should be destroyed. Write-offs need
+  a person.
+- `DISPOSAL_ALREADY_EXECUTED` — an approval is used once.
+- `NOT_A_DISPOSAL`, `DISPOSAL_SUBJECT_UNSUPPORTED` — the endpoint carries out disposals, not
+  whatever decision id you have to hand.
+- `DISPOSAL_LOT_MISSING`, `DISPOSAL_LOT_EMPTY` — the lot moved on since the decision was raised.
+- `DISPOSAL_EXCEEDS_LOT` — the lot holds four boxes, you asked for nine. The message says four.
+
+**Partial disposals are allowed** and are the honest case: two of four boxes destroyed, two
+returned to the supplier. The rest of the lot stays with its own balance.
+
+**One inherited oddity, left alone.** The legacy `Product.stockLevel` aggregate moves in boxes
+here, matching the manual adjustment route, which has always done that. It looks wrong against
+`baseQtyOf`, and it may well be, but fixing the unit is a migration with its own reconciliation
+pass, not something to change quietly inside a write-off. The comment in the code says so.
+
+**The screen.** `app/approval-centre/write-offs.tsx`, under Approvals. Two lists, and the
+distinction is the whole point: *Awaiting a decision* (nothing moves), and *Approved, not yet
+carried out* (still on the books — this is the list that was previously invisible). Approve and
+reject need `decision:approve`; recording the disposal needs `inventory:edit`, so the person who
+signs it off and the person who carries it out can be different people. The disposal dialog
+defaults to the lot's full quantity and asks for a witness name, because destruction of medicine
+is witnessed in practice and the record should say who watched.
+
+**Server list filter.** `GET /api/decisions?type=stock_disposal` now filters by type (a single
+`[a-z_]{3,40}` value, otherwise 400). The screen needed it; it is generally useful.
+
+**Tests.** `__tests__/stockDisposal.test.js`, 11 on a replica set: the whole lot goes and the
+ledger says why; the decision records who did it and when; a partial disposal leaves the balance;
+more than the lot holds is refused and nothing is written; pending and auto-approved are both
+refused; a second execution is refused and the ledger still holds one row; another decision type
+is refused; a deleted lot leaves no ledger row; and the route carries one out over HTTP and
+answers 409 with the code for a bad quantity.
+
+The first run of that test file failed for a reason worth remembering: `MongoMemoryServer` is a
+standalone instance and refuses transactions. It needs `MongoMemoryReplSet`. That is now in
+AGENTS.md.
+
+**Tests.** Server suite **2197 pass in 371 suites** (W13: 2186 in 370). Client 350 pass,
+`tsc --noEmit` and `eslint` clean; `openapi.json` regenerated. The client's UI-conformance test
+caught my hand-built field labels and pushed me to `FormField`, which is exactly what it is for.
+
+**Where phase 3 stands.** Every decision type the engine can raise now has a path from request
+to consequence, and each consequence is recorded. The next honest step is not another feature:
+it is to read the whole of phase 3 back against the code and say what is still thin.
