@@ -64,3 +64,16 @@ test('dark text hierarchy meets WCAG AA contrast against card surfaces', () => {
     assert.ok(contrast(foreground, background) >= 4.5, `dark text.${token} contrast must be at least 4.5:1`);
   }
 });
+
+test('brand field ink meets WCAG AA contrast in both themes', () => {
+  for (const [name, block] of [['light', light], ['dark', dark]]) {
+    const surface = color(block, /brandSurface:\s*'(#[0-9A-Fa-f]{6})'/);
+    const ink = color(block, /onBrand:\s*'(#[0-9A-Fa-f]{6})'/);
+    assert.ok(contrast(ink, surface) >= 4.5, `${name} onBrand contrast must be at least 4.5:1`);
+  }
+});
+
+test('the brand field is a surface token, not the accent used at size', () => {
+  assert.equal(/artPanel[^}]*backgroundColor:\s*colors\.primary\b/.test(fs.readFileSync(path.join(__dirname, '../app/login.tsx'), 'utf8')), false,
+    'a full-bleed brand panel uses brandSurface; the accent glares at that size');
+});

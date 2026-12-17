@@ -20,6 +20,11 @@ export const LightColors = {
   },
   primary: '#9E3B2C',
   onPrimary: '#FFFFFF',
+  // The brand's own field: the login art panel and any future full-bleed brand block.
+  // It is deeper than `primary` because a large area of the accent glares, and `onBrand`
+  // is the only ink that goes on it.
+  brandSurface: '#7E2E22',
+  onBrand: '#FDF6F3',
   primaryLight: 'rgba(158, 59, 44, 0.08)',
   success: '#1F7A4D',
   successLight: 'rgba(31, 122, 77, 0.10)',
@@ -49,6 +54,8 @@ export const DarkColors = {
   },
   primary: '#E87C6B',
   onPrimary: '#1A1110',
+  brandSurface: '#2C1A17',
+  onBrand: '#F3E4DF',
   primaryLight: 'rgba(232, 124, 107, 0.16)',
   success: '#5FBF8B',
   successLight: 'rgba(95, 191, 139, 0.12)',

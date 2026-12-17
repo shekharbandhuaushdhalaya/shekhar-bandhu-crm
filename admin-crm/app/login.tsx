@@ -167,7 +167,7 @@ export default function LoginScreen() {
         
         {/* Left Side: Brand Heritage Art Panel (Visible on Desktop) */}
         {isDesktop && (
-          <View style={[styles.artPanel, { backgroundColor: colors.primary }]}>
+          <View style={[styles.artPanel, { backgroundColor: colors.brandSurface }]}>
             <View style={styles.artOverlay}>
               <View style={styles.decoCircle1} />
               <View style={styles.decoCircle2} />
@@ -419,17 +419,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginTop: Spacing.huge,
     maxWidth: 440,
   },
-  artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onPrimary },
-  artSubtitle: { ...Typography.bodySm, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onPrimary, opacity: 0.8, marginTop: Spacing.xs },
+  artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onBrand },
+  artSubtitle: { ...Typography.bodySm, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onBrand, opacity: 0.8, marginTop: Spacing.xs },
   artDivider: {
     width: 50,
     height: 3,
-    backgroundColor: colors.bg.card,
+    backgroundColor: colors.onBrand,
     marginVertical: Spacing.xl,
     borderRadius: Radius.sm,
   },
- artDescription: { ...Typography.body, fontFamily: 'NotoSansDevanagari_400', color: colors.onPrimary, opacity: 0.9 },
-  artFooter: { ...Typography.caption, color: colors.onPrimary, opacity: 0.7, ...Medium },
+ artDescription: { ...Typography.body, fontFamily: 'NotoSansDevanagari_400', color: colors.onBrand, opacity: 0.9 },
+  artFooter: { ...Typography.caption, color: colors.onBrand, opacity: 0.7, ...Medium },
   formPanel: {
     flex: 1,
     backgroundColor: colors.bg.primary,
@@ -535,7 +535,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                 },
   width100Height75: { width: 100, height: 75 },
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
-  warningTagline: { ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', ...Semibold, color: colors.warning, fontStyle: 'italic', marginBottom: Spacing.md },
+  warningTagline: { ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', ...Semibold, color: colors.onBrand, opacity: 0.92, fontStyle: 'italic', marginBottom: Spacing.md },
   mrSm: { marginRight: Spacing.sm },
   recoveryNoticeText: { ...Typography.bodySm, color: colors.success, marginBottom: Spacing.md, textAlign: 'center' },
   marginLeftTight: { marginLeft: Spacing.sm },

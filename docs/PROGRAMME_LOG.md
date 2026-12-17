@@ -978,3 +978,17 @@ section header.
 a wall of coral with near-black text. The panel's ink is the inverted `bg.primary` token, which only
 works while the panel is dark. That is a dark-mode brand surface problem, not a dashboard one, and it
 is the next PR.
+
+---
+
+## W20 — the brand panel gets its own field
+
+W18 and W19 moved the surfaces onto neutral slate and left the accent as the only warm thing. That
+exposed a mistake the old warm palette had been hiding: the login art panel is a full-bleed
+`colors.primary`, and in the dark theme the accent is a light coral, so the panel became the
+brightest object in the product with near-black text on it.
+
+`brandSurface` and `onBrand` are now tokens — a deeper field in both themes, with one ink that goes on
+it. The gold tagline on that panel was 1.8:1 against the old brick, so it moved to `onBrand` too; the
+leaf icon keeps the gold. Two tests hold it: AA contrast for the pair in both themes, and a guard that
+fails if the panel goes back to the accent.

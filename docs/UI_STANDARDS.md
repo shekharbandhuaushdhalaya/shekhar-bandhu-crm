@@ -233,3 +233,13 @@ The period selector belongs to the figures it scopes, so it sits in a section he
 ("Sales & payments this period"), not as a loose row of chips above them. And a panel subtitle
 describes the data, never the layout — "Secondary signals kept compact so the dashboard stays easy to
 scan" is a note to the designer, not to the reader.
+
+## The brand has a field, not just an accent
+
+`primary` is an accent: it is sized for a button, a link, an icon. Used as a full-bleed panel it
+glares — and in the dark theme the accent is deliberately light so it can be read on near-black, so a
+wall of it is the brightest thing in the product.
+
+The login art panel therefore uses `brandSurface` (a deeper tone in both themes) with `onBrand` as its
+only ink. Both pairs are held to WCAG AA by `tests/themeContrast.test.cjs`, and a second test fails if
+the panel goes back to `colors.primary`. Any future full-bleed brand block uses the same pair.
