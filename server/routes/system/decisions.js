@@ -50,6 +50,10 @@ function policyPayload(body = {}) {
   return Object.fromEntries(POLICY_FIELDS.filter((key) => body[key] !== undefined).map((key) => [key, body[key]]));
 }
 
+const cancelSchema = z.object({
+  reason: z.string().trim().min(3).max(500),
+});
+
 const disposeSchema = z.object({
   qtyBoxes: z.number().positive().optional(),
   reason: z.string().max(500).optional(),
@@ -221,6 +225,22 @@ router.get('/:id', authorize('decision:view'), async (req, res) => {
     return res.json({ ...decision, history });
   } catch (err) {
     return respondWithError(res, err, req, { message: 'Unable to complete the decision request' });
+  }
+});
+
+// Withdrawing a request is not deciding it. A pending request that no longer needs an answer
+// is cancelled with a reason, and the log keeps the reason; a decided one keeps its signature.
+router.post('/:id/cancel', authorize('decision:manage'), validate(cancelSchema), async (req, res) => {
+  try {
+    const decision = await decisionService.cancel({
+      decisionId: req.params.id,
+      actor: { id: req.user.id, role: req.user.role },
+      reason: req.body.reason,
+    });
+    res.json(decision);
+  } catch (err) {
+    if (err.code) return res.status(err.status || 400).json({ error: err.message, code: err.code });
+    return respondWithError(res, err, req, { message: 'Unable to withdraw the request' });
   }
 });
 

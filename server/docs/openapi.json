@@ -1764,6 +1764,20 @@
         "x-permission": "decision:view"
       }
     },
+    "/decisions/:id/cancel": {
+      "post": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "is cancelled with a reason, and the log keeps the reason; a decided one keeps its signature.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:manage"
+      }
+    },
     "/decisions/:id/decide": {
       "post": {
         "tags": [

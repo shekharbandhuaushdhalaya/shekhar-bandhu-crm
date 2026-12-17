@@ -775,3 +775,45 @@ caught my hand-built field labels and pushed me to `FormField`, which is exactly
 **Where phase 3 stands.** Every decision type the engine can raise now has a path from request
 to consequence, and each consequence is recorded. The next honest step is not another feature:
 it is to read the whole of phase 3 back against the code and say what is still thin.
+
+---
+
+## W15 — reading phase 3 back
+
+Ten phases of features, then a pass with no new features in it: read the code and say what is
+thin. Three things came out of it, and one of them was a hole big enough to matter.
+
+**Nothing ended.** `expired` and `cancelled` had been in the status enum since the first week and
+nothing ever wrote them. An unanswered request escalated one more step every window, forever, and
+a request whose subject had been dealt with elsewhere stayed in the inbox permanently. A queue
+that only grows is a queue nobody reads. Now: `cancel()` withdraws a pending request with a
+reason in the log (a decided one keeps its signature — withdrawing is not deciding), and
+`expireExhausted()` ends one nobody answered after `maxEscalations` chases. `escalateOverdue`
+stops at the same ceiling so the two halves agree.
+
+**Five of nine decision types had no screen.** `reorder`, `dunning`, `payment_run`,
+`credit_release` and stock `reconciliation` were reachable only by calling the API — a storekeeper
+whose reorder request was waiting had nowhere to look. The approval centre lists module queues,
+not engine decisions. So: a decision inbox, generic over type, with approve, reject and withdraw.
+A type added tomorrow appears in it without a new screen.
+
+**The write-offs screen now shows the loop**, not just the two open ends: waiting, approved but
+still on the books, and written off. The third list is what tells you the second is shrinking.
+
+**Two things named and left alone.** `Product.stockLevel` moves in boxes while `baseQtyOf`
+computes pieces — fixing that means choosing what the field means, migrating history and re-running
+reconciliation, which is a phase, not a patch. And a lot rejected for disposal is raised again on
+the next expiry run, because a rejection is not a disposal; that may be right, but it is now a
+recorded decision rather than an accident. Both are in `docs/PHASE3_REVIEW.md` with the rest.
+
+**Tests.** `__tests__/decisionLifecycle.test.js`, 9: withdrawal records its reason; a decided and
+an auto-approved request both refuse withdrawal; the route insists on a reason; escalation stops
+at its ceiling; an unanswered request expires with a log line; one inside its budget is left
+alone; a policy with no escalation role expires nothing; an expired request leaves the pending
+inbox and appears in history.
+
+**Tests.** Server suite **2206 pass in 372 suites** (W14: 2197 in 371). Client 350 pass,
+`tsc --noEmit` and `eslint` clean; `openapi.json` regenerated.
+
+**Next.** Phase 4 should start with `Product.stockLevel`: one field, two units, and every
+inventory number downstream of it.

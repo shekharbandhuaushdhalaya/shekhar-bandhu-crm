@@ -247,6 +247,7 @@ async function escalateOverdue({ now = new Date() } = {}) {
     const policy = decision.policyId ? await DecisionPolicy.findById(decision.policyId) : null;
     const role = policy && policy.escalation && policy.escalation.role;
     if (!role) continue;
+    if (decision.escalationCount >= (policy.escalation.maxEscalations || 3)) continue;
     const windowMs = ((policy.escalation.afterHours || 24) * 3600 * 1000);
     if (decision.escalatedAt && now - decision.escalatedAt < windowMs) continue;
     decision.steps.push({ order: decision.steps.length + 1, role, status: 'pending' });
@@ -258,6 +259,51 @@ async function escalateOverdue({ now = new Date() } = {}) {
     escalated.push(decision._id);
   }
   return escalated;
+}
+
+/**
+ * The other end of escalation. A request nobody answers, escalated as far as its policy allows,
+ * is expired rather than left pending forever: an inbox that only grows is a list nobody reads.
+ */
+async function expireExhausted({ now = new Date() } = {}) {
+  const due = await Decision.find({ status: 'pending', dueAt: { $lte: now } }).limit(500);
+  const expired = [];
+  for (const decision of due) {
+    const policy = decision.policyId ? await DecisionPolicy.findById(decision.policyId) : null;
+    const ceiling = (policy && policy.escalation && policy.escalation.maxEscalations) || 3;
+    if (!policy || !policy.escalation || !policy.escalation.role) continue;
+    if (decision.escalationCount < ceiling) continue;
+    const updated = await Decision.findOneAndUpdate(
+      { _id: decision._id, status: 'pending', escalationCount: decision.escalationCount },
+      { $set: { status: 'expired', decidedAt: now } },
+      { new: true },
+    );
+    if (!updated) continue;
+    await log(updated, 'expired', { role: 'system' }, `nobody answered after ${updated.escalationCount} escalation(s)`, {
+      escalations: updated.escalationCount,
+    });
+    expired.push(updated._id);
+  }
+  return expired;
+}
+
+/**
+ * Withdraws a request that no longer needs an answer — the requisition was filled elsewhere,
+ * the lot was written off by hand, the buyer changed their mind. Only a pending request can be
+ * withdrawn: withdrawing is not deciding, and a decision already made keeps its signature.
+ */
+async function cancel({ decisionId, actor = {}, reason = '' }) {
+  const decision = await Decision.findById(decisionId);
+  if (!decision) throw notFound('decision not found');
+  if (decision.status !== 'pending') throw conflict(`decision is already ${decision.status}`);
+  const updated = await Decision.findOneAndUpdate(
+    { _id: decision._id, status: 'pending' },
+    { $set: { status: 'cancelled', decidedAt: new Date(), comment: String(reason || '').slice(0, 2000) } },
+    { new: true },
+  );
+  if (!updated) throw conflict('someone decided this while you were reading it');
+  await log(updated, 'cancelled', actor, reason || 'withdrawn', { status: 'cancelled' });
+  return updated;
 }
 
 async function listForUser({ user, status = 'pending', type = null, limit = 100 }) {
@@ -352,6 +398,8 @@ module.exports = {
   decide,
   getById,
   escalateOverdue,
+  expireExhausted,
+  cancel,
   listForUser,
   autoApprovedSummary,
   DEFAULT_BAND,

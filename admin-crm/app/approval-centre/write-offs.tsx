@@ -17,16 +17,32 @@ import { usePermission } from '../../utils/permissions';
 import { useStyles } from '../../utils/themeContext';
 import type { StockDisposalDecision } from '../../utils/api/domains/decisions';
 
-type Dialog = { decision: StockDisposalDecision; mode: 'approve' | 'reject' | 'execute' };
+type Dialog = { decision: StockDisposalDecision; mode: 'approve' | 'reject' | 'execute' | 'withdraw' };
+
+const DIALOG_TITLES: Record<Dialog['mode'], string> = {
+  approve: 'Approve this write-off',
+  reject: 'Reject this write-off',
+  execute: 'Record the disposal',
+  withdraw: 'Withdraw this request',
+};
+
+const DIALOG_ACTIONS: Record<Dialog['mode'], string> = {
+  approve: 'Approve',
+  reject: 'Reject',
+  execute: 'Write off stock',
+  withdraw: 'Withdraw',
+};
 
 export default function StockWriteOffsScreen() {
   const styles = useStyles(createStyles);
   const { can } = usePermission();
   const canApprove = can('decision:approve');
   const canExecute = can('inventory:edit');
+  const canWithdraw = can('decision:manage');
 
   const [pending, setPending] = useState<StockDisposalDecision[] | null>(null);
   const [approved, setApproved] = useState<StockDisposalDecision[]>([]);
+  const [writtenOff, setWrittenOff] = useState<StockDisposalDecision[]>([]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [dialog, setDialog] = useState<Dialog | null>(null);
@@ -48,6 +64,7 @@ export default function StockWriteOffsScreen() {
       if (requestId !== requestIdRef.current) return;
       setPending(open);
       setApproved(settled.filter(entry => !entry.execution?.at));
+      setWrittenOff(settled.filter(entry => entry.execution?.at));
     } catch (loadError) {
       if (requestId === requestIdRef.current) setError(messageOf(loadError, 'Write-off requests could not be loaded.'));
     }
@@ -68,7 +85,7 @@ export default function StockWriteOffsScreen() {
 
   const submit = async () => {
     if (!dialog || busy) return;
-    if (dialog.mode === 'reject' && !reason.trim()) {
+    if ((dialog.mode === 'reject' || dialog.mode === 'withdraw') && !reason.trim()) {
       setDialogError('Say why this stock is not being written off.');
       return;
     }
@@ -88,8 +105,11 @@ export default function StockWriteOffsScreen() {
           witnessName: witness.trim(),
         });
         setNotice(`${parsed} boxes written off and posted to the stock ledger.`);
+      } else if (dialog.mode === 'withdraw') {
+        await api.cancelDecision(dialog.decision._id, reason.trim());
+        setNotice('Withdrawn. The lot is untouched and the reason is in the log.');
       } else {
-        await api.decideDisposal(dialog.decision._id, dialog.mode, reason.trim());
+        await api.decideDecision(dialog.decision._id, dialog.mode, reason.trim());
         setNotice(dialog.mode === 'approve' ? 'Approved. The stock stays until somebody records the disposal.' : 'Rejected.');
       }
       setDialog(null);
@@ -130,6 +150,9 @@ export default function StockWriteOffsScreen() {
             <WorkspaceButton label="Reject" onPress={() => openDialog(decision, 'reject')} variant="secondary" />
           </>
         ) : null}
+        {!settled && canWithdraw ? (
+          <WorkspaceButton label="Withdraw" onPress={() => openDialog(decision, 'withdraw')} variant="ghost" />
+        ) : null}
         {settled && canExecute ? (
           <WorkspaceButton label="Record disposal" onPress={() => openDialog(decision, 'execute')} variant="primary" />
         ) : null}
@@ -149,10 +172,32 @@ export default function StockWriteOffsScreen() {
           {approved.length === 0 ? <EmptyState icon="cube-outline" title="Nothing outstanding" message="Every approved write-off has been recorded against stock." /> : null}
           {approved.map(entry => renderCard(entry, true))}
         </Panel>
+        <Panel title="Written off" subtitle="The stock is gone and the ledger says so. Kept here so the loop is visible, not just closed.">
+          {writtenOff.length === 0 ? <EmptyState icon="archive-outline" title="Nothing written off yet" message="A disposal appears here once somebody records it against stock." /> : null}
+          {writtenOff.map(entry => (
+            <View key={entry._id} style={styles.card}>
+              <View style={styles.cardHead}>
+                <View style={styles.flexFill}>
+                  <Text style={styles.cardTitle}>{entry.subjectLabel}</Text>
+                  <Text style={styles.cardMeta}>
+                    {[
+                      entry.execution?.qtyBoxes != null ? `${entry.execution.qtyBoxes} boxes` : '',
+                      entry.execution?.byName ? `by ${entry.execution.byName}` : '',
+                      entry.execution?.at ? formatDate(entry.execution.at) : '',
+                      entry.execution?.witnessName ? `witnessed by ${entry.execution.witnessName}` : '',
+                    ].filter(Boolean).join(' · ')}
+                  </Text>
+                  {entry.execution?.reason ? <Text style={styles.cardMeta}>{entry.execution.reason}</Text> : null}
+                </View>
+                <StatusPill label="Written off" tone="neutral" />
+              </View>
+            </View>
+          ))}
+        </Panel>
       </ScrollView>
       <ModalFormDialog
         visible={Boolean(dialog)}
-        title={dialog?.mode === 'execute' ? 'Record the disposal' : dialog?.mode === 'approve' ? 'Approve this write-off' : 'Reject this write-off'}
+        title={DIALOG_TITLES[dialog?.mode || 'approve']}
         onClose={() => setDialog(null)}
         busy={busy}
         fields={[]}
@@ -160,10 +205,10 @@ export default function StockWriteOffsScreen() {
         footer={[
           { label: 'Cancel', onPress: () => setDialog(null), variant: 'secondary', disabled: busy },
           {
-            label: dialog?.mode === 'execute' ? 'Write off stock' : dialog?.mode === 'approve' ? 'Approve' : 'Reject',
+            label: DIALOG_ACTIONS[dialog?.mode || 'approve'],
             onPress: submit,
             primary: true,
-            variant: dialog?.mode === 'reject' ? 'danger' : 'primary',
+            variant: dialog?.mode === 'reject' || dialog?.mode === 'withdraw' ? 'danger' : 'primary',
             loading: busy,
             disabled: busy,
           },
@@ -180,8 +225,8 @@ export default function StockWriteOffsScreen() {
           </>
         ) : null}
         <FormField
-          label={dialog?.mode === 'execute' ? 'Reason' : 'Comment'}
-          required={dialog?.mode === 'reject'}
+          label={dialog?.mode === 'withdraw' || dialog?.mode === 'reject' ? 'Reason' : 'Comment'}
+          required={dialog?.mode === 'reject' || dialog?.mode === 'withdraw'}
         >
           <AppTextInput
             value={reason}

@@ -64,16 +64,46 @@ export type StockDisposalDecision = {
   createdAt: string;
 };
 
+export type DecisionRow = {
+  _id: string;
+  type: string;
+  status: string;
+  subjectModel: string;
+  subjectId: string;
+  subjectLabel: string;
+  amount: number;
+  currency: string;
+  dueAt?: string | null;
+  createdAt: string;
+  currentStep: number;
+  steps: { order: number; role: string | null; status: string }[];
+  evidence: Record<string, unknown>;
+};
+
+export async function listDecisions(this: ApiClient, status: string, limit = 100): Promise<DecisionRow[]> {
+  const params = new URLSearchParams({ status, limit: String(limit) });
+  return (await this.request(`${API_BASE}/decisions?${params.toString()}`)).json();
+}
+
 export async function listDisposals(this: ApiClient, status: string, limit = 50): Promise<StockDisposalDecision[]> {
   const params = new URLSearchParams({ status, type: 'stock_disposal', limit: String(limit) });
   return (await this.request(`${API_BASE}/decisions?${params.toString()}`)).json();
 }
 
-export async function decideDisposal(this: ApiClient, id: string, outcome: 'approve' | 'reject', comment: string): Promise<unknown> {
+export async function decideDecision(this: ApiClient, id: string, outcome: 'approve' | 'reject', comment: string): Promise<unknown> {
   const res = await this.request(`${API_BASE}/decisions/${id}/decide`, {
     method: 'POST',
     headers: { 'Idempotency-Key': createMutationKey(`disposal-${outcome}-${id}`) },
     body: JSON.stringify({ outcome, comment }),
+  });
+  return res.json();
+}
+
+export async function cancelDecision(this: ApiClient, id: string, reason: string): Promise<unknown> {
+  const res = await this.request(`${API_BASE}/decisions/${id}/cancel`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createMutationKey(`decision-cancel-${id}`) },
+    body: JSON.stringify({ reason }),
   });
   return res.json();
 }
@@ -110,8 +140,10 @@ declare module '../client' {
     getDecisionPolicies(subjectType?: string): Promise<DecisionPolicy[]>;
     getAutoApprovedSummary(days?: number): Promise<AutoApprovedSummary>;
     listDisposals(status: string, limit?: number): Promise<StockDisposalDecision[]>;
-    decideDisposal(id: string, outcome: 'approve' | 'reject', comment: string): Promise<unknown>;
+    listDecisions(status: string, limit?: number): Promise<DecisionRow[]>;
+    decideDecision(id: string, outcome: 'approve' | 'reject', comment: string): Promise<unknown>;
     executeDisposal(id: string, body: { qtyBoxes?: number; reason?: string; witnessName?: string }): Promise<unknown>;
+    cancelDecision(id: string, reason: string): Promise<unknown>;
     createDecisionPolicy(body: DecisionPolicyDraft): Promise<DecisionPolicy>;
     updateDecisionPolicy(id: string, body: Partial<DecisionPolicyDraft>): Promise<DecisionPolicy>;
   }
@@ -121,8 +153,10 @@ export const decisionMethods = {
   getDecisionPolicies,
   getAutoApprovedSummary,
   listDisposals,
-  decideDisposal,
+  listDecisions,
+  decideDecision,
   executeDisposal,
+  cancelDecision,
   createDecisionPolicy,
   updateDecisionPolicy,
 };
