@@ -115,7 +115,7 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
 
 export { FilterChip } from './FilterChip';
 
-export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string; onPress?: () => void }) {
+export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress, quiet = false }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string; onPress?: () => void; quiet?: boolean }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const toneColor = tone === 'success' ? colors.success : tone === 'warning' ? colors.warning : tone === 'info' ? colors.info : tone === 'purple' ? colors.purple : tone === 'danger' ? colors.danger : colors.primary;
@@ -123,18 +123,19 @@ export function MetricTile({ label, value, icon, tone = 'primary', helper, loadi
     <>
       <View style={styles.metricTop}>
         <Text style={styles.metricLabel}>{label}</Text>
-        {icon ? <View style={[styles.metricIcon, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(toneColor, 0.09) }]}><Ionicons name={icon} size={15} color={toneColor} /></View> : null}
+        {icon ? <View style={[styles.metricIcon, quiet && styles.metricIconQuiet, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(toneColor, 0.09) }]}><Ionicons name={icon} size={quiet ? 13 : 15} color={toneColor} /></View> : null}
       </View>
-      <View style={styles.mtSm}>{loading ? <Skeleton width="65%" height={32} /> : <Text style={styles.metricValue} numberOfLines={1}>{value}</Text>}</View>
-      {helper ? <Text style={styles.metricHelper}>{helper}</Text> : null}
+      <View style={styles.mtSm}>{loading ? <Skeleton width="65%" height={quiet ? 20 : 32} /> : <Text style={[styles.metricValue, quiet && styles.metricValueQuiet]} numberOfLines={1}>{value}</Text>}</View>
+      {helper ? <Text style={[styles.metricHelper, quiet && styles.metricHelperQuiet]}>{helper}</Text> : null}
     </>
   );
+  const tileStyle = [styles.metric, quiet && styles.metricQuiet];
   return onPress ? (
-    <TouchableOpacity style={styles.metric} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} accessibilityState={{ busy: loading }}>
+    <TouchableOpacity style={tileStyle} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} accessibilityState={{ busy: loading }}>
       {content}
     </TouchableOpacity>
   ) : (
-    <View style={styles.metric}>{content}</View>
+    <View style={tileStyle}>{content}</View>
   );
 }
 
@@ -275,8 +276,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Spacing.sm, minHeight: 28 },
   metricLabel: { ...Typography.eyebrow, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
   metricIcon: { width: 28, height: 28, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
+  metricIconQuiet: { width: 24, height: 24 },
   metricValue: { ...Typography.metric, color: colors.text.primary, fontVariant: ['tabular-nums'] },
+  metricValueQuiet: { ...Typography.h1, color: colors.text.primary, fontVariant: ['tabular-nums'] },
   metricHelper: { ...Typography.caption, color: colors.text.muted, marginTop: 6, ...Medium },
+  metricHelperQuiet: { marginTop: 2 },
+  metricQuiet: { minHeight: 96, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg },
   panel: { padding: Spacing.xl },
   panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: Spacing.md, marginBottom: Spacing.lg },
   panelTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },

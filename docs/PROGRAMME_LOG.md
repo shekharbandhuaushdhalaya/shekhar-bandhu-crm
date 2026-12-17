@@ -945,3 +945,36 @@ tokens (6/12 → 8/14) so the rule and the scale still agree.
 
 **Next.** The per-screen work that a token refresh cannot reach: dashboards that still print a wall of
 equal-weight figures, and the three raw-`Modal` page sheets.
+
+---
+
+## W19 — the dashboard ranks its own numbers
+
+W18 fixed the surface. The dashboard still gave six figures identical cards and identical 34-point
+numbers, which is a list pretending to be a hierarchy. It now has two tiers: sales revenue,
+collections and receivables at 34 points in tall tiles; vendor payments, payables and active web
+orders at 20 points in short ones, in the same columns so the difference reads as rank rather than as
+two components.
+
+`MetricTile` gained `quiet` rather than a screen growing its own smaller card — the same reason the
+refresh went into tokens. Three lead figures is the ceiling; a fourth starts the wall again, and the
+standard now says so.
+
+Two smaller things came with it. The period chips were a loose row floating above the tiles with the
+label "Financial period (sales & payments):" — a sentence fragment doing a heading's job. They are
+now a section header, "Sales & payments this period", with the chips on the right. And the panel
+called "Business pulse" with the subtitle "Secondary signals kept compact so the dashboard stays easy
+to scan" became "Website & margin": the subtitle described the layout to the designer, which is not
+what a subtitle is for.
+
+**Tests.** 350 pass. `dashboardDrilldowns.test.cjs` asserted the old period label as a proxy for "the
+selector exists"; it now asserts the new heading. The permission-gating assertions are untouched,
+which is the part of that test that matters.
+
+**Verified in both themes** against a seeded admin: three lead tiles, three quiet tiles, one
+section header.
+
+**Found while verifying:** the login brand panel is `colors.primary` full-bleed, so in dark mode it is
+a wall of coral with near-black text. The panel's ink is the inverted `bg.primary` token, which only
+works while the panel is dark. That is a dark-mode brand surface problem, not a dashboard one, and it
+is the next PR.

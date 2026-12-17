@@ -213,3 +213,23 @@ What changed, all of it in shared tokens and primitives, so every screen inherit
 Checked in both themes at desktop width, light and dark, on the dashboard and the inventory list.
 `npm test`, `tsc --noEmit` and `npm run lint` are clean, and the conformance baseline did not move:
 every rule above is still at zero.
+
+## Figures come in two tiers
+
+A dashboard that gives six numbers the same size and the same card has not ranked them; it has asked
+the reader to. `MetricTile` therefore takes `quiet`:
+
+- **Lead tiles** (default) carry a 34-point figure and a 124-point card. Use them for the two or
+  three numbers that answer the question the screen exists for — on the dashboard, what we sold, what
+  we collected, and what we are still owed.
+- **Quiet tiles** (`quiet`) carry a 20-point figure in a 96-point card with a smaller icon chip. Use
+  them for supporting figures that belong on the same surface but not at the same volume — vendor
+  payments, payables, order counts.
+
+The two rows share columns, so the difference reads as rank rather than as two different components.
+Three lead figures is the ceiling: a fourth starts the wall again.
+
+The period selector belongs to the figures it scopes, so it sits in a section header beside them
+("Sales & payments this period"), not as a loose row of chips above them. And a panel subtitle
+describes the data, never the layout — "Secondary signals kept compact so the dashboard stays easy to
+scan" is a note to the designer, not to the reader.

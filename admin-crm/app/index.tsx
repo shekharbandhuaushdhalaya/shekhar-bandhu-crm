@@ -310,33 +310,37 @@ export default function DashboardScreen() {
               </Panel>
             ) : null}
             {canViewReports && canViewInvoices ? (
-              <View style={styles.wrapRowCentered}>
-                <Text style={styles.captionColorSecondaryFontWeight600}>Financial period (sales & payments):</Text>
-                {([
-                  { id: 'thisMonth', label: 'This Month' },
-                  { id: 'lastMonth', label: 'Last Month' },
-                  { id: 'thisQuarter', label: 'This Quarter' },
-                ] as { id: DashboardDateRange; label: string }[]).map((option) => (
-                  <FilterChip
-                    key={option.id}
-                    label={option.label}
-                    selected={salesDateRange === option.id}
-                    onPress={() => setSalesDateRange(option.id)}
-                    accessibilityLabel={`${option.label} sales performance window`}
-                  />
-                ))}
+              <View style={styles.sectionHeaderRow}>
+                <Text style={styles.periodTitle}>Sales & payments this period</Text>
+                <View style={styles.chipRow}>
+                  {([
+                    { id: 'thisMonth', label: 'This Month' },
+                    { id: 'lastMonth', label: 'Last Month' },
+                    { id: 'thisQuarter', label: 'This Quarter' },
+                  ] as { id: DashboardDateRange; label: string }[]).map((option) => (
+                    <FilterChip
+                      key={option.id}
+                      label={option.label}
+                      selected={salesDateRange === option.id}
+                      onPress={() => setSalesDateRange(option.id)}
+                      accessibilityLabel={`${option.label} sales performance window`}
+                    />
+                  ))}
+                </View>
               </View>
             ) : null}
             <View style={styles.tileGrid}>
               {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={formatMoneyAuto(financialSummary.revenue)} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Collections" value={paymentSummary ? formatMoneyAuto(paymentSummary.received) : '—'} helper={paymentSummaryError || `Active customer receipts · ${salesPeriodLabel}`} icon="wallet-outline" tone="success" onPress={() => router.push('/payments')} /> : null}
-              {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? formatMoneyAuto(paymentSummary.made) : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} /> : null}
               {canViewReports && canViewCustomers && canViewPayments ? <MetricTile label="Receivables" value={formatMoneyAuto(recInvoice)} helper="Current outstanding customer balances" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/ageing')} /> : null}
-              {canViewReports && canViewVendors && canViewPayments ? <MetricTile label="Payables" value={formatMoneyAuto(payInvoice)} helper="Current outstanding vendor balances" icon="wallet-outline" tone={payInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/parties/vendors')} /> : null}
-              {canQueryAnalytics && canViewOrders ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} onPress={() => router.push('/orders')} /> : null}
+            </View>
+            <View style={styles.quietGrid}>
+              {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? formatMoneyAuto(paymentSummary.made) : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} quiet /> : null}
+              {canViewReports && canViewVendors && canViewPayments ? <MetricTile label="Payables" value={formatMoneyAuto(payInvoice)} helper="Current outstanding vendor balances" icon="wallet-outline" tone={payInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/parties/vendors')} quiet /> : null}
+              {canQueryAnalytics && canViewOrders ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} onPress={() => router.push('/orders')} quiet /> : null}
             </View>
 
-            {canQueryAnalytics ? <Panel title="Business pulse" subtitle="Secondary signals kept compact so the dashboard stays easy to scan.">
+            {canQueryAnalytics ? <Panel title="Website & margin">
               <View style={styles.pulseRow}>
                 <DashboardPulseMetric
                   value={formatMoneyAuto(Number(stats.totalWebSales || 0))}
