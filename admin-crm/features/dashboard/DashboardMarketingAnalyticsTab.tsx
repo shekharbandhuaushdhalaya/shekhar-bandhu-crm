@@ -25,7 +25,7 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
   const totalLeads = campaigns.reduce((acc, c) => acc + c.analytics.leads, 0);
   const averageCac = totalLeads > 0 ? totalSpent / totalLeads : 0;
 
-  const platformTone = (platform: string) => (platform === 'email' ? colors.purple : (PLATFORM_ACCENT[platform] || colors.primary));
+  const platformTone = (platform: string) => PLATFORM_ACCENT[platform] || colors.primary;
 
   const channels = PLATFORMS.map(platform => {
     const platformCampaigns = campaigns.filter(c => c.platform === platform);

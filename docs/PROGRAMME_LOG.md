@@ -1040,3 +1040,17 @@ the mocks assert the options the code actually passes. Behaviour is unchanged â€
 
 `Document.prototype.validateSync()` is deprecated for Mongoose 10 and still appears in the log. That
 one changes behaviour when it changes, so it is not part of this sweep.
+
+---
+
+## W24 â€” the log and the conformance report are both empty
+
+Two small things that make the two instruments worth reading.
+
+The marketing channel palette borrowed `colors.purple` for email because email has no brand colour.
+That was the last live conformance deviation, and it was the wrong tool: `constants/socialBrand.ts`
+already holds the canonical colour for every channel, so `PLATFORM_ACCENT` now covers `email`, `sms`
+and `other` and the tab has no special case. The conformance report is now silent.
+
+The two `validateSync()` calls left in the server tests were the last deprecation warnings in the API
+log. They assert that a document validates, which is what `validate()` does, so they await it now.
