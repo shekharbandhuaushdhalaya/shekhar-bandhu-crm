@@ -252,6 +252,12 @@ from the vendor, and without the owner becoming a systems administrator.
    approval). Migrate the twelve existing approval fields onto it. Nothing else on this
    page is possible without it.
 
+   *Step 1b, done:* purchase requisitions now go through the engine. Submitting raises a
+   `purchase_requisition` decision carrying the estimate; approving in the requisition
+   screen and approving in the inbox both write the decision, and the outcome is mirrored
+   onto the requisition so the paperwork and the authority cannot disagree. The queue lists
+   a migrated requisition once, as its decision.
+
    *Step 1a, done:* the engine's own write path is now safe to migrate onto. `decide()`
    was read-then-save, so two approvers pressing Approve together both succeeded and both
    wrote a signature; it is one conditional update guarded on the state it read, and the

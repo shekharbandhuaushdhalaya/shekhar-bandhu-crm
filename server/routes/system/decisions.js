@@ -6,6 +6,7 @@ const Decision = require('../../models/Decision');
 const DecisionPolicy = require('../../models/DecisionPolicy');
 const DecisionLog = require('../../models/DecisionLog');
 const decisionService = require('../../services/decisionService');
+const decisionSubjectSync = require('../../services/decisionSubjectSync');
 const { respondWithError } = require('../../utils/httpErrors');
 
 const router = express.Router();
@@ -117,7 +118,14 @@ router.post('/:id/decide', authorize('decision:approve'), validate(decideSchema)
       outcome: req.body.outcome,
       comment: req.body.comment || '',
     });
-    res.json(decision);
+    // The decision is the authority; the record it is about has to hear the outcome.
+    const subject = await decisionSubjectSync.applyOutcome({
+      decision,
+      actor: { id: req.user.id, name: req.user.name || req.user.email || '' },
+      outcome: req.body.outcome,
+      reason: req.body.comment || '',
+    });
+    res.json(subject ? { ...decision.toObject(), subject } : decision);
   } catch (err) {
     if (err.status && err.code) {
       return res.status(err.status).json({ error: err.message, code: err.code });

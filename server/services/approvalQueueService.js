@@ -32,7 +32,8 @@ const SOURCES = [
     label: 'Purchase requisitions',
     permission: 'vendor:edit',
     model: PurchaseRequisition,
-    filter: { status: 'pending_approval' },
+    // A requisition submitted through the decision engine is listed once, as its decision.
+    filter: { status: 'pending_approval', decisionId: null },
     select: 'requisitionNo department requestedByUserId requestedByName submittedAt createdAt updatedAt items',
     makerField: 'requestedByUserId',
     sortField: 'submittedAt',

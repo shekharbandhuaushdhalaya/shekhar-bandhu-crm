@@ -11,6 +11,8 @@ const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
+const decisionService = require('../../services/decisionService');
+const requisitionApproval = require('../../services/requisitionApproval');
 
 const numeric = z.union([z.number(), z.string()]);
 const prSchemas = {
@@ -21,6 +23,7 @@ const prSchemas = {
     requiredByDate: z.union([z.string(), z.number()]).optional(),
   }).passthrough(),
   reject: z.object({ reason: z.string().optional() }).passthrough().default({}),
+  approve: z.object({ comment: z.string().max(2000).optional() }).passthrough().default({}),
   quotation: z.object({
     vendorId: z.string().optional(),
     items: z.array(z.unknown()).optional(),
@@ -40,7 +43,8 @@ const prSchemas = {
 const router = express.Router();
 const actor = req => ({
   id: req.user && (req.user.id || req.user._id),
-  name: req.user && (req.user.name || req.user.email)
+  name: req.user && (req.user.name || req.user.email),
+  role: req.user && req.user.role
 });
 
 router.get('/', authorize('vendor:view'), async (req, res) => {
@@ -133,21 +137,41 @@ router.patch('/:id/submit', authorize('vendor:edit'), idempotency, async (req, r
     if (!user.id || String(record.requestedByUserId) !== String(user.id)) {
       return res.status(403).json({ error: 'Only the requester may submit this requisition' });
     }
-    record.status = 'pending_approval';
     record.submittedAt = new Date();
+    // Raised before the status changes: if the engine cannot record the request, the
+    // requisition stays a draft instead of waiting on an approval nobody can give.
+    record.decisionId = await requisitionApproval.openDecision({ requisition: record, user });
+    record.status = 'pending_approval';
     await record.save();
     req.io?.emit('purchase_requisition_updated', { type: 'submitted', id: record._id });
     res.json(record);
   } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the purchase requisition request' }); }
 });
 
-router.patch('/:id/approve', authorize('vendor:edit'), idempotency, async (req, res) => {
+router.patch('/:id/approve', authorize('vendor:edit'), idempotency, validate(prSchemas.approve), async (req, res) => {
   try {
     const user = actor(req);
     if (!user.id || !user.name) return res.status(401).json({ error: 'Authenticated approver identity is required' });
     const record = await PurchaseRequisition.findById(req.params.id);
     if (!record) return res.status(404).json({ error: 'Purchase requisition not found' });
     if (record.status !== 'pending_approval') return res.status(409).json({ error: 'Only submitted requisitions can be approved' });
+    if (record.decisionId) {
+      const decision = await decisionService.decide({
+        decisionId: record.decisionId,
+        actor: { id: user.id, role: user.role },
+        outcome: 'approve',
+        comment: String((req.body && req.body.comment) || ''),
+      });
+      if (decision.status !== 'approved') {
+        // A multi-step policy: this approval moved the request on, it is not done yet.
+        req.io?.emit('purchase_requisition_updated', { type: 'approval_step', id: record._id });
+        return res.json({ ...record.toObject(), decisionStatus: decision.status, decisionStep: decision.currentStep });
+      }
+      const approved = await requisitionApproval.mirrorOutcome({ decision, actor: user, outcome: 'approve' });
+      if (!approved) return res.status(409).json({ error: 'Requisition changed while approval was being prepared; reload and review it again', code: 'REQUISITION_APPROVAL_CONFLICT' });
+      req.io?.emit('purchase_requisition_updated', { type: 'approved', id: approved._id });
+      return res.json(approved);
+    }
     if (String(record.requestedByUserId) === String(user.id)) {
       return res.status(403).json({ error: 'Requester cannot approve their own requisition', code: 'REQUISITION_MAKER_CHECKER_REQUIRED' });
     }
@@ -171,6 +195,18 @@ router.patch('/:id/reject', authorize('vendor:edit'), idempotency, validate(prSc
     const record = await PurchaseRequisition.findById(req.params.id);
     if (!record) return res.status(404).json({ error: 'Purchase requisition not found' });
     if (record.status !== 'pending_approval') return res.status(409).json({ error: 'Only submitted requisitions can be rejected' });
+    if (record.decisionId) {
+      const decision = await decisionService.decide({
+        decisionId: record.decisionId,
+        actor: { id: user.id, role: user.role },
+        outcome: 'reject',
+        comment: reason,
+      });
+      const rejectedByDecision = await requisitionApproval.mirrorOutcome({ decision, actor: user, outcome: 'reject', reason });
+      if (!rejectedByDecision) return res.status(409).json({ error: 'Requisition changed while rejection was being prepared; reload and review it again', code: 'REQUISITION_REVIEW_CONFLICT' });
+      req.io?.emit('purchase_requisition_updated', { type: 'rejected', id: rejectedByDecision._id });
+      return res.json(rejectedByDecision);
+    }
     if (String(record.requestedByUserId) === String(user.id)) {
       return res.status(403).json({ error: 'Requester cannot reject their own requisition', code: 'REQUISITION_MAKER_CHECKER_REQUIRED' });
     }

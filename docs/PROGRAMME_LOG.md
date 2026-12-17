@@ -145,3 +145,61 @@ bands, that is a policy field (`adminsBoundByBands`), not a code change.
 
 **Tests.** Server suite **2076 pass in 360 suites** (W2: 2068 in 359; the extra suite is
 this one).
+
+---
+
+## W4 — the first flow moves onto the decision engine
+
+**Why purchase requisitions first.** They already had the right behaviour — maker-checker,
+a conditional update on approve, a conflict code — which makes them the cheapest flow to
+move without regressing anything, and the best proof that the engine can carry a real
+approval rather than only the credit-release path it was written for.
+
+**What moved.**
+
+| Where | Before | After |
+|---|---|---|
+| `PATCH /purchase-requisitions/:id/submit` | flipped status to `pending_approval` | raises a `purchase_requisition` decision with the estimated total, then flips status |
+| `PATCH /purchase-requisitions/:id/approve` | maker-checker + conditional update | decides through the engine, then mirrors the outcome |
+| `PATCH /purchase-requisitions/:id/reject` | same, with a reason | same, with the reason carried as the decision comment |
+| `POST /decisions/:id/decide` | updated the decision only | also mirrors onto the subject record |
+| approval queue | requisition listed as a requisition | listed once, as its decision |
+
+The last two rows are the ones that decide whether a migration is real. Approving from the
+inbox without a mirror would leave the requisition `pending_approval` forever, so the
+requisition screen and the inbox would tell different stories — worse than not migrating.
+`services/decisionSubjectSync.js` is the registry that makes the inbox write through to the
+record; each flow that adopts the engine adds one line to it.
+
+**New files.** `server/services/requisitionApproval.js` (estimate, raise, mirror),
+`server/services/decisionSubjectSync.js` (subject registry), `decisionService.getById`,
+`PurchaseRequisition.decisionId`.
+
+**Two defects found while writing the tests, both in the test harness rather than the code
+— and both worth recording because they would have hidden the third.**
+
+1. A decision created inside a supertest request came out with `firmId: null`. The cause was
+   the test app not doing what `authenticateJWT` does: wrap the rest of the chain in
+   `runWithTenant`. Without it, whether a request saw a tenant depended on the async chain it
+   happened to inherit. The test now establishes the tenant per request, as production does.
+2. The approve route answered self-approval with the legacy
+   `REQUISITION_MAKER_CHECKER_REQUIRED` before the engine ever ran, because the maker check
+   sat above the decision branch. The engine now answers first when a decision exists — one
+   authority, one code.
+
+**What the tests prove** (`__tests__/requisitionDecisionMigration.test.js`, real Mongo):
+submitting raises one decision with the right subject, amount (₹25,000) and requester, and
+submitting twice does not raise a second; approving approves both records and records the
+approver's name; the requester cannot approve their own (`DECISION_NOT_YOURS`, 403);
+two simultaneous approvals give one 200 and one 409 with the decision signed once; rejecting
+carries the reason to both records; a band naming only `owner` refuses the purchase head and
+admits the owner; deciding in the inbox approves/rejects the requisition, and "send back"
+leaves it waiting; the queue lists it once.
+
+**Tests.** Server suite **2087 pass in 361 suites** (W3: 2076 in 360). `openapi` regenerated
+and current — the approve endpoint gained an optional `comment`, which is now validated
+rather than trusted.
+
+**Left for the next flow.** Eleven more approval fields. The next cheapest are supplier
+returns and purchase orders: both already answer `PATCH .../approve` with a decision body, so
+they need the same four-line treatment plus their own `describe`/`mirror` entry.

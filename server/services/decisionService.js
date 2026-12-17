@@ -204,6 +204,11 @@ async function listForUser({ user, status = 'pending', limit = 100 }) {
   return Decision.find(query).sort({ dueAt: 1, createdAt: 1 }).limit(limit).lean();
 }
 
+/** The request behind an inbox row, for screens that hold a reference to it. */
+async function getById(decisionId) {
+  return Decision.findById(decisionId);
+}
+
 function notFound(message) {
   const error = new Error(message);
   error.status = 404;
@@ -232,6 +237,7 @@ module.exports = {
   canAct,
   createRequest,
   decide,
+  getById,
   escalateOverdue,
   listForUser,
   DEFAULT_BAND,
