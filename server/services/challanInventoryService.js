@@ -5,6 +5,7 @@ const Warehouse = require('../models/Warehouse');
 const StockLedger = require('../models/StockLedger');
 const { withTransaction } = require('../utils/withTransaction');
 const cogsService = require('./cogsService');
+const productionPosting = require('./productionPostingService');
 
 function inventoryError(code, message, details = {}) {
   const err = new Error(message);
@@ -518,6 +519,15 @@ async function completeProductionReceiptAndCreateTransfer({ batch, challanItems,
       }], { session });
       await Product.updateOne({ _id: product._id }, { $inc: { stockLevel: Number(item.qty) } }, { session });
     }
+
+    // The batch's material cost leaves work in progress and becomes finished goods.
+    // Posted before the transfer challan so a failure rolls the receipt back with it.
+    await productionPosting.postReceipt({
+      batch: freshBatch,
+      date: now,
+      postedBy: userId || null,
+      session
+    });
 
     const challan = await Challan.create([{
       challanNo,

@@ -15,4 +15,48 @@ function cogsEnabled(env = process.env) {
   return readFlag(env, 'LEDGER_COGS_ENABLED');
 }
 
-module.exports = { cogsEnabled, readFlag };
+/**
+ * Production postings: material issued to a batch into work in progress, and the batch
+ * received into finished goods. Off until the accountant signs off
+ * docs/LEDGER_PRODUCTION_DESIGN.md.
+ */
+function productionPostingEnabled(env = process.env) {
+  return readFlag(env, 'LEDGER_PRODUCTION_POSTING_ENABLED');
+}
+
+const LEDGER_FLAGS = {
+  cogs: 'LEDGER_COGS_ENABLED',
+  production: 'LEDGER_PRODUCTION_POSTING_ENABLED',
+};
+
+/**
+ * The one place that knows which ledger flags may be combined.
+ *
+ * Cost of sales relief credits finished goods for a cost that production posting is what
+ * debits. Switching COGS on alone therefore relieves inventory that was never received:
+ * 1230 Finished goods stock goes negative by the cost of every manufactured unit sold.
+ * That is not a warning, it is an unbalanced balance sheet, so the combination is
+ * reported as unsafe by the status endpoint and fails the production preflight.
+ */
+function ledgerSafety(env = process.env) {
+  const cogs = cogsEnabled(env);
+  const production = productionPostingEnabled(env);
+  const unsafe = cogs && !production;
+  return {
+    cogs,
+    production,
+    safe: !unsafe,
+    verdict: unsafe ? 'unsafe: production posting off' : 'ok',
+    reason: unsafe
+      ? 'LEDGER_COGS_ENABLED relieves finished goods for manufactured units that LEDGER_PRODUCTION_POSTING_ENABLED never received; 1230 goes negative. Enable production posting, or turn COGS off.'
+      : '',
+  };
+}
+
+module.exports = {
+  LEDGER_FLAGS,
+  cogsEnabled,
+  productionPostingEnabled,
+  ledgerSafety,
+  readFlag,
+};

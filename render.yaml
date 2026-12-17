@@ -46,6 +46,12 @@ services:
         value: "2000"
       - key: ALLOW_MOCK_OTP
         value: "false"
+      # Ledger flags, both off. LEDGER_COGS_ENABLED must stay off until production
+      # posting is on as well; preflight:production fails on the unsafe combination.
+      - key: LEDGER_COGS_ENABLED
+        value: "false"
+      - key: LEDGER_PRODUCTION_POSTING_ENABLED
+        value: "false"
       # Error tracking stays off until both values are set: reportError returns
       # early on an empty webhook, so an unconfigured environment just logs.
       - key: ERROR_TRACKING_WEBHOOK
@@ -123,6 +129,12 @@ services:
       # Never mock OTP outside tests: staging must exercise the real path or it
       # proves nothing about production.
       - key: ALLOW_MOCK_OTP
+        value: "false"
+      # Ledger flags, both off. LEDGER_COGS_ENABLED must stay off until production
+      # posting is on as well; preflight:production fails on the unsafe combination.
+      - key: LEDGER_COGS_ENABLED
+        value: "false"
+      - key: LEDGER_PRODUCTION_POSTING_ENABLED
         value: "false"
       - key: ERROR_TRACKING_WEBHOOK
         sync: false

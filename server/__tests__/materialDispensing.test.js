@@ -9,6 +9,9 @@ jest.mock('../models/MaterialDispensing');
 jest.mock('../models/RolePermission');
 jest.mock('../utils/withTransaction', () => ({ withTransaction: async work => work({}) }));
 jest.mock('../utils/documentCounter', () => ({ generateAtomicDocumentNumber: jest.fn().mockResolvedValue('DSP-000001') }));
+// The route posts the issue inside the consumption transaction; a mocked model layer
+// cannot serve the journal, so the posting service is stubbed at its own boundary.
+jest.mock('../services/productionPostingService', () => ({ postMaterialIssue: jest.fn().mockResolvedValue({ posted: false, reason: 'FLAG_OFF' }) }));
 
 const BatchProduction = require('../models/BatchProduction');
 const RawMaterial = require('../models/RawMaterial');
@@ -62,6 +65,16 @@ describe('Production material dispensing', () => {
     MaterialDispensing.find.mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
     RawMaterialEntry.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(entry) });
     RawMaterial.findById.mockReturnValue({ session: jest.fn().mockResolvedValue({ name: 'Ashwagandha', unit: 'kg' }) });
+    // The verify handler reads the material type to pick the stock account it credits.
+    RawMaterial.find.mockReturnValue({
+      select: jest.fn().mockReturnValue({
+        limit: jest.fn().mockReturnValue({
+          session: jest.fn().mockReturnValue({
+            lean: jest.fn().mockResolvedValue([{ _id: materialId, materialType: 'raw_material' }]),
+          }),
+        }),
+      }),
+    });
   });
 
   test('creates a pending dispensing record without consuming stock', async () => {

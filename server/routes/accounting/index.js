@@ -8,8 +8,12 @@ const ledgerService = require('../../services/ledgerService');
 const reconciliationService = require('../../services/ledgerReconciliationService');
 const openingBalanceService = require('../../services/openingBalanceService');
 const cogsService = require('../../services/cogsService');
+const productionPosting = require('../../services/productionPostingService');
+const { ledgerSafety } = require('../../utils/featureFlags');
 const Challan = require('../../models/Challan');
 const SalesReturn = require('../../models/SalesReturn');
+const BatchProduction = require('../../models/BatchProduction');
+const MaterialDispensing = require('../../models/MaterialDispensing');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
@@ -292,7 +296,16 @@ const SHADOW_DEFAULT_DAYS = 30;
 const SHADOW_MAX_DOCUMENTS = 500;
 
 router.get('/cogs/status', authorize('accounting:view'), (req, res) => {
-  res.json({ enabled: cogsService.isEnabled(), flag: 'LEDGER_COGS_ENABLED' });
+  const safety = ledgerSafety();
+  res.json({
+    enabled: cogsService.isEnabled(),
+    flag: 'LEDGER_COGS_ENABLED',
+    productionPostingEnabled: productionPosting.isEnabled(),
+    productionFlag: 'LEDGER_PRODUCTION_POSTING_ENABLED',
+    safety: safety.verdict,
+    safe: safety.safe,
+    ...(safety.reason ? { safetyReason: safety.reason } : {}),
+  });
 });
 
 // The one place to read the cost of sales for a window: the ledger when the flag is on,
@@ -381,6 +394,67 @@ router.get('/cogs/shadow-report', authorize('accounting:view'), async (req, res)
     });
   } catch (error) {
     return sendInternalError(error, req, res, { message: 'The shadow report could not be built' });
+  }
+});
+
+router.get('/production/status', authorize('accounting:view'), (req, res) => {
+  const safety = ledgerSafety();
+  res.json({
+    enabled: productionPosting.isEnabled(),
+    flag: 'LEDGER_PRODUCTION_POSTING_ENABLED',
+    cogsEnabled: cogsService.isEnabled(),
+    safety: safety.verdict,
+    safe: safety.safe,
+    ...(safety.reason ? { safetyReason: safety.reason } : {}),
+  });
+});
+
+// What the production flag would post for a window, read from the batches and their
+// dispensing records so the report cannot disagree with a stored projection. No writes.
+router.get('/production/shadow-report', authorize('accounting:view'), async (req, res) => {
+  try {
+    const to = req.query.to ? new Date(String(req.query.to)) : new Date();
+    const from = req.query.from
+      ? new Date(String(req.query.from))
+      : new Date(to.getTime() - SHADOW_DEFAULT_DAYS * 86400000);
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
+      return res.status(400).json({ error: 'from and to must be dates', code: 'DATE_INVALID' });
+    }
+    if (from > to) return res.status(400).json({ error: 'from must not be after to', code: 'DATE_INVALID' });
+
+    const batches = await BatchProduction.find({
+      $or: [
+        { startDate: { $gte: from, $lte: to } },
+        { endDate: { $gte: from, $lte: to } },
+      ],
+    })
+      .select('batchNo status startDate endDate rawMaterialCost ingredientsConsumed')
+      .sort({ endDate: -1 })
+      .limit(SHADOW_MAX_DOCUMENTS)
+      .lean();
+    const dispensings = batches.length
+      ? await MaterialDispensing.find({ batchId: { $in: batches.map(batch => batch._id) } })
+        .select('batchId items')
+        .limit(SHADOW_MAX_DOCUMENTS * 10)
+        .lean()
+      : [];
+    const dispensingsByBatch = new Map();
+    for (const record of dispensings) {
+      const key = String(record.batchId);
+      if (!dispensingsByBatch.has(key)) dispensingsByBatch.set(key, []);
+      dispensingsByBatch.get(key).push(record);
+    }
+    const report = productionPosting.shadowReport({ batches, dispensingsByBatch });
+    res.json({
+      ...report,
+      enabled: productionPosting.isEnabled(),
+      from,
+      to,
+      truncated: batches.length >= SHADOW_MAX_DOCUMENTS,
+      maxDocuments: SHADOW_MAX_DOCUMENTS,
+    });
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'The production shadow report could not be built' });
   }
 });
 

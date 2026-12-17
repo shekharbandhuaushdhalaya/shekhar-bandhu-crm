@@ -100,7 +100,14 @@ describe('GET /api/accounting/cogs/status', () => {
   test('reports the flag and its name', async () => {
     const res = await request(app).get('/api/accounting/cogs/status');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ enabled: false, flag: 'LEDGER_COGS_ENABLED' });
+    expect(res.body).toEqual({
+      enabled: false,
+      flag: 'LEDGER_COGS_ENABLED',
+      productionPostingEnabled: false,
+      productionFlag: 'LEDGER_PRODUCTION_POSTING_ENABLED',
+      safety: 'ok',
+      safe: true,
+    });
   });
 });
 

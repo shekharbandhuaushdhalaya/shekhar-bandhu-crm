@@ -41,12 +41,32 @@ inventory accounts.
    its own cost as `purchaseRate || rate || costPrice` averaged across every lot of a
    product, ignoring `purchaseRateBasis`. The ledger, once costed, would disagree with
    it — and the dashboard number is the wrong one of the two.
-4. **No GRN document exists.** The brief anticipated a goods-receipt-note posting that
-   would double count against the purchase invoice. There is no GRN model, route or
-   posting in this codebase; the purchase invoice *is* the goods receipt. So no GRNI
-   clearing account is designed here, and none is needed until a GRN document is
-   introduced. If one is added later, its receipt must debit stock and credit a GRNI
-   clearing liability, and the purchase invoice must then debit GRNI instead of stock.
+4. **A GRN exists, and it creates stock before the invoice.** This section used to claim
+   that there was no GRN model, route or posting. That was wrong.
+   `models/GoodsReceivedNote.js` exists and is written by
+   `routes/procurement/purchaseOrders.js` (gate entry), and read by
+   `routes/manufacturing/quarantine.js` and `routes/manufacturing/rawMaterials.js`.
+   Re-analysed against the code:
+
+   - **Does a GRN create stock before the invoice?** Yes. The gate-entry handler writes
+     `RawMaterialEntry` rows at `qcStatus: 'under_test'` (or increments `InventoryEntry`
+     for products) and a `StockLedger` IN row at the purchase order's `unitPrice`. It
+     posts no journal.
+   - **What does the ledger show between receipt and invoice?** Nothing for those goods.
+     The stock ledger holds the quantity; the accounting ledger holds neither the asset
+     nor the liability. The gap is the value of goods received but not billed, and if the
+     invoice never arrives the stock sits in no ledger at all.
+   - **The rate can differ.** The GRN records the PO rate; the invoice debits stock at the
+     invoice rate. Production issues consume the entry's rate, so material cost in the
+     ledger follows the invoice only when the two agree.
+
+   The GRNI option, if a receipt posting is ever wanted: the GRN posts Dr stock / Cr a
+   `GRNI clearing` liability at the PO rate, and the purchase invoice debits GRNI instead
+   of stock, with any difference on a purchase-price-variance account. That needs a new
+   liability account, a rule for which rate wins, and a policy for a GRN that is never
+   invoiced. **Not implemented in this phase.** The purchase invoice remains the document
+   of record. The production-side consequences are in
+   `docs/LEDGER_PRODUCTION_DESIGN.md` section 8.
 
 ## 3. Options for the cost of an issued lot
 
@@ -137,7 +157,8 @@ posting service parks any residue on `Rounding differences`.
 
 ## 8. What is deliberately not done
 
-- GRN postings and a GRNI clearing account: no GRN document exists (section 2.4).
+- GRN postings and a GRNI clearing account: a GRN does exist and does create stock before
+  the invoice (section 2.4); posting it needs the clearing liability and the rate rule.
 - Weighted average and FIFO: the cost pools they need are not maintained.
 - Back-posting COGS for historical dispatches: those challans carry their lot rate, so a
   backfill is possible, but it would restate closed periods. That is an accountant

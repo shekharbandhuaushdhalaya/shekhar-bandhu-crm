@@ -15,12 +15,24 @@ function listJsFiles(dir) {
   });
 }
 
+// Three ways a variable is read: directly, by subscript, and through the flag helper
+// that takes the name as an argument. The helper form is how a flag can be read without
+// ever naming it on a `process.env` line, which is exactly how the ledger flags went
+// undocumented until this test learned to see them.
+const READ_PATTERNS = [
+  /process\.env\.([A-Z0-9_]+)/g,
+  /process\.env\[['"]([A-Z0-9_]+)['"]\]/g,
+  /readFlag\(\s*[A-Za-z_$][\w$]*\s*,\s*['"]([A-Z0-9_]+)['"]\s*\)/g,
+];
+
 function usedVariables() {
   const used = new Map();
   for (const file of listJsFiles(SERVER_ROOT)) {
     const text = fs.readFileSync(file, 'utf8');
-    for (const match of text.matchAll(/process\.env\.([A-Z0-9_]+)/g)) {
-      if (!used.has(match[1])) used.set(match[1], path.relative(SERVER_ROOT, file));
+    for (const pattern of READ_PATTERNS) {
+      for (const match of text.matchAll(pattern)) {
+        if (!used.has(match[1])) used.set(match[1], path.relative(SERVER_ROOT, file));
+      }
     }
   }
   return used;
@@ -43,5 +55,18 @@ describe('environment documentation', () => {
       .map(([name, file]) => `${name} (first read in ${file})`);
 
     expect(missing).toEqual([]);
+  });
+
+  // Without this, a change that stops walking a directory would quietly pass.
+  test('the scan reaches services and utils, not only routes and src', () => {
+    const files = listJsFiles(SERVER_ROOT).map(file => path.relative(SERVER_ROOT, file));
+    expect(files.some(file => file.startsWith('services' + path.sep))).toBe(true);
+    expect(files.some(file => file.startsWith('utils' + path.sep))).toBe(true);
+  });
+
+  test('a flag read through the helper is seen by the scan', () => {
+    const used = usedVariables();
+    expect(used.has('LEDGER_COGS_ENABLED')).toBe(true);
+    expect(used.has('LEDGER_PRODUCTION_POSTING_ENABLED')).toBe(true);
   });
 });
