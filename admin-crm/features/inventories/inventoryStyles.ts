@@ -3,9 +3,6 @@ import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '.
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerDateInput: { ...Typography.bodySm, color: colors.text.primary },
-  
-
-  sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, minHeight: 46 },
   summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg },
   summaryItem: { alignItems: 'center' },
   summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },

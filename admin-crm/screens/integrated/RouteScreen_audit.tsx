@@ -246,10 +246,6 @@ export default function AuditLogsScreen() {
             />
           </View>
         )}
-        primaryAction={{
-          label: 'Search',
-          onPress: handleSearchSubmit
-        }}
         containerStyle={{ paddingBottom: Spacing.lg }}
       />
 

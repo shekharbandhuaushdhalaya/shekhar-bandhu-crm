@@ -10,7 +10,7 @@ import { creditBlockMessage, isCreditBlock } from '../../utils/creditBlock';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api } from '../../utils/api';
 import { Spacing, getStatusTone } from '../../constants/theme';
-import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError } from '../../components/WorkspacePrimitives';
+import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTabBar, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { ListToolbar } from '../../components/ListToolbar';
 import { HelpTooltip } from '../../components/HelpTooltip';
@@ -369,17 +369,9 @@ export default function SalesWorkspace() {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.sectionNavigation}>
+      <WorkspaceTabBar>
         <WorkspaceTabs tabs={tabs} value={tab} onChange={setTab} />
-      </View>
-
-      <View style={styles.tabBarEnd}>
-        <WorkspaceButton
-          label={showQuickSale ? 'Close quick sale' : 'New sale'}
-          icon={showQuickSale ? 'close' : 'add'}
-          onPress={() => setShowQuickSale((v) => !v)}
-        />
-      </View>
+      </WorkspaceTabBar>
 
       {showQuickSale ? (
         <QuickSalePanel
@@ -408,8 +400,9 @@ export default function SalesWorkspace() {
         searchPlaceholder="Search customer, order, challan, invoice or product"
         itemCount={orders ? orders.length : 0}
         primaryAction={{
-          label: 'Search',
-          onPress: doSearch
+          label: showQuickSale ? 'Close quick sale' : 'New sale',
+          icon: showQuickSale ? 'close' : 'add',
+          onPress: () => setShowQuickSale((v) => !v)
         }}
         containerStyle={{ paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm }}
       />

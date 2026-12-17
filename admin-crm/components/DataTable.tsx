@@ -277,7 +277,7 @@ function DataTableInner<T>({
     <View style={[
       styles.container, 
       { backgroundColor: useCardLayout ? 'transparent' : colors.bg.card, borderColor: 'transparent' },
-      embedded && { flex: 0, height: 420 }, 
+      embedded && (data.length === 0 ? { flex: 0, minHeight: 240 } : { flex: 0, height: 420 }), 
       containerStyle
     ]}>
       {useCardLayout ? listComponent : (

@@ -1,7 +1,7 @@
 import { DataTable } from '../../components/DataTable';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { WorkspaceTabs, WorkspaceError, EmptyState } from '../../components/WorkspacePrimitives';
+import { WorkspaceTabs, WorkspaceTabBar, WorkspaceError, EmptyState } from '../../components/WorkspacePrimitives';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { useToast } from '../../utils/ToastContext';
@@ -288,7 +288,7 @@ export default function InventoriesScreen() {
   return (
     <Screen>
         {/* Inventory section navigation stays above the page metrics and content. */}
-        <View style={styles.sectionNavigation}>
+        <WorkspaceTabBar>
           <WorkspaceTabs
             tabs={[
               { id: 'stock', label: 'Stock', icon: 'cube-outline' },
@@ -299,7 +299,7 @@ export default function InventoriesScreen() {
             value={activeTab}
             onChange={setActiveTab}
           />
-        </View>
+        </WorkspaceTabBar>
 
         <InventorySummaryBar
           totalWarehouses={totalWarehouses}

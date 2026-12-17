@@ -10,7 +10,7 @@ import React, { ReactNode, useCallback, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, ViewStyle, StyleProp, TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Spacing, withAlpha, Typography, Medium, Semibold } from '../constants/theme';
+import { Layout, LightColors, Radius, Spacing, withAlpha, Typography, Medium, Semibold } from '../constants/theme';
 import { getStatusTone, StatusTone } from '../utils/status';
 import { rowKey } from '../utils/listKey';
 
@@ -110,6 +110,15 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
         </TouchableOpacity>
       ) : null}
     </View>
+  );
+}
+
+/** Keeps a workspace's tabs in the same content column as the panels below them,
+ *  on the page background, the way every other workspace presents its tabs. */
+export function WorkspaceTabBar({ children }: { children: ReactNode }) {
+  const styles = useStyles(createStyles);
+  return (
+    <View style={styles.tabBar}>{children}</View>
   );
 }
 
@@ -306,7 +315,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusText: { ...Typography.caption },
   breadcrumbTrail: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.lg },
   marginHorizontal6: { marginHorizontal: 6 },
-    rowCenterWidth100: { flexDirection: 'row', alignItems: 'center', width: '100%' },
+    tabBar: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center', paddingHorizontal: Spacing.xxl, paddingTop: Spacing.md },
+  rowCenterWidth100: { flexDirection: 'row', alignItems: 'center', width: '100%' },
   scrollButtonRight: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.bg.secondary },
   scrollButtonLeft: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: colors.bg.secondary },
   mtSm: { marginTop: Spacing.sm },

@@ -1054,3 +1054,29 @@ and `other` and the tab has no special case. The conformance report is now silen
 
 The two `validateSync()` calls left in the server tests were the last deprecation warnings in the API
 log. They assert that a document validates, which is what `validate()` does, so they await it now.
+
+---
+
+## W25 — one tab shelf, one toolbar row
+
+Two screens (Sales Workspace, Inventories) wrapped `WorkspaceTabs` in a full-bleed white shelf with a
+bottom border. The other fourteen screens, the dashboard included, put the same component straight on
+the page background. On a wide screen the shelf ran to the window edge while the panels below it
+stopped at the 1440px content column, so the two screens read as a different product.
+
+`WorkspaceTabBar` now owns that geometry: the content-column inset and the top rhythm, nothing else.
+The tabs sit on the page background with the underline marking the active tab, the way every other
+workspace presents them, and the three duplicate `sectionNavigation` style keys are gone.
+
+The same two screens also put a `Search` button in `ListToolbar`'s `primaryAction` slot. That slot is
+the create action everywhere else — `New Customer`, `Add Contact`, `New return` — and search submits
+on Enter in the other twenty-two callers. In Sales Workspace the misplacement had pushed `New sale`
+onto a row of its own above the search box, so the page opened with three stacked rows. Search is
+Enter-only there now and `New sale` sits where a create action belongs, in the toolbar, next to the
+result count. The audit log had the same redundant button and no create action to replace it, so it
+just loses the button.
+
+An empty embedded `DataTable` reserved a fixed 420px and, on the audit log, collapsed instead: the
+empty state was in the DOM but clipped to a sliver, so a fresh install showed a blank page where the
+"No audit log entries found" panel belonged. Empty embedded tables size to their content now; tables
+with rows keep the fixed height that gives them their own scroll.
