@@ -486,3 +486,58 @@ one of them.
 of the two: `RawMaterial.minReorder` and `Product.minReorderLevel` are already checked by the
 notification job, so the question there is the same one the expiry watch answered — who owns
 the consequence.
+
+---
+
+## W10 — reorder, and two alerts that had been reading a field that does not exist
+
+**What the rule does.** `reorder` examines every raw material and product with a reorder point
+set, reads how much is actually on hand, and raises one `reorder` decision per item at or under
+its point, carrying the stock, the minimum, the shortfall and a suggested order quantity
+(`max(target - stock, minimum - stock, 0)` where the target is the minimum times a configurable
+multiple). The decision lists the three answers a buyer actually has: raise a requisition, order
+less and accept the risk, or leave it because demand has fallen.
+
+**Two bugs the rule surfaced, both older than this phase.**
+
+`Product` has `minReorder`. It does not have `minReorderLevel` — that field exists nowhere on
+the schema, yet `Product.find({ minReorderLevel: { $gt: 0 } })` was used by both
+`utils/expiryAlertChecker.js` and `GET /api/inventories/alerts/reorder`. Mongoose drops unknown
+paths from a query filter, so that find returned **every product**, and the follow-up comparison
+`stockLevel <= minReorderLevel` read an undefined threshold, i.e. `<= 0`. The low-stock product
+alert has therefore only ever fired for products at exactly zero stock, whatever their reorder
+point said.
+
+`RawMaterial` has no `stockLevel` at all — stock lives in `RawMaterialEntry.qty` — so
+`(rm.stockLevel || 0) <= rm.minReorder` was `0 <= minReorder`, true for every material with a
+reorder point set. The raw-material alert fired for everything, every day, which is the same as
+firing for nothing.
+
+Neither alert was wrong in intent and neither had a failing test, because nothing compared them
+to the stock the lots actually hold.
+
+**One place now computes stock.** `services/rules/reorder.js` exports `rawMaterialStock` and
+`productStock`; the rule, the alert job and the endpoint all call them. Raw material stock is
+the sum of approved lots' remaining quantity. Product stock is the sum of approved,
+market-released `InventoryEntry` rows in pieces, through `baseQtyOf` — the same conversion the
+reconciliation and FEFO paths use, so boxes never get compared to pieces.
+
+**Idempotence is per item, not per band.** A reorder decision stays the right answer until
+somebody acts on it, unlike dunning where the suggested action changes with age. An item whose
+decision was approved and which is still short is raised again on the next pass, because a
+reorder that did not arrive is a fact worth repeating.
+
+**Tests.** `__tests__/automationReorder.test.js`, 11 on real Mongo: a material under its point
+raises with the right shortfall and suggested quantity; stock above the point raises nothing;
+a product is measured in pieces from its packing rather than from the legacy `stockLevel`
+(a product with `stockLevel: 999` and 5 boxes of 10 raises on 50 pcs); unapproved stock is not
+counted; an item with no reorder point is not examined; a second run does not repeat; an item
+still short after its decision was approved is raised again; the suggested order follows the
+configured multiple; the policy supplies the approver; and the endpoint's helpers return the
+same figures as the rule.
+
+**Tests.** Server suite **2156 pass in 367 suites** (W9: 2145 in 366). Client 350 pass,
+`tsc --noEmit` and `eslint` clean. No route shape changed, so `openapi.json` is untouched.
+
+**Next.** The payment run is the last rule in this group and the simplest: a scheduled batch
+of approved payments is a policy question, not a stock question.

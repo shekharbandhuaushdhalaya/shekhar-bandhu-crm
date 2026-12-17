@@ -42,15 +42,24 @@ async function checkExpiriesAndReordersForCurrentFirm() {
     }
 
     // 2. Check Low-Stock Reorder Levels
+    // Stock comes from the lots, not from an aggregate field: RawMaterial has no stockLevel at
+    // all and Product.stockLevel is only maintained by some writers. The reorder rule uses the
+    // same helpers, so an alert and a decision never disagree about how much is on hand.
+    const { rawMaterialStock, productStock } = require('../services/rules/reorder');
     const [rawMaterialsLow, productsLow] = await Promise.all([
-      RawMaterial.find({ minReorder: { $gt: 0 } }).lean(),
-      Product.find({ minReorderLevel: { $gt: 0 } }).lean()
+      RawMaterial.find({ minReorder: { $gt: 0 } }).limit(500).lean(),
+      Product.find({ minReorder: { $gt: 0 } }).limit(500).lean()
+    ]);
+    const [rawStock, productStockMap] = await Promise.all([
+      rawMaterialStock(rawMaterialsLow.map((row) => row._id)),
+      productStock(productsLow.map((row) => row._id)),
     ]);
 
     for (const rm of rawMaterialsLow) {
-      if ((rm.stockLevel || 0) <= rm.minReorder) {
+      const stock = rawStock.get(String(rm._id)) || 0;
+      if (stock <= rm.minReorder) {
         const title = `Low Stock Reorder Alert: ${rm.name}`;
-        const message = `Raw Material "${rm.name}" stock level (${rm.stockLevel || 0} ${rm.unit}) is below minimum reorder point (${rm.minReorder} ${rm.unit}).`;
+        const message = `Raw Material "${rm.name}" stock level (${stock} ${rm.unit}) is below minimum reorder point (${rm.minReorder} ${rm.unit}).`;
         const existing = await Notification.findOne({ title, createdAt: { $gte: new Date(now.getFullYear(), now.getMonth(), now.getDate()) } });
         if (!existing) {
           await Notification.create({ title, message, type: 'alert', link: '/inventory' });
@@ -59,9 +68,10 @@ async function checkExpiriesAndReordersForCurrentFirm() {
     }
 
     for (const p of productsLow) {
-      if ((p.stockLevel || 0) <= p.minReorderLevel) {
+      const stock = productStockMap.get(String(p._id)) || 0;
+      if (stock <= p.minReorder) {
         const title = `Low Stock Reorder Alert: ${p.name}`;
-        const message = `Product "${p.name}" stock level (${p.stockLevel || 0} ${p.unit || 'units'}) is below minimum reorder point (${p.minReorderLevel} ${p.unit || 'units'}).`;
+        const message = `Product "${p.name}" stock level (${stock} pcs) is below minimum reorder point (${p.minReorder} pcs).`;
         const existing = await Notification.findOne({ title, createdAt: { $gte: new Date(now.getFullYear(), now.getMonth(), now.getDate()) } });
         if (!existing) {
           await Notification.create({ title, message, type: 'alert', link: '/inventory' });

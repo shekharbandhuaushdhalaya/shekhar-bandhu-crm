@@ -1,6 +1,7 @@
 const AutomationRule = require('../models/AutomationRule');
 const expiryWatch = require('./rules/expiryWatch');
 const dunning = require('./rules/dunning');
+const reorder = require('./rules/reorder');
 
 /**
  * The rules a firm can turn on. Each entry names the policy subject it raises under, so the
@@ -24,6 +25,15 @@ const REGISTRY = {
     configSchema: dunning.configSchema,
     configFields: dunning.configFields,
     run: dunning.run,
+  },
+  reorder: {
+    label: 'Stock below its reorder point',
+    description: 'Raises a decision for every material or product sitting at or under its own reorder point, with the shortfall and a suggested order quantity.',
+    subjectType: reorder.SUBJECT_TYPE,
+    defaults: reorder.DEFAULTS,
+    configSchema: reorder.configSchema,
+    configFields: reorder.configFields,
+    run: reorder.run,
   },
 };
 

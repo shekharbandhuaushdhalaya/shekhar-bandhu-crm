@@ -252,6 +252,11 @@ from the vendor, and without the owner becoming a systems administrator.
    approval). Migrate the twelve existing approval fields onto it. Nothing else on this
    page is possible without it.
 
+   *Step 3c, done:* reorder. Materials and products at or under their own reorder point raise a
+   `reorder` decision with the shortfall and a suggested order quantity. Stock is read from the
+   lots, which also fixed the low-stock alert and the reorder endpoint — both compared a legacy
+   aggregate against a field that does not exist on `Product`.
+
    *Step 3b, done:* dunning. Overdue sale invoices past a grace period raise a `dunning`
    decision in the same ageing bands as the report, and an invoice that moves into a worse
    band is asked about again. Rules now carry their own config schema, so adding a rule does
