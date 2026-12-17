@@ -11,9 +11,10 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { usePermission } from '../../utils/permissions';
 import { api } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
+import { formatMoneyAuto } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
-import type { DecisionPolicy, DecisionPolicyBand } from '../../utils/api/domains/decisions';
+import type { AutoApprovedSummary, DecisionPolicy, DecisionPolicyBand } from '../../utils/api/domains/decisions';
 
 type Draft = {
   name: string;
@@ -138,6 +139,7 @@ export default function DecisionPoliciesScreen() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [notice, setNotice] = useState('');
+  const [autoApproved, setAutoApproved] = useState<AutoApprovedSummary | null>(null);
 
   const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
@@ -151,6 +153,9 @@ export default function DecisionPoliciesScreen() {
       .catch(loadError => {
         if (active) setError(messageOf(loadError, 'Approval policies could not be loaded.'));
       });
+    api.getAutoApprovedSummary(30)
+      .then(next => { if (active) setAutoApproved(next); })
+      .catch(() => { if (active) setAutoApproved(null); });
     return () => { active = false; };
   }, [reloadKey]);
 
@@ -246,6 +251,16 @@ export default function DecisionPoliciesScreen() {
             <Ionicons name="options-outline" size={28} color={colors.text.muted} />
             <Text style={styles.emptyTitle}>No policies yet</Text>
             <Text style={styles.emptyText}>Until a policy exists for a decision type, requests for it are not routed to anyone.</Text>
+          </View>
+        ) : null}
+        {autoApproved && autoApproved.count > 0 ? (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Approved without a person</Text>
+            <Text style={styles.cardSubtitle}>Last 30 days, {autoApproved.count} requests totalling {formatMoneyAuto(autoApproved.amount)}</Text>
+            <Text style={styles.bandLine}>Every one of these was approved by a policy ceiling, not by an approver. The decision log records the policy and the ceiling for each.</Text>
+            {autoApproved.byType.slice(0, 4).map(row => (
+              <Text key={row.type} style={styles.bandLine}>{row.type}: {row.count} · {formatMoneyAuto(row.amount)}</Text>
+            ))}
           </View>
         ) : null}
         {(policies || []).map(policy => (

@@ -29,6 +29,27 @@ export async function getDecisionPolicies(this: ApiClient, subjectType?: string)
   return (await this.request(`${API_BASE}/decisions/policies?${params.toString()}`)).json();
 }
 
+export type AutoApprovedSummary = {
+  since: string;
+  count: number;
+  amount: number;
+  byType: { type: string; count: number; amount: number }[];
+  byPolicy: { policyId: string | null; count: number; amount: number }[];
+  recent: {
+    _id: string;
+    type: string;
+    subjectLabel: string;
+    amount: number;
+    currency: string;
+    policyId: string | null;
+    decidedAt: string;
+  }[];
+};
+
+export async function getAutoApprovedSummary(this: ApiClient, days = 30): Promise<AutoApprovedSummary> {
+  return (await this.request(`${API_BASE}/decisions/auto-approved/summary?days=${days}`)).json();
+}
+
 export async function createDecisionPolicy(this: ApiClient, body: DecisionPolicyDraft): Promise<DecisionPolicy> {
   const res = await this.request(`${API_BASE}/decisions/policies`, {
     method: 'POST',
@@ -50,6 +71,7 @@ export async function updateDecisionPolicy(this: ApiClient, id: string, body: Pa
 declare module '../client' {
   interface ApiClient {
     getDecisionPolicies(subjectType?: string): Promise<DecisionPolicy[]>;
+    getAutoApprovedSummary(days?: number): Promise<AutoApprovedSummary>;
     createDecisionPolicy(body: DecisionPolicyDraft): Promise<DecisionPolicy>;
     updateDecisionPolicy(id: string, body: Partial<DecisionPolicyDraft>): Promise<DecisionPolicy>;
   }
@@ -57,6 +79,7 @@ declare module '../client' {
 
 export const decisionMethods = {
   getDecisionPolicies,
+  getAutoApprovedSummary,
   createDecisionPolicy,
   updateDecisionPolicy,
 };

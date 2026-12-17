@@ -658,3 +658,53 @@ Raw-material and finished-goods drift are separate counts because they are separ
 merging them would hide which one moved.
 
 **Next.** Auto-approve bands, and the audit trail they need before they can be trusted.
+
+---
+
+## W13 — an approval nobody saw now leaves a signature worth checking
+
+**Three defects, all in the same place.** Auto-approve has been there since the engine was
+built and it worked, in the sense that the decision came back `auto_approved` with no steps and
+no due date. What it left behind was thinner than it looked.
+
+**The signature hashed a placeholder.** The auto-approve hash was computed *before* the insert,
+over `_id: 'auto'`, so two identical requests — same type, same subject, same amount — produced
+the **same hash**. A signature that cannot tell two decisions apart proves nothing about either.
+The hash is now computed after the insert over the real decision, and a test creates two
+identical ₹1,000 requests and asserts the hashes differ.
+
+**The log did not say a machine decided.** The entry said `auto_approved` and nothing else, so
+in an audit "approved" and "approved by a machine under a ceiling" read the same. The log entry
+now carries `auto: true`, the policy id and name, the ceiling, and `approversSkipped` — the band
+that would have been asked had the ceiling not applied — plus a note in words: *Approved by
+policy "Small spends" under its 5000 ceiling. No approver saw this request.*
+
+**They were invisible.** `listForUser` applied the "is this step mine" filter to every status,
+and an auto-approved decision has no steps, so the filter matched nothing: the firm's own record
+of what its ceilings approved could not be listed by anyone but an admin who thought to ask for
+that status. The step filter is an inbox rule and now applies only to `pending`. History is
+gated by `decision:view` on the route, which is the honest gate for a firm-level approval
+record.
+
+**The counterweight.** `autoApprovedSummary` and `GET /api/decisions/auto-approved/summary`
+answer "what did the machine approve in the last N days": count, total, by decision type, by
+policy, and the recent rows. The policy console shows it as a panel, because a ceiling is only
+safe if somebody can read back what crossed it.
+
+**Tests.** `__tests__/decisionAutoApproveAudit.test.js`, 9 on real Mongo: two identical requests
+get different signatures; the stored hash matches what was returned; the auto-approved log entry
+names the policy, the ceiling and the skipped approvers and says so in words; a queued request is
+logged as `created` with no auto note; a storekeeper can list auto-approved decisions; the
+pending inbox is still role-filtered (an accountant sees nothing in a ₹40,000 request that sits
+in the owner band); the summary counts and totals only what crossed the ceiling; nothing outside
+the window is counted; and the route answers while refusing a 999-day window.
+
+Two test expectations I got wrong first: I expected an accountant to see a ₹40,000 request that
+sits in the owner band, and I tried to age a decision with `updateOne({ createdAt })`, which
+Mongoose timestamps overwrite. Both were my errors, not the code's, and I fixed the tests.
+
+**Tests.** Server suite **2186 pass in 370 suites** (W12: 2177 in 369). Client 350 pass,
+`tsc --noEmit` and `eslint` clean; `openapi.json` regenerated.
+
+**Next.** The disposal workflow: `stock_disposal` decisions are recorded and nothing consumes
+them.

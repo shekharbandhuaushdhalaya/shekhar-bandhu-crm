@@ -1778,6 +1778,20 @@
         "x-permission": "decision:approve"
       }
     },
+    "/decisions/auto-approved/summary": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "only safe if somebody can read back what crossed it.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:view"
+      }
+    },
     "/decisions/policies": {
       "get": {
         "tags": [

@@ -252,6 +252,11 @@ from the vendor, and without the owner becoming a systems administrator.
    approval). Migrate the twelve existing approval fields onto it. Nothing else on this
    page is possible without it.
 
+   *Step 3f, done:* auto-approve is auditable. The auto-approved signature now hashes the real
+   decision id, the log names the policy, the ceiling and the approvers it skipped, settled
+   decisions are visible to anyone with `decision:view`, and
+   `GET /api/decisions/auto-approved/summary` reports what crossed a ceiling in a window.
+
    *Step 3e, done:* reconciliation on a schedule. The read-only drift report now runs nightly
    per firm, every pass is recorded in `ReconciliationRun`, and drift raises one
    `reconciliation` decision naming the counts and a sample of the discrepancies. History at

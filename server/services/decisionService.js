@@ -84,16 +84,40 @@ async function createRequest({
     requestedBy,
     dueAt: autoApprove ? null : new Date(now.getTime() + hours * 3600 * 1000),
     decidedAt: autoApprove ? now : null,
-    signature: autoApprove
-      ? { userId: null, meaning: 'auto-approved by policy', at: now, hash: signatureHash({ _id: 'auto', subjectModel, subjectId, amount }, 'auto') }
-      : {},
+    // The hash is filled in after the insert: hashing a placeholder id would give every
+    // identical request the same hash, and a signature that cannot tell two decisions apart
+    // proves nothing about either.
+    signature: autoApprove ? { userId: null, meaning: 'auto-approved by policy', at: now, hash: '' } : {},
   };
   // A caller inside a transaction passes its session so the request and the record it is
   // about commit or roll back together.
   const created = await (session ? Decision.create([body], { session }) : Decision.create(body));
   const decision = Array.isArray(created) ? created[0] : created;
 
-  await log(decision, autoApprove ? 'auto_approved' : 'created', requestedBy ? { id: requestedBy, role: 'requester' } : {}, '', { band: band.approverRoles, amount }, session);
+  if (autoApprove) {
+    decision.signature.hash = signatureHash(decision, 'auto-approved by policy');
+    await decision.save(session ? { session } : undefined);
+  }
+
+  // An auto-approved decision is one no person saw. The log says so in as many words, names
+  // the policy and the ceiling that allowed it, and keeps the band that would have applied —
+  // otherwise "approved" and "approved by a machine" read the same in an audit.
+  const snapshot = autoApprove
+    ? {
+      band: band.approverRoles,
+      amount,
+      auto: true,
+      policyId: policy ? String(policy._id) : null,
+      policyName: policy ? policy.name : '',
+      ceiling: policy && policy.autoApprove ? Number(policy.autoApprove.maxAmount || 0) : null,
+      approversSkipped: band.approverRoles,
+    }
+    : { band: band.approverRoles, amount };
+  const note = autoApprove
+    ? `Approved by policy "${policy ? policy.name : 'unnamed'}" under its ${Number((policy && policy.autoApprove && policy.autoApprove.maxAmount) || 0)} ceiling. No approver saw this request.`
+    : '';
+
+  await log(decision, autoApprove ? 'auto_approved' : 'created', requestedBy ? { id: requestedBy, role: 'requester' } : {}, note, snapshot, session);
   return decision;
 }
 
@@ -237,14 +261,59 @@ async function escalateOverdue({ now = new Date() } = {}) {
 }
 
 async function listForUser({ user, status = 'pending', limit = 100 }) {
-  const query = { status: status == null ? 'pending' : String(status) };
-  if (!user || user.role !== 'admin') {
+  const resolvedStatus = status == null ? 'pending' : String(status);
+  const query = { status: resolvedStatus };
+  // The step filter is an inbox rule: it answers "which of these is mine to act on". A
+  // settled decision, including one a policy auto-approved, has no step to wait on, and
+  // filtering it by role would hide the firm's own approval record from everyone but an
+  // admin. `decision:view` on the route is the gate for history.
+  if (resolvedStatus === 'pending' && (!user || user.role !== 'admin')) {
     query.$or = [
       { 'steps.role': user ? user.role : 'none' },
       { 'steps.userId': user ? user.id : null },
     ];
   }
   return Decision.find(query).sort({ dueAt: 1, createdAt: 1 }).limit(limit).lean();
+}
+
+/**
+ * What the machine approved and nobody saw, over a window. This is the counterweight to
+ * auto-approve: a ceiling is only safe if somebody can read back what crossed it.
+ */
+async function autoApprovedSummary({ days = 30, now = new Date(), limit = 20 } = {}) {
+  const since = new Date(now.getTime() - Math.max(1, Math.min(Number(days) || 30, 365)) * 24 * 3600 * 1000);
+  const [totals, byType, byPolicy, recent] = await Promise.all([
+    Decision.aggregate([
+      { $match: { status: 'auto_approved', createdAt: { $gte: since } } },
+      { $group: { _id: null, count: { $sum: 1 }, amount: { $sum: '$amount' } } },
+    ]),
+    Decision.aggregate([
+      { $match: { status: 'auto_approved', createdAt: { $gte: since } } },
+      { $group: { _id: '$type', count: { $sum: 1 }, amount: { $sum: '$amount' } } },
+      { $sort: { count: -1 } },
+      { $limit: 20 },
+    ]),
+    Decision.aggregate([
+      { $match: { status: 'auto_approved', createdAt: { $gte: since } } },
+      { $group: { _id: '$policyId', count: { $sum: 1 }, amount: { $sum: '$amount' } } },
+      { $sort: { count: -1 } },
+      { $limit: 20 },
+    ]),
+    Decision.find({ status: 'auto_approved', createdAt: { $gte: since } })
+      .select('type subjectLabel amount currency policyId decidedAt createdAt signature')
+      .sort({ decidedAt: -1 })
+      .limit(Math.min(Number(limit) || 20, 100))
+      .lean(),
+  ]);
+
+  return {
+    since,
+    count: totals[0] ? totals[0].count : 0,
+    amount: totals[0] ? Number(totals[0].amount.toFixed(2)) : 0,
+    byType: byType.map((row) => ({ type: row._id, count: row.count, amount: Number(row.amount.toFixed(2)) })),
+    byPolicy: byPolicy.map((row) => ({ policyId: row._id, count: row.count, amount: Number(row.amount.toFixed(2)) })),
+    recent,
+  };
 }
 
 /** The request behind an inbox row, for screens that hold a reference to it. */
@@ -283,5 +352,6 @@ module.exports = {
   getById,
   escalateOverdue,
   listForUser,
+  autoApprovedSummary,
   DEFAULT_BAND,
 };

@@ -74,6 +74,20 @@ router.get('/', authorize('decision:view'), async (req, res) => {
   }
 });
 
+// What the machine approved and nobody saw. Kept next to the policies because a ceiling is
+// only safe if somebody can read back what crossed it.
+router.get('/auto-approved/summary', authorize('decision:view'), async (req, res) => {
+  try {
+    const days = req.query.days === undefined ? 30 : Number(req.query.days);
+    if (!Number.isInteger(days) || days < 1 || days > 365) {
+      return res.status(400).json({ error: 'days must be a whole number between 1 and 365', code: 'INVALID_DAY_WINDOW' });
+    }
+    res.json(await decisionService.autoApprovedSummary({ days }));
+  } catch (err) {
+    respondWithError(res, err, req, { message: 'Unable to summarise auto-approved decisions' });
+  }
+});
+
 router.get('/policies', authorize('decision:view'), async (req, res) => {
   try {
     const requested = req.query.subjectType;
