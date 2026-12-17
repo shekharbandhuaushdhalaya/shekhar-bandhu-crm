@@ -268,3 +268,36 @@ export interface CertificateOfAnalysis {
   qcCompleted: boolean;
   qaReviewedByName: string;
 }
+
+export type DrugLicenceType = 'Ayush_Form_25D' | 'Ayush_Form_28D' | 'Wholesale_20B' | 'Retail_20' | 'GMP_Certificate' | 'Other';
+
+export interface DrugLicence {
+  _id: string;
+  licenseNo: string;
+  title: string;
+  licenseType: DrugLicenceType;
+  issuingAuthority: string;
+  state: string;
+  issuedDate: string;
+  expiryDate: string;
+  /** Derived by the server from `expiryDate`; the stored field is only a cache. */
+  status: 'valid' | 'expiring_soon' | 'expired';
+  renewalAppliedDate: string | null;
+  notes: string;
+}
+
+export interface DrugLicenceInput {
+  licenseNo: string;
+  title: string;
+  licenseType: DrugLicenceType;
+  issuingAuthority: string;
+  state?: string;
+  issuedDate?: string;
+  expiryDate: string;
+  notes?: string;
+}
+
+export type DrugLicenceUpdate = Partial<Omit<DrugLicenceInput, 'expiryDate'>> & {
+  expiryDate?: string;
+  renewalAppliedDate?: string | null;
+};

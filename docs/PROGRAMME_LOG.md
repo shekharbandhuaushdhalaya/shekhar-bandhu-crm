@@ -67,3 +67,38 @@ counter staff can read, and the owner can release that one order from their phon
 - The party list does not yet warn before a licence expires.
 - `Customer.creditLimit = 0` means "no limit set", which is the wrong default for a
   cash-only party; that is question 5 for the accountant.
+
+---
+
+## W2 — the licence register
+
+**Goal.** The firm's own licences — the manufacturing licence, GMP certificate, wholesale and
+retail forms — live somewhere a person can see what expires next, instead of in a file. This
+is the other half of W1: the credit gate blocks a party with an expired drug licence, and
+until now nothing in the product told the firm its *own* licence had lapsed.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/utils/licenceStatus.js` | New. One rule for standing: expired on the expiry instant, `expiring_soon` inside 60 days. The stored `status` is a cache of this, never a second opinion |
+| `server/routes/manufacturing/drugLicenses.js` | The rule replaces two copies of the same if/else in list and create; new `PATCH /:id` records a renewal (later expiry) or a correction, with an audit entry that says which |
+| `admin-crm/constants/licences.ts` | New. Type labels, the standing sentence ("Expired 3 days ago"), and the ordering a person renews in |
+| `admin-crm/features/licences/LicenceModal.tsx` | New. Register a licence, or renew/correct one; same dialog, because a renewal *is* a later date |
+| `admin-crm/screens/integrated/RouteScreen_licences.tsx` | New. The register: expired first, then soonest expiry, with the sentence under each |
+| `admin-crm/constants/routes.ts` | `/licences` under Inventory, `manufacturing:view` to read, `manufacturing:create` to change |
+
+**Why the server recomputes standing.** The list previously trusted the stored `status`
+field, which only changed when something wrote it — so a licence that expired overnight read
+as "valid" until someone touched the record. The list now derives standing from the expiry
+date on every read, and the field is refreshed on write.
+
+**Tests.** `server/__tests__/drugLicenceRegister.test.js` — 8 tests: the boundary at the
+expiry instant, the 60-day window at both edges, an unparseable date, the list reporting
+standing over a stale stored field, a renewal flipping expired to valid, a correction being
+logged as an update rather than a renewal, an unknown licence type, and a missing record.
+Client: `admin-crm/tests/licences.test.cjs` — 6 tests on the vocabulary and ordering.
+
+**Known limits.** No document upload in the screen (the model has a `documents` array and the
+route does not accept it), and no reminder is sent before a licence expires — the list shows
+it, nobody is told.

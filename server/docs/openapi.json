@@ -2039,6 +2039,20 @@
         "x-permission": "manufacturing:create"
       }
     },
+    "/drug-licenses/:id": {
+      "patch": {
+        "tags": [
+          "drug-licenses"
+        ],
+        "summary": "A renewal is the same edit as any other: the expiry moves, and the status follows.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
     "/eway-bills/generate": {
       "post": {
         "tags": [
