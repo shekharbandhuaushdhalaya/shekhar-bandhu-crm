@@ -146,7 +146,7 @@ router.patch('/:id/dispose', authorize('manufacturing:edit'), idempotency, valid
         witnessedBy,
         disposalNotes
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) {
       return res.status(409).json({ error: 'Retention sample was changed concurrently; reload before retrying', code: 'RETENTION_DISPOSAL_CONFLICT' });

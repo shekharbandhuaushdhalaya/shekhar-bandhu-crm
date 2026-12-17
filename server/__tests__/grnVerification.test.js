@@ -223,7 +223,7 @@ describe('GRN independent receipt and supplier-document verification', () => {
     expect(GoodsReceivedNote.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'grn-1', status: 'verified' },
       { $inc: { returnReservationVersion: 1 } },
-      { new: true, session: {} }
+      { returnDocument: 'after', session: {} }
     );
     expect(SupplierReturn.create).toHaveBeenCalledWith([expect.objectContaining({ qty: 2, status: 'pending_approval', requestedByUserId: '507f1f77bcf86cd799439022' })], { session: {} });
   });

@@ -86,7 +86,7 @@ router.put('/:id', authorize('campaign:edit'), validate(schemas.campaignSchema.p
       if (req.body[key] !== undefined) updates[key] = req.body[key];
     }
     if (updates.name !== undefined) updates.name = updates.name.trim();
-    const campaign = await Campaign.findOneAndUpdate({ _id: { $eq: req.params.id } }, { $set: updates }, { new: true, runValidators: true })
+    const campaign = await Campaign.findOneAndUpdate({ _id: { $eq: req.params.id } }, { $set: updates }, { returnDocument: 'after', runValidators: true })
       .populate('createdBy', 'name email')
       .lean();
     if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
@@ -109,7 +109,7 @@ function transition(name) {
   return async (req, res) => {
     try {
       const filter = { _id: { $eq: req.params.id }, status: { $in: from } };
-      const campaign = await Campaign.findOneAndUpdate(filter, { $set: set() }, { new: true })
+      const campaign = await Campaign.findOneAndUpdate(filter, { $set: set() }, { returnDocument: 'after' })
         .populate('createdBy', 'name email')
         .lean();
       if (campaign) return res.json(campaign);

@@ -69,7 +69,7 @@ describe('Purchase order independent approval concurrency', () => {
         approvedBy: 'Independent Approver',
         approvedAt: expect.any(Date)
       }) },
-      { new: true, runValidators: true, session: { id: 'session-1' } }
+      { returnDocument: 'after', runValidators: true, session: { id: 'session-1' } }
     );
   });
 

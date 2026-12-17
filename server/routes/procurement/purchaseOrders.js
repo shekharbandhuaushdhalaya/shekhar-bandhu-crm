@@ -354,7 +354,7 @@ router.patch('/:id/approve', authorize('vendor:edit'), idempotency, validate(poS
       if (po.updatedAt) filter.updatedAt = po.updatedAt;
       const updated = await PurchaseOrder.findOneAndUpdate(filter, {
         $set: { status: 'approved', approvedByUserId: approverId, approvedBy: approverName, approvedAt: new Date() }
-      }, { new: true, runValidators: true, session });
+      }, { returnDocument: 'after', runValidators: true, session });
       if (!updated) throw Object.assign(
         new Error('Purchase order changed while approval was being prepared; reload and review it again'),
         { statusCode: 409, code: 'PO_APPROVAL_CONFLICT' }
@@ -486,7 +486,7 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
               ...(mfgDate ? { mfgDate } : {}), ...(expiryDate ? { expiryDate } : {})
             },
             $setOnInsert: { packing: 0, batchNo: item.batchNo, qcStatus: 'under_test' }
-          }, { new: true, upsert: true, session, setDefaultsOnInsert: true });
+          }, { returnDocument: 'after', upsert: true, session, setDefaultsOnInsert: true });
           grnItems[idx].inventoryEntryId = entry._id;
           // The GRN slot carries packing 0 (unset), so the product's own packing is the only
           // conversion available; without it the cache is left alone rather than guessed at.
@@ -686,7 +686,7 @@ router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, 
       const reservation = await GoodsReceivedNote.findOneAndUpdate(
         { _id: grn._id, status: 'verified' },
         { $inc: { returnReservationVersion: 1 } },
-        { new: true, session }
+        { returnDocument: 'after', session }
       );
       if (!reservation) throw Object.assign(new Error('Verified GRN changed while reserving rejected quantity; reload and retry'), { statusCode: 409, code: 'SUPPLIER_RETURN_RESERVATION_CONFLICT' });
       const returnNo = await generateAtomicDocumentNumber('supplierReturnNo', 'SR', 6, session);
@@ -751,7 +751,7 @@ router.patch('/supplier-returns/:id/approve', authorize('vendor:approve'), idemp
         status: decision, reviewedByUserId: reviewerId, reviewedByName: reviewerName,
         reviewedAt: new Date(), reviewNotes, rejectionReason: decision === 'rejected' ? rejectionReason : ''
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!reviewed) return res.status(409).json({ error: 'Supplier return was changed by another reviewer', code: 'SUPPLIER_RETURN_REVIEW_CONFLICT' });
     await logAction({ action: 'SUPPLIER_RETURN_REVIEWED', description: 'Supplier return ' + reviewed.returnNo + ' ' + decision, details: { supplierReturnId: reviewed._id, decision }, req });
@@ -821,7 +821,7 @@ router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), idempot
         const updated = await SupplierReturn.findOneAndUpdate(
           { _id: current._id, status: 'approved' },
           { $set: { status: 'dispatched', dispatchRef: ref, dispatchedByUserId: actorId, dispatchedByName: actorName, dispatchedAt: new Date() } },
-          { new: true, runValidators: true, session }
+          { returnDocument: 'after', runValidators: true, session }
         );
         if (!updated) throw Object.assign(new Error('Supplier return changed before stock dispatch was posted'), { statusCode: 409, code: 'SUPPLIER_RETURN_DISPATCH_CONFLICT' });
         return updated;
@@ -832,7 +832,7 @@ router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), idempot
       dispatched = await SupplierReturn.findOneAndUpdate(
         filter,
         { $set: { status: 'dispatched', dispatchRef: ref, dispatchedByUserId: actorId, dispatchedByName: actorName, dispatchedAt: new Date() } },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
     }
     if (!dispatched) return res.status(409).json({ error: 'Supplier return changed before dispatch was recorded', code: 'SUPPLIER_RETURN_DISPATCH_CONFLICT' });
@@ -907,7 +907,7 @@ router.patch('/supplier-returns/:id/resolve', authorize('vendor:edit'), idempote
         const reservation = await GoodsReceivedNote.findOneAndUpdate(
           { _id: replacementGrn._id, status: 'verified' },
           { $inc: { replacementReservationVersion: 1 } },
-          { new: true, session }
+          { returnDocument: 'after', session }
         );
         if (!reservation) throw Object.assign(new Error('Replacement GRN changed before quantity could be reserved; reload and retry'), { statusCode: 409, code: 'SUPPLIER_REPLACEMENT_RESERVATION_CONFLICT' });
         const priorAllocations = await SupplierReturn.find({
@@ -921,12 +921,12 @@ router.patch('/supplier-returns/:id/resolve', authorize('vendor:edit'), idempote
           throw Object.assign(new Error('Replacement GRN accepted quantity has already been allocated to other supplier returns'), { statusCode: 409, code: 'SUPPLIER_REPLACEMENT_QTY_ALREADY_ALLOCATED' });
         }
         return SupplierReturn.findOneAndUpdate(
-          filter, { $set: set }, { new: true, runValidators: true, session }
+          filter, { $set: set }, { returnDocument: 'after', runValidators: true, session }
         );
       });
     } else {
       resolved = await SupplierReturn.findOneAndUpdate(
-        filter, { $set: set }, { new: true, runValidators: true }
+        filter, { $set: set }, { returnDocument: 'after', runValidators: true }
       );
     }
     if (!resolved) return res.status(409).json({ error: 'Supplier return changed before resolution was recorded', code: 'SUPPLIER_RETURN_RESOLUTION_CONFLICT' });

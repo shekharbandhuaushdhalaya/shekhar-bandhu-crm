@@ -58,7 +58,7 @@ async function mirrorOutcome({ decision, actor, outcome, reason = '' }) {
   return PurchaseRequisition.findOneAndUpdate(
     { _id: decision.subjectId, status: 'pending_approval' },
     { $set: set },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
 }
 

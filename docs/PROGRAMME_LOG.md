@@ -1024,3 +1024,19 @@ navigation bar around it. The layout now sends a signed-in user to their workspa
 route, before the shell is built.
 
 Found by accident, while verifying W19: the shell was visible around the form in every screenshot.
+
+---
+
+## W23 — the API stops warning on every write
+
+Mongoose 9 deprecated the `new` option for `findOneAndUpdate` and friends: 141 call sites were still
+passing it, so every write in the product printed `[MONGOOSE] Warning: the 'new' option ... is
+deprecated` into the API log. A log that warns on every request is a log nobody reads, and a real
+error in it would have been invisible.
+
+All 141 are `returnDocument: 'after'` now (and the one `new: false` is `'before'`), tests included, so
+the mocks assert the options the code actually passes. Behaviour is unchanged — `'after'` is what
+`new: true` meant.
+
+`Document.prototype.validateSync()` is deprecated for Mongoose 10 and still appears in the log. That
+one changes behaviour when it changes, so it is not part of this sweep.

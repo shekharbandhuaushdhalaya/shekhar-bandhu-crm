@@ -91,7 +91,7 @@ async function updateRule(type, patch) {
     }
     set.config = { ...REGISTRY[type].defaults, ...parsed.data };
   }
-  const rule = await AutomationRule.findOneAndUpdate({ type }, { $set: set }, { new: true, runValidators: true });
+  const rule = await AutomationRule.findOneAndUpdate({ type }, { $set: set }, { returnDocument: 'after', runValidators: true });
   return {
     ...rule.toObject(),
     label: REGISTRY[type].label,

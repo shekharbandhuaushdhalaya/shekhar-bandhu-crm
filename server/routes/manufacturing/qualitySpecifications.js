@@ -122,7 +122,7 @@ router.patch('/:id/approve', authorize('quality:approve'), idempotency, async (r
         approvedByName: reviewerName,
         approvedAt: new Date()
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!approved) {
       return res.status(409).json({ error: 'Specification was changed or approved by another reviewer; reload before retrying' });

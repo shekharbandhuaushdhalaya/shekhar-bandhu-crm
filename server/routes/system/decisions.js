@@ -209,7 +209,7 @@ router.patch('/policies/:id', authorize('decision:manage'), validate(policySchem
       excludeId: existing._id,
     });
     policyValidation.assertDelegations(payload.delegations);
-    const policy = await DecisionPolicy.findByIdAndUpdate(req.params.id, payload, { new: true, runValidators: true });
+    const policy = await DecisionPolicy.findByIdAndUpdate(req.params.id, payload, { returnDocument: 'after', runValidators: true });
     if (!policy) return res.status(404).json({ error: 'Policy not found', code: 'POLICY_NOT_FOUND' });
     return res.json(policy);
   } catch (err) {

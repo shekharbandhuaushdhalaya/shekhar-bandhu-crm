@@ -69,7 +69,7 @@ router.put('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordSc
 
 router.delete('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordScope(MrAssignment, 'assignmentId', 'Assignment'), idempotency, async (req, res) => {
   try {
-    const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, { isActive: false, endDate: new Date() }, { new: true });
+    const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, { isActive: false, endDate: new Date() }, { returnDocument: 'after' });
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
     res.json({ message: 'Assignment ended', assignment });
   } catch (err) { sendInternalError(err, req, res); }

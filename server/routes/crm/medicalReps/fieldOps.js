@@ -102,7 +102,7 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
           const updated = await Doctor.findOneAndUpdate(
             { _id: doctor._id, approvalStatus: 'approved', isActive: true, assignedMrId: doctor.assignedMrId || null },
             update,
-            { new: true, session, runValidators: true }
+            { returnDocument: 'after', session, runValidators: true }
           );
           if (!updated) throw Object.assign(new Error('Doctor assignment changed concurrently; no partial assignment was retained'), { status: 409, code: 'DOCTOR_ASSIGNMENT_CONFLICT' });
           updatedCount += 1;

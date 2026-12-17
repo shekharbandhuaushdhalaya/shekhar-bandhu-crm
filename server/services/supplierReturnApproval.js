@@ -55,7 +55,7 @@ async function mirrorOutcome({ decision, actor, outcome, reason = '' }) {
       reviewNotes: text,
       rejectionReason: outcome === 'reject' ? text : '',
     } },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
 }
 

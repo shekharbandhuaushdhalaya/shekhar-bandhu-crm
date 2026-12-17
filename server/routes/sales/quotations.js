@@ -149,7 +149,7 @@ router.patch('/:id/finalize', authorize('quotation:edit'), idempotency, async (r
     const finalized = await Quotation.findOneAndUpdate(
       { _id: quotation._id, isFinalized: { $ne: true }, status: { $in: ['draft', 'sent'] } },
       { $set: { isFinalized: true, status: 'approved' } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!finalized) return res.status(409).json({ error: 'Quotation changed while finalization was being prepared; reload and review it again', code: 'QUOTATION_FINALIZE_CONCURRENT_UPDATE' });
     if (req.io) req.io.emit('quotation_updated', { type: 'finalized', id: finalized._id });

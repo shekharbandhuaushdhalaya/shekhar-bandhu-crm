@@ -260,7 +260,7 @@ async function postSalesReturn(returnId, actor = {}) {
     const lockedChallan = await Challan.findOneAndUpdate(
       { _id: challan._id, challanType: 'sale', status: 'finalized', inventoryPostingStatus: 'posted' },
       { $inc: { salesReturnRevision: 1 } },
-      { new: true, session }
+      { returnDocument: 'after', session }
     );
     if (!lockedChallan) throw err('RETURN_SOURCE_CONCURRENT_UPDATE', 'Original Challan changed while the return was being posted; retry against the current source document');
     if (!customer || String(challan.customerId) !== String(customer._id)) throw err('CUSTOMER_MISMATCH', 'Return customer does not match original Challan');

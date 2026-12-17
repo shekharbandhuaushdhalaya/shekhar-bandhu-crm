@@ -14,7 +14,7 @@ async function acquire(name, ttlMs) {
     const lock = await SchedulerLock.findOneAndUpdate(
       { _id: name, $or: [{ expiresAt: { $lte: now } }, { expiresAt: null }] },
       { $set: { owner: OWNER, acquiredAt: now, expiresAt } },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
     return Boolean(lock);
   } catch (error) {

@@ -49,7 +49,7 @@ describe('CoA QA disposition state machine', () => {
         overallResult: 'REJECTED',
         qaReviewedByUser: 'qa-reviewer-1'
       }) }),
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   });
 

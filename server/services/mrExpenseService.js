@@ -47,7 +47,7 @@ async function reverseApprovedMrExpense({ expenseId, actorId, reason, reference 
         reversalReason: reason.trim(),
         reversalReference: reference.trim()
       } },
-      { new: true, runValidators: true, session }
+      { returnDocument: 'after', runValidators: true, session }
     );
     if (!reversed) {
       throw expenseError('EXPENSE_REVERSAL_CONCURRENT_UPDATE', 'Expense changed during reversal; reload and verify the finance adjustment reference before retrying');

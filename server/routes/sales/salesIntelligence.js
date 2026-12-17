@@ -234,7 +234,7 @@ router.patch('/payment-promises/:id', authorize('payment:create'), idempotency, 
     const promise = await PaymentPromise.findOneAndUpdate(
       { _id: promiseId },
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!promise) return res.status(404).json({ error: 'Payment promise not found' });
     res.json(promise);

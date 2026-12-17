@@ -186,7 +186,7 @@ router.post('/webhook', validate(gatewaySchemas.webhook), async (req, res) => {
             ]
           },
           { $set: { status: 'processing', processingStartedAt: new Date(), processingToken: retryToken, lastError: '' }, $inc: { attempts: 1 } },
-          { new: true }
+          { returnDocument: 'after' }
         );
         if (!retry) return { duplicate: true };
         processingToken = retryToken;

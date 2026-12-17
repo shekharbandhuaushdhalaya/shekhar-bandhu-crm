@@ -114,7 +114,7 @@ describe('Task 2: Quarantine / QC Enforcement for Production & MRP', () => {
           inspectionRecordedByName: 'QC Manager',
           inspectionRecordedAt: expect.any(Date)
         }) },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
     });
 

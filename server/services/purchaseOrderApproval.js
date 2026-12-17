@@ -52,7 +52,7 @@ async function mirrorOutcome({ decision, actor, outcome }) {
     { $set: approved
       ? { status: 'approved', approvedByUserId: actor.id, approvedBy: actor.name || '', approvedAt: new Date() }
       : { status: 'cancelled' } },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
 }
 

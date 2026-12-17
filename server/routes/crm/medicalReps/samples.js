@@ -118,7 +118,7 @@ router.post('/sample-otp/send', authorize('mr:visits'), idempotency, validate(mr
     await MrSampleOtp.findOneAndUpdate(
       { keyHash },
       { $set: { codeHash, expiresAt, attempts: 0, usedAt: null } },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument: 'after', runValidators: true }
     );
     res.json({ success: true, message: isMock ? 'Development sample OTP generated.' : 'Sample verification OTP sent to doctor.', otpKey, ...(isMock ? { otp } : {}) });
   } catch (err) { sendInternalError(err, req, res); }

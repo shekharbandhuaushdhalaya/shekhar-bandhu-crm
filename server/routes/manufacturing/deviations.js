@@ -154,7 +154,7 @@ router.put('/:id/signoff', authorize('manufacturing:edit'), idempotency, validat
     const updated = await DeviationCapa.findOneAndUpdate(
       { _id: dev._id, status: dev.status, updatedAt: dev.updatedAt, signedOffBy: dev.signedOffBy || null },
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) return res.status(409).json({ error: 'Deviation changed during CAPA signoff; reload and retry', code: 'CAPA_CONCURRENT_UPDATE' });
     if (req.io) req.io.emit('deviation_updated', { type: status === 'resolved' ? 'resolved' : 'investigation_updated', id: dev._id });
@@ -196,7 +196,7 @@ router.patch('/:id/verify-closure', authorize('manufacturing:edit'), idempotency
         closureVerifiedBy: req.user.id, closureVerifiedByName: req.user.name,
         closureVerifiedAt: now, closedAt: now, status: 'closed'
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) return res.status(409).json({ error: 'CAPA changed during closure verification; reload and retry', code: 'CAPA_CONCURRENT_CLOSURE' });
     if (req.io) req.io.emit('deviation_updated', { type: 'closed', id: dev._id });

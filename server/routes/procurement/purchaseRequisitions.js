@@ -178,7 +178,7 @@ router.patch('/:id/approve', authorize('vendor:edit'), idempotency, validate(prS
     const approved = await PurchaseRequisition.findOneAndUpdate(
       { _id: record._id, status: 'pending_approval', requestedByUserId: { $ne: user.id } },
       { $set: { status: 'approved', approvedByUserId: user.id, approvedByName: user.name, approvedAt: new Date() } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!approved) return res.status(409).json({ error: 'Requisition changed while approval was being prepared; reload and review it again', code: 'REQUISITION_APPROVAL_CONFLICT' });
     req.io?.emit('purchase_requisition_updated', { type: 'approved', id: approved._id });
@@ -216,7 +216,7 @@ router.patch('/:id/reject', authorize('vendor:edit'), idempotency, validate(prSc
         status: 'rejected', rejectedByUserId: user.id, rejectedByName: user.name,
         rejectedAt: new Date(), rejectionReason: reason.slice(0, 1000)
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!rejected) return res.status(409).json({ error: 'Requisition changed while rejection was being prepared; reload and review it again', code: 'REQUISITION_REVIEW_CONFLICT' });
     req.io?.emit('purchase_requisition_updated', { type: 'rejected', id: rejected._id });

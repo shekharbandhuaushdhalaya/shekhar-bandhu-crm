@@ -224,7 +224,7 @@ async function decide({ decisionId, actor, outcome, comment = '' }) {
     }
   }
 
-  const updated = await Decision.findOneAndUpdate(guard, { $set: set }, { new: true, runValidators: true });
+  const updated = await Decision.findOneAndUpdate(guard, { $set: set }, { returnDocument: 'after', runValidators: true });
   if (!updated) throw conflict('someone else decided this while you were reading it; reload and check the outcome');
 
   const action = outcome === 'reject' ? 'step_rejected' : outcome === 'return' ? 'returned' : 'step_approved';
@@ -276,7 +276,7 @@ async function expireExhausted({ now = new Date() } = {}) {
     const updated = await Decision.findOneAndUpdate(
       { _id: decision._id, status: 'pending', escalationCount: decision.escalationCount },
       { $set: { status: 'expired', decidedAt: now } },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (!updated) continue;
     await log(updated, 'expired', { role: 'system' }, `nobody answered after ${updated.escalationCount} escalation(s)`, {
@@ -299,7 +299,7 @@ async function cancel({ decisionId, actor = {}, reason = '' }) {
   const updated = await Decision.findOneAndUpdate(
     { _id: decision._id, status: 'pending' },
     { $set: { status: 'cancelled', decidedAt: new Date(), comment: String(reason || '').slice(0, 2000) } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!updated) throw conflict('someone decided this while you were reading it');
   await log(updated, 'cancelled', actor, reason || 'withdrawn', { status: 'cancelled' });

@@ -91,7 +91,7 @@ describe('idempotency operator reconciliation', () => {
         resolvedOutcome: 'committed',
         resolutionReference: 'FIN-JRN-2026-0042'
       }) },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   });
 

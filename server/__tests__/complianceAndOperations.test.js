@@ -310,7 +310,7 @@ describe('Compliance and Operations Features', () => {
       expect(postChallanInventory).toHaveBeenCalledWith(createdChallan, expect.any(Object));
       expect(StockTransfer.findOneAndUpdate).toHaveBeenCalledTimes(2);
       expect(StockTransfer.findOneAndUpdate).toHaveBeenNthCalledWith(
-        1, { _id: mockTransfer._id, status: 'pending' }, { $set: { status: 'shipping' } }, { new: true }
+        1, { _id: mockTransfer._id, status: 'pending' }, { $set: { status: 'shipping' } }, { returnDocument: 'after' }
       );
     });
   });

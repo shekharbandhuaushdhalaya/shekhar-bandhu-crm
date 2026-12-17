@@ -95,7 +95,7 @@ router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScop
         approvedAt: new Date(),
         rejectionReason: rejectionReason || ''
       } },
-      { new: true }
+      { returnDocument: 'after' }
     ).populate('mrId', 'name phone');
 
     if (!leave) return res.status(404).json({ error: 'Leave record not found' });

@@ -21,7 +21,7 @@ router.get('/settings', authenticateToken, authorize('settings:view'), async (re
       settings = await SystemSettings.findOneAndUpdate(
         { key: 'company_config' },
         { $setOnInsert: { key: 'company_config' } },
-        { upsert: true, new: true, setDefaultsOnInsert: true, select: projection }
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, select: projection }
       ).lean();
     } catch (upsertErr) {
       if (upsertErr.code === 11000) {
@@ -50,7 +50,7 @@ router.get('/settings/public', publicTenant, async (req, res) => {
       settings = await SystemSettings.findOneAndUpdate(
         { key: 'company_config' },
         { $setOnInsert: { key: 'company_config' } },
-        { upsert: true, new: true, setDefaultsOnInsert: true, select: publicFields }
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, select: publicFields }
       ).lean();
     } catch (upsertErr) {
       if (upsertErr.code === 11000) {

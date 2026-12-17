@@ -258,7 +258,7 @@ router.patch('/:id/approve', authorize('order:approve'), idempotency, async (req
     };
     if (order.status === 'pending') update.status = 'processing';
     const approved = await Order.findOneAndUpdate(
-      filter, { $set: update }, { new: true, runValidators: true }
+      filter, { $set: update }, { returnDocument: 'after', runValidators: true }
     );
     if (!approved) return res.status(409).json({ error: 'Order changed while approval was being prepared; reload and review it again', code: 'ORDER_APPROVAL_CONCURRENT_UPDATE' });
     if (req.io) req.io.emit('order_updated', { type: 'approved', id: approved._id });
@@ -292,7 +292,7 @@ router.patch('/:id/reject', authorize('order:approve'), idempotency, validate(or
         approvalStatus: 'rejected', rejectionReason: reason.slice(0, 500),
         status: 'cancelled', rejectedBy: reviewerName, rejectedByUserId: reviewerId, rejectedAt: new Date()
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!rejected) return res.status(409).json({ error: 'Order changed while rejection was being prepared; reload and review it again', code: 'ORDER_REJECTION_CONCURRENT_UPDATE' });
     if (req.io) req.io.emit('order_updated', { type: 'rejected', id: rejected._id });

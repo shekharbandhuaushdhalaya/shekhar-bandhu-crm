@@ -325,7 +325,7 @@ router.put('/schemes/:id', authorize('pricing:edit'), idempotency, validate(flex
     const scheme = await SalesScheme.findOneAndUpdate(
       { _id: schemeId },
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!scheme) return res.status(404).json({ error: 'Sales scheme not found' });
     res.json(scheme);

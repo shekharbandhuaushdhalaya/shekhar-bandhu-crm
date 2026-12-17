@@ -142,7 +142,7 @@ router.patch('/:id/match', authorize('payment:create'), idempotency, validate(ba
           reviewStatus: 'verified_posted', reviewDecision: 'posted_in_ledger',
           reviewNotes, reviewedAt: new Date(), reviewedByUserId: actorId, reviewedByName: actorName
         } },
-        { new: true, runValidators: true, session }
+        { returnDocument: 'after', runValidators: true, session }
       );
       if (!updated) throw Object.assign(
         new Error('Bank statement line changed while reconciliation was being confirmed'),
@@ -198,7 +198,7 @@ router.patch('/:id/review', authorize('payment:create'), idempotency, validate(b
           reviewedByUserId: actorId,
           reviewedByName: actorName
         } },
-        { new: true, runValidators: true, session }
+        { returnDocument: 'after', runValidators: true, session }
       );
       if (!updated) throw Object.assign(new Error('Bank statement line changed during review; reload and retry'), { statusCode: 409, code: 'BANK_STATEMENT_REVIEW_CONFLICT' });
       return updated;

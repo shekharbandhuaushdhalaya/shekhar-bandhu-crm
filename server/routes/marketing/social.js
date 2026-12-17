@@ -128,7 +128,7 @@ router.get('/callback', async (req, res) => {
           followersCount: 'Connected',
           isActive: true
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
       savedCount++;
 
@@ -148,7 +148,7 @@ router.get('/callback', async (req, res) => {
             followersCount: 'Connected',
             isActive: true
           },
-          { upsert: true, new: true }
+          { upsert: true, returnDocument: 'after' }
         );
         savedCount++;
       }

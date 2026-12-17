@@ -119,7 +119,7 @@ async function applyProductStockDelta({ productId, boxes, packing, session = nul
     const updated = await Product.findOneAndUpdate(
       { _id: productId, stockLevel: { $gte: -baseDelta } },
       { $inc: { stockLevel: baseDelta } },
-      { new: true, ...options },
+      { returnDocument: 'after', ...options },
     );
     return { applied: Boolean(updated), baseDelta, conflict: !updated };
   }

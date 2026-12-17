@@ -223,7 +223,7 @@ async function postChallanInventory(challan, options = {}) {
       const sourceEntry = await InventoryEntry.findOneAndUpdate(
         sourceStockFilter,
         { $inc: { qtyBoxes: -qty } },
-        { new: true, session }
+        { returnDocument: 'after', session }
       );
 
       if (fresh.challanType === 'production_transfer' && sourceEntry &&
@@ -314,7 +314,7 @@ async function postChallanInventory(challan, options = {}) {
       const updated = await Product.findOneAndUpdate(
         { _id: productId, stockLevel: { $gte: -delta } },
         { $inc: { stockLevel: delta } },
-        { new: true, session }
+        { returnDocument: 'after', session }
       );
       if (!updated) throw inventoryError('PRODUCT_STOCK_CONFLICT', 'Product aggregate stock changed concurrently. Please retry the Challan.');
     }

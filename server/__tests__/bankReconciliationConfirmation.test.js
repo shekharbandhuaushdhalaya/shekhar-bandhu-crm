@@ -68,7 +68,7 @@ describe('Bank reconciliation confirmation', () => {
         matchNotes: 'Bank reference and amount independently checked',
         matchedAt: expect.any(Date)
       }) },
-      { new: true, runValidators: true, session: { id: 'session-1' } }
+      { returnDocument: 'after', runValidators: true, session: { id: 'session-1' } }
     );
   });
 

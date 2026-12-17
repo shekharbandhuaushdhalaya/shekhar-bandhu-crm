@@ -205,7 +205,7 @@ router.patch('/:id', authorize('dispatch:edit'), validate(schemas.dispatchUpdate
     const updated = await Dispatch.findOneAndUpdate(
       filter,
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) return res.status(409).json({
       error: 'Dispatch changed while this update was being prepared; reload the current shipment before retrying',

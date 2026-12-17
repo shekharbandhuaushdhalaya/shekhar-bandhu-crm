@@ -106,7 +106,7 @@ describe('MR sample return quality disposition', () => {
         disposedBy: APPROVER_ID,
         witnessedBy: WITNESS_ID
       }) } },
-      { new: true, session, runValidators: true }
+      { returnDocument: 'after', session, runValidators: true }
     );
   });
 

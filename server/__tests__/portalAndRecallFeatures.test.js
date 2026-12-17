@@ -281,7 +281,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
           disposalMethod: 'incineration',
           witnessedBy: 'Dr. S. K. Verma QC'
         }) }),
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
     });
 
@@ -415,7 +415,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
           'affectedCustomers.$.recoveryReference': 'CUSTOMER-RETURN-RECEIPT-001',
           recalledQty: 4
         }) },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
     });
 
@@ -452,7 +452,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
           'affectedDispatches.0.notificationMethod': 'phone',
           'affectedDispatches.0.notificationReference': 'call-log-001'
         }) }),
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
     });
 
@@ -478,7 +478,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
       expect(Recall.findOneAndUpdate).toHaveBeenCalledWith(
         { _id: recall._id, updatedAt: recall.updatedAt },
         { $set: { affectedDispatches: expect.arrayContaining([expect.objectContaining({ recoveredQty: 5 })]), recalledQty: 5 } },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
     });
 
@@ -551,7 +551,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
           'affectedCustomers.$.notificationMethod': 'email',
           'affectedCustomers.$.notificationReference': 'mail-log-2026-001'
         }) }),
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
     });
 
@@ -629,7 +629,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
           statusUpdatedByName: 'Test User',
           statusUpdatedAt: expect.any(Date)
         }) }),
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
     });
 
@@ -649,7 +649,7 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
         expect.objectContaining({ updatedAt: recall.updatedAt,
           affectedCustomers: { $elemMatch: { invoiceNo: 'INV-1', notified: { $ne: true } } } }),
         expect.any(Object),
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
     });
 

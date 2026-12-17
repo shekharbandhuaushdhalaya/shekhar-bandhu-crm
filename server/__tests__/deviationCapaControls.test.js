@@ -72,7 +72,7 @@ describe('Deviation CAPA independent resolution and closure controls', () => {
     expect(DeviationCapa.findOneAndUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ _id: dev._id, status: 'under_investigation', updatedAt: dev.updatedAt }),
       expect.objectContaining({ $set: expect.objectContaining({ status: 'resolved', signedOffBy: 'investigator-1' }) }),
-      expect.objectContaining({ new: true, runValidators: true })
+      expect.objectContaining({ returnDocument: 'after', runValidators: true })
     );
   });
 
@@ -133,7 +133,7 @@ describe('Deviation CAPA independent resolution and closure controls', () => {
     expect(DeviationCapa.findOneAndUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ _id: dev._id, status: 'resolved', signedOffBy: 'investigator-1', updatedAt: dev.updatedAt }),
       expect.objectContaining({ $set: expect.objectContaining({ status: 'closed', closureVerifiedBy: 'qa-reviewer' }) }),
-      expect.objectContaining({ new: true, runValidators: true })
+      expect.objectContaining({ returnDocument: 'after', runValidators: true })
     );
   });
 });
