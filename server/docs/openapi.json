@@ -1773,6 +1773,20 @@
         "x-permission": "decision:manage"
       }
     },
+    "/decisions/policies/effective": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "GET /decisions/policies/effective",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:view"
+      }
+    },
     "/dispatches": {
       "get": {
         "tags": [

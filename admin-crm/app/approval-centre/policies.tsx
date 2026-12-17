@@ -57,19 +57,45 @@ function toNumber(value: string, fallback = 0): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+/**
+ * Mirrors the server's band rule so a mistake is caught while typing rather than after a
+ * round trip: bands must meet end to end, and the top one must be open.
+ */
+function bandsProblem(draft: Draft): string | null {
+  const bands = draft.bands
+    .map((band, index) => ({
+      index,
+      min: toNumber(band.minAmount),
+      max: band.maxAmount.trim() === '' ? null : toNumber(band.maxAmount, -1),
+      roles: band.approverRoles.split(',').map(role => role.trim()).filter(Boolean),
+    }))
+    .sort((left, right) => left.min - right.min);
+
+  for (const band of bands) {
+    if (!band.roles.length) return `Band ${band.index + 1} needs at least one approver role.`;
+    if (band.max !== null && band.max <= band.min) {
+      return `Band ${band.index + 1}: the upper limit must be above the lower limit, or empty for no limit.`;
+    }
+  }
+  if (bands[0].min !== 0) return 'The first band must start at 0, or small amounts would match nothing.';
+  for (let index = 1; index < bands.length; index += 1) {
+    if (bands[index].min !== bands[index - 1].max) {
+      return `Band ${index + 1} must start where band ${index} ends (${bands[index - 1].max}), so no amount falls between them.`;
+    }
+  }
+  const last = bands[bands.length - 1];
+  if (last.max !== null) {
+    return 'The last band must have no upper limit, or larger amounts would fall into it without anyone deciding that.';
+  }
+  return null;
+}
+
 function draftProblem(draft: Draft): string | null {
   if (!draft.name.trim()) return 'Give the policy a name.';
   if (!draft.subjectType.trim()) return 'Say which kind of decision this covers, for example purchase_order.';
   if (!draft.bands.length) return 'Add at least one approval band.';
-  for (const [index, band] of draft.bands.entries()) {
-    if (!band.approverRoles.split(',').map(role => role.trim()).filter(Boolean).length) {
-      return `Band ${index + 1} needs at least one approver role.`;
-    }
-    const max = band.maxAmount.trim() === '' ? null : toNumber(band.maxAmount, -1);
-    if (max !== null && max <= toNumber(band.minAmount)) {
-      return `Band ${index + 1}: the upper limit must be above the lower limit, or empty for no limit.`;
-    }
-  }
+  const bandIssue = bandsProblem(draft);
+  if (bandIssue) return bandIssue;
   if (draft.autoApproveEnabled && toNumber(draft.autoApproveMax, -1) < 0) {
     return 'The auto-approve ceiling cannot be negative.';
   }

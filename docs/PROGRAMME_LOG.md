@@ -323,3 +323,60 @@ requisitions, supplier returns, purchase orders. The next flow is a choice rathe
 sequence — the remaining nine are listed in `DECISION_COVERAGE.md` — and the policy console
 (phase 2) can now be built against three real subjects instead of a hypothetical one, which is
 the point at which its screens can be judged.
+
+---
+
+## W7 — the policy console's server contract
+
+The screen already existed and could edit bands, auto-approve and escalation. What it could
+not do was tell the truth about what it was writing, so this phase is about the contract
+underneath it rather than the screen.
+
+**Four ways a saved policy could be wrong, silently.**
+
+1. **Bands that overlap.** `pickBand` takes the first band whose range contains the amount, so
+   `0–10,000 owner` and `5,000–∞ finance` routed ₹7,000 by array order. Nothing said so.
+2. **A top band with a ceiling.** Amounts above it fell into the last band — the one written
+   for small money. A ₹1 crore order could be approved by whoever signs ₹5,000.
+3. **A misspelled role.** `onwer` is a band nobody holds, which is a decision nobody can make.
+   The request simply sits there looking like an unanswered approval.
+4. **Two active policies for one subject.** `activePolicy()` takes the newest, so editing a
+   policy silently made it win.
+
+All four are now refused at save with a code the console can show: `POLICY_BAND_GAP`,
+`POLICY_BAND_OPEN_TOP_REQUIRED`, `POLICY_BAND_RANGE_INVALID`, `POLICY_BAND_ROLE_UNKNOWN`,
+`POLICY_ALREADY_ACTIVE`. Bands stored out of order are sorted rather than rejected — order
+carries no meaning, so refusing it would be pedantry.
+
+**Delegation was a field that did nothing.** `DecisionPolicy.delegations` existed and was never
+read. `canAct` now admits a stand-in whose delegator holds the step's role, inside the
+delegation window, and the decision log records `onBehalfOf`. Four eyes still runs first: a
+delegation cannot let the person who raised a request sign it, and there is a test for exactly
+that.
+
+**`GET /policies/effective?subjectType=&amount=`** answers what the policy would do with a
+number: the band, whether it auto-approves, and how many users hold each role — with a warning
+naming any role nobody holds. This is the endpoint that lets the console explain itself instead
+of asking an owner to infer routing from a list of ranges.
+
+**On the screen.** The band rule is now mirrored in `draftProblem`, so a gap is caught while
+typing rather than after a round trip. The preview endpoint is not wired into the UI yet, and
+delegations have no editor — both need a user picker, which is a screen of its own.
+
+**Tests.** `__tests__/decisionPolicyConsole.test.js`, 14 on real Mongo: overlap, gap, capped
+top, unknown role, out-of-order bands sorted, second active policy refused by name, inactive
+sibling allowed, self-edit not colliding, preview resolving both bands with holder counts and
+a warning, preview with no policy, delegation admitted with `onBehalfOf` logged, expired
+delegation refused, delegation that would let a requester self-approve refused, bad delegation
+window refused.
+
+Three existing tests had encoded the old shapes and were changed deliberately:
+`decisionsRoutes.test.js` created a single capped band (now a valid two-band policy),
+the query-bounds ratchet caught two unbounded reads I added, and `openapi.json` was regenerated.
+
+**Tests.** Server suite **2120 pass in 364 suites** (W6: 2106 in 363). Client `tsc --noEmit`
+and `eslint` clean.
+
+**Next.** Rules automation (phase 3): FEFO, dunning, payment run, reorder, auto-approve bands.
+The engine now has three real subjects and a policy contract that can be trusted, which is what
+those rules need before they can be scheduled.

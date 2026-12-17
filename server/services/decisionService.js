@@ -97,7 +97,21 @@ async function createRequest({
   return decision;
 }
 
-function canAct(decision, policy, actor) {
+async function rolesDelegatedTo(policy, actorId) {
+  if (!policy || !actorId) return [];
+  const now = new Date();
+  const active = (policy.delegations || []).filter((entry) => String(entry.toUserId) === String(actorId)
+    && new Date(entry.from) <= now && now <= new Date(entry.to));
+  if (!active.length) return [];
+  const User = require('../models/User');
+  const holders = await User.find({ _id: { $in: active.map((entry) => entry.fromUserId) } }).select('role').limit(50).lean();
+  const roleOf = new Map(holders.map((user) => [String(user._id), user.role]));
+  return active
+    .map((entry) => ({ role: roleOf.get(String(entry.fromUserId)) || '', fromUserId: entry.fromUserId }))
+    .filter((entry) => entry.role);
+}
+
+function canAct(decision, policy, actor, { delegatedRoles = [] } = {}) {
   if (!actor || !actor.id) return 'an actor is required';
   const step = decision.steps[decision.currentStep];
   if (!step) return 'no step is waiting';
@@ -115,6 +129,7 @@ function canAct(decision, policy, actor) {
   if (actor.role === 'admin') return null;
   if (step.userId && String(step.userId) === String(actor.id)) return null;
   if (step.role && step.role === actor.role) return null;
+  if (step.role && delegatedRoles.includes(step.role)) return null;
   return `waiting on ${step.role}`;
 }
 
@@ -130,7 +145,17 @@ async function decide({ decisionId, actor, outcome, comment = '' }) {
   if (decision.status !== 'pending') throw conflict(`decision is already ${decision.status}`);
 
   const policy = decision.policyId ? await DecisionPolicy.findById(decision.policyId) : null;
-  const blocked = canAct(decision, policy, actor);
+  let blocked = canAct(decision, policy, actor);
+  let actingFor = null;
+  if (blocked) {
+    // A delegation is the firm saying "while I am away, they may sign as me". It widens who
+    // may act; it never lets the person who raised the request sign it.
+    const delegated = await rolesDelegatedTo(policy, actor.id);
+    if (delegated.length) {
+      blocked = canAct(decision, policy, actor, { delegatedRoles: delegated.map((entry) => entry.role) });
+      if (!blocked) actingFor = delegated[0].fromUserId;
+    }
+  }
   if (blocked) throw forbidden(blocked);
 
   const index = decision.currentStep;
@@ -179,7 +204,11 @@ async function decide({ decisionId, actor, outcome, comment = '' }) {
   if (!updated) throw conflict('someone else decided this while you were reading it; reload and check the outcome');
 
   const action = outcome === 'reject' ? 'step_rejected' : outcome === 'return' ? 'returned' : 'step_approved';
-  await log(updated, action, actor, comment, { step: step.order, status: updated.status });
+  await log(updated, action, actor, comment, {
+    step: step.order,
+    status: updated.status,
+    ...(actingFor ? { onBehalfOf: actingFor } : {}),
+  });
   return updated;
 }
 

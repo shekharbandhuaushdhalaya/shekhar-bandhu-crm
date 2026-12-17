@@ -7,6 +7,8 @@ const DecisionPolicy = require('../../models/DecisionPolicy');
 const DecisionLog = require('../../models/DecisionLog');
 const decisionService = require('../../services/decisionService');
 const decisionSubjectSync = require('../../services/decisionSubjectSync');
+const policyValidation = require('../../services/decisionPolicyValidation');
+const User = require('../../models/User');
 const { respondWithError } = require('../../utils/httpErrors');
 
 const router = express.Router();
@@ -33,9 +35,15 @@ const policySchema = z.object({
     role: z.string().max(40).default(''),
   }).optional(),
   fourEyes: z.boolean().optional(),
+  delegations: z.array(z.object({
+    fromUserId: z.string().min(1),
+    toUserId: z.string().min(1),
+    from: z.string().min(1),
+    to: z.string().min(1),
+  })).optional(),
 });
 
-const POLICY_FIELDS = ['name', 'subjectType', 'description', 'isActive', 'bands', 'autoApprove', 'escalation', 'fourEyes'];
+const POLICY_FIELDS = ['name', 'subjectType', 'description', 'isActive', 'bands', 'autoApprove', 'escalation', 'fourEyes', 'delegations'];
 
 function policyPayload(body = {}) {
   return Object.fromEntries(POLICY_FIELDS.filter((key) => body[key] !== undefined).map((key) => [key, body[key]]));
@@ -80,9 +88,54 @@ router.get('/policies', authorize('decision:view'), async (req, res) => {
   }
 });
 
+/**
+ * What the policy would do with an amount, before anyone relies on it. The console shows this
+ * beside the bands so an owner can see the consequence of an edit rather than infer it.
+ */
+router.get('/policies/effective', authorize('decision:view'), async (req, res) => {
+  try {
+    const subjectType = typeof req.query.subjectType === 'string' ? req.query.subjectType.trim() : '';
+    if (!subjectType) {
+      return res.status(400).json({ error: 'subjectType is required', code: 'INVALID_POLICY_FILTER' });
+    }
+    const amount = Number(req.query.amount) || 0;
+    const policy = await DecisionPolicy.findOne({ subjectType, isActive: true }).sort({ updatedAt: -1 }).lean();
+    if (!policy) {
+      return res.json({
+        subjectType, amount, policy: null, band: null, autoApprove: false,
+        note: 'No active policy: the route permission applies and four eyes still holds',
+      });
+    }
+    const band = decisionService.pickBand(policy, amount);
+    const roles = band.approverRoles || [];
+    const holders = await User.aggregate([
+      { $match: { role: { $in: roles } } },
+      { $group: { _id: '$role', count: { $sum: 1 } } },
+    ]);
+    const countOf = new Map(holders.map((row) => [row._id, row.count]));
+    res.json({
+      subjectType,
+      amount,
+      policy: { id: policy._id, name: policy.name },
+      band,
+      autoApprove: decisionService.shouldAutoApprove(policy, amount),
+      escalation: policy.escalation,
+      approvers: roles.map((role) => ({ role, users: countOf.get(role) || 0 })),
+      warnings: roles.filter((role) => !countOf.get(role)).map((role) => `No user holds the role ${role}, so this band cannot be satisfied`),
+    });
+  } catch (err) {
+    respondWithError(res, err, req, { message: 'Unable to complete the decision request' });
+  }
+});
+
 router.post('/policies', authorize('decision:manage'), validate(policySchema), async (req, res) => {
   try {
-    const policy = await DecisionPolicy.create(policyPayload(req.body));
+    const payload = policyPayload(req.body);
+    payload.bands = policyValidation.normaliseBands(payload.bands);
+    await policyValidation.assertRolesExist(payload.bands);
+    await policyValidation.assertSingleActive({ subjectType: payload.subjectType, isActive: payload.isActive !== false });
+    policyValidation.assertDelegations(payload.delegations);
+    const policy = await DecisionPolicy.create(payload);
     res.status(201).json(policy);
   } catch (err) {
     respondWithError(res, err, req, { message: 'Unable to complete the decision request' });
@@ -91,7 +144,20 @@ router.post('/policies', authorize('decision:manage'), validate(policySchema), a
 
 router.patch('/policies/:id', authorize('decision:manage'), validate(policySchema.partial()), async (req, res) => {
   try {
-    const policy = await DecisionPolicy.findByIdAndUpdate(req.params.id, policyPayload(req.body), { new: true, runValidators: true });
+    const payload = policyPayload(req.body);
+    const existing = await DecisionPolicy.findById(req.params.id).lean();
+    if (!existing) return res.status(404).json({ error: 'Policy not found', code: 'POLICY_NOT_FOUND' });
+    if (payload.bands !== undefined) {
+      payload.bands = policyValidation.normaliseBands(payload.bands);
+      await policyValidation.assertRolesExist(payload.bands);
+    }
+    await policyValidation.assertSingleActive({
+      subjectType: payload.subjectType || existing.subjectType,
+      isActive: payload.isActive === undefined ? existing.isActive : payload.isActive,
+      excludeId: existing._id,
+    });
+    policyValidation.assertDelegations(payload.delegations);
+    const policy = await DecisionPolicy.findByIdAndUpdate(req.params.id, payload, { new: true, runValidators: true });
     if (!policy) return res.status(404).json({ error: 'Policy not found', code: 'POLICY_NOT_FOUND' });
     return res.json(policy);
   } catch (err) {

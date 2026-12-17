@@ -252,6 +252,11 @@ from the vendor, and without the owner becoming a systems administrator.
    approval). Migrate the twelve existing approval fields onto it. Nothing else on this
    page is possible without it.
 
+   *Step 2, done:* the policy console's server contract. Bands must meet end to end with an
+   open top, approver roles must exist, one policy may be active per subject, delegations are
+   accepted and honoured, and `GET /policies/effective` answers what a policy would do with an
+   amount before anyone relies on it.
+
    *Step 1d, done:* purchase orders go through the engine too. Creating one raises the
    request, so a draft is what the queue already shows; approving from the order screen or
    the inbox settles both, and a rejection cancels the order because the workflow has no
