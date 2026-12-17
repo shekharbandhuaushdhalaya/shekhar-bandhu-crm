@@ -67,12 +67,14 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
       {retryPanel}
 
       <View style={styles.kpiRow}>
-        <MetricTile label="Total budget" value={formatCurrency(totalBudget)} icon="wallet-outline" tone="primary" helper="Planned campaign spend" />
-        <MetricTile label="Total spent" value={formatCurrency(totalSpent)} icon="card-outline" tone="warning" helper="Spend recorded to date" />
         <MetricTile label="Revenue yield" value={formatCurrency(totalRevenue)} icon="trending-up" tone="success" helper="Revenue attributed to campaigns" />
-        <MetricTile label="Net yield profit" value={formatCurrency(netProfit)} icon="cash-outline" tone={netProfit >= 0 ? 'success' : 'danger'} helper="Revenue less spend" />
+        <MetricTile label="Total spent" value={formatCurrency(totalSpent)} icon="card-outline" tone="warning" helper="Spend recorded to date" />
         <MetricTile label="Return on spend" value={formatPercent(overallRoi, 0)} icon="speedometer-outline" tone="info" helper="Profit per rupee spent" />
-        <MetricTile label="Cost per lead" value={formatCurrency(averageCac)} icon="people-outline" tone="info" helper={totalLeads > 0 ? `${totalLeads} leads captured` : 'No leads captured yet'} />
+      </View>
+      <View style={styles.quietGrid}>
+        <MetricTile quiet label="Total budget" value={formatCurrency(totalBudget)} icon="wallet-outline" tone="primary" helper="Planned campaign spend" />
+        <MetricTile quiet label="Net yield profit" value={formatCurrency(netProfit)} icon="cash-outline" tone={netProfit >= 0 ? 'success' : 'danger'} helper="Revenue less spend" />
+        <MetricTile quiet label="Cost per lead" value={formatCurrency(averageCac)} icon="people-outline" tone="info" helper={totalLeads > 0 ? `${totalLeads} leads captured` : 'No leads captured yet'} />
       </View>
 
       <Panel title="Yield by channel" subtitle="Spend, revenue and return for every channel with recorded activity">

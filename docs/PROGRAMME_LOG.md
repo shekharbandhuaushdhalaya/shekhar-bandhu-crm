@@ -992,3 +992,24 @@ brightest object in the product with near-black text on it.
 it. The gold tagline on that panel was 1.8:1 against the old brick, so it moved to `onBrand` too; the
 leaf icon keeps the gold. Two tests hold it: AA contrast for the pair in both themes, and a guard that
 fails if the panel goes back to the accent.
+
+---
+
+## W21 — the analytics tabs stop printing figure walls
+
+W19 fixed the dashboard's six equal cards. The other three tabs had the same defect and more of it:
+seventeen equal `MetricTile`s in the manufacturing tab, six in marketing, five in MR.
+
+They are now ranked the same way the dashboard is — three lead figures, the rest quiet — and the
+in-panel figures dropped their borders, because a bordered tile inside a bordered panel is a card in a
+card. `MetricTile` carries the whole system in one component with `quiet` and `flat`; the third
+component that rendered "label, figure, helper", `DashboardPulseMetric`, is deleted and the dashboard's
+website-and-margin panel uses the flat tile instead.
+
+The two chip rows that announced themselves with a sentence fragment ("Performance Window:", "Batch
+start window:") are section headers now, with the chips on the right. The manufacturing heading lost
+its shouting ("MANUFACTURING FACILITY FINANCIAL & ASSET VALUATION" became "Facility valuation & batch
+activity").
+
+Verified in the browser in dark mode: dashboard, MR and manufacturing. Marketing shows its empty state
+on the seeded database, and its tiered row is the same code path as MR's.

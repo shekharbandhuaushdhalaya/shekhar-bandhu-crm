@@ -20,7 +20,6 @@ import { sumPartyBalances } from '../utils/dashboardFinancials';
 import { messageOf } from '../utils/errorMessage';
 import { MetricTile, QuickActionGrid, Panel, WorkspaceLoading, WorkspaceTabs, WorkspaceTransition, WorkspaceButton } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
-import DashboardPulseMetric from './../components/dashboard/DashboardPulseMetric';
 import { LowStockAlerts, ExpiryAlerts } from './../components/dashboard/DashboardOverviewWidgets';
 import { MonthlySalesWidget } from './../components/dashboard/DashboardFinancialWidgets';
 const FullMrAnalyticsTab = lazy(() => import('../features/dashboard/FullMrAnalyticsTab'));
@@ -341,35 +340,12 @@ export default function DashboardScreen() {
             </View>
 
             {canQueryAnalytics ? <Panel title="Website & margin">
-              <View style={styles.pulseRow}>
-                <DashboardPulseMetric
-                  value={formatMoneyAuto(Number(stats.totalWebSales || 0))}
-                  label="Website sales"
-                  accessibilityLabel={`Website sales ${formatMoneyAuto(Number(stats.totalWebSales || 0))}`}
-                  onPress={canViewOrders ? () => router.push('/orders') : undefined}
-                />
-                <View style={styles.pulseDivider} />
-                <DashboardPulseMetric
-                  value={String(stats.completedWebOrdersCount || 0)}
-                  label="Completed deliveries"
-                  accessibilityLabel={`Completed website deliveries ${stats.completedWebOrdersCount || 0}`}
-                  onPress={canViewOrders ? () => router.push('/orders') : undefined}
-                />
-                <View style={styles.pulseDivider} />
-                <DashboardPulseMetric
-                  value={String(stats.webQueriesCount || 0)}
-                  label="Website enquiries"
-                  accessibilityLabel={`Website enquiries ${stats.webQueriesCount || 0}`}
-                  onPress={canViewContacts ? () => router.push('/salescrm') : undefined}
-                />
-                {perm.can('report:view') && canViewInvoices ? <>
-                  <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={formatMoneyAuto(grossProfit)} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ${formatMoneyAuto(grossProfit)} for ${salesPeriodLabel}. Taxable sales less date-effective invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper={`Taxable sales less date-effective invoice-derived purchase-rate cost · ${salesPeriodLabel} · not reconciled to stock ledger`} onPress={() => router.push('/reports')} />
-                </> : null}
-                {perm.can('report:view') && canViewInvoices ? <>
-                  <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={formatMoneyAuto(assetValue)} label="Net purchase-cost estimate" accessibilityLabel={`Net purchase-cost estimate ${formatMoneyAuto(assetValue)}. All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption.`} helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption" onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
-                </> : null}
+              <View style={styles.quietGrid}>
+                <MetricTile quiet flat label="Website sales" value={formatMoneyAuto(Number(stats.totalWebSales || 0))} accessibilityLabel={`Website sales ${formatMoneyAuto(Number(stats.totalWebSales || 0))}`} onPress={canViewOrders ? () => router.push('/orders') : undefined} />
+                <MetricTile quiet flat label="Completed deliveries" value={String(stats.completedWebOrdersCount || 0)} accessibilityLabel={`Completed website deliveries ${stats.completedWebOrdersCount || 0}`} onPress={canViewOrders ? () => router.push('/orders') : undefined} />
+                <MetricTile quiet flat label="Website enquiries" value={String(stats.webQueriesCount || 0)} accessibilityLabel={`Website enquiries ${stats.webQueriesCount || 0}`} onPress={canViewContacts ? () => router.push('/salescrm') : undefined} />
+                {perm.can('report:view') && canViewInvoices ? <MetricTile quiet flat label="Estimated invoice margin" value={formatMoneyAuto(grossProfit)} accessibilityLabel={`Estimated invoice margin ${formatMoneyAuto(grossProfit)} for ${salesPeriodLabel}. Taxable sales less date-effective invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper={`Taxable sales less date-effective invoice-derived purchase-rate cost · ${salesPeriodLabel} · not reconciled to stock ledger`} onPress={() => router.push('/reports')} /> : null}
+                {perm.can('report:view') && canViewInvoices ? <MetricTile quiet flat label="Net purchase-cost estimate" value={formatMoneyAuto(assetValue)} accessibilityLabel={`Net purchase-cost estimate ${formatMoneyAuto(assetValue)}. All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption.`} helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption" onPress={canViewInventory ? () => router.push('/inventories') : undefined} /> : null}
               </View>
             </Panel> : null}
 

@@ -77,12 +77,8 @@ export default function FullMrAnalyticsTab() {
         </TouchableOpacity>
       </View>
 
-      {/* Date Window Controls */}
-      <View style={styles.windowBar}>
-        <View style={styles.windowLabelRow}>
-          <Ionicons name="calendar-outline" size={16} color={colors.primary} />
-          <Text style={styles.windowLabel}>Performance Window:</Text>
-        </View>
+      <View style={styles.sectionHeaderRow}>
+        <Text style={styles.periodTitle}>Field performance this period</Text>
         <View style={styles.chipRow}>
           {[
             { id: 'thisMonth', label: 'This Month' },
@@ -100,13 +96,14 @@ export default function FullMrAnalyticsTab() {
         </View>
       </View>
 
-      {/* KPI Cards */}
       <View style={styles.kpiRow}>
-        <MetricTile label="Doctor visits" value={String(totals.visits)} helper="Field visits logged" icon="people-outline" tone="primary" />
-        <MetricTile label="Booked orders" value={String(totals.orders)} helper="Orders booked in window" icon="cart-outline" tone="success" />
         <MetricTile label="Total order value" value={`${formatMoneyAuto(totals.orderValue || 0)}`} helper="Value of booked orders" icon="cash-outline" tone="warning" />
-        <MetricTile label="Expenses submitted" value={`${formatMoneyAuto(totals.expenses || 0)}`} helper="Claims raised" icon="receipt-outline" tone="danger" />
-        <MetricTile label="Distance covered" value={`${formatNumber(totals.distance || 0, { maxDecimals: 0 })} km`} helper="Odometer total" icon="speedometer-outline" tone="info" />
+        <MetricTile label="Booked orders" value={String(totals.orders)} helper="Orders booked in window" icon="cart-outline" tone="success" />
+        <MetricTile label="Doctor visits" value={String(totals.visits)} helper="Field visits logged" icon="people-outline" tone="primary" />
+      </View>
+      <View style={styles.quietGrid}>
+        <MetricTile quiet label="Expenses submitted" value={`${formatMoneyAuto(totals.expenses || 0)}`} helper="Claims raised" icon="receipt-outline" tone="danger" />
+        <MetricTile quiet label="Distance covered" value={`${formatNumber(totals.distance || 0, { maxDecimals: 0 })} km`} helper="Odometer total" icon="speedometer-outline" tone="info" />
       </View>
 
       {/* Individual MR Performance Cards */}

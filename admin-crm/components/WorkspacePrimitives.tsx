@@ -115,13 +115,14 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
 
 export { FilterChip } from './FilterChip';
 
-export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress, quiet = false }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string; onPress?: () => void; quiet?: boolean }) {
+export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress, quiet = false, flat = false, accessibilityLabel }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string; onPress?: () => void; quiet?: boolean; flat?: boolean; accessibilityLabel?: string }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const topStyle = [styles.metricTop, flat && styles.metricTopFlat];
   const toneColor = tone === 'success' ? colors.success : tone === 'warning' ? colors.warning : tone === 'info' ? colors.info : tone === 'purple' ? colors.purple : tone === 'danger' ? colors.danger : colors.primary;
   const content = (
     <>
-      <View style={styles.metricTop}>
+      <View style={topStyle}>
         <Text style={styles.metricLabel}>{label}</Text>
         {icon ? <View style={[styles.metricIcon, quiet && styles.metricIconQuiet, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(toneColor, 0.09) }]}><Ionicons name={icon} size={quiet ? 13 : 15} color={toneColor} /></View> : null}
       </View>
@@ -129,13 +130,14 @@ export function MetricTile({ label, value, icon, tone = 'primary', helper, loadi
       {helper ? <Text style={[styles.metricHelper, quiet && styles.metricHelperQuiet]}>{helper}</Text> : null}
     </>
   );
-  const tileStyle = [styles.metric, quiet && styles.metricQuiet];
+  const tileStyle = [styles.metric, quiet && styles.metricQuiet, flat && styles.metricFlat];
+  const labelText = accessibilityLabel ?? `${label}: ${value}`;
   return onPress ? (
-    <TouchableOpacity style={tileStyle} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} accessibilityState={{ busy: loading }}>
+    <TouchableOpacity style={tileStyle} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={labelText} accessibilityState={{ busy: loading }}>
       {content}
     </TouchableOpacity>
   ) : (
-    <View style={tileStyle}>{content}</View>
+    <View style={tileStyle} accessibilityRole="text" accessibilityLabel={labelText}>{content}</View>
   );
 }
 
@@ -281,7 +283,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricValueQuiet: { ...Typography.h1, color: colors.text.primary, fontVariant: ['tabular-nums'] },
   metricHelper: { ...Typography.caption, color: colors.text.muted, marginTop: 6, ...Medium },
   metricHelperQuiet: { marginTop: 2 },
-  metricQuiet: { minHeight: 96, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg },
+  metricQuiet: { minHeight: 96, maxWidth: 520, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg },
+  // Inside a Panel the panel is already the card, so the tile drops its own chrome.
+  metricFlat: { backgroundColor: 'transparent', borderWidth: 0, minHeight: 0, flexBasis: 200, alignSelf: 'flex-start', paddingVertical: Spacing.xs, paddingHorizontal: 0 },
+  metricTopFlat: { justifyContent: 'flex-start', minHeight: 0 },
   panel: { padding: Spacing.xl },
   panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: Spacing.md, marginBottom: Spacing.lg },
   panelTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },

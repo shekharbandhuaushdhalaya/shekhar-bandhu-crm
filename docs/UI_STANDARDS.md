@@ -243,3 +243,22 @@ wall of it is the brightest thing in the product.
 The login art panel therefore uses `brandSurface` (a deeper tone in both themes) with `onBrand` as its
 only ink. Both pairs are held to WCAG AA by `tests/themeContrast.test.cjs`, and a second test fails if
 the panel goes back to `colors.primary`. Any future full-bleed brand block uses the same pair.
+
+## A panel is the card
+
+A bordered tile inside a bordered panel is a card in a card: two frames around one number, and the
+inner frame adds nothing. `MetricTile` therefore has three states.
+
+| Where | State | Looks like |
+|---|---|---|
+| Page level, answering the screen's question | default | 34pt figure, tall bordered card |
+| Page level, supporting the answer | `quiet` | 20pt figure, short bordered card |
+| Inside a `Panel` | `quiet flat` | 20pt figure, no border, no fill — the panel is the card |
+
+The figure scale has exactly two sizes, 34 and 20. A third size for "smaller numbers" is how a
+dashboard ends up with three ranks nobody can name.
+
+Two more rules follow from the same idea. A filter belongs to a heading — if a chip row has a label
+like "Performance Window:" in front of it, the label is a section header and the chips go on its right
+(`sectionHeaderRow` + `periodTitle`). And a row of figures inside a panel is a set of facets of one
+thing, so they carry no rank; the panel's title carries it.

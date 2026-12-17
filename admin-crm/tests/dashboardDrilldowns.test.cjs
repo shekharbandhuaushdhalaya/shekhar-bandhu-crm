@@ -17,13 +17,14 @@ const readSection = dir => {
 };
 const dashboardSections = [...readSection('../app/dashboard'), ...readSection('../features/dashboard')];
 const source = [fs.readFileSync(path.join(__dirname, '../app/index.tsx'), 'utf8'), ...dashboardSections].join('\n');
-const pulseMetric = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardPulseMetric.tsx'), 'utf8');
+const metricTile = fs.readFileSync(path.join(__dirname, '../components/WorkspacePrimitives.tsx'), 'utf8');
 const overviewWidgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardOverviewWidgets.tsx'), 'utf8');
 const financialWidgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardFinancialWidgets.tsx'), 'utf8');
 
 test('dashboard pulse metrics expose accessible drilldowns for permitted destinations', () => {
-  assert.match(pulseMetric, /function DashboardPulseMetric/);
-  assert.match(pulseMetric, /accessibilityRole="button"/);
+  assert.match(metricTile, /export function MetricTile/);
+  assert.match(metricTile, /accessibilityRole="button"/);
+  assert.match(metricTile, /accessibilityLabel=\{labelText\}/, 'a drilldown tile is named by its label and value');
   assert.match(source, /onPress=\{canViewOrders \? \(\) => router\.push\('\/orders'\) : undefined\}/);
   assert.match(source, /onPress=\{canViewContacts \? \(\) => router\.push\('\/salescrm'\) : undefined\}/);
   assert.match(source, /onPress=\{canViewInventory \? \(\) => router\.push\('\/inventories'\) : undefined\}/);
@@ -86,7 +87,7 @@ test('dashboard receivables and payables use maintained regular and cash ledger 
 });
 
 test('invoice-derived dashboard estimates are hidden when invoice permission is absent', () => {
-  assert.equal((source.match(/perm\.can\('report:view'\) && canViewInvoices \? <>/g) || []).length, 2);
+  assert.equal((source.match(/perm\.can\('report:view'\) && canViewInvoices \? <MetricTile/g) || []).length, 2);
 });
 
 test('dashboard financial estimates display their calculation limitations', () => {
