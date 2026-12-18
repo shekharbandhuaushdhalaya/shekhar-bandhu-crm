@@ -16,6 +16,7 @@ const { buildInvoiceAgingReport } = require('../../services/invoiceAgingService'
 const { reconcilePaymentAllocations } = require('../../services/paymentAllocationReconciliation');
 const { reconcilePartyBalances } = require('../../services/partyBalanceReconciliation');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { readListWindow } = require('../../utils/listWindow');
 const logger = require('../../utils/logger');
 const { safeMessage } = require('../../utils/httpErrors');
 
@@ -216,19 +217,18 @@ router.get('/', authorize('payment:view'), async (req, res) => {
     } else if (mode === 'regular' || mode === 'cash') {
       filter.mode = mode === 'cash' ? 'cash' : 'regular';
     }
-    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
-    const query = Payment.find(filter).sort({ date: -1, createdAt: -1 });
-    if (!paginated) return res.json(await query.lean());
+    const window = readListWindow(req, res, { defaultLimit: 50, maxLimit: 100 });
+    if (!window) return;
     const [items, total, totals] = await Promise.all([
-      query.skip((page - 1) * limit).limit(limit).lean(),
+      Payment.find(filter).sort({ date: -1, createdAt: -1 }).skip(window.skip).limit(window.limit).lean(),
       Payment.countDocuments(filter),
       Payment.aggregate([{ $match: filter }, { $group: { _id: '$type', amount: { $sum: '$amount' } } }]),
     ]);
     const summary = { receive: 0, make: 0 };
     totals.forEach(row => { if (row._id === 'receive' || row._id === 'make') summary[row._id] = Number(row.amount || 0); });
-    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit), summary });
+    res.set('X-Total-Count', String(total));
+    if (!window.paginated) return res.json(items);
+    res.json({ items, total, page: window.page, limit: window.limit, totalPages: Math.ceil(total / window.limit), summary });
   } catch (err) {
     sendInternalError(err, req, res);
   }

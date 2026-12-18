@@ -13,6 +13,7 @@ const Customer = require('../../models/Customer');
 const Warehouse = require('../../models/Warehouse');
 const { createSalesOrder, createDraftFulfillment } = require('../../services/salesOrderService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { sendList } = require('../../utils/listWindow');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const router = express.Router();
@@ -62,17 +63,12 @@ router.get('/', authorize('quotation:view'), async (req, res) => {
       ];
     }
 
-    const query = Quotation.find(filter).sort({ date: -1, createdAt: -1 });
-    if (!hasPagination) {
-      const quotations = await query.lean();
-      return res.json(quotations);
-    }
-
+    const window = { page, limit, skip: (page - 1) * limit, paginated: hasPagination };
     const [items, total] = await Promise.all([
-      query.skip((page - 1) * limit).limit(limit).lean(),
+      Quotation.find(filter).sort({ date: -1, createdAt: -1 }).skip(window.skip).limit(window.limit).lean(),
       Quotation.countDocuments(filter),
     ]);
-    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+    sendList(res, { items, total, window });
   } catch (err) {
     sendInternalError(err, req, res);
   }

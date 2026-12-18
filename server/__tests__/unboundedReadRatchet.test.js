@@ -42,7 +42,7 @@ describe('unbounded read ratchet', () => {
     // list reads, the totals baseline would empty out and nobody would notice.
     expect(summarise(buckets.totals)).toBeGreaterThan(40);
     expect(buckets.totals['routes/sales/salesFlex.js']).toBeGreaterThan(0);
-    expect(buckets.totals['routes/finance/payments.js']).toBeGreaterThan(0);
+    expect(buckets.totals['routes/analytics/analytics.js']).toBeGreaterThan(0);
     expect(buckets.list['routes/finance/payments.js']).toBeGreaterThan(0);
   });
 });

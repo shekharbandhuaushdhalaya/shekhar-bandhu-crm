@@ -2409,3 +2409,44 @@ mandatory, `resolveGstPeriod` rejects a missing or invalid month before any read
 month rather than by firm age. An export must be complete for its period; a cap there would file a truncated
 return. Ratchet: 82 → 76.
 
+## W49 — pagination stops being opt-in
+
+Every list endpoint took `page`/`limit` and, when the caller omitted them, answered with the entire
+collection. The screens that page were fine; the ones that do not were the reason the ratchet kept counting
+these reads, and any client that sums a list was reading everything to add it up.
+
+### The mechanism
+
+`utils/listWindow.js` wraps the existing `parsePagination` and makes the window unconditional:
+
+```js
+const window = readListWindow(req, res, { defaultLimit: 50, maxLimit: 100 });
+if (!window) return;
+const [items, total] = await Promise.all([...skip(window.skip).limit(window.limit)..., countDocuments(filter)]);
+sendList(res, { items, total, window });   // bare array when the caller did not page
+```
+
+A caller that does not page still receives a bare array, so no screen changes shape. It also receives
+`X-Total-Count`, which is what makes a truncation visible instead of silent — the envelope only appears when
+the caller asked for a page.
+
+Converted: sales orders, quotations, dispatches, stock movements, payments, and MR attendance, expenses and
+visits. The three MR endpoints and the sales-return list already windowed both branches; the window just sat
+on the query variable rather than on the find, so the measurement could not see it. It is on the find now.
+
+### Two things the measurement got wrong
+
+1. **A false positive.** `let query = X.find(...)` followed by `query = query.skip().limit()` is windowed, but
+   the scanner only looked at the find's own statement. Teaching it to follow variables then produced the
+   opposite error — `if (!paginated) return res.json(await query.lean())` looked windowed when it was not.
+   The scanner stayed dumb on purpose; the code moved instead.
+2. **A false negative that mattered.** `/invoices/sales` and `/invoices/purchases` are summed client-side by
+   the dashboard to show a purchase and a sales total. Capping either one would have silently shrunk a number
+   on the home screen — the same trap as a totals read, one layer up. Both keep their full answer, with a
+   reason naming the fix: a summary endpoint that sums in the database.
+
+### The number
+
+76 → 66 (15 list + 51 totals). The list bucket is now the report internals — ageing, reconciliation,
+analytics — which are totals-shaped and need aggregation, not caps.
+

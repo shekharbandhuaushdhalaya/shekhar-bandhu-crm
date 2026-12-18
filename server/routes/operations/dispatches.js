@@ -35,6 +35,7 @@ function logisticsFields(body = {}) {
 
 const { recomputeOrderLogisticsFromChallan } = require('../../services/dispatchService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { readListWindow } = require('../../utils/listWindow');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 async function hydrateDispatchSource(challanId) {
   const challan = await Challan.findOne({
@@ -96,24 +97,24 @@ router.get('/', authorize('dispatch:view'), async (req, res) => {
       const dateField = event === 'delivery' ? 'deliveredAt' : event === 'recorded' ? 'createdAt' : 'dispatchDate';
       filter[dateField] = { $gte: fromDate, $lt: toExclusive };
     }
-    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
+    const window = readListWindow(req, res, { defaultLimit: 25, maxLimit: 100 });
+    if (!window) return;
     if (typeof status === 'string' && status !== 'all' && status.length <= 40) filter.status = status;
     const safeSearchText = typeof search === 'string' ? search.trim().slice(0, 100) : '';
     if (safeSearchText) { const safeSearch = new RegExp(escapeRegex(safeSearchText), 'i'); filter.$or = [
       { customerName: safeSearch }, { dispatchNo: safeSearch }, { invoiceNo: safeSearch },
       { challanNo: safeSearch }, { lrNo: safeSearch }, { trackingId: safeSearch },
     ]; }
-    const query = Dispatch.find(filter).sort({ createdAt: -1 });
-    if (!hasPagination) {
-      return res.json(await query.lean());
-    }
+    const [items, total] = await Promise.all([
+      Dispatch.find(filter).sort({ createdAt: -1 }).skip(window.skip).limit(window.limit).lean(),
+      Dispatch.countDocuments(filter),
+    ]);
+    res.set('X-Total-Count', String(total));
+    if (!window.paginated) return res.json(items);
+
     const statsFilter = { ...filter };
     delete statsFilter.status;
-    const [items, total, dispatchedChallanIds, statusCounts] = await Promise.all([
-      query.skip((page - 1) * limit).limit(limit).lean(),
-      Dispatch.countDocuments(filter),
+    const [dispatchedChallanIds, statusCounts] = await Promise.all([
       Dispatch.distinct('challanId'),
       Promise.all(['dispatched', 'in_transit', 'delivered', 'returned'].map(async value => ({
         status: value,
@@ -123,9 +124,9 @@ router.get('/', authorize('dispatch:view'), async (req, res) => {
     res.json({
       items,
       total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
+      page: window.page,
+      limit: window.limit,
+      totalPages: Math.ceil(total / window.limit),
       dispatchedChallanIds: dispatchedChallanIds.map(id => String(id)),
       statusCounts: Object.fromEntries(statusCounts.map(entry => [entry.status, entry.count])),
     });

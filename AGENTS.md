@@ -291,3 +291,18 @@ Run the full server suite, not a handful of suites: `npx jest --silent` (~100s, 
 `__tests__/massAssignmentRatchet.test.js` failed on a phase whose gates ran four suites and
 passed, and only surfaced when the full run happened two phases later.
 
+## Listing rows
+
+`utils/listWindow.js` is the only way to answer a list. The window is not opt-in: a caller that omits
+`page`/`limit` still gets one page, plus `X-Total-Count`, and the paging envelope appears only when the caller
+asked for it. Screens that page use `useRetainedList` and pass `page`/`limit`; screens that do not get a bare
+array and no count, so migrate them rather than widening the default.
+
+Put the window on the `find` statement. `let q = X.find(f); if (paged) q = q.skip().limit()` is windowed, but
+the ratchet cannot see it, and the version with an `if (!paged) return res.json(await q.lean())` branch is
+genuinely unbounded. `.limit()` before `.skip()` is fine - Mongo applies them as separate fields.
+
+Never cap a list that a client sums. The dashboard derives purchase and sales totals from
+`/invoices/sales` and `/invoices/purchases`, so both still answer in full; the fix is a summary endpoint that
+sums in the database, not a smaller page.
+

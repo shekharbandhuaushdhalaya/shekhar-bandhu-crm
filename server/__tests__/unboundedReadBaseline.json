@@ -1,28 +1,20 @@
 {
   "list": {
-    "total": 23,
+    "total": 15,
     "per": {
-      "routes/crm/medicalReps/attendance.js": 1,
-      "routes/crm/medicalReps/expenses.js": 1,
       "routes/crm/medicalReps/fieldOps.js": 1,
-      "routes/crm/medicalReps/visits.js": 1,
       "routes/crm/mrFieldIntelligence.js": 1,
       "routes/crm/mrIncentives.js": 1,
       "routes/finance/creditNotes.js": 1,
       "routes/finance/financialReports.js": 1,
       "routes/finance/payments.js": 5,
-      "routes/operations/dispatches.js": 1,
-      "routes/operations/stockMovements.js": 1,
       "routes/portal/portal.js": 2,
-      "routes/sales/invoices.js": 1,
-      "routes/sales/orders.js": 1,
-      "routes/sales/quotations.js": 1,
       "routes/sales/salesFlex.js": 1,
       "routes/sales/salesIntelligence.js": 2
     }
   },
   "totals": {
-    "total": 53,
+    "total": 51,
     "per": {
       "routes/analytics/analytics.js": 6,
       "routes/analytics/demandForecasting.js": 2,
@@ -32,13 +24,12 @@
       "routes/crm/medicalReps/roi.js": 3,
       "routes/crm/mrFieldIntelligence.js": 6,
       "routes/finance/financialReports.js": 4,
-      "routes/finance/payments.js": 1,
       "routes/finance/tally.js": 2,
       "routes/finance/tdsTcs.js": 1,
       "routes/manufacturing/batchTrace.js": 3,
       "routes/manufacturing/recalls.js": 3,
       "routes/portal/portal.js": 1,
-      "routes/sales/invoices.js": 2,
+      "routes/sales/invoices.js": 1,
       "routes/sales/loyaltySchemes.js": 1,
       "routes/sales/orders.js": 3,
       "routes/sales/salesFlex.js": 6,

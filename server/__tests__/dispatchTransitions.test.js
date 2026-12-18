@@ -88,8 +88,13 @@ describe('Dispatch optimistic state transitions', () => {
 
   test('escapes regex metacharacters in dispatch search filters', async () => {
     Dispatch.find.mockReturnValue({
-      sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) })
+      sort: jest.fn().mockReturnValue({
+        skip: jest.fn().mockReturnValue({
+          limit: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) })
+        })
+      })
     });
+    Dispatch.countDocuments.mockResolvedValue(0);
     const response = await request(app).get('/api/dispatches?search=(');
     expect(response.status).toBe(200);
     const filter = Dispatch.find.mock.calls[0][0];

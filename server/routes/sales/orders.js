@@ -11,6 +11,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { sendList } = require('../../utils/listWindow');
 const { respondWithError } = require('../../utils/httpErrors');
 const Customer = require('../../models/Customer');
 const DecisionPolicy = require('../../models/DecisionPolicy');
@@ -130,13 +131,13 @@ router.get('/', authorize('order:view'), async (req, res) => {
         case 'cancelled': filter.status = 'cancelled'; break;
       }
     }
-    let query = Order.find(filter).sort({ createdAt: -1 });
-    if (paginate) query = query.skip((page - 1) * limit).limit(limit);
-    const orders = await query.lean();
+    const window = { page, limit, skip: (page - 1) * limit, paginated: paginate };
+    const [orders, total] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1 }).skip(window.skip).limit(window.limit).lean(),
+      Order.countDocuments(filter),
+    ]);
     const data = await enrichOrders(orders);
-    if (!paginate) return res.json(data);
-    const total = await Order.countDocuments(filter);
-    res.json({ data, total, page, limit, totalPages: Math.ceil(total / limit) });
+    sendList(res, { items: data, total, window, key: 'data' });
   } catch (error) { sendInternalError(error, req, res); }
 });
 

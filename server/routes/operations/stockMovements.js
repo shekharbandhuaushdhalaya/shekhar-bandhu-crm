@@ -3,6 +3,7 @@ const StockMovement = require('../../models/StockMovement');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { readListWindow, sendList } = require('../../utils/listWindow');
 
 const router = express.Router();
 
@@ -12,9 +13,6 @@ const router = express.Router();
 router.get('/', authorize('stockmovement:view'), async (req, res) => {
   try {
     const { direction, type, status, search, startDate, endDate } = req.query;
-    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 30));
     const filter = {};
     if (typeof direction === 'string' && direction.length <= 40) filter.direction = direction;
     if (typeof type === 'string' && type.length <= 40) filter.type = type;
@@ -29,15 +27,13 @@ router.get('/', authorize('stockmovement:view'), async (req, res) => {
       if (startDate) filter.date.$gte = new Date(startDate);
       if (endDate) { const d = new Date(endDate); d.setHours(23, 59, 59, 999); filter.date.$lte = d; }
     }
-    const query = StockMovement.find(filter).sort({ createdAt: -1 });
-    if (paginated) {
-      const [items, total] = await Promise.all([
-        query.skip((page - 1) * limit).limit(limit).lean(),
-        StockMovement.countDocuments(filter),
-      ]);
-      return res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
-    }
-    res.json(await query.lean());
+    const window = readListWindow(req, res, { defaultLimit: 30, maxLimit: 100 });
+    if (!window) return;
+    const [items, total] = await Promise.all([
+      StockMovement.find(filter).sort({ createdAt: -1 }).skip(window.skip).limit(window.limit).lean(),
+      StockMovement.countDocuments(filter),
+    ]);
+    sendList(res, { items, total, window });
   } catch (err) { sendInternalError(err, req, res); }
 });
 

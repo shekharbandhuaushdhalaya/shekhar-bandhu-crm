@@ -41,16 +41,21 @@ describe('Customer fulfillment timeline source enrichment', () => {
     jest.clearAllMocks();
     Order.find.mockReturnValue({
       sort: jest.fn().mockReturnValue({
-        lean: jest.fn().mockResolvedValue([{
-          _id: orderId,
-          orderNo: 'SO-100',
-          customerId: '507f1f77bcf86cd799439015',
-          createdAt: sourceDate,
-          totalAmount: 1200,
-          invoiceIds: []
-        }])
+        skip: jest.fn().mockReturnValue({
+          limit: jest.fn().mockReturnValue({
+            lean: jest.fn().mockResolvedValue([{
+              _id: orderId,
+              orderNo: 'SO-100',
+              customerId: '507f1f77bcf86cd799439015',
+              createdAt: sourceDate,
+              totalAmount: 1200,
+              invoiceIds: []
+            }])
+          })
+        })
       })
     });
+    Order.countDocuments.mockResolvedValue(1);
     selectedRows(Challan, [{
       _id: challanId,
       salesOrderId: orderId,

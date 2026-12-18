@@ -1512,3 +1512,19 @@ number that was already right.
 The GSTR reads keep their mandatory-period reason rather than gaining a cap: an export must be complete.
 Ratchet 82 -> 76.
 
+## W49 — pagination stops being opt-in
+
+Ten list endpoints answered with the whole collection when the caller omitted `page`. `utils/listWindow.js`
+makes the window unconditional and adds `X-Total-Count`, so a truncation is visible; a caller that did not
+page still gets a bare array, so no screen changes shape.
+
+The measurement was wrong in both directions along the way: a query windowed through a variable looked
+unbounded, and an endpoint with an unbounded legacy branch looked bounded. The scanner stayed strict and the
+code moved to put the window on the find.
+
+`/invoices/sales` and `/invoices/purchases` were left unbounded on purpose: the dashboard sums them to show a
+home-screen total, so a cap would have silently shrunk it. They carry a reason naming the real fix — a summary
+endpoint.
+
+Ratchet 76 -> 66.
+
