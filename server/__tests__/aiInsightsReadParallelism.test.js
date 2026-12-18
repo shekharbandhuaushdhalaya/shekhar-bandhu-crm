@@ -17,7 +17,7 @@ describe('AI insights read parallelism', () => {
     // The inventory read is the canonical low-stock query; it must still start here, in parallel.
     expect(parallelReads).toContain('lowStockProducts()');
     expect(parallelReads).toContain('BatchProduction.find({');
-    expect(parallelReads).toContain('Order.find({');
+    expect(parallelReads).toContain('loadCustomerOrderFrequency({');
     expect(parallelReads).toContain('canViewInventory');
     expect(parallelReads).toContain('canViewManufacturing');
     expect(parallelReads).toContain('canViewCustomers');

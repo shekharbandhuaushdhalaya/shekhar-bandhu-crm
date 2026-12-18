@@ -2696,3 +2696,46 @@ The same shape appears in the order source key: `sourcePersonName || mrName || s
 
 14 → **7** (0 list + 7 totals). The older `Model.find` counter drops 161 → 157.
 
+## W58 — the last five reads, and a ratchet that asks for a reason
+
+The programme ends where it always had to: not at zero, but at a set of reads that each say why they
+cannot be bounded.
+
+### What moved
+
+- **AI insights customer-frequency signal** — the panel read four months of orders to count, per customer,
+  how many orders fell in the current month and how many in the prior three. That is two conditional counts
+  per customer, so it is a `$group` now. The fallback key (`email || phone || name`) needed the `$strLenCP`
+  treatment again: an empty email is set but useless.
+- **`roi.js` doctor-scoped invoice read** — the marker was on the wrong line, so the ratchet counted it.
+  Corrected; the read is genuinely bounded by the doctor list above it.
+
+### What stays, and why
+
+Five reads remain, and each is a decision rather than a backlog item:
+
+| Site | Why a cap would be wrong |
+|---|---|
+| `payments.js` party balances (invoice, payment) | A reconciliation compares every movement against the stored balance. Checking most of them reconciles nothing. |
+| `payments.js` allocation check | Same: allocations inside the requested period, then reduced per invoice. |
+| `salesFlex.js` commission ledger | The total must cover every order, and the rate comes from per-person slab rules a cap would truncate. |
+| `analytics.js` receivables ageing | The response carries every unpaid invoice per customer, so grouping the brackets would not bound the payload — and this endpoint is a *second, divergent* ageing report. Which one is canonical is a product decision, and rewriting this one first would fix the wrong half. |
+
+### The ratchet changed shape
+
+The old test asserted a count (`> 5`). A count cannot express the end state, because the floor is not zero and
+never will be. It now asserts a property: **every site still in the totals bucket carries a `totals-ok: <reason>`
+comment above it.** A new unbounded total fails unless someone writes down why. The list bucket keeps its
+stricter rule — empty, and stays empty.
+
+### Where the programme landed
+
+| | W44 | W58 |
+|---|---|---|
+| list reads | 25 | **0** |
+| totals reads | 59 | **5**, each with a written reason |
+| older `Model.find` counter | — | 162 → **156** |
+
+Every reduction after W52 came from moving a sum into the database, not from a cap. The one time a cap looked
+easier — the commission ledger — the answer would have been a smaller number presented as the total.
+

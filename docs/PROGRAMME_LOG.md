@@ -1609,3 +1609,17 @@ slab rules a cap would truncate.
 
 14 -> 7 totals, list still 0. Older counter 161 -> 157.
 
+## W58 — the last five reads, and a ratchet that asks for a reason
+
+AI insights customer-frequency is a $group now (two conditional counts per customer; the email||phone||name
+fallback needed $strLenCP, not $ifNull). The roi.js marker was on the wrong line and is fixed.
+
+Five reads stay: three reconciliations (which must compare every movement), the commission ledger (its total
+must cover every order and the rate depends on slab rules), and the receivables-ageing endpoint (its payload is
+every unpaid invoice, and it is a divergent duplicate pending a decision).
+
+The ratchet now asserts a property instead of a count: every remaining totals site carries a totals-ok reason.
+List stays at zero.
+
+Final: 0 list + 5 reasoned totals. Older counter 162 -> 156.
+

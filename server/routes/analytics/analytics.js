@@ -158,6 +158,7 @@ const { authenticateToken } = require('../auth/auth');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { canSeeInventoryValue } = require('../../utils/valueVisibility');
 const logger = require('../../utils/logger');
+const { loadCustomerOrderFrequency } = require('../../services/customerOrderFrequencyService');
 
 // Same role resolution and wildcard handling as the authorize() middleware, so a permission check made
 // inside a handler can never disagree with the route-level check.
@@ -561,6 +562,10 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
 router.get('/receivables-ageing', authorize('report:view'), async (req, res) => {
   try {
     const Invoice = require('../../models/Invoice');
+    // totals-ok: the response carries every unpaid invoice per customer, so
+    // grouping the brackets would not bound the payload. This endpoint is also a
+    // second, divergent ageing report; which one is canonical is a product
+    // decision, and rewriting this one first would fix the wrong half.
     const unpaidInvoices = await Invoice.find({
       type: 'sale',
       isFinalized: true,
@@ -648,7 +653,6 @@ router.get('/receivables-ageing', authorize('report:view'), async (req, res) => 
 router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
   try {
     const BatchProduction = require('../../models/BatchProduction');
-    const Order = require('../../models/Order');
     const SystemSettings = require('../../models/SystemSettings');
 
     const now = new Date();
@@ -704,10 +708,7 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
         status: 'completed',
         createdAt: { $gte: ninetyDaysAgo }
       }).lean() : Promise.resolve([]),
-      canViewCustomers ? Order.find({
-        createdAt: { $gte: threeMonthsAgo, $lt: currentPeriodEnd },
-        status: { $nin: ['cancelled', 'Cancelled'] }
-      }).lean() : Promise.resolve([])
+      canViewCustomers ? loadCustomerOrderFrequency({ since: threeMonthsAgo, until: currentPeriodEnd, currentMonthStart }) : Promise.resolve([])
     ]);
     const lowStockCount = canViewInventory ? lowStockRows.length : null;
     const productYields = new Map();
@@ -753,18 +754,9 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
     // Use the last three completed UTC calendar months plus current month-to-date;
     // compare customer activity by stable customer ID when available.
     const custOrdersMonthMap = {};
-    pastOrders.forEach(order => {
-      const key = order.customerId
-        ? String(order.customerId)
-        : (order.email || order.phone || order.name || '').trim().toLowerCase();
-      if (!key) return;
-      if (!custOrdersMonthMap[key]) {
-        custOrdersMonthMap[key] = { name: order.name || 'Customer', currentMonth: 0, pastTotal: 0 };
-      }
-      const orderDate = new Date(order.createdAt);
-      if (orderDate >= currentMonthStart) custOrdersMonthMap[key].currentMonth++;
-      else custOrdersMonthMap[key].pastTotal++;
-    });
+    for (const row of pastOrders) {
+      custOrdersMonthMap[row.key] = { name: row.name || 'Customer', currentMonth: row.currentMonth, pastTotal: row.pastTotal };
+    }
 
     const droppedCustomers = [];
     Object.values(custOrdersMonthMap).forEach(customer => {

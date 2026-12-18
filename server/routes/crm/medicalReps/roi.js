@@ -45,8 +45,8 @@ router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(Medical
       ...(docIds.length ? [{ prescribingDoctorId: { $in: docIds } }] : []),
       ...(docNames.length ? [{ doctorName: { $in: docNames } }] : [])
     ];
-    // unbounded-ok: the doctor list above bounds the ids and names this matches
     const invoiceQuery = doctorInvoiceMatch.length
+      // unbounded-ok: the doctor list above bounds the ids and names this matches
       ? Invoice.find({
           type: 'sale',
           isFinalized: true,

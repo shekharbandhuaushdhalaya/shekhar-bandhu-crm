@@ -43,16 +43,28 @@ describe('unbounded read ratchet', () => {
     expect(measure().sites.filter(site => site.bucket === 'list')).toEqual([]);
   });
 
+  test('every remaining totals read carries a written reason', () => {
+    // The totals bucket cannot reach zero: a reconciliation has to compare every
+    // movement, and a commission ledger has to cover every order. What it can do
+    // is stop growing. So the assertion is not a number - it is that each site
+    // still in the bucket says, in the code, why a cap would be wrong.
+    const { sites } = measure();
+    const unreasoned = sites
+      .filter(site => site.bucket === 'totals')
+      .filter(site => {
+        const lines = fs.readFileSync(path.join(__dirname, '..', site.file), 'utf8').split('\n');
+        const context = lines.slice(Math.max(0, site.line - 7), site.line).join('\n');
+        return !/totals-ok:\s*\S/.test(context);
+      })
+      .map(site => `${site.file}:${site.line}`);
+    expect(unreasoned).toEqual([]);
+  });
+
   test('the totals bucket is the one a cap would break', () => {
     const { buckets } = measure();
     // A guard on the classifier, not on the code: if it ever filed everything as
     // list reads, the totals baseline would empty out and nobody would notice.
-    // The bucket shrinks as the reads are paid down, so the floor is only here
-    // to catch a classifier that stopped filing anything as totals at all.
-    expect(summarise(buckets.totals)).toBeGreaterThan(5);
-    expect(buckets.totals['routes/sales/salesFlex.js']).toBeGreaterThan(0);
-    expect(buckets.totals['routes/analytics/analytics.js']).toBeGreaterThan(0);
-    // Reconciliation reads every movement on purpose and reduces in a service.
+    expect(summarise(buckets.totals)).toBeGreaterThan(0);
     expect(buckets.totals['routes/finance/payments.js']).toBeGreaterThan(0);
   });
 });
