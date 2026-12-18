@@ -451,9 +451,12 @@ const RULES = {
   // Every domain declared its own `screen` + `innerContainer` pair, so the canvas
   // width and page padding were re-decided per folder. components/Screen.tsx owns
   // the frame; a local canvas copy is the reason two pages do not line up.
+  // A local frame drops the centred content canvas, and then every screen decides
+  // its own background and body sizing.
   'hand-screen-frame': {
     message: 'Render the page through <Screen header={…}> instead of a local screen + innerContainer pair.',
-    count: t => (t.match(/styles\.innerContainer\b/g) || []).length,
+    skip: f => f === 'components/Screen.tsx',
+    count: t => (t.match(/styles\.(?:innerContainer|screen)\b/g) || []).length,
   },
   'action-label-case': {
     message: 'Action labels are sentence case: "New customer", not "New Customer". Acronyms keep their capitals.',

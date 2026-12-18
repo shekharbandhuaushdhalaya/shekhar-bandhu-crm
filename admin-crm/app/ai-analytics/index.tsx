@@ -12,6 +12,7 @@ import { useToast } from '../../utils/ToastContext';
 import { usePermission } from '../../utils/permissions';
 import { rowKey } from '../../utils/listKey';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 export default function AiAnalyticsPage() {
   const { showToast } = useToast();
@@ -125,7 +126,8 @@ export default function AiAnalyticsPage() {
   ];
 
   return (
-    <View style={styles.container}>
+    <Screen>
+      <View style={styles.container}>
       {/* Governed definitions keep business terms and assumptions visible beside AI answers. */}
       <View style={styles.definitionsSection}>
         <TouchableOpacity
@@ -264,6 +266,7 @@ export default function AiAnalyticsPage() {
         </TouchableOpacity>
       </View>
     </View>
+  </Screen>
   );
 }
 

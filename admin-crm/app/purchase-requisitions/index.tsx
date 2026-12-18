@@ -16,6 +16,7 @@ import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
 import { rowKey } from '../../utils/listKey';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 const STATUSES = [
   { label: 'Pending approval', value: 'pending_approval' }, { label: 'Approved', value: 'approved' },
@@ -106,7 +107,7 @@ export default function PurchaseRequisitionsScreen() {
     finally { setCreateBusy(false); }
   };
   const ownRequest = Boolean(user?.id && selected?.requestedByUserId && String(user.id) === String(selected.requestedByUserId));
-  if (!canView && permission.permissions !== null) return <View style={styles.container}><EmptyState title="Access restricted" message="You do not have permission to view requisitions." /></View>;
+  if (!canView && permission.permissions !== null) return <Screen><View style={styles.container}><EmptyState title="Access restricted" message="You do not have permission to view requisitions." /></View></Screen>;
 
   return <View style={styles.container}>
 

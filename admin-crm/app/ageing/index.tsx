@@ -20,6 +20,7 @@ import { BillMatchingModal, AgeingCustomerRow } from '../../features/ageing/Bill
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
+import { Screen } from '../../components/Screen';
 
 const BUCKET_LABEL: Record<AgeingBucket, string> = {
   notDue: 'not due',
@@ -95,7 +96,8 @@ export default function AgeingScreen() {
   const totalReceivables = summary.b0_30 + summary.b31_60 + summary.b61_90 + summary.b90_plus;
 
   return (
-    <ScrollView
+    <Screen>
+      <ScrollView
       style={styles.container}
       contentContainerStyle={{ padding: Spacing.xxl }}
       scrollEventThrottle={300}
@@ -234,6 +236,7 @@ export default function AgeingScreen() {
         onSaved={() => { setAllocationModalVisible(false); void loadData(); }}
       />
     </ScrollView>
+  </Screen>
   );
 }
 

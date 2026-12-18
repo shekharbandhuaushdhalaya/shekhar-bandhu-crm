@@ -14,6 +14,7 @@ import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
 import { Money } from '../../components/Money';
 import { messageOf } from '../../utils/errorMessage';
 import { useContactPipeline } from '../../features/leads/useContactPipeline';
+import { Screen } from '../../components/Screen';
 
 export default function LeadsScreen() {
   const [search, setSearch] = useState('');
@@ -57,7 +58,7 @@ export default function LeadsScreen() {
   const wonTotal = summary.wonTotal ?? filteredContacts.filter(c => c.stage === 'won').reduce((s, c) => s + c.dealValue, 0);
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       {shownError && contacts.length > 0 ? <View style={styles.contactsErrorRow}><Text accessibilityRole="alert" style={styles.colorDanger}>{shownError}</Text><WorkspaceButton label="Retry" onPress={reload} variant="ghost" style={styles.alignSelfFlexstartPaddingHorizontal0} /></View> : null}
       {/* Summary Bar */}
@@ -115,7 +116,7 @@ export default function LeadsScreen() {
 
       <AddContactModal visible={addVisible} onClose={() => setAddVisible(false)} onSaved={reload} />
       <ContactDetailModal contact={selectedContact} visible={detailVisible} onClose={() => { setDetailVisible(false); void reload(); }} onDeleted={reload} />
-    </View>
+    </Screen>
   );
 }
 

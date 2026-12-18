@@ -17,6 +17,7 @@ import { RegisterEquipmentModal, CalibrationModal, DeviationActionModal } from '
 import { createStyles } from '../../features/compliance/complianceStyles';
 import { messageOf } from '../../utils/errorMessage';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
+import { Screen } from '../../components/Screen';
 
 type ModuleKey = 'equipment' | 'deviations' | 'stability' | 'recalls' | 'vendors' | 'specifications';
 
@@ -389,7 +390,8 @@ export default function ComplianceScreen() {
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+    <Screen>
+      <ScrollView contentContainerStyle={styles.container} style={styles.flexFill}>
       <ScreenHeader
         title="GMP & AYUSH compliance"
         subtitle="Connected manufacturing quality controls & machinery mechanisms"
@@ -489,6 +491,7 @@ export default function ComplianceScreen() {
       ) : null}
 
       {renderActiveCategoryDetails()}
-    </ScrollView>
+      </ScrollView>
+    </Screen>
   );
 }

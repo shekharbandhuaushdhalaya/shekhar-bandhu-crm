@@ -8,6 +8,7 @@ import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
 import { InlineAlert } from '../../components/InlineAlert';
 import { Money } from '../../components/Money';
 import { useContactPipeline } from '../../features/leads/useContactPipeline';
+import { Screen } from '../../components/Screen';
 
 export default function PipelineScreen() {
   const { width: winWidth } = useWindowDimensions();
@@ -29,7 +30,7 @@ export default function PipelineScreen() {
   const wonTotal = summary.wonTotal ?? contacts.filter(c => c.stage === 'won').reduce((s, c) => s + c.dealValue, 0);
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       {/* Summary Bar */}
       <View style={styles.summaryBar}>
@@ -57,7 +58,7 @@ export default function PipelineScreen() {
           <LeadPipelineColumn key={stage} stage={stage} contacts={contacts.filter(c => c.stage === stage)} onMoveContact={handleMove} width={columnWidth} totalCount={summary.byStage?.[stage]?.count} totalValue={summary.byStage?.[stage]?.dealValue} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={loadMoreOnScroll} />
         ))}
       </ScrollView>
-    </View>
+    </Screen>
   );
 }
 

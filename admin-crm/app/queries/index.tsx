@@ -15,6 +15,7 @@ import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { useRetainedList } from '../../utils/useRetainedList';
 import { useToast } from '../../utils/ToastContext';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 type QueryTab = 'all' | 'pending' | 'contacted' | 'converted' | 'closed';
 
@@ -115,7 +116,7 @@ export default function QueriesScreen() {
   };
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       {/* Search Bar Container with Status Dropdown Inside */}
       <ListToolbar
         searchValue={search}
@@ -277,7 +278,7 @@ export default function QueriesScreen() {
           )}
         </View>
       </Modal>
-    </View>
+    </Screen>
   );
 }
 

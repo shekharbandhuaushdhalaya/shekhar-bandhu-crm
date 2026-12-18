@@ -28,6 +28,7 @@ import { label } from '../../constants/creditControl';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { OrderDetailDrawer } from '../../features/orders/OrderDetailDrawer';
 import { createStyles } from '../../features/orders/orderStyles';
+import { Screen } from '../../components/Screen';
 
 const ORDER_FILTERS = ['all', 'pending', 'processing', 'shipped', 'delivered'] as const;
 type OrderFilter = (typeof ORDER_FILTERS)[number];
@@ -325,7 +326,7 @@ export default function OrdersScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       {/* Integrated Search & Filter Header */}
       <ListToolbar
@@ -507,6 +508,6 @@ export default function OrdersScreen() {
             </View>
         </View>
       </AppModal>
-    </View>
+    </Screen>
   );
 }

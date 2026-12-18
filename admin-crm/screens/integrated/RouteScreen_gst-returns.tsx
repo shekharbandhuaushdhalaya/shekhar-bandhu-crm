@@ -17,6 +17,7 @@ import { FormField } from '../../components/FormField'
 import { Gstr1View, Gstr3bView } from '../../features/gst/returns/GstrViews';
 import { messageOf } from '../../utils/errorMessage';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
+import { Screen } from '../../components/Screen';
 
 function GstReturnsPage() {
   const { colors } = useTheme();
@@ -92,7 +93,7 @@ function GstReturnsPage() {
   };
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
         {/* Top Controls: Return Type Tabs & Month Navigation */}
@@ -369,7 +370,7 @@ function GstReturnsPage() {
           </FormField>
         </View>
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 

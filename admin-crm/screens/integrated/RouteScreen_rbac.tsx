@@ -22,6 +22,7 @@ import { RegisterUserModal } from './rbac/RegisterUserModal';
 import { CreateRoleModal } from './rbac/CreateRoleModal';
 import { createRbacStyles, getRoleColor, BUILTIN_ROLES } from './rbac/rbacStyles';
 import type { UserItem } from './rbac/types';
+import { Screen } from '../../components/Screen';
 
 type TabType = 'users' | 'permissions' | 'workspaces';
 
@@ -344,7 +345,7 @@ export default function RbacScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <PageHeader
         title="Role-Based access control"
         subtitle="Manage users, roles, and fine-grained permissions."
@@ -511,6 +512,6 @@ export default function RbacScreen() {
         }}
         onSubmit={handleCreateRole}
       />
-    </View>
+    </Screen>
   );
 }

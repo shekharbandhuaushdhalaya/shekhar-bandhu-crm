@@ -23,6 +23,7 @@ import { QuickSalePanel, SchemesPanel, ReturnsPanel, CommissionsPanel, SchemeDra
 import { createStyles } from '../../features/sales-workspace/salesWorkspaceStyles';
 import type { Challan, ChallanPage, Customer, Order, Paginated, Product, SalesCommissionReport, SalesDashboard, SalesReturn, SalesReturnPage, SalesScheme, SalesWorkspaceSearch, Warehouse } from '../../utils/api';
 import { useLatestRef } from '../../utils/useLatestRef';
+import { Screen } from '../../components/Screen';
 
 type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commissions';
 
@@ -368,7 +369,7 @@ export default function SalesWorkspace() {
   const resultGroups = searchGroups.flatMap(([type, rows]) => rows.map((row) => ({ type, ...row })));
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <WorkspaceTabBar>
         <WorkspaceTabs tabs={tabs} value={tab} onChange={setTab} />
       </WorkspaceTabBar>
@@ -530,6 +531,6 @@ export default function SalesWorkspace() {
         {tab === 'commissions' ? <CommissionsPanel report={commissions} loadingMore={loadingMore} /> : null}
       </WorkspaceTransition></ScrollView>
       )) : null}
-    </View>
+    </Screen>
   );
 }

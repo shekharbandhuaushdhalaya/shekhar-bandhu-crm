@@ -8,6 +8,7 @@ import { Spacing, Typography } from '../constants/theme';
 import { AppText as Text } from '../components/AppText';
 import { useStyles } from '../utils/themeContext';
 import * as appEvents from '../utils/appEvents';
+import { Screen } from '../components/Screen';
 
 /** Mobile entry point for the complete navigation drawer. */
 export default function MoreScreen() {
@@ -18,7 +19,7 @@ export default function MoreScreen() {
   }, []));
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <ScreenHeader title="More" subtitle="Open the full CRM workspace navigation." />
       <View style={styles.content}>
         <Panel title="Workspace navigation" subtitle="All destinations remain available from the drawer.">
@@ -31,7 +32,7 @@ export default function MoreScreen() {
           <Text style={styles.hint}>Use the menu to reach customers, inventory, finance, reports and administration.</Text>
         </Panel>
       </View>
-    </View>
+    </Screen>
   );
 }
 

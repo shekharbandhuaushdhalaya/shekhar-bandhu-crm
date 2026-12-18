@@ -12,6 +12,7 @@ import type { InventoryReconciliationReport, StockMovementFeedItem } from '../..
 import { messageOf } from '../../utils/errorMessage';
 import { usePermission } from '../../utils/permissions';
 import type { ReconciliationRunSummary } from '../../utils/api/domains/inventory';
+import { Screen } from '../../components/Screen';
 
 type Reconciliation = InventoryReconciliationReport;
 
@@ -79,7 +80,8 @@ export default function InventoryReconciliationScreen() {
   if (error && !report) return <WorkspaceError message={error} onRetry={load} />;
 
   return (
-    <View style={styles.container}>
+    <Screen>
+      <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
         <View style={styles.metrics}>
           <MetricTile label="Product variances" value={String(report?.discrepancies?.length || 0)} icon="cube-outline" tone={report?.discrepancies?.length ? 'warning' : 'success'} helper="Finished-goods stock" />
@@ -201,6 +203,7 @@ export default function InventoryReconciliationScreen() {
         {error ? <WorkspaceError message={error} onRetry={load} /> : null}
       </ScrollView>
     </View>
+  </Screen>
   );
 }
 

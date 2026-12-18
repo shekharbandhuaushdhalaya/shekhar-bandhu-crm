@@ -21,6 +21,7 @@ import { useToast } from '../../utils/ToastContext';
 import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
 import { rowKey } from '../../utils/listKey';
+import { Screen } from '../../components/Screen';
 
 type ReturnCondition = 'saleable' | 'damaged' | 'expired' | 'other';
 type ModalMode = 'create' | 'qc' | 'reverse' | null;
@@ -198,7 +199,7 @@ export default function SalesReturnsPage() {
   }, [returns, search]);
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       <PendingWritesBanner />
       <ListToolbar
@@ -362,7 +363,7 @@ export default function SalesReturnsPage() {
           ) : null}
         </View>
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 

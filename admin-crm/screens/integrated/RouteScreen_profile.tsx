@@ -14,6 +14,7 @@ import { useStyles, useTheme } from '../../utils/themeContext';
 import { createStyles } from '../../features/profile/profileStyles';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { useCallback } from 'react';
+import { Screen } from '../../components/Screen';
 
 export default function ProfileScreen() {
   const { user } = useAuth();
@@ -93,8 +94,9 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
   } = useProfileWorkspace({ prefill });
 
   return (
+    <Screen>
     <ScrollView
-      style={styles.screen}
+      style={styles.flexFill}
       contentContainerStyle={styles.scrollContent}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />}
     >
@@ -281,5 +283,6 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
       </AppModal>
 
     </ScrollView>
+    </Screen>
   );
 }

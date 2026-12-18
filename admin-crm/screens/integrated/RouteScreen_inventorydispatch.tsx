@@ -25,6 +25,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 const DISPATCH_STATUSES: ReadonlyArray<Dispatch['status']> = ['pending', 'dispatched', 'in_transit', 'out_for_delivery', 'delivered', 'returned'];
 
@@ -201,7 +202,7 @@ export default function InventoryDispatchScreen() {
   };
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       {loading ? <WorkspaceLoading title="Loading dispatch…" message="Fetching posted Challans and logistics records." /> : null}
       {!loading && loadError && dispatches.length === 0 ? <WorkspaceError message={loadError} onRetry={load} /> : null}
@@ -461,7 +462,7 @@ export default function InventoryDispatchScreen() {
           />
         </View>
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 

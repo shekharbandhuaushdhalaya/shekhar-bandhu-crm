@@ -64,6 +64,10 @@ Never invent a fifth style, and never show several toasts for one action.
   `header` / `toolbar` / `footer` slots. A screen renders `<Screen header={<PageHeader … />}>` and never
   declares its own `screen` + `innerContainer` pair — that duplication is how two pages stopped lining up.
   `padding="normal"` is for a form; a list manages its own insets and keeps the default `none`.
+  A page that scrolls as a whole puts one `ScrollView` **inside** `Screen` (`style={styles.flexFill}`), so
+  the canvas still centres the content; the element outside the frame is never a `View`, `ScrollView` or
+  `KeyboardAvoidingView` carrying a local `screen` style. `hand-screen-frame` fails the build when one
+  reappears.
 - Dialogs: `AppModal`. It owns the overlay, backdrop dismissal, Escape handling, header, the labelled close
   control and an optional footer (`footer` takes an action array or any node). Sizes: `sm | md | lg | xl | full`.
   The body inset is `bodyPadding`: `normal` (32, matches the footer's horizontal padding so fields and buttons

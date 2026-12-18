@@ -23,6 +23,7 @@ import { ResolveComplaintModal } from '../../features/sales-crm/ResolveComplaint
 import { SampleModal } from '../../features/sales-crm/SampleModal';
 import { TargetModal, TargetAgent } from '../../features/sales-crm/TargetModal';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
@@ -148,7 +149,7 @@ export default function SalesCRMScreen() {
   ] as const;
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       <View style={styles.tabsContainer}>
         <WorkspaceTabs
@@ -443,7 +444,7 @@ export default function SalesCRMScreen() {
         onClose={() => setShowTargetModal(false)}
         onSaved={load}
       />
-    </View>
+    </Screen>
   );
 }
 

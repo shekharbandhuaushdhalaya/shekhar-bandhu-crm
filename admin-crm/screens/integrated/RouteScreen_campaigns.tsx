@@ -18,6 +18,7 @@ import { SOCIAL_PLATFORMS, CONNECTED_SOCIAL_PLATFORMS } from '../../constants/so
 import type { SocialPlatformId } from '../../constants/socialBrand';
 import { useCampaignsWorkspace } from '../../features/campaigns/useCampaignsWorkspace';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { Screen } from '../../components/Screen';
 
 export default function CampaignsScreen() {
   const {
@@ -80,7 +81,7 @@ export default function CampaignsScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       {loadError && campaigns.length === 0 ? <WorkspaceError message={loadError} onRetry={fetchCampaigns} /> : loadError ? <View style={styles.loadErrorBox}><Text accessibilityRole="alert" style={styles.dangerText}>{loadError}</Text><WorkspaceButton label="Retry" onPress={fetchCampaigns} variant="secondary" /></View> : null}
       {/* Stats Bar */}
@@ -460,7 +461,7 @@ export default function CampaignsScreen() {
           </>
         )}
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 

@@ -2,10 +2,6 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg.primary,
-  },
   loadingScreen: {
     flex: 1,
     alignItems: 'center',

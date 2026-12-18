@@ -154,3 +154,13 @@ test('icon-button-unlabelled counts a control, not a container', () => {
   assert.equal(count("<TouchableOpacity onPress={x}><Ionicons name=\"eye\" /><Text>Name</Text></TouchableOpacity>"), 0, 'an icon beside a label needs no extra name');
   assert.equal(count("<Pressable onPress={(e) => e.stopPropagation()}><Ionicons name=\"eye\" /></Pressable>"), 0, 'a container that swallows a tap is not a control');
 });
+
+test('hand-screen-frame sees the local frame, whatever the element', () => {
+  const { count } = RULES['hand-screen-frame'];
+  assert.equal(count('<View style={styles.screen}>'), 1);
+  assert.equal(count('<ScrollView style={styles.screen} contentContainerStyle={styles.content}>'), 1);
+  assert.equal(count('<KeyboardAvoidingView style={styles.screen} behavior={behavior}>'), 1);
+  assert.equal(count('<View style={styles.innerContainer}>'), 1);
+  assert.equal(count('<Screen><ScrollView style={styles.flexFill} contentContainerStyle={styles.content}>'), 0);
+  assert.equal(count('<View style={styles.screenBody}>'), 0, 'the body inside the frame is not a frame');
+});

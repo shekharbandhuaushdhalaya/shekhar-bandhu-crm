@@ -16,6 +16,7 @@ import { useRetainedList } from '../../utils/useRetainedList';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { unwrapPage } from '../../utils/api/core';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 type PricingRow = {
   _id: string;
@@ -277,7 +278,8 @@ export default function PricingScreen() {
   ];
 
   return (
-    <View style={styles.container}>
+    <Screen>
+      <View style={styles.container}>
       {/* Stats Strip with Integrated Save All Button */}
       <View style={styles.statsStrip}>
         <View style={styles.statCard}>
@@ -348,6 +350,7 @@ export default function PricingScreen() {
         </View>
       )}
     </View>
+  </Screen>
   );
 }
 

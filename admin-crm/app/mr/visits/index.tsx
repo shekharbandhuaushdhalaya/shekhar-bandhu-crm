@@ -17,6 +17,7 @@ import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../con
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { messageOf } from '../../../utils/errorMessage';
+import { Screen } from '../../../components/Screen';
 
 // Field users tap these while walking; 56px keeps the target thumb-sized.
 
@@ -103,19 +104,19 @@ export default function MrVisits() {
 
   if (!mrId) {
     return (
-      <View style={styles.screen}>
+      <Screen>
         <PageHeader title="Visits" showTitle />
         <EmptyState
           icon="person-circle-outline"
           title="Your login is not linked to an MR record"
           message="Ask an administrator to link this account to your medical representative profile before logging visits."
         />
-      </View>
+      </Screen>
     );
   }
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <PageHeader
         title="Visits"
         showTitle
@@ -209,7 +210,7 @@ export default function MrVisits() {
           )}
         </ScrollView>
       )}
-    </View>
+    </Screen>
   );
 }
 

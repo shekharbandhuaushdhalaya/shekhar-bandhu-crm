@@ -15,6 +15,7 @@ import { useToast } from '../../../utils/ToastContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 import { messageOf } from '../../../utils/errorMessage';
+import { Screen } from '../../../components/Screen';
 
 const TOUCH_TARGET = 56;
 
@@ -83,14 +84,14 @@ export default function NewMrVisit() {
 
   if (!can('mr:visits') || !mrId) {
     return (
-      <View style={styles.screen}>
+      <Screen>
         <PageHeader title="Log visit" showTitle backButton />
         <EmptyState
           icon="lock-closed-outline"
           title="You cannot log visits"
           message={mrId ? 'This role does not include the visit permission.' : 'This account is not linked to an MR record.'}
         />
-      </View>
+      </Screen>
     );
   }
 
@@ -141,7 +142,8 @@ export default function NewMrVisit() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <Screen>
+    <KeyboardAvoidingView style={styles.flexFill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <PageHeader title="Log visit" showTitle backButton subtitle="One screen, one decision. Everything else is optional." />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <FormField label="Doctor or clinic" required error={doctorError}>
@@ -217,6 +219,7 @@ export default function NewMrVisit() {
         </Text>
       </ScrollView>
     </KeyboardAvoidingView>
+    </Screen>
   );
 }
 

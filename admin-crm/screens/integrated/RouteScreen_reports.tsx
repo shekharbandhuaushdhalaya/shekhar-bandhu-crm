@@ -13,6 +13,7 @@ import { useReportsWorkspace } from '../../features/reports/useReportsWorkspace'
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
+import { Screen } from '../../components/Screen';
 
 export default function ReportsScreen() {
   const {
@@ -70,7 +71,7 @@ export default function ReportsScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       {/* Content Area */}
       <ScrollView
@@ -559,6 +560,6 @@ export default function ReportsScreen() {
         <View style={styles.scrollTail} />
 
       </ScrollView>
-    </View>
+    </Screen>
   );
 }

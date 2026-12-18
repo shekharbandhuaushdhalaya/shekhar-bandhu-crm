@@ -9,6 +9,7 @@ import { api, BatchProduction } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
+import { Screen } from '../../components/Screen';
 
 const STATUS_LABELS: Record<string, string> = {
   draft: 'Draft',
@@ -44,8 +45,9 @@ export default function FactoryTasks() {
   if (loading && batches.length === 0) return <WorkspaceLoading title="Loading tasks" />;
 
   return (
-    <ScrollView
-      style={styles.screen}
+    <Screen>
+      <ScrollView
+      style={styles.flexFill}
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
     >
@@ -95,6 +97,7 @@ export default function FactoryTasks() {
         );
       })}
     </ScrollView>
+  </Screen>
   );
 }
 

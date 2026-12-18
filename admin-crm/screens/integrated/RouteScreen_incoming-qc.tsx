@@ -19,6 +19,7 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 import { messageOf } from '../../utils/errorMessage';
 import { populated, refId } from '../../utils/api/refs';
+import { Screen } from '../../components/Screen';
 
 type InspectionValue = { result: string; outcome: 'pass' | 'fail'; evidenceRef: string };
 
@@ -270,11 +271,11 @@ export default function IncomingQcScreen() {
   };
 
   if (!canView && permission.permissions !== null) {
-    return <View style={styles.screen}><Text style={styles.muted}>Access requires inventory view permission.</Text></View>;
+    return <Screen><Text style={styles.muted}>Access requires inventory view permission.</Text></Screen>;
   }
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <ScrollView contentContainerStyle={styles.content} scrollEventThrottle={300} onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) { handleLoadMoreEntries(); handleLoadMoreLots(); } }}>
         {error ? <WorkspaceError message={error} onRetry={load} /> : null}
         <View style={styles.sectionHeader}>
@@ -456,7 +457,7 @@ export default function IncomingQcScreen() {
         <FormField label="Laboratory test report number *"><TextInput value={reportNo} onChangeText={setReportNo} placeholder="Laboratory test report number" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
         <FormField label="QA review remarks *"><TextInput value={remarks} onChangeText={setRemarks} placeholder="QA review remarks" placeholderTextColor={colors.text.muted} style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline /></FormField>
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 

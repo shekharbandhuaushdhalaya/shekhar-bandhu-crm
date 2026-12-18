@@ -19,6 +19,7 @@ import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../con
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { messageOf } from '../../../utils/errorMessage';
 import { useRetainedQuery } from '../../../utils/useRetainedQuery';
+import { Screen } from '../../../components/Screen';
 
 const TOUCH_TARGET = 56;
 
@@ -171,23 +172,23 @@ export default function FactoryBatch() {
 
   if (error) {
     return (
-      <View style={styles.screen}>
+      <Screen>
         <PageHeader title="Batch" showTitle backButton />
         <WorkspaceError message={error} onRetry={() => void load()} />
-      </View>
+      </Screen>
     );
   }
 
   if (!batch) {
     return (
-      <View style={styles.screen}>
+      <Screen>
         <PageHeader title="Batch" showTitle backButton />
         <EmptyState
           icon="cube-outline"
           title="Batch not found"
           message="It may have been completed or cancelled. Scan the code again."
         />
-      </View>
+      </Screen>
     );
   }
 
@@ -198,7 +199,7 @@ export default function FactoryBatch() {
   const sheetLossPercent = sheetInput > 0 ? Number(((sheetLoss / sheetInput) * 100).toFixed(2)) : 0;
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <PageHeader title={batch.batchNo || 'Batch'} showTitle backButton subtitle={`${done} of ${stages.length} stages complete`} />
       <ScrollView
         contentContainerStyle={styles.content}
@@ -320,7 +321,7 @@ export default function FactoryBatch() {
           {sheetError ? <Text style={styles.sheetError}>{sheetError}</Text> : null}
         </View>
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 

@@ -17,6 +17,7 @@ import { LightColors, Radius, Spacing, Typography, withAlpha, Semibold } from '.
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
+import { Screen } from '../../components/Screen';
 
 type Queue = {
   title: string;
@@ -102,7 +103,7 @@ export default function ApprovalCentreScreen() {
   const groups = Array.from(new Set(visibleQueues.map(queue => queue.group)));
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <PageHeader title="Approval centre" showTitle subtitle="One starting point for controlled reviews across business workspaces." />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.notice}>
@@ -192,7 +193,7 @@ export default function ApprovalCentreScreen() {
           { label: pending?.action.label || 'Confirm', onPress: submitDecision, primary: true, variant: pending?.action.key === 'reject' ? 'danger' : 'primary', loading: submitting, disabled: submitting },
         ]}
       />
-    </View>
+    </Screen>
   );
 }
 

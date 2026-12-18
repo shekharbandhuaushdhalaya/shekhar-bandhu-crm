@@ -13,6 +13,7 @@ import { LightColors, NumericText, Radius, Semibold, Spacing, Typography } from 
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { messageOf } from '../../../utils/errorMessage';
+import { Screen } from '../../../components/Screen';
 
 // The rep reads this between calls, so the primary action stays thumb-sized.
 
@@ -88,7 +89,7 @@ export default function MrDoctorDetail() {
   const subtitle = [doctor?.specialization, doctor?.clinicName, doctor?.city].filter(Boolean).join(' · ');
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <PageHeader
         title={doctor?.name || 'Doctor'}
         showTitle
@@ -176,7 +177,7 @@ export default function MrDoctorDetail() {
           )}
         </ScrollView>
       )}
-    </View>
+    </Screen>
   );
 }
 

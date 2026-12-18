@@ -1185,3 +1185,29 @@ One file, `features/invoices/purchase/modals/AddInvoiceModal.tsx`, sat exactly o
 and the two new attributes tipped it over. The attributes share the `onPress` line, which is how the
 long single-line rows in `ageing` already read. The real fix for that file is a split, and it is worth
 a phase of its own.
+
+## W31 — every page stands in the same frame
+
+`components/Screen.tsx` has been the page frame since W18, but 36 screens never used it: 13 in
+`screens/integrated/` and 23 under `app/`, the secondary ones included (`factory/scan`,
+`mr/visits/*`, `mr/doctors/[id]`, the two `more` tabs). Each opened with its own
+`<View style={styles.screen}>`, or with a `ScrollView` / `KeyboardAvoidingView` carrying the same
+style, and each then decided its own background and body sizing. The visible result was a page that
+painted edge to edge on one route and stopped at the 1440 canvas on the next.
+
+The frame now comes from one place. A page renders `<Screen>`; a page that scrolls as a whole puts
+its single `ScrollView` inside (`style={styles.flexFill}`, `contentContainerStyle` unchanged), so the
+canvas still centres the content and the scroll still owns the body. Where a screen already wrapped
+its content in a `container` view with `flex: 1`, that view moved inside the frame rather than being
+rewritten, which keeps its insets exactly where they were.
+
+Two style keys went with it: `screen` in `features/profile/profileStyles.ts` and
+`features/reports/reportStyles.ts` had no reader once the pages used the frame, and `dead-style-key`
+caught them.
+
+`hand-screen-frame` used to count only `styles.innerContainer`. It now counts `styles.screen` on any
+element, skips `components/Screen.tsx` itself, and reports zero across `app/` and `screens/`. The
+rule, its test and the standards page all state the same thing: the frame is not a style you write
+per page.
+
+Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 357 pass.

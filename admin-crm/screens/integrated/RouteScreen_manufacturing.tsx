@@ -35,6 +35,7 @@ import { useBatchTrace } from '../../features/manufacturing/useBatchTrace';
 import ManufacturingTabContent from '../../features/manufacturing/components/ManufacturingTabContent';
 
 import { isIntegerQty } from '../../features/manufacturing/manufacturingHelpers';
+import { Screen } from '../../components/Screen';
 // Which datasets each tab needs. Module-level so the loader hooks can depend on
 // it: rebuilt inline it changed identity every render and defeated every useCallback.
 const TAB_DATA_REQUIREMENTS: Record<string, string[]> = {
@@ -499,11 +500,11 @@ export default function ManufacturingScreen() {
   });
 
   if (loading) {
-    return <View style={styles.screen} />;
+    return <Screen />;
   }
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       {((TAB_DATA_REQUIREMENTS[activeTab] || []).filter((key: string) => datasetErrors[key])).map((key: string) => <WorkspaceError key={key} message={datasetErrors[key]} onRetry={() => { loadedRef.current.delete(key); fetchDataset(key); }} />)}
       <WorkspaceTabs
@@ -569,7 +570,7 @@ export default function ManufacturingScreen() {
         handleConfirmDeleteMaterial={handleConfirmDeleteMaterial}
       />
 
-    </View>
+    </Screen>
   );
 }
 

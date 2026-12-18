@@ -13,6 +13,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, NumericText, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { Screen } from '../../components/Screen';
 
 const TOUCH_TARGET = 48;
 
@@ -86,8 +87,9 @@ export default function AccountsHome() {
   const overdueTotal = Number(summary.b31_60 || 0) + Number(summary.b61_90 || 0) + Number(summary.b90_plus || 0);
 
   return (
-    <ScrollView
-      style={styles.screen}
+    <Screen>
+      <ScrollView
+      style={styles.flexFill}
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.primary} />}
     >
@@ -179,6 +181,7 @@ export default function AccountsHome() {
         </TouchableOpacity>
       </Panel>
     </ScrollView>
+  </Screen>
   );
 }
 
