@@ -29,7 +29,7 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { OrderDetailDrawer } from '../../features/orders/OrderDetailDrawer';
 import { createStyles } from '../../features/orders/orderStyles';
 import { Screen } from '../../components/Screen';
-import { StatusNote } from '../../components/StatusNote';
+import { RowActionMenu } from '../../components/RowActionMenu';
 
 const ORDER_FILTERS = ['all', 'pending', 'processing', 'shipped', 'delivered'] as const;
 type OrderFilter = (typeof ORDER_FILTERS)[number];
@@ -285,8 +285,8 @@ export default function OrdersScreen() {
     },
     {
       key: 'action',
-      title: 'Action',
-      width: 200,
+      title: 'Actions',
+      width: 150,
       render: (o) => (
         <View style={styles.cellRowStart}>
           <TouchableOpacity
@@ -297,27 +297,19 @@ export default function OrdersScreen() {
             <Text style={[styles.actionPillText, { color: colors.primary }]}>View</Text>
           </TouchableOpacity>
 
-          {o.status === 'pending' && (
-            <TouchableOpacity
-              style={[styles.actionPillBtn, { backgroundColor: colors.bg.secondary, borderColor: colors.warning }]}
-              onPress={() => handleUpdateStatus(o._id, 'processing')}
-            >
-              <Ionicons name="cog-outline" size={13} color={colors.warning} />
-              <Text style={[styles.actionPillText, { color: colors.warning }]}>Process</Text>
-            </TouchableOpacity>
-          )}
-
-          {o.hasChallan ? (
-            <StatusNote icon="checkmark-done" text={o.challanNo || 'Challan created'} style={styles.actionNote} />
-          ) : (
-            <TouchableOpacity
-              style={[styles.actionPillBtn, { backgroundColor: colors.infoLight, borderColor: colors.info }]}
-              onPress={() => handleCreateChallan(o)}
-            >
-              <Ionicons name="document-attach-outline" size={13} color={colors.info} />
-              <Text style={[styles.actionPillText, { color: colors.info }]}>Challan</Text>
-            </TouchableOpacity>
-          )}
+          <RowActionMenu
+            title={`Order #${o._id.slice(-6)}`}
+            subtitle={o.name}
+            accessibilityLabel={`Actions for order #${o._id.slice(-6)}`}
+            actions={[
+              ...(o.status === 'pending'
+                ? [{ key: 'process', label: 'Start processing', icon: 'cog-outline' as const, onPress: () => handleUpdateStatus(o._id, 'processing') }]
+                : []),
+              o.hasChallan
+                ? { key: 'challan', label: 'Challan created', hint: o.challanNo || undefined, icon: 'checkmark-done' as const, disabled: true, onPress: () => {} }
+                : { key: 'challan', label: 'Create challan', icon: 'document-attach-outline' as const, onPress: () => handleCreateChallan(o) },
+            ]}
+          />
         </View>
       )
     }

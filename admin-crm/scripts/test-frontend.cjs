@@ -122,7 +122,8 @@ try {
       'tests/permissionKeys.test.cjs',
       'tests/anyRatchet.test.cjs',
       'tests/tableDensity.test.cjs',
-      'tests/accountingRange.test.cjs'
+      'tests/accountingRange.test.cjs',
+      'tests/rowActionMenu.test.cjs'
     ]);
   }
 } finally {

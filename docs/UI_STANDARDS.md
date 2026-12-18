@@ -68,6 +68,11 @@ Never invent a fifth style, and never show several toasts for one action.
   the canvas still centres the content; the element outside the frame is never a `View`, `ScrollView` or
   `KeyboardAvoidingView` carrying a local `screen` style. `hand-screen-frame` fails the build when one
   reappears.
+- Row actions: one visible verb and `RowActionMenu` for the rest. The trigger is a 44-point `⋯` whose
+  name says which row it belongs to ("Actions for order #1042"), and the menu is an `AppModal` sheet, so
+  it inherits the backdrop, Escape and the focus trap instead of inventing a second overlay. An action
+  that closes over a row and cannot run says so in its `hint` and takes `disabled`, rather than
+  disappearing.
 - Notes: where an action exists but is unavailable, the line is `StatusNote` (icon + muted sentence, no border
   or fill). A `View` styled as a button is inert — it looks like a control that ignored the tap, and
   `inert-button` fails the build on one.

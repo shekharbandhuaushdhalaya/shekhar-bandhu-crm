@@ -1249,3 +1249,24 @@ takes `text` rather than `label` because it holds prose, and `title-case-label` 
 the whole population; a sixth fails the build.
 
 Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 358 pass.
+
+## W34 — one verb per row, and the rest behind a menu
+
+The orders table put three pill-shaped buttons in every row: View, Process (only while pending) and
+Challan. They were the same size, the same weight and three different colours, so the row had no
+answer to "what is the thing I do here", and a table of ten rows read as thirty buttons.
+
+The row now carries the primary verb — View — and a `⋯` that opens `RowActionMenu`. The menu lists
+the verbs that apply to that row ("Start processing" while pending, "Create challan", or "Challan
+created" with the number as a hint when it already exists) and names the row in its title, so the
+sheet is readable when it covers the table.
+
+The menu is an `AppModal` rather than a fourth hand-rolled overlay: it inherits the backdrop,
+Escape-to-close, the focus trap and the mobile bottom-sheet layout that the other dialogs already
+have. The one behaviour worth stating is that the sheet closes *before* the action runs, so a
+navigation does not leave a modal behind it.
+
+`tests/rowActionMenu.test.cjs` pins the four properties that make this safe: it is a dialog, the
+trigger is 44 points and named, an action closes first, and the orders row carries exactly one pill.
+
+Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 362 pass.
