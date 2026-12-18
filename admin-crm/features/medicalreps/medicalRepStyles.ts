@@ -45,27 +45,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexWrap: 'wrap',
     gap: Spacing.md,
   },
-  segmentedControl: {
-    flexDirection: 'row',
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.sm,
-    padding: 3,
-    gap: Spacing.xs,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  segmentedBtn: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 5,
-    borderRadius: Radius.sm - 2,
-  },
-  segmentedBtnActive: {
-    backgroundColor: colors.primary,
-  },
-  segmentedBtnText: { ...Typography.caption, color: colors.text.secondary },
-  segmentedBtnTextActive: {
-    color: colors.onPrimary,
-  },
 
   // KPI Grid
   kpiGrid: {
@@ -262,22 +241,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: Spacing.lg,
     flexWrap: 'wrap',
   },
-  filterChipItem: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.sm,
-    backgroundColor: colors.bg.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  filterChipItemActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  filterChipItemText: { ...Typography.caption, color: colors.text.secondary },
-  filterChipItemTextActive: {
-    color: colors.onPrimary,
-  },
   expenseCard: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
@@ -353,28 +316,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   assignmentName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   assignmentMeta: { ...Typography.caption, marginTop: Spacing.xs, color: colors.text.muted },
-  choiceRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-    marginBottom: Spacing.lg,
-  },
-  choicePill: {
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    borderRadius: Radius.md,
-    backgroundColor: colors.bg.secondary,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  choicePillActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  choicePillText: { ...Typography.caption, color: colors.text.secondary, textTransform: 'capitalize' },
-  choicePillTextActive: {
-    color: colors.onPrimary,
-  },
   fill: { flex: 1 },
   notesColumn: { flex: 1, minWidth: 180 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },

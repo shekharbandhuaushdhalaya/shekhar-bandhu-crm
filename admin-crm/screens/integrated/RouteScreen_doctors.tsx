@@ -10,6 +10,8 @@ import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-nativ
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
+import { useMemo } from 'react';
+import { FilterChipGroup, type FilterChipOption } from '../../components/FilterChip';
 import { api } from '../../utils/api';
 import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { useStyles } from '../../utils/themeContext';
@@ -19,6 +21,13 @@ import { rowKey } from '../../utils/listKey';
 import { messageOf } from '../../utils/errorMessage';
 
 type ViewTab = 'directory' | 'matrix' | 'events' | 'approvals' | 'my-requests';
+
+const TIER_OPTIONS: FilterChipOption[] = [
+  { id: 'all', label: 'All tiers' },
+  { id: 'A', label: 'Category A' },
+  { id: 'B', label: 'Category B' },
+  { id: 'C', label: 'Category C' },
+];
 
 export default function DoctorsScreen() {
   const styles = useStyles(createStyles);
@@ -73,6 +82,11 @@ export default function DoctorsScreen() {
     colors,
   } = useDoctorsWorkspace();
 
+  const mrOptions = useMemo<FilterChipOption[]>(
+    () => [{ id: '', label: 'Unassigned' }, ...mrs.map(m => ({ id: m._id, label: m.name }))],
+    [mrs],
+  );
+
   return (
     <View style={styles.container}>
       {canNominateDoctor ? (
@@ -105,19 +119,13 @@ export default function DoctorsScreen() {
             totalCount={totalDoctors}
             searchPlaceholder="Search Doctor by name, clinic, specialization or city..."
             renderFilters={() => (
-              <View style={styles.filterChips}>
-                {['all', 'A', 'B', 'C'].map(cat => (
-                  <TouchableOpacity
-                    key={cat}
-                    style={[styles.chip, selectedCategory === cat && styles.chipActive]}
-                    onPress={() => setSelectedCategory(cat)}
-                  >
-                    <Text style={[styles.chipText, selectedCategory === cat && styles.chipTextActive]}>
-                      {cat === 'all' ? 'All Tiers' : `Category ${cat}`}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <FilterChipGroup
+                options={TIER_OPTIONS}
+                selectedIds={[selectedCategory]}
+                onSelect={setSelectedCategory}
+                size="sm"
+                accessibilityLabel="Doctor category"
+              />
             )}
           />
 
@@ -490,21 +498,14 @@ export default function DoctorsScreen() {
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Assigned MR</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.fixedBox} contentContainerStyle={{ gap: Spacing.sm, marginTop: Spacing.xs }}>
-                    <TouchableOpacity
-                      style={[styles.mrChip, !doctorForm.assignedMrId && styles.mrChipActive]}
-                      onPress={() => setDoctorForm({ ...doctorForm, assignedMrId: '' })}
-                    >
-                      <Text style={[styles.mrChipText, !doctorForm.assignedMrId && styles.mrChipTextActive]}>Unassigned</Text>
-                    </TouchableOpacity>
-                    {mrs.map(m => (
-                      <TouchableOpacity
-                        key={m._id}
-                        style={[styles.mrChip, doctorForm.assignedMrId === m._id && styles.mrChipActive]}
-                        onPress={() => setDoctorForm({ ...doctorForm, assignedMrId: m._id })}
-                      >
-                        <Text style={[styles.mrChipText, doctorForm.assignedMrId === m._id && styles.mrChipTextActive]}>{m.name}</Text>
-                      </TouchableOpacity>
-                    ))}
+                    <FilterChipGroup
+                      options={mrOptions}
+                      selectedIds={[doctorForm.assignedMrId]}
+                      onSelect={id => setDoctorForm({ ...doctorForm, assignedMrId: id })}
+                      size="sm"
+                      wrap={false}
+                      accessibilityLabel="Assigned MR"
+                    />
                   </ScrollView>
                 </View>
                 )}

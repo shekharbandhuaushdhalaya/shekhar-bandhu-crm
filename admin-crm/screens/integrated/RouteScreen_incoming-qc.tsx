@@ -1,6 +1,7 @@
 import { formatDate } from '../../utils/format';
 import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
+import { FilterChipGroup, type FilterChipOption } from '../../components/FilterChip';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
@@ -22,6 +23,11 @@ import { populated, refId } from '../../utils/api/refs';
 import { Screen } from '../../components/Screen';
 
 type InspectionValue = { result: string; outcome: 'pass' | 'fail'; evidenceRef: string };
+
+const PASS_FAIL_OPTIONS: FilterChipOption<'pass' | 'fail'>[] = [
+  { id: 'pass', label: 'Pass', tone: 'success' },
+  { id: 'fail', label: 'Fail', tone: 'danger' },
+];
 
 export default function IncomingQcScreen() {
   const { colors } = useTheme();
@@ -377,11 +383,13 @@ export default function IncomingQcScreen() {
         bodyStyle={{ gap: Spacing.lg }}
       >
         <Text style={styles.fieldLabel}>Raw material</Text>
-        <View style={styles.row}>
-          {materials.map((material) => <TouchableOpacity key={material._id} onPress={() => setSpecMaterialId(String(material._id))} style={[styles.choiceButton, specMaterialId === String(material._id) && styles.choiceSelected]}>
-            <Text style={styles.choiceText}>{material.name}</Text>
-          </TouchableOpacity>)}
-        </View>
+        <FilterChipGroup
+          options={materials.map(material => ({ id: String(material._id), label: material.name }))}
+          selectedIds={[String(specMaterialId ?? '')]}
+          onSelect={setSpecMaterialId}
+          size="sm"
+          accessibilityLabel="Raw material"
+        />
         <FormField label="Specification version">
           <TextInput value={specForm.specificationVersion} onChangeText={value => setSpecForm(prev => ({ ...prev, specificationVersion: value }))} placeholder="e.g. 1.0" placeholderTextColor={colors.text.muted} style={styles.input} />
         </FormField>
@@ -434,10 +442,13 @@ export default function IncomingQcScreen() {
             <Text style={styles.muted}>Specification: {test.specification} · Method: {test.methodReference}</Text>
             <FormField label="Observed result"><TextInput value={value.result} onChangeText={next => setInspection(prev => ({ ...prev, [test.code]: { ...value, result: next } }))} placeholder="Actual observed result" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
             <FormField label="Lab report / evidence reference (optional)"><TextInput value={value.evidenceRef} onChangeText={next => setInspection(prev => ({ ...prev, [test.code]: { ...value, evidenceRef: next } }))} placeholder="Lab report / evidence reference (optional)" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
-            <View style={styles.row}>
-            <TouchableOpacity onPress={() => setInspection(prev => ({ ...prev, [test.code]: { ...value, outcome: 'pass' } }))} style={[styles.choiceButton, value.outcome === 'pass' && styles.choiceSelected]}><Text style={styles.choiceText}>Pass</Text></TouchableOpacity>
-            <TouchableOpacity onPress={() => setInspection(prev => ({ ...prev, [test.code]: { ...value, outcome: 'fail' } }))} style={[styles.choiceButton, value.outcome === 'fail' && styles.choiceFailed]}><Text style={styles.choiceText}>Fail</Text></TouchableOpacity>
-            </View>
+            <FilterChipGroup
+              options={PASS_FAIL_OPTIONS}
+              selectedIds={[value.outcome]}
+              onSelect={next => setInspection(prev => ({ ...prev, [test.code]: { ...value, outcome: next } }))}
+              size="sm"
+              accessibilityLabel={`Result for ${test.name}`}
+            />
           </View>;
         })}
       </AppModal>
@@ -474,7 +485,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   buttonText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginVertical: Spacing.sm, gap: Spacing.sm },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
-  choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm },
-  choiceSelected: { borderColor: colors.success },
-  choiceFailed: { borderColor: colors.danger },
       });

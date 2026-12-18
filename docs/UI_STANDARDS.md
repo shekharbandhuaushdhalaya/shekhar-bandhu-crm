@@ -117,9 +117,12 @@ Never invent a fifth style, and never show several toasts for one action.
   outlines), the 44-point target, the pill shape and the radio/checkbox role. A local
   `chip`/`chipActive`/`chipTextActive` pair is a copy, and the copies drifted: the same "choose one" row
   filled on four screens, outlined on three, and announced itself as a button everywhere. `hand-chip`
-  counts them; the families that stay in the baseline carry a colour the component does not express
-  (a pass/fail inspection chip whose border is `success`), and `ToggleChip` remains the separate
-  two-state switch.
+  counts them and reads 0.
+  `tone="success"` and `tone="danger"` colour the selected state for a value that carries a verdict, and
+  a single option can override the group's tone (`tone` on `FilterChipOption`), which is how the pass/fail
+  pair stays green-and-red inside one radio group. A selectable *card* — a title line plus a detail line
+  in a bordered box — is not a chip: name it `optionCard`/`optionCardSelected` so the rule does not
+  mistake it for one. `ToggleChip` remains the separate two-state switch.
 - An amount is `<Money value={x} />` (`components/Money.tsx`): the symbol, Indian grouping, the sign
   before the symbol and `tabular-nums`, so a column of figures lines up. `compact` is
   `formatMoneyAuto`, `abbreviate` is `formatMoneyCompact`, `tone` colours a ledger delta, and

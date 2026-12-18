@@ -116,10 +116,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   captionMuted2: { ...Typography.caption, color: colors.text.muted },
   mutedBodySpaced: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
 
-  basisChip: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  basisChipActive: { borderColor: colors.primary, backgroundColor: colors.bg.secondary },
-  basisChipLabel: { ...Typography.caption, color: colors.text.secondary },
-  basisChipLabelActive: { color: colors.primary },
 
   // The stock row reads these; the dead-key purge removed them while the row
   // took its styles as an `any` prop, so nothing was attributed to this sheet.

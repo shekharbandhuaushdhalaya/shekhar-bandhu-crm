@@ -6,27 +6,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flex: 1,
     backgroundColor: colors.bg.primary,
   },
-  filterChips: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-  },
-  chip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.sm,
-    backgroundColor: colors.bg.secondary,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  chipActive: {
-    backgroundColor: colors.bg.secondary,
-    borderColor: colors.primary,
-  },
-  chipText: { ...Typography.bodySm, ...Semibold, color: colors.text.muted },
-  chipTextActive: {
-    color: colors.primary,
-    ...Semibold,
-  },
   centerLoading: {
     flex: 1,
     justifyContent: 'center',
@@ -154,23 +133,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   catSelectText: { ...Typography.caption, color: colors.text.muted },
   catSelectTextActive: {
     color: colors.primary,
-  },
-  mrChip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg.primary,
-  },
-  mrChipActive: {
-    backgroundColor: colors.bg.secondary,
-    borderColor: colors.primary,
-  },
-  mrChipText: { ...Typography.caption, color: colors.text.muted },
-  mrChipTextActive: {
-    color: colors.primary,
-    ...Semibold,
   },
   headerActions: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, alignItems: 'flex-end' },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },

@@ -1396,3 +1396,27 @@ reader label. The rule counts the child form only, and reads 0.
 Verification: `tsc` clean, `eslint` clean, `dead-exports` clean, every conformance rule at its
 baseline, Jest 368 pass.
 
+## W41 — no chip left behind
+
+The last phase left 21 declarations in 8 files and named the blocker: `FilterChip` had no way to colour a
+selected value green or red, so the QC pass/fail pair, the inspection outcome pair and the split-yield
+Yes/No each kept a local style. That was true, and it was the whole of the blocker. `tone` now takes
+`success` and `danger` — the tint treatment in a semantic colour — and a single `FilterChipOption` can
+override its group's tone, which is what lets one radio group hold a green Pass beside a red Fail.
+
+The rest were plain single-selects that only needed the group call: doctor tier and MR assignment, customer
+business subtype, inventory rate basis, six raw-material groups, the QC specification choice, the MR
+performance window, expense status counts and three portfolio pill rows. `hand-chip` reads 0 in 0 files,
+and the sheets lost 30 keys as they went dead (`dead-style-key` stays 0).
+
+The rule had one thing wrong. `app/sales-returns/index.tsx` draws a bordered box with a title line and a
+detail line — a selectable card, not a chip — and calling its styles `choice`/`choiceSelected` made the
+rule count a card. A rule that miscounts is worse than no rule, because the next pass either converts the
+card into a chip it is not, or leaves a number in the baseline nobody can explain. They are
+`optionCard`/`optionCardSelected` now.
+
+`FilterChipGroup` also accepts `readonly` options, so a `as const` table no longer needs a mutable copy.
+
+Verification: `tsc` clean, `eslint` clean, `dead-exports` clean, `hand-chip` 0, every other rule at
+baseline, Jest 369 pass.
+

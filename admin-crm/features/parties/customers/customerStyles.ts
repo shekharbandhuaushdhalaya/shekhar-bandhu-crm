@@ -116,7 +116,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodySmColorDangerFill: { ...Typography.bodySm, color: colors.danger, flex: 1 },
   customerHint: { ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.md },
   formActionRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
-  formChipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   formFieldRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs },
   customerRowSpaced: { flexDirection: 'row', alignItems: 'center', marginVertical: Spacing.md, gap: Spacing.sm },
   bodyStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
@@ -132,8 +131,4 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerLoading: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
   ledgerDateColumn: { width: 80, paddingRight: Spacing.sm, justifyContent: 'center' },
 
-  typeChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  typeChipActive: { borderColor: colors.primary, backgroundColor: colors.bg.secondary },
-  typeChipLabel: { ...Typography.caption, color: colors.text.secondary },
-  typeChipLabelActive: { color: colors.primary },
 });

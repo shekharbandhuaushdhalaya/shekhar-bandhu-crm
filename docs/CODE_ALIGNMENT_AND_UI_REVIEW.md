@@ -2143,28 +2143,27 @@ The visual language is already restrained: one accent, warm neutrals, no card sh
 
 What to delete rather than restyle: the per-dialog footers, the duplicated style vocabulary, and the last two local picker panels. Each is a place where two screens can disagree, which is the whole of what "dated" has meant in this codebase.
 
-## W39 measurement — chips, after the pass
+## W41 measurement — chips, after the pass
 
-| Rule | Before W39 | After W39 |
-| --- | --- | --- |
-| `hand-chip` (local chip families) | 27 declarations / 11 files | 21 / 8 |
+| Rule | Before W39 | After W39 | After W41 |
+| --- | --- | --- | --- |
+| `hand-chip` (local chip families) | 27 declarations / 11 files | 21 / 8 | **0 / 0** |
 | `dead-style-key` | 0 | 0 (12 keys deleted as they went dead) |
 | `hand-filter-menu` | 0 | 0 |
-| Client tests | 367 | 368 |
+| Client tests | 367 | 368 | 369 |
 
-The 21 remaining declarations are 8 families in 8 files. Six of them carry a colour the component
-cannot express yet:
+W41 finished the family. The blocker was real but small: `FilterChip` could not colour a selected value
+green or red, so the QC pass/fail pair, the inspection outcome pair and the split-yield Yes/No each kept a
+local style. `tone` now accepts `success` and `danger` — the same tint treatment in a semantic colour — and
+`FilterChipOption` can override the group's tone, so one radio group holds a green Pass and a red Fail.
 
-- `screens/integrated/RouteScreen_incoming-qc.tsx` — inspection outcome chips, border `success` for pass
-  and `danger` for fail.
-- `features/manufacturing/modals/FinishedProductQcModal.tsx` and `app/mr/visits/new.tsx` — `choiceSelected`
-  is a selected *row* in a list of specifications or slots, not a chip.
-- `features/inventories/inventoryStyles.ts`, `features/parties/customers/customerStyles.ts`,
-  `features/doctors/doctorStyles.ts`, `features/manufacturing/styles/formStyles.ts` — basis, party type,
-  specialty and batch chips; each is a plain single-select that the next pass can move as-is.
-- `features/medicalreps/medicalRepStyles.ts` — `segmentedBtn*` on the MR home, plus the sample and
-  choice pills.
+What moved: the doctor tier filter and MR assignment, the customer business subtype, the inventory rate
+basis, six raw-material groups (material type, packaging, plant part, category, standard, unit), the QC
+specification choice, the inspection outcome pair, the split-yield switch, the MR performance window,
+expense status counts and the three portfolio pill rows. Twenty-one declarations became zero, and the
+style sheets lost the keys as they went dead.
 
-The next step for this family is a `tone="success" | "danger"` on `FilterChip`, which retires the QC
-chips; the plain ones need only the group call.
+One thing the rule had wrong: a selectable card is not a chip. `app/sales-returns/index.tsx` draws a
+bordered box with a title line and a detail line, and calling its styles `choice`/`choiceSelected` made
+`hand-chip` count a card. They are `optionCard`/`optionCardSelected` now, which is what they are.
 

@@ -1,4 +1,5 @@
 import { AppModal } from '../../../components/AppModal';
+import { FilterChipGroup } from '../../../components/FilterChip';
 import { FormField } from '../../../components/FormField';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
@@ -44,6 +45,11 @@ interface Props {
   onRemoveQcYieldRow: (i: number) => void;
   onQcYieldChange: (i: number, key: 'productId' | 'actualYieldQty' | 'packing', val: string) => void;
 }
+
+const SPLIT_OPTIONS = [
+  { id: 'yes', label: 'Yes' },
+  { id: 'no', label: 'No' },
+];
 
 export default function QCSignoffModal({
   visible, selectedBatchRun, warehouses, products,
@@ -109,17 +115,14 @@ export default function QCSignoffModal({
               <>
                 <View style={styles.rowBetweenSpaced}>
                   <Text style={[styles.inputLabel, { marginBottom: 0 }]}>Split Yield into Multiple Sizes / Packages?</Text>
-                  <View style={styles.rowGapTight}>
-                    {[{ val: true, label: 'Yes' }, { val: false, label: 'No' }].map(({ val, label }) => (
-                      <TouchableOpacity
-                        key={label}
-                        onPress={() => setQcEnableSplit(val)}
-                        style={[styles.splitChip, qcEnableSplit === val ? (val ? styles.splitChipOn : styles.splitChipOff) : styles.splitChipIdle]}
-                      >
-                        <Text style={[styles.splitChipLabel, qcEnableSplit === val && styles.splitChipLabelOn]}>{label}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
+                  <FilterChipGroup
+                    options={SPLIT_OPTIONS}
+                    selectedIds={[qcEnableSplit ? 'yes' : 'no']}
+                    onSelect={next => setQcEnableSplit(next === 'yes')}
+                    tone="solid"
+                    size="sm"
+                    accessibilityLabel="Split yield into multiple sizes"
+                  />
                 </View>
 
                 {qcEnableSplit && (

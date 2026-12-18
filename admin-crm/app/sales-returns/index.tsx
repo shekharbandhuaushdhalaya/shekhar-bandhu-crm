@@ -306,8 +306,8 @@ export default function SalesReturnsPage() {
                 <>
                   <Text style={styles.fieldLabel}>Select original posted Sale Challan</Text>
                   {postedChallans.map(c => (
-                    <TouchableOpacity key={c._id} style={styles.choice} onPress={() => setSelectedChallan(c)}>
-                      <Text style={styles.choiceTitle}>{c.challanNo || c._id}</Text>
+                    <TouchableOpacity key={c._id} style={styles.optionCard} onPress={() => setSelectedChallan(c)}>
+                      <Text style={styles.optionCardTitle}>{c.challanNo || c._id}</Text>
                       <Text style={styles.muted}>{c.partyName || 'Customer'} · {formatDate(c.date || c.createdAt)}</Text>
                     </TouchableOpacity>
                   ))}
@@ -320,8 +320,8 @@ export default function SalesReturnsPage() {
                   </TouchableOpacity>
                   <Text style={styles.fieldLabel}>Select returned item and batch</Text>
                   {(selectedChallan.items || []).map((item, index) => (
-                    <TouchableOpacity key={rowKey(item, index)} style={[styles.choice, selectedItem === item ? styles.choiceSelected : null]} onPress={() => setSelectedItem(item)}>
-                      <Text style={styles.choiceTitle}>{item.name} · {item.batchNo || 'No batch recorded'}</Text>
+                    <TouchableOpacity key={rowKey(item, index)} style={[styles.optionCard, selectedItem === item ? styles.optionCardSelected : null]} onPress={() => setSelectedItem(item)}>
+                      <Text style={styles.optionCardTitle}>{item.name} · {item.batchNo || 'No batch recorded'}</Text>
                       <Text style={styles.muted}>Dispatched qty {item.qty} · rate <Money value={item.rate || 0} compact /></Text>
                     </TouchableOpacity>
                   ))}
@@ -395,9 +395,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalCard: { maxHeight: '90%', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.xxl, gap: Spacing.md },
   modalTitle: { ...Typography.h3, color: colors.text.primary, ...Semibold },
   fieldLabel: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, marginTop: Spacing.md, marginBottom: Spacing.sm },
-  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.sm },
-  choiceSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
-  choiceTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  optionCard: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.sm },
+  optionCardSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
+  optionCardTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   linkText: { ...Typography.bodySm, color: colors.primary, marginBottom: Spacing.md },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingTop: Spacing.sm },
     });

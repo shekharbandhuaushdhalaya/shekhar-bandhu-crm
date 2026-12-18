@@ -1,9 +1,9 @@
+import { FilterChipGroup } from '../../../components/FilterChip';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { View, ScrollView, RefreshControl } from 'react-native';
 import { formatMoneyAuto, formatNumber } from '../../../utils/format';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { MrDashboardSummary } from '../../../utils/api';
@@ -17,6 +17,12 @@ interface Props {
   refreshing: boolean;
   setDateRange: (value: string) => void;
 }
+
+const DATE_RANGE_OPTIONS = [
+  { id: 'thisMonth', label: 'This month' },
+  { id: 'lastMonth', label: 'Last month' },
+  { id: 'thisQuarter', label: 'This quarter' },
+];
 
 export default function MrDashboardTab({
 activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setDateRange
@@ -40,22 +46,14 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
             <Ionicons name="calendar-outline" size={16} color={colors.primary} />
             <Text style={styles.bodySmStrong}>Performance Window:</Text>
           </View>
-          <View style={styles.segmentedControl}>
-            {[
-              { id: 'thisMonth', label: 'This month' },
-              { id: 'lastMonth', label: 'Last month' },
-              { id: 'thisQuarter', label: 'This quarter' }
-            ].map(d => (
-              <TouchableOpacity
-                key={d.id}
-                style={[styles.segmentedBtn, dateRange === d.id && styles.segmentedBtnActive]}
-                onPress={() => setDateRange(d.id)}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.segmentedBtnText, dateRange === d.id && styles.segmentedBtnTextActive]}>{d.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <FilterChipGroup
+            options={DATE_RANGE_OPTIONS}
+            selectedIds={[dateRange]}
+            onSelect={setDateRange}
+            tone="solid"
+            size="sm"
+            accessibilityLabel="Performance window"
+          />
         </View>
 
         {/* Hero KPI Cards */}

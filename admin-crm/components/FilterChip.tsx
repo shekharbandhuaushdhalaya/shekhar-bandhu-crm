@@ -3,10 +3,14 @@ import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from './AppText';
 import { PressableOpacity } from './PressableOpacity';
-import { Radius, Spacing, Typography, LightColors } from '../constants/theme';
+import { Radius, Spacing, Typography, LightColors, withAlpha } from '../constants/theme';
 import { useStyles, useTheme } from '../utils/themeContext';
 
-export type FilterChipTone = 'solid' | 'tint';
+/**
+ * `tint` outlines in the accent colour, `solid` fills with it. `success` and `danger` are the same
+ * tint treatment in a semantic colour, for a chip whose value carries a verdict (pass/fail).
+ */
+export type FilterChipTone = 'solid' | 'tint' | 'success' | 'danger';
 
 interface FilterChipProps {
   label: string;
@@ -29,7 +33,8 @@ export function FilterChip({
 }: FilterChipProps) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
-  const tinted = tone === 'tint';
+  const tinted = tone === 'tint' || tone === 'success' || tone === 'danger';
+  const accent = tone === 'success' ? colors.success : tone === 'danger' ? colors.danger : null;
   return (
     <PressableOpacity
       onPress={onPress}
@@ -42,12 +47,16 @@ export function FilterChip({
         size === 'sm' ? styles.chipSm : styles.chipMd,
         shape === 'pill' ? styles.chipPill : null,
         tinted ? styles.chipTint : styles.chipSolid,
-        selected ? (tinted ? styles.chipTintSelected : styles.chipSolidSelected) : null,
+        selected
+          ? (accent
+            ? [styles.chipTintSelected, { borderColor: accent, backgroundColor: withAlpha(accent, 0.12) }]
+            : (tinted ? styles.chipTintSelected : styles.chipSolidSelected))
+          : null,
         disabled ? styles.chipDisabled : null,
       ]}
     >
-      {icon ? <Ionicons name={icon} size={14} color={selected ? (tinted ? colors.primary : colors.onPrimary) : colors.text.secondary} /> : null}
-      <Text style={[styles.label, tinted && selected ? styles.labelTintSelected : null, !tinted && selected ? styles.labelSolidSelected : null]}>
+      {icon ? <Ionicons name={icon} size={14} color={selected ? (accent ?? (tinted ? colors.primary : colors.onPrimary)) : colors.text.secondary} /> : null}
+      <Text style={[styles.label, selected && (accent ? { color: accent } : tinted ? styles.labelTintSelected : styles.labelSolidSelected)]}>
         {label}
       </Text>
     </PressableOpacity>
@@ -59,12 +68,14 @@ export interface FilterChipOption<T extends string = string> {
   label: string;
   icon?: keyof typeof Ionicons.glyphMap;
   disabled?: boolean;
+  /** Overrides the group's tone, for a pair whose two values mean different things (pass / fail). */
+  tone?: FilterChipTone;
 }
 
 export interface FilterChipGroupProps<T extends string> {
-  options: FilterChipOption<T>[];
+  options: readonly FilterChipOption<T>[];
   /** Every selected id. A single-select group passes one, or none when nothing is chosen yet. */
-  selectedIds: T[];
+  selectedIds: readonly T[];
   onSelect: (id: T) => void;
   /** Several chips can be on at once; the role becomes `checkbox`. */
   multiple?: boolean;
@@ -91,7 +102,7 @@ export function FilterChipGroup<T extends string>({
           label={option.label}
           selected={selectedIds.includes(option.id)}
           onPress={() => onSelect(option.id)}
-          tone={tone}
+          tone={option.tone ?? tone}
           size={size}
           shape={shape}
           icon={option.icon}

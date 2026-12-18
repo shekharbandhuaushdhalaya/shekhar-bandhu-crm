@@ -2,7 +2,6 @@ import React from 'react';
 import { View, ScrollView, RefreshControl, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { Spacing, Typography } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import type { MedicalRepresentative, MrExpense } from '../../../utils/api';
@@ -60,6 +59,11 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
+  const statusOptions = ['all', 'pending', 'approved', 'rejected', 'cancelled', 'reversed'].map(status => ({
+    id: status,
+    label: `${status.toUpperCase()} (${expenses.filter(e => status === 'all' || e.status === status).length})`,
+  }));
+
   return (
 
     <View style={styles.flexFill3}>
@@ -101,19 +105,13 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
           })()}
 
           {/* Status Filters */}
-          <View style={styles.filterChipRow}>
-            {['all', 'pending', 'approved', 'rejected', 'cancelled', 'reversed'].map(s => {
-              const isActive = expenseFilter === s;
-              const count = expenses.filter(e => s === 'all' || e.status === s).length;
-              return (
-                <TouchableOpacity key={s} style={[styles.filterChipItem, isActive && styles.filterChipItemActive]} onPress={() => setExpenseFilter(s)}>
-                  <Text style={[styles.filterChipItemText, isActive && styles.filterChipItemTextActive]}>
-                    {s.toUpperCase()} ({count})
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          <FilterChipGroup
+            options={statusOptions}
+            selectedIds={[expenseFilter]}
+            onSelect={setExpenseFilter}
+            size="sm"
+            accessibilityLabel="Expense status"
+          />
 
           <View style={styles.gapSnug}>
             {expenses.filter(e => expenseFilter === 'all' || e.status === expenseFilter).map(e => {

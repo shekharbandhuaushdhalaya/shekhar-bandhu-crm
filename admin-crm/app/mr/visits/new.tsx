@@ -1,18 +1,19 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { AppText as Text } from '../../../components/AppText';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { PageHeader } from '../../../components/PageHeader';
 import { FormField } from '../../../components/FormField';
+import { FilterChipGroup } from '../../../components/FilterChip';
 import { EmptyState } from '../../../components/WorkspacePrimitives';
 import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
 import { api, createMutationKey } from '../../../utils/api';
 import { isRetryableWrite, offlineQueue } from '../../../utils/offlineQueue';
 import { useToast } from '../../../utils/ToastContext';
-import { useTheme, useStyles } from '../../../utils/themeContext';
+import { useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 import { messageOf } from '../../../utils/errorMessage';
 import { Screen } from '../../../components/Screen';
@@ -37,31 +38,10 @@ const OUTCOMES = [
   { id: 'no_meeting', label: 'No meeting' },
 ] as const;
 
-type Choice = { id: string; label: string };
-
-function ChoiceRow({ options, value, onChange, label }: { options: readonly Choice[]; value: string; onChange: (id: string) => void; label: string }) {
-  const styles = useStyles(createStyles);
-  const { colors } = useTheme();
-  return (
-    <View style={styles.choiceRow} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      {options.map(option => {
-        const selected = value === option.id;
-        return (
-          <TouchableOpacity
-            key={option.id}
-            style={[styles.choice, selected && styles.choiceSelected]}
-            onPress={() => onChange(option.id)}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
-            accessibilityLabel={option.label}
-          >
-            <Text style={[styles.choiceLabel, selected && { color: colors.onPrimary }]}>{option.label}</Text>
-          </TouchableOpacity>
-        );
-      })}
-    </View>
-  );
-}
+const ORDER_TAKEN_OPTIONS = [
+  { id: 'no', label: 'No order' },
+  { id: 'yes', label: 'Order taken' },
+] as const;
 
 export default function NewMrVisit() {
   const { user } = useAuth();
@@ -165,19 +145,20 @@ export default function NewMrVisit() {
         </FormField>
 
         <FormField label="Purpose">
-          <ChoiceRow options={PURPOSES} value={purpose} onChange={setPurpose} label="Visit purpose" />
+          <FilterChipGroup options={PURPOSES} selectedIds={[purpose]} onSelect={setPurpose} tone="solid" accessibilityLabel="Visit purpose" />
         </FormField>
 
         <FormField label="Outcome">
-          <ChoiceRow options={OUTCOMES} value={outcome} onChange={setOutcome} label="Visit outcome" />
+          <FilterChipGroup options={OUTCOMES} selectedIds={[outcome]} onSelect={setOutcome} tone="solid" accessibilityLabel="Visit outcome" />
         </FormField>
 
         <FormField label="Order">
-          <ChoiceRow
-            options={[{ id: 'no', label: 'No order' }, { id: 'yes', label: 'Order taken' }]}
-            value={orderTaken ? 'yes' : 'no'}
-            onChange={next => setOrderTaken(next === 'yes')}
-            label="Was an order taken"
+          <FilterChipGroup
+            options={ORDER_TAKEN_OPTIONS}
+            selectedIds={[orderTaken ? 'yes' : 'no']}
+            onSelect={next => setOrderTaken(next === 'yes')}
+            tone="solid"
+            accessibilityLabel="Was an order taken"
           />
         </FormField>
 
@@ -225,19 +206,6 @@ export default function NewMrVisit() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.xxl, paddingBottom: Spacing.xxxl },
-  choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  choice: {
-    minHeight: TOUCH_TARGET,
-    paddingHorizontal: Spacing.xxl,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  choiceSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  choiceLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   notes: { minHeight: 112, textAlignVertical: 'top', paddingTop: Spacing.sm },
   submit: {
     minHeight: TOUCH_TARGET,

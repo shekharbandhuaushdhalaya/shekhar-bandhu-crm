@@ -11,6 +11,7 @@ import { isCompletePincode, lookupPincode } from '../../../../utils/lookup';
 import { validateGstinWithState } from '../../../../utils/gst';
 import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
+import { FilterChipGroup, type FilterChipOption } from '../../../../components/FilterChip';
 import { FormField } from '../../../../components/FormField';
 import { createStyles } from '../customerStyles';
 import { GST_STATE_CODES } from '../partyConstants';
@@ -24,6 +25,20 @@ const STANDARD_TERMS = ['Due on receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60'
 type AddEditCustomerModalProps = {
   visible: boolean; onClose: () => void; onSaved: () => void; customer?: Customer | null;
 };
+
+type BusinessSubtype = 'distributor' | 'super_stockist' | 'wholesaler' | 'retailer' | 'pharmacy' | 'hospital' | 'clinic' | 'institution' | 'other';
+
+const BUSINESS_SUBTYPE_OPTIONS: FilterChipOption<BusinessSubtype>[] = [
+  { id: 'distributor', label: 'Distributor' },
+  { id: 'super_stockist', label: 'Super stockist' },
+  { id: 'wholesaler', label: 'Wholesaler' },
+  { id: 'retailer', label: 'Retailer' },
+  { id: 'pharmacy', label: 'Pharmacy' },
+  { id: 'hospital', label: 'Hospital' },
+  { id: 'clinic', label: 'Clinic' },
+  { id: 'institution', label: 'Institution' },
+  { id: 'other', label: 'Other' },
+];
 
 export default function AddEditCustomerModal(props: AddEditCustomerModalProps) {
   // A fresh open, or a different record, mounts a fresh form: the fields below are seeded
@@ -310,17 +325,13 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
 
           {customerSegment === 'b2b' && (
             <FormField label="Business account subtype">
-              <View style={styles.formChipRow}>
-                {([
-                  ['distributor', 'Distributor'], ['super_stockist', 'Super stockist'], ['wholesaler', 'Wholesaler'],
-                  ['retailer', 'Retailer'], ['pharmacy', 'Pharmacy'], ['hospital', 'Hospital'],
-                  ['clinic', 'Clinic'], ['institution', 'Institution'], ['other', 'Other']
-                ] as const).map(([value, label]) => (
-                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={[styles.typeChip, partySubType === value && styles.typeChipActive]}>
-                    <Text style={[styles.typeChipLabel, partySubType === value && styles.typeChipLabelActive]}>{label}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <FilterChipGroup
+                options={BUSINESS_SUBTYPE_OPTIONS}
+                selectedIds={[partySubType]}
+                onSelect={setPartySubType}
+                size="sm"
+                accessibilityLabel="Business account subtype"
+              />
             </FormField>
           )}
 

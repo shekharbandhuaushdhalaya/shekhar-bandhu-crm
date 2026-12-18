@@ -40,16 +40,8 @@
     "features/invoices/purchase/modals/PurchaseInvoiceItemsCard.tsx": 1,
     "features/sales-crm/SampleModal.tsx": 1
   },
-  "hand-chip": {
-    "app/mr/visits/new.tsx": 1,
-    "features/doctors/doctorStyles.ts": 4,
-    "features/inventories/inventoryStyles.ts": 2,
-    "features/manufacturing/modals/FinishedProductQcModal.tsx": 1,
-    "features/manufacturing/styles/formStyles.ts": 4,
-    "features/medicalreps/medicalRepStyles.ts": 6,
-    "features/parties/customers/customerStyles.ts": 2,
-    "screens/integrated/RouteScreen_incoming-qc.tsx": 1
-  },
+  "money-in-jsx": {},
+  "hand-chip": {},
   "danger-tone": {},
   "search-input-unnamed": {},
   "icon-button-unlabelled": {},
