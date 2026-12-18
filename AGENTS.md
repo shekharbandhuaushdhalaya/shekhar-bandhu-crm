@@ -251,3 +251,43 @@ call `creditControlService.assessDispatch`; none of them re-implements the rules
 dispatch answers `409` with `code: 'CREDIT_BLOCKED'` and a `reasons` array; the client turns
 that into one sentence through `admin-crm/utils/creditBlock.ts` rather than showing
 "Request failed".
+
+## Reading less: the two read ratchets
+
+`server/scripts/measure-unbounded-reads.js` counts `find()` calls on collections that grow with
+every transaction. The count is split in two because the fixes are not interchangeable: a read
+that **returns a list** is fixed by a cap, a read whose rows the handler **sums** is not — a cap
+there returns a smaller, correct-looking, wrong number with no error. 25 list / 59 totals at the
+time of writing, with separate baselines in `__tests__/unboundedReadBaseline.json`. Capping a
+totals read does not make its number fall; the sum has to move into the database first.
+
+The pattern for that move, from the party statement (`services/partyLedgerPipeline.js`):
+
+1. **Freeze first.** `__tests__/partyLedgerCharacterisation.test.js` captured the money rules
+   before anything changed. It found one rule I had backwards — on a vendor statement a debit
+   note is a debit, the opposite column from the customer side.
+2. **Rewrite, then prove equality.** `__tests__/partyLedgerPipelineParity.test.js` runs the JS
+   implementation and the aggregation over the same documents in a real in-memory MongoDB and
+   fails on any difference. The JS version stays as the executable specification until the
+   parity test has earned its retirement.
+3. **`$unionWith` is not tenant-scoped.** The tenant plugin only scopes the outer aggregate, so
+   every unioned sub-pipeline carries its own `firmId` match. `$lookup` needs the same
+   treatment. A test that seeds a second firm is the only thing that catches this.
+4. **A lookup that feeds a rule must not inherit the rule's own filter.** The note lookup had
+   to resolve against the full invoice set, not the cash-filtered one, or the cash-exclusion
+   rule could not see the note it was supposed to hide.
+
+## Forwarding a payload into a model
+
+`validate()` sets `req.validatedBody` as well as `req.body`. A handler that spreads a whole
+payload into a model reads `req.validatedBody`; a handler that reads individual fields keeps
+using `req.body`. The mass-assignment ratchet (`__tests__/massAssignmentRatchet.test.js`) flags
+any `...req.body` reaching a model and has no exemption for validated routes, so provenance has
+to be visible in the code.
+
+## Gates
+
+Run the full server suite, not a handful of suites: `npx jest --silent` (~100s, 378 suites).
+`__tests__/massAssignmentRatchet.test.js` failed on a phase whose gates ran four suites and
+passed, and only surfaced when the full run happened two phases later.
+
