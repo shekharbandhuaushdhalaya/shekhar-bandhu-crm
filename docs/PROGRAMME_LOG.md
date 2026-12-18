@@ -1211,3 +1211,24 @@ rule, its test and the standards page all state the same thing: the frame is not
 per page.
 
 Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 357 pass.
+
+## W32 — the purchase invoice modal splits at the table
+
+`features/invoices/purchase/modals/AddInvoiceModal.tsx` was 598 lines, and W30 pushed it to the
+600-line ceiling by adding two `accessibilityLabel` attributes to one `onPress` line. The ceiling was
+the symptom; the file held three things: the loader that fetches suppliers, units and material, the
+header rows, and a 230-line line-item table with its own dropdown, quantity sanitiser and date picker.
+
+The table is now `PurchaseInvoiceItemsCard.tsx` (250 lines) and takes the form object the hook
+already returns, so no prop list had to be invented and the state stays in one place. The hook exports
+`PurchaseInvoiceFormState` (`ReturnType<typeof useAddPurchaseInvoiceForm>`) so the card types against
+the same shape the modal destructures. The modal is 369 lines.
+
+Six names left the modal's destructuring with the table (`addRow`, `removeRow`,
+`updateRowProductSearch`, `selectableItems`, `materialTypeLabel`, `handleSelectRowItem`) and four
+imports went with them; ESLint's `unused-imports` caught both.
+
+`tests/accountsCockpit.test.cjs` read the modal to prove each repeated line input announces its line;
+it now reads the card, which is where those inputs live.
+
+Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 357 pass.
