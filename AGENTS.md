@@ -62,6 +62,23 @@ are exempt through `CASE_ALLOW` / `CASE_NAMES`. `icon-button-unlabelled` counts 
 body is an `Ionicons` and no `Text`; give it `accessibilityLabel` and `accessibilityRole`, plus
 `accessibilityState` when it toggles. A pressable that only swallows a tap is not counted.
 
+`hand-screen-frame` now counts `styles.screen` as well as `styles.innerContainer`: the page frame is
+`<Screen>`, and a page that scrolls as a whole puts its single `ScrollView` inside it
+(`style={styles.flexFill}`) so the centred canvas still applies. 36 screens that opened with their own
+`<View style={styles.screen}>` were converted in one pass; a page-level `ScrollView` or
+`KeyboardAvoidingView` outside the frame is the same violation. `components/Screen.tsx` is skipped
+because it owns the key.
+
+`inert-button` counts a `<View>` styled with a `…Btn` key. An action that exists but is unavailable is
+a `StatusNote` (icon + muted sentence, no border or fill), never a button-shaped box that ignores the
+tap. `StatusNote` takes `text`, not `label`, because it holds prose and `title-case-label` treats a
+`label` as a control's name.
+
+A form object from a `use*Form` hook can be passed whole to the pieces of its JSX
+(`<PurchaseInvoiceItemsCard form={form} />`) instead of threading a twenty-prop list; the hook exports
+its own state type as `ReturnType<typeof useXForm>`, so the child types against exactly what the parent
+destructures. That is how `AddInvoiceModal` went 598 → 369 lines without moving a line of logic.
+
 `components/ResponsiveSelect.tsx` renders a native `<select>` on web for non-searchable
 choices. The browser paints that control's text with form-control styling, which came out
 blank on the light theme — the visible value is therefore drawn as an absolutely
