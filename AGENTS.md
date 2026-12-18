@@ -53,6 +53,15 @@ A list screen owns exactly one empty state, and it belongs to `DataTable` via
 One primary action per screen: if the toolbar carries the action (`primaryAction`),
 no floating button repeats it. Two red buttons for the same job read as two different jobs.
 
+`scripts/ui-conformance.cjs` carries two copy/accessibility rules. `title-case-label` reads the
+label props (`title`, `label`, `placeholder`, `subtitle`, `sectionTitle`, `panelTitle`, action
+labels) one label at a time; prose (`message`, `description`, `caption`) is out of scope, and an
+arrow, bullet or list number is not a word, so `← Back to login` and `01 - Sales return` keep the
+capital on the first real word. Acronyms, `No.`, brands and product names (`Sales Intelligence`)
+are exempt through `CASE_ALLOW` / `CASE_NAMES`. `icon-button-unlabelled` counts a pressable whose
+body is an `Ionicons` and no `Text`; give it `accessibilityLabel` and `accessibilityRole`, plus
+`accessibilityState` when it toggles. A pressable that only swallows a tap is not counted.
+
 `components/ResponsiveSelect.tsx` renders a native `<select>` on web for non-searchable
 choices. The browser paints that control's text with form-control styling, which came out
 blank on the light theme — the visible value is therefore drawn as an absolutely
