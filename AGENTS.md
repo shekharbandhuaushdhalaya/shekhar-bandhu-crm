@@ -74,6 +74,12 @@ A table row carries one visible verb and `components/RowActionMenu.tsx` for the 
 the mobile sheet layout, and it closes before running the action so a navigation does not leave a modal
 behind it.
 
+A type-ahead picker is `SearchableSelect`, including the panel: `sublabel` carries the second line
+("Outstanding balance: ₹1,200"), `footer` carries a trailing row, and the panel closes through the
+`open` / `onToggleOpen` pair the caller owns. `hand-search-panel` counts a `TextInput` with a local
+`styles.*dropdown*` panel; the invoice line-item picker and the sample product picker stay in the
+baseline because they live inside a table cell.
+
 A search box is named by `accessibilityLabel` (`ListToolbar` takes `searchLabel`, default "Search") and
 its placeholder is the `accessibilityHint`; `search-input-unnamed` reads one `TextInput` tag at a time and
 only counts a `Search…` placeholder, because a form field takes its name from `FormField` and the rule

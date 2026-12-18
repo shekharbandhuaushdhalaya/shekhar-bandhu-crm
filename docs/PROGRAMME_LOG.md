@@ -1307,3 +1307,24 @@ or `"danger"`. The other 207 `colors.danger` uses in the app are text, icons and
 does not read.
 
 Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 365 pass.
+
+## W37 — the last two hand-built pickers
+
+The credit-note party field and the payment party field each paired a `TextInput` with a panel they had
+written themselves. The two panels were the same shape with different edges: one closed on select, one
+left the input's text as the source of truth, neither had an empty row, and both re-derived the balance
+sub-line from a different helper.
+
+Both are `SearchableSelect` now, so the field, the panel, the selected marker, the empty line and the
+keyboard handling come from the one component the other eight pickers use. The sub-lines keep their
+figures through `formatMoneyCompact`, which is what `<Money compact>` prints.
+
+Two leftovers went with them: the payment modal's `dropdownLayout` state, whose setter was the only
+remaining writer and whose value had been discarded (`const [, setDropdownLayout]`), and seven style keys
+in the two sheets that nothing read.
+
+`hand-search-panel` counts a `TextInput` beside a local `styles.*dropdown*` panel. Two per-row table
+pickers — the purchase invoice line item and the sample product field — stay in the baseline: a table
+cell is not a form field, and both search the server rather than an in-memory list.
+
+Verification: `tsc` clean, every rule at its baseline, `dead-exports` none, Jest 366 pass.

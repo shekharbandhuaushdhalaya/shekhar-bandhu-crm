@@ -104,6 +104,10 @@ Never invent a fifth style, and never show several toasts for one action.
 - Buttons: `WorkspaceButton` (variants: primary, secondary, ghost). Never hand-build a button from `TouchableOpacity` + icon + text;
   toggle/segmented controls that show a selected state are the only exception. A danger style exists only for `AppModal` footer actions.
 - Tabs: `WorkspaceTabs`. Selects: `ResponsiveSelect`. Dates: `CustomDatePicker`.
+- A picker that filters as you type is `SearchableSelect`: it owns the input, the panel, the row, the
+  selected marker and the empty line. A `TextInput` with a hand-built panel under it re-decides all five,
+  and the copies disagree about when they close. `hand-search-panel` counts them; two per-row table
+  pickers remain and sit in the baseline, because a table cell is not a form field.
 - Figures: `MetricTile` is the only stat card. It fixes the tile's minimum width, height, label case, value
   size, tone and helper line, so a row of numbers lines up across screens. A local `statCard` / `metricCard` /
   `kpiCard` style drifts from it on every one of those, and the `bespoke-stat-card` check counts a bordered

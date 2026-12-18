@@ -1,4 +1,4 @@
-import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Bold, Regular, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha, Bold, Regular, Semibold } from '../../constants/theme';
 import { StyleSheet } from 'react-native';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
@@ -15,11 +15,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   toggleGroup: { flexDirection: 'row', height: 44, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   toggleBtn: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
   toggleText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  
-  dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: Spacing.xs, maxHeight: 220, zIndex: 9999, ...Shadows.modal, overflow: 'hidden' },
-  dropdownItem: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  dropdownItemText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 
   fieldShell: { position: 'relative' },
   fill: { flex: 1, zIndex: 1000 },

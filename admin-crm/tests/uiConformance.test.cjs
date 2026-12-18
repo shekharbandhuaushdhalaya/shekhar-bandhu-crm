@@ -197,3 +197,15 @@ test('danger-tone asks for the variant, not a colour', () => {
   assert.equal(count('<WorkspaceButton label="Delete" variant="tint" color={colors.danger} />'), 0, 'a soft destructive control has no variant');
   assert.equal(count('<Text style={{ color: colors.danger }}>Overdue</Text>'), 0, 'text is not a control');
 });
+
+test('hand-search-panel asks for SearchableSelect', () => {
+  const { count } = RULES['hand-search-panel'];
+  const handBuilt = `
+    <TextInput placeholder="Search material..." value={q} onChangeText={setQ} />
+    {open && <View style={styles.rowDropdown}><Text>SKU</Text></View>}
+  `;
+  assert.equal(count(handBuilt), 1);
+  assert.equal(count(`<SearchableSelect options={[]} placeholder="Search material" open={false} onToggleOpen={() => {}} />`), 0);
+  assert.equal(count(`<TextInput placeholder="Search material" />`), 0, 'no panel, no picker');
+  assert.equal(count(`<View style={styles.rowDropdown} />`), 0, 'a panel with no input is a menu, not a picker');
+});

@@ -6,9 +6,10 @@ import { AppText as Text } from '../../../components/AppText';
 import { Money } from '../../../components/Money';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { FormField } from '../../../components/FormField';
-import { LightColors, NumericText, Radius, Semibold, Shadows, Spacing, Typography, withAlpha } from '../../../constants/theme';
+import { SearchableSelect } from '../../../components/SearchableSelect';
+import { LightColors, NumericText, Radius, Semibold, Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { api } from '../../../utils/api';
-import { formatDate, formatMoneyAuto } from '../../../utils/format';
+import { formatDate, formatMoneyAuto, formatMoneyCompact } from '../../../utils/format';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { useNow } from '../../../utils/useNow';
 import { ResponsiveSelect, type SelectOption } from '../../../components/ResponsiveSelect';
@@ -249,32 +250,30 @@ function CreateCreditNoteBody({ visible, onClose }: CreateCreditNoteProps) {
 
             {/* Party Selection Autocomplete */}
             <View style={styles.filterBarTop}>
-              <FormField label={`${partyType} Name`} required>
-                <TextInput
-                  placeholder={`Search ${partyType.toLowerCase()}...`}
-                  placeholderTextColor={colors.text.muted}
-                  value={partyName}
-                  onChangeText={(txt) => {
+              <FormField label={`${partyType} Name`} required layer={1000}>
+                <SearchableSelect
+                  options={filteredParties.slice(0, 5).map(p => ({
+                    value: p._id || '',
+                    label: p.company || p.displayName || p.name || '',
+                    sublabel: `Outstanding balance: ${formatMoneyCompact(p.regularBalance || 0)}`,
+                  }))}
+                  query={partyName}
+                  onQueryChange={txt => {
                     setPartyName(txt);
                     const exact = parties.find(p => (p.company || p.name || '').toLowerCase() === txt.trim().toLowerCase());
-                    if (exact) setPartyId(exact._id || ''); else setPartyId('');
+                    setPartyId(exact?._id || '');
                     setShowPartyDropdown(true);
                   }}
-                  onFocus={() => setShowPartyDropdown(true)}
+                  onSelect={option => {
+                    const chosen = parties.find(p => p._id === option.value);
+                    if (chosen) void handleSelectParty(chosen);
+                  }}
+                  open={showPartyDropdown}
+                  onToggleOpen={setShowPartyDropdown}
+                  placeholder={`Search ${partyType.toLowerCase()}`}
+                  accessibilityLabel={`Search ${partyType.toLowerCase()}`}
                 />
               </FormField>
-              {showPartyDropdown && filteredParties.length > 0 && (
-                <View style={styles.dropdownList}>
-                  {filteredParties.slice(0, 5).map((p) => (
-                    <TouchableOpacity key={p._id} style={styles.dropdownItem} onPress={() => handleSelectParty(p)}>
-                      <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
-                      <Text style={styles.dropdownItemSub}>
-                        Outstanding Balance: <Money value={p.regularBalance || 0} compact />
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
             </View>
 
             {/* GST Statutory Reason Selector */}
@@ -379,11 +378,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   blockSpacing: { marginBottom: Spacing.lg },
   cardSurface: { backgroundColor: colors.bg.card },
   chipRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.sm },
-  dropdownItem: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  dropdownItemSub: { ...NumericText, ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  dropdownItemText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: Spacing.xs, maxHeight: 150, zIndex: 9999, ...Shadows.floating },
-  fieldRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, height: 44 },
+          fieldRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, height: 44 },
   filterBarTop: { zIndex: 2000, position: 'relative', marginBottom: Spacing.lg },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
   label: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },

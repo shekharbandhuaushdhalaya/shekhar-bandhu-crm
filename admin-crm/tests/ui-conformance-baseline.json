@@ -44,5 +44,9 @@
   "direct-palette": {},
   "hand-screen-frame": {},
   "action-label-case": {},
-  "hard-coded-colour": {}
+  "hard-coded-colour": {},
+  "hand-search-panel": {
+    "features/invoices/purchase/modals/PurchaseInvoiceItemsCard.tsx": 1,
+    "features/sales-crm/SampleModal.tsx": 1
+  }
 }

@@ -359,6 +359,15 @@ const RULES = {
   // `variant="primary"` plus a danger colour is `variant="danger"` spelled the long way, and a
   // danger variant that repeats the colour says nothing. Soft destructive controls (`tint`,
   // `secondary`) keep their colour because no variant expresses them.
+  // A search input with a hand-built panel under it is a picker: the input, the filtering, the
+  // empty row and the keyboard handling all get re-decided, and each copy closes on a different
+  // event. `SearchableSelect` owns that whole shape.
+  'hand-search-panel': {
+    message: 'A type-ahead picker is SearchableSelect, not a TextInput with a local dropdown panel.',
+    extensions: ['.tsx'],
+    count: t => (/SearchableSelect/.test(t) ? 0
+      : (/placeholder=\{?[`"'][^"'`]*[Ss]earch/.test(t) && /\bstyles\.\w*(?:[Dd]ropdown|[Rr]esults)\w*/.test(t) ? 1 : 0)),
+  },
   'danger-tone': {
     message: 'A destructive button is variant="danger": drop the colour override, and do not spell danger as primary.',
     extensions: ['.tsx'],
