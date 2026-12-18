@@ -2077,3 +2077,68 @@ different things:
 So the remaining work is per route: find the endpoint whose response the user
 waits on, and page it. That is not a sweep, and the cap means it is not urgent for
 a firm of any size this product has today.
+
+## 2026-12-10 (latest) — re-measured after the picker and filter passes
+
+Measured on `ws/w38-toolbar-filters` at `48beeca4`, with W37 (`ws/w37-shared-picker`) stacked underneath. Every number below is from this tree; rows that closed since the previous section are marked so rather than dropped.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npx eslint .` (client) | 0 errors, 0 warnings |
+| `node scripts/test-frontend.cjs` (client) | 367 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | 54 rules; every rule at zero except `hand-search-panel` 2 in 2 files, on its baseline |
+| `node scripts/dead-exports.cjs` | none |
+| `npx jest --runInBand` (server) | 374 suites, 2,226 tests, 0 fail |
+
+### Shape, measured
+
+92 screen files, of which 21 are `RouteScreen_*`; 24 feature directories; 49 shared components. Server: 132 route files across 15 domains, 118 models, 67 services, 378 test files.
+
+### Closed since the previous section
+
+| Was | Now |
+|---|---|
+| `Money` used 0 times, so amount cells printed `formatMoney` into plain `Text` | 135 uses; `fontWeight` literals 1,028 → **0** and `styles.formLabel` 112 → **0** went with the same passes |
+| `: any` 770 / `as any` 236 in the client | **0 / 0** |
+| `screen-too-long` 14 in 14 files | **0** |
+| Eight hand-built type-ahead panels across the app | 11 files on `SearchableSelect`; two per-row table pickers remain, baselined in `hand-search-panel` |
+| Five hand-built toolbar filter menus on four screens | 11 files on `FilterDropdown`; `hand-filter-menu` reads 0 |
+| `dead-style-key` could not be trusted: any file that said `styles.` without importing a sheet was counted as a consumer of every sheet | 29 dead keys deleted across seven sheets once the last reader left; rule reads 0 |
+
+The last row is the one worth remembering. The rule was not wrong about the keys it reported; it was blind to the ones a single unrelated screen hid. Two of those screens were the picker and filter copies — the duplication was literally masking the dead code.
+
+### Missing or misaligned code — ranked by cost of leaving it
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 83 dialogs pass a hand-built `footer` to `AppModal` across 61 files. Cancel/confirm order, destructive styling and busy state are per-dialog decisions, so two dialogs in one flow can disagree. | `grep -rho "footer="` = 83; `AppModal` in 61 files | `ModalForm` on `AppModal` with `title`, `footer` (confirm/cancel), `busy`, `destructive` |
+| 2 | 334 `<TouchableOpacity>` against 229 `<WorkspaceButton>`. Rows and icon buttons are legitimately pressables; labelled actions are not, and their padding and disabled treatment still vary by screen. | element counts across `app/`, `features/`, `screens/`, `components/` | Route every labelled action through `WorkspaceButton`; it already covers primary/secondary/ghost/danger/busy |
+| 3 | 124 style keys are declared in three or more sheets: `container` 13×, `title` 12×, `sectionTitle` 11×, `formGroup` 10×, `card` 9×, `label` 9×. Another 100 keys are token concatenations (`rowFlexWrapWrapGapMd`). | script over every `key: {` line in the style modules | A `commonStyles(colors)` module for the shared surface vocabulary; rename concatenations to intent as each file is opened |
+| 4 | `TableSkeleton` covers 9 files while 21 render a `DataTable`; the rest swap a card skeleton for a table on load. | `grep -rl TableSkeleton` = 9 vs `<DataTable` = 21 | Adopt `TableSkeleton` wherever `DataTable` is used |
+| 5 | Server: 369 mutating route registrations against 278 `validate(` calls. Not all of the difference is gap — some routes validate in shared middleware — but it bounds the work, and the rest is where a bad payload reaches a model. | `grep -rn "router\.\(post\|put\|patch\|delete\)(" routes` = 369; `validate(` = 278 | Add the missing schemas route by route as each is touched; a ratchet on the ratio keeps it moving one way |
+| 6 | 555 awaited `find(` calls against 206 `limit(`. Unbounded reads are fine for reference tables and wrong for anything that grows with invoices. | `find(` vs `limit(` in `routes/` + `services/` | Pay down per route, starting with ledger and stock-trace queries |
+| 7 | 1 raw `res.status(500)` remains. | `grep -rn "res.status(500)" routes` = 1 | Replace with `sendInternalError` |
+| 8 | Two per-row pickers still pair a `TextInput` with a local panel (purchase invoice line item, sample product field). Both search the server rather than an in-memory list, and both sit inside a table cell whose width the panel must respect. | `hand-search-panel` = 2, baselined | Decide whether a table cell gets the shared picker or keeps a lighter one; either way, one implementation, not two |
+
+### What is *not* a gap (verified, do not redo)
+
+- Route auth: `__tests__/routeAuthCoverage.test.js` scans every registration and fails on any route that is neither guarded nor in `routeAuthAllowlist.json` with a written reason. 713 `authorize` references across 642 registrations.
+- Client typing: no `: any` and no `as any` outside tests.
+- Long screens: none over the ceiling.
+- Colour, spacing, radius, weight, currency, date and alpha tokens: every conformance rule that guards them reads 0.
+- Print escaping, `console` statements, direct `fetch` in the client, raw `Modal`/`Alert`, hand-built tabs and status badges: 0.
+
+### UI: modern and minimal — what is left, in order
+
+The visual language is already restrained: one accent, warm neutrals, no card shadows, an 8-step type scale, tabular figures in money, dark mode that follows the OS. What still reads as dated is *not* colour or type — it is that the same control is assembled differently in two places.
+
+1. **`ModalForm` (#1).** Dialogs are where the product feels least finished, and there are 83 of them. One footer component fixes confirm order, destructive tone and busy state in a single move.
+2. **Labelled actions through `WorkspaceButton` (#2).** Second-largest population, and the fix is mechanical: the variants already exist.
+3. **One table, one skeleton (#4).** Loading a list should not change shape when data arrives.
+4. **Delete the shared style vocabulary (#3).** 124 duplicated keys and 100 generated names are 224 places where two screens can drift.
+5. **Server payload validation (#5) and bounded reads (#6).** Not visual, but the two findings most likely to produce a wrong number on screen.
+
+What to delete rather than restyle: the per-dialog footers, the duplicated style vocabulary, and the last two local picker panels. Each is a place where two screens can disagree, which is the whole of what "dated" has meant in this codebase.
