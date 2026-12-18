@@ -2370,3 +2370,42 @@ makes that decision cheap.
 2. **23 list sites.** Mechanical caps plus client pagination.
 3. **`hand-search-panel`** — two per-row pickers, baselined with a reason.
 
+## W48 — GST returns are a correctness problem, not a performance one
+
+GST returns are what the CA files, so a wrong figure is a filing amendment and a slow page is nothing. That
+reorders the work: the unbounded-read framing was mostly wrong here, and the real defect was arithmetic.
+
+### The finding
+
+Every total in GSTR-1 and GSTR-3B was a raw floating-point sum. On a fixture that is entirely realistic —
+₹1000.00, ₹0.10 and ₹200.30 on three invoices, one credit note at ₹100.10 and one debit note at ₹50.05 — the
+net figures come out as `1150.3500000000001` and `103.61999999999999`. The CSV export printed `.toFixed(2)`
+while the JSON returned the raw float, so the screen and the download could disagree in the last place.
+
+### The fix
+
+`services/gstReturnService.js` sums integer paise and converts back once, at the boundary. Every figure in
+both returns — totals, net adjustments, per-row values, the draft export — is now a whole number of paise.
+
+`__tests__/gstReturnsPaise.test.js` computes the expected figures **by hand from the return's own rules**
+rather than snapshotting the code, so it is an independent oracle:
+
+| | Hand-computed | Floating point would give |
+| --- | --- | --- |
+| Net taxable value | 1150.35 | 1150.3500000000001 |
+| Net CGST | 103.62 | 103.61999999999999 |
+| GSTR-3B net payable | 89.98 | 89.98000000000002 |
+
+One test walks the whole response and fails if any number is not a whole paise, so a new field cannot be
+added without the same rule.
+
+The rules that decide *what* to sum are unchanged, and the eighteen existing GST tests passed untouched
+through the refactor — which is what makes the arithmetic change safe to trust.
+
+### The reads
+
+The four GSTR reads (and three export reads) carry `unbounded-ok:` with a reason: the reporting period is
+mandatory, `resolveGstPeriod` rejects a missing or invalid month before any read, so they are bounded by one
+month rather than by firm age. An export must be complete for its period; a cap there would file a truncated
+return. Ratchet: 82 → 76.
+

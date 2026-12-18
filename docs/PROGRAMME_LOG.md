@@ -1498,3 +1498,17 @@ documents in a real MongoDB — eight scenarios including a second tenant. Basel
 
 Verification: 33 ledger tests + 5 route tests pass, eslint clean, full server suite in the background log.
 
+## W48 — GST returns summed in paise
+
+GST is filed, so the question changed from "is this slow" to "is this right". It was not right in the last
+place: the totals were raw float sums, and on a realistic fixture the net figures came out as
+`1150.3500000000001` and `103.61999999999999`, with the CSV rounding and the JSON not.
+
+All figures now sum integer paise in `services/gstReturnService.js`, and a hand-computed oracle test asserts
+the arithmetic instead of snapshotting it. A second test fails if any figure in either return is not a whole
+paise. The eighteen existing GST tests passed unchanged, which is the evidence the refactor did not move any
+number that was already right.
+
+The GSTR reads keep their mandatory-period reason rather than gaining a cap: an export must be complete.
+Ratchet 82 -> 76.
+

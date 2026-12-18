@@ -22,7 +22,7 @@
     }
   },
   "totals": {
-    "total": 59,
+    "total": 53,
     "per": {
       "routes/analytics/analytics.js": 6,
       "routes/analytics/demandForecasting.js": 2,
@@ -32,7 +32,6 @@
       "routes/crm/medicalReps/roi.js": 3,
       "routes/crm/mrFieldIntelligence.js": 6,
       "routes/finance/financialReports.js": 4,
-      "routes/finance/gstReturns.js": 6,
       "routes/finance/payments.js": 1,
       "routes/finance/tally.js": 2,
       "routes/finance/tdsTcs.js": 1,
