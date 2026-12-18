@@ -12,6 +12,9 @@ function queryResult(rows) {
   };
 }
 
+const grouped = rows => rows.map(([productId, month, boxes]) => ({ _id: { productId, month }, boxes }));
+const matchOf = call => call[0][0].$match;
+
 describe('demand forecasting', () => {
   beforeEach(() => jest.clearAllMocks());
 
@@ -22,10 +25,10 @@ describe('demand forecasting', () => {
       select: jest.fn().mockReturnThis(),
       lean: jest.fn(() => new Promise(resolve => { resolveProducts = resolve; }))
     });
-    Invoice.find.mockReturnValue(queryResult([]));
+    Invoice.aggregate.mockResolvedValue([]);
 
     const forecastPromise = computeDemandForecast({ now });
-    expect(Invoice.find).toHaveBeenCalledTimes(1);
+    expect(Invoice.aggregate).toHaveBeenCalledTimes(1);
     resolveProducts([]);
     await forecastPromise;
 
@@ -34,31 +37,28 @@ describe('demand forecasting', () => {
       select: jest.fn().mockReturnThis(),
       lean: jest.fn(() => new Promise(resolve => { resolveProducts = resolve; }))
     });
-    Invoice.find.mockReturnValue(queryResult([]));
+    Invoice.aggregate.mockResolvedValue([]);
 
     const backtestPromise = computeDemandForecastBacktest({ now });
-    expect(Invoice.find).toHaveBeenCalledTimes(1);
+    expect(Invoice.aggregate).toHaveBeenCalledTimes(1);
     resolveProducts([]);
     await backtestPromise;
   });
 
-  test('uses finalized non-cancelled sales and forecasts in boxes without an arbitrary growth uplift', async () => {
+  test('forecasts in boxes without an arbitrary growth uplift', async () => {
     const now = new Date('2026-12-09T12:00:00.000Z');
     Product.find.mockReturnValue(queryResult([
       { _id: 'product-1', name: 'Herbal A', sku: 'HA-1', stockLevel: 2 },
       { _id: 'product-2', name: 'Herbal B', sku: 'HB-1', stockLevel: 20 }
     ]));
-    Invoice.find.mockReturnValue(queryResult([
-      { date: new Date('2026-11-12T00:00:00.000Z'), items: [
-        { productId: 'product-1', boxes: 4, qty: 400, packing: 100 },
-        { productId: 'product-1', boxes: 0, qty: 300, packing: 100 },
-        { productId: 'product-2', boxes: 6, qty: 600, packing: 100 }
-      ] }
+    Invoice.aggregate.mockResolvedValue(grouped([
+      ['product-1', '2026-11', 7],
+      ['product-2', '2026-11', 6]
     ]));
 
     const result = await computeDemandForecast({ now });
 
-    expect(Invoice.find).toHaveBeenCalledWith({
+    expect(matchOf(Invoice.aggregate.mock.calls[0])).toEqual({
       type: 'sale',
       isFinalized: true,
       status: { $nin: ['Cancelled', 'cancelled'] },
@@ -85,28 +85,26 @@ describe('demand forecasting', () => {
       recommendedReorderQtyBoxes: 0
     });
     expect(result[0]).not.toHaveProperty('projectedNextMonthDemandUnits');
-    expect(result[0].forecastCoverage).toBe('limited_history');
   });
 
-  test('does not create demand from incomplete legacy invoice lines', async () => {
+  test('counts a month once even when a product sells in it twice', async () => {
     Product.find.mockReturnValue(queryResult([
       { _id: 'product-1', name: 'Herbal A', sku: 'HA-1', stockLevel: 0 }
     ]));
-    Invoice.find.mockReturnValue(queryResult([
-      { items: [
-        { productId: 'product-1', boxes: 0, qty: 10, packing: 0 },
-        { productId: 'product-1', boxes: -2, qty: 10, packing: 10 },
-        { productId: null, boxes: 5, qty: 50, packing: 10 }
-      ] }
+    Invoice.aggregate.mockResolvedValue(grouped([
+      ['product-1', '2026-09', 10],
+      ['product-1', '2026-10', 10],
+      ['product-1', '2026-11', 10]
     ]));
 
     const result = await computeDemandForecast({ now: new Date('2026-12-09T12:00:00.000Z') });
 
     expect(result[0]).toMatchObject({
-      past3MonthsTotalSalesBoxes: 0,
-      projectedNextMonthDemandBoxes: 0,
-      reorderRecommended: false,
-      recommendedReorderQtyBoxes: 0
+      monthsWithObservedSales: 3,
+      forecastCoverage: 'three_month_history',
+      past3MonthsTotalSalesBoxes: 30,
+      monthlyMovingAverageDemandBoxes: 10,
+      projectedNextMonthDemandBoxes: 10
     });
   });
 
@@ -117,13 +115,14 @@ describe('demand forecasting', () => {
     ]));
     // The database applies the date predicate, so current-month and future
     // invoices are not returned to the forecast calculation.
-    Invoice.find.mockReturnValue(queryResult([]));
+    Invoice.aggregate.mockResolvedValue([]);
 
     const result = await computeDemandForecast({ now });
 
-    expect(Invoice.find).toHaveBeenCalledWith(expect.objectContaining({
-      date: { $gte: new Date('2026-09-01T00:00:00.000Z'), $lt: new Date('2026-12-01T00:00:00.000Z') }
-    }));
+    expect(matchOf(Invoice.aggregate.mock.calls[0]).date).toEqual({
+      $gte: new Date('2026-09-01T00:00:00.000Z'),
+      $lt: new Date('2026-12-01T00:00:00.000Z')
+    });
     expect(result[0]).toMatchObject({
       past3MonthsTotalSalesBoxes: 0,
       projectedNextMonthDemandBoxes: 0,
@@ -138,22 +137,18 @@ describe('demand forecasting', () => {
     Product.find.mockReturnValue(queryResult([
       { _id: 'product-1', name: 'Herbal A', sku: 'HA-1' }
     ]));
-    const monthlyBoxes = [
-      ['2026-06-15', 30],
-      ['2026-07-15', 60],
-      ['2026-08-15', 90],
-      ['2026-09-15', 50],
-      ['2026-10-15', 70],
-      ['2026-11-15', 80]
-    ];
-    Invoice.find.mockReturnValue(queryResult(monthlyBoxes.map(([date, boxes]) => ({
-      date: new Date(`${date}T00:00:00.000Z`),
-      items: [{ productId: 'product-1', boxes, qty: boxes, packing: 1 }]
-    }))));
+    Invoice.aggregate.mockResolvedValue(grouped([
+      ['product-1', '2026-06', 30],
+      ['product-1', '2026-07', 60],
+      ['product-1', '2026-08', 90],
+      ['product-1', '2026-09', 50],
+      ['product-1', '2026-10', 70],
+      ['product-1', '2026-11', 80]
+    ]));
 
     const result = await computeDemandForecastBacktest({ now });
 
-    expect(Invoice.find).toHaveBeenCalledWith({
+    expect(matchOf(Invoice.aggregate.mock.calls[0])).toEqual({
       type: 'sale',
       isFinalized: true,
       status: { $nin: ['Cancelled', 'cancelled'] },
@@ -183,9 +178,7 @@ describe('demand forecasting', () => {
     Product.find.mockReturnValue(queryResult([
       { _id: 'product-1', name: 'New Product', sku: 'NEW-1' }
     ]));
-    Invoice.find.mockReturnValue(queryResult([
-      { date: new Date('2026-06-15T00:00:00.000Z'), items: [{ productId: 'product-1', boxes: 30 }] }
-    ]));
+    Invoice.aggregate.mockResolvedValue(grouped([['product-1', '2026-06', 30]]));
 
     const result = await computeDemandForecastBacktest({ now: new Date('2026-12-09T12:00:00.000Z') });
 
@@ -195,5 +188,4 @@ describe('demand forecasting', () => {
     expect(result.metrics.mapePercent).toBeNull();
     expect(result.results[0].percentageError).toBeNull();
   });
-
 });

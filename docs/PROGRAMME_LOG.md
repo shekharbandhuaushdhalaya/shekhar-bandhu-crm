@@ -1569,3 +1569,13 @@ gives a number that looks right and is not.
 
 32 -> 28 totals, list still 0.
 
+## W54 — the demand table is built by the database
+
+The forecast and its backtest read every invoice line in a window to build boxes-per-product-per-month. That
+table is a `$unwind` + `$group` now; the moving average stays in JS over a few dozen rows. The box rule
+(persisted count, else units over packing) exists twice on purpose - spec and query - with a parity test
+holding them together, including a legacy line inserted past schema validation because that is the only way
+such a row can exist.
+
+28 -> 26 totals, list still 0.
+

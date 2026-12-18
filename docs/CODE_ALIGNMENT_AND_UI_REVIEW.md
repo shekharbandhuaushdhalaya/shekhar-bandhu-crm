@@ -2581,3 +2581,29 @@ Two things the tests pinned down:
 
 32 → **28** (0 list + 28 totals).
 
+## W54 — the demand table is built by the database
+
+The forecast and its backtest each read every invoice line in a window to build one table: boxes sold per
+product per month. `services/demandForecastService.js` builds that table with `$unwind` + `$group`; the
+moving-average logic stays in JS, where it belongs, and now consumes a few dozen rows instead of every line
+sold in six months.
+
+### The box rule, expressed once
+
+A line's box count is: the persisted `boxes` when it is present and non-zero, otherwise `qty / packing`. That
+rule is business logic, so it exists twice on purpose — as `deriveBoxes()` for the specification and as a
+`$cond` tree for the query — with a parity test over a seeded database holding them together.
+
+Two things the tests found:
+
+- **The schema rejects the rows the rule guards against.** `boxes: -2` and `packing: 0` fail validation
+  ("Boxes cannot be negative", "Packing must be at least 1"), so a legacy line of that shape can only exist in
+  a database written before the rule. The parity test inserts it past validation to prove the guards hold.
+- **`$gt` against `null` is false**, so a malformed quantity derives nothing rather than raising a divide
+  error. That is why the aggregation needs no explicit guard for it.
+
+### The number
+
+28 → **26** (0 list + 26 totals). The older `Model.find` counter stays at 162: it never counted these two
+reads, so this phase pays the hot-collection ratchet without moving that one.
+
