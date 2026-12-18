@@ -6,7 +6,6 @@ const Customer = require('../../models/Customer');
 const Product = require('../../models/Product');
 const InventoryEntry = require('../../models/InventoryEntry');
 const Invoice = require('../../models/Invoice');
-const Payment = require('../../models/Payment');
 const SalesScheme = require('../../models/SalesScheme');
 const SalesReturn = require('../../models/SalesReturn');
 const CommissionRule = require('../../models/CommissionRule');
@@ -74,25 +73,21 @@ const flexSchemas = {
 };
 
 const router = express.Router();
+const { loadDashboardSummary, loadSalesAnalytics } = require('../../services/salesFlexSummaryService');
 const nonExpiredFilter = () => ({ $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gt: new Date() } }] });
 
 router.get('/dashboard', authorize('report:view'), async (req, res) => {
   try {
     const start = req.query.from ? new Date(req.query.from) : new Date(new Date().setHours(0,0,0,0));
     const end = req.query.to ? new Date(req.query.to) : new Date();
-    const [orders, invoices, payments, pendingApprovals, partials] = await Promise.all([
-      Order.find({ createdAt: { $gte: start, $lte: end } }).lean(),
-      Invoice.find({ type: 'sale', date: { $gte: start, $lte: end }, isFinalized: true }).lean(),
-      Payment.find({ type: 'receive', date: { $gte: start, $lte: end } }).lean(),
+    const [summary, pendingApprovals, partials] = await Promise.all([
+      loadDashboardSummary({ start, end }),
       Order.countDocuments({ approvalStatus: 'pending_approval' }),
       Order.countDocuments({ status: 'partially_fulfilled' }),
     ]);
     const bySource = {};
-    for (const order of orders) {
-      const key = order.sourcePersonName || order.mrName || order.sourceType || 'Direct';
-      bySource[key] = money((bySource[key] || 0) + Number(order.totalAmount || 0));
-    }
-    res.json({ period: { start, end }, kpis: { sales: money(invoices.reduce((s,i)=>s+Number(i.amount||0),0)), orders: orders.length, invoices: invoices.length, collections: money(payments.reduce((s,p)=>s+Number(p.amount||0),0)), pendingApprovals, partiallyFulfilled: partials }, bySource });
+    for (const [key, amount] of Object.entries(summary.sourceAmounts)) bySource[key] = money(amount);
+    res.json({ period: { start, end }, kpis: { sales: money(summary.sales), orders: summary.orderCount, invoices: summary.invoiceCount, collections: money(summary.collections), pendingApprovals, partiallyFulfilled: partials }, bySource });
   } catch (error) { sendInternalError(error, req, res); }
 });
 
@@ -341,6 +336,8 @@ router.get('/commissions', authorize('report:view'), async (req, res) => {
   try {
     const from = req.query.from ? new Date(req.query.from) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     const to = req.query.to ? new Date(req.query.to) : new Date();
+    // totals-ok: the ledger's total must cover every order in the period, and the
+    // rate comes from per-person slab rules that a cap would silently truncate
     const orders = await Order.find({ createdAt: { $gte: from, $lte: to }, status: { $nin: ['draft','cancelled'] }, sourcePersonId: { $ne: null } }).lean();
     const rules = await CommissionRule.find({ active: true, validFrom: { $lte: to }, $or: [{ validUntil: null }, { validUntil: { $gte: from } }] }).lean();
     const rows = orders.map(order => {
@@ -415,22 +412,13 @@ router.get('/analytics', authorize('report:view'), async (req, res) => {
   try {
     const from = req.query.from ? new Date(req.query.from) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     const to = req.query.to ? new Date(req.query.to) : new Date();
-    const invoices = await Invoice.find({ type: 'sale', isFinalized: true, date: { $gte: from, $lte: to } }).lean();
-    const byCustomer = {}, byProduct = {};
-    for (const invoice of invoices) {
-      const customerKey = invoice.customerName || 'Unknown';
-      if (!byCustomer[customerKey]) byCustomer[customerKey] = { customer: customerKey, revenue: 0, invoices: 0 };
-      byCustomer[customerKey].revenue = money(byCustomer[customerKey].revenue + Number(invoice.amount || 0));
-      byCustomer[customerKey].invoices += 1;
-      for (const item of invoice.items || []) {
-        const productKey = item.name || String(item.productId || 'Unknown');
-        if (!byProduct[productKey]) byProduct[productKey] = { product: productKey, revenue: 0, qty: 0, freeQty: 0 };
-        byProduct[productKey].revenue = money(byProduct[productKey].revenue + Number(item.rate || 0) * Number(item.qty || item.boxes || 0));
-        byProduct[productKey].qty += Number(item.qty || item.boxes || 0);
-        byProduct[productKey].freeQty += Number(item.freeQty || 0);
-      }
-    }
-    res.json({ from, to, customers: Object.values(byCustomer).sort((a,b) => b.revenue - a.revenue), products: Object.values(byProduct).sort((a,b) => b.revenue - a.revenue) });
+    const { customers, products } = await loadSalesAnalytics({ from, to });
+    res.json({
+      from,
+      to,
+      customers: customers.map(row => ({ ...row, revenue: money(row.revenue) })),
+      products: products.map(row => ({ ...row, revenue: money(row.revenue) })),
+    });
   } catch (error) { sendInternalError(error, req, res); }
 });
 

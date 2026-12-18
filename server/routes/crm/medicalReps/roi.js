@@ -45,6 +45,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(Medical
       ...(docIds.length ? [{ prescribingDoctorId: { $in: docIds } }] : []),
       ...(docNames.length ? [{ doctorName: { $in: docNames } }] : [])
     ];
+    // unbounded-ok: the doctor list above bounds the ids and names this matches
     const invoiceQuery = doctorInvoiceMatch.length
       ? Invoice.find({
           type: 'sale',
@@ -143,21 +144,33 @@ router.get('/analytics/leaderboard', authorize('mr:view'), requireMrOrganization
   }
 });router.get('/analytics/territory-heatmap', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
-    const visits = await MrVisit.find({ status: { $in: ['checked_in', 'checked_out'] } }).lean();
-
-    const cityMap = new Map();
-    visits.forEach(v => {
-      const city = v.city || 'Varanasi';
-      if (!cityMap.has(city)) {
-        cityMap.set(city, { city, totalVisits: 0, totalOrdersAmount: 0, coordinates: [] });
-      }
-      const item = cityMap.get(city);
-      item.totalVisits++;
-      item.totalOrdersAmount += (v.orderAmount || 0);
-      if (v.latitude && v.longitude) {
-        item.coordinates.push({ lat: v.latitude, lng: v.longitude });
-      }
-    });
+    // One row per city: how many visits, what they were worth, and where they
+    // were. The whole visit history never needs to leave the database for this.
+    const cities = await MrVisit.aggregate([
+      { $match: { status: { $in: ['checked_in', 'checked_out'] } } },
+      {
+        $group: {
+          _id: { $cond: [{ $gt: [{ $strLenCP: { $ifNull: ['$city', ''] } }, 0] }, '$city', 'Varanasi'] },
+          totalVisits: { $sum: 1 },
+          totalOrdersAmount: { $sum: { $convert: { input: { $ifNull: ['$orderAmount', 0] }, to: 'double', onError: 0, onNull: 0 } } },
+          coordinates: {
+            $push: {
+              $cond: [
+                { $and: [{ $ne: [{ $ifNull: ['$latitude', null] }, null] }, { $ne: [{ $ifNull: ['$longitude', null] }, null] }] },
+                { lat: '$latitude', lng: '$longitude' },
+                '$$REMOVE',
+              ],
+            },
+          },
+        },
+      },
+    ]);
+    const cityMap = new Map(cities.map(city => [city._id, {
+      city: city._id,
+      totalVisits: city.totalVisits,
+      totalOrdersAmount: city.totalOrdersAmount,
+      coordinates: city.coordinates,
+    }]));
 
     const heatmapData = Array.from(cityMap.values()).map(c => ({
       ...c,

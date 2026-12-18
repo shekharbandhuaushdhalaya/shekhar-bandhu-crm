@@ -2662,3 +2662,37 @@ those shapes can exist, and exactly the shapes the count has to tolerate.
 20 → **14** (0 list + 14 totals). The older `Model.find` counter drops 162 → 161 for the first time, because
 the Rx panel's list read is now bounded by a page.
 
+## W57 — the sales dashboards add up in the database
+
+Four handlers folded a period of orders, invoices and payments into maps in Node. Each fold is a `$group` now.
+
+- `/sales/dashboard` — orders credited to a person, then a source type, then `Direct`; invoice and collection
+  totals. One group per table instead of three full reads.
+- `/sales/analytics` — the by-customer and by-product tables. The product table unwinds the invoice items and
+  sums rate × units per product.
+- `/sales-targets/commission` — invoice value per agent, keyed on the agent id when present and the typed name
+  otherwise.
+- `/crm/medical-reps/analytics/territory-heatmap` — visits grouped by city with counts, order value and the
+  coordinates that have them.
+
+### The fallback that a zero breaks
+
+`Number(item.qty || item.boxes || 0)` is not the same as "use qty if it exists". A stored `qty: 0` is falsy, so
+the old code fell through to the box count. `$ifNull` does not: zero is not null, so the first version of the
+aggregation reported zero revenue for every line that carried boxes and a zeroed quantity. The parity test
+caught it on the first run, and the expression is a `$cond` on `$ne: [qty, 0]` now.
+
+The same shape appears in the order source key: `sourcePersonName || mrName || sourceType || 'Direct'` needs
+`$strLenCP > 0` checks, not `$ifNull`, because an empty string is set but useless.
+
+### What was marked instead
+
+- `roi.js` doctor-scoped invoice read — bounded by the doctor list read above it.
+- `salesFlex.js` commission ledger — `totals-ok`. The total must cover every order in the period, and the rate
+  comes from per-person slab rules; a cap would silently truncate a payable figure. That is the one place in
+  this file where a cap would be wrong rather than expensive.
+
+### The number
+
+14 → **7** (0 list + 7 totals). The older `Model.find` counter drops 161 → 157.
+

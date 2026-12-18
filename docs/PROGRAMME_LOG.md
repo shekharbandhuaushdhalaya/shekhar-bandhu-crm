@@ -1597,3 +1597,15 @@ the one whose window has no default ceiling, so it needed the aggregation rather
 
 20 -> 14 totals, list still 0. The older Model.find counter finally moves: 162 -> 161.
 
+## W57 — the sales dashboards add up in the database
+
+Dashboard, analytics, commission report and territory heatmap now group in the database. The parity test caught
+a real bug in the first version: `qty || boxes` treats a stored zero as absent, `$ifNull` does not, so box-only
+lines reported zero revenue until the expression became a $cond on $ne: [qty, 0]. The order source key needed
+the same treatment ($strLenCP > 0 rather than $ifNull).
+
+The commission ledger is marked totals-ok: its total must cover every order, and the rate depends on per-person
+slab rules a cap would truncate.
+
+14 -> 7 totals, list still 0. Older counter 161 -> 157.
+
