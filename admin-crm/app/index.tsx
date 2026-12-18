@@ -252,7 +252,7 @@ export default function DashboardScreen() {
     [allSales, allPurchases, allCreditNotes, salesDateRange]
   );
   const grossProfit = financialSummary.grossProfit;
-  const salesPeriodLabel = salesDateRange === 'thisMonth' ? 'This Month' : salesDateRange === 'lastMonth' ? 'Last Month' : 'This Quarter';
+  const salesPeriodLabel = salesDateRange === 'thisMonth' ? 'this month' : salesDateRange === 'lastMonth' ? 'last month' : 'this quarter';
   const greetingName = user?.name?.split(' ')[0] || 'Team';
   const todayLabel = formatDate(new Date(), 'longWeekday');
 

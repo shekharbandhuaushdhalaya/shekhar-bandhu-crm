@@ -177,7 +177,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                   <Ionicons name="cloud-download-outline" size={16} color={colors.onPrimary} />
                 )}
                 <Text style={styles.phActionTextPrimary}>
-                  {importingAll ? 'Importing All...' : 'Import All Monograph Ingredients'}
+                  {importingAll ? 'Importing all...' : 'Import all monograph ingredients'}
                 </Text>
               </TouchableOpacity>
             </View>

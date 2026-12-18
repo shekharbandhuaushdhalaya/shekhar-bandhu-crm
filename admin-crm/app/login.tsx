@@ -279,7 +279,7 @@ export default function LoginScreen() {
                       <ActivityIndicator color={colors.onPrimary} size="small" />
                     ) : (
                       <>
-                        <Text style={styles.loginBtnText}>Sign In</Text>
+                        <Text style={styles.loginBtnText}>Sign in</Text>
                         <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} style={styles.marginLeftTight} />
                       </>
                     )}
@@ -324,7 +324,7 @@ export default function LoginScreen() {
                       <ActivityIndicator color={colors.onPrimary} size="small" />
                     ) : (
                       <>
-                        <Text style={styles.loginBtnText}>Verify & Sign In</Text>
+                        <Text style={styles.loginBtnText}>Verify & sign in</Text>
                         <Ionicons name="shield-checkmark" size={16} color={colors.onPrimary} style={styles.marginLeftTight} />
                       </>
                     )}

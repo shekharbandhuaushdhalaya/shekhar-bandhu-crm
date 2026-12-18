@@ -16,7 +16,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const router = useRouter();
-  const manufacturingPeriodLabel = dateRange === 'thisMonth' ? 'This Month' : dateRange === 'lastMonth' ? 'Last Month' : 'This Quarter';
+  const manufacturingPeriodLabel = dateRange === 'thisMonth' ? 'this month' : dateRange === 'lastMonth' ? 'last month' : 'this quarter';
   const reconciliation = mfgAnalytics?.materialConsumptionReconciliation;
   const reconciliationError = reconciliation && 'error' in reconciliation ? reconciliation.error : null;
   const reconciliationSummary = reconciliation && !('error' in reconciliation) ? reconciliation : null;
