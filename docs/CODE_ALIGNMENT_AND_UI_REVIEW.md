@@ -2450,3 +2450,33 @@ on the query variable rather than on the find, so the measurement could not see 
 76 → 66 (15 list + 51 totals). The list bucket is now the report internals — ageing, reconciliation,
 analytics — which are totals-shaped and need aggregation, not caps.
 
+## W50 — the ageing report is a query, not a list
+
+Receivables and payables ageing read every open invoice into Node to add up five brackets and sort the
+parties. Nothing in that needs the rows here: the brackets are a `$group`, the order is a `$sort`, the page is
+a `$skip`/`$limit`.
+
+`services/invoiceAgingPipeline.js` runs it in the database. The JS report stays as the specification and the
+parity test seeds a real database and compares both implementations across six cases — cash exclusion, a
+bracket drill-down, sorting by the 90+ column, a second page, and the vendor side where the net total wins.
+
+### Two details that would have been silently wrong
+
+- **The bracket must not move the summary.** `if (bucket && age.bucket !== bucket) continue` sits *after* the
+  summary accumulates, so drilling into 90+ narrows the party list without changing the totals on screen. The
+  first version of the pipeline put the `$match` before the `$facet` and the summary collapsed to one bracket.
+  The parity test caught it.
+- **Two aggregations, not one.** The obvious shape pushes invoice detail inside the `$group`, which makes the
+  result document grow with every open invoice and eventually breaks the 16 MB limit — on a financial report,
+  as a 500. The second aggregation fetches detail only for the parties on the requested page.
+
+### The client was asking for the wrong five
+
+The finance cockpit called `getReceivableAgeing(1, 5)`, then re-sorted those five by 90+ exposure and kept
+five. That shows the most overdue customers *among the five largest balances*, not the most overdue. It now
+asks the report to sort by `b90_plus` and takes the answer as given.
+
+### The number
+
+66 → 64 (13 list + 51 totals).
+

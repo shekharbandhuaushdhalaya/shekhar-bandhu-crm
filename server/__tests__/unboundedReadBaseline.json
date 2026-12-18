@@ -1,13 +1,13 @@
 {
   "list": {
-    "total": 15,
+    "total": 13,
     "per": {
       "routes/crm/medicalReps/fieldOps.js": 1,
       "routes/crm/mrFieldIntelligence.js": 1,
       "routes/crm/mrIncentives.js": 1,
       "routes/finance/creditNotes.js": 1,
       "routes/finance/financialReports.js": 1,
-      "routes/finance/payments.js": 5,
+      "routes/finance/payments.js": 3,
       "routes/portal/portal.js": 2,
       "routes/sales/salesFlex.js": 1,
       "routes/sales/salesIntelligence.js": 2

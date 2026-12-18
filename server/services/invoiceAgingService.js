@@ -39,6 +39,7 @@ function buildInvoiceAgingReport(invoices = [], {
   page,
   limit = 50,
   bucket = null,
+  sort = 'totalOutstanding',
 } = {}) {
   const buckets = ['notDue', 'b0_30', 'b31_60', 'b61_90', 'b90_plus'];
   const summary = Object.fromEntries([...buckets.map(key => [key, 0]), ['totalOutstanding', 0]]);
@@ -96,7 +97,8 @@ function buildInvoiceAgingReport(invoices = [], {
     });
   }
 
-  const rows = [...parties.values()].sort((a, b) => b.totalOutstanding - a.totalOutstanding);
+  const sortKey = buckets.includes(sort) || sort === 'totalOutstanding' ? sort : 'totalOutstanding';
+  const rows = [...parties.values()].sort((a, b) => (b[sortKey] - a[sortKey]) || (b.totalOutstanding - a.totalOutstanding));
   const safeLimit = Math.min(100, Math.max(1, Number.isInteger(limit) ? limit : 50));
   const safePage = Math.max(1, Number.isInteger(page) ? page : 1);
   const result = { summary, [partyType === 'Vendor' ? 'vendors' : 'customers']: page == null ? rows : rows.slice((safePage - 1) * safeLimit, safePage * safeLimit) };

@@ -46,7 +46,8 @@ export default function AccountsHome() {
     if (isRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     const [ageing, payments, filing] = await Promise.allSettled([
-      api.getReceivableAgeing(1, 5),
+      // The five most overdue customers, not the five largest balances re-sorted.
+      api.getReceivableAgeing(1, 5, undefined, undefined, undefined, 'b90_plus'),
       api.getPayments(undefined, undefined, undefined, 'receive', undefined, 1, 5),
       api.getGstFilingStatus(monthPeriod(), 'gstr3b'),
     ]);
@@ -62,10 +63,8 @@ export default function AccountsHome() {
       return;
     }
 
-    const overdue = [...((ageingValue?.customers || []) as AgeingCustomer[])]
-      .filter(customer => Number(customer.totalOutstanding || 0) > 0)
-      .sort((a, b) => Number(b.b90_plus || 0) - Number(a.b90_plus || 0))
-      .slice(0, 5);
+    const overdue = ((ageingValue?.customers || []) as AgeingCustomer[])
+      .filter(customer => Number(customer.totalOutstanding || 0) > 0);
 
     setData({
       ageing: ageingValue?.summary || {},

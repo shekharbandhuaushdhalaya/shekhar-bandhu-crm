@@ -12,7 +12,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { createPaymentAndAllocate, allocateExistingPayment, reversePayment } = require('../../services/paymentPostingService');
 const idempotency = require('../../middleware/requiredIdempotency');
-const { buildInvoiceAgingReport } = require('../../services/invoiceAgingService');
+const { runInvoiceAgingReport } = require('../../services/invoiceAgingPipeline');
 const { reconcilePaymentAllocations } = require('../../services/paymentAllocationReconciliation');
 const { reconcilePartyBalances } = require('../../services/partyBalanceReconciliation');
 const { sendInternalError } = require('../../utils/sendInternalError');
@@ -304,38 +304,57 @@ router.delete('/:id', authorize('payment:create'), idempotency, validate(payment
 });
 
 // GET /api/payments/ageing & GET /api/payments/receivables/ageing — customer receivables ageing.
+// Both ageing reports read the same query shape; only the party side differs.
+const AGEING_SORTS = ['totalOutstanding', 'notDue', 'b0_30', 'b31_60', 'b61_90', 'b90_plus'];
+const AGEING_BUCKETS = AGEING_SORTS.slice(1);
+
+function parseAgeingQuery(req, res) {
+  const { from, to } = req.query;
+  if ((from && !to) || (!from && to)) {
+    res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
+    return null;
+  }
+  const dateFilter = {};
+  if (from && to) {
+    const fromDate = new Date(from);
+    const toDate = new Date(to);
+    if (!Number.isFinite(fromDate.getTime()) || !Number.isFinite(toDate.getTime()) || fromDate > toDate) {
+      res.status(400).json({ error: 'A valid invoice date range is required', code: 'INVALID_DATE_RANGE' });
+      return null;
+    }
+    dateFilter.date = { $gte: fromDate, $lte: toDate };
+  }
+  const window = readListWindow(req, res, { defaultLimit: 50, maxLimit: 100 });
+  if (!window) return null;
+  const bucket = req.query.bucket ? String(req.query.bucket) : null;
+  if (bucket && !AGEING_BUCKETS.includes(bucket)) {
+    res.status(400).json({ error: 'Unknown ageing bracket', code: 'INVALID_AGEING_BUCKET', buckets: AGEING_BUCKETS });
+    return null;
+  }
+  const sort = req.query.sort ? String(req.query.sort) : 'totalOutstanding';
+  if (!AGEING_SORTS.includes(sort)) {
+    res.status(400).json({ error: 'Unknown ageing sort', code: 'INVALID_AGEING_SORT', sortable: AGEING_SORTS });
+    return null;
+  }
+  return { dateFilter, window, bucket, sort };
+}
+
 router.get(['/ageing', '/receivables/ageing'], authorize('payment:view'), async (req, res) => {
   try {
-    const { from, to } = req.query;
-    if ((from && !to) || (!from && to)) {
-      return res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
-    }
-    const dateFilter = {};
-    if (from && to) {
-      const fromDate = new Date(from);
-      const toDate = new Date(to);
-      if (!Number.isFinite(fromDate.getTime()) || !Number.isFinite(toDate.getTime()) || fromDate > toDate) {
-        return res.status(400).json({ error: 'A valid invoice date range is required', code: 'INVALID_DATE_RANGE' });
-      }
-      dateFilter.date = { $gte: fromDate, $lte: toDate };
-    }
-    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = paginated ? Number(req.query.page || 1) : null;
-    const limit = Number(req.query.limit || 50);
-    if (paginated && (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100)) {
-      return res.status(400).json({ error: 'Page and limit must be positive integers; limit cannot exceed 100', code: 'INVALID_PAGINATION' });
-    }
-    const buckets = ['notDue', 'b0_30', 'b31_60', 'b61_90', 'b90_plus'];
-    const bucket = req.query.bucket ? String(req.query.bucket) : null;
-    if (bucket && !buckets.includes(bucket)) {
-      return res.status(400).json({ error: 'Unknown ageing bracket', code: 'INVALID_AGEING_BUCKET', buckets });
-    }
-    const invoices = await Invoice.find({
-      type: 'sale', isFinalized: true, status: { $nin: ['paid', 'cancelled', 'Cancelled'] }, ...dateFilter
-    }).sort({ date: -1 }).lean();
-    return res.json(buildInvoiceAgingReport(invoices, {
-      partyType: 'Customer', now: new Date(), includeCash: !!(req.user && req.user.canAccessCash), page, limit, bucket
-    }));
+    const parsed = parseAgeingQuery(req, res);
+    if (!parsed) return;
+    const report = await runInvoiceAgingReport({
+      partyType: 'Customer',
+      now: new Date(),
+      includeCash: !!(req.user && req.user.canAccessCash),
+      dateFilter: parsed.dateFilter,
+      page: parsed.window.page,
+      limit: parsed.window.limit,
+      bucket: parsed.bucket,
+      sort: parsed.sort,
+    });
+    res.set('X-Total-Count', String(report.total));
+    return res.json(report);
   } catch (err) {
     logger.error('Receivables ageing failed:', err);
     return sendInternalError(err, req, res, { message: 'Unable to calculate receivables ageing' });
@@ -345,31 +364,20 @@ router.get(['/ageing', '/receivables/ageing'], authorize('payment:view'), async 
 // GET /api/payments/payables/ageing — vendor payables ageing.
 router.get('/payables/ageing', authorize('payment:view'), async (req, res) => {
   try {
-    const { from, to } = req.query;
-    if ((from && !to) || (!from && to)) {
-      return res.status(400).json({ error: 'Both from and to dates are required', code: 'INVALID_DATE_RANGE' });
-    }
-    const dateFilter = {};
-    if (from && to) {
-      const fromDate = new Date(from);
-      const toDate = new Date(to);
-      if (!Number.isFinite(fromDate.getTime()) || !Number.isFinite(toDate.getTime()) || fromDate > toDate) {
-        return res.status(400).json({ error: 'A valid invoice date range is required', code: 'INVALID_DATE_RANGE' });
-      }
-      dateFilter.date = { $gte: fromDate, $lte: toDate };
-    }
-    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = paginated ? Number(req.query.page || 1) : null;
-    const limit = Number(req.query.limit || 50);
-    if (paginated && (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100)) {
-      return res.status(400).json({ error: 'Page and limit must be positive integers; limit cannot exceed 100', code: 'INVALID_PAGINATION' });
-    }
-    const invoices = await Invoice.find({
-      type: 'purchase', isFinalized: true, status: { $nin: ['paid', 'cancelled', 'Cancelled'] }, ...dateFilter
-    }).sort({ date: -1 }).lean();
-    return res.json(buildInvoiceAgingReport(invoices, {
-      partyType: 'Vendor', now: new Date(), includeCash: !!(req.user && req.user.canAccessCash), page, limit
-    }));
+    const parsed = parseAgeingQuery(req, res);
+    if (!parsed) return;
+    const report = await runInvoiceAgingReport({
+      partyType: 'Vendor',
+      now: new Date(),
+      includeCash: !!(req.user && req.user.canAccessCash),
+      dateFilter: parsed.dateFilter,
+      page: parsed.window.page,
+      limit: parsed.window.limit,
+      bucket: parsed.bucket,
+      sort: parsed.sort,
+    });
+    res.set('X-Total-Count', String(report.total));
+    return res.json(report);
   } catch (err) {
     logger.error('Payables ageing failed:', err);
     return sendInternalError(err, req, res, { message: 'Unable to calculate payables ageing' });

@@ -1528,3 +1528,13 @@ endpoint.
 
 Ratchet 76 -> 66.
 
+## W50 — the ageing report is a query, not a list
+
+Receivables and payables ageing now run as an aggregation; the JS report stays as the specification and a
+parity test compares both over a seeded database. The bracket filter had to move inside the facet (the summary
+covers every invoice) and the invoice detail needs its own query (the result document must not grow with the
+number of open invoices). The finance cockpit was showing the most overdue customers among the five largest
+balances; it now asks for the five most overdue.
+
+Ratchet 66 -> 64.
+
