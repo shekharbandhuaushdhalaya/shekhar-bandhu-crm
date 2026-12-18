@@ -271,13 +271,15 @@ function DataTableInner<T>({
     ListFooterComponent: renderFooter,
   };
 
-  const listComponent = embedded ? <FlatList {...listProps} nestedScrollEnabled /> : <FlatList {...listProps} />;
+  // Embedded means "inside a page that already scrolls": the table takes its content height and
+  // leaves the vertical scrolling to the parent, so a detail table never grows a second scrollbar.
+  const listComponent = embedded ? <FlatList {...listProps} scrollEnabled={false} /> : <FlatList {...listProps} />;
 
   return (
     <View style={[
       styles.container, 
       { backgroundColor: useCardLayout ? 'transparent' : colors.bg.card, borderColor: 'transparent' },
-      embedded && (data.length === 0 ? { flex: 0, minHeight: 240 } : { flex: 0, height: 420 }), 
+      embedded && { flex: 0, minHeight: data.length === 0 ? 240 : undefined }, 
       containerStyle
     ]}>
       {useCardLayout ? listComponent : (

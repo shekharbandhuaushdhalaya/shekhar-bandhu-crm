@@ -206,7 +206,7 @@ export default function AgeingScreen() {
           </View>
 
           {/* Invoices List */}
-          {cust.invoices.length > 0 ? <DataTable data={cust.invoices} embedded minWidth={640} containerStyle={{ height: Math.min(360, 58 + cust.invoices.length * 70), borderWidth: 0, borderRadius: 0 }} keyExtractor={(inv: ReceivableAgeingInvoice) => inv._id}
+          {cust.invoices.length > 0 ? <DataTable data={cust.invoices} embedded minWidth={640} containerStyle={{ borderWidth: 0, borderRadius: 0 }} keyExtractor={(inv: ReceivableAgeingInvoice) => inv._id}
             columns={[
               { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: ReceivableAgeingInvoice) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
               { key: 'age', title: 'Age', flex: 1.5, render: (inv: ReceivableAgeingInvoice) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },

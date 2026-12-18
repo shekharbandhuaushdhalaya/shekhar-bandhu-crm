@@ -1106,3 +1106,20 @@ The last misalignment was structural. `primaryAction` is the create action in ev
 Workspace turned it into a toggle: `New sale` became `Close quick sale` while the panel was open. The
 create button is now always `New sale`, and the Quick sale panel carries its own close control in the
 `Panel` header `action` slot, where a panel's dismiss belongs.
+
+## W27 — one scroll container, and tables that size to their content
+
+A table inside a page that already scrolls was given a fixed height: 420 on data, 240 while empty.
+The page scrolled, and the table scrolled inside it, so a reader met two scrollbars and a table that
+stopped 420 pixels down however few rows it held. `DataTable` now takes `embedded`, and an embedded
+table is a body, not a window: it draws its own height from its rows and leaves vertical scrolling to
+the page. Empty keeps a 240 minimum so the message has room to be read.
+
+Three callers changed. `ageing` forced its own height per customer
+(`Math.min(360, 58 + invoices * 70)`), which guessed at a row height and cut the table short when the
+guess was wrong; it now passes the table as the page body and lets it measure. The audit log replaced
+its outer `ScrollView` with a plain `View`, so the page owns the scroll and the table owns the rows.
+Orders stopped treating the page table as a detail table, which is what it had become by habit.
+
+One page keeps a scroll view of its own — GST returns, because its filing queue and its two views are
+separate readings of the same period and each scrolls independently by design.

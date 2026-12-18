@@ -355,8 +355,7 @@ export default function OrdersScreen() {
           columns={columns}
           keyExtractor={(item, index) => item._id || String(index)}
           minWidth={1100}
-          embedded
-          containerStyle={{ flex: 1, height: '100%' }}
+          containerStyle={{ flex: 1 }}
           onRowPress={o => setSelectedOrder(o)}
           rowStyle={o => {
             const tone = getStatusTone(o.status);
