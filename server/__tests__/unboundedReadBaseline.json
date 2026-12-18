@@ -4,9 +4,8 @@
     "per": {}
   },
   "totals": {
-    "total": 5,
+    "total": 4,
     "per": {
-      "routes/analytics/analytics.js": 1,
       "routes/finance/payments.js": 3,
       "routes/sales/salesFlex.js": 1
     }

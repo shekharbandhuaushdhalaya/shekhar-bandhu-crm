@@ -1623,3 +1623,12 @@ List stays at zero.
 
 Final: 0 list + 5 reasoned totals. Older counter 162 -> 156.
 
+## W59 — one ageing report
+
+/api/analytics/receivables-ageing is retired (410 with a pointer to /api/payments/ageing). It counted cancelled
+invoices as receivable, ignored cash visibility, merged customers by name, and had no "not due" bracket.
+Nothing in this repo called it; the tombstone exists for callers I cannot see.
+
+5 -> 4 reasoned totals; older counter 156 -> 155. The portal's own ageing copy still lacks a "not due" bracket
+and is a later correctness fix.
+

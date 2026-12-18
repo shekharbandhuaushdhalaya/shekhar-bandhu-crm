@@ -656,7 +656,7 @@
         "tags": [
           "analytics"
         ],
-        "summary": "Ageing analysis for B2B customer sales invoices",
+        "summary": "retired; use /api/payments/ageing",
         "responses": {
           "200": {
             "description": "OK"

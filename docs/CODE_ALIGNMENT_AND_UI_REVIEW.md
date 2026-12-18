@@ -2739,3 +2739,42 @@ stricter rule — empty, and stays empty.
 Every reduction after W52 came from moving a sum into the database, not from a cap. The one time a cap looked
 easier — the commission ledger — the answer would have been a smaller number presented as the total.
 
+## W59 — one ageing report, and it is the tested one
+
+Three endpoints answered "what is overdue". The decision is that `/api/payments/ageing` is the only one, and
+`/api/analytics/receivables-ageing` is retired.
+
+### Why that one
+
+Not because it was faster — because the other one was wrong in three ways that a report must not be:
+
+- **It counted cancelled invoices as receivable.** The filter was `status: { $ne: 'paid' }`, so a cancelled
+  invoice — one the firm agreed not to collect — sat in the outstanding total.
+- **It ignored cash visibility.** `/api/payments/ageing` drops `mode: 'cash'` invoices for a caller without
+  `canAccessCash`; the analytics report had no such check, so a role with `report:view` saw cash receivables it
+  was meant to be blocked from. Two reports of the same data disagreeing on access is worse than either being
+  slow.
+- **It merged customers by name.** Keyed on `customerName`, two clinics with the same name became one row and a
+  blank name became "Walk-in Customer". The finance pipeline keys on `customerId`, falling back to a name only
+  when there is no id.
+
+It also had four brackets rather than five — no *not due* — so an invoice due next month was reported as 0-30,
+i.e. as overdue, in the queue collections works from.
+
+### Why a tombstone rather than a delete
+
+The route now answers `410 Gone` with the replacement's path, and reads nothing on the way out. A hard delete
+would 404 a caller outside this repository, and I can only see this one: the app's `getReceivableAgeing` already
+points at `/payments/ageing`, there are no tests and no other references, but that is evidence about this repo,
+not about every client. The tombstone costs six lines and can be deleted once nothing asks.
+
+### The number
+
+5 → **4** reasoned totals. The older `Model.find` counter drops 156 → **155**.
+
+### Left standing
+
+The portal has a third copy of the bracket logic (`/api/portal/receivables-ageing`). That one is legitimate —
+scoped to one customer's own invoices — but it has no *not due* bracket either, so a customer is told a
+not-yet-due invoice is current. A correctness fix for later, not a consolidation.
+

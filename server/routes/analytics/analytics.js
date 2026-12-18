@@ -558,95 +558,23 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
   }
 });
 
-// GET /api/analytics/receivables-ageing — Ageing analysis for B2B customer sales invoices
-router.get('/receivables-ageing', authorize('report:view'), async (req, res) => {
-  try {
-    const Invoice = require('../../models/Invoice');
-    // totals-ok: the response carries every unpaid invoice per customer, so
-    // grouping the brackets would not bound the payload. This endpoint is also a
-    // second, divergent ageing report; which one is canonical is a product
-    // decision, and rewriting this one first would fix the wrong half.
-    const unpaidInvoices = await Invoice.find({
-      type: 'sale',
-      isFinalized: true,
-      status: { $ne: 'paid' }
-    }).sort({ date: -1 }).lean();
-
-    const now = new Date();
-    const brackets = {
-      b0_30: 0,
-      b31_60: 0,
-      b61_90: 0,
-      b90_plus: 0,
-      totalOutstanding: 0
-    };
-
-    const customerMap = {};
-
-    unpaidInvoices.forEach(inv => {
-      const outstanding = Math.max(0, (inv.amount || 0) - (inv.amountPaid || 0));
-      if (outstanding <= 0) return;
-
-      brackets.totalOutstanding += outstanding;
-
-      const baseDate = inv.dueDate ? new Date(inv.dueDate) : new Date(inv.date || inv.createdAt);
-      const diffTime = now.getTime() - baseDate.getTime();
-      const diffDays = Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
-
-      let bracket;
-      if (diffDays <= 30) {
-        brackets.b0_30 += outstanding;
-        bracket = '0-30';
-      } else if (diffDays <= 60) {
-        brackets.b31_60 += outstanding;
-        bracket = '31-60';
-      } else if (diffDays <= 90) {
-        brackets.b61_90 += outstanding;
-        bracket = '61-90';
-      } else {
-        brackets.b90_plus += outstanding;
-        bracket = '90+';
-      }
-
-      const custName = inv.customerName || 'Walk-in Customer';
-      if (!customerMap[custName]) {
-        customerMap[custName] = {
-          customerName: custName,
-          totalOutstanding: 0,
-          b0_30: 0,
-          b31_60: 0,
-          b61_90: 0,
-          b90_plus: 0,
-          invoices: []
-        };
-      }
-      customerMap[custName].totalOutstanding += outstanding;
-      if (bracket === '0-30') customerMap[custName].b0_30 += outstanding;
-      else if (bracket === '31-60') customerMap[custName].b31_60 += outstanding;
-      else if (bracket === '61-90') customerMap[custName].b61_90 += outstanding;
-      else customerMap[custName].b90_plus += outstanding;
-
-      customerMap[custName].invoices.push({
-        _id: inv._id,
-        invoiceNo: inv.invoiceNo,
-        date: inv.date,
-        dueDate: inv.dueDate || inv.date,
-        amount: inv.amount,
-        amountPaid: inv.amountPaid || 0,
-        balanceDue: outstanding,
-        daysOld: diffDays,
-        daysOverdue: diffDays,
-        bracket
-      });
-    });
-
-    res.json({
-      summary: brackets,
-      customers: Object.values(customerMap).sort((a, b) => b.totalOutstanding - a.totalOutstanding)
-    });
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
+// A second ageing report answered the same question with different rules: it
+// keyed parties by typed name, counted cancelled invoices as receivable, and
+// ignored cash visibility. /api/payments/ageing is the one the app reads and the
+// only one tested; it keys on the customer id, excludes cancelled invoices and
+// cash the caller may not see, has a "not due" bracket, and pages its result.
+//
+// The route stays as a tombstone rather than disappearing, so a caller outside
+// this repository gets a pointer instead of a 404. Delete it once nothing asks.
+//
+// GET /api/analytics/receivables-ageing — retired; use /api/payments/ageing
+router.get('/receivables-ageing', authorize('report:view'), (req, res) => {
+  res.status(410).json({
+    error: 'This ageing report has been retired',
+    code: 'AGEING_REPORT_RETIRED',
+    use: '/api/payments/ageing',
+    payables: '/api/payments/payables/ageing',
+  });
 });
 
 // GET /api/analytics/ai-insights — Proactive anomaly signals and Gemini AI executive summary
