@@ -2607,3 +2607,27 @@ Two things the tests found:
 28 → **26** (0 list + 26 totals). The older `Model.find` counter stays at 162: it never counted these two
 reads, so this phase pays the hot-collection ratchet without moving that one.
 
+## W55 — the MR dashboard adds up in the database
+
+`/crm/medical-reps/dashboard/summary` read every visit, every approved expense and every daily log for the
+selected reps over the selected period, then built three maps by hand. Each map has one row per rep, so each
+is a `$group` now: visits with their order count and enquiry value, expenses, attendance days and distance.
+The route consumes three maps and does not know the difference.
+
+### Reads that only looked unbounded
+
+Three reads in `routes/crm/mrFieldIntelligence.js` are scoped to a single rep — their follow-ups due today,
+their visits this month, their orders this month. One rep cannot have an unbounded number of those, so they
+carry `unbounded-ok:` with the bound named rather than a query change.
+
+### The classifier's own guard needed lowering
+
+`unboundedReadRatchet.test.js` asserted the totals bucket held more than 25 sites, as a check that the
+classifier had not stopped filing anything as a total. The bucket is 20 now, so the guard failed on a
+*successful* phase. The floor is 5 and the per-file assertions carry the real signal: the number is meant to
+shrink, and a guard that has to be raised every time the work succeeds is measuring the wrong thing.
+
+### The number
+
+26 → **20** (0 list + 20 totals).
+

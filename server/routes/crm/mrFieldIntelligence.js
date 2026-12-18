@@ -71,6 +71,7 @@ router.get('/:mrId/my-day', authorize('mr:view'), requireMrParamScope('mrId'), a
    ? await Payment.find(paymentFilter).select('_id partyId partyName amount date referenceNo paymentMethod mode').sort({date:-1,createdAt:-1}).limit(50).lean()
    : [];
   const completed=visits.filter(v=>v.status==='checked_out').length;
+ // unbounded-ok: one rep's follow-ups due on a single day
   const followups=await MrVisit.find({mrId:mr._id,followUpAt:{$gte:today,$lte:end},status:{$ne:'cancelled'}}).sort({followUpAt:1}).lean();
   const weekday=today.toLocaleDateString('en-US',{weekday:'long'});
   const dueAssignments=assignments.filter(a=>!a.preferredVisitDays?.length||a.preferredVisitDays.some(d=>String(d).toLowerCase()===weekday.toLowerCase())).slice(0,30);
@@ -97,7 +98,9 @@ router.post('/:mrId/focus-products', authorize('mr:create'), idempotency, valida
 });
 router.get('/:mrId/focus-products', authorize('mr:view'), requireMrParamScope('mrId'), async(req,res)=>{try{const now=new Date();const monthStart=new Date(now.getFullYear(),now.getMonth(),1);const [docs,visits,orders]=await Promise.all([
  FocusProduct.find({active:true,validFrom:{$lte:now},$and:[{$or:[{mrIds:{$size:0}},{mrIds:{$eq:req.params.mrId}}]},{$or:[{validUntil:null},{validUntil:{$gte:now}}]}]}).lean(),
+ // unbounded-ok: one rep's own visits in one month
  MrVisit.find({mrId:{$eq:req.params.mrId},date:{$gte:monthStart}}).lean(),
+ // unbounded-ok: one rep's own orders in one month
  Order.find({sourcePersonId:{$eq:req.params.mrId},createdAt:{$gte:monthStart},status:{$nin:['draft','cancelled']}}).lean()
 ]);const rows=docs.map(d=>{const calls=visits.filter(v=>(v.promotedProducts||[]).some(x=>String(x.productId)===String(d.productId))).length;const productOrders=orders.reduce((n,o)=>n+(o.items||[]).some(i=>String(i.productId)===String(d.productId))?1:0,0);const sales=money(orders.reduce((s,o)=>s+(o.items||[]).filter(i=>String(i.productId)===String(d.productId)).reduce((a,i)=>a+Number(i.qty||0)*Number(i.price||0),0),0));return {...d,calls,orders:productOrders,sales,callAchievement:d.targetCalls?money(calls/d.targetCalls*100):null,orderAchievement:d.targetOrders?money(productOrders/d.targetOrders*100):null};});res.json(rows);}catch(e){sendInternalError(e, req, res);}});
 

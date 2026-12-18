@@ -1,12 +1,16 @@
 const express = require('express');
 const MedicalRepresentative = require('../../../models/MedicalRepresentative');
-const MrDailyLog = require('../../../models/MrDailyLog');
 const MrExpense = require('../../../models/MrExpense');
 const MrVisit = require('../../../models/MrVisit');
 const { authorize } = require('../../../middleware/authorize');
 const { calculateMRLeaderboard } = require('../../../services/medicalRepService');
 const { compileMRDailyCallReport } = require('../../../services/medicalRepService');
 const { getMRInvoicedSalesSummary } = require('../../../services/medicalRepService');
+const {
+  loadVisitSummaryByMr,
+  loadExpenseSummaryByMr,
+  loadAttendanceSummaryByMr,
+} = require('../../../services/mrActivitySummaryService');
 const logger = require('../../../utils/logger');
 const { parsePagination } = require('../../../utils/pagination');
 const { requireMrOrganizationScope } = require('../../../middleware/requireMrScope');
@@ -62,42 +66,16 @@ router.get('/dashboard/summary', authorize('mr:view'), requireMrQueryScope('mrId
       return res.json({ mrs: [], totals: { visits: 0, orders: 0, orderValue: 0, expenses: 0, distance: 0 } });
     }
 
-    const visitFilter = { mrId: { $in: mrIds }, ...dateFilter };
-    const expenseFilter = { mrId: { $in: mrIds }, ...dateFilter };
-
-    const [visits, expenses, attendance, salesByMr] = await Promise.all([
-      MrVisit.find({ ...visitFilter, status: { $ne: 'cancelled' } }).lean(),
-      MrExpense.find({ ...expenseFilter, status: 'approved' }).lean(),
-      MrDailyLog.find({ mrId: { $in: mrIds }, ...dateFilter }).lean(),
+    const [visitMap, expenseMap, attendanceMap, salesByMr] = await Promise.all([
+      loadVisitSummaryByMr({ mrIds, dateFilter }),
+      loadExpenseSummaryByMr({ mrIds, dateFilter }),
+      loadAttendanceSummaryByMr({ mrIds, dateFilter }),
       getMRInvoicedSalesSummary({
         mrIds,
         startDate: dateFilter.date?.$gte,
         endDate: dateFilter.date?.$lte
       })
     ]);
-
-    const visitMap = {};
-    visits.forEach(v => {
-      if (!visitMap[v.mrId]) visitMap[v.mrId] = { total: 0, orders: 0, orderEnquiryValue: 0 };
-      visitMap[v.mrId].total++;
-      if (v.orderTaken) {
-        visitMap[v.mrId].orders++;
-        visitMap[v.mrId].orderEnquiryValue += Number(v.orderAmount || 0);
-      }
-    });
-
-    const expenseMap = {};
-    expenses.forEach(e => {
-      if (!expenseMap[e.mrId]) expenseMap[e.mrId] = 0;
-      expenseMap[e.mrId] += e.amount;
-    });
-
-    const attendanceMap = {};
-    attendance.forEach(a => {
-      if (!attendanceMap[a.mrId]) attendanceMap[a.mrId] = { days: 0, totalDistance: 0 };
-      attendanceMap[a.mrId].days++;
-      attendanceMap[a.mrId].totalDistance += (a.totalDistance || 0);
-    });
 
     const summary = mrs.map(m => {
       const sales = salesByMr.get(String(m._id)) || { grossInvoicedSales: 0, creditNoteValue: 0, netInvoicedSales: 0, invoiceCount: 0, creditNoteCount: 0 };

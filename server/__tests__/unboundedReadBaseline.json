@@ -4,14 +4,13 @@
     "per": {}
   },
   "totals": {
-    "total": 26,
+    "total": 20,
     "per": {
       "routes/analytics/analytics.js": 2,
       "routes/crm/doctors.js": 3,
       "routes/crm/medicalReps/doctorMatrix.js": 1,
-      "routes/crm/medicalReps/reports.js": 3,
       "routes/crm/medicalReps/roi.js": 2,
-      "routes/crm/mrFieldIntelligence.js": 6,
+      "routes/crm/mrFieldIntelligence.js": 3,
       "routes/finance/payments.js": 3,
       "routes/sales/salesFlex.js": 5,
       "routes/sales/salesTargets.js": 1

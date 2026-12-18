@@ -1579,3 +1579,12 @@ such a row can exist.
 
 28 -> 26 totals, list still 0.
 
+## W55 — the MR dashboard adds up in the database
+
+The MR dashboard read every visit, expense and daily log for the selected reps and built three maps by hand.
+Each is a `$group` now (visits with order count and enquiry value, expenses, attendance days and distance),
+parity-tested. Three reads in mrFieldIntelligence are scoped to one rep and say so. The ratchet's own sanity
+floor had to come down from 25 to 5 - it was failing on a successful phase.
+
+26 -> 20 totals, list still 0.
+
