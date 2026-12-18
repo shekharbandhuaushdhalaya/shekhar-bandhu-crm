@@ -24,10 +24,10 @@ export function Gstr1View({ data }: { data: Gstr1Summary }) {
     { key: 'invoiceNo', title: 'Invoice no', width: 140, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCellStrong}>{inv.invoiceNo}</Text></View> },
     { key: 'customerName', title: 'Customer name', flex: 2, render: inv => <View style={styles.cellWrap}><DetailText numberOfLines={1}>{inv.customerName}</DetailText></View> },
     { key: 'gstin', title: 'GSTIN', width: 140, render: inv => <View style={styles.cellWrap}><DetailText>{inv.gstin}</DetailText></View> },
-    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={styles.cellWrap}><Money value={(inv.taxableValue || 0)} compact style={detail.cellText} /></View> },
-    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.cgst || 0)} compact style={detail.cellText} /></View> },
-    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.sgst || 0)} compact style={detail.cellText} /></View> },
-    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.igst || 0)} compact style={detail.cellText} /></View> }
+    { key: 'taxable', title: 'Taxable (₹)', width: 120, align: 'right', render: inv => <View style={[styles.cellWrap, styles.cellEnd]}><Money value={(inv.taxableValue || 0)} compact style={detail.cellText} /></View> },
+    { key: 'cgst', title: 'CGST (₹)', width: 100, align: 'right', render: inv => <View style={[styles.cellWrap, styles.cellEnd]}><Money value={(inv.cgst || 0)} compact style={detail.cellText} /></View> },
+    { key: 'sgst', title: 'SGST (₹)', width: 100, align: 'right', render: inv => <View style={[styles.cellWrap, styles.cellEnd]}><Money value={(inv.sgst || 0)} compact style={detail.cellText} /></View> },
+    { key: 'igst', title: 'IGST (₹)', width: 100, align: 'right', render: inv => <View style={[styles.cellWrap, styles.cellEnd]}><Money value={(inv.igst || 0)} compact style={detail.cellText} /></View> }
   ];
 
   return (

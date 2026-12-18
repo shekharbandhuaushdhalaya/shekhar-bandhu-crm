@@ -86,6 +86,10 @@ Never invent a fifth style, and never show several toasts for one action.
 - Tables: `DetailRow` / `DetailHeaderCell` / `DetailCell` / `DetailText` for a fixed set of columns, and
   `DataTable` when the list scrolls, pages or needs a mobile card. A summary table of six rows inside a
   `Panel` uses the detail primitives directly; the panel supplies the card, the row supplies the rule.
+  A table that sits inside a page which already scrolls passes `embedded`: it takes its height from its
+  rows and leaves the scrollbar to the page, so one screen never shows two.
+- Amount columns are `align: 'right'`. Figures are read down a column, so their right edges line up and
+  the header ends on the same edge; `Money` already prints tabular figures, so the digits line up too.
 - Empty lists: every list says what is missing. `EmptyState` inside the screen's own card, with the reason
   rather than "No data".
 

@@ -1123,3 +1123,16 @@ Orders stopped treating the page table as a detail table, which is what it had b
 
 One page keeps a scroll view of its own — GST returns, because its filing queue and its two views are
 separate readings of the same period and each scrolls independently by design.
+
+## W28 — amounts end on one edge
+
+`Money` has always printed tabular figures, so the digits of a column line up with each other; the
+column itself did not line up with anything. The GST return tables put `Taxable`, `CGST`, `SGST` and
+`IGST` on the left edge, which leaves the reader comparing numbers by their first digit, and the
+header sitting over a gap.
+
+Those four columns now declare `align: 'right'` and end their cells on the right edge, so the figures
+and the header share it. The rule is written down in `docs/UI_STANDARDS.md` and enforced:
+`money-column-not-right` counts a column object that renders `Money` without right alignment. It reads
+one column at a time, because a file can hold an amount column and a text column and only one of them
+is an amount.

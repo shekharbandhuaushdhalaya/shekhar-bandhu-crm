@@ -237,6 +237,19 @@ const RULES = {
     message: 'Use <DetailRow>/<DetailCell>/<DetailHeaderCell> from components/DetailTable.tsx.',
     count: t => (t.match(/styles\.(tableCellContainer|tableHeaderCellContainer|tableBodyRow|tableHeaderCell)\b/g) || []).length,
   },
+  // An amount column reads down: figures end on the same edge, and the header ends with them.
+  'money-column-not-right': {
+    message: "Give a column that renders <Money> align: 'right' so the figures and its header share an edge.",
+    count: t => {
+      let hits = 0;
+      const starts = [...t.matchAll(/\{ key: '[^']+'/g)].map(m => m.index);
+      starts.forEach((at, i) => {
+        const block = t.slice(at, starts[i + 1] ?? at + 700);
+        if (/<Money\b/.test(block) && !/align: 'right'/.test(block)) hits += 1;
+      });
+      return hits;
+    },
+  },
   // AppModal owns the body inset: four named rhythms, one of which matches the footer's
   // horizontal padding so fields and buttons share a left edge. A dialog that writes its
   // own padding is inventing a fifth, and the two dialogs beside it will disagree.

@@ -126,3 +126,10 @@ test('concatenated-style-name counts a name that lists properties, not one that 
   assert.equal(count('  sectionTitleSpaced: { marginBottom: 4 },'), 0, 'one layout token is a qualifier, not a dump');
   assert.equal(count('const heading = styles.logoBadge;'), 0, 'a usage is not a definition');
 });
+
+test('money-column-not-right reads a column, not the whole file', () => {
+  const count = RULES['money-column-not-right'].count;
+  assert.equal(count("{ key: 'taxable', title: 'Taxable', render: inv => <Money value={inv.taxable} /> },"), 1);
+  assert.equal(count("{ key: 'taxable', title: 'Taxable', align: 'right', render: inv => <Money value={inv.taxable} /> },"), 0, 'align may precede render');
+  assert.equal(count("{ key: 'taxable', title: 'Taxable', render: inv => <Money value={inv.taxable} /> },\n{ key: 'gstin', title: 'GSTIN', render: inv => <Text>{inv.gstin}</Text> },"), 1, 'the text column beside it is not an amount');
+});
