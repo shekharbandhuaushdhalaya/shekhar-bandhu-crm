@@ -350,6 +350,7 @@ export default function InventoryDispatchScreen() {
             value={challanSearch}
             onChangeText={setChallanSearch}
             placeholder="Search challan number or customer"
+            accessibilityLabel="Search challan number or customer"
             placeholderTextColor={colors.text.muted}
           />
           {selectedChallan ? (

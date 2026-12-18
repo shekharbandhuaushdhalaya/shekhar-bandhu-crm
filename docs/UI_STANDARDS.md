@@ -68,6 +68,11 @@ Never invent a fifth style, and never show several toasts for one action.
   the canvas still centres the content; the element outside the frame is never a `View`, `ScrollView` or
   `KeyboardAvoidingView` carrying a local `screen` style. `hand-screen-frame` fails the build when one
   reappears.
+- Search: a search box is named by `accessibilityLabel` (`ListToolbar` takes `searchLabel`, default
+  "Search") and the placeholder is the `accessibilityHint`. A placeholder read as a name announces as
+  "Search by batch number, edit text", which tells the user nothing about what the field searches;
+  `search-input-unnamed` fails the build on one. Form fields are named by their `FormField` label, so the
+  rule reads only inputs that carry a `Search…` placeholder and no label of their own.
 - Row actions: one visible verb and `RowActionMenu` for the rest. The trigger is a 44-point `⋯` whose
   name says which row it belongs to ("Actions for order #1042"), and the menu is an `AppModal` sheet, so
   it inherits the backdrop, Escape and the focus trap instead of inventing a second overlay. An action

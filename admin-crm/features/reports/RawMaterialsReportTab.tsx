@@ -188,6 +188,7 @@ export default function RawMaterialsReportTab({
                       value={rmSearchText}
                       onChangeText={setRmSearchText}
                       placeholder="Search materials..."
+                      accessibilityLabel="Search materials"
                       placeholderTextColor={colors.text.muted}
                       style={styles.reportCellText}
                     />

@@ -1270,3 +1270,24 @@ navigation does not leave a modal behind it.
 trigger is 44 points and named, an action closes first, and the orders row carries exactly one pill.
 
 Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 362 pass.
+
+## W35 — a search box says what it searches
+
+Eight search inputs carried no accessible name: challans, permissions, stock materials, the
+pharmacopoeia, batch trace, the raw-material report, sample products, and the material search inside a
+purchase-invoice line. A screen reader announced the placeholder, so the field came out as "Search by
+batch number, edit text" — a hint in the position where the name belongs, and no hint left to give.
+
+Each now has an `accessibilityLabel` that names the field; the placeholder stays as the hint. The
+material search inside the invoice line names its row too ("Search material for line 3"), which is the
+same reasoning as the quantity input beside it.
+
+`ListToolbar` gained `searchLabel` (default "Search") and passes the placeholder as
+`accessibilityHint`, so every list screen inherits the split without touching its call site.
+
+`search-input-unnamed` reads one element at a time: a `Search…` placeholder with no
+`accessibilityLabel` or `accessibilityLabelledBy` on the same tag. It ignores form fields, which take
+their name from `FormField` — the rule cannot see that nesting, so it only counts the placeholder it
+recognises. Zero across `app/`, `screens/`, `features/` and `components/`.
+
+Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 364 pass.

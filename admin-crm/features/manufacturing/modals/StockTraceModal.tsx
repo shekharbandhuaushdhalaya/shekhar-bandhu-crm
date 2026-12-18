@@ -160,6 +160,7 @@ export default function StockTraceModal({
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search by batch number..."
+                accessibilityLabel="Search by batch number"
                 placeholderTextColor={colors.text.muted}
                 value={traceSearch}
                 onChangeText={setTraceSearch}

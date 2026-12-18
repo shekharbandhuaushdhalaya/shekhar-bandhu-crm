@@ -189,6 +189,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
               <TextInput
                 style={styles.phSearchInput}
                 placeholder="Search Ayurvedic name, botanical binomial, or monograph ref..."
+                accessibilityLabel="Search Ayurvedic name, botanical name or monograph reference"
                 placeholderTextColor={colors.text.muted}
                 value={search}
                 onChangeText={setSearch}

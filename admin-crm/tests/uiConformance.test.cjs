@@ -171,3 +171,20 @@ test('inert-button sees a button-shaped View, not a real control', () => {
   assert.equal(count('<TouchableOpacity style={[styles.primaryActionBtn, { flex: 1 }]}>'), 0);
   assert.equal(count('<StatusNote icon="checkmark-done" text="Challan created" />'), 0);
 });
+
+test('search-input-unnamed reads the element, not the file', () => {
+  const { count } = RULES['search-input-unnamed'];
+  assert.equal(count('<TextInput placeholder="Search by batch number..." />'), 1);
+  assert.equal(count('<TextInput placeholder="Search by batch number..." accessibilityLabel="Search" />'), 0);
+  assert.equal(count('<TextInput placeholder="Enter name" />'), 0, 'a form field is named by its FormField label');
+  assert.equal(count('<TextInput\n  placeholder="Search materials..."\n  value={x}\n/>'), 1, 'a multi-line tag is one element');
+  assert.equal(count('<AppTextInput placeholder="Search product..." accessibilityLabelledBy="x" />'), 0);
+});
+
+test('the list toolbar names its search box and leaves the placeholder as the hint', () => {
+  const toolbar = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'components/ListToolbar.tsx'), 'utf8');
+  assert.match(toolbar, /searchLabel\?: string;/);
+  assert.match(toolbar, /searchLabel = 'Search',/);
+  assert.match(toolbar, /accessibilityLabel=\{searchLabel\}/);
+  assert.match(toolbar, /accessibilityHint=\{searchPlaceholder\}/);
+});

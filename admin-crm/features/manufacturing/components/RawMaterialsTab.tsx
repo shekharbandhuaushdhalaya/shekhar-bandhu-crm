@@ -101,6 +101,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
               <TextInput
                 style={[styles.rmSearchInput, Platform.OS === 'web' ? webNoOutlineStyle : null]}
                 placeholder="Search stocks..."
+                accessibilityLabel="Search stock materials"
                 placeholderTextColor={colors.text.muted}
                 value={materialSearch}
                 onChangeText={setMaterialSearch}

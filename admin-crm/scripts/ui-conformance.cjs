@@ -354,6 +354,14 @@ const RULES = {
     message: 'Use <DetailRow>/<DetailCell>/<DetailHeaderCell> from components/DetailTable.tsx.',
     count: t => (t.match(/styles\.(tableCellContainer|tableHeaderCellContainer|tableBodyRow|tableHeaderCell)\b/g) || []).length,
   },
+  // A search box takes its accessible name from accessibilityLabel; the placeholder is a
+  // hint, and a hint read as a name is announced as "Search by batch number, edit text".
+  'search-input-unnamed': {
+    message: 'A search input needs accessibilityLabel: the placeholder is the hint, not the name.',
+    extensions: ['.tsx'],
+    count: t => (t.match(/<(?:TextInput|AppTextInput)\b(?:(?!\/>)[\s\S])*?\/>/g) || [])
+      .filter(tag => /placeholder="Search/i.test(tag) && !/accessibilityLabel|accessibilityLabelledBy/.test(tag)).length,
+  },
   'icon-button-unlabelled': {
     message: 'Give an icon-only control an accessibilityLabel (and accessibilityRole) so it can be announced.',
     count: t => iconButtonsWithoutLabel(t).length,

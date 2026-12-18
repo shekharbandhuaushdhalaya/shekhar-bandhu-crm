@@ -81,6 +81,7 @@ export function PurchaseInvoiceItemsCard({ form }: { form: PurchaseInvoiceFormSt
                     <TextInput
                       style={[styles.tableInput, { ...Semibold }]}
                       placeholder="Search material, packaging, SKU..."
+                      accessibilityLabel={`Search material for ${lineLabel}`}
                       placeholderTextColor={colors.text.muted}
                       value={row.productSearch}
                       onChangeText={(text) => updateRowProductSearch(row.id, text)}

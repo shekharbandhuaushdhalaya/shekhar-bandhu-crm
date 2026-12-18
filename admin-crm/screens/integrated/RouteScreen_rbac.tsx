@@ -441,6 +441,7 @@ export default function RbacScreen() {
               <TextInput
                 style={styles.permSearchInput}
                 placeholder="Search permissions..."
+                accessibilityLabel="Search permissions"
                 placeholderTextColor={colors.text.muted}
                 value={searchPerm}
                 onChangeText={setSearchPerm}

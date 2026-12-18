@@ -132,6 +132,7 @@ export function SampleModal({
                     }
                   }}
                   placeholder="Search product..."
+                  accessibilityLabel="Search products"
                   placeholderTextColor={colors.text.muted}
                 />
                 {productDropdownIdx === idx && productResults.length > 0 && (
