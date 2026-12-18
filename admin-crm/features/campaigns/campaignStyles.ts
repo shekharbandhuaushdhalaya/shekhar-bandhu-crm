@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha, Bold, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { StyleSheet } from 'react-native';
 
 export const createStyles = (colors: typeof LightColors) =>
@@ -78,32 +78,7 @@ export const createStyles = (colors: typeof LightColors) =>
   loadErrorBox: { padding: Spacing.lg },
   dangerText: { color: colors.danger },
   statusFilterWrap: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
-  statusDropdownAnchor: { position: 'relative', zIndex: 100 },
-  statusDropdownTrigger: {
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  paddingHorizontal: Spacing.md,
-                  paddingVertical: Spacing.sm,
-                  borderRadius: Radius.sm,
-                  backgroundColor: colors.bg.secondary,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  gap: Spacing.sm,
-                },
   mutedCaption: { ...Typography.caption, color: colors.text.secondary },
-  statusDropdownPanel: {
-                  position: 'absolute',
-                  top: 38,
-                  right: 0,
-                  backgroundColor: colors.bg.card,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  borderRadius: Radius.md,
-                  width: 130,
-                  zIndex: 9999,
-                  ...Shadows.floating,
-                  overflow: 'hidden',
-                },
   feedCardHeaderMain: { flexDirection: 'row', gap: Spacing.md, alignItems: 'center', flex: 1 },
   loadMoreBox: { padding: Spacing.lg, alignItems: 'center' },
   loadMoreText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
@@ -119,8 +94,6 @@ export const createStyles = (colors: typeof LightColors) =>
   metricValue: { ...Typography.h3, ...Semibold, color: colors.text.primary },
  metricLabel: { ...Typography.eyebrow, color: colors.text.muted },
 
- filterLabel: { ...Typography.caption, color: colors.text.secondary },
-  filterLabelActive: { ...Bold, color: colors.primary },
   platformEyebrow: { ...Typography.eyebrow },
 });
 

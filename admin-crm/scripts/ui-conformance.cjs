@@ -359,6 +359,15 @@ const RULES = {
   // `variant="primary"` plus a danger colour is `variant="danger"` spelled the long way, and a
   // danger variant that repeats the colour says nothing. Soft destructive controls (`tint`,
   // `secondary`) keep their colour because no variant expresses them.
+  // A toolbar filter is `FilterDropdown`: trigger, chevron, panel, selected row and the raised
+  // anchor all live there. Re-declaring its four style names is how one screen's filter grew a
+  // different panel edge, a different active row and its own outside-press scrim.
+  'hand-filter-menu': {
+    message: 'A toolbar filter is FilterDropdown, not a local trigger and panel pair.',
+    extensions: ['.tsx'],
+    count: t => (/FilterDropdown|SearchableSelect/.test(t) ? 0
+      : (t.match(/\bstyles\.dropdown(Anchor|Trigger|Panel|Item)\b/g) || []).length),
+  },
   // A search input with a hand-built panel under it is a picker: the input, the filtering, the
   // empty row and the keyboard handling all get re-decided, and each copy closes on a different
   // event. `SearchableSelect` owns that whole shape.

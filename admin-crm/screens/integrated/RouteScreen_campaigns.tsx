@@ -4,12 +4,22 @@ import { AppText as Text } from '../../components/AppText';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
+import { FilterDropdown, type FilterOption } from '../../components/FilterDropdown';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PLATFORM_LABELS } from '../../features/campaigns/campaignHelpers';
+
+const STATUS_OPTIONS: FilterOption[] = [
+  { id: '', label: 'All statuses' },
+  { id: 'draft', label: 'Draft' },
+  { id: 'running', label: 'Running' },
+  { id: 'paused', label: 'Paused' },
+  { id: 'completed', label: 'Completed' },
+  { id: 'cancelled', label: 'Cancelled' },
+];
 import type { Campaign } from '../../utils/api';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, withAlpha, Semibold } from '../../constants/theme';
-import { View, ScrollView, ActivityIndicator, RefreshControl, Pressable, Platform, Switch, Image } from 'react-native';
+import { View, ScrollView, ActivityIndicator, RefreshControl, Platform, Switch, Image } from 'react-native';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { useStyles } from '../../utils/themeContext';
 import { createStyles } from '../../features/campaigns/campaignStyles';
@@ -113,51 +123,16 @@ export default function CampaignsScreen() {
             onPress: openCreateModal
           } : undefined}
           renderFilters={() => (
-            <View style={styles.statusDropdownAnchor}>
-              <Pressable
-                onPress={() => setIsStatusDropdownOpen(!isStatusDropdownOpen)}
-                style={styles.statusDropdownTrigger}
-              >
-                <Text style={styles.mutedCaption}>
-                  {statusFilter ? statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1) : 'All Statuses'}
-                </Text>
-                <Ionicons name={isStatusDropdownOpen ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.secondary} />
-              </Pressable>
-
-              {isStatusDropdownOpen && (
-                <View style={styles.statusDropdownPanel}>
-                  {[
-                    { label: 'All statuses', val: '' },
-                    { label: 'Draft', val: 'draft' },
-                    { label: 'Running', val: 'running' },
-                    { label: 'Paused', val: 'paused' },
-                    { label: 'Completed', val: 'completed' },
-                    { label: 'Cancelled', val: 'cancelled' },
-                  ].map(item => (
-                    <Pressable
-                      key={item.val}
-                      onPress={() => {
-                        setStatusFilter(item.val);
-                        setIsStatusDropdownOpen(false);
-                      }}
-                      style={({ pressed }) => ({
-                        paddingHorizontal: Spacing.md,
-                        paddingVertical: Spacing.sm,
-                        backgroundColor: statusFilter === item.val
-                          ? colors.primaryLight
-                          : (pressed ? colors.bg.secondary : colors.bg.card),
-                        borderBottomWidth: 1,
-                        borderBottomColor: withAlpha(colors.border, 0.251),
-                      })}
-                    >
-                      <Text style={[styles.filterLabel, statusFilter === item.val && styles.filterLabelActive]}>
-                        {item.label}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-            </View>
+            <FilterDropdown
+              label={statusFilter ? statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1) : 'All statuses'}
+              open={isStatusDropdownOpen}
+              onToggle={() => setIsStatusDropdownOpen(!isStatusDropdownOpen)}
+              options={STATUS_OPTIONS}
+              selectedId={statusFilter}
+              onSelect={value => { setStatusFilter(value); setIsStatusDropdownOpen(false); }}
+              accessibilityLabel="Filter by status"
+              width={180}
+            />
           )}
         />
       </View>

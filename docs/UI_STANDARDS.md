@@ -104,6 +104,10 @@ Never invent a fifth style, and never show several toasts for one action.
 - Buttons: `WorkspaceButton` (variants: primary, secondary, ghost). Never hand-build a button from `TouchableOpacity` + icon + text;
   toggle/segmented controls that show a selected state are the only exception. A danger style exists only for `AppModal` footer actions.
 - Tabs: `WorkspaceTabs`. Selects: `ResponsiveSelect`. Dates: `CustomDatePicker`.
+- A toolbar filter is `FilterDropdown`: trigger, chevron, panel, selected row, raised anchor and the
+  optional leading icon. A screen that re-declares `dropdownAnchor`/`dropdownTrigger`/`dropdownPanel`
+  /`dropdownItem` has copied the control, and the copy drifts: one panel closes on outside press, the
+  next one does not. `hand-filter-menu` counts them.
 - A picker that filters as you type is `SearchableSelect`: it owns the input, the panel, the row, the
   selected marker and the empty line. A `TextInput` with a hand-built panel under it re-decides all five,
   and the copies disagree about when they close. `hand-search-panel` counts them; two per-row table

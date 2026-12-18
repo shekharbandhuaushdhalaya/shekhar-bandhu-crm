@@ -1,9 +1,9 @@
+import { useMemo } from 'react';
 import GstReturnsPage from '../../app/gst-returns';
 import RawMaterialsReportTab from '../../features/reports/RawMaterialsReportTab';
 import { AppText as Text } from '../../components/AppText';
 import { EmptyState, StatusPill } from '../../components/WorkspacePrimitives';
 import { Ionicons } from '@expo/vector-icons';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Typography, Semibold } from '../../constants/theme';
 import { View, ScrollView, StyleSheet, RefreshControl, Pressable } from 'react-native';
 import { webFixedOverlay } from '../../utils/webOverlay';
@@ -14,6 +14,13 @@ import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 import { Screen } from '../../components/Screen';
+import { FilterDropdown, type FilterOption } from '../../components/FilterDropdown';
+
+const REPORT_TYPE_OPTIONS: FilterOption<'sale' | 'purchase'>[] = [
+  { id: 'sale', label: 'Sale report' },
+  { id: 'purchase', label: 'Purchase report' },
+];
+const YEAR_OPTIONS: FilterOption[] = [2023, 2024, 2025, 2026, 2027, 2028].map(year => ({ id: String(year), label: String(year) }));
 
 export default function ReportsScreen() {
   const {
@@ -59,6 +66,11 @@ export default function ReportsScreen() {
     MONTHS_FULL,
     renderReportSelector,
   } = useReportsWorkspace();
+
+  const monthOptions: FilterOption[] = useMemo(
+    () => MONTHS_FULL.map((month, idx) => ({ id: String(idx), label: month })),
+    [MONTHS_FULL],
+  );
 
   if (perm.permissions && !perm.can('report:view')) {
     return (
@@ -114,83 +126,39 @@ export default function ReportsScreen() {
                 )}
 
                 <View style={[styles.controlsRow, { zIndex: 3000 }]}>
-                  {/* Report Type */}
-                  <View style={[styles.dropdownAnchor, showReportTypeDropdown && styles.dropdownAnchorTop]}>
-                    <TouchableOpacity
-                      style={[styles.dropdownTrigger, { width: 160 }]}
-                      onPress={() => { setShowReportTypeDropdown(!showReportTypeDropdown); setShowMonthDropdown(false); setShowYearDropdown(false); }}
-                    >
-                      <Text style={styles.dropdownTriggerText}>{reportType === 'sale' ? 'Sale Report' : 'Purchase Report'}</Text>
-                      <Ionicons name={showReportTypeDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                    </TouchableOpacity>
-                    {showReportTypeDropdown && (
-                      <View style={[styles.dropdownPanel, { width: 160 }]}>
-                        {['sale', 'purchase'].map(type => (
-                          <TouchableOpacity
-                            key={type}
-                            style={[styles.dropdownItem, reportType === type && styles.dropdownItemActive]}
-                            onPress={() => { setReportType(type as 'sale' | 'purchase'); setShowReportTypeDropdown(false); }}
-                          >
-                            <Text style={[styles.dropdownItemText, reportType === type && { ...Semibold, color: colors.primary }]}>
-                              {type === 'sale' ? 'Sale Report' : 'Purchase Report'}
-                            </Text>
-                          </TouchableOpacity>
-                        ))}
-                      </View>
-                    )}
-                  </View>
+                  <FilterDropdown
+                    label={reportType === 'sale' ? 'Sale report' : 'Purchase report'}
+                    open={showReportTypeDropdown}
+                    onToggle={() => { setShowReportTypeDropdown(!showReportTypeDropdown); setShowMonthDropdown(false); setShowYearDropdown(false); }}
+                    options={REPORT_TYPE_OPTIONS}
+                    selectedId={reportType}
+                    onSelect={type => { setReportType(type); setShowReportTypeDropdown(false); }}
+                    accessibilityLabel="Report type"
+                    width={160}
+                  />
 
-                  {/* Month */}
-                  <View style={[styles.dropdownAnchor, showMonthDropdown && styles.dropdownAnchorTop]}>
-                    <TouchableOpacity
-                      style={[styles.dropdownTrigger, { width: 130 }]}
-                      onPress={() => { setShowMonthDropdown(!showMonthDropdown); setShowYearDropdown(false); setShowReportTypeDropdown(false); }}
-                    >
-                      <Text style={styles.dropdownTriggerText}>{MONTHS_FULL[reportMonth]}</Text>
-                      <Ionicons name={showMonthDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                    </TouchableOpacity>
-                    {showMonthDropdown && (
-                      <View style={[styles.dropdownPanel, { width: 130 }]}>
-                        <ScrollView nestedScrollEnabled style={styles.scrollCapTall}>
-                          {MONTHS_FULL.map((m, idx) => (
-                            <TouchableOpacity
-                              key={m}
-                              style={[styles.dropdownItem, reportMonth === idx && styles.dropdownItemActive]}
-                              onPress={() => { setReportMonth(idx); setShowMonthDropdown(false); }}
-                            >
-                              <Text style={[styles.dropdownItemText, reportMonth === idx && { ...Semibold, color: colors.primary }]}>{m}</Text>
-                            </TouchableOpacity>
-                          ))}
-                        </ScrollView>
-                      </View>
-                    )}
-                  </View>
+                  <FilterDropdown
+                    label={MONTHS_FULL[reportMonth]}
+                    open={showMonthDropdown}
+                    onToggle={() => { setShowMonthDropdown(!showMonthDropdown); setShowReportTypeDropdown(false); setShowYearDropdown(false); }}
+                    options={monthOptions}
+                    selectedId={String(reportMonth)}
+                    onSelect={id => { setReportMonth(Number(id)); setShowMonthDropdown(false); }}
+                    accessibilityLabel="Report month"
+                    width={130}
+                    maxHeight={320}
+                  />
 
-                  {/* Year */}
-                  <View style={[styles.dropdownAnchor, showYearDropdown && styles.dropdownAnchorTop]}>
-                    <TouchableOpacity
-                      style={[styles.dropdownTrigger, { width: 90 }]}
-                      onPress={() => { setShowYearDropdown(!showYearDropdown); setShowMonthDropdown(false); setShowReportTypeDropdown(false); }}
-                    >
-                      <Text style={styles.dropdownTriggerText}>{reportYear}</Text>
-                      <Ionicons name={showYearDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                    </TouchableOpacity>
-                    {showYearDropdown && (
-                      <View style={[styles.dropdownPanel, { width: 90 }]}>
-                        <ScrollView nestedScrollEnabled style={styles.scrollCap}>
-                          {[2023, 2024, 2025, 2026, 2027, 2028].map(y => (
-                            <TouchableOpacity
-                              key={y}
-                              style={[styles.dropdownItem, reportYear === y && styles.dropdownItemActive]}
-                              onPress={() => { setReportYear(y); setShowYearDropdown(false); }}
-                            >
-                              <Text style={[styles.dropdownItemText, reportYear === y && { ...Semibold, color: colors.primary }]}>{y}</Text>
-                            </TouchableOpacity>
-                          ))}
-                        </ScrollView>
-                      </View>
-                    )}
-                  </View>
+                  <FilterDropdown
+                    label={String(reportYear)}
+                    open={showYearDropdown}
+                    onToggle={() => { setShowYearDropdown(!showYearDropdown); setShowReportTypeDropdown(false); setShowMonthDropdown(false); }}
+                    options={YEAR_OPTIONS}
+                    selectedId={String(reportYear)}
+                    onSelect={id => { setReportYear(Number(id)); setShowYearDropdown(false); }}
+                    accessibilityLabel="Report year"
+                    width={90}
+                  />
 
                   {/* Generate Button */}
                   <WorkspaceButton label="Generate & print PDF" onPress={handlePrintReport} variant="secondary" icon="print" />

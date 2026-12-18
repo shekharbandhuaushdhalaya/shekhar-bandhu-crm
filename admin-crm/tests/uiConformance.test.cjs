@@ -209,3 +209,16 @@ test('hand-search-panel asks for SearchableSelect', () => {
   assert.equal(count(`<TextInput placeholder="Search material" />`), 0, 'no panel, no picker');
   assert.equal(count(`<View style={styles.rowDropdown} />`), 0, 'a panel with no input is a menu, not a picker');
 });
+
+test('hand-filter-menu asks for FilterDropdown', () => {
+  const { count } = RULES['hand-filter-menu'];
+  const handBuilt = `
+    <View style={styles.dropdownAnchor}>
+      <Pressable style={styles.dropdownTrigger}><Text>All</Text></Pressable>
+      {open && <View style={styles.dropdownPanel}><Text style={styles.dropdownItem}>Draft</Text></View>}
+    </View>
+  `;
+  assert.equal(count(handBuilt), 4);
+  assert.equal(count(`<FilterDropdown label="All" open={false} onToggle={() => {}} options={[]} selectedId="" onSelect={() => {}} accessibilityLabel="Status" />`), 0);
+  assert.equal(count(`<View style={styles.dropdownSomethingElse} />`), 0, 'only the four panel names count');
+});

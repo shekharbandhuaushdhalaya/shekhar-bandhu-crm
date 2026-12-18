@@ -85,30 +85,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   stateScreen: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.xl },
   headingSpaced: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
   mutedHintCentered: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
-  positionRelativeZIndex2000: { position: 'relative', zIndex: 2000 },
-  chipSurface: {
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: Spacing.sm,
-                    paddingHorizontal: Spacing.md,
-                    paddingVertical: Spacing.sm,
-                    borderRadius: Radius.sm,
-                    backgroundColor: colors.bg.secondary,
-                    borderWidth: 1,
-                    borderColor: colors.border
-                  },
-  dropdownPanel: {
-                    position: 'absolute',
-                    top: 40,
-                    right: 0,
-                    minWidth: 170,
-                    backgroundColor: colors.bg.card,
-                    borderRadius: Radius.sm,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    zIndex: 3000,
-                    ...Shadows.modal
-                  },
   successPill: {
               backgroundColor: colors.bg.secondary,
               paddingHorizontal: Spacing.sm,
@@ -159,9 +135,5 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemNameCell: { flex: 1, position: 'relative' },
 
   overdueLabel: { ...Typography.bodySm, ...Semibold },
-  modeFilterRow: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.376) },
-  modeFilterRowLast: { borderBottomWidth: 0 },
-  modeFilterRowActive: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), backgroundColor: colors.bg.secondary },
  modeFilterLabel: { ...Typography.bodySm, color: colors.text.primary },
-  modeFilterLabelActive: { ...Bold, color: colors.primary },
 });

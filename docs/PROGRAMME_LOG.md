@@ -1328,3 +1328,24 @@ pickers — the purchase invoice line item and the sample product field — stay
 cell is not a form field, and both search the server rather than an in-memory list.
 
 Verification: `tsc` clean, every rule at its baseline, `dead-exports` none, Jest 366 pass.
+
+## W38 — one filter control
+
+Three filter menus lived on the reports screen and one on the campaigns screen. Each had written its own
+trigger, chevron, panel, active row and closing behaviour, and each disagreed with the others about when
+it closed: reports kept an outside-press scrim and reset its siblings on open, campaigns had neither. The
+purchase list's mode filter was a fourth copy, with an icon in front of the label.
+
+All five are `FilterDropdown`. The screens keep the scrim, because closing on outside press is the screen's
+decision, but the trigger, the panel and the selected row now come from one place. The reports filters also
+lost their hard-coded pixel widths inside the JSX: `width` is a prop now.
+
+Removing the copies exposed style keys that had been dead for a while. The conformance rule's consumer
+index treats any file that says `styles.` without importing a sheet as a possible consumer of every sheet,
+which hid them; once the last reader of `dropdownItem` was gone, 25 keys across five sheets surfaced and
+were deleted.
+
+`hand-filter-menu` counts a screen that declares its own `dropdownAnchor`/`dropdownTrigger`/`dropdownPanel`
+/`dropdownItem` outside `FilterDropdown` and `SearchableSelect`. It reads 0.
+
+Verification: `tsc` clean, `eslint` clean, every rule at its baseline, Jest 367 pass.

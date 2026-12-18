@@ -69,7 +69,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   overrideTermsRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.lg, marginTop: Spacing.xs },
   overrideTermsLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   overrideTermsFields: { flexDirection: 'row', gap: Spacing.md, marginTop: -8, marginBottom: Spacing.md },
-  dropdownTrigger: { flex: 1, height: '100%', justifyContent: 'center' },
         transportRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.md },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.md, marginBottom: Spacing.sm },
   itemMetaRow: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' },

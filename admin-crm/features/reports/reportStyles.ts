@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, Shadows, Layout, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
@@ -48,39 +48,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.sm,
     alignItems: 'center',
   },
-  dropdownTrigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    height: 40,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  dropdownTriggerText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginRight: Spacing.sm },
-  dropdownPanel: {
-    position: 'absolute',
-    top: 44,
-    left: 0,
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...Shadows.modal,
-    zIndex: 9999,
-  },
-  dropdownItem: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  dropdownItemActive: {
-    backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.063),
-  },
-  dropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
   previewGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -282,8 +249,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dangerText: { color: colors.danger },
   sectionHeaderMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1, minWidth: 260 },
   overlayZ: { zIndex: 4000 },
-  scrollCapTall: { maxHeight: 250 },
-  scrollCap: { maxHeight: 200 },
   alignEnd: { alignItems: 'flex-end' },
   yieldList: { gap: Spacing.xl },
   yieldHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.sm, alignItems: 'center' },
@@ -312,7 +277,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   height38BorderColorPrimary: { height: 38, borderColor: colors.primary },
 
   dropdownAnchor: { position: 'relative', zIndex: 1 },
-  dropdownAnchorTop: { position: 'relative', zIndex: 2000 },
   barFill: { height: '100%', borderRadius: Radius.sm },
   filterPanel: { width: '100%', minWidth: 190 },
   filterPanelDesktop: { width: 260 },

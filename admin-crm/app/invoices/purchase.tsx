@@ -1,6 +1,5 @@
 import { formatDate } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
-import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -26,11 +25,12 @@ import { LightColors, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import * as appEvents from '../../utils/appEvents';
 import { Screen } from '../../components/Screen';
+import { FilterDropdown, type FilterOption } from '../../components/FilterDropdown';
 
-const MODE_FILTERS: ReadonlyArray<{ id: 'all' | 'regular' | 'cash'; label: string }> = [
-  { id: 'all', label: ' All bills' },
-  { id: 'regular', label: ' GST invoices' },
-  { id: 'cash', label: ' Non-GST / cash' },
+const MODE_FILTER_OPTIONS: FilterOption<'all' | 'regular' | 'cash'>[] = [
+  { id: 'all', label: 'All bills' },
+  { id: 'regular', label: 'GST invoices' },
+  { id: 'cash', label: 'Non-GST / cash' },
 ];
 
 const getOverdueText = (item: Invoice, vendors: Vendor[], colors: typeof LightColors) => {
@@ -231,41 +231,18 @@ export default function PurchaseInvoicesScreen() {
               onPress: () => { setInvoiceToEdit(null); setAddVisible(true); }
             } : undefined}
             renderFilters={() => canAccessCash ? (
-              <View style={styles.positionRelativeZIndex2000}>
-                <TouchableOpacity
-                  style={styles.chipSurface}
-                  onPress={() => setShowFilterDropdown(!showFilterDropdown)}
-                >
-                  <Ionicons 
-                    name={modeFilter === 'all' ? 'globe-outline' : modeFilter === 'regular' ? 'document-text-outline' : 'cash-outline'} 
-                    size={16} 
-                    color={modeFilter === 'cash' ? colors.warning : colors.primary} 
-                  />
-                  <Text style={styles.bodySmStrong}>
-                    {modeFilter === 'all' ? 'All Bills' : modeFilter === 'regular' ? 'GST Invoices' : 'Cash / Non-GST'}
-                  </Text>
-                  <Ionicons name={showFilterDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                </TouchableOpacity>
-
-                {showFilterDropdown && (
-                  <View style={styles.dropdownPanel}>
-                    {MODE_FILTERS.map(f => (
-                      <TouchableOpacity
-                        key={f.id}
-                        style={[styles.modeFilterRow, f.id === 'cash' && styles.modeFilterRowLast, modeFilter === f.id && styles.modeFilterRowActive]}
-                        onPress={() => {
-                          setModeFilter(f.id);
-                          setShowFilterDropdown(false);
-                        }}
-                      >
-                        <Text style={[styles.modeFilterLabel, modeFilter === f.id && styles.modeFilterLabelActive]}>
-                          {f.label}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                )}
-              </View>
+              <FilterDropdown
+                label={modeFilter === 'all' ? 'All bills' : modeFilter === 'regular' ? 'GST invoices' : 'Cash / non-GST'}
+                icon={modeFilter === 'all' ? 'globe-outline' : modeFilter === 'regular' ? 'document-text-outline' : 'cash-outline'}
+                iconColor={modeFilter === 'cash' ? colors.warning : colors.primary}
+                open={showFilterDropdown}
+                onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
+                options={MODE_FILTER_OPTIONS}
+                selectedId={modeFilter}
+                onSelect={id => { setModeFilter(id); setShowFilterDropdown(false); }}
+                accessibilityLabel="Filter bills by type"
+                width={200}
+              />
             ) : null}
           />
         </View>

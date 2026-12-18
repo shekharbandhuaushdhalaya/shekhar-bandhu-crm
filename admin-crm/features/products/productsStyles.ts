@@ -16,9 +16,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   typeBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   typeBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   addTypeSaveBtn: { paddingHorizontal: Spacing.lg, height: 46, justifyContent: 'center', alignItems: 'center' },
-  dropdownPanel: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginTop: Spacing.xs, overflow: 'hidden' },
-  dropdownItem: { minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
-  dropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
 
   formGroup: { marginBottom: Spacing.lg },
