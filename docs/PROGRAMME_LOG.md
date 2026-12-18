@@ -1232,3 +1232,20 @@ imports went with them; ESLint's `unused-imports` caught both.
 it now reads the card, which is where those inputs live.
 
 Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 357 pass.
+
+## W33 — an unavailable action is a sentence, not a button
+
+The order drawer and the orders table showed five "buttons" that could not be pressed: a bordered,
+filled box reading "Challan Created (CH-1042)", "Invoice Created (…)", and two lines of
+"Shipment status is controlled by Dispatch" and "Delivery status is controlled by Dispatch". They used
+`primaryActionBtn` and `actionPillBtn` — the same styles as the live controls beside them — so the
+only way to know they were inert was to tap them.
+
+They are now `StatusNote`: an icon and a muted sentence with no border and no fill. The component
+takes `text` rather than `label` because it holds prose, and `title-case-label` is right to treat a
+`label` as a control's name.
+
+`inert-button` counts a `<View>` styled with a `…Btn` key and is at **0**. The five conversions are
+the whole population; a sixth fails the build.
+
+Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 358 pass.

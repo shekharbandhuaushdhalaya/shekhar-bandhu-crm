@@ -158,6 +158,12 @@ const RULES = {
     message: 'A list renders its empty state: pass ListEmptyComponent to DataTable/InfiniteScrollList, or an EmptyState for the same rows.',
     count: t => (/<DataTable\b|<InfiniteScrollList\b/.test(t) && !/ListEmptyComponent|<EmptyState\b/.test(t) ? 1 : 0),
   },
+  // A button-shaped View reads as a control that ignored the tap. Where the action is
+  // unavailable, the line is a StatusNote.
+  'inert-button': {
+    message: 'A View styled as a button is inert: render the unavailable action as <StatusNote> or make it a real control.',
+    count: t => (t.match(/<View style=\{\[styles\.[A-Za-z]*Btn/g) || []).length,
+  },
   'floating-action-button': {
     message: 'Keep the primary action in the screen toolbar; a floating button duplicates it.',
     count: t => (t.match(/^\s*fab[A-Za-z]*:\s*\{/gm) || []).length,

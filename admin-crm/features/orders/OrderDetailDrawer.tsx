@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { StatusNote } from '../../components/StatusNote';
 import { useRouter } from 'expo-router';
 import { AppModal } from '../../components/AppModal';
 import { AppText as Text } from '../../components/AppText';
@@ -95,19 +96,13 @@ export function OrderDetailDrawer({
 
         <View style={styles.chipRowTight}>
           {order.hasChallan ? (
-            <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
-              <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
-              <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Challan Created ({order.challanNo})</Text>
-            </View>
+            <StatusNote icon="checkmark-done" text={`Challan created (${order.challanNo})`} style={styles.actionNote} />
           ) : (
             <WorkspaceButton label="Create challan" onPress={() => onCreateChallan(order)} variant="primary" color={colors.info} icon="document-attach-outline" />
           )}
 
           {order.hasInvoice ? (
-            <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
-              <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
-              <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Invoice Created ({order.invoiceNo})</Text>
-            </View>
+            <StatusNote icon="checkmark-done" text={`Invoice created (${order.invoiceNo})`} style={styles.actionNote} />
           ) : (
             <TouchableOpacity
               style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
@@ -130,16 +125,10 @@ export function OrderDetailDrawer({
             <WorkspaceButton label="Start processing" onPress={() => onUpdateStatus(order._id, 'processing')} variant="primary" color={colors.warning} icon="cog-outline" />
           )}
           {order.status === 'processing' && (
-            <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
-              <Ionicons name="airplane-outline" size={14} color={colors.text.muted} />
-              <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Shipment status is controlled by Dispatch</Text>
-            </View>
+            <StatusNote icon="airplane-outline" text="Shipment status is controlled by Dispatch" style={styles.actionNote} />
           )}
           {order.status === 'shipped' && (
-            <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
-              <Ionicons name="checkmark-done-circle-outline" size={14} color={colors.text.muted} />
-              <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Delivery status is controlled by Dispatch</Text>
-            </View>
+            <StatusNote icon="checkmark-done-circle-outline" text="Delivery status is controlled by Dispatch" style={styles.actionNote} />
           )}
         </View>
       </View>

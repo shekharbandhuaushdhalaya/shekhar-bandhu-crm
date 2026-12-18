@@ -164,3 +164,10 @@ test('hand-screen-frame sees the local frame, whatever the element', () => {
   assert.equal(count('<Screen><ScrollView style={styles.flexFill} contentContainerStyle={styles.content}>'), 0);
   assert.equal(count('<View style={styles.screenBody}>'), 0, 'the body inside the frame is not a frame');
 });
+
+test('inert-button sees a button-shaped View, not a real control', () => {
+  const { count } = RULES['inert-button'];
+  assert.equal(count('<View style={[styles.primaryActionBtn, { flex: 1 }]}>'), 1);
+  assert.equal(count('<TouchableOpacity style={[styles.primaryActionBtn, { flex: 1 }]}>'), 0);
+  assert.equal(count('<StatusNote icon="checkmark-done" text="Challan created" />'), 0);
+});

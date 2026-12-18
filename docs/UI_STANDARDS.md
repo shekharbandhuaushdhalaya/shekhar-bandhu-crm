@@ -68,6 +68,9 @@ Never invent a fifth style, and never show several toasts for one action.
   the canvas still centres the content; the element outside the frame is never a `View`, `ScrollView` or
   `KeyboardAvoidingView` carrying a local `screen` style. `hand-screen-frame` fails the build when one
   reappears.
+- Notes: where an action exists but is unavailable, the line is `StatusNote` (icon + muted sentence, no border
+  or fill). A `View` styled as a button is inert — it looks like a control that ignored the tap, and
+  `inert-button` fails the build on one.
 - Dialogs: `AppModal`. It owns the overlay, backdrop dismissal, Escape handling, header, the labelled close
   control and an optional footer (`footer` takes an action array or any node). Sizes: `sm | md | lg | xl | full`.
   The body inset is `bodyPadding`: `normal` (32, matches the footer's horizontal padding so fields and buttons
@@ -169,7 +172,7 @@ Never invent a fifth style, and never show several toasts for one action.
   (`paddingHorizontalLgPaddingTopMd` → `definitionsSection`, `rowGapTightMarginTopXxs` → `planPriceRow`) and
   seven more were unused and deleted. A single qualifier — `sectionTitleSpaced` — is still a name, so one layout
   token is allowed.
-- No screen may grow past 600 lines; `screen-too-long` is at **0** and the largest file is 599. Split one screen per
+- No screen may grow past 600 lines; `screen-too-long` is at **0** and the largest file is 576. Split one screen per
   change rather than editing a monolith in place; the compiler and `npm test` are the only safety net, so do not
   batch them.
 

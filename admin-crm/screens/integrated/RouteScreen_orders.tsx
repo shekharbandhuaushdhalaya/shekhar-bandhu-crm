@@ -29,6 +29,7 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { OrderDetailDrawer } from '../../features/orders/OrderDetailDrawer';
 import { createStyles } from '../../features/orders/orderStyles';
 import { Screen } from '../../components/Screen';
+import { StatusNote } from '../../components/StatusNote';
 
 const ORDER_FILTERS = ['all', 'pending', 'processing', 'shipped', 'delivered'] as const;
 type OrderFilter = (typeof ORDER_FILTERS)[number];
@@ -307,10 +308,7 @@ export default function OrdersScreen() {
           )}
 
           {o.hasChallan ? (
-            <View style={[styles.actionPillBtn, { backgroundColor: colors.bg.secondary, borderColor: colors.border, maxWidth: 110 }]}>
-              <Ionicons name="checkmark-done" size={13} color={colors.text.muted} />
-              <Text style={[styles.actionPillText, { color: colors.text.muted, flexShrink: 1 }]} numberOfLines={1} ellipsizeMode="tail">{o.challanNo || 'Challan'}</Text>
-            </View>
+            <StatusNote icon="checkmark-done" text={o.challanNo || 'Challan created'} style={styles.actionNote} />
           ) : (
             <TouchableOpacity
               style={[styles.actionPillBtn, { backgroundColor: colors.infoLight, borderColor: colors.info }]}

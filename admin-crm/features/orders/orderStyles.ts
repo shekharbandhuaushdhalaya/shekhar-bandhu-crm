@@ -58,5 +58,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   fontWeight600: { ...Semibold },
   fontWeight600FontFamilyMonospace: { ...Semibold, fontFamily: 'monospace' },
   chipRowTight: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginTop: Spacing.sm },
+  actionNote: { flex: 1, minWidth: 180 },
   notesArea: { height: 60, textAlignVertical: 'top', paddingTop: Spacing.md }
 });
