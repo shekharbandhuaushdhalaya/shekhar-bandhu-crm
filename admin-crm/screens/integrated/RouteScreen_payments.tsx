@@ -7,7 +7,7 @@ import { StatusPill, EmptyState, MetricTile } from '../../components/WorkspacePr
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api, BankStatementReviewRow, Payment } from '../../utils/api';
-import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { useEffect, useState, useCallback } from 'react';
@@ -22,6 +22,7 @@ import { InlineAlert } from '../../components/InlineAlert';
 import { AddPaymentModal, PaymentDetailModal, SettleGatewayModal } from '../../features/payments/PaymentModals';
 import { messageOf } from '../../utils/errorMessage';
 import { Screen } from '../../components/Screen';
+import { Money } from '../../components/Money';
 
 export default function PaymentsScreen() {
   const { showToast } = useToast();
@@ -205,7 +206,7 @@ export default function PaymentsScreen() {
       align: 'right',
       render: (p) => (
         <Text style={[styles.rowAmount, p.type === 'receive' ? styles.rowAmountIn : styles.rowAmountOut]}>
-          {p.type === 'receive' ? '+' : '-'} {formatMoney(p.amount)}
+          {p.type === 'receive' ? '+' : '-'} <Money value={p.amount} />
         </Text>
       )
     },
@@ -306,7 +307,7 @@ export default function PaymentsScreen() {
                     <View style={styles.flexFill}>
                       <Text style={styles.reviewDescription} numberOfLines={1}>{entry.description || entry.reference || 'Bank statement entry'}</Text>
                       <Text style={styles.mutedCaption}>
-                        {entry.transactionDate ? formatDate(entry.transactionDate) : 'Date unavailable'} · {formatMoney(amount)} · {entry.credit > 0 ? 'Credit' : 'Debit'}
+                        {entry.transactionDate ? formatDate(entry.transactionDate) : 'Date unavailable'} · <Money value={amount} /> · {entry.credit > 0 ? 'Credit' : 'Debit'}
                       </Text>
                       <Text style={[styles.reviewCaption, entry.reviewStatus === 'exception' && styles.reviewCaptionException]}>
                         {entry.reviewStatus === 'exception' ? 'Exception — not posted' : suggestion ? 'Ledger payment suggestion available' : 'Awaiting ledger verification'}

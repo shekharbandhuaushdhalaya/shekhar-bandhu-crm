@@ -1373,3 +1373,26 @@ semantic tone.
 
 Verification: `tsc` clean, `eslint` clean (0 errors, 0 warnings), `dead-exports` clean, every
 conformance rule at its baseline, Jest 368 pass.
+
+## W40 — an amount is a figure
+
+`<Money>` existed and nine screens used it; everywhere else printed an amount with `formatMoney(...)`
+as a bare child of whatever `Text` happened to be there, so the figure took the parent's typography and
+lost `tabular-nums`. That is why the same list had one column of amounts that lined up and one that did
+not.
+
+The pass converted every bare child: **46 sites in 24 files**, `formatMoneyAuto` to `<Money compact>`
+and `formatMoneyCompact` to `<Money abbreviate>`. Two shapes needed a hand: `formatMoney(x) || '0.00'`
+became `value={x || 0}` — `<Money>` prints `—` for a missing value, and the fallback wanted `0.00` — and
+one call passing `{ minDecimals: 0, maxDecimals: 2 }` became `decimals={{ min: 0, max: 2 }}`.
+
+The count of call sites overstated the work. Of the 169 `formatMoney` references, 55 were inside
+template literals and 41 were string props on `InfoRow`, `MetricTile` and the detail rows. Those are
+correct as they stand: the row component owns the figure style, and `MetricTile` builds its
+accessibility label as `${label}: ${value}`, which a node would turn into `[object Object]`. Widening
+that prop to `ReactNode` would have been a visible refactor that quietly broke every tile's screen
+reader label. The rule counts the child form only, and reads 0.
+
+Verification: `tsc` clean, `eslint` clean, `dead-exports` clean, every conformance rule at its
+baseline, Jest 368 pass.
+

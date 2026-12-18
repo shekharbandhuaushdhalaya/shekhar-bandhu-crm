@@ -223,6 +223,15 @@ test('hand-chip asks for FilterChip', () => {
   assert.equal(count(`chipRow: { flexDirection: 'row' }, tableCell: { flex: 1 }`), 0, 'a layout row is not a chip');
 });
 
+test('money-in-jsx asks for Money', () => {
+  const { count } = RULES['money-in-jsx'];
+  assert.equal(count('<Text style={styles.total}>{formatMoney(invoice.amount)}</Text>'), 1);
+  assert.equal(count('<Text>{formatMoneyAuto((row.value || 0))}</Text>'), 1, 'a parenthesised argument still counts');
+  assert.equal(count('<Money value={invoice.amount} />'), 0);
+  assert.equal(count('<InfoRow label="Total" value={formatMoney(invoice.amount)} />'), 0, 'a string prop keeps the row style');
+  assert.equal(count('const text = `Paid ${formatMoney(amount)} so far`;'), 0, 'a template literal is not a child');
+});
+
 test('hand-filter-menu asks for FilterDropdown', () => {
   const { count } = RULES['hand-filter-menu'];
   const handBuilt = `

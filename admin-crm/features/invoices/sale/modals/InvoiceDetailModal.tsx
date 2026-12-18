@@ -143,7 +143,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 ? `IGST: ${formatMoney(invoice.igst)} (Inter-state)`
                 : `CGST: ${formatMoney((invoice.cgst || 0))} | SGST: ${formatMoney((invoice.sgst || 0))} (Intra-state)`}
             >
-              Base: {formatMoney(invoice.baseAmount) || '0.00'} | Rate: {invoice.gstRate || 0}%
+              Base: <Money value={invoice.baseAmount || 0} /> | Rate: {invoice.gstRate || 0}%
             </DetailItem>
             <DetailItem icon="map-outline" label="State of supply & party GSTIN">State: {getStateStrWithCode(invoice.stateOfSupply)} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
           </>
@@ -210,7 +210,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View style={styles.itemMainColumn}>
                 <Text style={styles.itemNameText}>{it.name}</Text>
                 <Text style={styles.itemSubTextDetail}>
-                  {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}{it.discountPercent && it.discountPercent > 0 ? `MRP: ${formatMoney(it.mrp || rate)} (Disc: ${it.discountPercent}%) | Net: ` : ''}Rate: {formatMoney(rate)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
+                  {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}{it.discountPercent && it.discountPercent > 0 ? `MRP: ${formatMoney(it.mrp || rate)} (Disc: ${it.discountPercent}%) | Net: ` : ''}Rate: <Money value={rate} />/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
                 </Text>
                 <View style={styles.itemBadgesRow}>
                   {it.batchNo ? (
@@ -244,7 +244,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View style={styles.totalRow}>
                 <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.muted }]}>Total item MRP</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.muted }]}>
-                  {formatMoney((invoice.totalMrp || 0))}
+                  <Money value={(invoice.totalMrp || 0)} />
                 </Text>
               </View>
             )}
@@ -252,14 +252,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View style={styles.totalRowCentered}>
                 <Text style={[styles.itemNameText, { ...Typography.bodySm, ...Semibold, color: colors.success }]}>Total discount saved</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.bodySm, ...Semibold, color: colors.success }]}>
-                  - {formatMoney((invoice.totalDiscount || 0))}
+                  - <Money value={(invoice.totalDiscount || 0)} />
                 </Text>
               </View>
             )}
             <View style={styles.totalRow}>
               <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Taxable base amount</Text>
               <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
-                {formatMoney((invoice.baseAmount || 0))}
+                <Money value={(invoice.baseAmount || 0)} />
               </Text>
             </View>
             {(invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 ? (
@@ -267,13 +267,13 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 <View style={styles.totalRow}>
                   <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>CGST</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                    {formatMoney((invoice.cgst || 0))}
+                    <Money value={(invoice.cgst || 0)} />
                   </Text>
                 </View>
                 <View style={styles.totalRow}>
                   <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>SGST</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                    {formatMoney((invoice.sgst || 0))}
+                    <Money value={(invoice.sgst || 0)} />
                   </Text>
                 </View>
               </>
@@ -281,14 +281,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View style={styles.totalRow}>
                 <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>IGST</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                  {formatMoney((invoice.igst || 0))}
+                  <Money value={(invoice.igst || 0)} />
                 </Text>
               </View>
             )}
             <View style={styles.nettTotalRow}>
               <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Nett total</Text>
               <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
-                {formatMoney((invoice.amount || 0))}
+                <Money value={(invoice.amount || 0)} />
               </Text>
             </View>
           </View>
@@ -296,7 +296,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.lg, marginTop: Spacing.xs }]}>
             <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Grand total</Text>
             <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
-              {formatMoney((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)))}
+              <Money value={(invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0))} />
             </Text>
           </View>
         )}

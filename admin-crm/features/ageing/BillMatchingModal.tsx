@@ -7,7 +7,7 @@ import { EmptyState } from '../../components/WorkspacePrimitives';
 import { Money } from '../../components/Money';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { api, Payment } from '../../utils/api';
@@ -207,7 +207,7 @@ function BillMatchingBody({
                 <View key={invoice._id} style={styles.allocRow}>
                   <View style={styles.flexTwo}>
                     <Text style={styles.strongBodySm}>{invoice.invoiceNo}</Text>
-                    <Text style={styles.mutedEyebrow}>Outstanding: {formatMoneyAuto(Math.round(Number(invoice.outstanding) || 0))}</Text>
+                    <Text style={styles.mutedEyebrow}>Outstanding: <Money value={Math.round(Number(invoice.outstanding) || 0)} compact /></Text>
                   </View>
                   <View style={styles.flexFill}>
                     <WorkspaceButton

@@ -125,7 +125,7 @@ export default function FullMrAnalyticsTab() {
                   </View>
                   <View>
                     <Text style={styles.repName}>{m.name}</Text>
-                    <Text style={styles.repMeta}>{m.territory || 'Headquarters'} • Target: {formatMoneyAuto((m.monthlyTarget || 0))}</Text>
+                    <Text style={styles.repMeta}>{m.territory || 'Headquarters'} • Target: <Money value={(m.monthlyTarget || 0)} compact /></Text>
                   </View>
                 </View>
                 <View style={[styles.roiPill, Number(roi) > 0 && styles.roiPillPositive]}>

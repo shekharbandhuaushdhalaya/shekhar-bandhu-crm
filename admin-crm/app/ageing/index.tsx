@@ -212,7 +212,7 @@ export default function AgeingScreen() {
             columns={[
               { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: ReceivableAgeingInvoice) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
               { key: 'age', title: 'Age', flex: 1.5, render: (inv: ReceivableAgeingInvoice) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },
-              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: ReceivableAgeingInvoice) => <View><Money value={Math.round(inv.balanceDue)} compact style={styles.invoiceOut} /><Text style={styles.mutedCaption}>of {formatMoneyAuto(Math.round(inv.amount))}</Text></View> }
+              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: ReceivableAgeingInvoice) => <View><Money value={Math.round(inv.balanceDue)} compact style={styles.invoiceOut} /><Text style={styles.mutedCaption}>of <Money value={Math.round(inv.amount)} compact /></Text></View> }
             ]} /> : null}
         </View>
       ))}

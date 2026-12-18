@@ -1,4 +1,4 @@
-import { formatDate, formatMoney } from '../../../utils/format';
+import { formatDate } from '../../../utils/format';
 import React from 'react';
 import { View } from 'react-native';
 import { AppModal } from '../../../components/AppModal';
@@ -7,6 +7,7 @@ import { useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { populated } from '../../../utils/api/refs';
 import type { BatchLifecycleCockpit } from '../../../utils/api';
+import { Money } from '../../../components/Money';
 
 interface Props {
   visible: boolean;
@@ -102,7 +103,7 @@ const CockpitBody = ({ data }: { data: BatchLifecycleCockpit }) => {
         {trace.dispatchDocuments.map((item) => <Text key={item.id} style={styles.cockpitMuted}>{item.challanNo} · {item.type} · {item.status} · {item.inventoryPostingStatus}</Text>)}
         <Line label="Physical dispatches / sale invoices" value={`${trace.physicalDispatches.length} / ${trace.saleInvoices.length}`} />
         {trace.physicalDispatches.map((item) => <Text key={item.id} style={styles.cockpitMuted}>{item.dispatchNo} · {item.status} · {item.customerName} · {item.invoiceNo || item.challanNo}</Text>)}
-        {trace.saleInvoices.map((item) => <Text key={item.id} style={styles.cockpitMuted}>{item.invoiceNo} · {item.status} · {item.customerName} · {formatMoney(Number(item.amount || 0))}</Text>)}
+        {trace.saleInvoices.map((item) => <Text key={item.id} style={styles.cockpitMuted}>{item.invoiceNo} · {item.status} · {item.customerName} · <Money value={Number(item.amount || 0)} /></Text>)}
       </Section>
       <Section title="Release evidence review">
         <Text style={styles.cockpitHint}>This is a read-only evidence snapshot. It does not authorise release; the controlled release workflow revalidates all requirements.</Text>

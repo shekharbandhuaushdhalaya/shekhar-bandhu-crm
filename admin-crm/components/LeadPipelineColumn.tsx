@@ -1,4 +1,3 @@
-import { formatMoneyCompact } from '../utils/format';
 import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -40,7 +39,7 @@ export function LeadPipelineColumn({
       <View style={styles.columnHeader}>
         <View style={styles.fill}>
           <Text style={styles.columnTitle}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
-          <Text style={styles.columnMeta}>{stageCount} deals · {formatMoneyCompact(stageValue)}</Text>
+          <Text style={styles.columnMeta}>{stageCount} deals · <Money value={stageValue} abbreviate /></Text>
         </View>
         <View style={[styles.countBadge, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(stageColor, 0.145) }]}>
           <Text style={[styles.countText, { color: stageColor }]}>{stageCount}</Text>

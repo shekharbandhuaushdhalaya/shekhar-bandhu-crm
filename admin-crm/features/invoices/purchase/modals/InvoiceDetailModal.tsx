@@ -155,7 +155,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 ? `IGST: ${formatMoney(invoice.igst)} (Inter-state)`
                 : `CGST: ${formatMoney((invoice.cgst || 0))} | SGST: ${formatMoney((invoice.sgst || 0))} (Intra-state)`}
             >
-              Base: {formatMoney(invoice.baseAmount) || '0.00'} | Rate: {invoice.gstRate || 0}%
+              Base: <Money value={invoice.baseAmount || 0} /> | Rate: {invoice.gstRate || 0}%
             </DetailItem>
             <DetailItem icon="map-outline" label="State of supply & party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
           </>

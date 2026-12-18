@@ -383,7 +383,7 @@ export default function SalesCRMScreen() {
                         <Text style={styles.bodyStrongText}>{ag.agentName}</Text>
                         {pct !== null && (
                           <View>
-                            <Text style={styles.metaSpaced}>Target: {formatMoneyAuto(target!.targetAmount)} ({pct}%)</Text>
+                            <Text style={styles.metaSpaced}>Target: <Money value={target!.targetAmount} compact /> ({pct}%)</Text>
                             <View style={styles.progressTrack}>
                               <View style={[styles.barFill, pct >= 100 ? styles.barFull : pct >= 75 ? styles.barNear : styles.barLow, { width: `${pct}%` }]} />
                             </View>

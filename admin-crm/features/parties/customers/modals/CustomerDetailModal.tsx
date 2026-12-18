@@ -1,4 +1,4 @@
-import { formatDate, formatMoneyAuto, formatMoney } from '../../../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
 import React from 'react';
@@ -327,7 +327,7 @@ const CustomerDetailBody = ({
               <View>
                 <Text style={styles.infoLabel}>Invoice Balance (GST) {customer.recordTracking !== 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, customer.regularBalance > 0 ? styles.cdBalanceSuccess : styles.cdBalanceMuted]}>
-                  {formatMoney(customer.regularBalance)}
+                  <Money value={customer.regularBalance} />
                 </Text>
               </View>
             </View>
@@ -337,7 +337,7 @@ const CustomerDetailBody = ({
               <View>
                 <Text style={styles.infoLabel}>Challan Balance (Cash/No GST) {customer.recordTracking === 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, (customer.cashBalance || 0) > 0 ? styles.cdBalanceWarning : styles.cdBalanceMuted]}>
-                  {formatMoney((customer.cashBalance || 0))}
+                  <Money value={(customer.cashBalance || 0)} />
                 </Text>
               </View>
             </View>
@@ -371,7 +371,7 @@ const CustomerDetailBody = ({
                           #{o._id.substring(o._id.length - 8).toUpperCase()}
                         </Text>
                         <Text style={styles.cdOrderMeta}>
-                          Date: {formatDate(o.createdAt)}  |  Amt: {formatMoneyAuto(o.totalAmount)}
+                          Date: {formatDate(o.createdAt)}  |  Amt: <Money value={o.totalAmount} compact />
                         </Text>
                       </View>
                       <View style={[styles.cdStatusPill, statusPillStyle(tone, colors.bg.secondary)]}>

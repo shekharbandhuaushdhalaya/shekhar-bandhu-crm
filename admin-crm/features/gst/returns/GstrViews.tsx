@@ -50,18 +50,18 @@ export function Gstr1View({ data }: { data: Gstr1Summary }) {
         <View style={styles.noteRow}>
           <View>
             <Text style={styles.label}>Credit Notes Issued (-)</Text>
-            <Text style={[styles.value, styles.valueDanger]}>- {formatMoneyAuto((table9B_CN.baseAmount || 0))}</Text>
+            <Text style={[styles.value, styles.valueDanger]}>- <Money value={(table9B_CN.baseAmount || 0)} compact /></Text>
             <Text style={styles.noteCount}>{table9B_CN.count || 0} Credit Notes</Text>
           </View>
           <View>
             <Text style={styles.label}>Debit Notes Issued (+)</Text>
-            <Text style={[styles.value, styles.valueSuccess]}>+ {formatMoneyAuto((table9B_DN.baseAmount || 0))}</Text>
+            <Text style={[styles.value, styles.valueSuccess]}>+ <Money value={(table9B_DN.baseAmount || 0)} compact /></Text>
             <Text style={styles.noteCount}>{table9B_DN.count || 0} Debit Notes</Text>
           </View>
           <View>
             <Text style={styles.label}>Net tax adjustment</Text>
             <Text style={[styles.value, styles.valuePrimary]}>
-              {formatMoneyAuto(((table9B_DN.cgst + table9B_DN.sgst + table9B_DN.igst) - (table9B_CN.cgst + table9B_CN.sgst + table9B_CN.igst)))}
+              <Money value={((table9B_DN.cgst + table9B_DN.sgst + table9B_DN.igst) - (table9B_CN.cgst + table9B_CN.sgst + table9B_CN.igst))} compact />
             </Text>
             <Text style={styles.noteCount}>Reflected in GSTR-1 & GSTR-3B</Text>
           </View>

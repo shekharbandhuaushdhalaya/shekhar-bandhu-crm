@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatMoneyAuto } from '../../../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
 import { useEffect, useState } from 'react';
@@ -213,7 +213,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
               <View>
                 <Text style={styles.infoLabel}>Invoice Balance (GST) {vendor.recordTracking !== 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, { color: vendor.regularBalance > 0 ? colors.success : colors.text.muted }]}>
-                  {formatMoney(vendor.regularBalance)}
+                  <Money value={vendor.regularBalance} />
                 </Text>
               </View>
             </View>
@@ -223,7 +223,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
               <View>
                 <Text style={styles.infoLabel}>Challan Balance (Cash/No GST) {vendor.recordTracking === 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, { color: (vendor.cashBalance || 0) > 0 ? colors.warning : colors.text.muted }]}>
-                  {formatMoney((vendor.cashBalance || 0))}
+                  <Money value={(vendor.cashBalance || 0)} />
                 </Text>
               </View>
             </View>
@@ -253,7 +253,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
                 <Ionicons name="cart-outline" size={16} color={colors.primary} style={styles.infoIcon} />
                 <View>
                   <Text style={styles.infoLabel}>Purchase orders / value</Text>
-                  <Text style={styles.infoValue}>{scorecard.purchaseOrderCount} orders · {formatMoney(Number(scorecard.totalPurchaseOrderValue || 0), { minDecimals: 0, maxDecimals: 2 })}</Text>
+                  <Text style={styles.infoValue}>{scorecard.purchaseOrderCount} orders · <Money value={Number(scorecard.totalPurchaseOrderValue || 0)} decimals={{ min: 0, max: 2 }} /></Text>
                 </View>
               </View>
               <View style={styles.infoItem}>

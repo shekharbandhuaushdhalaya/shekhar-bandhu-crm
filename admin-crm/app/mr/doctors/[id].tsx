@@ -7,7 +7,7 @@ import { PageHeader } from '../../../components/PageHeader';
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../../components/WorkspacePrimitives';
 import { usePermission } from '../../../utils/permissions';
 import { api, Doctor, MrVisit } from '../../../utils/api';
-import { formatDate, formatMoneyAuto, formatTime } from '../../../utils/format';
+import { formatDate, formatTime } from '../../../utils/format';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, NumericText, Radius, Semibold, Spacing, Typography } from '../../../constants/theme';
 import { Money } from '../../../components/Money';
@@ -170,7 +170,7 @@ export default function MrDoctorDetail() {
                 {call.notes ? <Text style={styles.notes} numberOfLines={3}>{call.notes}</Text> : null}
 
                 {call.orderTaken ? (
-                  <Text style={styles.orderTag}>Order {formatMoneyAuto(Number(call.orderAmount || 0))}</Text>
+                  <Text style={styles.orderTag}>Order <Money value={Number(call.orderAmount || 0)} compact /></Text>
                 ) : null}
               </View>
             ))

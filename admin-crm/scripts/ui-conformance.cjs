@@ -377,6 +377,17 @@ const RULES = {
     count: t => (/SearchableSelect/.test(t) ? 0
       : (/placeholder=\{?[`"'][^"'`]*[Ss]earch/.test(t) && /\bstyles\.\w*(?:[Dd]ropdown|[Rr]esults)\w*/.test(t) ? 1 : 0)),
   },
+  // An amount is a figure, not prose: it needs tabular figures so a column lines up, and one place
+  // that decides the symbol, the grouping and the decimals. A bare `{formatMoney(...)}` child picks
+  // up whatever the parent Text happens to use, which is how two columns of the same list ended up
+  // with different digit widths. A string prop (`value={formatMoney(x)}`) is allowed: the row
+  // component owns its own figure style.
+  'money-in-jsx': {
+    message: 'Render an amount with <Money value={...} />; a bare {formatMoney(...)} child loses tabular figures.',
+    extensions: ['.tsx'],
+    skip: f => f.endsWith('components/Money.tsx'),
+    count: t => (t.match(/(?<![$=])\{formatMoney(?:Auto|Compact)?\(/g) || []).length,
+  },
   // A selectable chip is `FilterChip`; a row of them is `FilterChipGroup`. Thirteen families of them
   // had been declared across the app — `chip/chipActive/chipText`, `chipPill/…`, `segmentedBtn/…`,
   // `choiceSelected`, `ChipOn` — each deciding its own selected treatment, so the same "choose one"

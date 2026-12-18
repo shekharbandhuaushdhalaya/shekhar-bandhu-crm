@@ -6,7 +6,6 @@ import { Money } from '../../components/Money';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { EmptyState, Panel, StatusPill, WorkspaceLoading } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { formatMoneyAuto } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createStyles } from './salesWorkspaceStyles';
 
@@ -278,7 +277,7 @@ export function CommissionsPanel({ report, loadingMore }: { report: CommissionRe
         <View style={styles.dataRow} key={row.orderId}>
           <View style={styles.flexFill}>
             <Text style={styles.rowMain}>{row.personName || 'Unassigned'}</Text>
-            <Text style={styles.rowSub}>{row.orderNo} • {formatMoneyAuto(row.netSales)} × {row.rate}%</Text>
+            <Text style={styles.rowSub}>{row.orderNo} • <Money value={row.netSales} compact /> × {row.rate}%</Text>
           </View>
           <Money value={row.commission} compact style={styles.money} />
         </View>

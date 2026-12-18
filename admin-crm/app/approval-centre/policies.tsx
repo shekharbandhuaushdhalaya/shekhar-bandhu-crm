@@ -11,10 +11,10 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { usePermission } from '../../utils/permissions';
 import { api } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
-import { formatMoneyAuto } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import type { AutoApprovedSummary, DecisionPolicy, DecisionPolicyBand } from '../../utils/api/domains/decisions';
+import { Money } from '../../components/Money';
 
 type Draft = {
   name: string;
@@ -262,10 +262,10 @@ export default function DecisionPoliciesScreen() {
         {autoApproved && autoApproved.count > 0 ? (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Approved without a person</Text>
-            <Text style={styles.cardSubtitle}>Last 30 days, {autoApproved.count} requests totalling {formatMoneyAuto(autoApproved.amount)}</Text>
+            <Text style={styles.cardSubtitle}>Last 30 days, {autoApproved.count} requests totalling <Money value={autoApproved.amount} compact /></Text>
             <Text style={styles.bandLine}>Every one of these was approved by a policy ceiling, not by an approver. The decision log records the policy and the ceiling for each.</Text>
             {autoApproved.byType.slice(0, 4).map(row => (
-              <Text key={row.type} style={styles.bandLine}>{row.type}: {row.count} · {formatMoneyAuto(row.amount)}</Text>
+              <Text key={row.type} style={styles.bandLine}>{row.type}: {row.count} · <Money value={row.amount} compact /></Text>
             ))}
           </View>
         ) : null}

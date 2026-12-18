@@ -10,7 +10,7 @@ import { StatusPill } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { Spacing } from '../../constants/theme';
 import { Order } from '../../utils/api';
-import { formatDate, formatMoneyAuto } from '../../utils/format';
+import { formatDate } from '../../utils/format';
 import { label } from '../../constants/creditControl';
 import { rowKey } from '../../utils/listKey';
 import { useStyles, useTheme } from '../../utils/themeContext';
@@ -51,7 +51,7 @@ export function OrderDetailDrawer({
           <View>
             <Text style={styles.labelSecondary}>Order status</Text>
             <Text style={styles.eyebrowColorPrimaryFontWeight600}>
-              {itemCount} {itemCount === 1 ? 'item' : 'items'} · {formatMoneyAuto(order.totalAmount)}
+              {itemCount} {itemCount === 1 ? 'item' : 'items'} · <Money value={order.totalAmount} compact />
             </Text>
           </View>
           <StatusPill
@@ -85,7 +85,7 @@ export function OrderDetailDrawer({
           {order.items.map((item, index) => (
             <View key={rowKey(item, index)} style={styles.itemRow}>
               <Text style={styles.itemNameText}>• {item.name} ({item.size})</Text>
-              <Text style={styles.itemQtyPriceText}>x{item.qty}  @  {formatMoneyAuto(item.price)}</Text>
+              <Text style={styles.itemQtyPriceText}>x{item.qty}  @  <Money value={item.price} compact /></Text>
             </View>
           ))}
           <View style={styles.totalRow}>

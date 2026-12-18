@@ -120,6 +120,14 @@ Never invent a fifth style, and never show several toasts for one action.
   counts them; the families that stay in the baseline carry a colour the component does not express
   (a pass/fail inspection chip whose border is `success`), and `ToggleChip` remains the separate
   two-state switch.
+- An amount is `<Money value={x} />` (`components/Money.tsx`): the symbol, Indian grouping, the sign
+  before the symbol and `tabular-nums`, so a column of figures lines up. `compact` is
+  `formatMoneyAuto`, `abbreviate` is `formatMoneyCompact`, `tone` colours a ledger delta, and
+  `decimals` sets the range. A bare `{formatMoney(x)}` child inherits whatever the parent `Text` uses,
+  which is how two columns of the same list ended up with different digit widths; `money-in-jsx`
+  counts them. A string prop (`value={formatMoney(x)}` on `InfoRow`, `MetricTile`) is allowed and not
+  counted: those components set their own figure style, and `MetricTile` builds its accessibility
+  label from the string.
 - Figures: `MetricTile` is the only stat card. It fixes the tile's minimum width, height, label case, value
   size, tone and helper line, so a row of numbers lines up across screens. A local `statCard` / `metricCard` /
   `kpiCard` style drifts from it on every one of those, and the `bespoke-stat-card` check counts a bordered

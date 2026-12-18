@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography, Semibold } from '../../constants/theme';
 import { View, ScrollView, StyleSheet, RefreshControl, Pressable } from 'react-native';
 import { webFixedOverlay } from '../../utils/webOverlay';
-import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useReportsWorkspace } from '../../features/reports/useReportsWorkspace';
 import { Money } from '../../components/Money';
@@ -299,9 +299,7 @@ export default function ReportsScreen() {
                 ].map(item => (
                   <View key={item.label} style={[styles.agingCard, { borderTopColor: item.color, borderTopWidth: 3 }]}>
                     <Text style={[styles.agingCardLabel, { color: item.color }]}>{item.label}</Text>
-                    <Text style={[styles.agingCardValue, { color: item.color }]}>
-                      {formatMoneyAuto(item.value)}
-                    </Text>
+                    <Money value={item.value} compact style={[styles.agingCardValue, { color: item.color }]} />
                   </View>
                 ))}
               </View>
@@ -342,7 +340,7 @@ export default function ReportsScreen() {
                     </View>
                     <View style={styles.alignEnd}>
                       <Text style={[styles.overdueRowAmt, { color: isHighRisk ? colors.danger : colors.warning }]}>
-                        {formatMoneyAuto((inv.amount || 0))}
+                        <Money value={(inv.amount || 0)} compact />
                       </Text>
                       <Text style={[styles.overdueRowDays, { color: isHighRisk ? colors.danger : colors.warning }]}>
                         {diffDays}d overdue

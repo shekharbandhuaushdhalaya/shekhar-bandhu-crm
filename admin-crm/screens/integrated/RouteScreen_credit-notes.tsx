@@ -24,6 +24,7 @@ import { CreateCreditNoteModal } from '../../features/finance/creditNotes/Create
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
 import { messageOf } from '../../utils/errorMessage';
 import { Screen } from '../../components/Screen';
+import { Money } from '../../components/Money';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
@@ -311,7 +312,7 @@ export default function CreditNotesPage() {
                 </Text>
                 {!!note.invoiceNo && <Text style={styles.metaText}>Linked Invoice: {note.invoiceNo}</Text>}
                 <Text style={[styles.cardAmount, { color: isCredit ? colors.success : colors.danger }]}>
-                  {isCredit ? '- ' : '+ '}{formatMoney((note.totalAmount || 0))}
+                  {isCredit ? '- ' : '+ '}<Money value={(note.totalAmount || 0)} />
                 </Text>
                 {note.reason ? <Text style={styles.cardReason}>Reason: {note.reason}</Text> : null}
                 <View style={styles.cardActions}>
