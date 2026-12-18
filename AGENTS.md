@@ -69,6 +69,19 @@ body is an `Ionicons` and no `Text`; give it `accessibilityLabel` and `accessibi
 `KeyboardAvoidingView` outside the frame is the same violation. `components/Screen.tsx` is skipped
 because it owns the key.
 
+A table row carries one visible verb and `components/RowActionMenu.tsx` for the rest. The menu is an
+`AppModal` with `size="sm"`, not a fourth overlay: it inherits the backdrop, Escape, the focus trap and
+the mobile sheet layout, and it closes before running the action so a navigation does not leave a modal
+behind it.
+
+A search box is named by `accessibilityLabel` (`ListToolbar` takes `searchLabel`, default "Search") and
+its placeholder is the `accessibilityHint`; `search-input-unnamed` reads one `TextInput` tag at a time and
+only counts a `Search…` placeholder, because a form field takes its name from `FormField` and the rule
+cannot see that nesting.
+
+A destructive control is `variant="danger"`; `color={colors.danger}` is only for the soft
+`tint`/`secondary` shape that no variant expresses. `danger-tone` counts the other two spellings.
+
 `inert-button` counts a `<View>` styled with a `…Btn` key. An action that exists but is unavailable is
 a `StatusNote` (icon + muted sentence, no border or fill), never a button-shaped box that ignores the
 tap. `StatusNote` takes `text`, not `label`, because it holds prose and `title-case-label` treats a
