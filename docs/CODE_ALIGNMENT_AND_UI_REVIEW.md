@@ -2631,3 +2631,34 @@ shrink, and a guard that has to be raised every time the work succeeds is measur
 
 26 → **20** (0 list + 20 totals).
 
+## W56 — doctor panels and MR attribution count in the database
+
+Four panels answered questions that are a count or a sum by reading the rows and adding them up in Node.
+
+- The doctor matrix counted this month's visits per doctor. It now gets one document with both keys —
+  `byId` and `byName` — from a `$facet`, because a visit may carry a doctor id, a typed name, or both, and the
+  old code counted it once in each map.
+- The doctor Rx panel summed one doctor's prescriptions and returned the invoice list. The sum is a `$group`;
+  the list is a bounded page with `X-Total-Count`, so the screen still shows what it showed and the response
+  stops growing with the doctor's history.
+- The sample-ROI panel summed the same prescriptions. Same aggregation.
+- The MR attribution panel summed one rep's calls, promotions, orders and field cost over a period the caller
+  picks. Three aggregations, one of them a `$facet` for calls and product mentions.
+
+### The read that had no bound
+
+Attribution is the only one of the four whose window has no default ceiling — `from` and `to` come straight
+from the query string, so a client asking for five years used to pull five years of rows into memory. That is
+the case the ratchet exists for, and it is now answered by the database instead of by a marker.
+
+### A test that proved itself twice
+
+The visit-count parity test seeds a visit with only a doctor id and a visit with a blank name. Neither passes
+schema validation ("doctorName is required"), so both are written through the raw collection — the only way
+those shapes can exist, and exactly the shapes the count has to tolerate.
+
+### The number
+
+20 → **14** (0 list + 14 totals). The older `Model.find` counter drops 162 → 161 for the first time, because
+the Rx panel's list read is now bounded by a page.
+

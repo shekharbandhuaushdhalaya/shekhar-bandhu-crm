@@ -5,7 +5,6 @@ const MedicalRepresentative=require('../../models/MedicalRepresentative');
 const MrAssignment=require('../../models/MrAssignment');
 const MrVisit=require('../../models/MrVisit');
 const MrTourPlan=require('../../models/MrTourPlan');
-const MrExpense=require('../../models/MrExpense');
 const Order=require('../../models/Order');
 const PaymentPromise=require('../../models/PaymentPromise');
 const Doctor=require('../../models/Doctor');
@@ -19,6 +18,7 @@ const { requireMrParamScope }=require('../../middleware/requireMrScope');
 const { hasPermission }=require('../../utils/permissions');
 const idempotency=require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { loadMrAttributionSummary } = require('../../services/mrAttributionService');
 const { respondWithError } = require('../../utils/httpErrors');
 const fieldIntelSchemas = {
   focusProducts: z.object({
@@ -108,7 +108,7 @@ router.post('/:mrId/competitors', authorize('mr:create'), idempotency, validate(
 router.get('/:mrId/competitors', authorize('mr:view'), requireMrParamScope('mrId'), async(req,res)=>{try{res.json(await CompetitorObservation.find({mrId:{$eq:req.params.mrId}}).sort({observedAt:-1}).limit(200).lean());}catch(e){sendInternalError(e, req, res);}});
 
 router.get('/:mrId/attribution', authorize('mr:view'), requireMrParamScope('mrId'), async(req,res)=>{
- try{const from=req.query.from?new Date(req.query.from):new Date(new Date().getFullYear(),new Date().getMonth(),1),to=req.query.to?new Date(req.query.to):new Date();const [visits,orders,expenses]=await Promise.all([MrVisit.find({mrId:{$eq:req.params.mrId},date:{$gte:from,$lte:to}}).lean(),Order.find({$or:[{sourcePersonId:{$eq:req.params.mrId}},{mrId:{$eq:req.params.mrId}}],createdAt:{$gte:from,$lte:to},status:{$nin:['draft','cancelled']}}).lean(),MrExpense.find({mrId:{$eq:req.params.mrId},date:{$gte:from,$lte:to}}).lean()]);const promoted={};for(const v of visits)for(const p of v.promotedProducts||[])promoted[String(p.productId)]=(promoted[String(p.productId)]||0)+1;const sales=money(orders.reduce((s,o)=>s+Number(o.totalAmount||0),0)),cost=money(expenses.reduce((s,e)=>s+Number(e.amount||0),0));res.json({from,to,calls:visits.length,promotions:Object.values(promoted).reduce((a,b)=>a+b,0),orders:orders.length,sales,fieldCost:cost,salesPerCall:visits.length?money(sales/visits.length):0,roi:cost?money((sales-cost)/cost*100):null,visitToOrderPercent:visits.length?money(orders.length/visits.length*100):0});}catch(e){sendInternalError(e, req, res);}
+ try{const from=req.query.from?new Date(req.query.from):new Date(new Date().getFullYear(),new Date().getMonth(),1),to=req.query.to?new Date(req.query.to):new Date();const {calls,promotions,orders,sales:grossSales,cost:fieldCost}=await loadMrAttributionSummary({mrId:req.params.mrId,from,to});const sales=money(grossSales),cost=money(fieldCost);res.json({from,to,calls,promotions,orders,sales,fieldCost:cost,salesPerCall:calls?money(sales/calls):0,roi:cost?money((sales-cost)/cost*100):null,visitToOrderPercent:calls?money(orders/calls*100):0});}catch(e){sendInternalError(e, req, res);}
 });
 
 module.exports=router;

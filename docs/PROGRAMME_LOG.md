@@ -1588,3 +1588,12 @@ floor had to come down from 25 to 5 - it was failing on a successful phase.
 
 26 -> 20 totals, list still 0.
 
+## W56 — doctor panels and MR attribution count in the database
+
+Four panels now get their counts and sums from the database: the doctor matrix (one $facet producing counts by
+doctor id and by typed name), the Rx panel (sum aggregated, list bounded with X-Total-Count), the sample-ROI
+panel, and MR attribution (three aggregations, one a $facet for calls and product mentions). Attribution is
+the one whose window has no default ceiling, so it needed the aggregation rather than a marker.
+
+20 -> 14 totals, list still 0. The older Model.find counter finally moves: 162 -> 161.
+
