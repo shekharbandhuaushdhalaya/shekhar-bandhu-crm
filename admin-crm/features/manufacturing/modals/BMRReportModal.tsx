@@ -210,7 +210,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Batch Manufacturing Record (BMR)"
+      title="Batch manufacturing record (BMR)"
       subtitle="Internal batch record preview — not a statutory form or certificate"
       size="lg"
       bodyPadding="tight"
@@ -269,14 +269,14 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               </View>
               <View style={bmrStyles.padCompactGap}>
                 {[
-                  { label: 'Batch Reference No:', val: bmrReport.batchNo },
-                  { label: 'Product Name & SKU:', val: `${bmrReport.productDetails.name || 'Not recorded'} (${bmrReport.productDetails.sku || 'No SKU'})` },
-                  { label: 'Theoretical Planned Batch Qty:', val: `${bmrReport.plannedQty} units` },
-                  { label: 'Actual Packaged Yield Output:', val: `${bmrReport.actualYieldQty} units`, valColor: colors.success },
-                  { label: 'Manufacturing & Expiry Dates:', val: `${fmtDate(bmrReport.mfgDate)}  ${fmtDate(bmrReport.expiryDate)} (${bmrReport.shelfLifeMonths || 'Not recorded'} Months Shelf-Life)` },
-                  { label: 'Pre-Execution BMR Approval:', val: bmrReport.bmrApproval.name ? `${bmrReport.bmrApproval.name} (${fmtDateTime(bmrReport.bmrApproval.approvedAt)})` : 'Pending pre-approval' },
-                  { label: 'Line Clearance Verification:', val: manufacturingLineClearance ? `${manufacturingLineClearance.clearedByName} (${fmtDateTime(manufacturingLineClearance.clearedAt)}) — Prev Batch: ${manufacturingLineClearance.previousBatchNo || 'None'}` : 'Pending line clearance' },
-                  { label: 'Manufacturing Timeline:', val: `${fmtDate(bmrReport.startDate)}  ${bmrReport.endDate ? fmtDate(bmrReport.endDate) : 'Ongoing'}` }
+                  { label: 'Batch reference No:', val: bmrReport.batchNo },
+                  { label: 'Product name & SKU:', val: `${bmrReport.productDetails.name || 'Not recorded'} (${bmrReport.productDetails.sku || 'No SKU'})` },
+                  { label: 'Theoretical planned batch Qty:', val: `${bmrReport.plannedQty} units` },
+                  { label: 'Actual packaged yield output:', val: `${bmrReport.actualYieldQty} units`, valColor: colors.success },
+                  { label: 'Manufacturing & expiry dates:', val: `${fmtDate(bmrReport.mfgDate)}  ${fmtDate(bmrReport.expiryDate)} (${bmrReport.shelfLifeMonths || 'Not recorded'} Months Shelf-Life)` },
+                  { label: 'Pre-execution BMR approval:', val: bmrReport.bmrApproval.name ? `${bmrReport.bmrApproval.name} (${fmtDateTime(bmrReport.bmrApproval.approvedAt)})` : 'Pending pre-approval' },
+                  { label: 'Line clearance verification:', val: manufacturingLineClearance ? `${manufacturingLineClearance.clearedByName} (${fmtDateTime(manufacturingLineClearance.clearedAt)}) — Prev Batch: ${manufacturingLineClearance.previousBatchNo || 'None'}` : 'Pending line clearance' },
+                  { label: 'Manufacturing timeline:', val: `${fmtDate(bmrReport.startDate)}  ${bmrReport.endDate ? fmtDate(bmrReport.endDate) : 'Ongoing'}` }
                 ].map(({ label, val, valColor }) => (
                   <View key={label} style={bmrStyles.rowBetween}>
                     <Text style={bmrStyles.bodySecondary}>{label}</Text>

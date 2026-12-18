@@ -461,7 +461,7 @@ export default function RbacScreen() {
 
             <View style={styles.permActions}>
               <WorkspaceButton
-                label="Reset to Defaults"
+                label="Reset to defaults"
                 onPress={handleResetPermissions}
                 variant="tint"
                 color={colors.danger}

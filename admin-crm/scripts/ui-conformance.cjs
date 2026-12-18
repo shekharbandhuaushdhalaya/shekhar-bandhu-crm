@@ -29,6 +29,93 @@ const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries/index.tsx
 // Shell screens own the frame rather than a domain, so they stay at the app root.
 const SHELL_SCREENS = new Set(['_layout.tsx', 'index.tsx', 'login.tsx', 'more.tsx']);
 
+// Sentence case: capitalise the first word, lower the rest, except acronyms (GST, CoA),
+// brand and product names (Shekhar Bandhu, Sales Intelligence), and the domain nouns this
+// workspace treats as names (Ayurvedic, Pharmacopoeia). Labels only: prose keeps its own
+// grammar, and a sentence may legitimately capitalise after a full stop.
+const CASE_ALLOW = new Set([
+  'No', 'No.', 'Qty', 'ID', 'GST', 'GSTIN', 'GSTR', 'GSTR-1', 'GSTR-3B', 'HSN', 'UOM', 'QC', 'CoA', 'COA',
+  'BMR', 'GRN', 'GRNs', 'MR', 'ROI', 'HCP', 'HCPs', 'AWB', 'LR', 'UTR', 'PIN', 'PAN', 'SKU', 'PDF', 'CSV',
+  'JSON', 'API', 'AFI', 'IP', 'IGST', 'CGST', 'SGST', 'AYUSH', 'GMP', 'CAPA', 'COD', 'MLT', 'MRP', 'SOP',
+  'BOM', 'IN', 'OUT', 'B2B', 'B2C', 'OTP', 'URL', 'AI', 'X', 'Y', 'Shekhar', 'Bandhu', 'Aushadhalaya',
+  'Razorpay', 'Gemini', 'WhatsApp', 'Instagram', 'Facebook', 'Google', 'Jaunpur', 'Ghazipur', 'Varanasi',
+  'Sharma', 'India', 'Indian', 'Ayurvedic', 'Ayurveda', 'Pharmacopoeia', 'Pharmacopoeial', 'InventoryEntry',
+  'StockLedger', 'Field', 'Intelligence', 'Workspace', 'Analytics', 'E-Way',
+]);
+const CASE_LABEL = /(?:\b(?:title|label|placeholder|headerTitle|primaryAction|emptyStateTitle|emptyStateActionLabel|actionLabel|confirmLabel|cancelLabel|subtitle|sectionTitle|panelTitle))\s*[:=]\s*(['"])([^'"\n]{3,80})\1/g;
+
+// A token that carries no word of its own: an arrow, a bullet, a number, a roman numeral.
+// The label's first word comes after them, so they never take the capital.
+function isPrefix(token) {
+  return !/[A-Za-z]/.test(token) || /^[IVXLC]+\.?$/.test(token) || /^\d+[.)]?$/.test(token);
+}
+
+// A word after "No." or "Dr." continues the same sentence; a word after a real full stop starts a new one.
+function endsSentence(token) {
+  if (!/[.?!]$/.test(token)) return false;
+  return !/^(?:No|Nos|e\.g|i\.e|vs|Dr|Mr|Mrs|Ms|Pvt|Ltd|etc)\.$/.test(token);
+}
+
+// The label's first word: past arrows and bullets, and past a list marker ("01 -", "3.") but not
+// past the number that opens the text itself ("0 - 30 Days" starts at "30").
+function firstWordIndex(words) {
+  for (let i = 0; i < words.length; i += 1) {
+    if (!isPrefix(words[i])) return i;
+    if (/\d/.test(words[i])) {
+      let j = i + 1;
+      while (j < words.length && isPrefix(words[j]) && !/\d/.test(words[j])) j += 1;
+      if (j < words.length && /\d/.test(words[j])) return j;
+    }
+  }
+  return -1;
+}
+
+// Product names keep their capitals wherever they appear: "Loading Sales Intelligence…" is a
+// product loading, not a sentence about intelligence.
+const CASE_NAMES = [/Sales Intelligence/, /Sales Workspace/];
+
+function caseWords(text) {
+  if (/e\.g\./.test(text) || CASE_NAMES.some(re => re.test(text))) return [];
+  const words = text.split(' ');
+  const first = firstWordIndex(words);
+  const bad = [];
+  for (let i = first + 1; i < words.length; i += 1) {
+    const word = words[i];
+    if (isPrefix(word)) continue;
+    if (endsSentence(words[i - 1])) continue;
+    const core = word.replace(/^[("'“‘[]+|[)"'”’\],.:;?!]+$/g, '');
+    if (!core || !/^[A-Z]/.test(core)) continue;
+    if (/^[A-Z0-9][A-Z0-9.\-]*$/.test(core)) continue;
+    if (CASE_ALLOW.has(core)) continue;
+    bad.push(core);
+  }
+  return bad;
+}
+
+function sentenceCase(text) {
+  if (/e\.g\./.test(text) || CASE_NAMES.some(re => re.test(text))) return text;
+  const words = text.split(' ');
+  const first = firstWordIndex(words);
+  return words.map((word, i) => {
+    if (i <= first || isPrefix(word)) return word;
+    if (endsSentence(words[i - 1])) return word;
+    const core = word.replace(/^[("'“‘[]+|[)"'”’\],.:;?!]+$/g, '');
+    if (!core || !/^[A-Z]/.test(core)) return word;
+    if (/^[A-Z0-9][A-Z0-9.\-]*$/.test(core)) return word;
+    if (CASE_ALLOW.has(core)) return word;
+    const at = word.indexOf(core);
+    return word.slice(0, at) + core.toLowerCase() + word.slice(at + core.length);
+  }).join(' ');
+}
+
+function titleCaseLabels(text) {
+  const out = [];
+  for (const m of text.matchAll(CASE_LABEL)) {
+    if (caseWords(m[2]).length) out.push(m[2]);
+  }
+  return out;
+}
+
 const RULES = {
   'raw-modal': {
     message: 'Use AppModal (or ConfirmDialog) instead of a raw <Modal>.',
@@ -236,6 +323,10 @@ const RULES = {
   'hand-table-chrome': {
     message: 'Use <DetailRow>/<DetailCell>/<DetailHeaderCell> from components/DetailTable.tsx.',
     count: t => (t.match(/styles\.(tableCellContainer|tableHeaderCellContainer|tableBodyRow|tableHeaderCell)\b/g) || []).length,
+  },
+  'title-case-label': {
+    message: 'Write a label in sentence case: capitalise the first word, lower the rest (acronyms and names excepted).',
+    count: t => titleCaseLabels(t).length,
   },
   // An amount column reads down: figures end on the same edge, and the header ends with them.
   'money-column-not-right': {
@@ -451,4 +542,4 @@ if (require.main === module) {
   for (const rule of Object.keys(RULES)) console.log(rule.padEnd(20), Object.values(current[rule]).reduce((a, b) => a + b, 0), 'in', Object.keys(current[rule]).length, 'files');
 }
 
-module.exports = { RULES, measure, BASELINE, STYLE_KEY_INDEX };
+module.exports = { RULES, measure, BASELINE, STYLE_KEY_INDEX, sentenceCase, titleCaseLabels, CASE_LABEL, CASE_ALLOW };

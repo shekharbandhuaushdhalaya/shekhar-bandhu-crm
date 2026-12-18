@@ -79,7 +79,7 @@ export function RegisterEquipmentModal({
         { label: 'Register machine', primary: true, onPress: onSubmit, loading: saving, disabled: saving },
       ]}
     >
-      <Field label="Machine Code / Tag ID *">
+      <Field label="Machine code / tag ID *">
         <TextInput
           style={inputStyle}
           placeholder="e.g. EQ-MIX-001 or TAB-PRESS-02"
@@ -89,7 +89,7 @@ export function RegisterEquipmentModal({
         />
       </Field>
 
-      <Field label="Machine / Equipment Name *">
+      <Field label="Machine / equipment name *">
         <TextInput
           style={inputStyle}
           placeholder="e.g. High Speed Rotary Tablet Press"
@@ -113,7 +113,7 @@ export function RegisterEquipmentModal({
         </ScrollView>
       </Field>
 
-      <Field label="Calibration Frequency (Days)">
+      <Field label="Calibration frequency (days)">
         <TextInput
           style={inputStyle}
           placeholder="180"
@@ -124,7 +124,7 @@ export function RegisterEquipmentModal({
         />
       </Field>
 
-      <Field label="Notes / Specifications">
+      <Field label="Notes / specifications">
         <TextInput
           style={[styles.input, { height: 60, borderColor: colors.border, color: colors.text.primary }]}
           placeholder="Capacity, model, maintenance rules..."
@@ -174,7 +174,7 @@ export function CalibrationModal({
         <TextInput style={inputStyle} value={draft.certificateNo} onChangeText={certificateNo => onChange({ ...draft, certificateNo })} />
       </Field>
 
-      <Field label="Calibrated By (Inspector / Agency)">
+      <Field label="Calibrated by (inspector / agency)">
         <TextInput
           style={inputStyle}
           placeholder="e.g. NABL Accredited QC Lab / Inspector Name"
@@ -184,7 +184,7 @@ export function CalibrationModal({
         />
       </Field>
 
-      <Field label="Next Calibration Due Date (YYYY-MM-DD)">
+      <Field label="Next calibration due date (YYYY-MM-DD)">
         <TextInput style={inputStyle} value={draft.nextCalibrationDue} onChangeText={nextCalibrationDue => onChange({ ...draft, nextCalibrationDue })} />
       </Field>
 
@@ -242,23 +242,23 @@ export function DeviationActionModal({
     >
       {mode === 'resolve' ? (
         <>
-          <Field label="Root Cause *">
+          <Field label="Root cause *">
             <TextInput style={multilineStyle} multiline value={draft.rootCause} onChangeText={rootCause => onChange({ ...draft, rootCause })} placeholder="Document the investigated root cause" placeholderTextColor={colors.text.muted} />
           </Field>
-          <Field label="Corrective Action *">
+          <Field label="Corrective action *">
             <TextInput style={multilineStyle} multiline value={draft.correctiveAction} onChangeText={correctiveAction => onChange({ ...draft, correctiveAction })} placeholder="Describe action taken to correct this event" placeholderTextColor={colors.text.muted} />
           </Field>
-          <Field label="Preventive Action *">
+          <Field label="Preventive action *">
             <TextInput style={multilineStyle} multiline value={draft.preventiveAction} onChangeText={preventiveAction => onChange({ ...draft, preventiveAction })} placeholder="Describe action to prevent recurrence" placeholderTextColor={colors.text.muted} />
           </Field>
           <Text style={styles.secondaryCaption}>Resolution requires a reviewer different from the original deviation reporter. Closure remains a separate QA verification step.</Text>
         </>
       ) : (
         <>
-          <Field label="Effectiveness Check Outcome *">
+          <Field label="Effectiveness check outcome *">
             <TextInput style={multilineStyle} multiline value={draft.effectivenessCheck} onChangeText={effectivenessCheck => onChange({ ...draft, effectivenessCheck })} placeholder="Record the actual effectiveness observation" placeholderTextColor={colors.text.muted} />
           </Field>
-          <Field label="Supporting Evidence Reference *">
+          <Field label="Supporting evidence reference *">
             <TextInput style={inputStyle} value={draft.effectivenessEvidenceRef} onChangeText={effectivenessEvidenceRef => onChange({ ...draft, effectivenessEvidenceRef })} placeholder="Document ID, attachment reference or controlled record ID" placeholderTextColor={colors.text.muted} />
           </Field>
           <Text style={styles.secondaryCaption}>The reporter and CAPA resolution signatory cannot verify closure. Enter a real evidence reference; no evidence is generated automatically.</Text>

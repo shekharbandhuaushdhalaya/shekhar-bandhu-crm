@@ -16,9 +16,9 @@ import type { ProductStyles } from '../../productsStyles';
 
 const GST_SLABS: SelectOption[] = [
   { value: '0', label: '0% (Exempt)' },
-  { value: '5', label: '5% (Ayurvedic Classical / Herbs)' },
-  { value: '12', label: '12% (Patent Medicines)' },
-  { value: '18', label: '18% (Proprietary / Cosmetics)' },
+  { value: '5', label: '5% (Ayurvedic classical / herbs)' },
+  { value: '12', label: '12% (Patent medicines)' },
+  { value: '18', label: '18% (Proprietary / cosmetics)' },
   { value: '28', label: '28% (Luxuries)' },
 ];
 
@@ -88,7 +88,7 @@ Add at least one size with a B2B price before continuing.
 <InputShell containerStyle={{ flex: 1.2, minWidth: 100 }}>
   <View style={styles.mrpLabelRow}>
       <Text style={styles.mrpLabel}>MRP ₹:</Text>
-      <HelpTooltip title="Maximum Retail Price (MRP)" description="The highest price at which this product can be sold to the end consumer, inclusive of all taxes." />
+      <HelpTooltip title="Maximum retail price (MRP)" description="The highest price at which this product can be sold to the end consumer, inclusive of all taxes." />
     </View>
     <TextInput
       style={styles.formInputText}
@@ -125,7 +125,7 @@ Add at least one size with a B2B price before continuing.
       <InputShell icon="finger-print" placeholder="e.g. 30049011" placeholderTextColor={colors.text.muted} value={hsnCode} onChangeText={setHsnCode} />
     </FormField>
 
-    <FormField label="Tax Slab (GST Rate)" required error={showErrors && !gstRate ? 'Tax Slab is required' : undefined} helpTooltip={{ title: 'GST tax slab', description: 'Goods and Services Tax (GST) rate applicable on this product.\n\n• 0% — Exempt items\n• 5% — Ayurvedic classical formulations & herbs\n• 12% — Ayurvedic proprietary medicines\n• 18% — Cosmetics & general health products\n\nGST is split as: CGST + SGST for intra-state sales, and IGST for inter-state sales.' }}>
+    <FormField label="Tax slab (GST rate)" required error={showErrors && !gstRate ? 'Tax Slab is required' : undefined} helpTooltip={{ title: 'GST tax slab', description: 'Goods and Services Tax (GST) rate applicable on this product.\n\n• 0% — Exempt items\n• 5% — Ayurvedic classical formulations & herbs\n• 12% — Ayurvedic proprietary medicines\n• 18% — Cosmetics & general health products\n\nGST is split as: CGST + SGST for intra-state sales, and IGST for inter-state sales.' }}>
       <InputShell icon="cash-outline">
         <ResponsiveSelect
           value={gstRate}

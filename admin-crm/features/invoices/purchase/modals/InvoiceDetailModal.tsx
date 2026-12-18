@@ -157,7 +157,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             >
               Base: {formatMoney(invoice.baseAmount) || '0.00'} | Rate: {invoice.gstRate || 0}%
             </DetailItem>
-            <DetailItem icon="map-outline" label="State of Supply & Party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
+            <DetailItem icon="map-outline" label="State of supply & party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
           </>
         )}
 
@@ -166,7 +166,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         ) : null}
 
         {((invoice.freightAmount || 0) > 0 || (invoice.cartageAmount || 0) > 0) && (
-          <DetailItem icon="car-outline" label="Bill Freight & Cartage">
+          <DetailItem icon="car-outline" label="Bill freight & cartage">
             {(invoice.freightAmount || 0) > 0 ? `Freight: ${formatMoney((invoice.freightAmount || 0))}` : ''}
             {(invoice.freightAmount || 0) > 0 && (invoice.cartageAmount || 0) > 0 ? ' | ' : ''}
             {(invoice.cartageAmount || 0) > 0 ? `Cartage: ${formatMoney((invoice.cartageAmount || 0))}` : ''}
@@ -174,11 +174,11 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         )}
 
         {(invoice.internalFreightExpense || 0) > 0 && (
-          <DetailItem icon="bus-outline" label="Internal Freight Expense (Paid by Us)"><Money value={invoice.internalFreightExpense || 0} /></DetailItem>
+          <DetailItem icon="bus-outline" label="Internal freight expense (paid by us)"><Money value={invoice.internalFreightExpense || 0} /></DetailItem>
         )}
 
         {(invoice.transport || invoice.vehicleNo || invoice.ewayBillNo) && (
-          <DetailItem icon="document-text-outline" label="Transport & E-way Bill Details">
+          <DetailItem icon="document-text-outline" label="Transport & e-way bill details">
             {invoice.transport ? `Transporter: ${invoice.transport}` : ''}
             {invoice.transport && (invoice.vehicleNo || invoice.ewayBillNo) ? ' | ' : ''}
             {invoice.vehicleNo ? `Vehicle: ${invoice.vehicleNo}` : ''}

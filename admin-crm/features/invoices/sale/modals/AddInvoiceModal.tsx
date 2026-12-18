@@ -196,7 +196,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
           onSelect={option => handleWarehouseChange(option.value)}
           open={showWarehouseDropdown}
           onToggleOpen={setShowWarehouseDropdown}
-          placeholder="Select Source Warehouse..."
+          placeholder="Select source warehouse..."
           accessibilityLabel="Source Warehouse"
           options={warehouses.map(w => ({
             value: w._id,
@@ -207,7 +207,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
       </FormField>
 
       {/* Party Name Customer Search Input Selector */}
-      <FormField label="Party Name (Customer)" required layer={1010}>
+      <FormField label="Party name (customer)" required layer={1010}>
         <SearchableSelect
           icon="person-outline"
           options={filteredCustomers.map(c => ({
@@ -233,7 +233,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
       </FormField>
 
       {/* Billing Address Input */}
-      <FormField label="Billing Address (Party Address)">
+      <FormField label="Billing address (party address)">
         <InputShell icon="location-outline" placeholder="Enter billing address..." placeholderTextColor={colors.text.muted} accessibilityLabel="Billing address" value={partyAddress} onChangeText={setPartyAddress} multiline />
       </FormField>
 
@@ -253,7 +253,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
       </View>
       <View style={styles.transportRow}>
         <FormField label="E-Way bill no." style={FieldLayout.grow}>
-          <InputShell icon="document-text-outline" placeholder="E-Way Bill..." placeholderTextColor={colors.text.muted} accessibilityLabel="E-Way Bill number" value={ewayBillNo} onChangeText={setEwayBillNo} keyboardType="numeric" />
+          <InputShell icon="document-text-outline" placeholder="E-way bill..." placeholderTextColor={colors.text.muted} accessibilityLabel="E-Way Bill number" value={ewayBillNo} onChangeText={setEwayBillNo} keyboardType="numeric" />
         </FormField>
         <FormField label="IRN" style={FieldLayout.grow}>
           <InputShell icon="qr-code-outline" placeholder="IRN..." placeholderTextColor={colors.text.muted} accessibilityLabel="Invoice reference number (IRN)" value={irn} onChangeText={setIrn} />
@@ -261,7 +261,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
       </View>
       <View style={styles.transportRow}>
         <FormField label="Internal freight exp." style={FieldLayout.grow}>
-          <InputShell icon="cube" placeholder="Paid by Us..." placeholderTextColor={colors.text.muted} accessibilityLabel="Internal freight expense" value={internalFreightExpense} onChangeText={setInternalFreightExpense} keyboardType="numeric" />
+          <InputShell icon="cube" placeholder="Paid by us..." placeholderTextColor={colors.text.muted} accessibilityLabel="Internal freight expense" value={internalFreightExpense} onChangeText={setInternalFreightExpense} keyboardType="numeric" />
         </FormField>
         <View style={[styles.formGroup, { flex: 1 }]} />
       </View>

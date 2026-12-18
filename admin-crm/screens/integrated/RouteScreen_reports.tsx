@@ -62,7 +62,7 @@ export default function ReportsScreen() {
   if (perm.permissions && !perm.can('report:view')) {
     return (
       <UnauthorizedScreen
-        title="Reports & Analytics Chamber Locked"
+        title="Reports & Analytics chamber locked"
         description="Your account role does not hold the required Veda credentials for viewing financial statements, GST filings & operational reports."
         requiredPermission="report:view"
       />
@@ -192,7 +192,7 @@ export default function ReportsScreen() {
                   </View>
 
                   {/* Generate Button */}
-                  <WorkspaceButton label="Generate & Print PDF" onPress={handlePrintReport} variant="secondary" icon="print" />
+                  <WorkspaceButton label="Generate & print PDF" onPress={handlePrintReport} variant="secondary" icon="print" />
                 </View>
               </View>
 

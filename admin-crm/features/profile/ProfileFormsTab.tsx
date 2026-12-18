@@ -113,7 +113,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                   </FormField>
                 </View>
                 <View>
-                  <FormField label="Email Address (Account Login - Read Only)">
+                  <FormField label="Email address (account login - read only)">
                     <TextInput
                       style={styles.fieldDisabled}                    value={email}
                       editable={false}

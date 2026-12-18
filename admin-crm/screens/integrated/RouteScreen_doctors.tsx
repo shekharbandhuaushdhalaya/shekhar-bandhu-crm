@@ -85,8 +85,8 @@ export default function DoctorsScreen() {
       <WorkspaceTabs
         tabs={[
           { id: 'directory', label: 'Doctor directory list', icon: 'list-outline' },
-          { id: 'matrix', label: 'Classification & Call Compliance', icon: 'grid-outline' },
-          { id: 'events', label: 'Birthdays & Reminders', icon: 'gift-outline' },
+          { id: 'matrix', label: 'Classification & call compliance', icon: 'grid-outline' },
+          { id: 'events', label: 'Birthdays & reminders', icon: 'gift-outline' },
           ...(perm.can('mr:approveDoctors') ? [{ id: 'approvals' as ViewTab, label: 'Approval inbox', icon: 'shield-checkmark-outline' }] : []),
           ...(perm.can('mr:create') && !isOrgAdmin && !perm.can('mr:approveDoctors') ? [{ id: 'my-requests' as ViewTab, label: 'My nominations', icon: 'time-outline' }] : [])
         ] as { id: ViewTab; label: string; icon: keyof typeof Ionicons.glyphMap }[]}
@@ -397,7 +397,7 @@ export default function DoctorsScreen() {
 
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <FormField label="Clinic / Hospital Name">
+                  <FormField label="Clinic / hospital name">
                     <TextInput
                       placeholder="e.g. Kumar Ayurvedic Clinic"
                       placeholderTextColor={colors.text.muted}
@@ -436,7 +436,7 @@ export default function DoctorsScreen() {
 
                 {isOrgAdmin && <View style={[styles.formGroup, { flex: 1 }]}>
                   <FormField
-                    label="Monthly Sample Quota (Units)"
+                    label="Monthly sample quota (units)"
                     description="Required before sample handover. Set the approved whole-unit limit; no category-based default is applied."
                   >
                     <TextInput
@@ -557,7 +557,7 @@ export default function DoctorsScreen() {
               </View>
 
               <View style={styles.formGroup}>
-                <FormField label="Notes & Special Instructions">
+                <FormField label="Notes & special instructions">
                   <TextInput
                     style={styles.notesInput}                  placeholder="Notes..."
                     placeholderTextColor={colors.text.muted}

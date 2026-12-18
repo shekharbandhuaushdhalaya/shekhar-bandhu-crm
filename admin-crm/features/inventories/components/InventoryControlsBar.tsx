@@ -138,7 +138,7 @@ export function InventoryControlsBar({
                   selectedId={stock.selectedWarehouseId}
                   onSelect={stock.onSelectWarehouse}
                   options={[
-                    { id: 'all', label: 'All Warehouses (Consolidated)' },
+                    { id: 'all', label: 'All warehouses (consolidated)' },
                     ...stock.warehouses.map(w => ({
                       id: w._id,
                       label: w.name,

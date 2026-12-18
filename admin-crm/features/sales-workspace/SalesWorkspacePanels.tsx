@@ -206,7 +206,7 @@ export function SchemesPanel({
 
   return (
     <View style={styles.twoColumn}>
-      <Panel title="Create sales scheme" subtitle="Configure Buy X Get Y or percentage discount rules." style={styles.columnPanel}>
+      <Panel title="Create sales scheme" subtitle="Configure buy X get Y or percentage discount rules." style={styles.columnPanel}>
         <View style={styles.formRow}>
           <TextInput style={styles.input} placeholder="Scheme name" placeholderTextColor={colors.text.muted} value={name} onChangeText={setName} />
           <TextInput style={styles.input} placeholder="Code" placeholderTextColor={colors.text.muted} value={code} onChangeText={setCode} />
@@ -249,7 +249,7 @@ export function ReturnsPanel({ returns, loadingMore }: { returns: ReturnRow[]; l
   const styles = useStyles(createStyles);
 
   return (
-    <Panel title="Sales returns" subtitle="Controlled incoming stock transaction linked to the original Challan.">
+    <Panel title="Sales returns" subtitle="Controlled incoming stock transaction linked to the original challan.">
       {!returns.length ? (
         <EmptyState icon="return-down-back-outline" title="No sales returns" message="Posted returns and credit-note resolutions will appear here." />
       ) : returns.map(r => (

@@ -330,7 +330,7 @@ export default function LoginScreen() {
                     )}
                   </TouchableOpacity>
 
-                  <WorkspaceButton label="← Back to Login" onPress={() => { setMfaStep(false); setTotpCode(''); setError(null); }} variant="secondary" />
+                  <WorkspaceButton label="← Back to login" onPress={() => { setMfaStep(false); setTotpCode(''); setError(null); }} variant="secondary" />
                 </>
               ) : (
                 <View>

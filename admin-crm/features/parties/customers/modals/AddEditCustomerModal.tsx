@@ -19,7 +19,7 @@ import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { CustomerAddressFields } from './CustomerAddressFields';
 import { messageOf } from '../../../../utils/errorMessage';
 
-const STANDARD_TERMS = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
+const STANDARD_TERMS = ['Due on receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
 
 type AddEditCustomerModalProps = {
   visible: boolean; onClose: () => void; onSaved: () => void; customer?: Customer | null;
@@ -299,7 +299,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
             <Text style={styles.customerHint}>Doctor / Healthcare Professional records are managed through the MR approval workflow and are read-only in this customer form.</Text>
           ) : (
             <View style={styles.formActionRow}>
-              {([{ value: 'b2c', label: 'B2C · Individual', icon: 'person-outline' }, { value: 'b2b', label: 'B2B · Business', icon: 'business-outline' }] as const).map(option => (
+              {([{ value: 'b2c', label: 'B2C · individual', icon: 'person-outline' }, { value: 'b2b', label: 'B2B · business', icon: 'business-outline' }] as const).map(option => (
                 <TouchableOpacity key={option.value} onPress={() => { setCustomerSegment(option.value); if (option.value === 'b2c') { setCustomerType('cash'); setRecordTracking('cash_ledger'); } else { setCustomerType('gst'); setRecordTracking('invoice_ledger'); } }} style={[styles.typeSelectorBtn, { borderColor: customerSegment === option.value ? colors.primary : colors.border, backgroundColor: customerSegment === option.value ? withAlpha(colors.primary, 0.078) : colors.bg.card }]}>
                   <Ionicons name={option.icon} size={16} color={customerSegment === option.value ? colors.primary : colors.text.muted} />
                   <Text style={[styles.typeSelectorText, { color: customerSegment === option.value ? colors.primary : colors.text.secondary }]}>{option.label}</Text>
@@ -401,7 +401,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>General profile</Text></View>
 
           {customerSegment === 'b2b' && customerType === 'gst' ? (
-            <FormField label="Company / Business Name" required error={showErrors && !company.trim() ? 'Company Name is required' : undefined}>
+            <FormField label="Company / business name" required error={showErrors && !company.trim() ? 'Company Name is required' : undefined}>
               <InputShell icon="business" placeholder="e.g. Acme Corp Pvt Ltd" placeholderTextColor={colors.text.muted} value={company} onChangeText={setCompany} />
             </FormField>
           ) : null}
@@ -414,7 +414,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
             <InputShell icon="call" placeholder="e.g. +91 9876543210" placeholderTextColor={colors.text.muted} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
           </FormField>
 
-          <FormField label="Email Address (Optional)">
+          <FormField label="Email address (optional)">
             <InputShell icon="mail" placeholder="e.g. billing@acme.com" placeholderTextColor={colors.text.muted} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
           </FormField>
 
@@ -425,16 +425,16 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
               onSelect={option => handleDropdownTermChange(option.value)}
               open={showTermsDropdown}
               onToggleOpen={setShowTermsDropdown}
-              placeholder="Select Terms..."
+              placeholder="Select terms..."
               accessibilityLabel="Choose payment terms"
               maxHeight={150}
               options={[
-                { value: 'Due on Receipt', label: 'Due on Receipt' },
-                { value: 'Net 15', label: 'Net 15 (15 Days)' },
-                { value: 'Net 30', label: 'Net 30 (30 Days)' },
-                { value: 'Net 45', label: 'Net 45 (45 Days)' },
-                { value: 'Net 60', label: 'Net 60 (60 Days)' },
-                { value: 'Net 90', label: 'Net 90 (90 Days)' },
+                { value: 'Due on receipt', label: 'Due on receipt' },
+                { value: 'Net 15', label: 'Net 15 (15 days)' },
+                { value: 'Net 30', label: 'Net 30 (30 days)' },
+                { value: 'Net 45', label: 'Net 45 (45 days)' },
+                { value: 'Net 60', label: 'Net 60 (60 days)' },
+                { value: 'Net 90', label: 'Net 90 (90 days)' },
                 { value: 'Custom', label: 'Custom...' },
               ]}
             />
@@ -484,11 +484,11 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
                   )} />
               </FormField>
 
-              <FormField label="PAN Card Number (Auto-extracted)">
+              <FormField label="PAN card number (auto-extracted)">
                 <InputShell icon="card" placeholder="PAN details" placeholderTextColor={colors.text.muted} value={pan} onChangeText={setPan} autoCapitalize="characters" />
               </FormField>
 
-              <FormField label="Place of Supply (GST State - Auto-extracted)">
+              <FormField label="Place of supply (GST state - auto-extracted)">
                 <InputShell icon="map" placeholder="State place of supply" placeholderTextColor={colors.text.muted} value={placeOfSupply} onChangeText={setPlaceOfSupply} />
               </FormField>
             </>
@@ -497,18 +497,18 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Balances & Volumes</Text></View>
 
           {customerType === 'gst' ? (
-            <FormField label="Opening Invoice Balance (₹)">
+            <FormField label="Opening invoice balance (₹)">
               <InputShell icon="cash" placeholder="0" placeholderTextColor={colors.text.muted} value={regularBalance} onChangeText={setRegularBalance} keyboardType="numeric" />
             </FormField>
           ) : null}
 
           {canAccessCash ? (
-            <FormField label="Opening Cash/Challan Balance (₹)">
+            <FormField label="Opening cash/challan balance (₹)">
               <InputShell icon="wallet-outline" placeholder="0" placeholderTextColor={colors.text.muted} value={cashBalance} onChangeText={setCashBalance} keyboardType="numeric" />
             </FormField>
           ) : null}
 
-          <FormField label="Initial Sales Volume (₹)">
+          <FormField label="Initial sales volume (₹)">
             <InputShell icon="cart" placeholder="0" placeholderTextColor={colors.text.muted} value={salesVolume} onChangeText={setSalesVolume} keyboardType="numeric" />
           </FormField>
     </AppModal>

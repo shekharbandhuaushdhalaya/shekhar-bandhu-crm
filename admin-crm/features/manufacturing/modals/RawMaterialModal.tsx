@@ -105,28 +105,28 @@ export default function RawMaterialModal({
     { key: 'Bark (Twak)', label: ' Bark' },
     { key: 'Fruit (Phala)', label: ' Fruit' },
     { key: 'Seed (Beej)', label: ' Seed' },
-    { key: 'Whole Plant (Panchang)', label: ' Whole Plant' },
-    { key: 'Resin / Gum (Niryasa)', label: ' Resin / Gum' },
+    { key: 'Whole Plant (Panchang)', label: ' Whole plant' },
+    { key: 'Resin / Gum (Niryasa)', label: ' Resin / gum' },
     { key: 'Flower (Pushpa)', label: ' Flower' },
-    { key: 'Bhasma / Mineral', label: ' Bhasma / Mineral' },
+    { key: 'Bhasma / Mineral', label: ' Bhasma / mineral' },
     { key: 'Kashaya / Extract', label: ' Extract' }
   ];
 
   const CATEGORIES = [
-    { key: 'Dry herb', label: ' Dry Herb' },
-    { key: 'Fresh herb', label: ' Fresh Herb' },
-    { key: 'Metallic/Mineral', label: ' Mineral / Bhasma' },
-    { key: 'Animal source', label: ' Milk / Honey / Ghee' },
-    { key: 'Plant concentrate', label: ' Plant Extract' },
-    { key: 'Volatile oil', label: ' Essential Oil' },
-    { key: 'Excipient', label: ' Excipient / Base' },
-    { key: 'Packaging', label: ' Bottle / Label / Box' },
-    { key: 'General', label: ' General Material' }
+    { key: 'Dry herb', label: ' Dry herb' },
+    { key: 'Fresh herb', label: ' Fresh herb' },
+    { key: 'Metallic/Mineral', label: ' Mineral / bhasma' },
+    { key: 'Animal source', label: ' Milk / honey / ghee' },
+    { key: 'Plant concentrate', label: ' Plant extract' },
+    { key: 'Volatile oil', label: ' Essential oil' },
+    { key: 'Excipient', label: ' Excipient / base' },
+    { key: 'Packaging', label: ' Bottle / label / box' },
+    { key: 'General', label: ' General material' }
   ];
 
   const STANDARDS = [
     { key: 'API', label: 'API (Ayurvedic Pharmacopoeia)' },
-    { key: 'AFI', label: 'AFI (Ayurvedic Formulary)' },
+    { key: 'AFI', label: 'AFI (Ayurvedic formulary)' },
     { key: 'IP', label: 'IP (Indian Pharmacopoeia)' },
     { key: 'BP', label: 'BP' },
     { key: 'USP', label: 'USP' },
@@ -378,7 +378,7 @@ export default function RawMaterialModal({
                 <View style={styles.chipRowTight}>
                   {['bottle','cap','label','carton','corrugated_box','pouch','sachet','foil','shrink_wrap','insert','tape','other'].map(type => <TouchableOpacity key={type} onPress={() => setRmPackagingType(type)} style={[styles.chip, rmPackagingType === type && styles.chipSelectedSoft]}><Text style={[styles.chipText, rmPackagingType === type && styles.chipTextSelectedSoft]}>{type.replace('_',' ')}</Text></TouchableOpacity>)}
                 </View>
-                <FormField label="Grade / Specification">
+                <FormField label="Grade / specification">
                   <TextInput style={styles.input} placeholder="e.g. Amber PET, 300 GSM Duplex Board, Food Grade HDPE" placeholderTextColor={colors.text.muted} value={rmMaterialGrade} onChangeText={setRmMaterialGrade} />
                 </FormField>
                 <TextInput style={[styles.input, { marginTop: Spacing.sm }]} placeholder="Dimensions / print / pack details (optional)" placeholderTextColor={colors.text.muted} value={rmSpecification} onChangeText={setRmSpecification} />
@@ -404,7 +404,7 @@ export default function RawMaterialModal({
               <View style={styles.chipRowLoose}>{CATEGORIES.map(c => { const selected = rmCategory === c.key; return <TouchableOpacity key={c.key} onPress={() => setRmCategory(c.key)} style={[styles.chip, selected && styles.chipSelected]}><Text style={[styles.chipText, selected && styles.chipTextSelected]}>{c.label}</Text></TouchableOpacity>; })}</View>
               <Text style={styles.inputLabel}>Pharmacopoeial standard</Text>
               <View style={styles.standardsRow}>{STANDARDS.map(s => { const selected = rmPharmacopoeialStandard === s.key; return <TouchableOpacity key={s.key} onPress={() => setRmPharmacopoeialStandard(s.key)} style={[styles.chip, selected && styles.chipSelectedSoft]}><Text style={[styles.chipText, selected && styles.chipTextSelectedSoft]}>{s.label}</Text></TouchableOpacity>; })}</View>
-              <FormField label="Monograph Reference / Page">
+              <FormField label="Monograph reference / page">
                 <TextInput style={styles.input} placeholder="e.g. API Part I, Vol II, Page 45" placeholderTextColor={colors.text.muted} value={rmMonographRef} onChangeText={setRmMonographRef} />
               </FormField>
               {!isPackaging && <View style={[styles.toggleRow, rmIsScheduleE1 && styles.toggleRowDanger]}><View style={styles.toggleCopy}><Text style={[styles.toggleText, rmIsScheduleE1 && styles.toggleTextDanger]}>Schedule E1 controlled / toxic flag</Text><Text style={styles.formSectionHint}>Use only when the ingredient is listed under Schedule E1.</Text></View><Switch value={rmIsScheduleE1} onValueChange={setRmIsScheduleE1} trackColor={{ false: colors.border, true: colors.danger }} thumbColor="#fff" /></View>}
@@ -439,7 +439,7 @@ export default function RawMaterialModal({
               <View style={styles.formSectionLast}>
                 <Text style={styles.formSectionTitleSpaced}>Current stock adjustment</Text>
                 <Text style={styles.formSectionHintSpaced}>Only change physical stock here when it differs from the recorded quantity.</Text>
-                <FormField label="SKU / System Code">
+                <FormField label="SKU / system code">
                   <TextInput style={[styles.input, { backgroundColor: colors.bg.secondary, color: colors.text.muted }]} value={rmSku} editable={false} />
                 </FormField>
                 <FormField label={`Current Physical Stock (${rmUnit})`}>

@@ -99,7 +99,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />}
     >
       <PageHeader 
-        title="Settings & Profile" 
+        title="Settings & profile" 
         subtitle="Manage credentials, workspace preferences, and application settings."
       />
       {/* Tabs */}
@@ -143,11 +143,11 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
           <TextInput placeholder="e.g. Varanasi Main Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
         </FormField>
 
-        <FormField label="Unit Code / Abbreviation" required>
+        <FormField label="Unit code / abbreviation" required>
           <TextInput placeholder="e.g. MFG-VARANASI" placeholderTextColor={colors.text.muted} value={unitCode} onChangeText={setUnitCode} />
         </FormField>
 
-        <FormField label="Address Line 1">
+        <FormField label="Address line 1">
           <TextInput placeholder="Address..." placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
         </FormField>
 
@@ -178,7 +178,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
         </View>
 
         <FormField label="Contact person">
-          <TextInput placeholder="Contact Person Name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
+          <TextInput placeholder="Contact person name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
         </FormField>
         </AppModal>
       )}
@@ -219,7 +219,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
           <View style={styles.divider} />
 
           <View style={styles.marginTopComfortable}>
-            <FormField label="3. Enter 6-Digit Code">
+            <FormField label="3. Enter 6-digit code">
               <TextInput
                 style={styles.codeInputLarge}
                 placeholder="000000"

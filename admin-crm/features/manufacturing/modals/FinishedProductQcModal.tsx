@@ -192,7 +192,7 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
           </> : null}
 
           {mode === 'release' ? <>
-            <StatusPill label="QC approved · Market release pending" tone="success" />
+            <StatusPill label="QC approved · market release pending" tone="success" />
             <Text style={styles.muted}>QC analyst: {analystName} · QA approver: {batch?.qcApprovedByName || '—'}</Text>
             <Text style={styles.muted}>Market release rechecks BMR approval, line clearance, retention samples, packaging reconciliation, material genealogy and closed QC CAPAs. This action is separately authorised.</Text>
             {sameAnalyst ? <Text style={styles.error}>The QC analyst cannot release the same batch.</Text> : null}

@@ -28,9 +28,9 @@ import * as appEvents from '../../utils/appEvents';
 import { Screen } from '../../components/Screen';
 
 const MODE_FILTERS: ReadonlyArray<{ id: 'all' | 'regular' | 'cash'; label: string }> = [
-  { id: 'all', label: ' All Bills' },
-  { id: 'regular', label: ' GST Invoices' },
-  { id: 'cash', label: ' Non-GST / Cash' },
+  { id: 'all', label: ' All bills' },
+  { id: 'regular', label: ' GST invoices' },
+  { id: 'cash', label: ' Non-GST / cash' },
 ];
 
 const getOverdueText = (item: Invoice, vendors: Vendor[], colors: typeof LightColors) => {

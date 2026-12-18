@@ -138,8 +138,8 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Ayurvedic Pharmacopoeia Library (API / AFI)"
-      subtitle="Official Ayurvedic Ingredients Master Monograph Database & Verification Review"
+      title="Ayurvedic Pharmacopoeia library (API / AFI)"
+      subtitle="Official Ayurvedic ingredients master monograph database & verification review"
       size="lg"
       bodyPadding="tight"
       bodyStyle={styles.phStack}
@@ -276,10 +276,10 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
 
                 <View style={styles.phActions}>
                   {m.verified === false && (
-                    <WorkspaceButton label="Approve & Verify" onPress={() => handleVerify(m)} variant="primary" icon="checkmark-circle-outline" disabled={verifyingId === m._id} />
+                    <WorkspaceButton label="Approve & verify" onPress={() => handleVerify(m)} variant="primary" icon="checkmark-circle-outline" disabled={verifyingId === m._id} />
                   )}
 
-                  <WorkspaceButton label="Import to Raw Materials" onPress={() => handleImportSingle(m)} variant="tint" color={colors.success} icon="add-circle-outline" disabled={importingId === m._id} />
+                  <WorkspaceButton label="Import to raw materials" onPress={() => handleImportSingle(m)} variant="tint" color={colors.success} icon="add-circle-outline" disabled={importingId === m._id} />
                 </View>
               </View>
 

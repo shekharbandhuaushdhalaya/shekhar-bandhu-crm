@@ -23,7 +23,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   value,
   onChange,
   label,
-  placeholder = 'Select Date',
+  placeholder = 'Select date',
   compact = false,
   iconOnly = false,
   alignRight = false,

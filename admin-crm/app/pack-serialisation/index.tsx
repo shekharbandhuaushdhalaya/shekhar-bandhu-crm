@@ -125,7 +125,7 @@ export default function PackSerialisationScreen() {
         <Text style={styles.cardBody}>
           Serials are created only from QC-approved, market-released inventory linked to this batch. Pack count equals boxes multiplied by units per box. Re-running generation preserves existing serial identities.
         </Text>
-        <WorkspaceButton label="Generate / Reconcile Pack Serials" onPress={generate} loading={generating} disabled={loading} />
+        <WorkspaceButton label="Generate / reconcile pack serials" onPress={generate} loading={generating} disabled={loading} />
       </View>
       {notice ? <Text style={styles.noticeText}>{notice}</Text> : null}
       {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}

@@ -89,7 +89,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                 >
                   Base: {formatMoneyAuto(invoice.baseAmount) || '0'} | Rate: {invoice.gstRate || 0}%
                 </DetailItem>
-                <DetailItem icon="map-outline" label="State of Supply & Party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
+                <DetailItem icon="map-outline" label="State of supply & party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
               </>
             )}
             <DetailItem icon="calendar" label="Quotation date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>

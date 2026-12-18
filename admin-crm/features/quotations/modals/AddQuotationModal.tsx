@@ -273,7 +273,7 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
               }}
               open={showWarehouseDropdown}
               onToggleOpen={setShowWarehouseDropdown}
-              placeholder="Select Source Warehouse..."
+              placeholder="Select source warehouse..."
               accessibilityLabel="Source Warehouse"
               options={warehouses.map(w => ({
                 value: w._id,
@@ -284,7 +284,7 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
           </FormField>
 
           {/* Party Name Customer Search Input Selector */}
-          <FormField label="Party Name (Customer/Vendor)" required layer={1010}>
+          <FormField label="Party name (customer/vendor)" required layer={1010}>
             <SearchableSelect
               icon="person-outline"
               options={filteredCustomers.map(c => ({
@@ -310,7 +310,7 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
           </FormField>
 
           {/* Billing Address Input */}
-          <FormField label="Billing Address (Party Address)">
+          <FormField label="Billing address (party address)">
             <InputShell icon="location-outline" placeholder="Enter billing address..." placeholderTextColor={colors.text.muted} value={partyAddress} onChangeText={setPartyAddress} multiline />
           </FormField>
 

@@ -31,18 +31,18 @@ type InvoiceOption = {
 };
 
 const REASONS: SelectOption[] = [
-  { value: '01 - Sales Return / Goods Rejection', label: '01 - Sales Return / Goods Rejection' },
-  { value: '02 - Post Sale Discount / Rate Difference', label: '02 - Post Sale Discount / Rate Difference' },
-  { value: '03 - Deficiency in Services / Shortage', label: '03 - Deficiency in Services / Shortage' },
-  { value: '04 - Correction in Invoice / Tax Rate Adjustment', label: '04 - Correction in Invoice / Tax Rate Adjustment' },
-  { value: '05 - Other Adjustment', label: '05 - Other Adjustment' },
+  { value: '01 - Sales return / goods rejection', label: '01 - Sales return / goods rejection' },
+  { value: '02 - Post sale discount / rate difference', label: '02 - Post sale discount / rate difference' },
+  { value: '03 - Deficiency in services / shortage', label: '03 - Deficiency in services / shortage' },
+  { value: '04 - Correction in invoice / tax rate adjustment', label: '04 - Correction in invoice / tax rate adjustment' },
+  { value: '05 - Other adjustment', label: '05 - Other adjustment' },
 ];
 
 const GST_RATES: SelectOption[] = [
-  { value: '0', label: '0% (Nil / Exempt)' },
+  { value: '0', label: '0% (Nil / exempt)' },
   { value: '5', label: '5% GST' },
   { value: '12', label: '12% GST' },
-  { value: '18', label: '18% GST (Standard)' },
+  { value: '18', label: '18% GST (standard)' },
   { value: '28', label: '28% GST' },
 ];
 
@@ -71,7 +71,7 @@ function CreateCreditNoteBody({ visible, onClose }: CreateCreditNoteProps) {
   const invoiceRequestRef = useRef(0);
   const partyRequestRef = useRef(0);
   const [invoiceNo, setInvoiceNo] = useState('');
-  const [reason, setReason] = useState('01 - Sales Return / Goods Rejection');
+  const [reason, setReason] = useState('01 - Sales return / goods rejection');
   const [totalAmount, setTotalAmount] = useState('');
   const [gstRate, setGstRate] = useState('18');
   const [saving, setSaving] = useState(false);
@@ -190,7 +190,7 @@ function CreateCreditNoteBody({ visible, onClose }: CreateCreditNoteProps) {
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="New Credit / Debit Note"
+      title="New credit / debit note"
       size="md"
       loading={saving}
       footer={[
@@ -330,7 +330,7 @@ function CreateCreditNoteBody({ visible, onClose }: CreateCreditNoteProps) {
               
               <View style={styles.chipRow}>
                 <View style={styles.flexFill}>
-                  <FormField label="Taxable Base Amount (₹)" required>
+                  <FormField label="Taxable base amount (₹)" required>
                     <TextInput
                       style={styles.cardSurface}                    placeholder="0.00"
                       placeholderTextColor={colors.text.muted}

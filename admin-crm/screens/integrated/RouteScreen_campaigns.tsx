@@ -341,7 +341,7 @@ export default function CampaignsScreen() {
             <FormField label="Target audience">
               <TextInput placeholder="e.g. Doctors in Patna, age 30-50" placeholderTextColor={colors.text.muted} value={form.targetAudience} onChangeText={v => setForm(p => ({ ...p, targetAudience: v }))} />
             </FormField>
-            <FormField label="Content / Message">
+            <FormField label="Content / message">
               <TextInput style={styles.multilineInput}placeholder="Campaign message, offer details..." placeholderTextColor={colors.text.muted} multiline value={form.content} onChangeText={v => setForm(p => ({ ...p, content: v }))} />
             </FormField>
             <FormField label="Notes">
@@ -386,7 +386,7 @@ export default function CampaignsScreen() {
                       })}
                     </View>
 
-                    <FormField label="Banner / Graphic URL">
+                    <FormField label="Banner / graphic URL">
                       <TextInput 
                     
                         placeholder="Attach image URL..." 

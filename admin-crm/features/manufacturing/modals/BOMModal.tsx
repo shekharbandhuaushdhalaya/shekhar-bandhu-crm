@@ -100,7 +100,7 @@ export default function BOMModal({
               />
             </FormField>
 
-            <FormField label="Standard Batch Yield Size (units)" required>
+            <FormField label="Standard batch yield size (units)" required>
               <TextInput style={styles.input} placeholder="e.g. 100" placeholderTextColor={colors.text.muted} value={bomYield} onChangeText={setBomYield} keyboardType="numeric" />
             </FormField>
 
@@ -114,7 +114,7 @@ export default function BOMModal({
                 }}
                 options={[
                   { value: 'in_house', label: 'In-House manufacturing' },
-                  { value: 'job_work', label: 'Third-Party Job Work (Outsourced)' },
+                  { value: 'job_work', label: 'Third-Party job work (outsourced)' },
                 ]}
               />
             </View>
@@ -128,7 +128,7 @@ export default function BOMModal({
                     onChange={(v) => setBomDefaultJobWorkMode(v === 'direct_purchase' ? 'direct_purchase' : 'raw_materials_supplied')}
                     options={[
                       { value: 'raw_materials_supplied', label: 'Raw materials supplied' },
-                      { value: 'direct_purchase', label: 'Direct Purchase of Finished Bulk' },
+                      { value: 'direct_purchase', label: 'Direct purchase of finished bulk' },
                     ]}
                   />
                 </View>
@@ -254,11 +254,11 @@ export default function BOMModal({
             ))}
             <WorkspaceButton label="Add ingredient row" icon="add" onPress={onAddIngredient} variant="secondary" />
 
-            <FormField label="Overhead / Fixed Process Cost (₹)">
+            <FormField label="Overhead / fixed process cost (₹)">
               <TextInput style={styles.input} placeholder="e.g. 500" placeholderTextColor={colors.text.muted} value={bomOverhead} onChangeText={setBomOverhead} keyboardType="numeric" />
             </FormField>
 
-            <FormField label="Production Notes (Optional)">
+            <FormField label="Production notes (optional)">
               <TextInput
                 style={[styles.input, { height: 80, paddingVertical: Spacing.sm }]}
                 placeholder="Internal notes about this formulation..."

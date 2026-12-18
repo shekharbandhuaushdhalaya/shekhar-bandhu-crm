@@ -89,7 +89,7 @@ export default function CustomersScreen() {
   const columns: Column<Customer>[] = [
     {
       key: 'name',
-      title: 'Registered Name / Customer',
+      title: 'Registered name / customer',
       width: 240,
       render: (c) => {
         const compName = toTitleCase(c.company || c.name) || 'N/A';
@@ -257,7 +257,7 @@ export default function CustomersScreen() {
                 maxHeight={200}
                 options={[
                   { id: 'gst', label: 'GST customers' },
-                  ...(canAccessCash ? [{ id: 'cash' as const, label: 'Cash / Unregistered' }] : []),
+                  ...(canAccessCash ? [{ id: 'cash' as const, label: 'Cash / unregistered' }] : []),
                 ]}
               />
             )}

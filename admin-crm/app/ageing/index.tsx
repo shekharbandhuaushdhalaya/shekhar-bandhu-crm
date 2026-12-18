@@ -133,10 +133,10 @@ export default function AgeingScreen() {
       {/* Summary Widget — each bracket is also the drill-down control for the list below. */}
       <View style={[styles.grid, { flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.md, marginBottom: Spacing.xl }]}>
         {([
-          { key: 'b0_30', label: '0 - 30 Days', color: colors.success },
-          { key: 'b31_60', label: '31 - 60 Days', color: colors.info },
-          { key: 'b61_90', label: '61 - 90 Days', color: colors.warning },
-          { key: 'b90_plus', label: '90+ Days (Overdue)', color: colors.danger },
+          { key: 'b0_30', label: '0 - 30 days', color: colors.success },
+          { key: 'b31_60', label: '31 - 60 days', color: colors.info },
+          { key: 'b61_90', label: '61 - 90 days', color: colors.warning },
+          { key: 'b90_plus', label: '90+ days (overdue)', color: colors.danger },
         ] as { key: AgeingBucket; label: string; color: string }[]).map(option => {
           const amount = Number(summary[option.key] || 0);
           const selected = bucket === option.key;

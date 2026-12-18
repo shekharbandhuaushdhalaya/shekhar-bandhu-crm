@@ -35,18 +35,18 @@ export function CustomerAddressFields({
       <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Billing Address (Lookup)</Text></View>
 
       <FormField label="Street address">
-        <InputShell icon="home-outline" placeholder="Shop/Office Number, Building, Area" placeholderTextColor={colors.text.muted} value={billing.street} onChangeText={street => onChangeBilling({ street })} />
+        <InputShell icon="home-outline" placeholder="Shop/Office number, building, area" placeholderTextColor={colors.text.muted} value={billing.street} onChangeText={street => onChangeBilling({ street })} />
       </FormField>
 
       <FormField label="PIN code">
         <InputShell icon="location" placeholder="6-digit PIN code" placeholderTextColor={colors.text.muted} value={billing.pin} onChangeText={onBillingPinChange} keyboardType="numeric" maxLength={6} right={loadingBillingPin && <ActivityIndicator size="small" color={colors.primary} />} />
       </FormField>
 
-      <FormField label="City (Auto-filled)">
+      <FormField label="City (auto-filled)">
         <InputShell icon="map" placeholder="City name" placeholderTextColor={colors.text.muted} value={billing.city} onChangeText={city => onChangeBilling({ city })} />
       </FormField>
 
-      <FormField label="State / UT (Auto-filled)">
+      <FormField label="State / UT (auto-filled)">
         <InputShell icon="map-outline" placeholder="State name" placeholderTextColor={colors.text.muted} value={billing.state} onChangeText={state => onChangeBilling({ state })} />
       </FormField>
 
@@ -69,14 +69,14 @@ export function CustomerAddressFields({
           </FormField>
 
           <FormField label="PIN code">
-            <InputShell icon="location" placeholder="Shipping PIN Code" placeholderTextColor={colors.text.muted} value={shipping.pin} onChangeText={onShippingPinChange} keyboardType="numeric" maxLength={6} right={loadingShippingPin && <ActivityIndicator size="small" color={colors.primary} />} />
+            <InputShell icon="location" placeholder="Shipping PIN code" placeholderTextColor={colors.text.muted} value={shipping.pin} onChangeText={onShippingPinChange} keyboardType="numeric" maxLength={6} right={loadingShippingPin && <ActivityIndicator size="small" color={colors.primary} />} />
           </FormField>
 
-          <FormField label="City (Auto-filled)">
+          <FormField label="City (auto-filled)">
             <InputShell icon="map" placeholder="City name" placeholderTextColor={colors.text.muted} value={shipping.city} onChangeText={city => onChangeShipping({ city })} />
           </FormField>
 
-          <FormField label="State / UT (Auto-filled)">
+          <FormField label="State / UT (auto-filled)">
             <InputShell icon="map-outline" placeholder="State name" placeholderTextColor={colors.text.muted} value={shipping.state} onChangeText={state => onChangeShipping({ state })} />
           </FormField>
         </View>

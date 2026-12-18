@@ -127,7 +127,7 @@ function ContactDetailBody({ contact, visible, onClose, onDeleted }: ContactDeta
           <View style={styles.infoGrid}>
             <DetailItem icon="mail" label="Email">{currentContact.email || 'N/A'}</DetailItem>
             <DetailItem icon="call" label="Phone">{currentContact.phone || 'N/A'}</DetailItem>
-            <DetailItem icon="location" label="City / Location">{currentContact.city || 'N/A'}</DetailItem>
+            <DetailItem icon="location" label="City / location">{currentContact.city || 'N/A'}</DetailItem>
             <DetailItem icon="cube" label="Product interest">{(currentContact.productInterest && currentContact.productInterest.length > 0) ? currentContact.productInterest.join(', ') : 'N/A'}</DetailItem>
             <DetailItem icon="podium" label="Estimated volume">{currentContact.estimatedVolume || 'N/A'}</DetailItem>
             <DetailItem icon="cash" label="Est. deal value"><Money value={currentContact.dealValue} compact /></DetailItem>
@@ -182,9 +182,9 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
     { label: 'Company', value: company, set: setCompany, icon: 'business', ph: 'e.g. Wayne Enterprises' },
     { label: 'Email', value: email, set: setEmail, icon: 'mail', ph: 'bruce@example.com' },
     { label: 'Phone', value: phone, set: setPhone, icon: 'call', ph: '+1 555 123 456' },
-    { label: 'City / Location', value: city, set: setCity, icon: 'location', ph: 'e.g. Mumbai' },
+    { label: 'City / location', value: city, set: setCity, icon: 'location', ph: 'e.g. Mumbai' },
     { label: 'Estimated volume', value: estimatedVolume, set: setEstimatedVolume, icon: 'cube', ph: 'e.g. 50k pcs' },
-    { label: 'Est. Deal Value (₹)', value: dealValue, set: setDealValue, icon: 'cash', ph: '50000' },
+    { label: 'Est. deal value (₹)', value: dealValue, set: setDealValue, icon: 'cash', ph: '50000' },
   ];
 
   const handleSave = async () => {
@@ -408,7 +408,7 @@ export default function ContactsScreen() {
               },
               {
                 key: 'contact',
-                title: 'Phone / Email',
+                title: 'Phone / email',
                 flex: 1.5,
                 render: (item) => (
                   <View>

@@ -49,10 +49,10 @@ export default function ManufacturingUnitModal({
         <FormField label="Unit name" required>
           <TextInput style={styles.input} placeholder="e.g. Varanasi Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
         </FormField>
-        <FormField label="Unit Code / Abbreviation" required>
+        <FormField label="Unit code / abbreviation" required>
           <TextInput style={styles.input} placeholder="e.g. MFG-VARANASI" placeholderTextColor={colors.text.muted} value={unitCode} onChangeText={setUnitCode} />
         </FormField>
-        <FormField label="Address Line 1">
+        <FormField label="Address line 1">
           <TextInput style={styles.input} placeholder="e.g. Phase 2 Industrial Area" placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
         </FormField>
         <FormField label="City">

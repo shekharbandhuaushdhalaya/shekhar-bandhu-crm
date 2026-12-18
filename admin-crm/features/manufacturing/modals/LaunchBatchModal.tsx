@@ -264,7 +264,7 @@ export default function LaunchBatchModal({
                 }}
                 options={[
                   { value: 'in_house', label: 'In-House manufacturing' },
-                  { value: 'job_work', label: 'Third-Party Job Work (Outsourced)' },
+                  { value: 'job_work', label: 'Third-Party job work (outsourced)' },
                 ]}
               />
             </View>
@@ -295,15 +295,15 @@ export default function LaunchBatchModal({
                     value={prodJobWorkMode}
                     onChange={(val) => setProdJobWorkMode(val as 'raw_materials_supplied' | 'direct_purchase' | 'none')}
                     options={[
-                      { value: 'raw_materials_supplied', label: 'Raw Materials Supplied (we provide ingredients)' },
-                      { value: 'direct_purchase', label: 'Direct Purchase of Finished Bulk (vendor raw materials)' },
+                      { value: 'raw_materials_supplied', label: 'Raw materials supplied (we provide ingredients)' },
+                      { value: 'direct_purchase', label: 'Direct purchase of finished bulk (vendor raw materials)' },
                     ]}
                   />
                 </View>
 
                 {prodJobWorkMode === 'raw_materials_supplied' && (
                   <>
-                    <FormField label="Outward Delivery Challan Reference No. (Form 15/Rule 55)">
+                    <FormField label="Outward delivery challan reference No. (form 15/Rule 55)">
                       <TextInput
                         style={styles.input}
                         placeholder="e.g. CH-2026-045 / Outward Jobwork reference"
@@ -322,7 +322,7 @@ export default function LaunchBatchModal({
                     onChange={(val) => setProdPackagingMode(val as 'packed_by_vendor' | 'self_packed')}
                     options={[
                       { value: 'self_packed', label: 'Self-Packed (deduct bottles/labels/caps from our stock)' },
-                      { value: 'packed_by_vendor', label: 'Packed by Vendor (finished goods received fully boxed)' },
+                      { value: 'packed_by_vendor', label: 'Packed by vendor (finished goods received fully boxed)' },
                     ]}
                   />
                 </View>

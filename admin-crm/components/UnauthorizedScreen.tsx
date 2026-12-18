@@ -70,7 +70,7 @@ export default function UnauthorizedScreen({
 
         {/* Action Buttons */}
         <View style={[styles.btnRow, { flexDirection: isDesktop ? 'row' : 'column' }]}>
-          <WorkspaceButton label="Return to Safe Sanctuary" onPress={() => router.replace('/')} variant="secondary" icon="arrow-back" />
+          <WorkspaceButton label="Return to safe sanctuary" onPress={() => router.replace('/')} variant="secondary" icon="arrow-back" />
 
           <WorkspaceButton label="View my profile" onPress={() => router.push('/profile')} variant="secondary" icon="person-outline" />
         </View>

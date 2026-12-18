@@ -309,7 +309,7 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
 
         {/* Reference */}
         <View style={styles.referenceField}>
-          <FormField label="Reference No. (Cheque / UTR)">
+          <FormField label="Reference No. (cheque / UTR)">
             <TextInput
               placeholder="Optional"
               placeholderTextColor={colors.text.muted}
@@ -499,7 +499,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
           </View>
 
           <View style={styles.flexFill}>
-            <FormField label="Gateway / COD Fee">
+            <FormField label="Gateway / COD fee">
               <TextInput
                 placeholder="e.g. 1000"
                 placeholderTextColor={colors.text.muted}
@@ -520,7 +520,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         </View>
 
         <View style={styles.fieldBlockTight}>
-          <FormField label="Settlement Reference / UTR No.">
+          <FormField label="Settlement reference / UTR No.">
             <TextInput
               placeholder="e.g. UTR123456789 or Razorpay Payout ID"
               placeholderTextColor={colors.text.muted}

@@ -89,7 +89,7 @@ const Body = ({ visible, onClose, onSaved, warehouse }: Props) => {
   const handleDelete = async () => {
     if (!warehouse || !warehouse._id) return;
     confirm({
-      title: 'Delete Warehouse?',
+      title: 'Delete warehouse?',
       description: `Are you sure you want to delete ${warehouse.name}?`,
       destructive: true,
       confirmLabel: 'Delete',
@@ -130,13 +130,13 @@ const Body = ({ visible, onClose, onSaved, warehouse }: Props) => {
         },
         {
           key: 'addressLine1',
-          label: 'Address Line 1',
+          label: 'Address line 1',
           required: true,
           control: <InputShell placeholder="Street address, P.O. box" placeholderTextColor={colors.text.muted} value={addressLine1} onChangeText={setAddressLine1} />,
         },
         {
           key: 'addressLine2',
-          label: 'Address Line 2 (Optional)',
+          label: 'Address line 2 (optional)',
           wide: true,
           control: <InputShell placeholder="Apartment, suite, unit, building" placeholderTextColor={colors.text.muted} value={addressLine2} onChangeText={setAddressLine2} />,
         },

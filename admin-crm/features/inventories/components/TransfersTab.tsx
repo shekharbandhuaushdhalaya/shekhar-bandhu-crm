@@ -70,7 +70,7 @@ export default function TransfersTab({
                   },
                   {
                     key: 'warehouses',
-                    title: 'From  To',
+                    title: 'From  to',
                     flex: 1.5,
                     render: (item: StockTransfer) => (
                       <View>

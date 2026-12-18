@@ -155,7 +155,7 @@ export default function NewMrVisit() {
         </FormField>
 
         <FormField label="Clinic" description="Optional. Helps the office match the visit to a doctor record.">
-          <TextInput value={clinicName} onChangeText={setClinicName} placeholder="Sharma Clinic" autoCapitalize="words" />
+          <TextInput value={clinicName} onChangeText={setClinicName} placeholder="Sharma clinic" autoCapitalize="words" />
         </FormField>
 
         <FormField label="City">

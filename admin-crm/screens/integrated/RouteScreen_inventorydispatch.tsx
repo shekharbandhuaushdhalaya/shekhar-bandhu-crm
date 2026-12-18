@@ -203,7 +203,7 @@ export default function InventoryDispatchScreen() {
   return (
     <View style={styles.screen}>
 
-      {loading ? <WorkspaceLoading title="Loading Dispatch…" message="Fetching posted Challans and logistics records." /> : null}
+      {loading ? <WorkspaceLoading title="Loading dispatch…" message="Fetching posted Challans and logistics records." /> : null}
       {!loading && loadError && dispatches.length === 0 ? <WorkspaceError message={loadError} onRetry={load} /> : null}
       {!loading && (dispatches.length > 0 || !loadError) ? <ScrollView style={styles.flexFill} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
@@ -389,14 +389,14 @@ export default function InventoryDispatchScreen() {
           </View>
           {challanLoading ? <Text style={styles.challanFooterNote}>Loading Challans…</Text> : null}
           {challanHasMore ? (
-            <WorkspaceButton label="Load more Challans" onPress={challansList.loadMore} variant="secondary" disabled={challanLoading} />
+            <WorkspaceButton label="Load more challans" onPress={challansList.loadMore} variant="secondary" disabled={challanLoading} />
           ) : null}
 
           <FormField label="Transporter name">
             <TextInput value={transporter} onChangeText={setTransporter} placeholder="e.g. VRL Logistics, TCI" placeholderTextColor={colors.text.muted} />
           </FormField>
 
-          <FormField label="LR / GR Number (Lorry Receipt)">
+          <FormField label="LR / GR number (lorry receipt)">
             <TextInput value={lrNo} onChangeText={setLrNo} placeholder="e.g. LR-98765" placeholderTextColor={colors.text.muted} />
           </FormField>
 
@@ -409,7 +409,7 @@ export default function InventoryDispatchScreen() {
           </FormField>
 
           <FormField label="Courier tracking ID">
-            <TextInput value={trackingId} onChangeText={setTrackingId} placeholder="Tracking Number" placeholderTextColor={colors.text.muted} />
+            <TextInput value={trackingId} onChangeText={setTrackingId} placeholder="Tracking number" placeholderTextColor={colors.text.muted} />
           </FormField>
 
           <FormField label="Courier tracking link">
@@ -429,7 +429,7 @@ export default function InventoryDispatchScreen() {
             </View>
           </View>
 
-          <FormField label="Freight Charge (₹)">
+          <FormField label="Freight charge (₹)">
             <TextInput value={freightCharge} onChangeText={setFreightCharge} keyboardType="numeric" placeholder="0" placeholderTextColor={colors.text.muted} />
           </FormField>
 

@@ -173,12 +173,12 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
   const mb = coaData?.microbialTests;
 
   const identityRows = [
-    { label: 'Product Name:', val: coaData?.productName },
-    { label: 'Batch Reference Number:', val: coaData?.batchNo },
-    { label: 'Dosage Form / Category:', val: coaData?.dosageForm || '—' },
-    { label: 'Mfg Date / Expiry Date:', val: `${fmtDate(coaData?.manufacturingDate)}  ${fmtDate(coaData?.expiryDate)}` },
-    { label: 'Date of Quality Testing:', val: fmtDate(coaData?.testingDate) },
-    { label: 'Sample Quantity Tested:', val: coaData?.sampleQuantityTested || '—' },
+    { label: 'Product name:', val: coaData?.productName },
+    { label: 'Batch reference number:', val: coaData?.batchNo },
+    { label: 'Dosage form / category:', val: coaData?.dosageForm || '—' },
+    { label: 'Mfg date / expiry date:', val: `${fmtDate(coaData?.manufacturingDate)}  ${fmtDate(coaData?.expiryDate)}` },
+    { label: 'Date of quality testing:', val: fmtDate(coaData?.testingDate) },
+    { label: 'Sample quantity tested:', val: coaData?.sampleQuantityTested || '—' },
   ];
 
   const physicochemicalRows = [
@@ -213,8 +213,8 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Certificate of Analysis (CoA)"
-      subtitle="AYUSH & Pharmacopoeial (API) Quality Control Laboratory Certificate"
+      title="Certificate of analysis (CoA)"
+      subtitle="AYUSH & Pharmacopoeial (API) quality control laboratory certificate"
       size="lg"
       bodyPadding="tight"
       bodyStyle={styles.coaStack}
@@ -261,7 +261,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
             </Text>
           </View>
 
-          <CoaSection title="Sample & Batch Identification Metadata" roomy>
+          <CoaSection title="Sample & batch identification metadata" roomy>
             {identityRows.map(({ label, val }) => (
               <View key={label} style={styles.coaMetaRow}>
                 <Text style={styles.coaMetaLabel}>{label}</Text>
@@ -270,19 +270,19 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
             ))}
           </CoaSection>
 
-          <CoaSection title="I & II. Organoleptic Evaluation & Physicochemical Parameters">
+          <CoaSection title="I & II. Organoleptic evaluation & physicochemical parameters">
             {renderRows(physicochemicalRows)}
           </CoaSection>
 
           <CoaSection
-            title="III. Heavy Metals Safety Limits (AYUSH Statutory Limits)"
+            title="III. Heavy metals safety limits (AYUSH statutory limits)"
             pill={hm?.passed !== false ? 'PASS' : 'FAIL'}
           >
             {renderRows(heavyMetalRows)}
           </CoaSection>
 
           <CoaSection
-            title="IV & V. Microbial Limit Test (MLT) & Safety Parameters"
+            title="IV & V. Microbial limit test (MLT) & safety parameters"
             pill={mb?.passed !== false ? 'PASS' : 'FAIL'}
           >
             {renderRows(microbialRows)}

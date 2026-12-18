@@ -506,14 +506,14 @@ export function useReportsWorkspace() {
       <ResponsiveSelect
         options={[
           { label: 'Monthly accounting register', value: 'accounting' },
-          { label: 'GST Returns (GSTR-1 & GSTR-3B)', value: 'gst' },
+          { label: 'GST returns (GSTR-1 & GSTR-3B)', value: 'gst' },
           { label: 'Receivables aging', value: 'aging' },
           { label: 'Manufacturing analytics', value: 'manufacturing' },
           { label: 'Raw materials stock register', value: 'rawmaterials' }
         ]}
         value={activeTab}
         onChange={(val) => setActiveTab(val as ReportTab)}
-        placeholder="Select Report Section"
+        placeholder="Select report section"
         style={styles.height38BorderColorPrimary}
       />
     </View>

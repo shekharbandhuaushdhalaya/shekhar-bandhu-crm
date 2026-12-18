@@ -111,7 +111,7 @@ export default function SalesCRMScreen() {
 
   const handleDeleteComplaint = async (id: string) => {
     confirm({
-      title: 'Delete Complaint?',
+      title: 'Delete complaint?',
       description: 'Are you sure you want to delete this complaint? This cannot be undone.',
       destructive: true,
       confirmLabel: 'Delete',
@@ -142,9 +142,9 @@ export default function SalesCRMScreen() {
   };
 
   const TABS = [
-    { id: 'complaints', label: 'Complaints & Returns', icon: 'chatbubble-ellipses-outline' },
+    { id: 'complaints', label: 'Complaints & returns', icon: 'chatbubble-ellipses-outline' },
     { id: 'samples',    label: 'Sample management',    icon: 'gift-outline' },
-    { id: 'targets',    label: 'Targets & Commission', icon: 'trophy-outline' },
+    { id: 'targets',    label: 'Targets & commission', icon: 'trophy-outline' },
   ] as const;
 
   return (
@@ -289,7 +289,7 @@ export default function SalesCRMScreen() {
                       style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} 
                       onPress={() => {
                         confirm({
-                          title: 'Delete Sample Record?',
+                          title: 'Delete sample record?',
                           description: 'Are you sure you want to delete this sample record?',
                           destructive: true,
                           confirmLabel: 'Delete',

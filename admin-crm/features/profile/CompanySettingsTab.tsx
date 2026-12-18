@@ -21,7 +21,7 @@ const COMPANY_SUB_TABS: ReadonlyArray<{
 }> = [
   { id: 'general', label: 'General info', icon: 'business-outline' },
   { id: 'integrations', label: 'Integrations & AI', icon: 'logo-instagram' },
-  { id: 'billing', label: 'Billing & Server', icon: 'options-outline' },
+  { id: 'billing', label: 'Billing & server', icon: 'options-outline' },
 ];
 
 export default function CompanySettingsTab(props: Props) {
@@ -218,7 +218,7 @@ export default function CompanySettingsTab(props: Props) {
                     placeholderTextColor={colors.text.muted}
                   />
                 </Field>
-                <Field label="Default GST Slab (%)" grow="indented">
+                <Field label="Default GST slab (%)" grow="indented">
                   <TextInput
                     value={defaultGstRate}
                     onChangeText={setDefaultGstRate}
@@ -229,7 +229,7 @@ export default function CompanySettingsTab(props: Props) {
                 </Field>
               </View>
 
-              <FormField label="Invoice Terms & Conditions">
+              <FormField label="Invoice terms & conditions">
                 <TextInput
                   style={styles.termsInput}
                   value={defaultTerms}

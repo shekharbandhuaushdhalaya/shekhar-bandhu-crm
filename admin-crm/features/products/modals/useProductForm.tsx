@@ -171,7 +171,7 @@ export function useProductForm({ onClose, onSaved, product, products, prefill }:
   const handleCloseAttempt = () => {
     if (isDirty) {
       confirm({
-        title: 'Discard Changes?',
+        title: 'Discard changes?',
         description: 'You have unsaved changes. Are you sure you want to discard them?',
         destructive: true,
         iconName: 'trash',

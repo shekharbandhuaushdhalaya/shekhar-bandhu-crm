@@ -257,7 +257,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
                      Regular GST {isNonGstVendor ? '(Off)' : ''}
                   </Text>
                 </TouchableOpacity>
-                <WorkspaceButton label="Non-GST / Cash" onPress={() => setMode('cash')} variant="secondary" />
+                <WorkspaceButton label="Non-GST / cash" onPress={() => setMode('cash')} variant="secondary" />
               </View>
             </FormField>
           );
@@ -278,7 +278,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
           <CustomDatePicker
             value={date}
             onChange={setDate}
-            placeholder="Select Date"
+            placeholder="Select date"
           />
         </FormField>
       </View>
@@ -453,7 +453,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
                       onChange={(date) => {
                         setRows(prev => prev.map(r => r.id === row.id ? { ...r, expiryDate: date } : r));
                       }}
-                      placeholder="EXP Date"
+                      placeholder="EXP date"
                       compact
                       iconOnly
                     />
@@ -527,10 +527,10 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
           Charges Added in Vendor's Bill (Taxable)
         </Text>
         <View style={styles.fieldRowWide}>
-          <FormField label="Freight / Forwarding" tight style={styles.fill}>
+          <FormField label="Freight / forwarding" tight style={styles.fill}>
             <InputShell placeholder="0.00" keyboardType="numeric" value={freightAmount} onChangeText={setFreightAmount} />
           </FormField>
-          <FormField label="Cartage / Loading" tight style={styles.fill}>
+          <FormField label="Cartage / loading" tight style={styles.fill}>
             <InputShell placeholder="0.00" keyboardType="numeric" value={cartageAmount} onChangeText={setCartageAmount} />
           </FormField>
         </View>
@@ -540,7 +540,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
         </Text>
         <View style={styles.fieldRow}>
           <FormField label="Transporter name" tight style={styles.cellWide}>
-            <InputShell placeholder="Transport Name" value={transport} onChangeText={setTransport} />
+            <InputShell placeholder="Transport name" value={transport} onChangeText={setTransport} />
           </FormField>
           <FormField label="Vehicle no." tight style={styles.fill}>
             <InputShell placeholder="UP65..." value={vehicleNo} onChangeText={setVehicleNo} />
@@ -548,10 +548,10 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
         </View>
 
         <View style={styles.formRow}>
-          <FormField label="E-way Bill / GR No." tight style={styles.fill}>
+          <FormField label="E-way bill / GR No." tight style={styles.fill}>
             <InputShell placeholder="Doc No." value={ewayBillNo} onChangeText={setEwayBillNo} />
           </FormField>
-          <FormField label="Freight Expense (Paid us)" tight style={styles.fill}>
+          <FormField label="Freight expense (paid us)" tight style={styles.fill}>
             <InputShell placeholder="0.00" keyboardType="numeric" value={internalFreightExpense} onChangeText={setInternalFreightExpense} />
           </FormField>
         </View>
@@ -573,10 +573,10 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
               ...(totalGstAmount > 0
                 ? isIntraState
                   ? [
-                      { label: 'CGST (State Intra)', value: computedCGST, tone: 'muted' as const },
-                      { label: 'SGST (State Intra)', value: computedSGST, tone: 'muted' as const },
+                      { label: 'CGST (state intra)', value: computedCGST, tone: 'muted' as const },
+                      { label: 'SGST (state intra)', value: computedSGST, tone: 'muted' as const },
                     ]
-                  : [{ label: 'IGST (Inter State)', value: computedIGST, tone: 'muted' as const }]
+                  : [{ label: 'IGST (inter state)', value: computedIGST, tone: 'muted' as const }]
                 : []),
             ]}
             totalLabel="Grand Total"

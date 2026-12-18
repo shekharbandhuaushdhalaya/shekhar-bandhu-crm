@@ -84,7 +84,7 @@ export function TargetModal({
           placeholder="Select agent"
           searchable
         />
-        <FormField label="Target Amount (₹)" required>
+        <FormField label="Target amount (₹)" required>
           <TextInput value={amount} onChangeText={setAmount} placeholder="e.g. 100000" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
         </FormField>
         <Text style={styles.periodNote}>Period: {monthLabel} {year}</Text>

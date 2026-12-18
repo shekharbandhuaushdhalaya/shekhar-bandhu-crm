@@ -152,7 +152,7 @@ export default function SalesIntelligence() {
                 searchable
               />
             </Panel>
-            {customerLoading ? <WorkspaceLoading title="Loading Customer 360…" message="Fetching this customer’s current sales and credit context." /> : c360 ? (
+            {customerLoading ? <WorkspaceLoading title="Loading customer 360…" message="Fetching this customer’s current sales and credit context." /> : c360 ? (
               <>
                 <View style={styles.metrics}>
                   <MetricTile label="This month" value={money(c360.summary?.monthSales)} icon="trending-up-outline" tone="success" />

@@ -134,7 +134,7 @@ export default function StageActionModal(props: Props) {
           : 'Specify the justification reason for bypassing this manufacturing step.'}
       </Text>
 
-      <FormField label="Operator / Signoff By" required>
+      <FormField label="Operator / signoff by" required>
         <TextInput
           style={styles.input}
           placeholder="Enter operator or supervisor name"
@@ -194,7 +194,7 @@ export default function StageActionModal(props: Props) {
               </View>
             );
           })}
-          <WorkspaceButton label="Add product / Size" icon="add-circle-outline" onPress={addYieldRow} variant="secondary" style={styles.saAddRowBtn} />
+          <WorkspaceButton label="Add product / size" icon="add-circle-outline" onPress={addYieldRow} variant="secondary" style={styles.saAddRowBtn} />
           {stageYields.length > 0 && (
             <View style={styles.saTotals}>
               <View style={styles.saTotalsLine}>

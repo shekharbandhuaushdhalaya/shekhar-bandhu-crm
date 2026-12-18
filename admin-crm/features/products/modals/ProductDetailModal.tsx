@@ -84,7 +84,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
           <View style={styles.infoGrid}>
             <DetailItem icon="finger-print" label="HSN code">{product.hsnCode || 'N/A'}</DetailItem>
 
-            <DetailItem icon="cash" label="GST Rate (Tax Slab)">{product.gstRate !== undefined ? `${product.gstRate}%` : '18%'}</DetailItem>
+            <DetailItem icon="cash" label="GST rate (tax slab)">{product.gstRate !== undefined ? `${product.gstRate}%` : '18%'}</DetailItem>
 
             {product.ingredients ? (
               <View style={styles.infoItem}>

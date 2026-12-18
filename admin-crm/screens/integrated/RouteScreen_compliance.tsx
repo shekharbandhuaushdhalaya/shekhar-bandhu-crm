@@ -241,11 +241,11 @@ export default function ComplianceScreen() {
 
     switch (activeCategory) {
       case 'equipment':
-        title = 'Manufacturing Equipment & Machinery Roster';
+        title = 'Manufacturing equipment & machinery roster';
         items = data.eq;
         break;
       case 'deviations':
-        title = 'Deviations & CAPA Records';
+        title = 'Deviations & CAPA records';
         items = data.dev;
         break;
       case 'stability':
@@ -253,7 +253,7 @@ export default function ComplianceScreen() {
         items = data.st;
         break;
       case 'recalls':
-        title = 'Product Recalls & Tracing Logs';
+        title = 'Product recalls & tracing logs';
         items = data.rec;
         break;
       case 'vendors':
@@ -391,7 +391,7 @@ export default function ComplianceScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <ScreenHeader
-        title="GMP & AYUSH Compliance"
+        title="GMP & AYUSH compliance"
         subtitle="Connected manufacturing quality controls & machinery mechanisms"
       />
 

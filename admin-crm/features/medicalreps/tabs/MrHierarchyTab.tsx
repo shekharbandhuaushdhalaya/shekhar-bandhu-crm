@@ -92,7 +92,7 @@ activityErrors, editHierarchyNode, handleSaveHierarchy, hierarchyLevelKey, hiera
             </View>
           </View>
           <FormField label="Managed territories (comma separated)">
-            <TextInput style={styles.fieldInput} value={hierarchyTerritories} onChangeText={setHierarchyTerritories} placeholder="Varanasi North, Jaunpur, Ghazipur" placeholderTextColor={colors.text.muted} />
+            <TextInput style={styles.fieldInput} value={hierarchyTerritories} onChangeText={setHierarchyTerritories} placeholder="Varanasi north, Jaunpur, Ghazipur" placeholderTextColor={colors.text.muted} />
           </FormField>
           <View style={styles.hierarchyRow}>
             <WorkspaceButton label="Save hierarchy seat" icon="save-outline" onPress={handleSaveHierarchy} loading={hierarchySaving} />

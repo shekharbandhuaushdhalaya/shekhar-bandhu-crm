@@ -197,7 +197,7 @@ export default function AuditLogsScreen() {
     {
       key: 'ip',
       priority: 'secondary',
-      title: 'IP & Detail',
+      title: 'IP & detail',
       flex: 1.5,
       align: 'right',
       render: (item) => (

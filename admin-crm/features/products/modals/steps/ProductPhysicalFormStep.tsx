@@ -103,7 +103,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
             <InputShell icon="color-palette" placeholder="e.g. Amber, Reddish Brown, Blackish" placeholderTextColor={colors.text.muted} value={colour} onChangeText={setColour} />
           </FormField>
 
-          <FormField label="Total Weight (in grams)">
+          <FormField label="Total weight (in grams)">
             <InputShell icon="speedometer" placeholder="e.g. 500" placeholderTextColor={colors.text.muted} value={weight} onChangeText={setWeight} />
           </FormField>
         </>

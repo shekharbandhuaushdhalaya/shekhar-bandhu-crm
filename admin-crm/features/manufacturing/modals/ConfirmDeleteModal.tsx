@@ -58,7 +58,7 @@ export default function ConfirmDeleteModal({
       footer={[
         { label: isBlocked ? 'Close' : 'Cancel', onPress: onClose, variant: 'secondary', disabled: submitting },
         ...(isBlocked ? [] : [{
-          label: 'Yes, Delete Material',
+          label: 'Yes, delete material',
           icon: 'trash' as const,
           onPress: handleDelete,
           variant: 'danger' as const,

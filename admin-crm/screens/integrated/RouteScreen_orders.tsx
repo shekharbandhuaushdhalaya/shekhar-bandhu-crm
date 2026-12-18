@@ -228,7 +228,7 @@ export default function OrdersScreen() {
   const columns: Column<Order>[] = [
     {
       key: 'orderId',
-      title: 'Order & Date',
+      title: 'Order & date',
       width: 140,
       render: (o) => (
         <View style={styles.cellCenterTight}>
@@ -414,7 +414,7 @@ export default function OrdersScreen() {
                 <TextInput
                   value={editName}
                   onChangeText={setEditName}
-                  placeholder="Customer Name"
+                  placeholder="Customer name"
                   placeholderTextColor={colors.text.muted}
                 />
               </FormField>
@@ -425,7 +425,7 @@ export default function OrdersScreen() {
                 <TextInput
                   value={editPhone}
                   onChangeText={setEditPhone}
-                  placeholder="Phone Number"
+                  placeholder="Phone number"
                   placeholderTextColor={colors.text.muted}
                   keyboardType="phone-pad"
                 />
@@ -450,7 +450,7 @@ export default function OrdersScreen() {
                 <TextInput
                   style={styles.notesArea}                  value={editAddress}
                   onChangeText={setEditAddress}
-                  placeholder="Shipping Address"
+                  placeholder="Shipping address"
                   placeholderTextColor={colors.text.muted}
                   multiline
                 />
@@ -471,11 +471,11 @@ export default function OrdersScreen() {
             </View>
 
             <View style={styles.formGroup}>
-              <FormField label="Tracking ID / AWB Number">
+              <FormField label="Tracking ID / AWB number">
                 <TextInput
                   value={editTrackingId}
                   onChangeText={setEditTrackingId}
-                  placeholder="AWB Tracking Number"
+                  placeholder="AWB tracking number"
                   placeholderTextColor={colors.text.muted}
                 />
               </FormField>

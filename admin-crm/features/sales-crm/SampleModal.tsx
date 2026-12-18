@@ -95,7 +95,7 @@ export function SampleModal({
           <TextInput value={phone} onChangeText={setPhone} placeholder="Contact number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
         </FormField>
         <FormField label="Location">
-          <TextInput value={location} onChangeText={setLocation} placeholder="City / Area" placeholderTextColor={colors.text.muted} />
+          <TextInput value={location} onChangeText={setLocation} placeholder="City / area" placeholderTextColor={colors.text.muted} />
         </FormField>
         <FormField label="Purpose">
           <TextInput value={purpose} onChangeText={setPurpose} placeholder="e.g. Demo, Trial, New Launch" placeholderTextColor={colors.text.muted} />
@@ -106,7 +106,7 @@ export function SampleModal({
         <FormField label="Date">
           <TextInput value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
         </FormField>
-        <FormField label="Follow-up Date (optional)">
+        <FormField label="Follow-up date (optional)">
           <TextInput value={followUp} onChangeText={setFollowUp} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
         </FormField>
         <FormField label="Notes">

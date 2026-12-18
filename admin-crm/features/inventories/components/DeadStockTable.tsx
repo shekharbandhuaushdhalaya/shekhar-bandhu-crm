@@ -70,7 +70,7 @@ export function DeadStockTable({ items, error, loading, refreshing, hasMore, loa
           },
           {
             key: 'qty',
-            title: 'Qty (Boxes)',
+            title: 'Qty (boxes)',
             flex: 1.2,
             align: 'right',
             render: (item: DeadStockItem) => (
@@ -79,7 +79,7 @@ export function DeadStockTable({ items, error, loading, refreshing, hasMore, loa
           },
           {
             key: 'stockValue',
-            title: 'Stock Value (₹)',
+            title: 'Stock value (₹)',
             flex: 1.5,
             align: 'right',
             render: (item: DeadStockItem) => (

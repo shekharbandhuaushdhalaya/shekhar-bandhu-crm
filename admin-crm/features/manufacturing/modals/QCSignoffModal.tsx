@@ -74,14 +74,14 @@ export default function QCSignoffModal({
       bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
-        { label: 'Complete Batch & Create Transfer', onPress: onComplete, primary: true },
+        { label: 'Complete batch & create transfer', onPress: onComplete, primary: true },
       ]}
     >
           {qcError ? <Text style={styles.modalError}>{qcError}</Text> : null}
           <>
             <Text style={styles.warningDisclaimer}>This step records manufacturing output and creates a controlled production-transfer Challan. Finished-product QC testing, independent QA disposition and market release are separate steps after completion.</Text>
 
-            <FormField label="Actual Output Yield Size (units) *">
+            <FormField label="Actual output yield size (units) *">
               <TextInput style={styles.input} placeholder="e.g. 498" placeholderTextColor={colors.text.muted} value={qcYieldQty} onChangeText={setQcYieldQty} keyboardType="numeric" />
             </FormField>
 
@@ -148,7 +148,7 @@ export default function QCSignoffModal({
               </>
             )}
 
-            <FormField label="Target Storage Warehouse (Finished Goods) *">
+            <FormField label="Target storage warehouse (finished goods) *">
             <View style={styles.pickerWrapper}>
               <ResponsiveSelect
                 value={qcWarehouseId}
@@ -160,21 +160,21 @@ export default function QCSignoffModal({
             </View>
             </FormField>
 
-            <FormField label="Waste / Shrinkage Quantity">
+            <FormField label="Waste / shrinkage quantity">
               <TextInput style={styles.input} placeholder="e.g. 2 (leave empty to auto-calculate)" placeholderTextColor={colors.text.muted} value={qcWasteQty} onChangeText={setQcWasteQty} keyboardType="numeric" />
             </FormField>
 
-            <FormField label="Waste / Variance Reason">
+            <FormField label="Waste / variance reason">
               <TextInput style={styles.input} placeholder="e.g. Drying loss, spillage, QC rejects" placeholderTextColor={colors.text.muted} value={qcWasteReason} onChangeText={setQcWasteReason} />
             </FormField>
 
             {selectedBatchRun && selectedBatchRun.productionType === 'job_work' && (
               <View style={styles.noteCard}>
                 <Text style={styles.labelSemiboldTight}>Job-work completion references</Text>
-                <FormField label="Job Worker Batch Certificate No. *">
+                <FormField label="Job worker batch certificate No. *">
                   <TextInput style={styles.input} placeholder="e.g. JW-CERT-88762" placeholderTextColor={colors.text.muted} value={qcJobWorkerCertificateRef} onChangeText={setQcJobWorkerCertificateRef} />
                 </FormField>
-                <FormField label="Certificate of Analysis (CoA) document reference">
+                <FormField label="Certificate of analysis (CoA) document reference">
                   <TextInput style={styles.input} placeholder="Document reference" placeholderTextColor={colors.text.muted} value={qcCoaDocumentRef} onChangeText={setQcCoaDocumentRef} />
                 </FormField>
                 <FormField label="Job-work processing service charges (₹)">

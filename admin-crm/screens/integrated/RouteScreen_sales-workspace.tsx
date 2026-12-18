@@ -419,7 +419,7 @@ export default function SalesWorkspace() {
         </ScrollView>
       ) : null}
 
-      {initialLoading ? <WorkspaceLoading title="Loading Sales Workspace…" message="Fetching orders, schemes, returns, commissions and stock choices." /> : null}
+      {initialLoading ? <WorkspaceLoading title="Loading sales…" message="Fetching orders, schemes, returns, commissions and stock choices." /> : null}
       {!initialLoading && loadError ? <WorkspaceError message={loadError} onRetry={load} /> : null}
       {!initialLoading && !loadError ? (tab === 'orders' ? (
         <FlatList
@@ -471,7 +471,7 @@ export default function SalesWorkspace() {
                 )) : <EmptyState icon="git-branch-outline" title="No attribution data yet" message="Attributed sales will appear here as orders are created." />}
               </Panel>
 
-              <Panel title="Fulfillment health" subtitle="The Challan remains the physical stock movement document." style={styles.columnPanel}>
+              <Panel title="Fulfillment health" subtitle="The challan remains the physical stock movement document." style={styles.columnPanel}>
                 <View style={styles.healthRow}><Text style={styles.healthLabel}>Invoices</Text><Text style={styles.healthValue}>{formatNumber(Number(k.invoices || 0))}</Text></View>
                 <View style={styles.healthRow}><Text style={styles.healthLabel}>Partially fulfilled</Text><Text style={styles.healthValue}>{formatNumber(Number(k.partiallyFulfilled || 0))}</Text></View>
                 <View style={styles.ruleBox}>
@@ -487,7 +487,7 @@ export default function SalesWorkspace() {
           <Panel
             title="Authoritative sale challans"
             subtitle="Finalize physical movement here, then create the financial invoice. Posted Challans remain immutable except through controlled reversal."
-            action={<HelpTooltip title="What is a Challan?" description="A Sale Challan (Delivery Challan) is the document that authorizes the physical movement of goods from your warehouse to the customer. Stock is deducted from inventory only when the Challan is finalized/posted. The financial invoice is generated from the posted Challan." iconSize={15} />}
+            action={<HelpTooltip title="What is a challan?" description="A Sale Challan (Delivery Challan) is the document that authorizes the physical movement of goods from your warehouse to the customer. Stock is deducted from inventory only when the Challan is finalized/posted. The financial invoice is generated from the posted Challan." iconSize={15} />}
           >
             {!challans.length ? <EmptyState icon="document-text-outline" title="No challans" message="Draft Challans prepared from Sales Orders will appear here." /> : challans.map((ch) => {
               const posted = ch.status === 'finalized' && ch.inventoryPostingStatus === 'posted';
@@ -517,7 +517,7 @@ export default function SalesWorkspace() {
                 </View>
               );
             })}
-            {loadingMore ? <WorkspaceLoading title="Loading more Challans…" /> : null}
+            {loadingMore ? <WorkspaceLoading title="Loading more challans…" /> : null}
           </Panel>
         ) : null}
 

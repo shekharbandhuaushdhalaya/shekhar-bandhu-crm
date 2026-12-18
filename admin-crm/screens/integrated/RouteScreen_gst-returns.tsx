@@ -101,8 +101,8 @@ function GstReturnsPage() {
           <View style={styles.tabsShell}>
             <WorkspaceTabs
               tabs={[
-                { id: 'gstr1', label: 'GSTR-1 (Sales)', icon: 'document-text-outline' },
-                { id: 'gstr3b', label: 'GSTR-3B (Summary)', icon: 'stats-chart-outline' },
+                { id: 'gstr1', label: 'GSTR-1 (sales)', icon: 'document-text-outline' },
+                { id: 'gstr3b', label: 'GSTR-3B (summary)', icon: 'stats-chart-outline' },
               ]}
               value={view}
               onChange={(next) => setView(next as 'gstr1' | 'gstr3b')}
@@ -324,7 +324,7 @@ function GstReturnsPage() {
               onChangeText={setArnInput}
             />
           </FormField>
-          <FormField label="Acknowledgement PDF Receipt (Optional)">
+          <FormField label="Acknowledgement PDF receipt (optional)">
           {acknowledgementUrl ? (
             <View style={styles.receiptRow}>
               <Text style={styles.receiptName} numberOfLines={1}>Filing_Receipt.pdf</Text>

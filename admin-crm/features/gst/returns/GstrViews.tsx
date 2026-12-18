@@ -116,9 +116,9 @@ export function Gstr3bView({ data }: { data: Gstr3bSummary }) {
     <View style={styles.stackLg}>
       <View style={styles.summaryCard}>
         <Text style={styles.cardTitle}>3.1 Outward Taxable Supplies (Sales & Notes)</Text>
-        <InfoRow label="Net Taxable Base (Gross Sales - Credit Notes + Debit Notes)" value={formatMoneyAuto((outward.taxableValue || 0))} />
-        <InfoRow label="Credit Notes Deductions (-)" value={`- ${formatMoneyAuto((outward.creditNoteDeduction || 0))} (${outward.creditNotesCount || 0} Notes)`} />
-        <InfoRow label="Debit Notes Additions (+)" value={`+ ${formatMoneyAuto((outward.debitNoteAddition || 0))} (${outward.debitNotesCount || 0} Notes)`} />
+        <InfoRow label="Net taxable base (gross sales - credit notes + debit notes)" value={formatMoneyAuto((outward.taxableValue || 0))} />
+        <InfoRow label="Credit notes deductions (-)" value={`- ${formatMoneyAuto((outward.creditNoteDeduction || 0))} (${outward.creditNotesCount || 0} Notes)`} />
+        <InfoRow label="Debit notes additions (+)" value={`+ ${formatMoneyAuto((outward.debitNoteAddition || 0))} (${outward.debitNotesCount || 0} Notes)`} />
         <InfoRow label="Net CGST liability" value={formatMoneyAuto((outward.cgst || 0))} />
         <InfoRow label="Net SGST liability" value={formatMoneyAuto((outward.sgst || 0))} />
         <InfoRow label="Net IGST liability" value={formatMoneyAuto((outward.igst || 0))} />
@@ -141,7 +141,7 @@ export function Gstr3bView({ data }: { data: Gstr3bSummary }) {
       </View>
 
       <View style={[styles.netBox, netPayable >= 0 ? styles.netBoxPositive : styles.netBoxNegative]}>
-        <InfoRow label="Indicative Difference (Outward Tax - Recorded Purchase GST)" value={formatMoney(netPayable, { maxDecimals: 3 })} isBold />
+        <InfoRow label="Indicative difference (outward tax - recorded purchase GST)" value={formatMoney(netPayable, { maxDecimals: 3 })} isBold />
       </View>
     </View>
   );

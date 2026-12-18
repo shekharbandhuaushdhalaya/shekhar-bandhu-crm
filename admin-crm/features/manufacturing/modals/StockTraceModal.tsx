@@ -35,7 +35,7 @@ const IN_COLUMNS: TraceColumn[] = [
   { key: 'batchNo', label: 'Batch no', width: 125 },
   { key: 'material', label: 'Raw material', flex: 1.2, minWidth: 120 },
   { key: 'purchaseRef', label: 'Purchase ref', width: 100 },
-  { key: 'vendor', label: 'Vendor / Source', flex: 1.2, minWidth: 110 },
+  { key: 'vendor', label: 'Vendor / source', flex: 1.2, minWidth: 110 },
   { key: 'qty', label: 'IN qty', width: 130 },
   { key: 'warehouse', label: 'Warehouse', width: 130 },
 ];
@@ -176,8 +176,8 @@ export default function StockTraceModal({
               value={traceSubTab}
               onChange={setTraceSubTab}
               tabs={[
-                { id: 'in' as const, label: 'Incoming Stock (IN)', icon: 'arrow-down-circle-outline' as const, badge: inEntries.length || undefined },
-                { id: 'out' as const, label: 'Outgoing Stock (OUT)', icon: 'arrow-up-circle-outline' as const, badge: outEntries.length || undefined },
+                { id: 'in' as const, label: 'Incoming stock (IN)', icon: 'arrow-down-circle-outline' as const, badge: inEntries.length || undefined },
+                { id: 'out' as const, label: 'Outgoing stock (OUT)', icon: 'arrow-up-circle-outline' as const, badge: outEntries.length || undefined },
               ]}
             />
 

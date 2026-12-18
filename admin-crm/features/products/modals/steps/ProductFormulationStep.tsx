@@ -70,7 +70,7 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
   <>
     <View style={[styles.formSectionHeader, { marginTop: Spacing.xl }]}><Text style={styles.formSectionTitle}>Recipe Formulation & Process Stages</Text></View>
 
-    <FormField label="Overhead Cost per Batch Run (₹)">
+    <FormField label="Overhead cost per batch run (₹)">
       <InputShell icon="calculator-outline" placeholder="e.g. 1500" placeholderTextColor={colors.text.muted} value={bomOverhead} onChangeText={setBomOverhead} keyboardType="numeric" />
     </FormField>
 
@@ -98,7 +98,7 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
         onChange={(val) => setBomDefaultProductionType(val as 'in_house' | 'job_work')}
         options={[
           { value: 'in_house', label: 'In-House manufacturing' },
-          { value: 'job_work', label: 'Third-Party Job Work (Outsourced)' },
+          { value: 'job_work', label: 'Third-party job work (outsourced)' },
         ]}
       />
     </FormField>
@@ -123,19 +123,19 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
     value={bomDefaultJobWorkMode}
     onChange={(val) => setBomDefaultJobWorkMode(val as 'raw_materials_supplied' | 'direct_purchase' | 'none')}
     options={[
-      { value: 'raw_materials_supplied', label: 'Raw Materials Supplied (we provide ingredients)' },
-      { value: 'direct_purchase', label: 'Direct Purchase of Finished Bulk (vendor raw materials)' },
+      { value: 'raw_materials_supplied', label: 'Raw materials supplied (we provide ingredients)' },
+      { value: 'direct_purchase', label: 'Direct purchase of finished bulk (vendor raw materials)' },
     ]}
   />
 </FormField>
 
-<FormField label="Default Packaging & Labeling" required error={showErrors && !bomDefaultPackagingMode ? 'Packaging Mode is required' : undefined}>
+<FormField label="Default packaging & labeling" required error={showErrors && !bomDefaultPackagingMode ? 'Packaging Mode is required' : undefined}>
   <ResponsiveSelect
     value={bomDefaultPackagingMode}
     onChange={(val) => setBomDefaultPackagingMode(val as 'packed_by_vendor' | 'self_packed')}
     options={[
       { value: 'self_packed', label: 'Self-Packed (deduct bottles/labels/caps from our stock)' },
-      { value: 'packed_by_vendor', label: 'Packed by Vendor (finished goods received fully boxed)' },
+      { value: 'packed_by_vendor', label: 'Packed by vendor (finished goods received fully boxed)' },
     ]}
   />
 </FormField>
@@ -339,7 +339,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       );
     })}
 
-    <FormField label="Manufacturing SOP & Operational Notes" style={FieldLayout.spaced}>
+    <FormField label="Manufacturing SOP & operational notes" style={FieldLayout.spaced}>
       <InputShell multiline containerStyle={{ minHeight: 90 }} placeholder="Instructions for processing, boiling time, temperature settings, blending sequence..." placeholderTextColor={colors.text.muted} value={bomNotes} onChangeText={setBomNotes} />
     </FormField>
 

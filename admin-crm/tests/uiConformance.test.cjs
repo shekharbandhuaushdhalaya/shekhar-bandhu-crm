@@ -133,3 +133,16 @@ test('money-column-not-right reads a column, not the whole file', () => {
   assert.equal(count("{ key: 'taxable', title: 'Taxable', align: 'right', render: inv => <Money value={inv.taxable} /> },"), 0, 'align may precede render');
   assert.equal(count("{ key: 'taxable', title: 'Taxable', render: inv => <Money value={inv.taxable} /> },\n{ key: 'gstin', title: 'GSTIN', render: inv => <Text>{inv.gstin}</Text> },"), 1, 'the text column beside it is not an amount');
 });
+
+test('title-case-label reads labels only, and knows the exceptions', () => {
+  const { count } = RULES['title-case-label'];
+  assert.equal(count("const c = { title: 'Phone Number' };"), 1);
+  assert.equal(count("const c = { title: 'Phone number' };"), 0);
+  assert.equal(count("const c = { title: 'GST invoice No.' };"), 0, 'acronyms and abbreviations stay');
+  assert.equal(count("const c = { title: '← Back to Login' };"), 1, 'the arrow is not a word, so Back keeps the capital and Login loses it');
+  assert.equal(count("const c = { title: '01 - Sales return' };"), 0, 'a list number is not a word, so Sales keeps the capital');
+  assert.equal(count("const c = { title: '0 - 30 Days' };"), 1, 'the number after the dash opens the text');
+  assert.equal(count("const c = { title: 'e.g. Ashwagandha Churna' };"), 0, 'example data keeps its names');
+  assert.equal(count("const c = { title: 'Loading Sales Intelligence…' };"), 0, 'a product name keeps its capitals');
+  assert.equal(count("const c = { message: 'Fetching posted Challans.' };"), 0, 'prose is not a label');
+});

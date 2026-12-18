@@ -45,7 +45,7 @@ autoFocus={true}
       />
     </FormField>
 
-    <FormField label="Product SKU / Code (Auto-Generated)">
+    <FormField label="Product SKU / code (auto-generated)">
       <View style={styles.inputWithAddon}>
 <View style={styles.inputAddon}><Text style={styles.inputAddonText}>SKU</Text></View>
 <TextInput

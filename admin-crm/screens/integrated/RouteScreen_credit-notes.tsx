@@ -317,7 +317,7 @@ export default function CreditNotesPage() {
                 <View style={styles.cardActions}>
                   <WorkspaceButton label="Print document" onPress={() => printCreditNote(note, message => showToast(message, 'info'))} variant="primary" icon="print-outline" />
                   {note.status === 'draft' && (
-                    <WorkspaceButton label="Finalize & Post Balance" onPress={() => handleFinalize(note._id)} variant="primary" color={colors.success} icon="checkmark-done" />
+                    <WorkspaceButton label="Finalize & post balance" onPress={() => handleFinalize(note._id)} variant="primary" color={colors.success} icon="checkmark-done" />
                   )}
                   {note.status === 'finalized' && (
                     <WorkspaceButton label="Cancel note" onPress={() => handleCancel(note._id)} variant="primary" color={colors.danger} icon="close-circle-outline" />
@@ -337,7 +337,7 @@ export default function CreditNotesPage() {
               <TableSkeleton rows={6} columns={5} />
             </View>
           ) : (
-            <EmptyState title="No Credit / Debit Notes recorded." />
+            <EmptyState title="No credit / debit notes recorded." />
           )}
         />
 

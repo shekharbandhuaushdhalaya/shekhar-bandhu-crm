@@ -193,9 +193,9 @@ export default function InventoriesScreen() {
 
   const handleShipTransfer = (id: string) => {
     confirm({
-      title: 'Ship Transfer?',
+      title: 'Ship transfer?',
       description: 'Stock will be deducted from source warehouse.',
-      confirmLabel: 'Ship Transfer',
+      confirmLabel: 'Ship transfer',
       iconName: 'boat-outline',
       onConfirm: async () => {
         try {
@@ -211,9 +211,9 @@ export default function InventoriesScreen() {
 
   const handleReceiveTransfer = (id: string) => {
     confirm({
-      title: 'Receive Transfer?',
+      title: 'Receive transfer?',
       description: 'Stock will be added to target warehouse.',
-      confirmLabel: 'Receive Transfer',
+      confirmLabel: 'Receive transfer',
       iconName: 'download-outline',
       onConfirm: async () => {
         try {
@@ -229,10 +229,10 @@ export default function InventoriesScreen() {
 
   const handleCancelTransfer = (id: string) => {
     confirm({
-      title: 'Cancel Transfer?',
+      title: 'Cancel transfer?',
       description: 'Pending/Shipped stock will be reverted.',
       destructive: true,
-      confirmLabel: 'Cancel Transfer',
+      confirmLabel: 'Cancel transfer',
       iconName: 'close-circle-outline',
       onConfirm: async () => {
         try {

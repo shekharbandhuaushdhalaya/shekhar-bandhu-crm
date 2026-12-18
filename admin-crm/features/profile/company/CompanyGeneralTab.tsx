@@ -77,7 +77,7 @@ export function CompanyGeneralTab({
     <View style={[styles.cardContent, canEdit ? styles.editable : styles.locked]}>
       {/* Row 1: Firm Name, GSTIN, Phone */}
       <View style={isDesktop ? styles.rowDesktop : styles.rowStacked}>
-        <Field label="Firm / Company Name">
+        <Field label="Firm / company name">
           <TextInput
             value={firmName}
             onChangeText={setFirmName}
@@ -85,7 +85,7 @@ export function CompanyGeneralTab({
             placeholderTextColor={colors.text.muted}
           />
         </Field>
-        <Field label="GSTIN / Tax ID">
+        <Field label="GSTIN / tax ID">
           <TextInput
             value={firmGstin}
             onChangeText={setFirmGstin}
@@ -441,7 +441,7 @@ export function CompanyGeneralTab({
             />
           </Field>
 
-          <Field label="Webhook Secret (Optional)">
+          <Field label="Webhook secret (optional)">
             <TextInput
               value={razorpayWebhookSecret}
               onChangeText={setRazorpayWebhookSecret}

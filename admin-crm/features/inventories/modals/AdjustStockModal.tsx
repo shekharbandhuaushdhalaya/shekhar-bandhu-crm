@@ -150,7 +150,7 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
         },
         {
           key: 'date',
-          label: 'Date (Optional backdating)',
+          label: 'Date (optional backdating)',
           control: Platform.OS === 'web' ? React.createElement('input', {
             type: 'date',
             value: date,
@@ -165,7 +165,7 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
         },
         {
           key: 'note',
-          label: 'Reason / Note',
+          label: 'Reason / note',
           wide: true,
           control: <InputShell placeholder="Explanation for stock level change" placeholderTextColor={colors.text.muted} value={note} onChangeText={setNote} />,
         },

@@ -34,8 +34,14 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 
 Sentence case for every label, button, column header, metric and page title: "New customer", "Phone
 number", "Sales invoices". Capitals go only to the first word, to proper nouns and to acronyms the
-trade already uses in capitals (GST, MR, HSN, BMR, CoA, UPI, AYUSH). The `action-label-case` rule
-holds this for `primaryAction`, `actionLabel` and `emptyStateActionLabel`; the rest is convention.
+trade already uses in capitals (GST, MR, HSN, BMR, CoA, UPI, AYUSH). The `title-case-label` rule
+holds this for every `title`, `label`, `placeholder`, `subtitle`, `sectionTitle`, `panelTitle` and
+action label in `app/`, `screens/`, `features/` and `components/`; `action-label-case` holds the
+create-action label to the same shape. It reads one label at a time and
+knows the exceptions: an arrow, a bullet or a list number is not a word ("← Back to login", "01 -
+Sales return"); a word after a real full stop starts a new sentence; `e.g.` examples and product names
+("Sales Intelligence") keep their own capitals. Prose — `message`, `description`, `caption` — is not a
+label and keeps its grammar.
 
 An action label names the thing it creates, in the same words the destination uses: the Sales list
 says "New sale" because the page is Sales, and the sidebar says Sales too. One vocabulary per

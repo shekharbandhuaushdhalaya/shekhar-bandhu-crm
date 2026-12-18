@@ -87,7 +87,7 @@ const Body = ({ visible, onClose, onSaved, warehouses, products }: Props) => {
       fields={[
         {
           key: 'from',
-          label: 'From Warehouse (Source)',
+          label: 'From warehouse (source)',
           required: true,
           control: (
             <ResponsiveSelect
@@ -101,7 +101,7 @@ const Body = ({ visible, onClose, onSaved, warehouses, products }: Props) => {
         },
         {
           key: 'to',
-          label: 'To Warehouse (Destination)',
+          label: 'To warehouse (destination)',
           required: true,
           control: (
             <ResponsiveSelect

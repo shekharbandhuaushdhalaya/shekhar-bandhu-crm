@@ -68,7 +68,7 @@ export function ComplaintModal({
     <AppModal
       visible={visible}
       onClose={close}
-      title="Log Complaint / Return"
+      title="Log complaint / return"
       size="md"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: close },

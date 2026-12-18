@@ -342,14 +342,14 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                   <>
                     <WorkspaceButton label="BMR report" onPress={() => onOpenBMR(batch._id)} variant="secondary" icon="document-text-outline" />
                     <HelpTooltip
-                      title="Batch Manufacturing Record (BMR)"
+                      title="Batch manufacturing record (BMR)"
                       description="A BMR is the official regulatory document that records every step of a production batch — raw materials used, quantities, in-process checks, and personnel sign-offs. It is required by Schedule M of the Drugs & Cosmetics Act for licensed pharma manufacturers."
                     />
                     {onOpenCoA && (
                       <View style={styles.subLineRow}>
                         <WorkspaceButton label="AYUSH CoA" onPress={() => onOpenCoA(batch._id)} variant="secondary" icon="ribbon-outline" />
                         <HelpTooltip
-                          title="Certificate of Analysis (CoA)"
+                          title="Certificate of analysis (CoA)"
                           description="The CoA is the quality assurance document confirming that this batch was tested and meets all specified quality standards — potency, purity, physical attributes, and microbial limits. Required for AYUSH-licensed products before they can be released for sale."
                         />
                       </View>
@@ -358,7 +358,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 )}
                 {!isCancelled && (
                   <>
-                    <WorkspaceButton label="Stock Trace & Genealogy" onPress={() => onTraceBatch(batch.batchNo)} variant="secondary" icon="list-outline" />
+                    <WorkspaceButton label="Stock trace & genealogy" onPress={() => onTraceBatch(batch.batchNo)} variant="secondary" icon="list-outline" />
                     <WorkspaceButton label="Upload doc" onPress={() => onUploadBatchDoc(batch._id)} variant="secondary" icon="cloud-upload-outline" />
                   </>
                 )}
@@ -368,8 +368,8 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               <View style={styles.actionRowRight}>
                 {isInProgress && (
                   <>
-                    <WorkspaceButton label="Cancel & Revert Stock" onPress={() => onCancelProduction(batch._id)} variant="secondary" icon="close-circle-outline" />
-                    <WorkspaceButton label="Complete Manufacturing & Transfer" onPress={() => onQcSignOff(batch)} variant="primary" color={colors.success} icon="checkmark-done-circle-outline" />
+                    <WorkspaceButton label="Cancel & revert stock" onPress={() => onCancelProduction(batch._id)} variant="secondary" icon="close-circle-outline" />
+                    <WorkspaceButton label="Complete manufacturing & transfer" onPress={() => onQcSignOff(batch)} variant="primary" color={colors.success} icon="checkmark-done-circle-outline" />
                   </>
                 )}
                 {(isFinished || isQcHold) && !batch.releasedBy && (

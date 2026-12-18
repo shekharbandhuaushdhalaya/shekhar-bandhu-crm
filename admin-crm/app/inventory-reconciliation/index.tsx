@@ -189,8 +189,8 @@ export default function InventoryReconciliationScreen() {
           ))}
         </Panel>
 
-        <Panel title="Posted Challans without ledger references" subtitle="A posted Sale Challan should have a corresponding physical movement.">
-          {!error && !report?.orphanPostedChallans?.length ? <EmptyState icon="link-outline" title="All posted Challans are linked" /> : report?.orphanPostedChallans?.map(item => (
+        <Panel title="Posted challans without ledger references" subtitle="A posted sale challan should have a corresponding physical movement.">
+          {!error && !report?.orphanPostedChallans?.length ? <EmptyState icon="link-outline" title="All posted challans are linked" /> : report?.orphanPostedChallans?.map(item => (
             <View key={String(item._id)} style={styles.row}>
               <Ionicons name="document-text-outline" size={18} color={colors.danger} />
               <Text style={[styles.rowTitle, { flex: 1, marginLeft: Spacing.sm }]}>{item.challanNo || item._id}</Text>

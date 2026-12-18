@@ -279,10 +279,10 @@ export function useDoctorsWorkspace() {
 
   const handleDeleteDoctor = (id: string) => {
     confirm({
-      title: 'Delete Doctor Record?',
+      title: 'Delete doctor record?',
       description: 'This will permanently remove this doctor from the directory and delete all associated assignments and events. This action cannot be undone.',
       destructive: true,
-      confirmLabel: 'Delete Doctor',
+      confirmLabel: 'Delete doctor',
       iconName: 'trash-outline',
       onConfirm: () => {
         api.deleteDoctor(id)

@@ -145,7 +145,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             >
               Base: {formatMoney(invoice.baseAmount) || '0.00'} | Rate: {invoice.gstRate || 0}%
             </DetailItem>
-            <DetailItem icon="map-outline" label="State of Supply & Party GSTIN">State: {getStateStrWithCode(invoice.stateOfSupply)} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
+            <DetailItem icon="map-outline" label="State of supply & party GSTIN">State: {getStateStrWithCode(invoice.stateOfSupply)} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
           </>
         )}
         <DetailItem icon="calendar" label="Invoice date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>

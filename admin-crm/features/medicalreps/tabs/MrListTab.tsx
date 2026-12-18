@@ -24,8 +24,8 @@ const MR_TEXT_FIELDS: Array<{ key: MrTextField; label: string; placeholder: stri
   { key: 'name', label: 'Full name', placeholder: 'Enter name...', required: true },
   { key: 'phone', label: 'Phone number', placeholder: 'Enter phone...', required: true },
   { key: 'email', label: 'Email address', placeholder: 'Enter email...', required: false },
-  { key: 'code', label: 'MR Code / Badge ID', placeholder: 'e.g. MR-001', required: false },
-  { key: 'territory', label: 'Territory / Area Headquarters', placeholder: 'e.g. Varanasi North', required: false },
+  { key: 'code', label: 'MR code / badge ID', placeholder: 'e.g. MR-001', required: false },
+  { key: 'territory', label: 'Territory / area headquarters', placeholder: 'e.g. Varanasi North', required: false },
 ];
 
 interface Props {
@@ -282,7 +282,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
               </FormField>
              );
           })}
-          <FormField label="Monthly Sales Target (₹)" error={showErrors && (mrForm.monthlyTarget < 0 || !Number.isFinite(mrForm.monthlyTarget)) ? 'Monthly target must be 0 or more' : undefined}>
+          <FormField label="Monthly sales target (₹)" error={showErrors && (mrForm.monthlyTarget < 0 || !Number.isFinite(mrForm.monthlyTarget)) ? 'Monthly target must be 0 or more' : undefined}>
             <TextInput
               style={styles.fieldInput}
               value={mrForm.monthlyTarget.toString()}

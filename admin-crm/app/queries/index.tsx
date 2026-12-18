@@ -129,7 +129,7 @@ export default function QueriesScreen() {
               options={QUERY_TABS.map(tab => ({ label: queryTabLabel(tab, statusCounts[tab] || 0), value: tab }))}
               value={activeTab}
               onChange={(val) => { if (isQueryTab(val)) setActiveTab(val); }}
-              placeholder="Filter Status"
+              placeholder="Filter status"
             />
           </View>
         )}
@@ -227,7 +227,7 @@ export default function QueriesScreen() {
                     <WorkspaceButton label="Close query" icon="close-circle-outline" variant="secondary" color={colors.text.muted} onPress={() => handleUpdateStatus(q._id, 'closed')} />
                   )}
                   {q.status !== 'converted' && (
-                    <WorkspaceButton label="Convert to Lead" icon="person-add-outline" onPress={() => handleConvertToLead(q._id)} />
+                    <WorkspaceButton label="Convert to lead" icon="person-add-outline" onPress={() => handleConvertToLead(q._id)} />
                   )}
                   {q.status === 'converted' && (
                     <View style={styles.successLabel}>

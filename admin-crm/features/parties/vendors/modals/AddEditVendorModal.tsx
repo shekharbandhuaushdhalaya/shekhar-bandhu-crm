@@ -15,7 +15,7 @@ import { ModalFormDialog, type ModalFormField } from '../../../../components/Mod
 import { createStyles } from '../vendorStyles';
 import { messageOf } from '../../../../utils/errorMessage';
 
-const STANDARD_TERMS = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
+const STANDARD_TERMS = ['Due on receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
 
 type AddEditVendorModalProps = {
   visible: boolean; onClose: () => void; onSaved: () => void; vendor?: Vendor | null;
@@ -256,18 +256,18 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
     },
     {
       key: 'pin',
-      label: 'PIN Code (6 Digits)',
+      label: 'PIN code (6 digits)',
       section: 'Address Details (Lookup)',
       control: <InputShell icon="location" placeholder="e.g. 400001" placeholderTextColor={colors.text.muted} value={addressPin} onChangeText={handlePinChange} keyboardType="numeric" maxLength={6} right={loadingPin ? <ActivityIndicator size="small" color={colors.primary} /> : null} />,
     },
     {
       key: 'city',
-      label: 'City (Auto-filled)',
+      label: 'City (auto-filled)',
       control: <InputShell icon="map" placeholder="City name" placeholderTextColor={colors.text.muted} value={addressCity} onChangeText={setAddressCity} />,
     },
     {
       key: 'state',
-      label: 'State / UT (Auto-filled)',
+      label: 'State / UT (auto-filled)',
       control: <InputShell icon="map-outline" placeholder="State name" placeholderTextColor={colors.text.muted} value={state} onChangeText={setState} />,
     },
     {
@@ -294,17 +294,17 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
     },
     {
       key: 'pan',
-      label: 'PAN Card Number (Auto-extracted)',
+      label: 'PAN card number (auto-extracted)',
       control: <InputShell icon="card" placeholder="PAN details" placeholderTextColor={colors.text.muted} value={pan} onChangeText={setPan} autoCapitalize="characters" />,
     },
     {
       key: 'license',
-      label: 'Manufacturing License Number (Job Work GMP)',
+      label: 'Manufacturing license number (job work GMP)',
       control: <InputShell icon="ribbon-outline" placeholder="e.g. AYUSH-GMP-2026/09" placeholderTextColor={colors.text.muted} value={manufacturingLicenseNo} onChangeText={setManufacturingLicenseNo} autoCapitalize="characters" />,
     },
     {
       key: 'licenseExpiry',
-      label: 'License Expiry Date (YYYY-MM-DD)',
+      label: 'License expiry date (YYYY-MM-DD)',
       control: <InputShell icon="calendar-outline" placeholder="e.g. 2029-12-31" placeholderTextColor={colors.text.muted} value={manufacturingLicenseExpiry} onChangeText={setManufacturingLicenseExpiry} />,
     },
     {
@@ -320,13 +320,13 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
     },
     {
       key: 'bankName',
-      label: 'Bank Name (Auto-filled)',
-      control: <InputShell icon="wallet-outline" placeholder="Bank Name" placeholderTextColor={colors.text.muted} value={bankName} onChangeText={setBankName} />,
+      label: 'Bank name (auto-filled)',
+      control: <InputShell icon="wallet-outline" placeholder="Bank name" placeholderTextColor={colors.text.muted} value={bankName} onChangeText={setBankName} />,
     },
     {
       key: 'bankBranch',
-      label: 'Bank Branch (Auto-filled)',
-      control: <InputShell icon="location-outline" placeholder="Bank Branch" placeholderTextColor={colors.text.muted} value={bankBranch} onChangeText={setBankBranch} />,
+      label: 'Bank branch (auto-filled)',
+      control: <InputShell icon="location-outline" placeholder="Bank branch" placeholderTextColor={colors.text.muted} value={bankBranch} onChangeText={setBankBranch} />,
     },
     ...(canAccessCash ? [{
       key: 'tracking',
@@ -358,7 +358,7 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
     }] : []),
     {
       key: 'regularBalance',
-      label: 'Opening Invoice Balance (GST)',
+      label: 'Opening invoice balance (GST)',
       section: canAccessCash ? undefined : 'Balances & Terms',
       control: <InputShell icon="cash" placeholder="0" placeholderTextColor={colors.text.muted} value={regularBalance} onChangeText={setRegularBalance} keyboardType="numeric" />,
     },
@@ -383,16 +383,16 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
           onSelect={option => handleDropdownTermChange(option.value)}
           open={showTermsDropdown}
           onToggleOpen={setShowTermsDropdown}
-          placeholder="Select Terms..."
+          placeholder="Select terms..."
           accessibilityLabel="Choose payment terms"
           maxHeight={150}
           options={[
-            { value: 'Due on Receipt', label: 'Due on Receipt' },
-            { value: 'Net 15', label: 'Net 15 (15 Days)' },
-            { value: 'Net 30', label: 'Net 30 (30 Days)' },
-            { value: 'Net 45', label: 'Net 45 (45 Days)' },
-            { value: 'Net 60', label: 'Net 60 (60 Days)' },
-            { value: 'Net 90', label: 'Net 90 (90 Days)' },
+            { value: 'Due on receipt', label: 'Due on receipt' },
+            { value: 'Net 15', label: 'Net 15 (15 days)' },
+            { value: 'Net 30', label: 'Net 30 (30 days)' },
+            { value: 'Net 45', label: 'Net 45 (45 days)' },
+            { value: 'Net 60', label: 'Net 60 (60 days)' },
+            { value: 'Net 90', label: 'Net 90 (90 days)' },
             { value: 'Custom', label: 'Custom...' },
           ]}
         />

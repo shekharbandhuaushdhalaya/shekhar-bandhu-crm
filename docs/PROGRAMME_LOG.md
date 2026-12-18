@@ -1136,3 +1136,30 @@ and the header share it. The rule is written down in `docs/UI_STANDARDS.md` and 
 `money-column-not-right` counts a column object that renders `Money` without right alignment. It reads
 one column at a time, because a file can hold an amount column and a text column and only one of them
 is an amount.
+
+## W29 — one case for every label, and a rule that keeps it
+
+The casing sweep was a hand pass over 147 files, and it missed about three hundred labels. `Phone
+Number`, `Shipping Address`, `Contact Person Name`, `Address Line 1`, `Targets & Commission`,
+`Complaints & Returns`, `Certificate of Analysis (CoA)` — each one a label a reader meets, each one
+still in title case. A hand sweep cannot prove it finished; a rule can.
+
+`title-case-label` reads the label props (`title`, `label`, `placeholder`, `subtitle`, `sectionTitle`,
+`panelTitle`, and the four action labels) in `app/`, `screens/`, `features/` and `components/`, and
+counts a label whose later words start with a capital. It knows what is not a violation: an acronym
+(GST, CoA, AWB), an abbreviation (`No.`), a brand or place (Shekhar Bandhu, Razorpay, Jaunpur), the
+domain nouns this workspace treats as names (Ayurvedic, Pharmacopoeia), a product name (Sales
+Intelligence), and `e.g.` examples, which are data rather than copy.
+
+It also knows where a label starts, which is the part a naive check gets wrong. An arrow, a bullet or
+a list number is not a word: "← Back to login" capitalises `Back`, and "01 - Sales return" capitalises
+`Sales`. A number that opens the text is a word: "0 - 30 days" lowers `days`. A word after a real full
+stop starts a new sentence and keeps its capital, while a word after `No.` or `Dr.` does not.
+
+The rule found 377 labels in 85 files. All of them are fixed, so it reports zero and any new title-case
+label fails the check. Prose is out of scope by design — `message`, `description` and `caption` keep
+their own grammar, and a sentence may legitimately capitalise after a full stop.
+
+Two labels changed their meaning rather than their case, and the rule surfaced them: "Loading Sales
+Workspace…" is "Loading sales…" now, because the page is Sales, and "90+ Days (Overdue)" is
+"90+ days (overdue)", which is how the other ageing buckets read.
