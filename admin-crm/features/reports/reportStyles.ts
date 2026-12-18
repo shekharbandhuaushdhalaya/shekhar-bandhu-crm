@@ -182,30 +182,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   expiryBatchInfo: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
   expiryDate: { ...Typography.bodySm, ...Semibold },
   expiryDaysLeft: { ...Typography.eyebrow, marginTop: Spacing.xs },
-  toggleGroup: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-  },
-  toggleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.md,
-    backgroundColor: colors.bg.secondary,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  toggleBtnActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  toggleBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  toggleBtnTextActive: {
-    color: colors.onPrimary,
-    ...Semibold,
-  },
   rmSearchBox: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { PageHeader } from '../../components/PageHeader';
 import { ModalFormDialog } from '../../components/ModalForm';
+import { FilterChipGroup } from '../../components/FilterChip';
 import { Screen } from '../../components/Screen';
 import { AppTextInput } from '../../components/AppTextInput';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -23,8 +23,15 @@ type Draft = {
   autoApproveMax: string;
   escalationRole: string;
   escalationHours: string;
-  bands: { minAmount: string; maxAmount: string; approverRoles: string; mode: 'any' | 'all' }[];
+  bands: { minAmount: string; maxAmount: string; approverRoles: string; mode: BandMode }[];
 };
+
+type BandMode = 'any' | 'all';
+
+const BAND_MODES: { id: BandMode; label: string }[] = [
+  { id: 'any', label: 'Any one' },
+  { id: 'all', label: 'Every one' },
+];
 
 const EMPTY_DRAFT: Draft = {
   name: '',
@@ -218,13 +225,12 @@ export default function DecisionPoliciesScreen() {
         control: <AppTextInput value={band.approverRoles} onChangeText={value => setBand(index, { approverRoles: value })} placeholder="manager, admin" editable={!saving} accessibilityLabel={`Band ${index + 1} approver roles`} /> },
       { key: `band-${index}-mode`, label: 'Needs', wide: true,
         control: (
-          <View style={styles.inlineRow}>
-            {(['any', 'all'] as const).map(mode => (
-              <TouchableOpacity key={mode} onPress={() => setBand(index, { mode })} style={[styles.chip, band.mode === mode && styles.chipActive]} accessibilityRole="button" accessibilityState={{ selected: band.mode === mode }} accessibilityLabel={`Band ${index + 1} needs ${mode === 'any' ? 'any one approver' : 'every approver'}`}>
-                <Text style={[styles.chipText, band.mode === mode && styles.chipTextActive]}>{mode === 'any' ? 'Any one' : 'Every one'}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <FilterChipGroup
+            options={BAND_MODES}
+            selectedIds={[band.mode]}
+            onSelect={mode => setBand(index, { mode })}
+            accessibilityLabel={`Band ${index + 1} approval rule`}
+          />
         ) },
     ])),
     { key: 'autoApproveMax', label: 'Auto-approve up to (0 turns it off)', wide: true,
@@ -314,11 +320,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bandLine: { ...Typography.bodySm, color: colors.text.secondary },
   inactive: { ...Typography.caption, color: colors.text.muted, paddingHorizontal: Spacing.sm, paddingVertical: 2, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
-  inlineRow: { flexDirection: 'row', gap: Spacing.sm },
-  chip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
-  chipActive: { borderColor: colors.primary, borderWidth: 2 },
-  chipText: { ...Typography.bodySm, color: colors.text.secondary },
-  chipTextActive: { color: colors.primary, ...Semibold },
   empty: { alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.xl },
   emptyTitle: { ...Typography.body, color: colors.text.primary },
   emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' },

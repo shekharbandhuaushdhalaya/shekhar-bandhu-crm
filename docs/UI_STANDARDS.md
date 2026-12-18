@@ -112,6 +112,14 @@ Never invent a fifth style, and never show several toasts for one action.
   selected marker and the empty line. A `TextInput` with a hand-built panel under it re-decides all five,
   and the copies disagree about when they close. `hand-search-panel` counts them; two per-row table
   pickers remain and sit in the baseline, because a table cell is not a form field.
+- A selectable chip is `FilterChip`; a row of them is `FilterChipGroup` with `options`, `selectedIds`
+  and `onSelect`. One component decides the selected treatment (`tone="solid"` fills, `tone="tint"`
+  outlines), the 44-point target, the pill shape and the radio/checkbox role. A local
+  `chip`/`chipActive`/`chipTextActive` pair is a copy, and the copies drifted: the same "choose one" row
+  filled on four screens, outlined on three, and announced itself as a button everywhere. `hand-chip`
+  counts them; the families that stay in the baseline carry a colour the component does not express
+  (a pass/fail inspection chip whose border is `success`), and `ToggleChip` remains the separate
+  two-state switch.
 - Figures: `MetricTile` is the only stat card. It fixes the tile's minimum width, height, label case, value
   size, tone and helper line, so a row of numbers lines up across screens. A local `statCard` / `metricCard` /
   `kpiCard` style drifts from it on every one of those, and the `bespoke-stat-card` check counts a bordered

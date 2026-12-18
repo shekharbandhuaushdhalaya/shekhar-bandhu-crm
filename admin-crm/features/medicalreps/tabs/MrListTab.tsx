@@ -6,7 +6,13 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { Spacing, withAlpha } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
+const TRANSFER_ACTIONS: { id: 'retain' | 'assign' | 'unassign'; label: string }[] = [
+  { id: 'retain', label: 'Keep here' },
+  { id: 'assign', label: 'Move to selected MR' },
+  { id: 'unassign', label: 'Unassign' },
+];
 import { AppModal } from '../../../components/AppModal';
+import { FilterChipGroup } from '../../../components/FilterChip';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { FormField } from '../../../components/FormField';
 import { ListToolbar } from '../../../components/ListToolbar';
@@ -222,28 +228,26 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
           {transferDoctors.length === 0 ? <EmptyState title="No approved doctors currently assigned to this MR" /> : (
             <>
               <Text style={styles.sectionSubtitle}>Move selected doctors to:</Text>
-              <View style={styles.chipWrapTight}>
-                {mrs.filter(item => item.isActive && item._id !== transferMr?._id).map(item => (
-                  <TouchableOpacity key={item._id} onPress={() => setTransferTargetMrId(item._id)} style={[styles.chipPill, transferTargetMrId === item._id && styles.chipPillActive]}>
-                    <Text style={[styles.chipPillText, transferTargetMrId === item._id && styles.chipPillTextActive]}>{item.name}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <FilterChipGroup
+                options={mrs.filter(item => item.isActive && item._id !== transferMr?._id).map(item => ({ id: item._id, label: item.name }))}
+                selectedIds={transferTargetMrId ? [transferTargetMrId] : []}
+                onSelect={setTransferTargetMrId}
+                tone="solid"
+                accessibilityLabel="Move selected doctors to"
+              />
               {transferDoctors.map(doctor => {
                 const action = transferAssignments[doctor._id] || 'retain';
                 return (
                   <View key={doctor._id} style={styles.listRowHeader}>
                     <Text style={styles.mrDirectoryName}>{doctor.name}</Text>
                     <Text style={styles.sectionSubtitle}>{doctor.clinicName || 'Clinic not recorded'} · {doctor.specialization || 'Specialty not recorded'}</Text>
-                    <View style={styles.mrCardTagRow}>
-                      {([
-                        ['retain', 'Keep here'], ['assign', 'Move to selected MR'], ['unassign', 'Unassign']
-                      ] as const).map(([value, label]) => (
-                        <TouchableOpacity key={value} onPress={() => setTransferAssignments(prev => ({ ...prev, [doctor._id]: value }))} style={[styles.chipPill, action === value && styles.chipPillActive]}>
-                          <Text style={[styles.chipPillText, action === value && styles.chipPillTextActive]}>{label}</Text>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
+                    <FilterChipGroup
+                      options={TRANSFER_ACTIONS}
+                      selectedIds={[action]}
+                      onSelect={value => setTransferAssignments(prev => ({ ...prev, [doctor._id]: value }))}
+                      tone="solid"
+                      accessibilityLabel={`Transfer action for ${doctor.name}`}
+                    />
                   </View>
                 );
               })}

@@ -1349,3 +1349,27 @@ were deleted.
 /`dropdownItem` outside `FilterDropdown` and `SearchableSelect`. It reads 0.
 
 Verification: `tsc` clean, `eslint` clean, every rule at its baseline, Jest 367 pass.
+
+## W39 — one chip
+
+The app already had `FilterChip`, used on nine screens. The pass started by writing a second chip
+component, which is the exact mistake this programme keeps counting: two components that both mean
+"choose one", differing in radius, in what a selected chip looks like and in the role they announce.
+`FilterChip` was extended instead — `FilterChipGroup`, `size`, `shape`, `icon`, `role`, `disabled`,
+and `PressableOpacity` for the press feedback the rest of the app has — and the new file was deleted
+before it shipped.
+
+Nine screens moved onto it: the approval policy band mode, purchase requisition statuses, sales-return
+condition and QA disposition, MR expense category, visit purpose and the doctor transfer target and
+action, workspace profile roles, and the raw-material view toggle. The chip styles those screens had
+declared went with them: 12 keys across five sheets, plus `chipWrapTight` and `mrCardTagRow` whose only
+reader was the transfer row.
+
+`hand-chip` counts a local chip family outside `FilterChip.tsx`. It reads 21 declarations in 8 files,
+down from 27 in 11. What remains is not laziness: an inspection chip whose border is `success` or
+`danger` says something `FilterChip` has no tone for, and a specification or material row is a list
+row, not a chip. Those keep their local styles and stay in the baseline until the component grows a
+semantic tone.
+
+Verification: `tsc` clean, `eslint` clean (0 errors, 0 warnings), `dead-exports` clean, every
+conformance rule at its baseline, Jest 368 pass.

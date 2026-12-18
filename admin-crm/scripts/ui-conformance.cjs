@@ -377,6 +377,17 @@ const RULES = {
     count: t => (/SearchableSelect/.test(t) ? 0
       : (/placeholder=\{?[`"'][^"'`]*[Ss]earch/.test(t) && /\bstyles\.\w*(?:[Dd]ropdown|[Rr]esults)\w*/.test(t) ? 1 : 0)),
   },
+  // A selectable chip is `FilterChip`; a row of them is `FilterChipGroup`. Thirteen families of them
+  // had been declared across the app — `chip/chipActive/chipText`, `chipPill/…`, `segmentedBtn/…`,
+  // `choiceSelected`, `ChipOn` — each deciding its own selected treatment, so the same "choose one"
+  // control looked different on four screens and announced itself as a button rather than a radio.
+  'hand-chip': {
+    message: 'A selectable chip is FilterChip (a row of them is FilterChipGroup), not a local chip/chipActive pair.',
+    extensions: ['.tsx', '.ts'],
+    skip: f => f.endsWith('components/FilterChip.tsx'),
+    count: t => (/FilterChip/.test(t) ? 0
+      : (t.match(/(?:chip|Chip|segmented|choice|toggle)\w*(?:Active|Selected|On)\s*:\s*\{/g) || []).length),
+  },
   'danger-tone': {
     message: 'A destructive button is variant="danger": drop the colour override, and do not spell danger as primary.',
     extensions: ['.tsx'],

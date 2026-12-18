@@ -9,7 +9,10 @@ import type { MedicalRepresentative, MrExpense } from '../../../utils/api';
 import type { MrExpenseForm } from '../mrRequests';
 import type { usePermission } from '../../../utils/permissions';
 import { createStyles } from '../medicalRepStyles';
+const EXPENSE_CATEGORIES = ['travel', 'food', 'stay', 'conveyance', 'stationery', 'mobile', 'misc']
+  .map(id => ({ id, label: id.toUpperCase() }));
 import { AppModal } from '../../../components/AppModal';
+import { FilterChipGroup } from '../../../components/FilterChip';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { formatDate } from '../../../utils/format';
@@ -190,13 +193,13 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
         <View style={styles.padLg}>
           <View style={styles.formField}>
             <Text style={styles.fieldLabelText}>Expense Category *</Text>
-            <View style={styles.expenseChipRow}>
-              {['travel', 'food', 'stay', 'conveyance', 'stationery', 'mobile', 'misc'].map(c => (
-                <TouchableOpacity key={c} style={[styles.chipPill, expenseForm.category === c && styles.chipPillActive]} onPress={() => setExpenseForm({ ...expenseForm, category: c })}>
-                  <Text style={[styles.chipPillText, expenseForm.category === c && styles.chipPillTextActive]}>{c.toUpperCase()}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <FilterChipGroup
+              options={EXPENSE_CATEGORIES}
+              selectedIds={[expenseForm.category]}
+              onSelect={category => setExpenseForm({ ...expenseForm, category })}
+              tone="solid"
+              accessibilityLabel="Expense category"
+            />
           </View>
 
           <View style={styles.formField}>

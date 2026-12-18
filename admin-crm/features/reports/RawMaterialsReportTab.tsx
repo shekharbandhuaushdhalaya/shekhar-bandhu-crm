@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Typography, withAlpha, Semibold, Bold, Regular } from '../../constants/theme';
 import { formatDate, formatNumber } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -12,6 +11,12 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { StatusPill } from '../../components/WorkspacePrimitives';
 import { isIntegerQty } from '../reports/isIntegerQty';
 import { useNow } from '../../utils/useNow';
+import { FilterChipGroup } from '../../components/FilterChip';
+
+const RM_VIEW_MODES: { id: 'summary' | 'batches'; label: string; icon: 'list-outline' | 'layers-outline' }[] = [
+  { id: 'summary', label: 'Stock summary', icon: 'list-outline' },
+  { id: 'batches', label: 'Batch register', icon: 'layers-outline' },
+];
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import type { RawMaterial, RawMaterialEntry } from '../../utils/api';
 
@@ -162,25 +167,15 @@ export default function RawMaterialsReportTab({
               <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
                 <View style={styles.reportToolbar}>
                   {/* Toggle */}
-                  <View style={styles.toggleGroup}>
-                    {(['summary', 'batches'] as const).map(mode => (
-                      <TouchableOpacity
-                        key={mode}
-                        style={[styles.toggleBtn, rmViewMode === mode && styles.toggleBtnActive]}
-                        onPress={() => setRmViewMode(mode)}
-                        activeOpacity={0.7}
-                      >
-                        <Ionicons
-                          name={mode === 'summary' ? 'list-outline' : 'layers-outline'}
-                          size={14}
-                          color={rmViewMode === mode ? colors.onPrimary : colors.text.secondary}
-                        />
-                        <Text style={[styles.toggleBtnText, rmViewMode === mode && styles.toggleBtnTextActive]}>
-                          {mode === 'summary' ? 'Stock Summary' : 'Batch Register'}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
+                  <FilterChipGroup
+                    options={RM_VIEW_MODES}
+                    selectedIds={[rmViewMode]}
+                    onSelect={setRmViewMode}
+                    tone="solid"
+                    size="sm"
+                    wrap={false}
+                    accessibilityLabel="Material view"
+                  />
                   {/* Search */}
                   <View style={styles.rmSearchBox}>
                     <Ionicons name="search-outline" size={14} color={colors.text.muted} />

@@ -210,6 +210,19 @@ test('hand-search-panel asks for SearchableSelect', () => {
   assert.equal(count(`<View style={styles.rowDropdown} />`), 0, 'a panel with no input is a menu, not a picker');
 });
 
+test('hand-chip asks for FilterChip', () => {
+  const { count } = RULES['hand-chip'];
+  const handBuilt = `
+    chip: { borderWidth: 1 },
+    chipActive: { borderColor: colors.primary },
+    chipTextActive: { color: colors.primary },
+  `;
+  assert.equal(count(handBuilt), 2, 'the two selected-state declarations count, the base chip does not');
+  assert.equal(count(`<FilterChipGroup options={STATUSES} selectedIds={[status]} onSelect={setStatus} />`), 0);
+  assert.equal(count(`choiceSelected: { borderColor: colors.success }, segmentedBtnActive: {}`), 2, 'other families count too');
+  assert.equal(count(`chipRow: { flexDirection: 'row' }, tableCell: { flex: 1 }`), 0, 'a layout row is not a chip');
+});
+
 test('hand-filter-menu asks for FilterDropdown', () => {
   const { count } = RULES['hand-filter-menu'];
   const handBuilt = `

@@ -35,7 +35,7 @@ test('MR analytics date-window controls announce their selected state', () => {
   const chip = fs.readFileSync(path.join(__dirname, '../components/FilterChip.tsx'), 'utf8');
   assert.match(source, /accessibilityLabel=\{\`\$\{d\.label\} performance window\`\}/);
   assert.match(source, /<FilterChip[\s\S]{0,200}selected=\{dateRange === d\.id\}/);
-  assert.match(chip, /accessibilityState=\{\{ selected \}\}/);
+  assert.match(chip, /accessibilityState=\{\{ selected, disabled: Boolean\(disabled\) \}\}/);
 });
 
 test('monthly sales financial-year selector exposes expanded and selected accessibility state', () => {
@@ -56,7 +56,7 @@ test('overview sales revenue and margin filters expose selected period state', (
   assert.match(source, /getDashboardFinancialSummary\(allSales, allPurchases, allCreditNotes, salesDateRange\)/);
   assert.match(source, /accessibilityLabel=\{\`\$\{option\.label\} sales performance window\`\}/);
   assert.match(source, /selected=\{salesDateRange === option\.id\}/);
-  assert.match(filterChipSource, /accessibilityState=\{\{ selected \}\}/);
+  assert.match(filterChipSource, /accessibilityState=\{\{ selected, disabled: Boolean\(disabled\) \}\}/);
   assert.match(source, /helper=\{\`Finalized sales invoices · \$\{salesPeriodLabel\}\`\}/);
 });
 
@@ -127,7 +127,7 @@ test('finished-goods expiry alerts support 30, 60 and 90 day windows with access
   assert.match(source, /\(\[30, 60, 90\] as const\)\.map\(\(days\) =>/);
   assert.match(source, /accessibilityLabel=\{\`Show expiry alerts for the next \$\{days\} days\`\}/);
   assert.match(source, /selected=\{expiryAlertDays === days\}/);
-  assert.match(filterChipSource, /accessibilityState=\{\{ selected \}\}/);
+  assert.match(filterChipSource, /accessibilityState=\{\{ selected, disabled: Boolean\(disabled\) \}\}/);
   assert.match(source, /onRetry=\{reloadExpiryAlerts\}/);
 });
 

@@ -6,7 +6,10 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { Spacing, Radius, Typography } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
+const VISIT_PURPOSES = ['promotion', 'sampling', 'collection', 'followup', 'meeting']
+  .map(id => ({ id, label: id.toUpperCase() }));
 import { AppModal } from '../../../components/AppModal';
+import { FilterChipGroup } from '../../../components/FilterChip';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
@@ -215,13 +218,13 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
 
           <View style={styles.formField}>
             <Text style={styles.fieldLabelText}>Visit purpose</Text>
-            <View style={styles.purposeChips}>
-              {['promotion', 'sampling', 'collection', 'followup', 'meeting'].map(p => (
-                <TouchableOpacity key={p} style={[styles.chipPill, visitForm.purpose === p && styles.chipPillActive]} onPress={() => setVisitForm({ ...visitForm, purpose: p })}>
-                  <Text style={[styles.chipPillText, visitForm.purpose === p && styles.chipPillTextActive]}>{p.toUpperCase()}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <FilterChipGroup
+              options={VISIT_PURPOSES}
+              selectedIds={[visitForm.purpose]}
+              onSelect={purpose => setVisitForm({ ...visitForm, purpose })}
+              tone="solid"
+              accessibilityLabel="Visit purpose"
+            />
           </View>
 
           {/* Free Samples Distribution Dropdown Selector */}

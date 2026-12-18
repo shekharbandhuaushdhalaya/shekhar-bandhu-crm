@@ -84,6 +84,14 @@ A type-ahead picker is `SearchableSelect`, including the panel: `sublabel` carri
 `styles.*dropdown*` panel; the invoice line-item picker and the sample product picker stay in the
 baseline because they live inside a table cell.
 
+A selectable chip is `FilterChip` (`components/FilterChip.tsx`); a row of them is `FilterChipGroup` with
+`options` / `selectedIds` / `onSelect`. One component owns the selected treatment (`tone="solid"` fills,
+`tone="tint"` outlines), the 44-point target, `size`, `shape` (`rounded` / `pill`), an optional leading
+`icon`, `disabled`, and the `radio` / `checkbox` role (`multiple`). `hand-chip` counts a local
+`chip`/`chipActive`/`chipTextActive` family outside that file; the 21 declarations left in 8 files are
+the ones whose colour the component cannot express (QC pass/fail borders) or that are list rows rather
+than chips. `ToggleChip` is the separate two-state switch and stays.
+
 A search box is named by `accessibilityLabel` (`ListToolbar` takes `searchLabel`, default "Search") and
 its placeholder is the `accessibilityHint`; `search-input-unnamed` reads one `TextInput` tag at a time and
 only counts a `Search…` placeholder, because a form field takes its name from `FormField` and the rule

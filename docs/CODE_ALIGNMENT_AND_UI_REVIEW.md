@@ -2142,3 +2142,29 @@ The visual language is already restrained: one accent, warm neutrals, no card sh
 5. **Server payload validation (#5) and bounded reads (#6).** Not visual, but the two findings most likely to produce a wrong number on screen.
 
 What to delete rather than restyle: the per-dialog footers, the duplicated style vocabulary, and the last two local picker panels. Each is a place where two screens can disagree, which is the whole of what "dated" has meant in this codebase.
+
+## W39 measurement — chips, after the pass
+
+| Rule | Before W39 | After W39 |
+| --- | --- | --- |
+| `hand-chip` (local chip families) | 27 declarations / 11 files | 21 / 8 |
+| `dead-style-key` | 0 | 0 (12 keys deleted as they went dead) |
+| `hand-filter-menu` | 0 | 0 |
+| Client tests | 367 | 368 |
+
+The 21 remaining declarations are 8 families in 8 files. Six of them carry a colour the component
+cannot express yet:
+
+- `screens/integrated/RouteScreen_incoming-qc.tsx` — inspection outcome chips, border `success` for pass
+  and `danger` for fail.
+- `features/manufacturing/modals/FinishedProductQcModal.tsx` and `app/mr/visits/new.tsx` — `choiceSelected`
+  is a selected *row* in a list of specifications or slots, not a chip.
+- `features/inventories/inventoryStyles.ts`, `features/parties/customers/customerStyles.ts`,
+  `features/doctors/doctorStyles.ts`, `features/manufacturing/styles/formStyles.ts` — basis, party type,
+  specialty and batch chips; each is a plain single-select that the next pass can move as-is.
+- `features/medicalreps/medicalRepStyles.ts` — `segmentedBtn*` on the MR home, plus the sample and
+  choice pills.
+
+The next step for this family is a `tone="success" | "danger"` on `FilterChip`, which retires the QC
+chips; the plain ones need only the group call.
+
