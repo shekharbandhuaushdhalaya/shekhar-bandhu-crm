@@ -300,7 +300,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         )}
 
         {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
-          <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
+          <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" icon="trash-outline" />
         )}
       </View>
     </AppModal>

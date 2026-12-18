@@ -188,3 +188,12 @@ test('the list toolbar names its search box and leaves the placeholder as the hi
   assert.match(toolbar, /accessibilityLabel=\{searchLabel\}/);
   assert.match(toolbar, /accessibilityHint=\{searchPlaceholder\}/);
 });
+
+test('danger-tone asks for the variant, not a colour', () => {
+  const { count } = RULES['danger-tone'];
+  assert.equal(count('<WorkspaceButton label="Delete" variant="primary" color={colors.danger} />'), 1);
+  assert.equal(count('<WorkspaceButton label="Delete" variant="danger" color={colors.danger} />'), 1, 'the colour repeats the variant');
+  assert.equal(count('<WorkspaceButton label="Delete" variant="danger" />'), 0);
+  assert.equal(count('<WorkspaceButton label="Delete" variant="tint" color={colors.danger} />'), 0, 'a soft destructive control has no variant');
+  assert.equal(count('<Text style={{ color: colors.danger }}>Overdue</Text>'), 0, 'text is not a control');
+});

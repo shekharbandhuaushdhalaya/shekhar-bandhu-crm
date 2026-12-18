@@ -454,7 +454,7 @@ export default function CampaignsScreen() {
                 <WorkspaceButton label="Edit" onPress={() => { const c = detailCampaign; setDetailCampaign(null); openEditModal(c); }} variant="primary" color={colors.warning} />
               )}
               {perm.can('campaign:delete') && (
-                <WorkspaceButton label="Delete" onPress={() => { handleDelete(detailCampaign._id, detailCampaign.name); setDetailCampaign(null); }} variant="primary" color={colors.danger} />
+                <WorkspaceButton label="Delete" onPress={() => { handleDelete(detailCampaign._id, detailCampaign.name); setDetailCampaign(null); }} variant="danger" />
               )}
               <WorkspaceButton label="Close" onPress={() => setDetailCampaign(null)} variant="secondary" />
             </View>

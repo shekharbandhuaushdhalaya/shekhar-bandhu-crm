@@ -122,7 +122,7 @@ export default function TransfersTab({
                             }} variant="primary" color={colors.text.muted} size="sm" />
                         )}
                         {['pending', 'in_transit'].includes(item.status) && perm.can('inventory:edit') && (
-                          <WorkspaceButton label="Cancel" onPress={() => handleCancelTransfer(item._id)} variant="primary" color={colors.danger} size="sm" />
+                          <WorkspaceButton label="Cancel" onPress={() => handleCancelTransfer(item._id)} variant="danger" size="sm" />
                         )}
                       </View>
                     )
@@ -157,7 +157,7 @@ export default function TransfersTab({
                         {item.status === 'in_transit' && (
                           <WorkspaceButton label="Receive" onPress={() => handleReceiveTransfer(item._id)} variant="primary" color={colors.success} size="sm" />
                         )}
-                        <WorkspaceButton label="Cancel" onPress={() => handleCancelTransfer(item._id)} variant="primary" color={colors.danger} size="sm" />
+                        <WorkspaceButton label="Cancel" onPress={() => handleCancelTransfer(item._id)} variant="danger" size="sm" />
                       </View>
                     )}
                   </View>

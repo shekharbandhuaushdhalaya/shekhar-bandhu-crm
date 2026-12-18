@@ -253,7 +253,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
             </View>
             <View>
               {user?.mfaEnabled ? (
-                <WorkspaceButton label="Disable 2FA" onPress={() => setMfaDisableModalVisible(true)} variant="primary" color={colors.danger} icon="shield-half-outline" />
+                <WorkspaceButton label="Disable 2FA" onPress={() => setMfaDisableModalVisible(true)} variant="danger" icon="shield-half-outline" />
               ) : (
                 <WorkspaceButton label="Enable 2FA" onPress={handleSetupMfa} variant="primary" icon="shield-checkmark-outline" disabled={mfaLoading} />
               )}

@@ -1291,3 +1291,19 @@ their name from `FormField` — the rule cannot see that nesting, so it only cou
 recognises. Zero across `app/`, `screens/`, `features/` and `components/`.
 
 Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 364 pass.
+
+## W36 — a destructive button says danger in one place
+
+Thirteen `WorkspaceButton`s spelled the destructive tone two ways: seven used `variant="primary"` with
+`color={colors.danger}`, which renders identically to `variant="danger"` and hides the intent behind a
+colour override; six used `variant="danger"` *and* the colour, which says the same thing twice.
+
+They now use the variant alone. The three `variant="tint"` / `"secondary"` buttons that carry
+`color={colors.danger}` are left as they are: there is no soft-destructive variant, so the colour is the
+only way to say it, and the rule allows exactly that shape.
+
+`danger-tone` counts a `WorkspaceButton` whose tag carries `color={colors.danger}` with `variant="primary"`
+or `"danger"`. The other 207 `colors.danger` uses in the app are text, icons and borders, which the rule
+does not read.
+
+Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 365 pass.

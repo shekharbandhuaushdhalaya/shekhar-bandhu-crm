@@ -158,7 +158,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                     {e.status === 'pending' && perm.can('mr:approveExpenses') && (
                       <View style={styles.rowGapTight}>
                         <WorkspaceButton label="Approve" onPress={() => handleApproveExpense(e._id, 'approved')} variant="primary" color={colors.success} size="sm" icon="checkmark" />
-                        <WorkspaceButton label="Reject" onPress={() => handleApproveExpense(e._id, 'rejected')} variant="primary" color={colors.danger} size="sm" icon="close" />
+                        <WorkspaceButton label="Reject" onPress={() => handleApproveExpense(e._id, 'rejected')} variant="danger" size="sm" icon="close" />
                       </View>
                     )}
                   </View>

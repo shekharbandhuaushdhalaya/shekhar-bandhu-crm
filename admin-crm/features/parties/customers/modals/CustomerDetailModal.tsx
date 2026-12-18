@@ -474,7 +474,7 @@ const CustomerDetailBody = ({
           <View style={styles.cdFooterRow}>
             <WorkspaceButton label="Edit details" onPress={onEdit} variant="primary" icon="create-outline" />
             {perm.can('customer:delete') && (
-              <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
+              <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" icon="trash-outline" />
             )}
           </View>
     </AppModal>

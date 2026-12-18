@@ -222,7 +222,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           )}
 
           {perm.can('quotation:delete') && (
-            <WorkspaceButton label="Delete quotation" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
+            <WorkspaceButton label="Delete quotation" onPress={handleDelete} variant="danger" icon="trash-outline" />
           )}
     </AppModal>
   );

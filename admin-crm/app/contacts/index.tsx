@@ -150,7 +150,7 @@ function ContactDetailBody({ contact, visible, onClose, onDeleted }: ContactDeta
           ))}
 
           {perm.can('contact:delete') && (
-            <WorkspaceButton label="Delete contact" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
+            <WorkspaceButton label="Delete contact" onPress={handleDelete} variant="danger" icon="trash-outline" />
           )}
     </AppModal>
   );

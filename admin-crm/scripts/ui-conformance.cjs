@@ -356,6 +356,15 @@ const RULES = {
   },
   // A search box takes its accessible name from accessibilityLabel; the placeholder is a
   // hint, and a hint read as a name is announced as "Search by batch number, edit text".
+  // `variant="primary"` plus a danger colour is `variant="danger"` spelled the long way, and a
+  // danger variant that repeats the colour says nothing. Soft destructive controls (`tint`,
+  // `secondary`) keep their colour because no variant expresses them.
+  'danger-tone': {
+    message: 'A destructive button is variant="danger": drop the colour override, and do not spell danger as primary.',
+    extensions: ['.tsx'],
+    count: t => (t.match(/<WorkspaceButton\b(?:(?!\/>)[\s\S])*?\/>/g) || [])
+      .filter(tag => /color=\{colors\.danger\}/.test(tag) && /variant="(primary|danger)"/.test(tag)).length,
+  },
   'search-input-unnamed': {
     message: 'A search input needs accessibilityLabel: the placeholder is the hint, not the name.',
     extensions: ['.tsx'],

@@ -320,7 +320,7 @@ export default function CreditNotesPage() {
                     <WorkspaceButton label="Finalize & post balance" onPress={() => handleFinalize(note._id)} variant="primary" color={colors.success} icon="checkmark-done" />
                   )}
                   {note.status === 'finalized' && (
-                    <WorkspaceButton label="Cancel note" onPress={() => handleCancel(note._id)} variant="primary" color={colors.danger} icon="close-circle-outline" />
+                    <WorkspaceButton label="Cancel note" onPress={() => handleCancel(note._id)} variant="danger" icon="close-circle-outline" />
                   )}
                 </View>
               </View>

@@ -68,6 +68,9 @@ Never invent a fifth style, and never show several toasts for one action.
   the canvas still centres the content; the element outside the frame is never a `View`, `ScrollView` or
   `KeyboardAvoidingView` carrying a local `screen` style. `hand-screen-frame` fails the build when one
   reappears.
+- Danger: a destructive control is `variant="danger"`, not `variant="primary"` with a red `color`. A
+  soft destructive control (`variant="tint"` or `"secondary"`) keeps `color={colors.danger}` because no
+  variant expresses it. `danger-tone` counts the first two spellings and is at **0**.
 - Search: a search box is named by `accessibilityLabel` (`ListToolbar` takes `searchLabel`, default
   "Search") and the placeholder is the `accessibilityHint`. A placeholder read as a name announces as
   "Search by batch number, edit text", which tells the user nothing about what the field searches;
