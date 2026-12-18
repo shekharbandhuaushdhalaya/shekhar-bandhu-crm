@@ -62,6 +62,7 @@ const money = n => Number(Number(n || 0).toFixed(2));
 const isObjectIdString = value => typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value);
 
 async function outstanding(customerId) {
+  // unbounded-ok: one customer's own open invoices
   const rows = await Invoice.find({ type:'sale', customerId, isFinalized:true, status:{ $nin:['paid','cancelled','draft'] } }).select('amount nettTotal amountPaid dueDate date invoiceNo status').lean();
   return rows.map(i => ({ ...i, balance: money(Number(i.amount || i.nettTotal || 0) - Number(i.amountPaid || 0)) }));
 }

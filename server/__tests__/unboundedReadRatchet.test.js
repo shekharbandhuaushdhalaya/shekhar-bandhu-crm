@@ -47,7 +47,7 @@ describe('unbounded read ratchet', () => {
     const { buckets } = measure();
     // A guard on the classifier, not on the code: if it ever filed everything as
     // list reads, the totals baseline would empty out and nobody would notice.
-    expect(summarise(buckets.totals)).toBeGreaterThan(40);
+    expect(summarise(buckets.totals)).toBeGreaterThan(25);
     expect(buckets.totals['routes/sales/salesFlex.js']).toBeGreaterThan(0);
     expect(buckets.totals['routes/analytics/analytics.js']).toBeGreaterThan(0);
     // Reconciliation reads every movement on purpose and reduces in a service.

@@ -25,6 +25,7 @@ router.get('/evaluate/:customerId', authorize('pricing:view'), async (req, res) 
     const Invoice = require('../../models/Invoice');
     const d365 = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
 
+    // unbounded-ok: one customer's purchases in the last 365 days
     const invoices = await Invoice.find({
       type: 'sale',
       isFinalized: true,

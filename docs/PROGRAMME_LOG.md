@@ -1550,3 +1550,13 @@ key means `$skip`/`$limit` can drop or duplicate rows across pages. Every window
 
 Ratchet 64 -> 54, list bucket 0.
 
+## W52 — the totals bucket, sorted into what it actually holds
+
+A third of the 54 totals reads were misfiled: `$in` over a page's ids, one order's children, one customer's
+own invoices, one rep's own visits - and three families where completeness is the requirement (batch trace,
+recall, Tally export). Those carry a reason now and leave the count. `/finance/tds-tcs-summary` really was
+growing with the firm's whole history and is a `$facet` with a parity test, grouping months in the process
+time zone so invoices do not move across a boundary.
+
+54 -> 32 totals, list still 0.
+

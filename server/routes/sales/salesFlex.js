@@ -121,7 +121,8 @@ router.post('/orders/:id/reconcile-fulfillment', authorize('order:fulfill'), ide
   try {
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ error: 'Order not found' });
-    const challans = await Challan.find({ salesOrderId: order._id, status: 'finalized', inventoryPostingStatus: 'posted' }).lean();
+    // unbounded-ok: the challans of one order
+const challans = await Challan.find({ salesOrderId: order._id, status: 'finalized', inventoryPostingStatus: 'posted' }).lean();
     for (const item of order.items) {
       item.fulfilledQty = challans.flatMap(c => c.items || []).filter(i => String(i.productId) === String(item.productId)).reduce((sum, i) => sum + Number(i.qty || 0), 0);
       item.backorderedQty = Math.max(0, Number(item.qty || 0) + Number(item.freeQty || 0) - Number(item.fulfilledQty || 0));

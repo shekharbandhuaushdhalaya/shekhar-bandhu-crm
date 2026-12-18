@@ -55,7 +55,7 @@ beforeEach(async () => {
 describe('the collections aggregation agrees with the JS it replaced', () => {
   test('the buckets and every row match', async () => {
     const rows = await Invoice.find({ type: 'sale', isFinalized: true, status: { $nin: ['paid', 'cancelled', 'draft'] } })
-      .sort({ dueDate: 1, date: 1 })
+      .sort({ dueDate: 1, date: 1, _id: 1 })
       .lean();
     const expected = summariseCollections(rows, now);
     const actual = await loadCollectionsReport({ now, skip: 0, limit: 100 });

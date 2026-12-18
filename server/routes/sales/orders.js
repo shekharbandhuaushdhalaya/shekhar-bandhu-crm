@@ -43,11 +43,14 @@ function addStatusAlert(order, newStatus) {
 async function enrichOrders(orders) {
   if (!orders.length) return [];
   const orderIds = orders.map(o => o._id);
+  // unbounded-ok: $in over the order ids on this page
   const challans = await Challan.find({ salesOrderId: { $in: orderIds } }).select('_id salesOrderId challanNo status inventoryPostingStatus invoiceId invoiceNo date createdAt').lean();
   const challanIds = challans.map(c => c._id);
   const invoiceIds = [...new Set(orders.flatMap(o => (o.invoiceIds || []).map(String)).concat(challans.map(c => c.invoiceId).filter(Boolean).map(String)))];
   const [invoices, dispatches] = await Promise.all([
+    // unbounded-ok: $in over the invoice ids of the orders on this page
     invoiceIds.length ? Invoice.find({ _id: { $in: invoiceIds } }).select('_id invoiceNo status isFinalized sourceDocId date amount createdAt').lean() : [],
+    // unbounded-ok: $in over the challan ids of the orders on this page
     challanIds.length ? Dispatch.find({ challanId: { $in: challanIds } }).select('_id challanId dispatchNo status trackingId courierName deliveredAt createdAt').lean() : [],
   ]);
   const challansByOrder = new Map();

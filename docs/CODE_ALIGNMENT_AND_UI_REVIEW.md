@@ -2524,3 +2524,38 @@ Both are flagged here so the next reader does not "fix" them silently in either 
 64 → 54: **0 list + 54 totals**. The list bucket is now empty and the ratchet test asserts it stays empty
 rather than comparing against a baseline — a new list read fails, it cannot quietly join a count.
 
+## W52 — the totals bucket, sorted into what it actually holds
+
+The totals bucket said 54. A third of it was misfiled: those reads are not unbounded at all.
+
+### Reads that are already bounded
+
+A read over `_id: { $in: ids }` where the ids came from the page above is as bounded as the page. So is
+one order's challans, one customer's open invoices, one rep's own visits, one recall's own dispatches. Each of
+those now carries `unbounded-ok:` with the bound named, which takes it out of the count entirely.
+
+Two categories needed a different sentence rather than a different query:
+
+- **Completeness is the requirement.** A batch trace and a recall must find *every* document carrying the
+  batch, and a Tally export must contain every document in the period. Capping any of them silently drops rows
+  from a legal artefact.
+- **The reconciliation** already had `totals-ok:` from W51 and stays in the count.
+
+That is 22 sites out of the count with no behaviour change at all — they were never the problem, the
+classifier just could not see their bound.
+
+### One that really was growing forever
+
+`/finance/tds-tcs-summary` read every invoice that had ever carried TCS into Node, then built two small tables
+from it. No period, no bound: the read grows with the firm's entire history, and the result is a handful of
+rows.
+
+It is a `$facet` now — one `$group` per axis, plus the totals — with a parity test over a seeded database. The
+month key was built from the process time zone, so the aggregation passes that time zone to `$dateToString`
+rather than defaulting to UTC, which would move invoices across a month boundary for anyone billing late at
+night. An optional `from`/`to` narrows the report without changing its shape.
+
+### The number
+
+54 → **32** (0 list + 32 totals). Twenty-two reclassified, one aggregated.
+

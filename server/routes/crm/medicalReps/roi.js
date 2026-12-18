@@ -33,6 +33,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(Medical
       Doctor.find({ assignedMrId: { $eq: mrId } }).lean(),
       MrSampleIssuance.find({ mrId: { $eq: mrId } }).lean(),
       SampleConversion.find({ mrId: { $eq: mrId } }).lean(),
+      // unbounded-ok: one rep's own visits
       MrVisit.find({
         mrId: { $eq: mrId },
         sampleDetails: { $elemMatch: { qty: { $gt: 0 } } }

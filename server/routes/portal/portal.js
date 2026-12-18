@@ -92,6 +92,7 @@ router.get('/invoices/:id/pdf', async (req, res) => {
 
 router.get('/receivables-ageing', async (req, res) => {
   try {
+    // unbounded-ok: one customer's own open invoices
     const invoices = await Invoice.find({ type: 'sale', customerId: req.customer._id, isFinalized: true, status: { $in: ['unpaid','partially_paid'] } }).lean();
     const now = new Date();
     const brackets = { current: 0, days31To60: 0, days61To90: 0, days90Plus: 0 };

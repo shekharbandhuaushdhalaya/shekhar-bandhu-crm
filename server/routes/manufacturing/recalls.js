@@ -106,6 +106,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, validate(recallSc
     const recallNo = await generateAtomicDocumentNumber(`recallNo_${fy}`, `RCL/${fy}/`, 4);
 
     // Auto-trace sale invoices containing this batch number
+    // unbounded-ok: a recall must find every invoice carrying the batch
     const saleInvoices = await Invoice.find({
       type: 'sale',
       isFinalized: true,
@@ -138,6 +139,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, validate(recallSc
 
     // Posted sale Challans are the physical-dispatch source of truth. Keep one
     // record per Challan and do not count a linked finalized invoice twice.
+    // unbounded-ok: a recall must find every challan carrying the batch
     const saleChallans = await Challan.find({
       challanType: 'sale',
       status: 'finalized',
@@ -386,6 +388,7 @@ router.patch('/:id/reconcile-recovery', authorize('manufacturing:edit'), idempot
     const dispatches = recall.affectedDispatches || [];
     if (!dispatches.length) return res.status(409).json({ error: 'No posted sale Challans are linked to this recall', code: 'RECALL_DISPATCHES_NOT_FOUND' });
     const returns = await SalesReturn.find({
+      // unbounded-ok: the returns against this recall's own dispatches
       challanId: { $in: dispatches.map(row => row.challanId) },
       status: 'posted',
       'items.batchNo': recall.batchNo

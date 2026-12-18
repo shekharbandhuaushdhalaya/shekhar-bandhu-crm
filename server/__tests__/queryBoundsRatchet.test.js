@@ -7,7 +7,7 @@ const { scanTree } = require('../scripts/performance-query-inventory');
 // paying one down without lowering the pin fails, so the number can only fall.
 // Raising it needs a reviewer to agree the read is bounded by something the
 // scanner cannot see (a unique key, a single-document lookup, a capped array).
-const UNBOUNDED_READS = 165;
+const UNBOUNDED_READS = 164;
 
 describe('query bounds ratchet', () => {
   test('the number of unbounded Model.find reads only falls', () => {
