@@ -15,6 +15,7 @@ import { FilterChipGroup, type FilterChipOption } from '../../../../components/F
 import { FormField } from '../../../../components/FormField';
 import { createStyles } from '../customerStyles';
 import { GST_STATE_CODES } from '../partyConstants';
+import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { InputShell } from '../../../../components/InputShell';
 import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { CustomerAddressFields } from './CustomerAddressFields';
@@ -486,12 +487,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
                 <InputShell icon="finger-print" placeholder="e.g. 27AAAAA1111A1Z1" placeholderTextColor={colors.text.muted} value={gstin} onChangeText={handleGstinChange} autoCapitalize="characters" right={loadingGst ? (
                     <ActivityIndicator size="small" color={colors.primary} style={styles.marginLeftSm} />
                   ) : (
-                    <TouchableOpacity
-                      onPress={handleAutoFillGst}
-                      style={styles.countBadge}
-                    >
-                      <Text style={styles.captionPrimary}>Auto-Fill</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Auto-fill" size="sm" variant="tint" onPress={handleAutoFillGst} accessibilityLabel="Auto-fill from GST number" />
                   )} />
               </FormField>
 

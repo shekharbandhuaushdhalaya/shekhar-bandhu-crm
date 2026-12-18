@@ -50,7 +50,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
   countBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginLeft: Spacing.sm },
-  captionPrimary: { ...Typography.caption, color: colors.primary },
   paddingVerticalAiryCenter: { paddingVertical: Spacing.lg, alignItems: 'center' },
   vendorSummary: { gap: Spacing.md, marginTop: Spacing.sm },
   mtComfortable: { marginTop: Spacing.xl },

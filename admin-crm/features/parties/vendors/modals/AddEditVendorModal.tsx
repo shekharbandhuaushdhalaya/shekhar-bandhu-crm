@@ -9,6 +9,7 @@ import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { isCompleteIfsc, isCompletePincode, lookupIfsc, lookupPincode } from '../../../../utils/lookup';
 import { validateGstinWithState } from '../../../../utils/gst';
 import { useToast } from '../../../../utils/ToastContext';
+import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { InputShell } from '../../../../components/InputShell';
 import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { ModalFormDialog, type ModalFormField } from '../../../../components/ModalForm';
@@ -285,9 +286,7 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
           right={loadingGst
             ? <ActivityIndicator size="small" color={colors.primary} />
             : (
-              <TouchableOpacity onPress={handleAutoFillGst} style={styles.countBadge}>
-                <Text style={styles.captionPrimary}>Auto-Fill</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Auto-fill" size="sm" variant="tint" onPress={handleAutoFillGst} accessibilityLabel="Auto-fill from GST number" />
             )}
         />
       ),

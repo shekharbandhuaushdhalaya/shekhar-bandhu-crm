@@ -1420,3 +1420,22 @@ card into a chip it is not, or leaves a number in the baseline nobody can explai
 Verification: `tsc` clean, `eslint` clean, `dead-exports` clean, `hand-chip` 0, every other rule at
 baseline, Jest 369 pass.
 
+## W42 — closing a finding by measuring it
+
+The review listed 334 pressables against 229 buttons and called it the second-largest population in the
+client, with a mechanical fix. Measured by shape instead of by element, four pressables had a word as their
+entire content: two "Save" buttons beside a custom-type input, two "Auto-fill" buttons beside a GST field.
+They are `WorkspaceButton`s now. The other 293 are rows, cards and icon buttons, and a row is a target,
+not an action — giving it a fixed height and a centred label would be worse than leaving it alone.
+
+`labelled-action-button` counts the shape so the four cannot come back, with cases for the multi-line form,
+a data row and an icon-plus-word row. Four style keys died with the conversion and were deleted.
+
+The same pass found three more of the eight findings already closed: dialog footers (0 node footers across
+86 dialogs), `TableSkeleton` (every one of the 21 `DataTable` screens gets it from `DataTable` itself), and
+the `res.status(500)` count is down to one. The review said so in a table that had not been re-measured.
+That is the actual defect this phase fixed: a roadmap that points at finished work.
+
+Verification: `tsc` clean, `eslint` clean, `dead-exports` none, `hand-chip` 0, `labelled-action-button` 0,
+`dead-style-key` 0, Jest 370 pass.
+

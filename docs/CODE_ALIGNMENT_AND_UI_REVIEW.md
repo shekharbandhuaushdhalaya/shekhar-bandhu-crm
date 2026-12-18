@@ -2148,7 +2148,7 @@ What to delete rather than restyle: the per-dialog footers, the duplicated style
 | Rule | Before W39 | After W39 | After W41 |
 | --- | --- | --- | --- |
 | `hand-chip` (local chip families) | 27 declarations / 11 files | 21 / 8 | **0 / 0** |
-| `dead-style-key` | 0 | 0 (12 keys deleted as they went dead) |
+| `dead-style-key` | 0 | 0 (12 keys deleted as they went dead) | 0 (30 more deleted) |
 | `hand-filter-menu` | 0 | 0 |
 | Client tests | 367 | 368 | 369 |
 
@@ -2166,4 +2166,56 @@ style sheets lost the keys as they went dead.
 One thing the rule had wrong: a selectable card is not a chip. `app/sales-returns/index.tsx` draws a
 bordered box with a title line and a detail line, and calling its styles `choice`/`choiceSelected` made
 `hand-chip` count a card. They are `optionCard`/`optionCardSelected` now, which is what they are.
+
+## W42 — the roadmap was pointing at finished work
+
+Four of the eight findings in the previous section were already closed when this one measured them. That is
+worth saying plainly: a list that keeps pointing at finished work sends the next pass to redo it, and the
+next pass is usually a person with limited patience for that.
+
+| # | Finding | Measured now | State |
+|---|---|---|---|
+| 1 | Hand-built `AppModal` footers | 86 `AppModal`, 83 array `footer`, 0 node footers | **closed** |
+| 2 | Labelled actions outside `WorkspaceButton` | 297 `<TouchableOpacity>` vs 233 `<WorkspaceButton>`; **0** pressables have a word as their whole content | **closed in W42** |
+| 3 | Style keys declared in three or more sheets | 124 unchanged | **open** — the largest client item left |
+| 4 | `TableSkeleton` coverage | 21 files render `DataTable`, which renders `TableSkeleton` itself when `isLoading` | **closed** — the earlier 9 counted direct imports, not tables that skip the skeleton |
+| 5 | Server payload validation | 369 mutating registrations, 278 `validate(` calls | **open** |
+| 6 | Unbounded reads | 555 awaited `find(`, 206 `limit(` | **open** |
+| 7 | Raw `res.status(500)` | 1 | **open**, one line |
+| 8 | Two per-row pickers | `hand-search-panel` 2 | **open**, baselined with a reason |
+
+### Finding 2 closed by measurement, not by conversion
+
+The finding said 334 pressables against 229 buttons, and implied a large mechanical pass. Measured by
+shape rather than by element, only four pressables in `app/`, `features/` and `screens/` had a word as
+their entire content: two "Save" buttons beside a custom-type input in the product physical step, and two
+"Auto-fill" buttons beside a GST field in the customer and vendor dialogs. They are `WorkspaceButton`s
+now — `size="sm"`, `variant="secondary"` for the save, `variant="tint"` for the auto-fill, which is the
+treatment the rest of the app already uses for a field-level action.
+
+The 297 that remain are rows, cards and icon buttons. Turning a row into a button would be wrong: a row is
+a target, not an action, and `WorkspaceButton` would give it a fixed height and a centred label it should
+not have. So the rule that guards this counts the *shape* — a pressable whose only child is a static
+string — and not the element:
+
+```js
+'TouchableOpacity ... > <Text ...>Save</Text> </TouchableOpacity>'  // counts
+'TouchableOpacity ... > <Text>{row.name}</Text> </TouchableOpacity>' // a data row, not a label
+```
+
+`labelled-action-button` reads 0, with four unit cases covering the multi-line form, the data row and the
+icon-plus-word row. Four style keys went dead with the conversion (`captionPrimary` in two sheets,
+`addTypeSaveBtn` and `stepFieldNote` in a third) and were deleted.
+
+### What to work on next, in order
+
+1. **The shared style vocabulary (#3).** 124 keys declared in three or more sheets, plus 100 generated
+   names. This is now the only large client item, and it is the one that keeps two screens disagreeing
+   about a card.
+2. **Server payload validation (#5).** The finding most likely to put a wrong number on screen.
+3. **Bounded reads (#6),** starting with the ledger and stock-trace queries.
+4. The single raw `res.status(500)` (#7) and the two per-row pickers (#8).
+
+Verification for this section: `tsc` clean, `eslint` clean, `dead-exports` none, `hand-chip` 0,
+`labelled-action-button` 0, `dead-style-key` 0, Jest 370 pass.
 

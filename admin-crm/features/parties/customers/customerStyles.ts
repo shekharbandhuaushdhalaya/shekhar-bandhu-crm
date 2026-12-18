@@ -121,7 +121,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodyStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
   marginLeftSm: { marginLeft: Spacing.sm },
   countBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginLeft: Spacing.sm },
-  captionPrimary: { ...Typography.caption, color: colors.primary },
   tableHead: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.xxl },
   tableToolbar: { flexDirection: 'row', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, gap: Spacing.md, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border },
   fieldLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },

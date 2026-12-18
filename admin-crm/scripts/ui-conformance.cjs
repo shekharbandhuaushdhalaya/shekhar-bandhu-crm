@@ -399,6 +399,12 @@ const RULES = {
     count: t => (/FilterChip/.test(t) ? 0
       : (t.match(/(?:chip|Chip|segmented|choice|toggle)\w*(?:Active|Selected|On)\s*:\s*\{/g) || []).length),
   },
+  'labelled-action-button': {
+    message: 'A pressable whose whole content is a word is an action: use WorkspaceButton, which owns the height, padding, disabled state and busy spinner.',
+    extensions: ['.tsx'],
+    skip: f => f.endsWith('components/PressableOpacity.tsx'),
+    count: t => (t.match(/<TouchableOpacity\b[^>]*>\s*<Text\b[^>]*>[A-Za-z][^<>{}]{1,40}?<\/Text>\s*<\/TouchableOpacity>/g) || []).length,
+  },
   'danger-tone': {
     message: 'A destructive button is variant="danger": drop the colour override, and do not spell danger as primary.',
     extensions: ['.tsx'],

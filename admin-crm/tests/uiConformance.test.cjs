@@ -223,6 +223,15 @@ test('hand-chip asks for FilterChip', () => {
   assert.equal(count(`chipRow: { flexDirection: 'row' }, tableCell: { flex: 1 }`), 0, 'a layout row is not a chip');
 });
 
+test('labelled-action-button asks for WorkspaceButton', () => {
+  const { count } = RULES['labelled-action-button'];
+  assert.equal(count('<TouchableOpacity onPress={save} style={styles.saveBtn}><Text style={styles.saveText}>Save</Text></TouchableOpacity>'), 1);
+  assert.equal(count('<TouchableOpacity onPress={save}\n  style={styles.saveBtn}>\n  <Text>Save</Text>\n</TouchableOpacity>'), 1, 'multi-line still counts');
+  assert.equal(count('<WorkspaceButton label="Save" onPress={save} />'), 0);
+  assert.equal(count('<TouchableOpacity onPress={pick}><Text>{row.name}</Text></TouchableOpacity>'), 0, 'a data row is not a label');
+  assert.equal(count('<TouchableOpacity onPress={pick}><Ionicons name="chevron" /><Text>Next</Text></TouchableOpacity>'), 0, 'an icon plus a word is a row, not a button');
+});
+
 test('money-in-jsx asks for Money', () => {
   const { count } = RULES['money-in-jsx'];
   assert.equal(count('<Text style={styles.total}>{formatMoney(invoice.amount)}</Text>'), 1);

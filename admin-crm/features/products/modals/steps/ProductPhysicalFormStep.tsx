@@ -3,6 +3,7 @@ import React from 'react';
 import { AppText as Text } from '../../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { View } from 'react-native';
+import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { InputShell } from '../../../../components/InputShell';
 import { FormField } from '../../../../components/FormField';
 import type { ProductStyles } from '../../productsStyles';
@@ -63,9 +64,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
         </View>
 
         {showTypeInput && (
-          <InputShell containerStyle={{ marginTop: Spacing.md }} placeholder="Enter custom type..." placeholderTextColor={colors.text.muted} value={newTypeName} onChangeText={setNewTypeName} right={<><TouchableOpacity style={styles.addTypeSaveBtn} onPress={handleAddCustomType}>
-              <Text style={styles.stepFieldNote}>Save</Text>
-            </TouchableOpacity></>} />
+          <InputShell containerStyle={{ marginTop: Spacing.md }} placeholder="Enter custom type..." placeholderTextColor={colors.text.muted} value={newTypeName} onChangeText={setNewTypeName} right={<><WorkspaceButton label="Save" size="sm" variant="secondary" onPress={handleAddCustomType} /></>} />
         )}
       </FormField>
 
@@ -93,9 +92,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
               </TouchableOpacity>
             </View>
             {showShapeInput && (
-              <InputShell containerStyle={{ marginTop: Spacing.md }} placeholder="Enter custom form..." placeholderTextColor={colors.text.muted} value={newShapeName} onChangeText={setNewShapeName} right={<><TouchableOpacity style={styles.addTypeSaveBtn} onPress={handleAddCustomShape}>
-                  <Text style={styles.stepFieldNote}>Save</Text>
-                </TouchableOpacity></>} />
+              <InputShell containerStyle={{ marginTop: Spacing.md }} placeholder="Enter custom form..." placeholderTextColor={colors.text.muted} value={newShapeName} onChangeText={setNewShapeName} right={<><WorkspaceButton label="Save" size="sm" variant="secondary" onPress={handleAddCustomShape} /></>} />
             )}
           </FormField>
 
