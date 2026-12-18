@@ -1163,3 +1163,25 @@ their own grammar, and a sentence may legitimately capitalise after a full stop.
 Two labels changed their meaning rather than their case, and the rule surfaced them: "Loading Sales
 Workspace…" is "Loading sales…" now, because the page is Sales, and "90+ Days (Overdue)" is
 "90+ days (overdue)", which is how the other ageing buckets read.
+
+## W30 — a name for every control that shows only a picture
+
+An icon-only control is silent to a screen reader: the icon is the whole of what it has to announce, and
+a picture has no text. Fifty-two of them in thirty-two files had no name — the delete controls on a
+complaint card, the eye that opens a contact, the pencil on a warehouse row, the month arrows in the
+date picker, the eye that reveals a password field.
+
+All fifty-two are named now, each in the words of the thing it acts on: `Delete complaint`, `Edit
+Kumar Ayurvedic Clinic`, `Show or hide the current password`, `Reduce sample quantity for Ashwagandha
+Churna`. A control that toggles also states its state: the batch size checkbox carries
+`accessibilityState={{ checked }}`, and the stock row carries `{ expanded }` so the chevron announces
+whether the row is open or closed.
+
+`icon-button-unlabelled` holds the line. It reads one element at a time: a pressable whose body is an
+`Ionicons` and no `Text` is a control that needs a name; a pressable that wraps an icon beside a label
+is not, and neither is a container that only swallows a tap. Fifty-two fixed, zero remaining.
+
+One file, `features/invoices/purchase/modals/AddInvoiceModal.tsx`, sat exactly on the 600-line ceiling
+and the two new attributes tipped it over. The attributes share the `onPress` line, which is how the
+long single-line rows in `ageing` already read. The real fix for that file is a split, and it is worth
+a phase of its own.

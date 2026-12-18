@@ -178,6 +178,10 @@ behind it.
 ## Modern visual direction
 
 - Standard interactive controls, standard buttons, inputs, table rows that are actionable, and pagination controls should provide at least a 44px touch target; small utility icon controls must use an equivalent hit area or explicit hitSlop.
+- A control that shows only an icon carries an `accessibilityLabel` and an `accessibilityRole`, because the icon
+  is the whole of what a screen reader has to announce. A toggle or checkbox also carries `accessibilityState`.
+  The `icon-button-unlabelled` rule counts one without a name; a container that only swallows a tap (a
+  backdrop, a popover body) is not a control and is not counted.
 
 - Light mode uses a neutral, low-contrast slate canvas with white content surfaces; dark mode uses layered charcoal/slate surfaces. Brand colour is reserved for primary actions, active navigation and selected states.
 - Use semantic tokens for success, warning, danger and information; do not use status colours as decorative card borders.

@@ -151,6 +151,8 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                     />
                     <TouchableOpacity
                       style={styles.inputAffix}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Show or hide the current password`}
                       onPress={() => setShowCurrentPassword(!showCurrentPassword)}
                     >
                       <Ionicons name={showCurrentPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.text.muted} />
@@ -172,6 +174,8 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                       />
                       <TouchableOpacity
                         style={styles.inputAffix}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Show or hide the new password`}
                         onPress={() => setShowNewPassword(!showNewPassword)}
                       >
                         <Ionicons name={showNewPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.text.muted} />
@@ -203,6 +207,8 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                       />
                       <TouchableOpacity
                         style={styles.inputAffix}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Show or hide the confirm new password`}
                         onPress={() => setShowConfirmPassword(!showConfirmPassword)}
                       >
                         <Ionicons name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.text.muted} />

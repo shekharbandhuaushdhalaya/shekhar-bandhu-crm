@@ -129,17 +129,17 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
 
                 <View style={styles.rowGapTight2}>
                   {perm.can('mr:transferTerritory') && (
-                    <TouchableOpacity style={styles.circleActionBtn} onPress={() => openTransferModal(m)}>
+                    <TouchableOpacity style={styles.circleActionBtn} onPress={() => openTransferModal(m)} accessibilityRole="button" accessibilityLabel={`Transfer ${m.name}`}>
                       <Ionicons name="git-branch-outline" size={15} color={colors.warning} />
                     </TouchableOpacity>
                   )}
                   {perm.can('mr:edit') && (
-                    <TouchableOpacity style={styles.circleActionBtn} onPress={() => { setEditMr(m); setMrForm({ name: m.name, phone: m.phone, email: m.email || '', code: m.code || '', territory: m.territory || '', monthlyTarget: m.monthlyTarget || 0, address: m.address || '', notes: m.notes || '' }); setMrModal(true); }}>
+                    <TouchableOpacity style={styles.circleActionBtn} accessibilityRole="button" accessibilityLabel={`Edit ${m.name}`} onPress={() => { setEditMr(m); setMrForm({ name: m.name, phone: m.phone, email: m.email || '', code: m.code || '', territory: m.territory || '', monthlyTarget: m.monthlyTarget || 0, address: m.address || '', notes: m.notes || '' }); setMrModal(true); }}>
                       <Ionicons name="pencil-outline" size={15} color={colors.primary} />
                     </TouchableOpacity>
                   )}
                   {perm.can('mr:delete') && (
-                    <TouchableOpacity style={[styles.circleActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteMr(m._id)}>
+                    <TouchableOpacity style={[styles.circleActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteMr(m._id)} accessibilityRole="button" accessibilityLabel={`Delete ${m.name}`}>
                       <Ionicons name="trash-outline" size={15} color={colors.danger} />
                     </TouchableOpacity>
                   )}

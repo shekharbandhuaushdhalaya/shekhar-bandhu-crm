@@ -262,6 +262,8 @@ export default function PricingScreen() {
             onPress={() => saveRow(row)}
             disabled={!row.dirty || !canEdit}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Save this row"
           >
             <Ionicons
               name={row.dirty ? 'checkmark-circle' : 'checkmark-circle-outline'}

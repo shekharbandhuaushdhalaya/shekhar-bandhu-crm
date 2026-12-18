@@ -218,11 +218,11 @@ export default function SalesCRMScreen() {
                   </View>
                   <View style={styles.cardActions}>
                     {(cmp.status === 'open' || cmp.status === 'in_progress') && (
-                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.success, 0.251) }]} onPress={() => setResolvingCmp(cmp)}>
+                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.success, 0.251) }]} onPress={() => setResolvingCmp(cmp)} accessibilityRole="button" accessibilityLabel="Resolve complaint">
                         <Ionicons name="checkmark-circle-outline" size={16} color={colors.success} />
                       </TouchableOpacity>
                     )}
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteComplaint(cmp._id)}>
+                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteComplaint(cmp._id)} accessibilityRole="button" accessibilityLabel="Delete complaint">
                       <Ionicons name="trash-outline" size={16} color={colors.danger} />
                     </TouchableOpacity>
                   </View>
@@ -287,6 +287,8 @@ export default function SalesCRMScreen() {
                     <Money value={smp.totalMrpValue} compact style={[styles.cardTitle, { color: colors.success }]} />
                     <TouchableOpacity 
                       style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} 
+                      accessibilityRole="button"
+                      accessibilityLabel="Delete sample record"
                       onPress={() => {
                         confirm({
                           title: 'Delete sample record?',
@@ -414,7 +416,7 @@ export default function SalesCRMScreen() {
                     <Text style={styles.bodyStrongText}>{t.agentName}</Text>
                     <View style={styles.targetActions}>
                       <Money value={t.targetAmount} compact style={styles.targetAmount} />
-                      <TouchableOpacity onPress={async () => { await api.deleteSalesTarget(t._id); load(); }}>
+                      <TouchableOpacity onPress={async () => { await api.deleteSalesTarget(t._id); load(); }} accessibilityRole="button" accessibilityLabel="Delete target">
                         <Ionicons name="trash-outline" size={14} color={colors.danger} />
                       </TouchableOpacity>
                     </View>

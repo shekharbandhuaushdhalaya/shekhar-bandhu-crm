@@ -294,7 +294,7 @@ export function QuotationItemsEditor({
                     </View>
 
                     {items.length > 1 && (
-                      <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.lg }]} onPress={() => removeItemRow(idx)}>
+                      <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.lg }]} onPress={() => removeItemRow(idx)} accessibilityRole="button" accessibilityLabel="Remove item">
                         <Ionicons name="trash-outline" size={16} color={colors.danger} />
                       </TouchableOpacity>
                     )}

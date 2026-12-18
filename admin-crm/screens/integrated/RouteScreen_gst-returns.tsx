@@ -328,7 +328,7 @@ function GstReturnsPage() {
           {acknowledgementUrl ? (
             <View style={styles.receiptRow}>
               <Text style={styles.receiptName} numberOfLines={1}>Filing_Receipt.pdf</Text>
-              <TouchableOpacity onPress={() => setAcknowledgementUrl('')}>
+              <TouchableOpacity onPress={() => setAcknowledgementUrl('')} accessibilityRole="button" accessibilityLabel="Remove receipt">
                 <Ionicons name="trash-outline" size={16} color={colors.danger} />
               </TouchableOpacity>
             </View>

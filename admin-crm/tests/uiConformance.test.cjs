@@ -146,3 +146,11 @@ test('title-case-label reads labels only, and knows the exceptions', () => {
   assert.equal(count("const c = { title: 'Loading Sales Intelligence…' };"), 0, 'a product name keeps its capitals');
   assert.equal(count("const c = { message: 'Fetching posted Challans.' };"), 0, 'prose is not a label');
 });
+
+test('icon-button-unlabelled counts a control, not a container', () => {
+  const { count } = RULES['icon-button-unlabelled'];
+  assert.equal(count("<TouchableOpacity onPress={x}><Ionicons name=\"trash\" size={16} /></TouchableOpacity>"), 1);
+  assert.equal(count("<TouchableOpacity onPress={x} accessibilityLabel=\"Delete\"><Ionicons name=\"trash\" /></TouchableOpacity>"), 0);
+  assert.equal(count("<TouchableOpacity onPress={x}><Ionicons name=\"eye\" /><Text>Name</Text></TouchableOpacity>"), 0, 'an icon beside a label needs no extra name');
+  assert.equal(count("<Pressable onPress={(e) => e.stopPropagation()}><Ionicons name=\"eye\" /></Pressable>"), 0, 'a container that swallows a tap is not a control');
+});

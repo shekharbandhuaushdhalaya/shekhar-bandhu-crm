@@ -180,7 +180,7 @@ export default function BOMModal({
                   onChangeText={(v) => onStageChange(idx, 'targetDurationDays', v)}
                   keyboardType="numeric"
                 />
-                <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveStage(idx)}>
+                <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveStage(idx)} accessibilityRole="button" accessibilityLabel="Remove stage">
                   <Ionicons name="remove-circle" size={20} color={colors.danger} />
                 </TouchableOpacity>
               </View>
@@ -247,7 +247,7 @@ export default function BOMModal({
                     ]}
                   />
                 </View>
-                <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveIngredient(idx)}>
+                <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveIngredient(idx)} accessibilityRole="button" accessibilityLabel="Remove ingredient">
                   <Ionicons name="remove-circle" size={20} color={colors.danger} />
                 </TouchableOpacity>
               </View>

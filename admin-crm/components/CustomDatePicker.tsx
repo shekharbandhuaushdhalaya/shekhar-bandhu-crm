@@ -179,13 +179,13 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
           >
             {/* Calendar Header */}
             <View style={styles.calendarHeader}>
-              <TouchableOpacity onPress={() => handleMonthChange(-1)} style={styles.monthButton}>
+              <TouchableOpacity onPress={() => handleMonthChange(-1)} style={styles.monthButton} accessibilityRole="button" accessibilityLabel="Previous month">
                 <Ionicons name="chevron-back" size={16} color={colors.text.primary} />
               </TouchableOpacity>
               <Text style={styles.monthLabel}>
                 {monthNames[viewMonth]} {viewYear}
               </Text>
-              <TouchableOpacity onPress={() => handleMonthChange(1)} style={styles.monthButton}>
+              <TouchableOpacity onPress={() => handleMonthChange(1)} style={styles.monthButton} accessibilityRole="button" accessibilityLabel="Next month">
                 <Ionicons name="chevron-forward" size={16} color={colors.text.primary} />
               </TouchableOpacity>
             </View>

@@ -200,7 +200,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                   : 'Acquiring device GPS location...'}
               </Text>
             </View>
-            <TouchableOpacity onPress={async () => {
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh GPS location" onPress={async () => {
               const coords = await fetchGpsLocation();
               if (coords.latitude && coords.longitude) {
                 setCheckInForm(prev => ({ ...prev, latitude: coords.latitude, longitude: coords.longitude }));
@@ -243,7 +243,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                   : 'Acquiring device GPS location...'}
               </Text>
             </View>
-            <TouchableOpacity onPress={async () => {
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh GPS location" onPress={async () => {
               const coords = await fetchGpsLocation();
               if (coords.latitude && coords.longitude) {
                 setCheckOutForm(prev => ({ ...prev, latitude: coords.latitude, longitude: coords.longitude }));

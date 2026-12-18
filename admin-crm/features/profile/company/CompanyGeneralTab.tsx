@@ -372,6 +372,8 @@ export function CompanyGeneralTab({
                   {/* Delete Button OUTSIDE the QR Image Box */}
                   <TouchableOpacity
                     style={styles.qrDeleteBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear QR code image"
                     onPress={() => {
                       confirm({
                         title: 'Clear QR image',

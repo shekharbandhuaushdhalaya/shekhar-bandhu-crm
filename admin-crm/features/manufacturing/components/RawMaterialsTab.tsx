@@ -106,7 +106,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                 onChangeText={setMaterialSearch}
               />
               {materialSearch.length > 0 && (
-                <TouchableOpacity onPress={() => setMaterialSearch('')} style={styles.rmClearSearch}>
+                <TouchableOpacity onPress={() => setMaterialSearch('')} style={styles.rmClearSearch} accessibilityRole="button" accessibilityLabel="Clear search">
                   <Ionicons name="close-circle" size={14} color={colors.text.muted} />
                 </TouchableOpacity>
               )}

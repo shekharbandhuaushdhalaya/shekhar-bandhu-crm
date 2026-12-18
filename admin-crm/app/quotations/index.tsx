@@ -134,7 +134,7 @@ export default function QuotationsScreen() {
       width: 100,
       align: 'center',
       render: (item) => (
-        <TouchableOpacity style={styles.actionIconButton} onPress={() => { setSelectedInv(item); setDetailVisible(true); }}>
+        <TouchableOpacity style={styles.actionIconButton} onPress={() => { setSelectedInv(item); setDetailVisible(true); }} accessibilityRole="button" accessibilityLabel="Open quotation details">
           <Ionicons name="eye" size={16} color={colors.primary} />
         </TouchableOpacity>
       )

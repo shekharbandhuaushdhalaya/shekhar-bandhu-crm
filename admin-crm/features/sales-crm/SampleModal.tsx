@@ -171,6 +171,8 @@ export function SampleModal({
               />
               {items.length > 1 && (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Remove product"
                   onPress={() => {
                     setItems(prev => prev.filter((_, i) => i !== idx));
                     setProductDropdownIdx(null);

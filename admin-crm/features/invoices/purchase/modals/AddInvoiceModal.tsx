@@ -504,8 +504,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
                   {/* Delete button */}
                   <TouchableOpacity
                     style={styles.removeLineButton}
-                    onPress={() => removeRow(row.id)}
-                  >
+                    onPress={() => removeRow(row.id)} accessibilityRole="button" accessibilityLabel="Remove line item">
                     <Ionicons name="trash-outline" size={16} color={colors.danger} />
                   </TouchableOpacity>
                 </View>

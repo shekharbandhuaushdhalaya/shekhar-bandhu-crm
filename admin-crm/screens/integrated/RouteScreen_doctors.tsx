@@ -169,12 +169,12 @@ export default function DoctorsScreen() {
 
                         <View style={styles.actionGroup}>
                           {perm.can('mr:edit') && (
-                            <TouchableOpacity style={styles.iconBtn} onPress={() => handleOpenEditModal(doc)}>
+                            <TouchableOpacity style={styles.iconBtn} onPress={() => handleOpenEditModal(doc)} accessibilityRole="button" accessibilityLabel="Edit doctor">
                               <Ionicons name="pencil-outline" size={15} color={colors.primary} />
                             </TouchableOpacity>
                           )}
                           {perm.can('mr:delete') && (
-                            <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteDoctor(doc._id)}>
+                            <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteDoctor(doc._id)} accessibilityRole="button" accessibilityLabel="Delete doctor">
                               <Ionicons name="trash-outline" size={15} color={colors.danger} />
                             </TouchableOpacity>
                           )}

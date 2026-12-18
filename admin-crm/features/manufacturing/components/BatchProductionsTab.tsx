@@ -84,7 +84,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 </Text>
                 <View style={styles.subLineRow}>
                   <Text style={styles.batchSubNo}>Batch No: {batch.batchNo} {batch.manufacturingUnitName ? `· Unit: ${batch.manufacturingUnitName}` : ''}</Text>
-                  <TouchableOpacity style={styles.iconBtn} onPress={() => onTraceBatch(batch.batchNo)}>
+                  <TouchableOpacity style={styles.iconBtn} onPress={() => onTraceBatch(batch.batchNo)} accessibilityRole="button" accessibilityLabel={`Trace batch ${batch.batchNo}`}>
                     <Ionicons name="git-network-outline" size={13} color={colors.primary} />
                   </TouchableOpacity>
                 </View>
@@ -185,6 +185,8 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                           style={styles.stageNode}
                           disabled={!isInProgress}
                           onPress={() => onAdvanceStage(batch._id, sIdx)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Advance batch to stage ${sIdx + 1}`}
                         >
                           {/* Connected Dot Node */}
                           <View style={[styles.stageDot, { backgroundColor: dotBgColor, borderColor }, isActive && styles.stageDotActive]}>
@@ -304,7 +306,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                             <Ionicons name="document-attach-outline" size={13} color={colors.primary} />
                             <Text style={styles.docName} numberOfLines={1}>{doc.name}</Text>
                           </TouchableOpacity>
-                          <TouchableOpacity onPress={() => onDeleteBatchDoc(batch._id, doc.url)} style={styles.iconBtn}>
+                          <TouchableOpacity onPress={() => onDeleteBatchDoc(batch._id, doc.url)} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel={`Delete ${doc.name}`}>
                             <Ionicons name="trash-outline" size={12} color={colors.danger} />
                           </TouchableOpacity>
                         </View>

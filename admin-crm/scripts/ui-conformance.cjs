@@ -116,6 +116,30 @@ function titleCaseLabels(text) {
   return out;
 }
 
+// A control that shows only an icon has no text for a screen reader to announce, so it needs
+// an explicit name. Containers that merely swallow a tap (a backdrop, a popover body) are not
+// controls and are skipped.
+function iconButtonsWithoutLabel(text) {
+  const found = [];
+  for (const m of text.matchAll(/<(Pressable|TouchableOpacity|PressableOpacity)\b/g)) {
+    let i = m.index + m[0].length;
+    let depth = 0;
+    for (; i < text.length; i += 1) {
+      const c = text[i];
+      if (c === '{') depth += 1;
+      else if (c === '}') depth -= 1;
+      else if (c === '>' && depth === 0) break;
+    }
+    const tag = text.slice(m.index, i + 1);
+    if (/accessibilityLabel/.test(tag)) continue;
+    if (/stopPropagation|styles\.backdrop/.test(tag)) continue;
+    const body = text.slice(i + 1, i + 800);
+    if (!/Ionicons/.test(body) || /<Text/.test(body)) continue;
+    found.push(tag);
+  }
+  return found;
+}
+
 const RULES = {
   'raw-modal': {
     message: 'Use AppModal (or ConfirmDialog) instead of a raw <Modal>.',
@@ -323,6 +347,10 @@ const RULES = {
   'hand-table-chrome': {
     message: 'Use <DetailRow>/<DetailCell>/<DetailHeaderCell> from components/DetailTable.tsx.',
     count: t => (t.match(/styles\.(tableCellContainer|tableHeaderCellContainer|tableBodyRow|tableHeaderCell)\b/g) || []).length,
+  },
+  'icon-button-unlabelled': {
+    message: 'Give an icon-only control an accessibilityLabel (and accessibilityRole) so it can be announced.',
+    count: t => iconButtonsWithoutLabel(t).length,
   },
   'title-case-label': {
     message: 'Write a label in sentence case: capitalise the first word, lower the rest (acronyms and names excepted).',
@@ -542,4 +570,4 @@ if (require.main === module) {
   for (const rule of Object.keys(RULES)) console.log(rule.padEnd(20), Object.values(current[rule]).reduce((a, b) => a + b, 0), 'in', Object.keys(current[rule]).length, 'files');
 }
 
-module.exports = { RULES, measure, BASELINE, STYLE_KEY_INDEX, sentenceCase, titleCaseLabels, CASE_LABEL, CASE_ALLOW };
+module.exports = { RULES, measure, BASELINE, STYLE_KEY_INDEX, sentenceCase, titleCaseLabels, iconButtonsWithoutLabel, CASE_LABEL, CASE_ALLOW };

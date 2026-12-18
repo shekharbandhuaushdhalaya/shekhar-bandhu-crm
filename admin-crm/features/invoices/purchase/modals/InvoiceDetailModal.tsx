@@ -252,7 +252,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                   <Ionicons name="document-attach" size={15} color={colors.primary} />
                   <Text style={styles.bodySmPrimaryStrong} numberOfLines={1}>{doc.name}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleDeleteInvoiceDoc(doc.url)} style={styles.paddingXs}>
+                <TouchableOpacity onPress={() => handleDeleteInvoiceDoc(doc.url)} style={styles.paddingXs} accessibilityRole="button" accessibilityLabel={`Delete ${doc.name}`}>
                   <Ionicons name="trash-outline" size={14} color={colors.danger} />
                 </TouchableOpacity>
               </View>

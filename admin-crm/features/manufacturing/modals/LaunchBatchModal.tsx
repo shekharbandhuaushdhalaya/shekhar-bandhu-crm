@@ -204,6 +204,9 @@ export default function LaunchBatchModal({
                   return (
                     <View key={yieldItem.productId} style={styles.optionRow}>
                       <TouchableOpacity
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: yieldItem.enabled }}
+                        accessibilityLabel={`Produce ${childProduct?.size || yieldItem.size || 'this size'}`}
                         onPress={() => {
                           const updated = [...prodPlannedYields];
                           updated[idx] = { ...updated[idx], enabled: !updated[idx].enabled };

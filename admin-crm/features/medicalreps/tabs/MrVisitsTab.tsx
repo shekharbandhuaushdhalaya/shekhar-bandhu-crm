@@ -256,7 +256,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                   <View key={rowKey(s, idx)} style={styles.addedSampleRow}>
                     <Text style={styles.addedSampleName}>{s.name}</Text>
                     <View style={styles.qtyControls}>
-                      <TouchableOpacity style={styles.qtyButton} onPress={() => handleUpdateSampleQty(s.productId, -1)}>
+                      <TouchableOpacity style={styles.qtyButton} onPress={() => handleUpdateSampleQty(s.productId, -1)} accessibilityRole="button" accessibilityLabel={`Reduce sample quantity for ${s.name}`}>
                         <Ionicons name="remove" size={14} color={colors.text.primary} />
                       </TouchableOpacity>
                       <Text style={styles.qtyValue}>{s.qty}</Text>
@@ -269,7 +269,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                       >
                         <Text style={styles.bodyStrongText}>+</Text>
                       </TouchableOpacity>
-                      <TouchableOpacity onPress={() => handleRemoveSampleProduct(s.productId)} style={styles.removeButton}>
+                      <TouchableOpacity onPress={() => handleRemoveSampleProduct(s.productId)} style={styles.removeButton} accessibilityRole="button" accessibilityLabel={`Remove ${s.name} from samples`}>
                         <Ionicons name="trash-outline" size={16} color={colors.danger} />
                       </TouchableOpacity>
                     </View>

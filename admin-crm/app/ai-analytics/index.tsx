@@ -253,6 +253,8 @@ export default function AiAnalyticsPage() {
           style={[styles.sendBtn, { opacity: (loading || !prompt.trim()) ? 0.6 : 1 }]}
           onPress={() => handleAsk()}
           disabled={loading || !prompt.trim()}
+          accessibilityRole="button"
+          accessibilityLabel="Send question"
         >
           {loading ? (
             <ActivityIndicator size="small" color={colors.onPrimary} />

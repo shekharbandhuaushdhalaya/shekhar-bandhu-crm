@@ -133,6 +133,9 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
           isLowStock ? styles.rowLowStock : (pressed ? styles.rowPressed : null),
         ]}
         onPress={onToggleExpand}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isExpanded }}
+        accessibilityLabel={isExpanded ? 'Collapse batch stock' : 'Expand batch stock'}
       >
         <DetailCell style={styles.cellIcon}>
           <Ionicons

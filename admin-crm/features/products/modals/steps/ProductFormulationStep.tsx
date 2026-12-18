@@ -150,7 +150,7 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
       <View key={`stage-${idx}`} style={styles.inlineRow}>
 <InputShell containerStyle={{ flex: 2 }} placeholder="e.g. Kwath (Boiling), Fermentation" placeholderTextColor={colors.text.muted} value={item.name} onChangeText={(val) => handleStageChange(idx, 'name', val)} />
 <InputShell containerStyle={{ flex: 1 }} placeholder="Days" placeholderTextColor={colors.text.muted} value={item.targetDurationDays} onChangeText={(val) => handleStageChange(idx, 'targetDurationDays', val)} keyboardType="numeric" />
-<TouchableOpacity onPress={() => handleRemoveStageRow(idx)}>
+<TouchableOpacity onPress={() => handleRemoveStageRow(idx)} accessibilityRole="button" accessibilityLabel="Remove stage">
   <Ionicons name="remove-circle" size={22} color={colors.danger} />
 </TouchableOpacity>
       </View>
@@ -282,7 +282,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       />
     </View>
   )}
-  <TouchableOpacity onPress={() => handleRemoveIngredientRow(idx)}>
+  <TouchableOpacity onPress={() => handleRemoveIngredientRow(idx)} accessibilityRole="button" accessibilityLabel="Remove ingredient">
     <Ionicons name="remove-circle" size={22} color={colors.danger} />
   </TouchableOpacity>
 </View>

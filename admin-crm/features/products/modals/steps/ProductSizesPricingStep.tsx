@@ -106,6 +106,8 @@ Add at least one size with a B2B price before continuing.
 
 {variantsList.length > 1 && (
   <TouchableOpacity
+    accessibilityRole="button"
+    accessibilityLabel="Remove size"
     onPress={() => {
       const list = [...variantsList];
       list.splice(index, 1);

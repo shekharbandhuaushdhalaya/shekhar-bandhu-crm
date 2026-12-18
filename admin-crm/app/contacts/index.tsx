@@ -423,7 +423,7 @@ export default function ContactsScreen() {
                 width: 80,
                 align: 'center',
                 render: (item) => (
-                  <TouchableOpacity style={styles.actionIconButton} onPress={() => { setSelectedContact(item); setDetailVisible(true); }}>
+                  <TouchableOpacity style={styles.actionIconButton} onPress={() => { setSelectedContact(item); setDetailVisible(true); }} accessibilityRole="button" accessibilityLabel="Open contact details">
                     <Ionicons name="eye" size={16} color={colors.primary} />
                   </TouchableOpacity>
                 )

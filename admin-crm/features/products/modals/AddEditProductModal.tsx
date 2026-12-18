@@ -217,6 +217,8 @@ function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<
                   <TouchableOpacity
                     style={styles.thumbDelete}
                     onPress={() => handleDeleteImage(url, idx)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Remove photo"
                     >
                     <Ionicons name="trash" size={14} color={colors.danger} />
                     </TouchableOpacity>
@@ -229,6 +231,8 @@ function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<
                     <TouchableOpacity
                     style={styles.thumbDelete}
                     onPress={() => handleDeleteImage(uri, idx)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Remove photo"
                     >
                     <Ionicons name="trash" size={14} color={colors.danger} />
                     </TouchableOpacity>

@@ -117,7 +117,7 @@ export function UserDirectoryCard({
                 />
               </View>
 
-              <TouchableOpacity style={styles.deleteBtn} onPress={() => onDeleteUser(item._id, item.name)} disabled={actionLoading === item._id}>
+              <TouchableOpacity style={styles.deleteBtn} onPress={() => onDeleteUser(item._id, item.name)} disabled={actionLoading === item._id} accessibilityRole="button" accessibilityLabel={`Delete ${item.name}`}>
                 <Ionicons name="trash-outline" size={16} color={colors.danger} />
               </TouchableOpacity>
             </View>
