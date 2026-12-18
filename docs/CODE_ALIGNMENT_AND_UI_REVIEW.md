@@ -2304,3 +2304,69 @@ the user raw JSON in a popup window. The comment now says so, which is the fix t
 3. Nothing else on the server side: payload validation is closed, route auth is ratcheted, and the 500 count
    is one deliberate HTML page.
 
+## W45 — one number was two problems
+
+The unbounded-read ratchet counted 84 sites. Applied as written, it rewarded the harmful fix: a `.limit()` on a
+query whose rows are then summed returns a smaller, correct-looking, wrong number, and the count would fall to
+zero while the money reports started lying.
+
+So the count is now split, and the split is the point:
+
+| Bucket | Count | What a cap does |
+| --- | --- | --- |
+| Returns a list | 25 | shortens the response — the right fix |
+| Computes a total | 59 | changes the answer, with no error |
+
+The classifier is handler-level: a handler that reduces, loops or sums is filed under totals even if it also
+returns a list. That over-counts, which is the safe direction. A guard test fails if the classifier ever files
+everything as list reads, because an empty totals baseline is how this measurement would quietly stop working.
+
+## W46 — the statement, frozen before it was changed
+
+`__tests__/partyLedgerCharacterisation.test.js` captures the money rules of `buildPartyLedger` as it behaves
+today: opening balance from pre-`from` events, cash exclusion including the note-on-a-cash-invoice rule,
+reversed payments, cancelled invoices, the vendor side, tie-break ordering, and page 2 of a paginated walk.
+
+Writing it found one thing I had backwards: on a vendor statement a **debit note is a debit**. It increases
+what we owe, the opposite column from the customer statement. That is exactly the sort of rule a rewrite gets
+wrong silently, and it is now a test rather than a memory.
+
+One observation from the same pass: `Invoice` has no `nettTotal` field, so the service's
+`nettTotal ?? amount` fallback for vendors always lands on `amount` for stored invoices. It is harmless and
+left alone, but the fallback covers data that the schema cannot produce.
+
+## W47 — the statement is built by the database
+
+The route read three collections in full — every invoice, payment and credit note a party had ever had — to
+return one page. It now runs an aggregation: `$unionWith` the three collections into one normalised event
+stream, `$lookup` the invoice a note points at, `$group` the totals, and `$limit` to the page depth.
+
+| | Before | After |
+| --- | --- | --- |
+| Rows read into Node | the party's whole history | page depth × page size |
+| Ordering | in Node | in the database |
+| Totals | in Node | `$group` |
+| Unbounded-read baseline | 84 | 82 |
+
+Two details that mattered:
+
+1. **`$unionWith` is not tenant-scoped.** The tenant plugin scopes the outer aggregate, not the unioned
+   sub-pipelines, so each one carries its own `firmId` match. A test seeds a second firm's rows and asserts
+   they never appear in the statement.
+2. **The note lookup has to match the JS invoice set exactly** — party, type, finalised, and *not* the cash
+   filter. Inheriting the cash filter hid a note sitting on a cash invoice from the cash-exclusion rule,
+   which is the rule's whole job. The parity test caught it.
+
+The money rules are still in `partyLedgerService.js`. That duplication is deliberate and guarded:
+`__tests__/partyLedgerPipelineParity.test.js` runs both implementations over the same documents in a real
+in-memory MongoDB and fails on any difference in rows, order, balances or totals — cash on and off, date
+windows, every page, vendor statements, orphan notes, an empty statement, and a second tenant. The JS version
+is the executable specification; when the pipeline is trusted, it can be deleted, and the parity test is what
+makes that decision cheap.
+
+### Still open
+
+1. **59 totals sites.** The party ledger is done; GST returns and the dashboard KPIs are next, in that order.
+2. **23 list sites.** Mechanical caps plus client pagination.
+3. **`hand-search-panel`** — two per-row pickers, baselined with a reason.
+

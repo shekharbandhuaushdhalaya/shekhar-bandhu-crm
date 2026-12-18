@@ -1474,3 +1474,27 @@ paydown is a per-route decision, because a `.limit()` changes what an endpoint r
 Verification: `npx jest routePayloadValidation routeAuthCoverage unboundedReadRatchet mrRouterComposition`
 22 pass, eslint clean on the touched files.
 
+## W45 — split the read ratchet
+
+The 84 unbounded reads were two problems wearing one number: 25 return a list, where a cap is the fix, and 59
+sum the rows, where a cap returns a wrong number with no error. Split into two buckets with two baselines, so
+the metric can no longer be satisfied by the harmful fix. A guard test fails if the classifier ever files
+everything as list reads.
+
+## W46 — characterisation before the rewrite
+
+Nine tests freeze the party statement's money rules before the read behind it changes. They caught one rule I
+had backwards — on a vendor statement a debit note is a debit, the opposite column from the customer side.
+
+## W47 — party ledger built by the database
+
+Three full-collection reads became one `$unionWith` + `$lookup` + `$group` aggregation: rows read are now
+bounded by page depth instead of by how long the party has been a customer. Two traps: `$unionWith` is not
+tenant-scoped, so each sub-pipeline carries its own `firmId`; and the note lookup must not inherit the cash
+filter, or the cash-exclusion rule stops working.
+
+The JS implementation stays as the executable specification, and a parity test runs both over the same
+documents in a real MongoDB — eight scenarios including a second tenant. Baseline 84 -> 82.
+
+Verification: 33 ledger tests + 5 route tests pass, eslint clean, full server suite in the background log.
+

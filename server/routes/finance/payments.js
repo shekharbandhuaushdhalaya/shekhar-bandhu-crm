@@ -7,6 +7,7 @@ const CreditNote = require('../../models/CreditNote');
 const Customer = require('../../models/Customer');
 const Vendor = require('../../models/Vendor');
 const { authorize } = require('../../middleware/authorize');
+const { loadPartyLedger } = require('../../services/partyLedgerPipeline');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { createPaymentAndAllocate, allocateExistingPayment, reversePayment } = require('../../services/paymentPostingService');
@@ -157,19 +158,12 @@ router.get('/ledger/:partyType/:partyId', authorize('payment:view'), async (req,
     const page = Number(req.query.page || 1), limit = Number(req.query.limit || 50);
     if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) return res.status(400).json({ error: 'Page must be positive and limit must be between 1 and 100', code: 'INVALID_PAGINATION' });
     const partyId = new mongoose.Types.ObjectId(req.params.partyId);
-    const invoiceFilter = partyType === 'Customer' ? { customerId: partyId, type: 'sale' } : { vendorId: partyId, type: 'purchase' };
-    const paymentFilter = { partyType, partyId, status: { $ne: 'reversed' } };
-    if (!req.user || !req.user.canAccessCash) paymentFilter.mode = { $ne: 'cash' };
     const PartyModel = partyType === 'Customer' ? Customer : Vendor;
-    const [party, invoices, payments, notes] = await Promise.all([
+    const [party, ledger] = await Promise.all([
       PartyModel.findById(partyId).select('_id name company').lean(),
-      Invoice.find({ ...invoiceFilter, isFinalized: true }).select('_id invoiceNo type date amount nettTotal mode status isFinalized').lean(),
-      Payment.find(paymentFilter).select('_id type amount mode date status referenceNo').lean(),
-      CreditNote.find({ partyType, partyId, status: 'finalized' }).select('_id type noteNo date totalAmount invoiceId status').lean(),
+      loadPartyLedger({ partyType, partyId, from: fromDate, to: toDate, page, limit, includeCash: !!(req.user && req.user.canAccessCash) }),
     ]);
     if (!party) return res.status(404).json({ error: partyType + ' not found', code: 'PARTY_NOT_FOUND' });
-    const { buildPartyLedger } = require('../../services/partyLedgerService');
-    const ledger = buildPartyLedger({ partyType, partyId, invoices, payments, notes, from: fromDate, to: toDate, page, limit, includeCash: !!(req.user && req.user.canAccessCash) });
     return res.json({ party: { id: String(party._id), name: party.company || party.name || '' }, ...ledger });
   } catch (error) {
     logger.error('Party ledger failed:', error);

@@ -1,6 +1,6 @@
 {
   "list": {
-    "total": 25,
+    "total": 23,
     "per": {
       "routes/crm/medicalReps/attendance.js": 1,
       "routes/crm/medicalReps/expenses.js": 1,
@@ -10,7 +10,7 @@
       "routes/crm/mrIncentives.js": 1,
       "routes/finance/creditNotes.js": 1,
       "routes/finance/financialReports.js": 1,
-      "routes/finance/payments.js": 7,
+      "routes/finance/payments.js": 5,
       "routes/operations/dispatches.js": 1,
       "routes/operations/stockMovements.js": 1,
       "routes/portal/portal.js": 2,
