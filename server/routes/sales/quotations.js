@@ -65,7 +65,7 @@ router.get('/', authorize('quotation:view'), async (req, res) => {
 
     const window = { page, limit, skip: (page - 1) * limit, paginated: hasPagination };
     const [items, total] = await Promise.all([
-      Quotation.find(filter).sort({ date: -1, createdAt: -1 }).skip(window.skip).limit(window.limit).lean(),
+      Quotation.find(filter).sort({ date: -1, createdAt: -1, _id: -1 }).skip(window.skip).limit(window.limit).lean(),
       Quotation.countDocuments(filter),
     ]);
     sendList(res, { items, total, window });

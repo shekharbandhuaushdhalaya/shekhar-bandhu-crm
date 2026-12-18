@@ -83,7 +83,7 @@ router.get('/:mrId/coverage', authorize('mr:view'), requireMrParamScope('mrId'),
   const from=req.query.from?new Date(req.query.from):new Date(new Date().getFullYear(),new Date().getMonth(),1), to=req.query.to?new Date(req.query.to):new Date();
   const [assignments,visits]=await Promise.all([
    MrAssignment.find({mrId:{$eq:req.params.mrId},isActive:true}).lean(),
-   MrVisit.find({mrId:{$eq:req.params.mrId},date:{$gte:from,$lte:to},status:{$ne:'cancelled'}}).lean()
+   MrVisit.find({mrId:{$eq:req.params.mrId},date:{$gte:from,$lte:to},status:{$ne:'cancelled'}}).limit(500).lean()
   ]);
   const visited=new Set(visits.map(v=>String(v.doctorId||v.doctorName||'')).filter(Boolean));
   const byPriority={A:{assigned:0,visited:0},B:{assigned:0,visited:0},C:{assigned:0,visited:0},normal:{assigned:0,visited:0}};

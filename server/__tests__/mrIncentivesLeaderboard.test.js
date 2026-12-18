@@ -36,6 +36,7 @@ const MR_B = '507f1f77bcf86cd799439022';
 function queryWithLean(value) {
   return {
     select() { return this; },
+    limit() { return this; },
     lean: jest.fn().mockResolvedValue(value)
   };
 }

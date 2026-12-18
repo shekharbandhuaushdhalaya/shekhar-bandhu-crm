@@ -306,3 +306,23 @@ Never cap a list that a client sums. The dashboard derives purchase and sales to
 `/invoices/sales` and `/invoices/purchases`, so both still answer in full; the fix is a summary endpoint that
 sums in the database, not a smaller page.
 
+## Unbounded reads
+
+`scripts/measure-unbounded-reads.js` counts `.find()` on collections that grow with every transaction. Run it
+with `--list` to see each site. Two buckets, and they are not interchangeable:
+
+- **list** — the endpoint returns the rows, so a cap is the fix. This bucket is empty and a test asserts it
+  stays empty: window the read, do not add a baseline entry.
+- **totals** — the handler reduces the rows, so a cap returns a smaller, wrong number with no error. The fix is
+  to move the sum into the database, as `partyLedgerPipeline` and `invoiceAgingPipeline` do.
+
+Markers, on the line above the `find`:
+
+- `// unbounded-ok: <reason>` — not actually unbounded (ids from the page above, a single document's children).
+  Leaves the count entirely.
+- `// totals-ok: <reason>` — a totals read whose reduction happens in a service, so the shape test cannot see
+  it. Keeps it in the totals count.
+
+When a list is windowed, its sort must end with `_id`. Sorting by a non-unique key lets `$skip`/`$limit` put a
+row on two pages or on none, and nothing reports it.
+

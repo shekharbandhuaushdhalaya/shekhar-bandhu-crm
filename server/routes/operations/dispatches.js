@@ -106,7 +106,7 @@ router.get('/', authorize('dispatch:view'), async (req, res) => {
       { challanNo: safeSearch }, { lrNo: safeSearch }, { trackingId: safeSearch },
     ]; }
     const [items, total] = await Promise.all([
-      Dispatch.find(filter).sort({ createdAt: -1 }).skip(window.skip).limit(window.limit).lean(),
+      Dispatch.find(filter).sort({ createdAt: -1, _id: -1 }).skip(window.skip).limit(window.limit).lean(),
       Dispatch.countDocuments(filter),
     ]);
     res.set('X-Total-Count', String(total));

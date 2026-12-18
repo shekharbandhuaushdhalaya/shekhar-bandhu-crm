@@ -30,7 +30,7 @@ router.get('/', authorize('stockmovement:view'), async (req, res) => {
     const window = readListWindow(req, res, { defaultLimit: 30, maxLimit: 100 });
     if (!window) return;
     const [items, total] = await Promise.all([
-      StockMovement.find(filter).sort({ createdAt: -1 }).skip(window.skip).limit(window.limit).lean(),
+      StockMovement.find(filter).sort({ createdAt: -1, _id: -1 }).skip(window.skip).limit(window.limit).lean(),
       StockMovement.countDocuments(filter),
     ]);
     sendList(res, { items, total, window });

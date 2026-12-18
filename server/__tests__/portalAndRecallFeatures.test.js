@@ -192,20 +192,24 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
 
       Challan.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([{ _id: 'challan_1', challanNo: 'CH-0001' }])
+          limit: jest.fn().mockReturnValue({
+            lean: jest.fn().mockResolvedValue([{ _id: 'challan_1', challanNo: 'CH-0001' }])
+          })
         })
       });
 
       Dispatch.find.mockReturnValue({
         sort: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([{
-            _id: 'disp_1',
-            challanId: 'challan_1',
-            transporter: 'VRL Logistics',
-            vehicleNo: 'UP65-AT-1234',
-            status: 'in_transit',
-            dispatchDate: new Date('2026-09-01')
-          }])
+          limit: jest.fn().mockReturnValue({
+            lean: jest.fn().mockResolvedValue([{
+              _id: 'disp_1',
+              challanId: 'challan_1',
+              transporter: 'VRL Logistics',
+              vehicleNo: 'UP65-AT-1234',
+              status: 'in_transit',
+              dispatchDate: new Date('2026-09-01')
+            }])
+          })
         })
       });
 

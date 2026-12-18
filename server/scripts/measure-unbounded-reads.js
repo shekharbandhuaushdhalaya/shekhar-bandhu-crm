@@ -26,6 +26,13 @@ function isBounded(statement) {
   return /\.limit\(|\.skip\(|unbounded-ok:/.test(statement);
 }
 
+// A handler that hands its rows to a service which reduces them has no `.reduce(`
+// of its own, so the shape test above cannot see it. `totals-ok:` says so
+// explicitly and keeps the site in the totals count.
+function isTotalsMarked(statement) {
+  return /totals-ok:/.test(statement);
+}
+
 // A handler that reduces, loops or sums the rows it read is a *totals* site:
 // capping the read there would not shorten a list, it would change the answer.
 // The test is handler-level, so it over-counts — a handler with both a list read
@@ -46,6 +53,7 @@ function handlerBounds(text) {
 function measure() {
   const counts = {};
   const buckets = { list: {}, totals: {} };
+  const sites = [];
   for (const file of listRouteFiles(ROUTES_DIR)) {
     const text = fs.readFileSync(file, 'utf8');
     const bounds = handlerBounds(text);
@@ -66,15 +74,23 @@ function measure() {
         count += 1;
         const handlerStart = bounds.filter(index => index < match.index).pop() ?? 0;
         const handlerEnd = bounds.find(index => index > match.index) ?? text.length;
-        if (isTotalsHandler(text.slice(handlerStart, handlerEnd))) totalsCount += 1;
+        const totals = isTotalsMarked(statement) || isTotalsMarked(previousLine) ||
+          isTotalsHandler(text.slice(handlerStart, handlerEnd));
+        if (totals) totalsCount += 1;
         else listCount += 1;
+        sites.push({
+          file: rel,
+          line: text.slice(0, match.index).split('\n').length,
+          bucket: totals ? 'totals' : 'list',
+          statement: statement.replace(/\s+/g, ' ').slice(0, 120),
+        });
       }
     }
     if (count > 0) counts[rel] = count;
     if (listCount > 0) buckets.list[rel] = listCount;
     if (totalsCount > 0) buckets.totals[rel] = totalsCount;
   }
-  return { counts, buckets };
+  return { counts, buckets, sites };
 }
 
 function summarise(bucket) {
@@ -82,7 +98,7 @@ function summarise(bucket) {
 }
 
 if (require.main === module) {
-  const { counts, buckets } = measure();
+  const { counts, buckets, sites } = measure();
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
   const list = summarise(buckets.list);
   const totals = summarise(buckets.totals);
@@ -98,6 +114,11 @@ if (require.main === module) {
     process.stdout.write(`  returns a list, cap is the fix: ${list}\n`);
     process.stdout.write(`  computes a total, cap would be wrong: ${totals}\n`);
     for (const [file, n] of Object.entries(counts)) process.stdout.write(`  ${n}\t${file}\n`);
+    if (process.argv.includes('--list')) {
+      for (const site of sites.filter(entry => entry.bucket === 'list')) {
+        process.stdout.write(`  [list] ${site.file}:${site.line}  ${site.statement}\n`);
+      }
+    }
   }
 }
 

@@ -1,20 +1,10 @@
 {
   "list": {
-    "total": 13,
-    "per": {
-      "routes/crm/medicalReps/fieldOps.js": 1,
-      "routes/crm/mrFieldIntelligence.js": 1,
-      "routes/crm/mrIncentives.js": 1,
-      "routes/finance/creditNotes.js": 1,
-      "routes/finance/financialReports.js": 1,
-      "routes/finance/payments.js": 3,
-      "routes/portal/portal.js": 2,
-      "routes/sales/salesFlex.js": 1,
-      "routes/sales/salesIntelligence.js": 2
-    }
+    "total": 0,
+    "per": {}
   },
   "totals": {
-    "total": 51,
+    "total": 54,
     "per": {
       "routes/analytics/analytics.js": 6,
       "routes/analytics/demandForecasting.js": 2,
@@ -24,6 +14,7 @@
       "routes/crm/medicalReps/roi.js": 3,
       "routes/crm/mrFieldIntelligence.js": 6,
       "routes/finance/financialReports.js": 4,
+      "routes/finance/payments.js": 3,
       "routes/finance/tally.js": 2,
       "routes/finance/tdsTcs.js": 1,
       "routes/manufacturing/batchTrace.js": 3,

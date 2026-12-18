@@ -2480,3 +2480,47 @@ asks the report to sort by `b90_plus` and takes the answer as given.
 
 66 → 64 (13 list + 51 totals).
 
+## W51 — the list bucket reaches zero
+
+Thirteen list reads left after W50. They needed four different answers, and one of them was not a
+performance problem at all.
+
+### The four answers
+
+1. **Already scoped, just not capped.** One rep's day (`fieldOps`), one rep's range
+   (`mrFieldIntelligence`), one rep's incentive period (`mrIncentives`), one order's challans and their
+   dispatches (`portal`). These are bounded by what the screen asked for, not by the collection — they got an
+   explicit `.limit()`.
+2. **Bounded by the request itself.** `creditNotes` and `financialReports` read invoices by
+   `_id: { $in: ids }` where the ids came from the page above. They carry `unbounded-ok:` with that reason.
+3. **Totals reads wearing a list's clothes.** The two reconciliations in `payments` read every invoice and
+   payment because a reconciliation that skips rows is not a reconciliation — and they reduce inside
+   `reconcilePartyBalances`, so the shape test could not see it. They carry a new marker, `totals-ok:`, which
+   keeps them in the totals count instead of exempting them. An exemption would have hidden a real risk.
+4. **Actually a list.** `/sales-intelligence/collections` read every open invoice to add up four buckets and
+   hand back the whole list — a list nobody renders: the screen only shows the buckets and the promises. It is
+   now a `$facet` (buckets over every invoice, rows as a page), parity-tested against the JS it replaced.
+
+### The bug the paging test found
+
+`/collections` sorts by `{ dueDate: 1, date: 1 }`. Two invoices sharing a due date have no defined order, so
+`$skip`/`$limit` can put the same row on two pages or on neither. It never mattered while the whole list came
+back in one response. The test that asserts page two does not overlap page one failed immediately.
+
+Every windowed list now ends its sort with `_id`, so the order is total. That includes the W49 endpoints, whose
+inherited `{ date: -1 }` sorts had the same latent problem.
+
+### Two behaviours preserved rather than fixed
+
+- The ageing bucket rule counts a **not-yet-due** invoice in `days1to30` (`days` is negative, and `days <= 30`
+  is true). Preserved exactly, because it is a number on a screen and changing it is the owner's call.
+- `/collections` keeps a zero-amount invoice falling through to `nettTotal` (`amount || nettTotal` treats `0`
+  as absent). Same reasoning.
+
+Both are flagged here so the next reader does not "fix" them silently in either direction.
+
+### The number
+
+64 → 54: **0 list + 54 totals**. The list bucket is now empty and the ratchet test asserts it stays empty
+rather than comparing against a baseline — a new list read fails, it cannot quietly join a count.
+

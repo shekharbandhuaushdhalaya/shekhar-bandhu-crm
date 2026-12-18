@@ -36,6 +36,13 @@ describe('unbounded read ratchet', () => {
     });
   }
 
+  test('the list bucket is empty and stays empty', () => {
+    // Every list read on a growing collection is now windowed or carries a
+    // reason. This is the end state, not a target: a new list read fails here
+    // rather than quietly joining a baseline.
+    expect(measure().sites.filter(site => site.bucket === 'list')).toEqual([]);
+  });
+
   test('the totals bucket is the one a cap would break', () => {
     const { buckets } = measure();
     // A guard on the classifier, not on the code: if it ever filed everything as
@@ -43,6 +50,7 @@ describe('unbounded read ratchet', () => {
     expect(summarise(buckets.totals)).toBeGreaterThan(40);
     expect(buckets.totals['routes/sales/salesFlex.js']).toBeGreaterThan(0);
     expect(buckets.totals['routes/analytics/analytics.js']).toBeGreaterThan(0);
-    expect(buckets.list['routes/finance/payments.js']).toBeGreaterThan(0);
+    // Reconciliation reads every movement on purpose and reduces in a service.
+    expect(buckets.totals['routes/finance/payments.js']).toBeGreaterThan(0);
   });
 });

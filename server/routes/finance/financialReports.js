@@ -71,6 +71,7 @@ router.get('/net-sales-reconciliation', authorize('report:view'), async (req, re
     ])];
     const returnNoteIds = [...new Set(returns.map(item => item.creditNoteId).filter(Boolean).map(String))];
     const [linkedInvoices, returnCreditNotes, cumulative] = await Promise.all([
+      // unbounded-ok: $in over the invoice ids of the returns and notes in this report range.
       linkedIds.length ? Invoice.find({ _id: { $in: linkedIds } }).select('type isFinalized status currency amount').lean() : [],
       returnNoteIds.length ? CreditNote.find({ _id: { $in: returnNoteIds } }).select('type partyType status invoiceId totalAmount').lean() : [],
       linkedIds.length ? CreditNote.aggregate([

@@ -133,7 +133,7 @@ router.get('/', authorize('order:view'), async (req, res) => {
     }
     const window = { page, limit, skip: (page - 1) * limit, paginated: paginate };
     const [orders, total] = await Promise.all([
-      Order.find(filter).sort({ createdAt: -1 }).skip(window.skip).limit(window.limit).lean(),
+      Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip(window.skip).limit(window.limit).lean(),
       Order.countDocuments(filter),
     ]);
     const data = await enrichOrders(orders);

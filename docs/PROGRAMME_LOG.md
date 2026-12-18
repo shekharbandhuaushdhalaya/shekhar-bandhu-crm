@@ -1538,3 +1538,15 @@ balances; it now asks for the five most overdue.
 
 Ratchet 66 -> 64.
 
+## W51 — the list bucket reaches zero
+
+The last thirteen list reads: five were already scoped and got an explicit cap, two were bounded by ids from
+the page above and carry a reason, three reduce in a service and got a new `totals-ok:` marker that keeps them
+in the totals count, and one - `/sales-intelligence/collections` - was a real list nobody renders, now a
+`$facet` with parity tests.
+
+The paging test found a bug that had been latent since the endpoints started paging: sorting by a non-unique
+key means `$skip`/`$limit` can drop or duplicate rows across pages. Every windowed sort now ends with `_id`.
+
+Ratchet 64 -> 54, list bucket 0.
+

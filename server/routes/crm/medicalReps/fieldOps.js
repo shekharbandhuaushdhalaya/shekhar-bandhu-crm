@@ -252,7 +252,7 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrParamScope()
     // These report components are independent once MR access/existence is confirmed.
     const [log, visits, plannedDoctors] = await Promise.all([
       MrDailyLog.findOne({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean(),
-      MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).lean(),
+      MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).limit(500).lean(),
       Doctor.find({ assignedMrId: req.params.mrId, preferredVisitDay: dayOfWeekStr }).lean()
     ]);
     const totalPlanned = plannedDoctors.length;

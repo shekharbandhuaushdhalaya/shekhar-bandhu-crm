@@ -39,7 +39,7 @@ router.get('/:mrId/visits', authorize('mr:view'), requireMrParamScope(), async (
     const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
     const legacyLimit = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 100));
     // The window sits on the find itself, so no path can read the whole collection.
-    let query = MrVisit.find(filter).sort({ date: -1, 'checkIn.time': -1 }).limit(hasPagination ? limitNum : legacyLimit);
+    let query = MrVisit.find(filter).sort({ date: -1, 'checkIn.time': -1, _id: -1 }).limit(hasPagination ? limitNum : legacyLimit);
     query = query.populate('sampleDetails.productId', 'name sku');
     if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
     const items = await query.lean();

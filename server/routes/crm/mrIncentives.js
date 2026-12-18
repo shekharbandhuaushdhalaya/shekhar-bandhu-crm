@@ -111,7 +111,7 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrRecordScope(Medica
         mrId: { $eq: req.params.mrId },
         date: { $gte: period.startDate, $lte: period.endDate },
         status: { $ne: 'cancelled' }
-      }).lean(),
+      }).limit(500).lean(),
       getMRInvoicedSalesSummary({
         mrIds: [req.params.mrId],
         startDate: period.startDate,

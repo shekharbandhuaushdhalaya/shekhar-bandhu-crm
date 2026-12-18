@@ -35,7 +35,7 @@ router.get('/:mrId/expenses', authorize('mr:view'), requireMrParamScope(), async
     const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
         const legacyLimit = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 100));
     // The window sits on the find itself, so no path can read the whole collection.
-    let query = MrExpense.find(filter).sort({ date: -1 }).populate('approvedBy', 'name').populate('reversedBy', 'name').limit(hasPagination ? limitNum : legacyLimit);
+    let query = MrExpense.find(filter).sort({ date: -1, _id: -1 }).populate('approvedBy', 'name').populate('reversedBy', 'name').limit(hasPagination ? limitNum : legacyLimit);
     if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
     const items = await query.lean();
     if (!hasPagination) return res.json(items);

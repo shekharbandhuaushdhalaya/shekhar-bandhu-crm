@@ -68,8 +68,10 @@ router.get('/reconciliation/party-balances', authorize('payment:view'), async (r
     const [customers, vendors, invoices, payments, notes] = await Promise.all([
       Customer.find({}).select('_id regularBalance cashBalance').lean(),
       Vendor.find({}).select('_id regularBalance cashBalance').lean(),
+      // totals-ok: reconciliation compares every movement against the stored balance.
       Invoice.find({ isFinalized: true, type: { $in: ['sale', 'purchase'] } })
         .select('_id type customerId vendorId amount mode isFinalized').lean(),
+      // totals-ok: the same reconciliation, over every payment.
       Payment.find({ status: { $ne: 'reversed' } })
         .select('partyType partyId type amount mode status').lean(),
       CreditNote.find({ status: 'finalized' })
@@ -111,6 +113,7 @@ router.get('/reconciliation', authorize('payment:view'), async (req, res) => {
     const match = { status: { $ne: 'reversed' }, date: { $gte: from, $lte: to } };
     if (!req.user || !req.user.canAccessCash) match.mode = 'regular';
 
+    // totals-ok: allocated within the requested period, then reduced per invoice.
     const payments = await Payment.find(match)
       .select('_id amount status unallocatedAmount allocations')
       .lean();
@@ -220,7 +223,7 @@ router.get('/', authorize('payment:view'), async (req, res) => {
     const window = readListWindow(req, res, { defaultLimit: 50, maxLimit: 100 });
     if (!window) return;
     const [items, total, totals] = await Promise.all([
-      Payment.find(filter).sort({ date: -1, createdAt: -1 }).skip(window.skip).limit(window.limit).lean(),
+      Payment.find(filter).sort({ date: -1, createdAt: -1, _id: -1 }).skip(window.skip).limit(window.limit).lean(),
       Payment.countDocuments(filter),
       Payment.aggregate([{ $match: filter }, { $group: { _id: '$type', amount: { $sum: '$amount' } } }]),
     ]);
