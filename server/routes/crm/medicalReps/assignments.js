@@ -46,7 +46,7 @@ router.post('/:mrId/assignments', authorize('mr:edit'), requireMrParamScope(), i
   try {
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
-    const assignment = await MrAssignment.create({ mrId: req.params.mrId, ...req.body });
+    const assignment = await MrAssignment.create({ mrId: req.params.mrId, ...req.validatedBody });
     if (req.io) req.io.emit('medrep_updated', { type: 'assignment_created', mrId: req.params.mrId, id: assignment._id });
     res.status(201).json(assignment);
   } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' }); }
@@ -57,7 +57,7 @@ router.put('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordSc
     if (typeof req.params.assignmentId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.assignmentId)) return res.status(400).json({ error: 'Invalid assignment identifier' });
     const assignment = await MrAssignment.findById(new mongoose.Types.ObjectId(req.params.assignmentId));
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
-    Object.assign(assignment, req.body);
+    Object.assign(assignment, req.validatedBody);
     await assignment.save();
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
     res.json(assignment);

@@ -224,4 +224,17 @@ describe('validate middleware partial updates', () => {
     expect(req.body.price).toBe(0);
     expect(req.body.category).toBe('General');
   });
+
+  test('exposes the parsed payload as validatedBody so a handler can forward it', async () => {
+    const req = { method: 'POST', body: { name: 'New Product', sku: 'NEW-1', injected: 'field' } };
+    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+    const next = jest.fn();
+
+    await validate(schema)(req, res, next);
+
+    // A handler that spreads a whole payload into a model reads this, so the
+    // mass-assignment ratchet can tell a parsed spread from an unparsed one.
+    expect(req.validatedBody).toBe(req.body);
+    expect(req.validatedBody).not.toHaveProperty('injected');
+  });
 });
