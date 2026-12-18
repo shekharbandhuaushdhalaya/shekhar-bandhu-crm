@@ -422,7 +422,7 @@ export function useProfileWorkspace({ prefill }: { prefill: ProfileWorkspacePref
     <View style={styles.formContainer}>
       <View style={[styles.card, { padding: Spacing.lg }]}>
         <View style={styles.profileHeaderRow}>
-          <View style={styles.rowCenterSm}>
+          <View style={styles.rowCenterTight}>
             <Ionicons name="business-outline" size={20} color={colors.primary} />
             <Text style={styles.h3Strong}>Manufacturing Facilities & Units</Text>
           </View>
@@ -436,7 +436,7 @@ export function useProfileWorkspace({ prefill }: { prefill: ProfileWorkspacePref
             {manufacturingUnits.map(unit => (
               <View key={unit._id} style={styles.formCard}>
                 <View style={styles.profileRowBetween}>
-                  <View style={styles.rowCenterSm}>
+                  <View style={styles.rowCenterTight}>
                     <Text style={styles.bodyStrong}>{unit.name}</Text>
                     {unit.code ? (
                       <View style={styles.accentPill}>
@@ -444,7 +444,7 @@ export function useProfileWorkspace({ prefill }: { prefill: ProfileWorkspacePref
                       </View>
                     ) : null}
                   </View>
-                  <View style={styles.rowCenterSm}>
+                  <View style={styles.rowCenterTight}>
                     <View style={styles.successPill}>
                       <Text style={styles.eyebrowColorSuccess}>Operational</Text>
                     </View>

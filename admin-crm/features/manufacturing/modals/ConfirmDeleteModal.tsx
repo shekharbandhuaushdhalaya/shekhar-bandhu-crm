@@ -79,10 +79,10 @@ export default function ConfirmDeleteModal({
               ) : null}
               
               <View style={styles.inlineRowSpaced}>
-                <Text style={styles.secondaryCaption}>
+                <Text style={styles.captionSecondary}>
                   Category: <Text style={styles.primaryText}>{rawMaterial.category || 'Herb'}</Text>
                 </Text>
-                <Text style={styles.secondaryCaption}>
+                <Text style={styles.captionSecondary}>
                   Stock Qty: <Text style={[styles.qty, isBlocked ? styles.qtyBlocked : styles.qtyOk]}>
                     {stock} {rawMaterial.unit || 'kg'}
                   </Text>

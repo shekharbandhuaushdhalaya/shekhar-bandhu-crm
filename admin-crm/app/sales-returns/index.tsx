@@ -241,7 +241,7 @@ export default function SalesReturnsPage() {
           <View style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.bg.secondary } : null]}>
             <View style={styles.row}>
               <View style={styles.flexFill}>
-                <Text style={styles.cardTitle}>{row.returnNo}</Text>
+                <Text style={styles.bodyStrong}>{row.returnNo}</Text>
                 <Text style={styles.muted}>Challan {row.challanNo || '—'} · {row.customerName || 'Customer'}</Text>
               </View>
               <Text style={[styles.status, row.status === 'posted' ? styles.statusPosted : null]}>{String(row.status || '').toUpperCase()}</Text>
@@ -299,7 +299,7 @@ export default function SalesReturnsPage() {
           },
         ]}
       >
-        <View style={styles.padLg}>
+        <View style={styles.modalBody}>
           {modal === 'create' ? (
             <>
               {!selectedChallan ? (

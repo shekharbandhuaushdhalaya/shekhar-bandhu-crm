@@ -220,7 +220,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: Spacing.xs }}>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
-          <Text style={styles.legendText}>Sales revenue</Text>
+          <Text style={styles.captionSecondary}>Sales revenue</Text>
         </View>
       </View>
     </View>

@@ -4,7 +4,6 @@ import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Bold, Sem
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
 
-  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
 
   formGroup: { marginBottom: Spacing.lg },
   groupLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
@@ -71,7 +70,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   suggestionEmptyText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center' },
   suggestionAddText: { ...Typography.caption, color: colors.primary, textAlign: 'center', ...Bold },
   unitBadge: { position: 'absolute', right: 5, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 0.5, borderColor: withAlpha(colors.primary, 0.188) },
-  primaryEyebrow: { ...Typography.eyebrow, color: colors.primary },
   lineTotalCell: { width: 120, justifyContent: 'center', alignItems: 'flex-end', paddingRight: Spacing.xs },
   removeLineButton: { width: 36, height: 36, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' },
   sectionSpacer: { marginTop: Spacing.lg, marginBottom: Spacing.md },
@@ -82,7 +80,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   fieldLabelSpaced: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm, marginTop: Spacing.xs },
   fieldRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
   formRow: { flexDirection: 'row', gap: Spacing.md },
-  stateScreen: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.xl },
   headingSpaced: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
   mutedHintCentered: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   successPill: {
@@ -97,7 +94,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
               gap: Spacing.xs
             },
  eyebrowColorSuccessFontWeight600: { ...Typography.eyebrow, color: colors.success },
-  mtComfortable: { marginTop: Spacing.xl },
   flex35: { flex: 3.5 },
   eyebrowSpaced: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xs },
   sectionDivider: { gap: Spacing.sm, marginVertical: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.lg },
@@ -105,8 +101,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailActions: { gap: Spacing.sm, marginTop: Spacing.xs },
   metaBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
   rowGrowSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1, marginRight: Spacing.sm },
-  bodySmPrimaryStrong: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-  paddingXs: { padding: Spacing.xs },
   captionItalic: { ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginTop: Spacing.xs },
   chipWrapSpaced: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
   captionCentered: { ...Typography.caption, color: colors.text.secondary, alignSelf: 'center', paddingHorizontal: Spacing.sm },
@@ -133,7 +127,4 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemRowEven: { backgroundColor: 'transparent' },
   itemRowOdd: { backgroundColor: colors.bg.primary },
   itemNameCell: { flex: 1, position: 'relative' },
-
-  overdueLabel: { ...Typography.bodySm, ...Semibold },
- modeFilterLabel: { ...Typography.bodySm, color: colors.text.primary },
 });

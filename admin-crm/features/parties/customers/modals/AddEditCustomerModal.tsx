@@ -318,7 +318,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
               {([{ value: 'b2c', label: 'B2C · individual', icon: 'person-outline' }, { value: 'b2b', label: 'B2B · business', icon: 'business-outline' }] as const).map(option => (
                 <TouchableOpacity key={option.value} onPress={() => { setCustomerSegment(option.value); if (option.value === 'b2c') { setCustomerType('cash'); setRecordTracking('cash_ledger'); } else { setCustomerType('gst'); setRecordTracking('invoice_ledger'); } }} style={[styles.typeSelectorBtn, { borderColor: customerSegment === option.value ? colors.primary : colors.border, backgroundColor: customerSegment === option.value ? withAlpha(colors.primary, 0.078) : colors.bg.card }]}>
                   <Ionicons name={option.icon} size={16} color={customerSegment === option.value ? colors.primary : colors.text.muted} />
-                  <Text style={[styles.typeSelectorText, { color: customerSegment === option.value ? colors.primary : colors.text.secondary }]}>{option.label}</Text>
+                  <Text style={[styles.bodySmSemibold, { color: customerSegment === option.value ? colors.primary : colors.text.secondary }]}>{option.label}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -353,7 +353,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
                     }}
                   >
                     <Ionicons name="business-outline" size={16} color={customerType === 'gst' ? colors.primary : colors.text.muted} />
-                    <Text style={[styles.typeSelectorText, { color: customerType === 'gst' ? colors.primary : colors.text.secondary }]}>
+                    <Text style={[styles.bodySmSemibold, { color: customerType === 'gst' ? colors.primary : colors.text.secondary }]}>
                       GST Registered
                     </Text>
                   </TouchableOpacity>
@@ -368,7 +368,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
                     }}
                   >
                     <Ionicons name="cash-outline" size={16} color={customerType === 'cash' ? colors.warning : colors.text.muted} />
-                    <Text style={[styles.typeSelectorText, { color: customerType === 'cash' ? colors.warning : colors.text.secondary }]}>
+                    <Text style={[styles.bodySmSemibold, { color: customerType === 'cash' ? colors.warning : colors.text.secondary }]}>
                       Cash / Unregistered
                     </Text>
                   </TouchableOpacity>
@@ -389,7 +389,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
                     onPress={() => setRecordTracking('invoice_ledger')}
                   >
                     <Ionicons name="receipt-outline" size={16} color={recordTracking === 'invoice_ledger' ? colors.primary : colors.text.muted} />
-                    <Text style={[styles.typeSelectorText, { color: recordTracking === 'invoice_ledger' ? colors.primary : colors.text.secondary }]}>
+                    <Text style={[styles.bodySmSemibold, { color: recordTracking === 'invoice_ledger' ? colors.primary : colors.text.secondary }]}>
                       GST / Regular Invoice Ledger {customerType === 'cash' ? '(Disabled)' : ''}
                     </Text>
                   </TouchableOpacity>
@@ -401,7 +401,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
                     onPress={() => setRecordTracking('cash_ledger')}
                   >
                     <Ionicons name="wallet-outline" size={16} color={recordTracking === 'cash_ledger' ? colors.warning : colors.text.muted} />
-                    <Text style={[styles.typeSelectorText, { color: recordTracking === 'cash_ledger' ? colors.warning : colors.text.secondary }]}>
+                    <Text style={[styles.bodySmSemibold, { color: recordTracking === 'cash_ledger' ? colors.warning : colors.text.secondary }]}>
                       Cash / Challan Ledger
                     </Text>
                   </TouchableOpacity>

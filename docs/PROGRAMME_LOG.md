@@ -1439,3 +1439,20 @@ That is the actual defect this phase fixed: a roadmap that points at finished wo
 Verification: `tsc` clean, `eslint` clean, `dead-exports` none, `hand-chip` 0, `labelled-action-button` 0,
 `dead-style-key` 0, Jest 370 pass.
 
+## W43 — the duplication had collected in one file
+
+Finding #3 said 124 style keys were declared in three or more sheets. Measuring it again, the keys were not
+spread across screens: `constants/commonStyles.ts` had grown a name per screen, so six names resolved to
+`bodySm + Semibold + primary`. Nothing looked wrong, because `useStyles` merges that sheet under every screen
+sheet — the aliases were invisible by construction.
+
+Deleted rather than restyled: 51 aliases folded into 25 role names, and 155 local declarations in 26 sheets
+that were byte-identical to a key already merged underneath them. `commonStyles` went from 184 keys to 136.
+Two names that meant different things on different screens (`primaryText`, `cardTitle`) were resolved by
+deleting the common definition and letting `tsc` name the eight files that depended on it.
+
+Two tests now fail on a second name for an existing body, or on a sheet re-declaring a common style.
+
+Verification: `tsc` clean, `eslint` clean, `dead-exports` none, conformance 0 except `hand-search-panel` (2,
+baselined), Jest 372 pass.
+

@@ -60,7 +60,7 @@ export default function LeadsScreen() {
   return (
     <Screen>
 
-      {shownError && contacts.length > 0 ? <View style={styles.contactsErrorRow}><Text accessibilityRole="alert" style={styles.colorDanger}>{shownError}</Text><WorkspaceButton label="Retry" onPress={reload} variant="ghost" style={styles.alignSelfFlexstartPaddingHorizontal0} /></View> : null}
+      {shownError && contacts.length > 0 ? <View style={styles.contactsErrorRow}><Text accessibilityRole="alert" style={styles.dangerText}>{shownError}</Text><WorkspaceButton label="Retry" onPress={reload} variant="ghost" style={styles.alignSelfFlexstartPaddingHorizontal0} /></View> : null}
       {/* Summary Bar */}
       <View style={styles.summaryBar}>
         <View style={styles.summaryItem}>

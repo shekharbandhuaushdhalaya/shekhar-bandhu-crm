@@ -41,8 +41,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: { ...Typography.h3, ...Semibold, color: colors.primary },
-  doctorName: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  catBadgeText: { ...Typography.eyebrow },
   specText: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   iconBtn: {
     width: 28,
@@ -139,7 +137,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   actionGroup: { flexDirection: 'row', gap: Spacing.xs },
   tagsRow: { marginTop: Spacing.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   tagChip: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
-  primaryCaption: { ...Typography.caption, color: colors.primary },
   centeredBox: { padding: Spacing.md, alignItems: 'center' },
   amountColumn: { alignItems: 'flex-end', width: 140 },
   mutedNote: { marginTop: Spacing.sm, color: colors.text.muted },
@@ -148,12 +145,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   doctorCardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   warningNote: { borderWidth: 1, borderColor: withAlpha(colors.warning, 0.251), padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
   warningStrong: { ...Typography.bodySm, color: colors.warning, ...Semibold },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   listRow: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, gap: 5 },
   listRowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   listBody: { padding: Spacing.xxl },
   footerActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
-  fixedBox: { flexGrow: 0, flexShrink: 0 },
   notesInput: { height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }
 });
 

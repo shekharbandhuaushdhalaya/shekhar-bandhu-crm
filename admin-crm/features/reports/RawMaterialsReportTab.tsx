@@ -64,7 +64,7 @@ export default function RawMaterialsReportTab({
                     <View style={styles.iconBadge}>
                       <Ionicons name="leaf" size={20} color={colors.success} />
                     </View>
-                    <View style={styles.flexFill2}>
+                    <View style={styles.flexFill}>
                       <Text style={styles.sectionCardTitle}>Raw materials stock report</Text>
                       <Text style={styles.sectionCardSubtitle}>Live inventory, batch register & expiry alerts</Text>
                     </View>
@@ -116,7 +116,7 @@ export default function RawMaterialsReportTab({
                     <View style={styles.iconBadge}>
                       <Ionicons name="warning" size={20} color={colors.danger} />
                     </View>
-                    <View style={styles.flexFill2}>
+                    <View style={styles.flexFill}>
                       <Text style={[styles.sectionCardTitle, { color: colors.danger }]}>
                         Expiry Alerts — {expiryAlerts.length} Batch{expiryAlerts.length > 1 ? 'es' : ''} Expiring Within 90 Days
                       </Text>
@@ -140,7 +140,7 @@ export default function RawMaterialsReportTab({
                         ]}
                       >
                         <View style={[styles.expiryDot, { backgroundColor: isCritical ? colors.danger : colors.warning }]} />
-                        <View style={styles.flexFill2}>
+                        <View style={styles.flexFill}>
                           <Text style={styles.expiryMaterialName}> {rmName}</Text>
                           <Text style={styles.expiryBatchInfo}>
                             Batch: <Text style={styles.fontWeight600}>{alert.batchNo}</Text>
@@ -260,8 +260,8 @@ export default function RawMaterialsReportTab({
                     {filteredMaterials.length > 0 && (
                       <View style={[styles.rmSummaryRow, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), borderTopWidth: 2, borderTopColor: colors.primary }]}>
                         <Text style={styles.reportCellEmphasis}>TOTAL</Text>
-                        <Text style={styles.flexFill2} />
-                        <Text style={styles.flexFill2} />
+                        <Text style={styles.flexFill} />
+                        <Text style={styles.flexFill} />
                         <Money
                           value={totalStockValue}
                           decimals={{ min: 0, max: 0 }}
@@ -340,7 +340,7 @@ export default function RawMaterialsReportTab({
                                 decimals={{ min: 0, max: 0 }}
                                 style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]}
                               />
-                              <View style={styles.flexFill2}>
+                              <View style={styles.flexFill}>
                                 {expDate ? (
                                   <>
                                     <Text style={[styles.rmTd, { color: isCritical ? colors.danger : isNearExpiry ? colors.warning : colors.text.muted, ...(isNearExpiry ? Bold : Regular) }]}>

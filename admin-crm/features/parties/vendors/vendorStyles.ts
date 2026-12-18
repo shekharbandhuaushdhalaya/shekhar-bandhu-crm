@@ -6,15 +6,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Text styles
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
-  monoText: { ...Typography.bodySm, color: colors.text.secondary },
-  balanceText: { ...Typography.body, ...Semibold },
 
   // Action button (text + icon)
 
   // Modals
-  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
-  infoSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.sm, marginTop: Spacing.md, marginBottom: Spacing.xs },
-  infoSectionTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.muted },
   infoIcon: { width: 22, textAlign: 'center' },
  infoLabel: { ...Typography.eyebrow, color: colors.text.muted },
   infoValue: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
@@ -25,7 +20,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   trackingRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs },
   typeSelectorBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  typeSelectorText: { ...Typography.bodySm, ...Semibold },
 
   // Ledger modal
   ledgerTable: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.xxl },
@@ -35,7 +29,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Avatar styles
   avatarCircle: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  avatarCircleText: { ...Typography.bodySm, ...Semibold },
 
   // GSTIN Pill Badge
   gstinBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.125), alignSelf: 'flex-start' },
@@ -48,13 +41,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   vendorHintCentered: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   vendorListRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
-  flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
   countBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginLeft: Spacing.sm },
   paddingVerticalAiryCenter: { paddingVertical: Spacing.lg, alignItems: 'center' },
   vendorSummary: { gap: Spacing.md, marginTop: Spacing.sm },
-  mtComfortable: { marginTop: Spacing.xl },
   marginVerticalCompact: { marginVertical: Spacing.md },
-  gapSm: { gap: Spacing.sm },
   outlineChip: { alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
   bodySmPrimaryAccent: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   vendorContacts: { gap: Spacing.sm, marginTop: Spacing.sm },
@@ -62,12 +52,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   sourceLink: { ...Typography.caption, color: colors.primary, marginTop: 3 },
   vendorActionRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
   tableHead: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.xxl },
-  tableToolbar: { flexDirection: 'row', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, gap: Spacing.md, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border },
-  flexFill3: { flex: 1 },
-  fieldLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
-  chipControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md },
   vendorRowLabel: { ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm },
-  paddingWideCenterWidth670: { padding: Spacing.xxl, alignItems: 'center', width: 670 },
   vendorLedgerLoading: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
 
 });

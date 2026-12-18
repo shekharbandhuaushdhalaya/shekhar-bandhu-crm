@@ -350,7 +350,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
 
           {/* Date Filter */}
           <View style={styles.tableToolbar}>
-            <View style={styles.flexFill3}>
+            <View style={styles.flexFill}>
               <Text style={styles.fieldLabel}>From date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
@@ -364,7 +364,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                 )}
               </View>
             </View>
-            <View style={styles.flexFill3}>
+            <View style={styles.flexFill}>
               <Text style={styles.fieldLabel}>To date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
@@ -383,7 +383,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
           </>
         )}
       >
-            <ScrollView horizontal showsHorizontalScrollIndicator style={styles.flexFill3}>
+            <ScrollView horizontal showsHorizontalScrollIndicator style={styles.flexFill}>
               <View style={styles.ledgerTable}>
                 {/* Column headers */}
                 <View style={styles.ledgerHeaderRow}>

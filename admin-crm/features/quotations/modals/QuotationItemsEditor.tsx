@@ -289,7 +289,7 @@ export function QuotationItemsEditor({
                     </View>
 
                     <View style={styles.amountCell}>
-                      <Text style={styles.amountLabel}>Amount</Text>
+                      <Text style={styles.eyebrowMuted}>Amount</Text>
                       <Money value={subtotal} style={styles.amountValue} />
                     </View>
 
@@ -302,7 +302,7 @@ export function QuotationItemsEditor({
 
                   {it.productId ? (
                     <View style={styles.stockRow}>
-                      <Text style={[styles.fieldEyebrow, hasError && styles.fieldEyebrowError]}>
+                      <Text style={[styles.eyebrowMuted, hasError && styles.dangerText]}>
                         {hasError ? ` Exceeds stock: ${maxQty} boxes` : `Stock: ${maxQty} boxes (Pack: ${it.packing || 1})`}
                       </Text>
                       <View style={styles.inlineRow}>

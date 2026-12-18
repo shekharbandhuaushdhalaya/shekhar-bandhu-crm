@@ -331,12 +331,12 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
             <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.sm }]}>
               <View style={styles.previewRow}>
                 <Text style={styles.previewLabel}>Total Base Value:</Text>
-                <Money value={totalBase} style={styles.previewValue} />
+                <Money value={totalBase} style={styles.bodySmStrong} />
               </View>
               {freightVal > 0 && (
                 <View style={styles.previewRow}>
                   <Text style={styles.previewLabel}>Freight Added:</Text>
-                  <Money value={freightVal} style={styles.previewValue} />
+                  <Money value={freightVal} style={styles.bodySmStrong} />
                 </View>
               )}
               {isIntraState ? (

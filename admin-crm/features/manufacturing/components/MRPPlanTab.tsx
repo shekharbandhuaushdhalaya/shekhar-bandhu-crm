@@ -114,7 +114,7 @@ export default function MRPPlanTab({
                     <View style={[styles.tableRow, idx % 2 === 1 && { backgroundColor: colors.bg.primary }]}>
                       {/* Raw Material Name & Details */}
                       <View style={styles.colWide}>
-                        <Text style={styles.bodyStrongText}>{item.rawMaterialName}</Text>
+                        <Text style={styles.bodySmStrong}>{item.rawMaterialName}</Text>
                         <Text style={styles.mutedCaptionSpaced}>
                           Unit: {item.unit} • Category: {item.category || 'General'}
                         </Text>
@@ -162,7 +162,7 @@ export default function MRPPlanTab({
                             style={[styles.btnAction, { borderColor: colors.primary }]}
                             onPress={() => toggleExpand(item.rawMaterialId)}
                           >
-                            <Text style={styles.primaryCaptionStrong}>
+                            <Text style={styles.captionPrimary}>
                               {isExpanded ? 'Hide Products' : `Products (${item.drivenByProducts.length})`}
                             </Text>
                             <Ionicons name={isExpanded ? 'chevron-up' : 'chevron-down'} size={12} color={colors.primary} />
@@ -186,13 +186,13 @@ export default function MRPPlanTab({
                           <View key={pIdx} style={styles.drivenRow}>
                             <View style={styles.inlineRow}>
                               <Ionicons name="cube-outline" size={14} color={colors.primary} />
-                              <Text style={styles.bodyStrongText}>{p.productName}</Text>
+                              <Text style={styles.bodySmStrong}>{p.productName}</Text>
                             </View>
                             <View style={styles.actionRow}>
-                              <Text style={styles.secondaryCaption}>
+                              <Text style={styles.captionSecondary}>
                                 Shortfall: <Text style={styles.warningInline}>{p.shortfallUnits} units</Text>
                               </Text>
-                              <Text style={styles.secondaryCaption}>
+                              <Text style={styles.captionSecondary}>
                                 Material Needed: <Text style={styles.primaryInline}>{p.requiredQtyForProduct} {item.unit}</Text>
                               </Text>
                             </View>

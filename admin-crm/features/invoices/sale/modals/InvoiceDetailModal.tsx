@@ -209,7 +209,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             <View key={rowKey(it, idx)} style={[styles.itemRowDetail, idx < (invoice.items || []).length - 1 && styles.itemRowBorder]}>
               <View style={styles.itemMainColumn}>
                 <Text style={styles.itemNameText}>{it.name}</Text>
-                <Text style={styles.itemSubTextDetail}>
+                <Text style={styles.captionMutedTop}>
                   {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}{it.discountPercent && it.discountPercent > 0 ? `MRP: ${formatMoney(it.mrp || rate)} (Disc: ${it.discountPercent}%) | Net: ` : ''}Rate: <Money value={rate} />/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
                 </Text>
                 <View style={styles.itemBadgesRow}>

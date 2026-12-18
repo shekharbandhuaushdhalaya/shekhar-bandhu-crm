@@ -322,7 +322,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
                       accessibilityLabel={event.sourceRoute ? `Open source record for ${event.reference}` : undefined}
                       style={styles.listHeader}
                     >
-                      <View style={styles.flexFill2}>
+                      <View style={styles.flexFill}>
                         <Text style={styles.infoValue}>{event.type} · {event.reference || 'Reference unavailable'}</Text>
                         <Text style={styles.infoLabel}>{event.detail || 'Status unavailable'} · {event.date ? formatDate(event.date) : 'Date unavailable'}</Text>
                         {event.sourceRoute ? <Text style={styles.sourceLink}>Open source GRN →</Text> : null}
@@ -356,7 +356,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
                       else if (entry.sourceType === 'credit-note' || entry.sourceType === 'debit-note') router.push(`/credit-notes?noteId=${encodeURIComponent(entry.id)}`);
                       else if (entry.sourceType === 'invoice' && entry.documentNo) router.push(`/invoices/purchase?search=${encodeURIComponent(entry.documentNo)}`);
                     }} style={styles.listHeader}>
-                      <View style={styles.flexFill2}>
+                      <View style={styles.flexFill}>
                         <Text style={styles.infoValue}>{entry.documentType || 'Ledger entry'} · {entry.documentNo || 'Reference unavailable'}</Text>
                         <Text style={styles.infoLabel}>{entry.date ? formatDate(entry.date) : 'Date unavailable'} · View source</Text>
                       </View>

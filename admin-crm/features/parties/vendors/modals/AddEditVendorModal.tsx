@@ -339,7 +339,7 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
             onPress={() => setRecordTracking('invoice_ledger')}
           >
             <Ionicons name="receipt-outline" size={16} color={recordTracking === 'invoice_ledger' ? colors.primary : colors.text.muted} />
-            <Text style={[styles.typeSelectorText, { color: recordTracking === 'invoice_ledger' ? colors.primary : colors.text.secondary }]}>
+            <Text style={[styles.bodySmSemibold, { color: recordTracking === 'invoice_ledger' ? colors.primary : colors.text.secondary }]}>
               GST / Regular Invoice Ledger
             </Text>
           </TouchableOpacity>
@@ -348,7 +348,7 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
             onPress={() => setRecordTracking('cash_ledger')}
           >
             <Ionicons name="wallet-outline" size={16} color={recordTracking === 'cash_ledger' ? colors.warning : colors.text.muted} />
-            <Text style={[styles.typeSelectorText, { color: recordTracking === 'cash_ledger' ? colors.warning : colors.text.secondary }]}>
+            <Text style={[styles.bodySmSemibold, { color: recordTracking === 'cash_ledger' ? colors.warning : colors.text.secondary }]}>
               Cash / Challan Ledger
             </Text>
           </TouchableOpacity>

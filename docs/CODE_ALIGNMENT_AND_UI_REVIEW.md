@@ -2219,3 +2219,41 @@ icon-plus-word row. Four style keys went dead with the conversion (`captionPrima
 Verification for this section: `tsc` clean, `eslint` clean, `dead-exports` none, `hand-chip` 0,
 `labelled-action-button` 0, `dead-style-key` 0, Jest 370 pass.
 
+## W43 — one name per style body
+
+The review's #3 was "124 style keys declared in three or more sheets". Measured properly, the duplication
+was not spread across screens: it had collected in `constants/commonStyles.ts`, which had grown a name per
+screen — `primaryText`, `bodyStrongText`, `bodySmStrong`, `previewValue`, `strongBodySm` and `dealName` were
+all `{ ...Typography.bodySm, ...Semibold, color: colors.text.primary }`. Because `useStyles` merges the
+common sheet under each screen sheet, every one of those names resolved to the same pixels, so nothing
+looked wrong and nothing failed.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Keys in `commonStyles` | 184 | 136 |
+| Names sharing a body | 51 aliases | 0 |
+| Style declarations in feature sheets | 241 | 206 |
+| Local copies of a common style | 155 | 0 |
+| Shadowed canonical names | 2 | 0 |
+| Client tests | 370 | 372 |
+
+Two things were deleted, not restyled:
+
+1. **Aliases inside `commonStyles`.** 51 names folded into 25 roles. The role is the canonical name, so
+   `styles.doctorName` reads `styles.bodyStrong`, and `styles.dealName` reads `styles.bodySmStrong`.
+2. **Local copies of a common style.** 155 declarations in 26 sheets were byte-identical to a key that
+   `useStyles` already merges underneath. Deleting them cannot change a pixel — the merge order is
+   `{ ...common, ...local }`, so a local copy that equals the common one was always dead weight.
+
+The two shadowed names were the interesting part: `primaryText` was redefined with a different body in five
+sheets and `cardTitle` in four, so the *name* meant two different things depending on the screen. Rather than
+rename call sites blind, the common definitions were deleted and `tsc` was asked which files depended on
+them — eight files, all renamed to the role name. `amountValue` in `medicalRepStyles` was a genuine
+`h3`-sized expense total hiding behind a body-text name; it is `expenseAmountValue` now.
+
+Two tests hold the line: one fails if two names in `commonStyles` share a body, the other if a sheet
+re-declares a common style verbatim.
+
+Verification: `tsc` clean, `eslint` clean, `dead-exports` none, every conformance rule 0 except the
+documented `hand-search-panel` pair, Jest 372 pass.
+

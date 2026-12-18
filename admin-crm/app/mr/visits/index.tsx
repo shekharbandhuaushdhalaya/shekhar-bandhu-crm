@@ -189,7 +189,7 @@ export default function MrVisits() {
               >
                 <View style={styles.cardHeader}>
                   <View style={styles.cardTitleGroup}>
-                    <Text style={styles.doctorName} numberOfLines={1}>{visit.doctorName}</Text>
+                    <Text style={styles.bodyStrong} numberOfLines={1}>{visit.doctorName}</Text>
                     <Text style={styles.meta} numberOfLines={1}>
                       {[visit.clinicName, visit.city].filter(Boolean).join(' · ') || 'No clinic recorded'}
                     </Text>

@@ -131,7 +131,7 @@ export default function TransfersTab({
                 renderMobileCard={(item: StockTransfer) => (
                   <View style={styles.gapSm}>
                     <View style={styles.rowBetweenStart}>
-                      <View style={styles.flexFill2}>
+                      <View style={styles.flexFill}>
                         <Text style={[detail.cellText, { ...Semibold, paddingLeft: 0 }]}>{item.transferNo}</Text>
                         <Text style={styles.eyebrowMuted}>
                           {item.createdAt ? formatDate(item.createdAt) : ''}

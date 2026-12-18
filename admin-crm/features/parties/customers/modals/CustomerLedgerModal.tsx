@@ -380,7 +380,7 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
 
           {/* Date Filter */}
           <View style={styles.tableToolbar}>
-            <View style={styles.flexFill2}>
+            <View style={styles.flexFill}>
               <Text style={styles.fieldLabel}>From date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
@@ -394,7 +394,7 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
                 )}
               </View>
             </View>
-            <View style={styles.flexFill2}>
+            <View style={styles.flexFill}>
               <Text style={styles.fieldLabel}>To date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
@@ -413,7 +413,7 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
           </>
         )}
       >
-            <ScrollView horizontal showsHorizontalScrollIndicator style={styles.flexFill2}>
+            <ScrollView horizontal showsHorizontalScrollIndicator style={styles.flexFill}>
               <View style={styles.ledgerTable}>
                 <View style={styles.ledgerHeaderRow}>
                   <Text style={[styles.ledgerHeaderCell, { width: 100 }]}>Date</Text>

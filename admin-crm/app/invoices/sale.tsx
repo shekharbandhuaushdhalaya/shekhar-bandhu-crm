@@ -249,7 +249,7 @@ export default function SaleInvoicesScreen() {
       render: (item) => {
         const overdueInfo = getOverdueText(item, customers, colors);
         return (
-          <Text style={[styles.overdueLabel, { color: overdueInfo.color }]}>
+          <Text style={[styles.bodySmSemibold, { color: overdueInfo.color }]}>
             {overdueInfo.text}
           </Text>
         );

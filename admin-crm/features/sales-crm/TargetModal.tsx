@@ -87,7 +87,7 @@ export function TargetModal({
         <FormField label="Target amount (₹)" required>
           <TextInput value={amount} onChangeText={setAmount} placeholder="e.g. 100000" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
         </FormField>
-        <Text style={styles.periodNote}>Period: {monthLabel} {year}</Text>
+        <Text style={styles.captionMutedTop}>Period: {monthLabel} {year}</Text>
       </View>
     </AppModal>
   );

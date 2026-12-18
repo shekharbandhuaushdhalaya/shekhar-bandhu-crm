@@ -161,7 +161,7 @@ export default function AiAnalyticsPage() {
 
       {canViewForecastBacktest ? (
         <View style={styles.summaryCard}>
-          <Text style={styles.bodySmPrimaryStrong}>Demand forecast backtest</Text>
+          <Text style={styles.bodySmStrong}>Demand forecast backtest</Text>
           <Text style={styles.captionColorMutedMarginTop3}>Three rolling, held-out completed months; historical forecasts are compared with actual sales in boxes.</Text>
           {forecastBacktestLoading ? (
             <ActivityIndicator style={styles.inlineSpinner} color={colors.primary} />
@@ -169,10 +169,10 @@ export default function AiAnalyticsPage() {
             <Text style={styles.backtestErrorText}>{forecastBacktestError}</Text>
           ) : forecastBacktest?.metrics ? (
             <View style={styles.backtestMetricsRow}>
-              <View><Text style={styles.eyebrowMuted}>MAE</Text><Text style={styles.bodySmPrimaryStrong}>{forecastBacktest.metrics.maeBoxes ?? '—'} boxes</Text></View>
-              <View><Text style={styles.eyebrowMuted}>WAPE</Text><Text style={styles.bodySmPrimaryStrong}>{forecastBacktest.metrics.wapePercent == null ? '—' : `${forecastBacktest.metrics.wapePercent}%`}</Text></View>
-              <View><Text style={styles.eyebrowMuted}>MAPE</Text><Text style={styles.bodySmPrimaryStrong}>{forecastBacktest.metrics.mapePercent == null ? '—' : `${forecastBacktest.metrics.mapePercent}%`}</Text></View>
-              <View><Text style={styles.eyebrowMuted}>Samples</Text><Text style={styles.bodySmPrimaryStrong}>{forecastBacktest.metrics.evaluatedProductMonths}</Text></View>
+              <View><Text style={styles.eyebrowMuted}>MAE</Text><Text style={styles.bodySmStrong}>{forecastBacktest.metrics.maeBoxes ?? '—'} boxes</Text></View>
+              <View><Text style={styles.eyebrowMuted}>WAPE</Text><Text style={styles.bodySmStrong}>{forecastBacktest.metrics.wapePercent == null ? '—' : `${forecastBacktest.metrics.wapePercent}%`}</Text></View>
+              <View><Text style={styles.eyebrowMuted}>MAPE</Text><Text style={styles.bodySmStrong}>{forecastBacktest.metrics.mapePercent == null ? '—' : `${forecastBacktest.metrics.mapePercent}%`}</Text></View>
+              <View><Text style={styles.eyebrowMuted}>Samples</Text><Text style={styles.bodySmStrong}>{forecastBacktest.metrics.evaluatedProductMonths}</Text></View>
             </View>
           ) : (
             <Text style={styles.backtestEmptyText}>No eligible historical product-months are available yet.</Text>

@@ -6,7 +6,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Avatar styles
   avatarCircle: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  avatarCircleText: { ...Typography.bodySm, ...Semibold },
 
   // GSTIN Pill Badge
   gstinBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.125), alignSelf: 'flex-start' },
@@ -16,15 +15,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Text styles
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
-  monoText: { ...Typography.bodySm, color: colors.text.secondary },
-  balanceText: { ...Typography.body, ...Semibold },
 
   // Action button
 
   // Modals
-  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
-  infoSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.sm, marginTop: Spacing.md, marginBottom: Spacing.xs },
-  infoSectionTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.muted },
   infoIcon: { width: 22, textAlign: 'center' },
  infoLabel: { ...Typography.eyebrow, color: colors.text.muted },
   infoValue: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
@@ -35,7 +29,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Cash selector additions
   typeSelectorBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  typeSelectorText: { ...Typography.bodySm, ...Semibold },
 
   // Tab filter styles
 
@@ -113,20 +106,14 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
   customerTabRow: { flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm },
   customerRowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
-  bodySmColorDangerFill: { ...Typography.bodySm, color: colors.danger, flex: 1 },
   customerHint: { ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.md },
   formActionRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
   formFieldRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs },
   customerRowSpaced: { flexDirection: 'row', alignItems: 'center', marginVertical: Spacing.md, gap: Spacing.sm },
-  bodyStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
   marginLeftSm: { marginLeft: Spacing.sm },
   countBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginLeft: Spacing.sm },
   tableHead: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.xxl },
-  tableToolbar: { flexDirection: 'row', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, gap: Spacing.md, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border },
-  fieldLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
-  chipControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md },
   customerRowLabel: { ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm },
-  paddingWideCenterWidth670: { padding: Spacing.xxl, alignItems: 'center', width: 670 },
   ledgerLoading: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
   ledgerDateColumn: { width: 80, paddingRight: Spacing.sm, justifyContent: 'center' },
 

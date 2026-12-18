@@ -76,13 +76,10 @@ export const createStyles = (colors: typeof LightColors) =>
     platformSelectorText: { ...Typography.caption, color: colors.text.secondary },
 
   loadErrorBox: { padding: Spacing.lg },
-  dangerText: { color: colors.danger },
   statusFilterWrap: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
   mutedCaption: { ...Typography.caption, color: colors.text.secondary },
   feedCardHeaderMain: { flexDirection: 'row', gap: Spacing.md, alignItems: 'center', flex: 1 },
-  loadMoreBox: { padding: Spacing.lg, alignItems: 'center' },
   loadMoreText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
-  scrollTail: { height: 40 },
   modalSplit: { flexDirection: Platform.OS === 'web' ? 'row' : 'column', flex: 1, maxHeight: 600 },
   formRow: { flexDirection: 'row', gap: Spacing.md },
   multilineInput: { minHeight: 60 },

@@ -368,7 +368,7 @@ export default function ContactsScreen() {
                 flex: 1.5,
                 render: (item) => (
                   <View>
-                    <Text style={styles.primaryText}>{item.name}</Text>
+                    <Text style={styles.bodySmStrong}>{item.name}</Text>
                     {item.company ? <Text style={styles.secondaryText}>{item.company}</Text> : null}
                   </View>
                 )

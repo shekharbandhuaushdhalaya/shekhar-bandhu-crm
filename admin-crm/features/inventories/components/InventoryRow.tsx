@@ -14,6 +14,7 @@ import type { PermissionApi } from '../../../utils/permissions';
 import type { LightColors } from '../../../constants/theme';
 import type { Product } from '../../../utils/api';
 import type { createStyles } from '../inventoryStyles';
+import type { CommonStyles } from '../../../constants/commonStyles';
 import type { GroupedInventoryItem, GroupedVendorDetail } from '../groupInventoryItems';
 
 type Props = {
@@ -23,7 +24,7 @@ type Props = {
   isConsolidated: boolean;
   products: Product[];
   colors: typeof LightColors;
-  styles: ReturnType<typeof createStyles>;
+  styles: ReturnType<typeof createStyles> & CommonStyles;
   perm: PermissionApi;
   onAddStock: (productId: string) => void;
   onAdjustStock: (entry: GroupedVendorDetail) => void;
@@ -56,7 +57,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
         >
           <View style={styles.rowMobileTop}>
             <View style={styles.rowMobileName}>
-              <Text style={styles.primaryText}>{getDisplayName(item)}</Text>
+              <Text style={styles.bodySmStrong}>{getDisplayName(item)}</Text>
               <Text style={styles.rowHsn}>HSN: {item.hsnCode}</Text>
             </View>
             <Ionicons
@@ -146,7 +147,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
         </DetailCell>
 
         <DetailCell style={styles.cellProduct}>
-          <Text style={styles.primaryText}>{getDisplayName(item)}</Text>
+          <Text style={styles.bodySmStrong}>{getDisplayName(item)}</Text>
           <View style={styles.productMetaRow}>
             <Text style={styles.rowHsnInline}>HSN: {item.hsnCode}</Text>
             {isLowStock && (

@@ -5,14 +5,12 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Table styles
   
-  primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   subText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   orderIdText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   orderDate: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 
   
   actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1 },
-  actionPillText: { ...Typography.caption },
 
   customerBox: { backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.sm, marginBottom: Spacing.xs },
   boxTitle: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
@@ -38,7 +36,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Edit Modal Styles
   sectionHeaderTitle: { ...Typography.bodySm, ...Semibold, color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.xs },
   formGroup: { gap: Spacing.xs },
-  cellCenterTight: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center' },
   cellStart: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-start' },
   cellRowStart: { flex: 1, paddingVertical: Spacing.sm, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'flex-start' },
   width160: { width: 160 },
@@ -50,12 +47,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     paddingHorizontal: Spacing.md,
                   },
   screenBody: { flex: 1, padding: Spacing.xxl, paddingBottom: Spacing.xxxl },
-  gapCompact: { gap: Spacing.md },
   summaryBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   labelSecondary: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
  eyebrowColorPrimaryFontWeight600: { ...Typography.eyebrow, color: colors.primary },
   orderRowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
-  fontWeight600: { ...Semibold },
   fontWeight600FontFamilyMonospace: { ...Semibold, fontFamily: 'monospace' },
   chipRowTight: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginTop: Spacing.sm },
   actionNote: { flex: 1, minWidth: 180 },

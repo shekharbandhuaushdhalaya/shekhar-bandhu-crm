@@ -327,7 +327,7 @@ export default function CampaignsScreen() {
             {form.platform === 'social_media' && (
               <View style={styles.publishPanel}>
                 <View style={styles.publishRow}>
-                  <Text style={styles.bodyStrongText}>Publish directly to connected social pages?</Text>
+                  <Text style={styles.bodySmStrong}>Publish directly to connected social pages?</Text>
                   <Switch
                     value={publishSocialNow}
                     onValueChange={setPublishSocialNow}

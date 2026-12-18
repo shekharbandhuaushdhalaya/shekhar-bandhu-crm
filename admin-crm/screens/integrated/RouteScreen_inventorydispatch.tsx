@@ -286,7 +286,7 @@ export default function InventoryDispatchScreen() {
                 <View style={styles.cardHeader}>
                   <View style={styles.flexFill}>
                     <View style={styles.cardMetaRow}>
-                      <Text style={styles.cardTitle}>{disp.dispatchNo}</Text>
+                      <Text style={styles.bodyStrong}>{disp.dispatchNo}</Text>
                       <StatusPill  label={<>{disp.status.toUpperCase()}</>} textStyle={[styles.badgeText, { color: dispatchStatusColors[disp.status] }]} />
                       <Text style={styles.documentRef}>
                         {disp.invoiceNo ? `Invoice: ${disp.invoiceNo}` : `Challan: ${disp.challanNo}`}
@@ -378,7 +378,7 @@ export default function InventoryDispatchScreen() {
                   onPress={() => setSelectedChallan(challan)}
                   style={[styles.challanRow, selectedChallan?._id === challan._id && styles.challanRowSelected]}
                 >
-                  <Text style={styles.bodyStrongText}>{challan.challanNo}</Text>
+                  <Text style={styles.bodySmStrong}>{challan.challanNo}</Text>
                   <Text style={styles.mutedCaption}>{challan.partyName}</Text>
                 </TouchableOpacity>
               ))}

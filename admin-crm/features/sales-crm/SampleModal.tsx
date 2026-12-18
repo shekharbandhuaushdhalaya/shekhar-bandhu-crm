@@ -116,7 +116,7 @@ export function SampleModal({
         {items.map((item, idx) => (
           <View key={rowKey(item, idx)} style={styles.itemField}>
             <View style={styles.itemRow}>
-              <View style={styles.fillWide}>
+              <View style={styles.flex2}>
                 <TextInput
                   style={[styles.input, { marginBottom: 0 }]}
                   value={item.productName}

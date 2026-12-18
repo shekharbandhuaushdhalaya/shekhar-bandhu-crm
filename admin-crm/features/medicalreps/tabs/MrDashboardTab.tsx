@@ -128,7 +128,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
                       <Text style={[styles.avatarLargeText, { color: colors.primary }]}>{m.name.charAt(0)}</Text>
                     </View>
 
-                    <View style={styles.flexFill2}>
+                    <View style={styles.flexFill}>
                       <View style={styles.rowCenterBetween}>
                         <Text style={styles.mrNameText}>{m.name}</Text>
                         <StatusPill label="ROI unavailable — cost policy incomplete" textStyle={[styles.roiBadgeText, { color: colors.warning }]} />

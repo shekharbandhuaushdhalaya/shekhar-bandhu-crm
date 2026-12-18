@@ -100,7 +100,7 @@ export function RegisterEquipmentModal({
       </Field>
 
       <Field label="Category">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.fixedBox} contentContainerStyle={{ gap: Spacing.sm, paddingVertical: Spacing.xs }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingVertical: Spacing.xs }}>
           {EQUIPMENT_CATEGORIES.map(cat => (
             <TouchableOpacity
               key={cat}
@@ -251,7 +251,7 @@ export function DeviationActionModal({
           <Field label="Preventive action *">
             <TextInput style={multilineStyle} multiline value={draft.preventiveAction} onChangeText={preventiveAction => onChange({ ...draft, preventiveAction })} placeholder="Describe action to prevent recurrence" placeholderTextColor={colors.text.muted} />
           </Field>
-          <Text style={styles.secondaryCaption}>Resolution requires a reviewer different from the original deviation reporter. Closure remains a separate QA verification step.</Text>
+          <Text style={styles.captionSecondary}>Resolution requires a reviewer different from the original deviation reporter. Closure remains a separate QA verification step.</Text>
         </>
       ) : (
         <>
@@ -261,7 +261,7 @@ export function DeviationActionModal({
           <Field label="Supporting evidence reference *">
             <TextInput style={inputStyle} value={draft.effectivenessEvidenceRef} onChangeText={effectivenessEvidenceRef => onChange({ ...draft, effectivenessEvidenceRef })} placeholder="Document ID, attachment reference or controlled record ID" placeholderTextColor={colors.text.muted} />
           </Field>
-          <Text style={styles.secondaryCaption}>The reporter and CAPA resolution signatory cannot verify closure. Enter a real evidence reference; no evidence is generated automatically.</Text>
+          <Text style={styles.captionSecondary}>The reporter and CAPA resolution signatory cannot verify closure. Enter a real evidence reference; no evidence is generated automatically.</Text>
         </>
       )}
     </AppModal>

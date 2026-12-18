@@ -165,7 +165,7 @@ export default function PaymentsScreen() {
       title: 'Date',
       width: 120,
       hideOnMobile: true,
-      render: (p) => <Text style={styles.bodyText}>{formatDate(p.date)}</Text>
+      render: (p) => <Text style={styles.bodySmPrimary}>{formatDate(p.date)}</Text>
     },
     {
       key: 'partyName',
@@ -174,7 +174,7 @@ export default function PaymentsScreen() {
       width: 200,
       render: (p) => (
         <View>
-          <Text style={styles.bodyStrongText} numberOfLines={1}>{p.partyName}</Text>
+          <Text style={styles.bodySmStrong} numberOfLines={1}>{p.partyName}</Text>
           <Text style={styles.mutedEyebrow}>{p.partyType}</Text>
         </View>
       )
@@ -279,7 +279,7 @@ export default function PaymentsScreen() {
         <View style={styles.bankReviewCard}>
           <View style={styles.bankReviewHeader}>
             <View style={styles.flexFill}>
-              <Text style={styles.cardTitle}>Bank statement verification</Text>
+              <Text style={styles.bodyStrong}>Bank statement verification</Text>
               <Text style={styles.mutedCaption}>Every statement line requires finance-authority review before it is considered reconciled.</Text>
             </View>
             <TouchableOpacity onPress={() => void loadBankReview()} disabled={bankReviewLoading}>
@@ -287,7 +287,7 @@ export default function PaymentsScreen() {
             </TouchableOpacity>
           </View>
           <View style={styles.reviewStatsRow}>
-            <Text style={styles.secondaryCaption}>Pending: {bankReviewStats.pending}</Text>
+            <Text style={styles.captionSecondary}>Pending: {bankReviewStats.pending}</Text>
             <Text style={styles.warningCaption}>Exceptions: {bankReviewStats.exceptions}</Text>
             <Text style={styles.successCaption}>Verified posted: {bankReviewStats.verified}</Text>
             {!bankReviewStats.complete && <Text style={styles.dangerCaption}>Partial scan — more entries remain</Text>}
@@ -317,7 +317,7 @@ export default function PaymentsScreen() {
                       onPress={() => reviewBankLine(entry)}
                       style={styles.reviewAction}
                     >
-                      <Text style={styles.primaryCaptionStrong}>{suggestion || entry.matchedPaymentId ? 'Verify' : 'Mark exception'}</Text>
+                      <Text style={styles.captionPrimary}>{suggestion || entry.matchedPaymentId ? 'Verify' : 'Mark exception'}</Text>
                     </TouchableOpacity>
                   </View>
                 );

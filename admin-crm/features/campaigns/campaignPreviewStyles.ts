@@ -53,7 +53,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   previewPills: { flexDirection: 'row', gap: Spacing.sm, backgroundColor: colors.bg.secondary, padding: 3, borderRadius: Radius.sm },
   previewPillsStrip: { flexGrow: 0, flexShrink: 0 },
   previewPillText: { ...Typography.eyebrow, color: colors.text.secondary },
-  previewTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   previewToggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg, flexWrap: 'wrap', gap: Spacing.sm },
   fbMockCard: { backgroundColor: PLATFORM_PREVIEW.facebook.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: PLATFORM_PREVIEW.facebook.border, padding: Spacing.md, width: '100%' },
   smsAvatar: { width: 22, height: 22, borderRadius: Radius.md, backgroundColor: PLATFORM_PREVIEW.sms.bubble, alignItems: 'center', justifyContent: 'center' },

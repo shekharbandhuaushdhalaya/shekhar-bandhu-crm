@@ -21,7 +21,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   stackLg: { gap: Spacing.xxl },
   cardTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
   noticeBox: { padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.warning, backgroundColor: colors.bg.card, marginBottom: Spacing.lg },
-  noticeTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   netBox: { padding: Spacing.xxl, borderRadius: Radius.md, borderWidth: 1 },
   netBoxPositive: { backgroundColor: colors.bg.secondary, borderColor: colors.warning },
   netBoxNegative: { backgroundColor: colors.bg.secondary, borderColor: colors.success },

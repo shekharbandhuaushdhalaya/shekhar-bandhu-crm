@@ -7,7 +7,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
 
 
-  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
 
   formGroup: { marginBottom: Spacing.lg },
   groupLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
@@ -21,15 +20,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Missing from earlier migration
         itemCardForm: { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
   itemSublabel: { ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.xs },
-  itemRowDetail: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.md, alignItems: 'center' },
-  itemSubTextDetail: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 
   sectionTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
   itemsCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.xxl },
   itemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.md },
-  itemRowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
  itemNameText: { ...Typography.bodySm, color: colors.text.primary },
-  itemQtyText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 44, color: colors.text.primary },
   itemRemoveBtn: { width: 44, height: 44, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), alignItems: 'center', justifyContent: 'center' },
   uploadButton: {
@@ -71,12 +66,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   overrideTermsFields: { flexDirection: 'row', gap: Spacing.md, marginTop: -8, marginBottom: Spacing.md },
         transportRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.md },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.md, marginBottom: Spacing.sm },
-  itemMetaRow: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' },
-  metaFieldNarrow: { flex: 1, minWidth: 70 },
-  metaFieldMedium: { flex: 1.2, minWidth: 80 },
   amountCell: { flex: 1.5, minWidth: 90, alignItems: 'flex-end', justifyContent: 'center', minHeight: 40, marginTop: Spacing.md },
  amountLabel: { ...Typography.eyebrow, color: colors.text.muted },
-  amountValue: { ...Typography.bodySm, color: colors.success, ...Semibold },
   stockInfoBlock: { marginTop: Spacing.xs },
   stockRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   metaInputRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
@@ -98,9 +89,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
             },
   onPrimaryBold: { ...Typography.bodySm, color: colors.onPrimary, ...Bold },
 
-  overdueLabel: { ...Typography.bodySm, ...Semibold },
   dropdownAnchor: { position: 'relative', zIndex: 1 },
-  dropdownAnchorInline: { position: 'relative', zIndex: 10 },
  fieldEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
-  fieldEyebrowError: { color: colors.danger },
 });

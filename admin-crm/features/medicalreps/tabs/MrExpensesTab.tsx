@@ -66,9 +66,9 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
 
   return (
 
-    <View style={styles.flexFill3}>
+    <View style={styles.flexFill}>
       <View style={styles.rowBetweenTight}>
-        <View style={styles.flexFill3}>
+        <View style={styles.flexFill}>
           {mrSelector(setSelectedMrId, selectedMrId)}
         </View>
       </View>
@@ -130,10 +130,10 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                       <Ionicons name={iconName} size={18} color={colors.primary} />
                     </View>
 
-                    <View style={styles.flexFill3}>
+                    <View style={styles.flexFill}>
                       <View style={styles.rowCenterBetween2}>
                         <Text style={styles.bodySemiboldCapitalized}>{e.category} Claim</Text>
-                        <Money value={e.amount} compact style={styles.amountValue} />
+                        <Money value={e.amount} compact style={styles.expenseAmountValue} />
                       </View>
                       {mrName ? (
                         <Text style={styles.expenseCaption}>
@@ -157,7 +157,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                         }} variant="primary" color={colors.text.muted} size="sm" icon="repeat" />
                     )}
                     {e.status === 'pending' && perm.can('mr:approveExpenses') && (
-                      <View style={styles.rowGapTight}>
+                      <View style={styles.rowGapSm}>
                         <WorkspaceButton label="Approve" onPress={() => handleApproveExpense(e._id, 'approved')} variant="primary" color={colors.success} size="sm" icon="checkmark" />
                         <WorkspaceButton label="Reject" onPress={() => handleApproveExpense(e._id, 'rejected')} variant="danger" size="sm" icon="close" />
                       </View>
@@ -188,7 +188,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
           { label: 'Submit claim', variant: 'primary', onPress: handleSaveExpense },
         ]}
       >
-        <View style={styles.padLg}>
+        <View style={styles.modalBody}>
           <View style={styles.formField}>
             <Text style={styles.fieldLabelText}>Expense Category *</Text>
             <FilterChipGroup
@@ -222,7 +222,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
           { label: 'Reject claim', variant: 'danger', onPress: handleConfirmExpenseRejection },
         ]}
       >
-        <View style={styles.padLg}>
+        <View style={styles.modalBody}>
           <Text style={styles.bodySecondarySpaced}>
             Record a clear reason. The claim and its review history will be retained.
           </Text>
@@ -256,7 +256,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
           { label: 'Record reversal', variant: 'danger', onPress: handleConfirmExpenseReversal },
         ]}
       >
-        <View style={styles.padLg}>
+        <View style={styles.modalBody}>
           <Text style={styles.bodySecondarySpaced}>
             Use this only after the matching finance journal or settlement adjustment has been posted. This records the claim reversal and audit reference; it does not move money automatically.
           </Text>

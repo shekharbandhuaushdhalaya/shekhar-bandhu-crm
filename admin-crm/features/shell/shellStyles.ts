@@ -186,7 +186,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   headerInner: { flexDirection: 'row', alignItems: 'center', height: '100%', flex: 1 },
-  rowCenterSm: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   brandLogo: { width: 36, height: 36, borderRadius: Radius.sm },
   maxWidth190: { maxWidth: 190 },
   paddingHorizontalComfortable: { paddingHorizontal: Spacing.xl },

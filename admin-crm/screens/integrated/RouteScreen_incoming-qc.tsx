@@ -298,7 +298,7 @@ export default function IncomingQcScreen() {
           return <View key={spec._id} style={styles.card}>
             <View style={styles.row}>
               <View style={styles.flexFill}>
-                <Text style={styles.cardTitle}>{spec.materialName} · v{spec.specificationVersion}</Text>
+                <Text style={styles.bodyStrong}>{spec.materialName} · v{spec.specificationVersion}</Text>
                 <Text style={styles.muted}>{spec.pharmacopoeialStandard} · {spec.tests?.length || 0} configured tests · Effective {spec.effectiveDate ? formatDate(spec.effectiveDate) : '—'}</Text>
                 <Text style={styles.muted}>Author: {spec.createdByName || '—'}{spec.approvedByName ? ' · Approved by ' + spec.approvedByName : ''}</Text>
                 <View style={styles.marginTopTight}>
@@ -323,7 +323,7 @@ export default function IncomingQcScreen() {
             <View key={entry._id} style={styles.card}>
               <View style={styles.row}>
                 <View style={styles.flexFill}>
-                  <Text style={styles.cardTitle}>{material?.name || 'Raw material'}</Text>
+                  <Text style={styles.bodyStrong}>{material?.name || 'Raw material'}</Text>
                   <Text style={styles.muted}>Batch {entry.batchNo} · {entry.vendorName}</Text>
                   <Text style={styles.muted}>{entry.qty} {material?.unit || ''} · Expires {formatDate(entry.expiryDate!)}</Text>
                 </View>
@@ -345,7 +345,7 @@ export default function IncomingQcScreen() {
             <View key={lot._id} style={styles.card}>
               <View style={styles.row}>
                 <View style={styles.flexFill}>
-                  <Text style={styles.cardTitle}>{lot.herbName} · {lot.quarantineLotNo}</Text>
+                  <Text style={styles.bodyStrong}>{lot.herbName} · {lot.quarantineLotNo}</Text>
                   <Text style={styles.muted}>Batch {lot.batchNo} · {lot.supplierName}</Text>
                   <Text style={styles.muted}>{lot.qty} {lot.unit} · Spec {lot.qcSpecificationVersion || '—'}</Text>
                   <Text style={styles.muted}>Expiry {lot.expiryDate ? formatDate(lot.expiryDate) : '—'}</Text>
@@ -407,7 +407,7 @@ export default function IncomingQcScreen() {
         </FormField>
         {specTests.map((test, index) => <View key={rowKey(test, index)} style={styles.testCard}>
           <View style={styles.row}>
-            <Text style={styles.cardTitle}>Test {index + 1}</Text>
+            <Text style={styles.bodyStrong}>Test {index + 1}</Text>
             {specTests.length > 1 ? <TouchableOpacity onPress={() => setSpecTests(prev => prev.filter((_, i) => i !== index))}><Text style={styles.warning}>Remove</Text></TouchableOpacity> : null}
           </View>
           <TextInput value={test.code} onChangeText={value => updateSpecTest(index, 'code', value)} placeholder="Unique test code" placeholderTextColor={colors.text.muted} style={styles.input} />
@@ -438,7 +438,7 @@ export default function IncomingQcScreen() {
         {(inspectionLot?.qcSpecificationTests || []).map(test => {
           const value = inspection[test.code] || { result: '', outcome: 'pass' as const, evidenceRef: '' };
           return <View key={test.code} style={styles.testCard}>
-            <Text style={styles.cardTitle}>{test.name} ({test.code}){test.mandatory === false ? ' · Optional' : ' · Mandatory'}</Text>
+            <Text style={styles.bodyStrong}>{test.name} ({test.code}){test.mandatory === false ? ' · Optional' : ' · Mandatory'}</Text>
             <Text style={styles.muted}>Specification: {test.specification} · Method: {test.methodReference}</Text>
             <FormField label="Observed result"><TextInput value={value.result} onChangeText={next => setInspection(prev => ({ ...prev, [test.code]: { ...value, result: next } }))} placeholder="Actual observed result" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
             <FormField label="Lab report / evidence reference (optional)"><TextInput value={value.evidenceRef} onChangeText={next => setInspection(prev => ({ ...prev, [test.code]: { ...value, evidenceRef: next } }))} placeholder="Lab report / evidence reference (optional)" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>

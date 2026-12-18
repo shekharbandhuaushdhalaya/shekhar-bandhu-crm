@@ -245,7 +245,7 @@ export default function OrdersScreen() {
       flex: 2,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Text style={styles.primaryText} numberOfLines={1}>{o.name}</Text>
+          <Text style={styles.bodySmStrong} numberOfLines={1}>{o.name}</Text>
           <Text style={styles.subText} numberOfLines={1}>Phone: {o.phone}</Text>
         </View>
       )
@@ -258,7 +258,7 @@ export default function OrdersScreen() {
       hideOnMobile: true,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Text style={styles.primaryText}>{o.items.length} {o.items.length === 1 ? 'Item' : 'Items'}</Text>
+          <Text style={styles.bodySmStrong}>{o.items.length} {o.items.length === 1 ? 'Item' : 'Items'}</Text>
           <Text style={styles.subText} numberOfLines={1}>{o.items.map(i => i.name).join(', ')}</Text>
         </View>
       )
@@ -269,7 +269,7 @@ export default function OrdersScreen() {
       width: 120,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Money value={(o.totalAmount || 0)} compact style={[styles.primaryText, { color: colors.success, ...Semibold }]} />
+          <Money value={(o.totalAmount || 0)} compact style={[styles.bodySmStrong, { color: colors.success, ...Semibold }]} />
         </View>
       )
     },

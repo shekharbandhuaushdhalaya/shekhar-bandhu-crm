@@ -38,7 +38,7 @@ export function LeadPipelineColumn({
     <View style={[styles.column, { width, borderTopColor: stageColor }]}>
       <View style={styles.columnHeader}>
         <View style={styles.fill}>
-          <Text style={styles.columnTitle}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
+          <Text style={styles.h3Strong}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
           <Text style={styles.columnMeta}>{stageCount} deals · <Money value={stageValue} abbreviate /></Text>
         </View>
         <View style={[styles.countBadge, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(stageColor, 0.145) }]}>
@@ -68,7 +68,7 @@ export function LeadPipelineColumn({
               </View>
               <View style={styles.dealRow}>
                 <Ionicons name="cash-outline" size={12} color={colors.success} />
-                <Money value={contact.dealValue} compact style={styles.dealValue} />
+                <Money value={contact.dealValue} compact style={styles.amountValue} />
               </View>
               <View style={styles.cardActions}>
                 {stageIdx > 0 ? (

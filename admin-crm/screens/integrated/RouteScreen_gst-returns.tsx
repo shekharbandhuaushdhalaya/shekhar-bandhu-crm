@@ -312,7 +312,7 @@ function GstReturnsPage() {
       >
         <View style={styles.modalBody}>
           <View style={styles.noticeBox}>
-            <Text style={styles.noticeTitle}>Evidence only — no portal submission or verification</Text>
+            <Text style={styles.bodySmStrong}>Evidence only — no portal submission or verification</Text>
             <Text style={styles.noticeText}>Complete the return on the GST portal first. Then record the ARN and attach the portal acknowledgement. This CRM stores the operator's evidence and cannot confirm that the portal accepted the return.</Text>
           </View>
           <Text style={styles.modalLabel}>Period</Text>

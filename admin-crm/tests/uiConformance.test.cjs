@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const { RULES, measure, BASELINE } = require('../scripts/ui-conformance.cjs');
 
 const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
@@ -252,4 +253,44 @@ test('hand-filter-menu asks for FilterDropdown', () => {
   assert.equal(count(handBuilt), 4);
   assert.equal(count(`<FilterDropdown label="All" open={false} onToggle={() => {}} options={[]} selectedId="" onSelect={() => {}} accessibilityLabel="Status" />`), 0);
   assert.equal(count(`<View style={styles.dropdownSomethingElse} />`), 0, 'only the four panel names count');
+});
+
+test('commonStyles keeps one name per style body', () => {
+  const root = path.join(__dirname, '..');
+  const source = fs.readFileSync(path.join(root, 'constants', 'commonStyles.ts'), 'utf8');
+  const bodies = new Map();
+  for (const line of source.split('\n')) {
+    const m = line.match(/^\s*([A-Za-z0-9_]+):\s*(\{.*\}),?$/);
+    if (!m) continue;
+    const body = m[2].replace(/\s+/g, ' ');
+    bodies.set(body, [...(bodies.get(body) || []), m[1]]);
+  }
+  const aliases = [...bodies.values()].filter(names => names.length > 1);
+  assert.deepEqual(aliases, [], 'a second name for an existing body is how two screens drift apart');
+});
+
+test('a style sheet does not re-declare a common style verbatim', () => {
+  const root = path.join(__dirname, '..');
+  const source = fs.readFileSync(path.join(root, 'constants', 'commonStyles.ts'), 'utf8');
+  const common = new Map();
+  for (const line of source.split('\n')) {
+    const m = line.match(/^\s*([A-Za-z0-9_]+):\s*(\{.*\}),?$/);
+    if (m) common.set(m[1], m[2].replace(/\s+/g, ' '));
+  }
+  const offenders = [];
+  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) return e.name === 'node_modules' ? [] : walk(p);
+    return e.name.endsWith('Styles.ts') ? [p] : [];
+  });
+  for (const file of walk(root)) {
+    if (file.endsWith(path.join('constants', 'commonStyles.ts'))) continue;
+    for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+      const m = line.match(/^\s{2}([A-Za-z0-9_]+):\s*(\{.*\}),?$/);
+      if (m && common.get(m[1]) === m[2].replace(/\s+/g, ' ')) {
+        offenders.push(`${path.relative(root, file)}: ${m[1]}`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, [], 'useStyles already merges commonStyles; a local copy only shadows it');
 });

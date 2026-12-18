@@ -2,10 +2,8 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  actionIconButton: { width: 30, height: 30, borderRadius: Radius.md, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
 
 
-  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
 
   formGroup: { marginBottom: Spacing.lg },
   groupLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
@@ -17,7 +15,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   previewRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs },
   previewLabel: { ...Typography.bodySm, color: colors.text.secondary },
-  previewValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
 
   // Missing from earlier migration
         itemCardForm: { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
@@ -25,25 +22,17 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   grandTotalContainer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginVertical: Spacing.md },
   grandTotalLabel: { ...Typography.body, ...Semibold, color: colors.text.primary },
   grandTotalValue: { ...Typography.h3, ...Semibold, color: colors.success },
-  itemRowDetail: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.md, alignItems: 'center' },
-  itemSubTextDetail: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 
   sectionTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
   itemsCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.xxl },
   itemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.md },
-  itemRowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
  itemNameText: { ...Typography.bodySm, color: colors.text.primary },
-  itemQtyText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 40, color: colors.text.primary },
   itemRemoveBtn: { width: 40, height: 40, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), alignItems: 'center', justifyContent: 'center' },
   headerRow: { flexDirection: 'row', gap: Spacing.md },
         sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.md, marginBottom: Spacing.sm },
-  itemMetaRow: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' },
-  metaFieldNarrow: { flex: 1, minWidth: 70 },
-  metaFieldMedium: { flex: 1.2, minWidth: 80 },
   amountCell: { flex: 1.5, minWidth: 90, alignItems: 'flex-end', justifyContent: 'center', minHeight: 40, marginTop: Spacing.md },
  amountLabel: { ...Typography.eyebrow, color: colors.text.muted },
-  amountValue: { ...Typography.bodySm, color: colors.success, ...Semibold },
   stockRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.xs },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   batchInput: { ...Typography.eyebrow, color: colors.primary, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.primary, 0.314), minWidth: 80, paddingVertical: 1 },
@@ -57,7 +46,5 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   totalsRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, marginTop: Spacing.xs },
 
   dropdownAnchor: { position: 'relative', zIndex: 1 },
-  dropdownAnchorInline: { position: 'relative', zIndex: 10 },
  fieldEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
-  fieldEyebrowError: { color: colors.danger },
 });

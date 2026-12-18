@@ -243,7 +243,7 @@ export default function AuditLogsScreen() {
       />
 
       {/* Log Feed */}
-      {loadError ? <View style={styles.paddingMd}><Text accessibilityRole="alert" style={styles.colorDanger}>{loadError}</Text><WorkspaceButton label="Retry" onPress={() => fetchLogs(page, activeSearch)} variant="secondary" /></View> : null}
+      {loadError ? <View style={styles.paddingMd}><Text accessibilityRole="alert" style={styles.dangerText}>{loadError}</Text><WorkspaceButton label="Retry" onPress={() => fetchLogs(page, activeSearch)} variant="secondary" /></View> : null}
       {loading && !refreshing ? (
         <View style={styles.loadingContainer}>
           <TableSkeleton rows={8} columns={5} />

@@ -97,12 +97,12 @@ export default function CustomersScreen() {
         return (
           <Pressable style={styles.customerListRow} onPress={() => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
-              <Text style={[styles.avatarCircleText, { color: avatar.text }]}>
+              <Text style={[styles.bodySmSemibold, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}
               </Text>
             </View>
             <View style={styles.flexFill}>
-              <Text style={styles.primaryText} numberOfLines={1}>{compName}</Text>
+              <Text style={styles.bodySmStrong} numberOfLines={1}>{compName}</Text>
               {c.name && c.company ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(c.name)}</Text> : null}
               <StatusPill
                 tone={c.customerSegment === 'doctor' ? 'primary' : c.customerSegment === 'b2c' ? 'warning' : 'success'}
@@ -125,17 +125,17 @@ export default function CustomersScreen() {
         return isCash ? (
           <View style={[styles.gstinBadge, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.warning, 0.125) }]}>
             <Ionicons name="cash" size={10} color={colors.warning} />
-            <Text style={[styles.gstinText, { color: colors.warning }]}>Cash only</Text>
+            <Text style={[styles.captionPrimary, { color: colors.warning }]}>Cash only</Text>
           </View>
         ) : gstin ? (
           <View style={styles.gstinBadge}>
             <Ionicons name="shield-checkmark" size={10} color={colors.primary} />
-            <Text style={styles.gstinText} numberOfLines={1}>{gstin}</Text>
+            <Text style={styles.captionPrimary} numberOfLines={1}>{gstin}</Text>
           </View>
         ) : (
           <View style={[styles.gstinBadge, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.text.muted, 0.125) }]}>
             <Ionicons name="alert-circle-outline" size={10} color={colors.text.muted} />
-            <Text style={[styles.gstinText, { color: colors.text.muted }]}>GST · no number</Text>
+            <Text style={[styles.captionPrimary, { color: colors.text.muted }]}>GST · no number</Text>
           </View>
         );
       }
@@ -149,7 +149,7 @@ export default function CustomersScreen() {
       render: (c) => (
         <View style={styles.rowCenterTight}>
           <Ionicons name="person-outline" size={12} color={colors.text.muted} />
-          <Text style={styles.bodySmMedium} numberOfLines={1}>
+          <Text style={styles.bodySmPrimary} numberOfLines={1}>
             {toTitleCase(c.contactPerson || c.name) || '—'}
           </Text>
         </View>
@@ -163,7 +163,7 @@ export default function CustomersScreen() {
       render: (c) => (
         <View style={styles.rowCenterTight}>
           <Ionicons name="call-outline" size={12} color={colors.success} />
-          <Text style={styles.monoText} numberOfLines={1}>{formatPhoneWithCountryCode(c.phone)}</Text>
+          <Text style={styles.bodySmSecondary} numberOfLines={1}>{formatPhoneWithCountryCode(c.phone)}</Text>
         </View>
       )
     },
@@ -179,7 +179,7 @@ export default function CustomersScreen() {
           <View style={styles.rowCenterTight}>
             <Ionicons name="location-outline" size={13} color={colors.danger} />
             <View style={styles.flexFill}>
-              <Text style={styles.bodySmMedium} numberOfLines={1}>{toTitleCase(billing.city) || '—'}</Text>
+              <Text style={styles.bodySmPrimary} numberOfLines={1}>{toTitleCase(billing.city) || '—'}</Text>
               {c.state || billing.state ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(c.state || billing.state)}</Text> : null}
             </View>
           </View>

@@ -123,6 +123,11 @@ Never invent a fifth style, and never show several toasts for one action.
   pair stays green-and-red inside one radio group. A selectable *card* — a title line plus a detail line
   in a bordered box — is not a chip: name it `optionCard`/`optionCardSelected` so the rule does not
   mistake it for one. `ToggleChip` remains the separate two-state switch.
+- A text style is a *role*, not a per-screen decoration. `constants/commonStyles.ts` holds one name
+  per body (`bodyStrong`, `bodySmStrong`, `captionSecondary`, `captionMuted`, `eyebrowMuted`, …), and
+  `useStyles` merges it under every screen sheet. Two consequences: a sheet must not re-declare a common
+  style verbatim (the local copy only shadows it), and a second name for an existing body is a defect —
+  that is how two screens drift. Two tests fail on either.
 - A pressable whose whole content is a word is an action, and an action is `WorkspaceButton`: it owns
   the height, the padding, the disabled state and the busy spinner. A pressable whose content is a row of
   data is a row, and a row stays a `PressableOpacity` — `labelled-action-button` counts the first shape

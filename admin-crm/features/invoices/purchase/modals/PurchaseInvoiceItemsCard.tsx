@@ -22,7 +22,7 @@ export function PurchaseInvoiceItemsCard({ form }: { form: PurchaseInvoiceFormSt
             <Text style={styles.tableCardTitle}>Items Breakdown *</Text>
           </View>
           <View style={styles.lineCountChip}>
-            <Text style={styles.primaryCaption}>{rows.length} {rows.length === 1 ? 'Line Item' : 'Line Items'}</Text>
+            <Text style={styles.captionPrimary}>{rows.length} {rows.length === 1 ? 'Line Item' : 'Line Items'}</Text>
           </View>
         </View>
 

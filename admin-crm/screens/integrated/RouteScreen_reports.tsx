@@ -436,7 +436,7 @@ export default function ReportsScreen() {
                       <View key={rowKey(item, idx)}>
                         <View style={styles.yieldHeaderRow}>
                           <View style={styles.yieldLabelBlock}>
-                            <Text style={styles.bodyStrongText}>
+                            <Text style={styles.bodySmStrong}>
                               Batch {item.batchNo} · {item.productName}
                             </Text>
                             <Text style={styles.captionSpaced}>
@@ -486,7 +486,7 @@ export default function ReportsScreen() {
                       <View key={run.id || idx} style={[styles.timelineRow, { borderLeftColor: statusColor }]}>
                         <View style={styles.flexFill}>
                           <View style={styles.batchTitleRow}>
-                            <Text style={styles.bodyStrongText}>
+                            <Text style={styles.bodySmStrong}>
                               {run.batchNo}
                             </Text>
                             <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor }} />
@@ -495,7 +495,7 @@ export default function ReportsScreen() {
                           <Text style={styles.captionMutedSpaced}>{start} → {end}</Text>
                         </View>
                         <View style={styles.alignEnd}>
-                          <Text style={styles.bodyStrongText}>{run.actualYieldQty || run.plannedQty} units</Text>
+                          <Text style={styles.bodySmStrong}>{run.actualYieldQty || run.plannedQty} units</Text>
                           <Text style={styles.mutedEyebrow}>Planned: {run.plannedQty}</Text>
                         </View>
                       </View>

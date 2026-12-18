@@ -107,7 +107,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                 <View key={rowKey(it, idx)} style={[styles.itemRowDetail, idx < (invoice.items || []).length - 1 && styles.itemRowBorder]}>
                   <View style={styles.flex2}>
                     <Text style={styles.itemNameText}>{it.name}</Text>
-                    <Text style={styles.itemSubTextDetail}>
+                    <Text style={styles.captionMutedTop}>
                       {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}Rate: <Money value={rate} />/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
                     </Text>
                     {it.batchNo ? (

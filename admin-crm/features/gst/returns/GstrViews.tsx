@@ -129,7 +129,7 @@ export function Gstr3bView({ data }: { data: Gstr3bSummary }) {
 
       <View style={[styles.summaryCard, { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl }]}>
       <View style={styles.noticeBox}>
-        <Text style={styles.noticeTitle}>Purchase GST shown here is recorded invoice tax only. It is not a determination of eligible ITC. Supplier filing status, invoice matching, blocked-credit rules and statutory conditions must be checked separately before any return is prepared or filed.</Text>
+        <Text style={styles.bodySmStrong}>Purchase GST shown here is recorded invoice tax only. It is not a determination of eligible ITC. Supplier filing status, invoice matching, blocked-credit rules and statutory conditions must be checked separately before any return is prepared or filed.</Text>
       </View>
         <Text style={styles.cardTitle}>4. Recorded Purchase GST (Eligibility Not Verified)</Text>
         <InfoRow label="Total inward taxable value" value={formatMoneyAuto((inward.taxableValue || 0))} />

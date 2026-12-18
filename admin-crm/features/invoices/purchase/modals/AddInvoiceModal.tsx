@@ -321,7 +321,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
       {/* Totals Summary */}
       {totalBase > 0 && (
         <View style={styles.gstCalculationPreview}>
-          <Text style={styles.previewTitle}>Invoice Summary:</Text>
+          <Text style={styles.bodySmStrongSpaced}>Invoice Summary:</Text>
           <InvoiceTotals
             rows={[
               { label: 'Items base total', value: itemsBaseTotal },
@@ -351,7 +351,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
       <View style={styles.statusSelector}>
         {['pending', 'paid'].map(s => (
           <TouchableOpacity key={s} style={[styles.statusBtn, status === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setStatus(s)}>
-            <Text style={[styles.statusBtnText, status === s && { color: colors.onPrimary }]}>{s.toUpperCase()}</Text>
+            <Text style={[styles.captionSecondary, status === s && { color: colors.onPrimary }]}>{s.toUpperCase()}</Text>
           </TouchableOpacity>
         ))}
       </View>

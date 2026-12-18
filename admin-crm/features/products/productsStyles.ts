@@ -6,8 +6,6 @@ import type { CommonStyles } from '../../constants/commonStyles';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
-  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
-  infoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   infoIcon: { width: 36, height: 36, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
  infoLabel: { ...Typography.caption, color: colors.text.muted },
  infoValue: { ...Typography.body, color: colors.text.primary },
@@ -47,7 +45,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: withAlpha(colors.primary, 0.251),
       },
-  tableHint: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: -4, marginBottom: Spacing.sm },
   warningNote: { borderWidth: 1, borderColor: withAlpha(colors.warning, 0.251), borderRadius: Radius.sm, padding: Spacing.md, marginBottom: Spacing.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   warningText: { ...Typography.caption, color: colors.warning, flex: 1 },
   tableHeaderRow2: { flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.xs, marginBottom: Spacing.xs },
@@ -69,7 +66,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   blockTitle: { ...Typography.bodySm, ...Semibold, color: colors.primary, marginBottom: Spacing.sm },
  stageBadge: { ...Typography.eyebrow, color: colors.primary, marginRight: Spacing.sm },
   removeRowButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  alignStart: { alignSelf: 'flex-start' },
   headerSpacing: { marginBottom: Spacing.xxl },
   imageWrap: { flexGrow: 0, flexShrink: 0 },
   imageFrame: { width: 120, height: 120, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', backgroundColor: colors.bg.secondary },
@@ -89,7 +85,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   productThumb: { width: 36, height: 36, borderRadius: Radius.pill },
   iconCircle: { width: 36, height: 36, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' },
   rowCenterFill: { flexDirection: 'row', alignItems: 'center', flex: 1 },
-  marginRightTight: { marginRight: Spacing.sm },
   productTagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, alignItems: 'center' },
   smallChip: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
   eyebrowColorPrimary: { ...Typography.eyebrow, color: colors.text.primary },
@@ -146,7 +141,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   flex1Point2: { flex: 1.2 },
   flex1Point5: { flex: 1.5 },
-  flex2: { flex: 2 },
 });
 
 export type ProductStyles = ReturnType<typeof createStyles> & CommonStyles;

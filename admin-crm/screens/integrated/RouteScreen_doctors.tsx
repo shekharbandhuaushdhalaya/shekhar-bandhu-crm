@@ -165,7 +165,7 @@ export default function DoctorsScreen() {
                         </View>
                         <View style={styles.flexFill}>
                           <View style={styles.inlineRow}>
-                            <Text style={styles.doctorName}>{doc.name}</Text>
+                            <Text style={styles.bodyStrong}>{doc.name}</Text>
                             {doc.category ? (
                               <StatusPill  label={<>Cat {doc.category}</>} textStyle={[styles.catBadgeText, { color: catStyle.text }]} />
                             ) : null}
@@ -235,7 +235,7 @@ export default function DoctorsScreen() {
                             }}
                           >
                             <Ionicons name="trending-up-outline" size={13} color={colors.primary} />
-                            <Text style={styles.primaryCaption}>Sample ROI</Text>
+                            <Text style={styles.captionPrimary}>Sample ROI</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -265,7 +265,7 @@ export default function DoctorsScreen() {
               <View key={item._id} style={styles.matrixRow}>
                 <View style={styles.flexFill}>
                   <View style={styles.inlineRow}>
-                    <Text style={styles.doctorName}>{item.name}</Text>
+                    <Text style={styles.bodyStrong}>{item.name}</Text>
                     <StatusPill  label={<>Cat {item.category}</>} textStyle={[styles.catBadgeText, { color: (categoryBadgeColors[item.category] || categoryBadgeColors['C']).text }]} />
                   </View>
                   <Text style={styles.specText}>{item.clinic ? `${item.clinic} • ` : ''}{item.specialization || item.specialty || 'General Practitioner'}</Text>
@@ -300,7 +300,7 @@ export default function DoctorsScreen() {
                     <Ionicons name={evt.eventType === 'Birthday' ? 'gift-outline' : 'heart-outline'} size={18} color={evt.eventType === 'Birthday' ? colors.primary : colors.warning} />
                   </View>
                   <View style={styles.flexFill}>
-                    <Text style={styles.doctorName}>{evt.doctorName}</Text>
+                    <Text style={styles.bodyStrong}>{evt.doctorName}</Text>
                     <Text style={styles.specText}>{evt.clinic || 'Clinic'} | {evt.eventType}</Text>
                   </View>
                   <Text style={styles.primaryStrong}>
@@ -326,7 +326,7 @@ export default function DoctorsScreen() {
               return (
                 <View key={request._id} style={styles.doctorSummaryCard}>
                   <View style={styles.doctorCardHeader}>
-                    <Text style={styles.doctorName}>{doctor.name || request.doctorSnapshot?.name || 'Doctor nomination'}</Text>
+                    <Text style={styles.bodyStrong}>{doctor.name || request.doctorSnapshot?.name || 'Doctor nomination'}</Text>
                     <StatusPill tone={request.isOverdue ? 'danger' : 'warning'} label={request.isOverdue ? 'SLA overdue' : 'Pending'} />
                   </View>
                   <Text style={styles.specText}>{doctor.clinicName || request.doctorSnapshot?.clinicName || 'Clinic not supplied'} · {doctor.specialization || request.doctorSnapshot?.specialization || 'Specialty not supplied'}</Text>
@@ -366,7 +366,7 @@ export default function DoctorsScreen() {
             {!tabErrors['my-requests'] ? myDoctorRequests.map(request => (
               <View key={request._id} style={styles.listRow}>
                 <View style={styles.listRowHeader}>
-                  <Text style={styles.doctorName}>{request.doctorId?.name || request.doctorSnapshot?.name}</Text>
+                  <Text style={styles.bodyStrong}>{request.doctorId?.name || request.doctorSnapshot?.name}</Text>
                   <StatusPill tone={request.status === 'approved' ? 'success' : request.status === 'rejected' ? 'danger' : 'warning'} label={String(request.status).replace(/_/g, ' ')} />
                 </View>
                 <Text style={styles.specText}>{request.requestNo} · {request.approvalChain?.[request.currentApprovalIndex]?.roleTitle || 'Approval chain complete'}</Text>
@@ -497,7 +497,7 @@ export default function DoctorsScreen() {
                 {isOrgAdmin && (
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Assigned MR</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.fixedBox} contentContainerStyle={{ gap: Spacing.sm, marginTop: Spacing.xs }}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, marginTop: Spacing.xs }}>
                     <FilterChipGroup
                       options={mrOptions}
                       selectedIds={[doctorForm.assignedMrId]}
