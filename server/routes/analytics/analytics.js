@@ -16,7 +16,7 @@ router.get('/metric-definitions', authorize('analytics:query'), (_req, res) => {
 });
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 // Import models
-const Invoice = require('../../models/Invoice');
+const { loadMonthlyRevenue, loadRevenueByCurrency } = require('../../services/revenueAnalyticsService');
 const InventoryEntry = require('../../models/InventoryEntry');
 const Customer = require('../../models/Customer');
 const InventorySnapshot = require('../../models/InventorySnapshot');
@@ -54,29 +54,14 @@ router.get('/query', authorize('analytics:query'), async (req, res) => {
 
       const now = new Date();
       const windowStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 4, 1));
-      const sales = await Invoice.find({
-        type: 'sale',
-        isFinalized: true,
-        status: { $nin: ['Cancelled', 'cancelled'] },
-        date: { $gte: windowStart, $lt: now }
-      }).select('date amount currency').lean();
-
-      // Group by both month and currency; different currencies are never summed.
-      const monthlySales = new Map();
-      for (const invoice of sales) {
-        const invoiceDate = invoice.date ? new Date(invoice.date) : null;
-        if (!invoiceDate || !Number.isFinite(invoiceDate.getTime())) continue;
-        const currency = invoice.currency || 'UNSPECIFIED';
-        const month = invoiceDate.toISOString().slice(0, 7);
-        const key = `${month}:${currency}`;
-        const current = monthlySales.get(key) || { month, currency, revenue: 0, invoiceCount: 0 };
-        current.revenue += Number(invoice.amount) || 0;
-        current.invoiceCount += 1;
-        monthlySales.set(key, current);
-      }
-      formattedData = Array.from(monthlySales.values())
-        .sort((a, b) => a.month.localeCompare(b.month) || a.currency.localeCompare(b.currency))
-        .map(row => ({ ...row, revenue: Number(row.revenue.toFixed(2)) }));
+      // Grouped by both month and currency; different currencies are never summed.
+      const monthlySales = await loadMonthlyRevenue({ from: windowStart, to: now });
+      formattedData = monthlySales.map(row => ({
+        month: row.month,
+        currency: row.currency,
+        revenue: row.amount,
+        invoiceCount: row.invoiceCount
+      }));
 
       type = 'table';
       dbContextStr = `Finalized Sales Invoice Amount by Month and Currency: ${JSON.stringify(formattedData)}. This is invoice amount, not profit, and currencies are not converted or combined.`;
@@ -217,27 +202,13 @@ router.post('/ask', authenticateToken, authorize('analytics:query'), validate(an
 
       const now = new Date();
       const windowStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
-      const invoices = await Invoice.find({
-        type: 'sale',
-        isFinalized: true,
-        status: { $nin: ['Cancelled', 'cancelled'] },
-        date: { $gte: windowStart, $lt: new Date(now.getTime() + 1) }
-      }).select('date amount currency').lean();
-      const monthly = new Map();
-      for (const invoice of invoices) {
-        const invoiceDate = invoice.date ? new Date(invoice.date) : null;
-        if (!invoiceDate || !Number.isFinite(invoiceDate.getTime())) continue;
-        const month = invoiceDate.toISOString().slice(0, 7);
-        const currency = invoice.currency || 'UNSPECIFIED';
-        const key = `${month}:${currency}`;
-        const row = monthly.get(key) || { month, currency, invoiceAmount: 0, invoiceCount: 0 };
-        row.invoiceAmount += Number(invoice.amount) || 0;
-        row.invoiceCount += 1;
-        monthly.set(key, row);
-      }
-      dataContext = Array.from(monthly.values())
-        .sort((a, b) => a.month.localeCompare(b.month) || a.currency.localeCompare(b.currency))
-        .map(row => ({ ...row, invoiceAmount: Number(row.invoiceAmount.toFixed(2)) }));
+      const monthly = await loadMonthlyRevenue({ from: windowStart, to: new Date(now.getTime() + 1) });
+      dataContext = monthly.map(row => ({
+        month: row.month,
+        currency: row.currency,
+        invoiceAmount: row.amount,
+        invoiceCount: row.invoiceCount
+      }));
       aggregateContext = { category: 'finalized_sales_invoice_amount', months: dataContext.length, currencies: [...new Set(dataContext.map(row => row.currency))] };
     } else if (isCustomerQuery) {
       const canViewCustomers = await checkUserPermission(req.user, 'customer:view') ||
@@ -676,7 +647,6 @@ router.get('/receivables-ageing', authorize('report:view'), async (req, res) => 
 // GET /api/analytics/ai-insights — Proactive anomaly signals and Gemini AI executive summary
 router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
   try {
-    const Invoice = require('../../models/Invoice');
     const BatchProduction = require('../../models/BatchProduction');
     const Order = require('../../models/Order');
     const SystemSettings = require('../../models/SystemSettings');
@@ -697,25 +667,12 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
     const comparablePreviousDay = Math.min(now.getUTCDate(), previousMonthDays);
     const previousPeriodEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, comparablePreviousDay + 1));
     const currentPeriodEnd = new Date(now.getTime() + 1);
-    const salesFilter = {
-      type: 'sale',
-      isFinalized: true,
-      status: { $nin: ['Cancelled', 'cancelled'] }
-    };
-
     // Compare month-to-date with the same elapsed calendar days last month.
     // Keep currencies separate; the legacy scalar fields remain explicitly INR.
-    const [currentInvoices, lastInvoices] = canViewFinancials ? await Promise.all([
-      Invoice.find({ ...salesFilter, date: { $gte: currentMonthStart, $lt: currentPeriodEnd } }).select('amount currency date').lean(),
-      Invoice.find({ ...salesFilter, date: { $gte: previousMonthStart, $lt: previousPeriodEnd } }).select('amount currency date').lean()
-    ]) : [[], []];
-    const sumByCurrency = invoices => invoices.reduce((totals, invoice) => {
-      const currency = invoice.currency || 'UNSPECIFIED';
-      totals[currency] = (totals[currency] || 0) + (Number(invoice.amount) || 0);
-      return totals;
-    }, {});
-    const currentRevenueByCurrency = sumByCurrency(currentInvoices);
-    const lastRevenueByCurrency = sumByCurrency(lastInvoices);
+    const [currentRevenueByCurrency, lastRevenueByCurrency] = canViewFinancials ? await Promise.all([
+      loadRevenueByCurrency({ from: currentMonthStart, to: currentPeriodEnd }),
+      loadRevenueByCurrency({ from: previousMonthStart, to: previousPeriodEnd })
+    ]) : [{}, {}];
     const currencies = Array.from(new Set([
       ...Object.keys(currentRevenueByCurrency),
       ...Object.keys(lastRevenueByCurrency)

@@ -42,25 +42,25 @@ describe('AI Analytics workspace query governance', () => {
   });
 
   test('returns finalized sales summaries grouped by month and currency', async () => {
-    const select = jest.fn().mockReturnThis();
-    const lean = jest.fn().mockResolvedValue([
-      { date: new Date(), amount: 1000, currency: 'INR' },
-      { date: new Date(), amount: 25, currency: 'USD' }
+    const month = new Date().toISOString().slice(0, 7);
+    Invoice.aggregate.mockResolvedValue([
+      { _id: { month, currency: 'INR' }, amount: 1000, invoiceCount: 1 },
+      { _id: { month, currency: 'USD' }, amount: 25, invoiceCount: 1 }
     ]);
-    Invoice.find.mockReturnValue({ select, lean });
 
     const response = await request(app)
       .post('/api/analytics/ask')
       .send({ prompt: 'Show sales revenue' });
 
     expect(response.status).toBe(200);
-    expect(Invoice.find).toHaveBeenCalledWith(expect.objectContaining({
+    // The summary is a $group now, so the filter is the first stage.
+    const pipeline = Invoice.aggregate.mock.calls[0][0];
+    expect(pipeline[0].$match).toEqual(expect.objectContaining({
       type: 'sale',
       isFinalized: true,
       status: { $nin: ['Cancelled', 'cancelled'] },
       date: expect.objectContaining({ $gte: expect.any(Date), $lt: expect.any(Date) })
     }));
-    expect(select).toHaveBeenCalledWith('date amount currency');
     expect(response.body.data).toEqual(expect.arrayContaining([
       expect.objectContaining({ currency: 'INR', invoiceAmount: 1000 }),
       expect.objectContaining({ currency: 'USD', invoiceAmount: 25 })
@@ -75,7 +75,7 @@ describe('AI Analytics workspace query governance', () => {
     expect(profit.body.code).toBe('METRIC_NOT_GOVERNED');
     expect(gst.status).toBe(422);
     expect(gst.body.code).toBe('METRIC_NOT_GOVERNED');
-    expect(Invoice.find).not.toHaveBeenCalled();
+    expect(Invoice.aggregate).not.toHaveBeenCalled();
   });
 
   test('does not query inventory for a role without inventory or product permission', async () => {
@@ -115,7 +115,7 @@ describe('AI Analytics workspace query governance', () => {
   });
 
   test('does not expose internal error text when a query fails', async () => {
-    Invoice.find.mockImplementation(() => { throw new Error('mongo connection string secret-host:27017'); });
+    Invoice.aggregate.mockImplementation(() => { throw new Error('mongo connection string secret-host:27017'); });
     const response = await request(app).post('/api/analytics/ask').send({ prompt: 'Show sales revenue' });
     expect(response.status).toBe(500);
     expect(response.body.code).toBe('ANALYTICS_ASK_FAILED');

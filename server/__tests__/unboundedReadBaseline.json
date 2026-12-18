@@ -4,9 +4,9 @@
     "per": {}
   },
   "totals": {
-    "total": 32,
+    "total": 28,
     "per": {
-      "routes/analytics/analytics.js": 6,
+      "routes/analytics/analytics.js": 2,
       "routes/analytics/demandForecasting.js": 2,
       "routes/crm/doctors.js": 3,
       "routes/crm/medicalReps/doctorMatrix.js": 1,

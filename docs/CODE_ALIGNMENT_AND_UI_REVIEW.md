@@ -2559,3 +2559,25 @@ night. An optional `from`/`to` narrows the report without changing its shape.
 
 54 → **32** (0 list + 32 totals). Twenty-two reclassified, one aggregated.
 
+## W53 — the revenue tables are built by the database
+
+Four reads in `routes/analytics/analytics.js` read every invoice in a window to produce a table with one row
+per month and currency. The table is the answer; the invoices are not.
+
+`services/revenueAnalyticsService.js` holds both reductions — monthly revenue by month and currency, and
+revenue by currency for a period — as `$group`s, with the JS they replaced kept beside them as the
+specification. The parity test seeds a real database and compares row for row, including the invoice that is
+one day outside the window.
+
+Two things the tests pinned down:
+
+- **Currencies are never summed together.** A rupee and a dollar in one total is a wrong number that looks
+  right, so the grouping key is `(month, currency)` and the currency-less invoice is its own row.
+- **`invoice.currency || 'UNSPECIFIED'` is dead code in practice.** The schema defaults `currency` to `INR`, so
+  a stored invoice never reaches the fallback. Both implementations agree, which is why the parity test passes —
+  but the branch is worth knowing about before someone "simplifies" the grouping key.
+
+### The number
+
+32 → **28** (0 list + 28 totals).
+

@@ -1560,3 +1560,12 @@ time zone so invoices do not move across a boundary.
 
 54 -> 32 totals, list still 0.
 
+## W53 — the revenue tables are built by the database
+
+Four reads in `routes/analytics/analytics.js` read every invoice in a window to build a table with one row per
+month and currency. Both reductions are `$group`s in `services/revenueAnalyticsService.js` now, parity-tested
+against the JS they replaced. The grouping key is `(month, currency)` because summing a rupee and a dollar
+gives a number that looks right and is not.
+
+32 -> 28 totals, list still 0.
+
