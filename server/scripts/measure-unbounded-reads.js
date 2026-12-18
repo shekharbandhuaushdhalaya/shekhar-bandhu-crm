@@ -26,11 +26,33 @@ function isBounded(statement) {
   return /\.limit\(|\.skip\(|unbounded-ok:/.test(statement);
 }
 
+// A handler that reduces, loops or sums the rows it read is a *totals* site:
+// capping the read there would not shorten a list, it would change the answer.
+// The test is handler-level, so it over-counts — a handler with both a list read
+// and a total is filed under totals. That is the safe direction: a site filed as
+// totals only asks for a reason before it is capped.
+function isTotalsHandler(handler) {
+  return /\.reduce\(|\.forEach\(|for \(const [\w$]+ of /.test(handler);
+}
+
+function handlerBounds(text) {
+  const bounds = [];
+  const re = /router\.(get|post|put|patch|delete)\(/g;
+  let match;
+  while ((match = re.exec(text)) !== null) bounds.push(match.index);
+  return bounds;
+}
+
 function measure() {
   const counts = {};
+  const buckets = { list: {}, totals: {} };
   for (const file of listRouteFiles(ROUTES_DIR)) {
     const text = fs.readFileSync(file, 'utf8');
+    const bounds = handlerBounds(text);
+    const rel = path.relative(SERVER_ROOT, file).split(path.sep).join('/');
     let count = 0;
+    let listCount = 0;
+    let totalsCount = 0;
     for (const name of HOT_COLLECTIONS) {
       const pattern = new RegExp(`\\b${name}\\.find\\(`, 'g');
       let match;
@@ -42,24 +64,41 @@ function measure() {
         const previousLine = text.slice(text.lastIndexOf('\n', lineStart - 1) + 1, lineStart);
         if (isBounded(statement) || isBounded(previousLine)) continue;
         count += 1;
+        const handlerStart = bounds.filter(index => index < match.index).pop() ?? 0;
+        const handlerEnd = bounds.find(index => index > match.index) ?? text.length;
+        if (isTotalsHandler(text.slice(handlerStart, handlerEnd))) totalsCount += 1;
+        else listCount += 1;
       }
     }
-    if (count > 0) counts[path.relative(SERVER_ROOT, file).split(path.sep).join('/')] = count;
+    if (count > 0) counts[rel] = count;
+    if (listCount > 0) buckets.list[rel] = listCount;
+    if (totalsCount > 0) buckets.totals[rel] = totalsCount;
   }
-  return counts;
+  return { counts, buckets };
+}
+
+function summarise(bucket) {
+  return Object.values(bucket).reduce((sum, n) => sum + n, 0);
 }
 
 if (require.main === module) {
-  const counts = measure();
+  const { counts, buckets } = measure();
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  const list = summarise(buckets.list);
+  const totals = summarise(buckets.totals);
   if (process.argv.includes('--write')) {
     const out = path.join(SERVER_ROOT, '__tests__', 'unboundedReadBaseline.json');
-    fs.writeFileSync(out, JSON.stringify(counts, null, 2) + '\n');
-    process.stdout.write(`Wrote ${total} sites across ${Object.keys(counts).length} files to ${out}\n`);
+    fs.writeFileSync(out, JSON.stringify({
+      list: { total: list, per: buckets.list },
+      totals: { total: totals, per: buckets.totals },
+    }, null, 2) + '\n');
+    process.stdout.write(`Wrote ${list} list + ${totals} totals sites to ${out}\n`);
   } else {
     process.stdout.write(`Unbounded reads on hot collections: ${total} across ${Object.keys(counts).length} files\n`);
+    process.stdout.write(`  returns a list, cap is the fix: ${list}\n`);
+    process.stdout.write(`  computes a total, cap would be wrong: ${totals}\n`);
     for (const [file, n] of Object.entries(counts)) process.stdout.write(`  ${n}\t${file}\n`);
   }
 }
 
-module.exports = { measure, HOT_COLLECTIONS };
+module.exports = { measure, summarise, HOT_COLLECTIONS };

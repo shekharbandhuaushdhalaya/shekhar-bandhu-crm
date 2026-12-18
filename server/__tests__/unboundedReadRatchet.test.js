@@ -1,31 +1,48 @@
 const fs = require('fs');
 const path = require('path');
-const { measure } = require('../scripts/measure-unbounded-reads');
+const { measure, summarise } = require('../scripts/measure-unbounded-reads');
 
 // A find() on a collection that grows with every transaction reads more rows as
 // the firm ages: the endpoint gets slower each month and eventually exhausts
 // memory. New reads must either window the result or say why they cannot, with
 // an `unbounded-ok: <reason>` comment on the line above.
+//
+// The count is split in two because the fixes are not interchangeable. A *list*
+// read is fixed by a cap. A *totals* read is not: the handler sums the rows, so
+// a cap returns a smaller, wrong number with no error — the failure mode is a
+// wrong balance on a statement, which is worse than a slow page. The two buckets
+// therefore have separate baselines, and capping a totals read does not make its
+// number go down until the sum moves into the database.
 const BASELINE = path.join(__dirname, 'unboundedReadBaseline.json');
 
 describe('unbounded read ratchet', () => {
   const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
 
-  test('no route adds an unbounded read on a growing collection', () => {
-    const current = measure();
-    const offenders = Object.entries(current)
-      .filter(([file, count]) => count > (baseline[file] || 0))
-      .map(([file, count]) => `${file}: ${count} (baseline ${baseline[file] || 0})`);
+  for (const bucket of ['list', 'totals']) {
+    test(`no route adds an unbounded ${bucket} read on a growing collection`, () => {
+      const current = measure().buckets[bucket];
+      const offenders = Object.entries(current)
+        .filter(([file, count]) => count > (baseline[bucket].per[file] || 0))
+        .map(([file, count]) => `${file}: ${count} (baseline ${baseline[bucket].per[file] || 0})`);
+      expect(offenders).toEqual([]);
+    });
 
-    expect(offenders).toEqual([]);
-  });
+    test(`the ${bucket} baseline is pruned when a read is fixed`, () => {
+      const current = measure().buckets[bucket];
+      const stale = Object.entries(baseline[bucket].per)
+        .filter(([file, count]) => (current[file] || 0) < count)
+        .map(([file, count]) => `${file}: baseline ${count}, now ${current[file] || 0}`);
+      expect(stale).toEqual([]);
+    });
+  }
 
-  test('the baseline is pruned when a read is windowed', () => {
-    const current = measure();
-    const stale = Object.entries(baseline)
-      .filter(([file, count]) => (current[file] || 0) < count)
-      .map(([file, count]) => `${file}: baseline ${count}, now ${current[file] || 0}`);
-
-    expect(stale).toEqual([]);
+  test('the totals bucket is the one a cap would break', () => {
+    const { buckets } = measure();
+    // A guard on the classifier, not on the code: if it ever filed everything as
+    // list reads, the totals baseline would empty out and nobody would notice.
+    expect(summarise(buckets.totals)).toBeGreaterThan(40);
+    expect(buckets.totals['routes/sales/salesFlex.js']).toBeGreaterThan(0);
+    expect(buckets.totals['routes/finance/payments.js']).toBeGreaterThan(0);
+    expect(buckets.list['routes/finance/payments.js']).toBeGreaterThan(0);
   });
 });
