@@ -1456,3 +1456,21 @@ Two tests now fail on a second name for an existing body, or on a sheet re-decla
 Verification: `tsc` clean, `eslint` clean, `dead-exports` none, conformance 0 except `hand-search-panel` (2,
 baselined), Jest 372 pass.
 
+## W44 — the server findings were mostly already closed
+
+Payload validation read as 91 unvalidated endpoints. Classified by what each handler reads: 18 are retired
+410 stubs, 71 read only params, and 2 parsed inline — so 0 endpoints accept an unparsed payload. The two
+inline ones were worth converting: the assignment `PUT` spread schema defaults over the document, so a
+partial update silently reset every omitted field. That is the bug `validate()` exists to prevent, and both
+routes now use it. A scanner plus test hold the invariant, including a floor on how many registrations were
+inspected so the test cannot pass by matching nothing.
+
+The last raw `res.status(500)` is the Meta OAuth popup: the provider redirects a browser there, so JSON
+would be wrong. It carries a comment now instead of a change.
+
+Unbounded reads already have a ratchet (84 across 30 files) with an `unbounded-ok:` escape hatch. The
+paydown is a per-route decision, because a `.limit()` changes what an endpoint returns.
+
+Verification: `npx jest routePayloadValidation routeAuthCoverage unboundedReadRatchet mrRouterComposition`
+22 pass, eslint clean on the touched files.
+

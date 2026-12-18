@@ -2257,3 +2257,50 @@ re-declares a common style verbatim.
 Verification: `tsc` clean, `eslint` clean, `dead-exports` none, every conformance rule 0 except the
 documented `hand-search-panel` pair, Jest 372 pass.
 
+## W44 — the two server findings, measured
+
+Findings #5 and #6 were the ones most likely to put a wrong number on screen, so they were worth measuring
+before writing any code. Neither was what the table said.
+
+### #5 Payload validation: 91 registrations, 0 real gaps
+
+The table read "369 mutating registrations against 278 `validate(` calls", which implies 91 endpoints accept
+an unparsed payload. Classifying all 91 by what the handler actually reads:
+
+| Kind | Count | Why it needs no `validate()` |
+| --- | --- | --- |
+| Retired stubs | 18 | answer 410 without reading a payload (`stockMovements`, `debitNotes`, …) |
+| Param-only | 71 | `DELETE /:id`, `PATCH /:id/cancel` and friends: no body is read at all |
+| Inline `safeParse` | 2 | parsed, but outside the middleware |
+
+The two inline cases were worth converting rather than counting. `PUT /assignments/:assignmentId` spread
+`mrAssignmentUpdateSchema.parse()` over the document, so a partial update wrote the schema's *defaults* for
+every field the caller omitted — the exact bug `validate()` guards against by filtering to supplied keys.
+Both routes now use the middleware: 280 registrations parse through it, 0 read a payload without a schema.
+
+`scripts/route-payload-scan.js` and `__tests__/routePayloadValidation.test.js` hold it. The test also asserts
+a floor on the number of registrations it inspected, because a scanner that silently matches nothing would
+pass for the wrong reason.
+
+### #6 Unbounded reads: a ratchet already exists, the paydown does not
+
+The table read "555 awaited `find(` against 206 `limit(`". `__tests__/unboundedReadRatchet.test.js` already
+ratchets this at **84 unbounded reads across 30 files**, with an `unbounded-ok: <reason>` escape hatch, and
+the baseline is pruned when a read is windowed. What is missing is the paydown, and that is a per-route
+decision: adding `.limit()` changes what an endpoint returns. The honest statement is that the count is 84,
+it can only fall, and the next pass should pick a route whose list is already paginated in the UI and give
+it a bound.
+
+### #7 The last raw 500 is correct
+
+`routes/marketing/social.js` answers `res.status(500).send(popupPage(...))` in the Meta OAuth callback. The
+provider redirected a *browser* there, so the body has to be the popup page; `sendInternalError` would show
+the user raw JSON in a popup window. The comment now says so, which is the fix this finding actually needed.
+
+### What is left, in order
+
+1. **Unbounded reads (#6)** — 84 reads, ratcheted. Start with the ledger and stock-trace queries.
+2. **`hand-search-panel` (#8)** — two per-row pickers, deliberately baselined.
+3. Nothing else on the server side: payload validation is closed, route auth is ratcheted, and the 500 count
+   is one deliberate HTML page.
+
