@@ -9,6 +9,7 @@ const ACCOUNTS = [
   { code: '1210', name: 'Raw material stock', type: 'asset', systemKey: 'stock_raw_material' },
   { code: '1220', name: 'Packing material stock', type: 'asset', systemKey: 'stock_packing_material' },
   { code: '1230', name: 'Finished goods stock', type: 'asset', systemKey: 'stock_finished_goods' },
+  { code: '1235', name: 'Work in progress', type: 'asset', systemKey: 'stock_work_in_progress', parentCode: '1200' },
   { code: '1300', name: 'GST input credit', type: 'asset', isGroup: true },
   { code: '1301', name: 'Input CGST', type: 'asset', systemKey: 'input_cgst', parentCode: '1300' },
   { code: '1302', name: 'Input SGST', type: 'asset', systemKey: 'input_sgst', parentCode: '1300' },

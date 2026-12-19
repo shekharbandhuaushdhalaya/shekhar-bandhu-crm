@@ -12,6 +12,8 @@ const schemas = require('../../../validation/schemas');
 const { sendInternalError } = require('../../../utils/sendInternalError');
 const { validate } = require('../../../middleware/validate');
 const { withTransaction } = require('../../../utils/withTransaction');
+const MaterialDispensing = require('../../../models/MaterialDispensing');
+const productionPosting = require('../../../services/productionPostingService');
 
 const router = express.Router();
 
@@ -127,6 +129,17 @@ router.patch('/:id/cancel', authorize('manufacturing:edit'), validate(schemas.ba
       current.status = 'cancelled';
       current.endDate = new Date();
       await current.save({ session });
+      // The material is back on the shelf, so the work-in-progress journal that took it
+      // out must be reversed. A locked period throws here, which is correct.
+      const dispensings = await MaterialDispensing.find({ batchId: current._id })
+        .select('_id').limit(500).session(session).lean();
+      await productionPosting.reverseMaterialIssues({
+        batch: current,
+        dispensingIds: dispensings.map(record => record._id),
+        reason: `Batch ${current.batchNo} cancelled`,
+        postedBy: req.user?.id || null,
+        session
+      });
       return current;
     });
 

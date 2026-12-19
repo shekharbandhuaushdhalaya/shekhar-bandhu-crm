@@ -2,6 +2,7 @@ require('dotenv').config();
 const REQUIRED_ENV = ['MONGODB_URI', 'JWT_SECRET', 'ALLOWED_ORIGINS', 'PUBLIC_FIRM_ID'];
 
 const { findPartialIntegrations } = require('../src/integrationKeys');
+const { ledgerSafety } = require('../utils/featureFlags');
 
 function validateEnvironment(env = process.env) {
   const failures = [];
@@ -64,11 +65,22 @@ function validateEnvironment(env = process.env) {
     failures.push(`${name} is partially configured; missing ${missing.join(', ')}`);
   }
 
-  return { isProduction, failures };
+  const warnings = [];
+  const safety = ledgerSafety(env);
+  if (!safety.safe) {
+    // Cost of sales relief credits finished goods that production posting is what debits.
+    // In production that is a negative stock account, so the release is stopped; outside
+    // production it is a loud warning, because a local run may be deliberately testing it.
+    if (isProduction) failures.push(`LEDGER_COGS_ENABLED is on with LEDGER_PRODUCTION_POSTING_ENABLED off: ${safety.reason}`);
+    else warnings.push(`unsafe ledger flag combination: ${safety.reason}`);
+  }
+
+  return { isProduction, failures, warnings };
 }
 
 function runPreflight(env = process.env, logger = console) {
-  const { isProduction, failures } = validateEnvironment(env);
+  const { isProduction, failures, warnings } = validateEnvironment(env);
+  for (const warning of warnings) logger.warn(`Production preflight warning: ${warning}`);
   if (failures.length) {
     logger.error(`Production preflight failed:\\n- ${failures.join('\\n- ')}`);
     return false;

@@ -441,6 +441,34 @@
         "x-permission": "accounting:manage"
       }
     },
+    "/accounting/production/shadow-report": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "dispensing records so the report cannot disagree with a stored projection. No writes.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/production/status": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/production/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
     "/accounting/profit-and-loss": {
       "get": {
         "tags": [

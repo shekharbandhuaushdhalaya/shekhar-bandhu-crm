@@ -78,6 +78,12 @@ const allowedOrigins = origins.length ? origins : [
 
 module.exports = {
   isProduction,
+  // The ledger flags are read through utils/featureFlags so the endpoint, the preflight
+  // and the tests share one parser; config names them so a deployment has one list.
+  ledger: {
+    cogsEnabled: String(process.env.LEDGER_COGS_ENABLED || '').trim().toLowerCase() === 'true',
+    productionPostingEnabled: String(process.env.LEDGER_PRODUCTION_POSTING_ENABLED || '').trim().toLowerCase() === 'true',
+  },
   isDevelopment,
   port: positiveInt('PORT', 5000),
   mongoUri: required('MONGODB_URI') || 'mongodb://localhost:27017/shekhar-bandhu-crm',

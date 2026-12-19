@@ -11,6 +11,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { withTransaction } = require('../../utils/withTransaction');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const productionPosting = require('../../services/productionPostingService');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { safeMessage } = require('../../utils/httpErrors');
 const numeric = z.union([z.number(), z.string()]);
@@ -110,6 +111,7 @@ router.patch('/:id/dispensings/:dispensingId/verify', authorize('manufacturing:e
       if (String(record.dispensedBy) === String(req.user.id)) throw Object.assign(new Error('Independent dispensing verification is required'), { statusCode: 400 });
       const stage = batch.stages[record.stageIndex];
       if (!stage || stage.name !== record.stageName || stage.status === 'completed') throw Object.assign(new Error('The referenced manufacturing stage is no longer available for dispensing verification'), { statusCode: 409 });
+      const issueLines = [];
       for (const line of record.items) {
         const reservation = (batch.ingredientsReserved || []).find(r => String(r.rawMaterialId) === String(line.rawMaterialId) && String(r.rawMaterialEntryId) === String(line.rawMaterialEntryId));
         if (!reservation || (reservation.stageName && reservation.stageName !== stage.name) || Number(reservation.qtyReserved || 0) + 0.0001 < line.qtyDispensed) throw Object.assign(new Error('Batch reservation changed; dispensing cannot be verified'), { statusCode: 409 });
@@ -138,6 +140,10 @@ router.patch('/:id/dispensings/:dispensingId/verify', authorize('manufacturing:e
           batchNo: entry.batchNo, stageIndex: record.stageIndex, dispensingNo: record.dispensingNo
         });
         batch.rawMaterialCost = Number(((batch.rawMaterialCost || 0) + line.qtyDispensed * (entry.purchaseRate || 0)).toFixed(2));
+        issueLines.push({
+          rawMaterialId: entry.rawMaterialId, rawMaterialEntryId: entry._id, batchNo: entry.batchNo,
+          qtyConsumed: Number(line.qtyDispensed), purchaseRate: Number(entry.purchaseRate || 0)
+        });
         await RawMaterialLedger.create([{
           rawMaterialId: entry.rawMaterialId, warehouseId: entry.warehouseId, warehouseName: entry.warehouseName || '',
           type: 'OUT', qty: line.qtyDispensed, balance: entry.qty, reference: record.dispensingNo,
@@ -164,6 +170,22 @@ router.patch('/:id/dispensings/:dispensingId/verify', authorize('manufacturing:e
       record.verificationNotes = req.body.notes || '';
       await batch.save({ session });
       await record.save({ session });
+      // Work in progress takes the material out of raw and packing stock. Same
+      // transaction as the consumption, so a failed journal rolls the issue back.
+      const materialIds = [...new Set(issueLines.map(line => String(line.rawMaterialId)))];
+      if (materialIds.length) {
+        const materials = await RawMaterial.find({ _id: { $in: materialIds } }).select('materialType').limit(200).session(session).lean();
+        const typeById = new Map(materials.map(material => [String(material._id), material.materialType]));
+        for (const line of issueLines) line.materialType = typeById.get(String(line.rawMaterialId)) || '';
+      }
+      await productionPosting.postMaterialIssue({
+        batch,
+        dispensing: record,
+        lines: issueLines,
+        date: record.verifiedAt,
+        postedBy: req.user.id,
+        session
+      });
       return record;
     });
     res.json(result);
