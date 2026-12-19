@@ -3458,9 +3458,19 @@ the dialog mirrors the date rules so the operator learns them before the request
 audit is locked.
 
 **Training records** list the operator, topic, training date, expiry and certificate reference. Recording
-one writes the evidence a batch stage is checked against at release. Verification stays where it belongs:
-`PATCH /api/training-records/:id/verify` needs `manufacturing:edit` and an identity other than the trainer,
-so the register shows the status rather than offering a second, weaker path to the same decision.
+one writes the evidence a batch stage is checked against at release.
+
+A stage cannot be completed without a training record whose `status` is `verified` and whose verifier is
+someone other than the operator, so a register that could only *write* pending evidence would have left
+every stage blocked. The row therefore carries a **Review** action behind `manufacturing:edit`, hidden
+from the person who recorded the training: it calls `PATCH /api/manufacturing/training-records/:id/verify`,
+which the server accepts once, only for pending evidence, only from a second identity, and only while the
+certificate is still valid. Rejecting requires a note, because the decision is final and the trainer reads
+it.
+
+Both registers now ask for their page explicitly (`limit=100`) and the two list routes bound the page even
+when a caller omits it (newest 50), because an unpaginated register is the one read that grows with the
+firm's history.
 
 ### A route the register needed: `GET /operators`
 

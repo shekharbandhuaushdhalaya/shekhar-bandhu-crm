@@ -592,7 +592,7 @@ export async function getFirmOperators(this: ApiClient): Promise<FirmOperator[]>
 }
 
 export async function getInternalAudits(this: ApiClient, status?: string): Promise<InternalAudit[]> {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({ limit: '100' });
   if (status && status !== 'all') params.set('status', status);
   const qs = params.toString();
   const res = await this.request(`${API_BASE}/manufacturing/quality-audits/internal-audits${qs ? `?${qs}` : ''}`);
@@ -622,7 +622,22 @@ export async function updateInternalAudit(
 }
 
 export async function getTrainingRecords(this: ApiClient): Promise<TrainingRecord[]> {
-  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/training-records`);
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/training-records?limit=100`);
+  return res.json();
+}
+
+// The release gate only accepts independently verified evidence, so recording training without a
+// second person able to verify it would leave the operator unable to complete any stage.
+export async function verifyTrainingRecord(
+  this: ApiClient,
+  id: string,
+  data: { status: 'verified' | 'rejected'; notes?: string },
+): Promise<TrainingRecord> {
+  const res = await this.request(`${API_BASE}/manufacturing/training-records/${encodeURIComponent(id)}/verify`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey(`training-verify-${id}`) },
+    body: JSON.stringify(data),
+  });
   return res.json();
 }
 
@@ -742,6 +757,7 @@ declare module '../client' {
     createInternalAudit(data: { manufacturingUnitId: string; scheduledDate: string; scope?: string }): Promise<InternalAudit>;
     updateInternalAudit(id: string, data: { status?: 'in_progress' | 'completed'; completedDate?: string; findings?: InternalAudit['findings'] }): Promise<InternalAudit>;
     getTrainingRecords(): Promise<TrainingRecord[]>;
+    verifyTrainingRecord(id: string, data: { status: 'verified' | 'rejected'; notes?: string }): Promise<TrainingRecord>;
     createTrainingRecord(data: { userId: string; topic: string; trainedOn: string; validUntil: string; certificateRef: string }): Promise<TrainingRecord>;
     correctReleasedBatch(id: string, data: { reason: string; updates: { qcNotes?: string; notes?: string } }): Promise<{ message: string; batch: Record<string, unknown> }>;
   }
@@ -832,6 +848,7 @@ export const manufacturingMethods = {
   createInternalAudit,
   updateInternalAudit,
   getTrainingRecords,
+  verifyTrainingRecord,
   createTrainingRecord,
   correctReleasedBatch,
   getPackSerialisation,

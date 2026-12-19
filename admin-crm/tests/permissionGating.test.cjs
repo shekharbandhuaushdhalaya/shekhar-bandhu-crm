@@ -142,6 +142,20 @@ test('internal audits and training records are gated on manufacturing:audit', ()
   assert.match(domain, /quality-audits\/training-records/, 'the client must call the training record route');
   assert.match(domain, /quality-audits\/operators/, 'the client must call the operator list route');
 
+  assert.match(panel, /can\('manufacturing:edit'\)/, 'verifying training evidence must check manufacturing:edit');
+  assert.match(panel, /api\.verifyTrainingRecord\(/, 'the review control must call the verify route');
+  assert.match(panel, /trainedByUser/, 'the trainer must be excluded, because the server rejects self-verification');
+  assert.match(
+    read('utils/api/domains/manufacturing.ts'),
+    /manufacturing\/training-records\/\$\{encodeURIComponent\(id\)\}\/verify/,
+    'the client must call PATCH /manufacturing/training-records/:id/verify',
+  );
+  assert.match(
+    read('../server/routes/manufacturing/trainingRecords.js'),
+    /router\.patch\('\/:id\/verify', authorize\('manufacturing:edit'\)/,
+    'the verify route must require manufacturing:edit',
+  );
+
   const route = read('../server/routes/manufacturing/qualityAudits.js');
   assert.match(route, /router\.post\('\/internal-audits', authorize\('manufacturing:audit'\)/, 'creating an audit must require manufacturing:audit');
   assert.match(route, /router\.patch\('\/internal-audits\/:id', authorize\('manufacturing:audit'\)/, 'updating an audit must require manufacturing:audit');

@@ -743,6 +743,7 @@ export type TrainingRecord = {
   topic: string;
   trainedOn: string;
   trainedBy: string;
+  trainedByUser?: string;
   validUntil: string;
   certificateRef: string;
   status: 'pending_verification' | 'verified' | 'rejected';

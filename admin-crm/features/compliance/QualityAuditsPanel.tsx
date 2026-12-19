@@ -12,6 +12,7 @@ import { api } from '../../utils/api';
 import type { FirmOperator, InternalAudit, TrainingRecord, Warehouse } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
 import { formatDate } from '../../utils/format';
+import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { useStyles } from '../../utils/themeContext';
@@ -34,9 +35,10 @@ const auditTone = (status: InternalAudit['status']) => (
  * and the operator training evidence that batch release checks for. Both are read and written here,
  * so the permission guards a screen an auditor can actually work in.
  */
-export function QualityAuditsPanel({ units }: { units: Warehouse[] }) {
+export function QualityAuditsPanel({ units, currentUserId }: { units: Warehouse[]; currentUserId?: string }) {
   const styles = useStyles(createStyles);
   const { showToast } = useToast();
+  const canVerifyTraining = usePermission().can('manufacturing:edit');
 
   const audits = useRetainedQuery<InternalAudit[]>(
     'compliance:internal-audits',
@@ -69,6 +71,10 @@ export function QualityAuditsPanel({ units }: { units: Warehouse[] }) {
   const [operators, setOperators] = useState<{ value: string; label: string; sublabel?: string }[]>([]);
   const [operatorsOpen, setOperatorsOpen] = useState(false);
   const [trainingForm, setTrainingForm] = useState({ userId: '', topic: '', trainedOn: today(), validUntil: '', certificateRef: '' });
+  const [reviewing, setReviewing] = useState<TrainingRecord | null>(null);
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const [reviewError, setReviewError] = useState('');
+  const [reviewForm, setReviewForm] = useState({ status: 'verified' as 'verified' | 'rejected', notes: '' });
   const [trainingFieldError, setTrainingFieldError] = useState<{ userId?: string; topic?: string; validUntil?: string; certificateRef?: string }>({});
 
   const loadOperators = useCallback(async () => {
@@ -163,6 +169,35 @@ export function QualityAuditsPanel({ units }: { units: Warehouse[] }) {
       setCompleteError(messageOf(err, 'The audit could not be completed.'));
     } finally {
       setCompleteSaving(false);
+    }
+  };
+
+  const openReview = (record: TrainingRecord) => {
+    setReviewForm({ status: 'verified', notes: '' });
+    setReviewError('');
+    setReviewing(record);
+  };
+
+  const submitReview = async () => {
+    if (!reviewing) return;
+    if (reviewForm.status === 'rejected' && reviewForm.notes.trim().length < 10) {
+      setReviewError('Say why the evidence is rejected; the trainer reads this.');
+      return;
+    }
+    setReviewSaving(true);
+    setReviewError('');
+    try {
+      const updated = await api.verifyTrainingRecord(reviewing._id, {
+        status: reviewForm.status,
+        notes: reviewForm.notes.trim() || undefined,
+      });
+      training.patch((training.data ?? []).map(row => (row._id === updated._id ? updated : row)));
+      setReviewing(null);
+      showToast(reviewForm.status === 'verified' ? 'Training evidence verified.' : 'Training evidence rejected.', 'success');
+    } catch (err) {
+      setReviewError(messageOf(err, 'The review could not be recorded.'));
+    } finally {
+      setReviewSaving(false);
     }
   };
 
@@ -353,6 +388,9 @@ export function QualityAuditsPanel({ units }: { units: Warehouse[] }) {
                 label={record.status === 'verified' ? 'Verified' : record.status === 'rejected' ? 'Rejected' : 'Awaiting verification'}
                 tone={record.status === 'verified' ? 'success' : record.status === 'rejected' ? 'danger' : 'warning'}
               />
+              {record.status === 'pending_verification' && canVerifyTraining && String(record.trainedByUser || '') !== String(currentUserId || '') ? (
+                <WorkspaceButton label="Review" size="sm" variant="secondary" icon="shield-checkmark-outline" onPress={() => openReview(record)} accessibilityLabel={`Review the training evidence for ${record.userName || 'this operator'}`} />
+              ) : null}
             </View>
           </View>
         ))}
@@ -386,6 +424,43 @@ export function QualityAuditsPanel({ units }: { units: Warehouse[] }) {
         footer={[
           { label: 'Cancel', onPress: () => setCompleting(null), variant: 'secondary' },
           { label: 'Complete audit', onPress: submitComplete, primary: true, loading: completeSaving },
+        ]}
+      />
+
+      <ModalFormDialog
+        visible={Boolean(reviewing)}
+        onClose={() => setReviewing(null)}
+        title={reviewing ? `Review training: ${reviewing.topic}` : 'Review training'}
+        subtitle={reviewing ? `${reviewing.userName || 'Operator'} · certificate ${reviewing.certificateRef}` : undefined}
+        size="sm"
+        busy={reviewSaving}
+        error={reviewError}
+        fields={[
+          {
+            key: 'status', label: 'Decision', required: true,
+            control: (
+              <ResponsiveSelect
+                value={reviewForm.status}
+                onChange={status => setReviewForm(f => ({ ...f, status: status as 'verified' | 'rejected' }))}
+                placeholder="Choose the decision"
+                accessibilityLabel="Training review decision"
+                options={[
+                  { value: 'verified', label: 'Verified', description: 'The operator may complete stages this training covers' },
+                  { value: 'rejected', label: 'Rejected', description: 'The evidence is not acceptable' },
+                ]}
+              />
+            ),
+          },
+          {
+            key: 'notes', label: 'Notes', wide: true,
+            description: reviewForm.status === 'rejected' ? 'Required when rejecting; at least 10 characters.' : 'Optional. Kept with the record.',
+            control: <AppTextInput value={reviewForm.notes} onChangeText={notes => setReviewForm(f => ({ ...f, notes }))} placeholder="What you checked" multiline numberOfLines={3} accessibilityLabel="Training review notes" />,
+          },
+        ]}
+        note="A decision is final: the server accepts a review only once, and only from someone other than the trainer."
+        footer={[
+          { label: 'Cancel', onPress: () => setReviewing(null), variant: 'secondary' },
+          { label: 'Record decision', onPress: submitReview, primary: true, loading: reviewSaving },
         ]}
       />
 

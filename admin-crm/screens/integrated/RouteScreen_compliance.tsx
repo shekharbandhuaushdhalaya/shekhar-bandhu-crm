@@ -1,5 +1,6 @@
 import { formatDate } from '../../utils/format';
 import { usePermission } from '../../utils/permissions';
+import { useAuth } from '../../utils/auth';
 import { StatusPill, WorkspaceLoading } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
@@ -54,6 +55,7 @@ const firstText = (row: object, keys: string[]): string => {
 
 export default function ComplianceScreen() {
   const perm = usePermission();
+  const { user } = useAuth();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { showToast } = useToast();
@@ -453,7 +455,7 @@ export default function ComplianceScreen() {
         ))
       )}
 
-      {perm.can('manufacturing:audit') ? <QualityAuditsPanel units={warehouses} /> : null}
+      {perm.can('manufacturing:audit') ? <QualityAuditsPanel units={warehouses} currentUserId={user?.id} /> : null}
 
       <View style={styles.footerActions}>
         <WorkspaceButton label="Register machine" icon="add-circle-outline" onPress={() => setAddEquipmentModal(true)} variant="secondary" style={styles.flexFill} />
