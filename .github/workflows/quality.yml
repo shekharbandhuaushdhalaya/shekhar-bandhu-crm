@@ -58,6 +58,24 @@ jobs:
       - name: Enforce the bundle budget
         run: node scripts/performance-bundle-metrics.cjs --check
 
+  # Prose drifts silently. Both checks are cheap, need no install, and fail on the
+  # specific line that is wrong.
+  docs:
+    timeout-minutes: 10
+    name: Documentation counts and links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: README test counts are generated, not typed
+        run: node scripts/update-readme-counts.js --check
+      - name: Every file a current doc cites exists, and every link resolves
+        run: node scripts/check-doc-links.js
+
   backend:
     timeout-minutes: 30
     name: Backend lint and tests

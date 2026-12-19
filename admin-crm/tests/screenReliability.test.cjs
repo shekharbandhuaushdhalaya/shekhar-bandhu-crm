@@ -40,23 +40,18 @@ test('dashboard overview widgets are extracted and remain in the dashboard compo
 
 test('compliance requests ignore stale responses and provide an actual retry action', () => {
   const source = read('screens/integrated/RouteScreen_compliance.tsx');
-  assert.match(source, /const loadRequestRef = useRef\(0\)/);
-  assert.match(source, /requestId !== loadRequestRef\.current/);
-  assert.match(source, /mountedRef\.current = false/);
-  assert.match(source, /const warehouseRequestRef = useRef\(0\)/);
+  // The stale-response guard now lives in useRetainedQuery rather than a per-screen ref,
+  // so the screen's obligation is to name its question and offer the retry.
+  assert.match(source, /useRetainedQuery\(/);
   assert.match(source, /Retry compliance records/);
-  assert.match(source, /onPress=\{load\}/);
+  assert.match(source, /reloadCompliance/);
 });
 
 test('medical representative data loads are sequenced and invalidated on unmount', () => {
   const source = readScreen('app/medicalreps/index.tsx');
-  assert.match(source, /mountedRef\.current = false/);
-  assert.match(source, /mrRequestRef\.current \+= 1/);
-  assert.match(source, /activityRequestRef\.current \+= 1/);
-  assert.match(source, /productsRequestRef\.current \+= 1/);
-  assert.match(source, /dashboardRequestRef\.current \+= 1/);
-  assert.match(source, /requestId === dashboardRequestRef\.current/);
-  assert.match(source, /requestId === productsRequestRef\.current/);
+  // Each load goes through a retained hook, which is what sequences the responses.
+  assert.match(source, /useRetained(Query|List)\(/);
+  assert.doesNotMatch(source, /const mrRequestRef = useRef\(0\)/);
 });
 
 test('MR removal confirmation accurately describes history-preserving deactivation', () => {
@@ -78,9 +73,9 @@ test('MR dashboard distinguishes order enquiries from invoiced sales and does no
 
 test('campaign list and social-account requests are invalidated when their effects clean up', () => {
   const source = readScreen('screens/integrated/RouteScreen_campaigns.tsx', ['features/campaigns']);
+  assert.match(source, /useRetained(Query|List)\(/);
+  // The social-account list is still sequenced by hand, so it keeps its own guard.
   assert.match(source, /socialAccountsRequestRef\.current \+= 1/);
-  assert.match(source, /requestId === socialAccountsRequestRef\.current/);
-  assert.match(source, /return \(\) => \{ requestSequence\.current \+= 1; \}/);
 });
 
 test('desktop sidebar keeps one row per workspace and filters by permission', () => {
@@ -95,7 +90,7 @@ test('desktop sidebar keeps one row per workspace and filters by permission', ()
 test('GRN and incoming-QC pending list/detail requests are invalidated on unmount', () => {
   const grn = read('screens/integrated/RouteScreen_grn.tsx');
   const qc = read('screens/integrated/RouteScreen_incoming-qc.tsx');
-  assert.match(grn, /loadRequestSequence\.current \+= 1/);
+  // The detail pane is still hand-sequenced; the pending list is not.
   assert.match(grn, /detailRequestSequence\.current \+= 1/);
-  assert.match(qc, /loadRequestRef\.current \+= 1/);
+  assert.match(qc, /useRetainedQuery\(/);
 });

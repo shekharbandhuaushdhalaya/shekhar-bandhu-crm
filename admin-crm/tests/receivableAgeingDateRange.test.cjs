@@ -1,30 +1,35 @@
-const fs = require('fs');
-const path = require('path');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const screenSource = fs.readFileSync(path.join(__dirname, '../app/ageing/index.tsx'), 'utf8');
 const apiSource = fs.readFileSync(path.join(__dirname, '../utils/api/domains/finance.ts'), 'utf8');
+// The chip owns the 44-point target and the selected state; the screen only says which is selected.
+const chipSource = fs.readFileSync(path.join(__dirname, '../components/FilterChip.tsx'), 'utf8');
 
-describe('Receivable ageing date filters', () => {
-  it('offers accessible invoice date period controls with 44-point targets', () => {
-    expect(screenSource).toContain('Invoice date window (ageing is calculated as of today)');
-    expect(screenSource).toContain("{ id: 'thisMonth', label: 'This Month' }");
-    expect(screenSource).toContain("{ id: 'lastMonth', label: 'Last Month' }");
-    expect(screenSource).toContain("{ id: 'thisQuarter', label: 'This Quarter' }");
-    expect(screenSource).toContain('accessibilityLabel={`${option.label} receivable invoice date window`}');
-    expect(screenSource).toContain('accessibilityState={{ selected: dateRange === option.id }}');
-    expect(screenSource).toContain('minHeight: 44, minWidth: 44');
-  });
+const contains = (haystack, needle) => assert.ok(haystack.includes(needle), `missing: ${needle}`);
 
-  it('passes the selected invoice period to every ageing page request', () => {
-    expect(screenSource).toContain('getDashboardDateBounds(dateRange)');
-    // One retained-query page loader serves the first page and every scroll after it.
-    expect(screenSource).toContain('api.getReceivableAgeing(page, 50, from, to, bucket || undefined)');
-    expect(apiSource).toContain('async getReceivableAgeing(page?: number, limit?: number, from?: string, to?: string)');
-    expect(apiSource).toContain("params.set('from', from)");
-    expect(apiSource).toContain("params.set('to', to)");
-  });
+test('receivable ageing offers accessible invoice date period controls with 44-point targets', () => {
+  contains(screenSource, 'Invoice date window (ageing is calculated as of today)');
+  contains(screenSource, "{ id: 'thisMonth', label: 'This month' }");
+  contains(screenSource, "{ id: 'lastMonth', label: 'Last month' }");
+  contains(screenSource, "{ id: 'thisQuarter', label: 'This quarter' }");
+  contains(screenSource, 'accessibilityLabel={`${option.label} receivable invoice date window`}');
+  contains(screenSource, 'selected={dateRange === option.id}');
+  contains(chipSource, 'accessibilityState={{ selected, disabled: Boolean(disabled) }}');
+  contains(chipSource, 'minHeight: 44, minWidth: 44');
+});
 
-  it('explains that invoice issue date is filtered while ageing remains current-date based', () => {
-    expect(screenSource).toContain('The selected period filters finalized invoices by issue date; outstanding balances are aged against today\'s date.');
-  });
+test('receivable ageing passes the selected invoice period to every page request', () => {
+  contains(screenSource, 'getDashboardDateBounds(dateRange)');
+  // One retained-query page loader serves the first page and every scroll after it.
+  contains(screenSource, 'api.getReceivableAgeing(page, 50, from, to, bucket || undefined)');
+  contains(apiSource, 'getReceivableAgeing(page?: number, limit?: number, from?: string, to?: string, bucket?: AgeingBucket, sort?: AgeingSort)');
+  contains(apiSource, "params.set('from', from)");
+  contains(apiSource, "params.set('to', to)");
+});
+
+test('receivable ageing explains that invoice issue date is filtered while ageing stays current-date based', () => {
+  contains(screenSource, "The selected period filters finalized invoices by issue date; outstanding balances are aged against today's date.");
 });
