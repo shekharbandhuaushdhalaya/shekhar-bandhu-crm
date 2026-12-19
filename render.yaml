@@ -46,6 +46,11 @@ services:
         value: "2000"
       - key: ALLOW_MOCK_OTP
         value: "false"
+      # Credit control at dispatch: off | warn | block. Off leaves dispatch as it was;
+      # warn logs the would-be refusal; block refuses. Turn warn on, read the log, then
+      # decide about block. Release is a Decision, so a blocked order can be cleared.
+      - key: CREDIT_CONTROL_MODE
+        value: "off"
       # Ledger flags, both off. LEDGER_COGS_ENABLED must stay off until production
       # posting is on as well; preflight:production fails on the unsafe combination.
       - key: LEDGER_COGS_ENABLED
@@ -130,6 +135,11 @@ services:
       # proves nothing about production.
       - key: ALLOW_MOCK_OTP
         value: "false"
+      # Credit control at dispatch: off | warn | block. Off leaves dispatch as it was;
+      # warn logs the would-be refusal; block refuses. Turn warn on, read the log, then
+      # decide about block. Release is a Decision, so a blocked order can be cleared.
+      - key: CREDIT_CONTROL_MODE
+        value: "off"
       # Ledger flags, both off. LEDGER_COGS_ENABLED must stay off until production
       # posting is on as well; preflight:production fails on the unsafe combination.
       - key: LEDGER_COGS_ENABLED

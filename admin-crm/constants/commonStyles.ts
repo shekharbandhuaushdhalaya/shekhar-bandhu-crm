@@ -111,8 +111,6 @@ export const createCommonStyles = (colors: typeof LightColors) => StyleSheet.cre
   primaryEyebrow: { ...Typography.eyebrow, color: colors.primary },
   printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.sm },
   printBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
-  productDropdown: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginTop: Spacing.xs },
-  productOption: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   profileCompany: { ...Typography.body, color: colors.text.secondary },
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
   profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
