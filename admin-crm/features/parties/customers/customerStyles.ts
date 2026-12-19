@@ -14,13 +14,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Balance Pill Badge
 
   // Text styles
-  secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
+  secondaryText: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
 
   // Action button
 
   // Modals
   infoIcon: { width: 22, textAlign: 'center' },
- infoLabel: { ...Typography.eyebrow, color: colors.text.muted },
+ infoLabel: { ...Typography.caption, color: colors.text.muted },
   infoValue: { ...Typography.body, color: colors.text.primary, ...Semibold },
 
 
@@ -66,7 +66,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cdOrderRef: { ...Typography.body, ...Semibold, color: colors.text.primary },
   cdOrderMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   cdStatusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1 },
-  cdStatusText: { ...Typography.eyebrow },
+  cdStatusText: { ...Typography.caption },
 
   cdErrorBlock: { marginTop: Spacing.md, gap: Spacing.sm },
   cdErrorText: { ...Typography.body, color: colors.danger },
@@ -99,7 +99,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cdReturnBody: { flex: 1 },
   cdReturnRef: { ...Typography.body, color: colors.text.primary, ...Semibold },
   cdReturnDate: { ...Typography.caption, color: colors.text.muted },
- cdReturnStatus: { ...Typography.eyebrow, color: colors.text.secondary },
+ cdReturnStatus: { ...Typography.caption, color: colors.text.secondary },
 
   cdFooterRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
   customerListRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },

@@ -458,7 +458,7 @@ export default function RbacScreen() {
                 value={searchPerm}
                 onChangeText={setSearchPerm}
               />
-              <Text style={styles.eyebrowMuted}>
+              <Text style={styles.captionMuted}>
                 {editPermissions.size} / {allPermissions.length} selected
               </Text>
             </View>

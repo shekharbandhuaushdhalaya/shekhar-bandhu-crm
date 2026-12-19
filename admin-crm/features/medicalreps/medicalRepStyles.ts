@@ -103,7 +103,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarLargeText: { ...Typography.h2, ...Semibold },
   mrNameText: { ...Typography.body, ...Semibold, color: colors.text.primary },
   mrSubText: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
-  roiBadgeText: { ...Typography.eyebrow },
+  roiBadgeText: { ...Typography.caption },
   progressBarTrack: {
     height: 6,
     borderRadius: Radius.sm,
@@ -127,7 +127,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
   },
   statGridValue: { ...Typography.body, ...Semibold, color: colors.text.primary },
- statGridLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
+ statGridLabel: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 
   // MR Directory Cards
   cardsGrid: {
@@ -147,7 +147,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   mrDirectoryName: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  codePillText: { ...Typography.eyebrow, color: colors.text.secondary },
+  codePillText: { ...Typography.caption, color: colors.text.secondary },
   statusDot: {
     width: 6,
     height: 6,
@@ -198,9 +198,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
     padding: Spacing.md,
   },
-  timeBoxLabel: { ...Typography.eyebrow, color: colors.text.muted },
+  timeBoxLabel: { ...Typography.caption, color: colors.text.muted },
   timeBoxValue: { ...Typography.body, ...Semibold, color: colors.text.primary, marginTop: Spacing.xs },
-  timeBoxSub: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
+  timeBoxSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 
   // Visits
   visitCard: {
@@ -324,14 +324,14 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   metaText: { ...Typography.body, color: colors.text.muted },
   samplePanel: { marginTop: Spacing.sm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border },
-  samplePanelTitle: { ...Typography.eyebrow, color: colors.primary, marginBottom: Spacing.xs },
+  samplePanelTitle: { ...Typography.caption, color: colors.primary, marginBottom: Spacing.xs },
   sampleChips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   sampleChip: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.sm },
   chipText: { ...Typography.caption, color: colors.text.primary },
   feedbackLabel: { ...Typography.caption, color: colors.primary },
   feedbackBody: { ...Typography.body, color: colors.text.primary, marginTop: Spacing.xs },
   formBody: { padding: Spacing.xxl },
-  gpsHint: { ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.md },
+  gpsHint: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.md },
   onPrimaryStrong: { ...Typography.body, ...Semibold, color: colors.onPrimary },
   doctorSuggestions: {
                 backgroundColor: colors.bg.card,
@@ -369,14 +369,14 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dateText: { ...Typography.body, ...Semibold, color: colors.text.primary },
   metaRow2: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   gpsRow: { marginTop: Spacing.xs, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
-  warningEyebrow: { ...Typography.eyebrow, color: colors.warning },
+  warningEyebrow: { ...Typography.caption, color: colors.warning },
   odometerPanel: { marginTop: Spacing.md, paddingTop: Spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
   odometerRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.sm },
   mutedInline: { color: colors.text.muted },
   infoInline: { color: colors.info, ...Semibold },
   successInline: { color: colors.success, ...Semibold },
   warningBanner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: colors.warningLight, paddingVertical: Spacing.xs, paddingHorizontal: Spacing.sm, borderRadius: Radius.sm },
-  infoEyebrow: { ...Typography.eyebrow, color: colors.info, marginTop: Spacing.xs },
+  infoEyebrow: { ...Typography.caption, color: colors.info, marginTop: Spacing.xs },
   body: { ...Typography.body },
   rowCenterBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   fontWeight600ColorPrimary: { ...Semibold, color: colors.text.primary },

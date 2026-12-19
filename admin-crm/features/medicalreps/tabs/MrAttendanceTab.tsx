@@ -90,7 +90,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                           onPress={() => Platform.OS === 'web' && window.open(`https://www.google.com/maps?q=${log.checkIn?.latitude},${log.checkIn?.longitude}`, '_blank')}
                         >
                           <Ionicons name="location" size={12} color={colors.primary} />
-                          <Text style={styles.primaryEyebrow}>
+                          <Text style={styles.captionPrimary}>
                             GPS: {formatCoordinate(log.checkIn.latitude)}, {formatCoordinate(log.checkIn.longitude)} (Open Map)
                           </Text>
                         </TouchableOpacity>

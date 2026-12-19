@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
+  secondaryText: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
 
 
   // Modal Styles

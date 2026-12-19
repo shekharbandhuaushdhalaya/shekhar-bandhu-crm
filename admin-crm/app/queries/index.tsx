@@ -293,7 +293,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
     tabBtnTextActive: { color: colors.onPrimary, ...Semibold },
   badge: { marginLeft: Spacing.sm, paddingHorizontal: Spacing.sm, paddingVertical: 1, borderRadius: Radius.md },
-  badgeText: { ...Typography.eyebrow },
+  badgeText: { ...Typography.caption },
   queryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.xxl, borderWidth: 1, borderColor: colors.border, ...Shadows.card },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: Spacing.md },
   submitterName: { ...Typography.h3, ...Semibold, color: colors.text.primary },

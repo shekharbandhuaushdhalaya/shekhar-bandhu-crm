@@ -169,10 +169,10 @@ export default function AiAnalyticsPage() {
             <Text style={styles.backtestErrorText}>{forecastBacktestError}</Text>
           ) : forecastBacktest?.metrics ? (
             <View style={styles.backtestMetricsRow}>
-              <View><Text style={styles.eyebrowMuted}>MAE</Text><Text style={styles.bodyStrong}>{forecastBacktest.metrics.maeBoxes ?? '—'} boxes</Text></View>
-              <View><Text style={styles.eyebrowMuted}>WAPE</Text><Text style={styles.bodyStrong}>{forecastBacktest.metrics.wapePercent == null ? '—' : `${forecastBacktest.metrics.wapePercent}%`}</Text></View>
-              <View><Text style={styles.eyebrowMuted}>MAPE</Text><Text style={styles.bodyStrong}>{forecastBacktest.metrics.mapePercent == null ? '—' : `${forecastBacktest.metrics.mapePercent}%`}</Text></View>
-              <View><Text style={styles.eyebrowMuted}>Samples</Text><Text style={styles.bodyStrong}>{forecastBacktest.metrics.evaluatedProductMonths}</Text></View>
+              <View><Text style={styles.captionMuted}>MAE</Text><Text style={styles.bodyStrong}>{forecastBacktest.metrics.maeBoxes ?? '—'} boxes</Text></View>
+              <View><Text style={styles.captionMuted}>WAPE</Text><Text style={styles.bodyStrong}>{forecastBacktest.metrics.wapePercent == null ? '—' : `${forecastBacktest.metrics.wapePercent}%`}</Text></View>
+              <View><Text style={styles.captionMuted}>MAPE</Text><Text style={styles.bodyStrong}>{forecastBacktest.metrics.mapePercent == null ? '—' : `${forecastBacktest.metrics.mapePercent}%`}</Text></View>
+              <View><Text style={styles.captionMuted}>Samples</Text><Text style={styles.bodyStrong}>{forecastBacktest.metrics.evaluatedProductMonths}</Text></View>
             </View>
           ) : (
             <Text style={styles.backtestEmptyText}>No eligible historical product-months are available yet.</Text>

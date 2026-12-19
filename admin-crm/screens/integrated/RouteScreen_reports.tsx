@@ -489,7 +489,7 @@ export default function ReportsScreen() {
                             <Text style={styles.bodyStrong}>
                               {run.batchNo}
                             </Text>
-                            <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor }} />
+                            <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.caption, color: statusColor }} />
                           </View>
                           <Text style={styles.bodyMutedSpaced}>{run.productName}</Text>
                           <Text style={styles.captionMutedSpaced}>{start} → {end}</Text>

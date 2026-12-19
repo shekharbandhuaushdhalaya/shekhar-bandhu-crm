@@ -392,7 +392,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
               </View>
 
               <View style={styles.amountCell}>
-                <Text style={styles.eyebrowMuted}>Amount</Text>
+                <Text style={styles.captionMuted}>Amount</Text>
                 <Money value={subtotal} style={styles.amountValue} />
               </View>
 
@@ -406,7 +406,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
             {it.productId ? (
               <View style={styles.stockInfoBlock}>
                 <View style={styles.stockRow}>
-                  <Text style={[styles.eyebrowMuted, hasError && styles.dangerText]}>
+                  <Text style={[styles.captionMuted, hasError && styles.dangerText]}>
                     {hasError ? ` Exceeds stock: ${maxQty} boxes` : `Stock: ${maxQty} boxes (Pack: ${it.packing || 1})`}
                   </Text>
                   <View style={styles.metaInputRow}>

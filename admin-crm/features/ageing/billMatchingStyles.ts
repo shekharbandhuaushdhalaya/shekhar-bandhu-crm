@@ -32,5 +32,5 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
     marginBottom: Spacing.sm,
   },
-  mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
+  mutedEyebrow: { ...Typography.caption, color: colors.text.muted },
 });

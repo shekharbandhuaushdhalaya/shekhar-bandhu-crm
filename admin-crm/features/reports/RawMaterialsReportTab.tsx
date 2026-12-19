@@ -246,7 +246,7 @@ export default function RawMaterialsReportTab({
                             />
                             <View style={styles.width56Center}>
                               {isLow ? (
-                                <StatusPill  label={<>LOW</>} textStyle={{ ...Typography.eyebrow, color: colors.danger }} />
+                                <StatusPill  label={<>LOW</>} textStyle={{ ...Typography.caption, color: colors.danger }} />
                               ) : (
                                 <Ionicons name="checkmark-circle" size={18} color={colors.success} />
                               )}
@@ -322,7 +322,7 @@ export default function RawMaterialsReportTab({
                               <View style={styles.flex2}>
                                 <Text style={styles.rmMaterialName} numberOfLines={1}>{rmName}</Text>
                                 <View style={styles.reportMetaRow}>
-                                  <StatusPill  label={<>{entry.batchNo}</>} textStyle={{ ...Typography.eyebrow, color: colors.primary }} />
+                                  <StatusPill  label={<>{entry.batchNo}</>} textStyle={{ ...Typography.caption, color: colors.primary }} />
                                   {entry.vendorName ? (
                                     <Text style={styles.rmSkuLabel}>{entry.vendorName}</Text>
                                   ) : null}

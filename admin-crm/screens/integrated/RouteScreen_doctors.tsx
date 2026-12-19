@@ -167,7 +167,7 @@ export default function DoctorsScreen() {
                           <View style={styles.inlineRow}>
                             <Text style={styles.bodyStrong}>{doc.name}</Text>
                             {doc.category ? (
-                              <StatusPill  label={<>Cat {doc.category}</>} textStyle={[styles.catBadgeText, { color: catStyle.text }]} />
+                              <StatusPill  label={<>Cat {doc.category}</>} textStyle={[styles.actionPillText, { color: catStyle.text }]} />
                             ) : null}
                           </View>
                           {doc.specialization || doc.specialty ? (
@@ -266,7 +266,7 @@ export default function DoctorsScreen() {
                 <View style={styles.flexFill}>
                   <View style={styles.inlineRow}>
                     <Text style={styles.bodyStrong}>{item.name}</Text>
-                    <StatusPill  label={<>Cat {item.category}</>} textStyle={[styles.catBadgeText, { color: (categoryBadgeColors[item.category] || categoryBadgeColors['C']).text }]} />
+                    <StatusPill  label={<>Cat {item.category}</>} textStyle={[styles.actionPillText, { color: (categoryBadgeColors[item.category] || categoryBadgeColors['C']).text }]} />
                   </View>
                   <Text style={styles.specText}>{item.clinic ? `${item.clinic} • ` : ''}{item.specialization || item.specialty || 'General Practitioner'}</Text>
                 </View>

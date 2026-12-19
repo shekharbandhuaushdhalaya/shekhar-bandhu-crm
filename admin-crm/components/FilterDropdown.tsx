@@ -123,5 +123,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   itemActive: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.031) },
   itemText: { ...Typography.body, color: colors.text.primary },
-    itemMeta: { ...Typography.eyebrow, color: colors.text.muted },
+    itemMeta: { ...Typography.caption, color: colors.text.muted },
 });

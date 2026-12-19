@@ -280,7 +280,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   monthButton: { padding: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
   monthLabel: { ...Typography.body, ...Semibold, color: colors.text.primary },
   weekdayRow: { flexDirection: 'row', marginBottom: Spacing.sm },
- weekdayLabel: { ...Typography.eyebrow, flex: 1, textAlign: 'center', color: colors.text.muted },
+ weekdayLabel: { ...Typography.caption, flex: 1, textAlign: 'center', color: colors.text.muted },
   dayGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   dayCell: { width: '14.28%', height: 32 },
   dayCellCentered: { justifyContent: 'center', alignItems: 'center', borderRadius: Radius.sm },

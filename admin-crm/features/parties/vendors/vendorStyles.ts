@@ -5,13 +5,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerDateInput: { ...Typography.body, flex: 1, padding: Spacing.sm, color: colors.text.primary },
 
   // Text styles
-  secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
+  secondaryText: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
 
   // Action button (text + icon)
 
   // Modals
   infoIcon: { width: 22, textAlign: 'center' },
- infoLabel: { ...Typography.eyebrow, color: colors.text.muted },
+ infoLabel: { ...Typography.caption, color: colors.text.muted },
   infoValue: { ...Typography.body, color: colors.text.primary, ...Semibold },
 
 

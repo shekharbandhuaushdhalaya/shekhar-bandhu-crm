@@ -8,7 +8,7 @@ export const createPharmacopoeiaStyles = (colors: typeof LightColors) => StyleSh
   phBanner: { backgroundColor: colors.bg.card, padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188), marginHorizontal: Spacing.lg, marginTop: Spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.md },
   phBannerBody: { flex: 1, minWidth: 240 },
   phBannerTitle: { ...Typography.body, ...Semibold, color: colors.primary },
-  phBannerText: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xs },
+  phBannerText: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
 
   phToolbar: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.sm, flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', alignItems: 'center' },
   phSearchShell: { flex: 2, minWidth: 200, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, minHeight: 44 },
@@ -34,7 +34,7 @@ export const createPharmacopoeiaStyles = (colors: typeof LightColors) => StyleSh
   phBadgeWarning: { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.warning, 0.251) },
   phBadgeSuccess: { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.success, 0.251) },
   phBadgeDanger: { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.danger, 0.251) },
-  phBadgeText: { ...Typography.eyebrow },
+  phBadgeText: { ...Typography.caption },
   phBadgeTextPrimary: { color: colors.primary },
   phBadgeTextWarning: { color: colors.warning },
   phBadgeTextSuccess: { color: colors.success },
@@ -56,11 +56,11 @@ export const createPharmacopoeiaStyles = (colors: typeof LightColors) => StyleSh
 
   phAttrRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xs },
   phAttrChip: { backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm },
-  phAttrText: { ...Typography.eyebrow, color: colors.text.muted },
+  phAttrText: { ...Typography.caption, color: colors.text.muted },
   phUseRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs, alignItems: 'center' },
-  phUseLabel: { ...Typography.eyebrow, color: colors.primary },
+  phUseLabel: { ...Typography.caption, color: colors.primary },
   phUseChip: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm },
-  phUseChipText: { ...Typography.eyebrow, color: colors.primary },
+  phUseChipText: { ...Typography.caption, color: colors.primary },
   phDescription: { ...Typography.caption, color: colors.text.secondary },
 
   phLoadMore: { padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, alignItems: 'center', marginVertical: Spacing.sm },

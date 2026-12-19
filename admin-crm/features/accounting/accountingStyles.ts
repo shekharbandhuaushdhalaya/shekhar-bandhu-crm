@@ -57,7 +57,7 @@ export const createAccountingStyles = (colors: typeof LightColors) => StyleSheet
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  tableHeadCell: { ...Typography.eyebrow, color: colors.text.muted },
+  tableHeadCell: { ...Typography.caption, color: colors.text.muted },
   measureCell: { width: 120, alignItems: 'flex-end' },
 
   note: {

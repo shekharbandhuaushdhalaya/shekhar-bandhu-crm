@@ -6,6 +6,7 @@ import { View, StyleSheet, FlatList, ScrollView, RefreshControl, ViewStyle, Text
 import { useTheme, useStyles } from '../utils/themeContext';
 import { NumericText, Radius, Spacing, Typography, LightColors } from '../constants/theme';
 import { TableSkeleton } from './TableSkeleton';
+import { TableHeader } from './TableHeader';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 export interface Column<T> {
@@ -93,22 +94,7 @@ function DataTableInner<T>({
     return renderTableHeader ? (
     <View style={styles.customHeader}>{renderTableHeader()}</View>
   ) : (
-    <View style={[styles.headerRow, headerStyle]}>
-      {visibleColumns.map((col) => (
-        <View
-          key={col.key}
-          style={[
-            styles.cell,
-            col.flex ? { flex: col.flex } : { width: col.width },
-            col.align === 'center' ? { alignItems: 'center' } : col.align === 'right' ? { alignItems: 'flex-end' } : { alignItems: 'flex-start' },
-          ]}
-        >
-          <Text style={[styles.headerText, headerTextStyle]}>
-            {col.title}
-          </Text>
-        </View>
-      ))}
-    </View>
+    <TableHeader columns={visibleColumns} style={headerStyle} textStyle={headerTextStyle} />
   );
   }, [visibleColumns, styles, headerStyle, headerTextStyle, renderTableHeader, useCardLayout]);
 
@@ -279,11 +265,12 @@ function DataTableInner<T>({
     <View style={[
       styles.container, 
       { backgroundColor: useCardLayout ? 'transparent' : colors.bg.card, borderColor: 'transparent' },
-      embedded && { flex: 0, minHeight: data.length === 0 ? 240 : undefined }, 
+      // `flex: 0` is `flex-basis: 0` on web, which collapses an embedded table to nothing.
+      embedded && { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' as const, minHeight: data.length === 0 ? 240 : undefined }, 
       containerStyle
     ]}>
       {useCardLayout ? listComponent : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={true} style={[styles.scroll, embedded && styles.scrollEmbedded]} contentContainerStyle={styles.scrollContent}>
           <View style={[styles.minWidthFill, { minWidth }]}>
             {listComponent}
           </View>
@@ -305,17 +292,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     overflow: 'hidden' as const,
   },
   customHeader: { backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border },
-  headerRow: {
-    flexDirection: 'row',
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-    borderBottomWidth: 1,
-    backgroundColor: colors.bg.primary,
-    borderBottomColor: colors.border,
-  },
-  // Column titles are labels, not data: uppercase at caption size, muted, with enough
-  // tracking to separate the words. The rows below carry the ink.
-  headerText: { ...Typography.caption, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
   row: {
     flexDirection: 'row',
     minHeight: 44,
@@ -339,6 +315,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   footer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
   footerText: { ...Typography.body, color: colors.text.secondary },
   scroll: { flex: 1 },
+  // Embedded means the parent scrolls, so this scroller takes its content height. A flex of 1
+  // against an auto-height parent collapses to nothing, which is an empty table on web.
+  scrollEmbedded: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   scrollContent: { minWidth: '100%' },
   minWidthFill: { flex: 1 },
   paginationContainer: {

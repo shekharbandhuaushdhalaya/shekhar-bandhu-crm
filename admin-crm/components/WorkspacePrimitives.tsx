@@ -258,7 +258,7 @@ export function StatusPill({ label, status, tone, color, style, textStyle, acces
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: Spacing.lg, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.xxl, paddingBottom: Spacing.lg },
   headerCopy: { flex: 1, maxWidth: 760 },
-  eyebrow: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: 5 },
+  eyebrow: { ...Typography.caption, color: colors.text.muted, marginBottom: 5 },
   title: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   subtitle: { ...Typography.body, color: colors.text.secondary, marginTop: 5, maxWidth: 680 },
   headerActions: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', justifyContent: 'flex-end' },
@@ -285,7 +285,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabBadgeTextActive: { color: colors.primary },
   metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, minHeight: 124, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: Spacing.lg, paddingHorizontal: Spacing.lg },
   metricTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Spacing.sm, minHeight: 28 },
-  metricLabel: { ...Typography.eyebrow, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
+  metricLabel: { ...Typography.caption, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
   metricIcon: { width: 28, height: 28, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   metricIconQuiet: { width: 24, height: 24 },
   metricValue: { ...Typography.metric, color: colors.text.primary, fontVariant: ['tabular-nums'] },

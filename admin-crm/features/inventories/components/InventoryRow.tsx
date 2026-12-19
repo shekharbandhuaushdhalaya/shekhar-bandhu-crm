@@ -43,7 +43,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
   const minReorderVal = prodMatch ? (prodMatch.minReorder || 0) : 0;
   const isLowStock = minReorderVal > 0 ? item.totalBoxes <= minReorderVal : item.totalBoxes <= 0;
   const stockQtyText = { ...Typography.body, ...Semibold };
-  const warehouseQtyText = { ...Typography.eyebrow, color: colors.text.primary };
+  const warehouseQtyText = { ...Typography.caption, color: colors.text.primary };
 
   if (width < 768) {
     return (

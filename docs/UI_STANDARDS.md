@@ -130,7 +130,7 @@ Never invent a fifth style, and never show several toasts for one action.
   in a bordered box — is not a chip: name it `optionCard`/`optionCardSelected` so the rule does not
   mistake it for one. `ToggleChip` remains the separate two-state switch.
 - A text style is a *role*, not a per-screen decoration. `constants/commonStyles.ts` holds one name
-  per body (`bodyStrong`, `bodySemibold`, `captionSecondary`, `captionMuted`, `eyebrowMuted`, …), and
+  per body (`bodyStrong`, `bodySemibold`, `captionSecondary`, `captionMuted`, `captionPrimary`, …), and
   `useStyles` merges it under every screen sheet. Two consequences: a sheet must not re-declare a common
   style verbatim (the local copy only shadows it), and a second name for an existing body is a defect —
   that is how two screens drift. Two tests fail on either.
@@ -200,8 +200,12 @@ Never invent a fifth style, and never show several toasts for one action.
   `Unsaved` pill sits next to the category and size pills in the product cell, and the row wash is gone. A
   coloured left bar would still be forbidden by `accent-bar`. Zebra striping was not a state wash and did not
   disappear with the rest — those rows now use the flat `colors.bg.primary` token.
+- The scale is seven roles. `eyebrow` was `caption` plus 0.1 of tracking — invisible at 11 points, and a
+  second name for one body. It is gone; a surface that wants the uppercase label treatment says so in its
+  own style (`textTransform: 'uppercase'` plus tracking), which is where `TableHeader` keeps it. The
+  scale test now fails on any two roles that render identically.
 - The type scale is two weights. Manrope 700 carries the display roles; Inter 500 carries every text role,
-  including `caption` and `eyebrow`, which used to be 600. Hierarchy comes from size, colour and
+  including `caption`, which used to be 600. Hierarchy comes from size, colour and
   letter-spacing, so an 11-point label no longer outranks the 14-point sentence beneath it.
 - Colour with transparency goes through `withAlpha(colour, alpha)`, never `colour + '20'`. The suffix trick
   works only while every token is six-digit hex; one `rgba()` token turns it into an invalid colour that fails

@@ -18,7 +18,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
   },
   header: { gap: Spacing.xs },
-  brand: { ...Typography.eyebrow, color: colors.primary, letterSpacing: 1 },
+  brand: { ...Typography.caption, color: colors.primary, letterSpacing: 1 },
   title: { ...Typography.h1, color: colors.text.primary },
   subtitle: { ...Typography.caption, color: colors.text.secondary },
   statusBanner: { gap: Spacing.sm, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1 },

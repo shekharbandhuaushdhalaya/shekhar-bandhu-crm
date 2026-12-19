@@ -163,7 +163,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  moveLabel: { ...Typography.eyebrow, color: colors.text.muted },
+  moveLabel: { ...Typography.caption, color: colors.text.muted },
   cardSlot: { marginHorizontal: Spacing.lg, marginTop: Spacing.sm },
   loadingRow: { padding: Spacing.md, alignItems: 'center' },
   loadingText: { ...Typography.caption, color: colors.text.muted },

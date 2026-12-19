@@ -64,10 +64,8 @@ export default function PipelineScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, marginBottom: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg },
-    summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
+    summaryLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   summaryValue: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   summaryDivider: { width: 1, height: 30, backgroundColor: colors.border },
-  column: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, paddingBottom: Spacing.lg, marginTop: Spacing.sm },
-  columnHeader: { flexDirection: 'row', alignItems: 'center', padding: Spacing.xxl, paddingBottom: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
                                     marginHorizontalLg: { marginHorizontal: Spacing.xxl },
 });

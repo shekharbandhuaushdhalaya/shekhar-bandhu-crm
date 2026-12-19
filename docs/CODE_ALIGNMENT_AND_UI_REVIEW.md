@@ -3237,3 +3237,86 @@ carry money and dates are at the floor now, and the ones that carry names were a
 apart, if a second role starts with `body`, or if a role's line height drops below its size. The next
 size that wants to be one point below another has to argue for it.
 
+
+## 2026-12-10 (caption pass) — the last two names for one body, and one table header
+
+### `eyebrow` was `caption` with 0.1 of tracking
+
+The scale held two 11-point roles:
+
+```ts
+caption: { fontFamily: 'Inter_500', fontSize: 11, lineHeight: 15, fontWeight: '500' },
+eyebrow: { fontFamily: 'Inter_500', fontSize: 11, lineHeight: 15, fontWeight: '500', letterSpacing: 0.1 },
+```
+
+The difference is a tenth of a point per character. At 11 points that is under one percent of the
+advance width: no reader can see it, and every screen author had to choose between the two. It is the
+same defect `bodySm` was, one size down.
+
+The word was not the problem — an eyebrow is a real typographic object. The *token* was. Only two of
+the 256 call sites asked for the uppercase treatment that makes a label read as an eyebrow, and both
+said so in their own style. So the role is gone, its references moved to `Typography.caption`, and a
+surface that wants the treatment writes `textTransform: 'uppercase'` with its own tracking, which is
+where `TableHeader` keeps it.
+
+Four shared styles were then byte-identical to a neighbour and were deleted rather than renamed:
+`eyebrowMuted` ≡ `captionMuted`, `primaryEyebrow` ≡ `captionPrimary`, `catBadgeText` ≡
+`actionPillText`, `paymentMeta` ≡ `captionMutedTop`. The scale is seven roles.
+
+**Guarded.** `tests/typographyScale.test.cjs` gained a test that fails when two roles render
+identically — same family, size, weight and tracking. `bodySm` and `eyebrow` would both have been
+caught by it on the day they were written.
+
+### One header row
+
+`DataTable` and `features/manufacturing/TraceTable.tsx` each built a header row: the same flex row,
+the same per-column width-or-flex rule, the same three-way alignment, written twice. Both now render
+`components/TableHeader.tsx`, which takes the row chrome as `style`, the label treatment as
+`textStyle` and the cell inset as `cellStyle`. `DataTable` keeps its uppercase caption labels;
+`TraceTable` keeps its sentence-case secondary ones, because the ledger and the report legitimately
+differ there. What is shared is the layout, which is what drifted.
+
+The five files that looked like hand-built tables — `app/pricing/index.tsx`, `RouteScreen_audit.tsx`,
+`RouteScreen_inventorydispatch.tsx`, `RouteScreen_salescrm.tsx`, `RouteScreen_gst-returns.tsx` — no
+longer build headers at all. They carry the styles of the tables they used to build: 82 keys, among
+them `tableHeaderRow`, `tableHeaderCell`, `tableHeaderCellContainer`, `tableBodyRow`, `tableCell`,
+`thCell`, `th`, `pagerBtn` and `logCardIp`, none of which any code read. Deleted. `app/leads` and
+`app/pipeline` gave up their dead board styles the same way.
+
+**Why they survived the ratchet.** `dead-style-key` indexes only files named `*Styles.ts`, so an
+inline `StyleSheet.create` in a screen is invisible to it. That is a gap in the instrument, not in the
+screens, and it is left open deliberately: extending the rule to inline sheets needs the same
+import-attribution the `*Styles.ts` pass does, or an exported cell-style hook reports its keys dead.
+Until then, a screen's dead styles are found by hand.
+
+### `embedded` tables were blank on web
+
+Building the harness to check the new header turned up a live bug. `DataTable` in `embedded` mode —
+the mode the ageing screen and the GSTR views use — rendered nothing on the web build:
+
+```ts
+embedded && { flex: 0, minHeight: data.length === 0 ? 240 : undefined }
+```
+
+`flex: 0` is `flex-basis: 0%` in react-native-web, so the container had no height and the horizontal
+scroller inside it had nothing to fill. A table with rows collapsed to a zero-height box; only an
+empty table was visible, and only because its `minHeight` of 240 survived. The container and the
+scroller now both size to their content (`flex-basis: auto`, `flex-grow: 0`), and all three layouts —
+page, embedded, embedded with a `minHeight` — render in the browser.
+
+The harness was a temporary route rendering a `DataTable` and a `TraceTable` with mock rows; it is
+deleted. Its screenshots are the evidence for the header alignment: labels sit over their columns,
+money right-aligns against its own column edge, and a pill column stays centred on its header.
+
+### The 133 columns were not what they looked like
+
+The earlier pass counted `width:` literals in style sheets and reported 133 fixed columns whose prose
+would clip. Classified by what they hold, the number is 59 table columns, and 34 of those are under
+140: icon buttons at 60–100, status pills at 100–130, compact money (`₹1.2L`) at 100–120, and dates at
+130. The rest are avatars, dividers and 1-point rules that are not columns at all. No column under 140
+renders prose: the five prose columns with a fixed width are 170 (`Warehouse`, `Legacy type`), 240
+(`Registered name`) or a count (`Items`, 80).
+
+Nothing to change, so nothing changed. The measurement is the finding: the money floor of 140 exists
+because a full `₹1,04,00,500.00` needs 118 at 14 points, and the harness confirmed it fits with its
+cell padding.

@@ -56,7 +56,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
 
               <View style={styles.noteRow}>
                 <View style={styles.fillMinWidth140}>
-                  <Text style={styles.eyebrowMuted}>Location / address</Text>
+                  <Text style={styles.captionMuted}>Location / address</Text>
                   <Text style={styles.labelSemibold}>
                     {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                   </Text>
@@ -64,7 +64,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
 
                 {unit.contactPerson ? (
                   <View style={styles.fillMinWidth120}>
-                    <Text style={styles.eyebrowMuted}>Facility contact</Text>
+                    <Text style={styles.captionMuted}>Facility contact</Text>
                     <Text style={styles.labelSemibold}>
                        {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                     </Text>

@@ -183,7 +183,7 @@ function BillMatchingBody({
                   <Text style={styles.bodyStrong}>Receipt No: {receipt.referenceNo || receipt._id.slice(-6).toUpperCase()}</Text>
                   <Money value={receipt.amount} compact style={styles.successAmount} />
                 </View>
-                <Text style={styles.paymentMeta}>Received Date: {formatDate(receipt.date)}</Text>
+                <Text style={styles.captionMutedTop}>Received Date: {formatDate(receipt.date)}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -197,7 +197,7 @@ function BillMatchingBody({
               <Text style={styles.bodyStrong}>2. Distribute Receipt Amount</Text>
               <TouchableOpacity style={styles.autoBtn} onPress={autoDistribute}>
                 <Ionicons name="flash-outline" size={12} color={colors.primary} />
-                <Text style={styles.primaryEyebrow}>Auto-Distribute (FIFO)</Text>
+                <Text style={styles.captionPrimary}>Auto-Distribute (FIFO)</Text>
               </TouchableOpacity>
             </View>
 

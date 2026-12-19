@@ -85,9 +85,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
               alignItems: 'center',
               gap: Spacing.xs
             },
- eyebrowColorSuccessFontWeight600: { ...Typography.eyebrow, color: colors.success },
+ eyebrowColorSuccessFontWeight600: { ...Typography.caption, color: colors.success },
   flex35: { flex: 3.5 },
-  eyebrowSpaced: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xs },
+  eyebrowSpaced: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
   sectionDivider: { gap: Spacing.sm, marginVertical: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.lg },
   bodyStrong2: { ...Typography.body, ...Semibold, color: colors.text.primary },
   detailActions: { gap: Spacing.sm, marginTop: Spacing.xs },

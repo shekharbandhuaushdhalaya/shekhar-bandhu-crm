@@ -11,7 +11,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useListState } from '../../utils/useListState';
-import { View, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
@@ -338,60 +338,7 @@ export default function AuditLogsScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  header: {
-    padding: Spacing.lg,
-    backgroundColor: colors.bg.card,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
   title: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  subtitle: { ...Typography.body, color: colors.text.secondary, marginTop: Spacing.xs },
-  deniedContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: Spacing.xxxl,
-    backgroundColor: colors.bg.primary,
-  },
-  deniedCard: {
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: Spacing.xxxl,
-    alignItems: 'center',
-    maxWidth: 500,
-    gap: Spacing.lg,
-    ...Platform.select({
-      web: {  }
-    })
-  },
-  deniedTitle: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  deniedText: { ...Typography.body, color: colors.text.secondary, textAlign: 'center' },
-  searchBar: {
-    flexDirection: 'row',
-    padding: Spacing.xxl,
-    gap: Spacing.md,
-  },
-  searchFieldContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.bg.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-  },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 40, color: colors.text.primary },
-  searchBtn: {
-    backgroundColor: colors.primary,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.xl,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  searchBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
   dateInput: { ...Typography.body, width: 110, height: 40, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md },
   loadingContainer: {
     flex: 1,
@@ -399,23 +346,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.xxxl,
   },
-  emptyContainer: {
-    padding: Spacing.huge,
-    alignItems: 'center',
-    gap: Spacing.md,
-  },
-  emptyText: { ...Typography.body, color: colors.text.muted },
   logsContainer: {
     flex: 1,
     paddingHorizontal: Spacing.xxl,
     paddingBottom: Spacing.xl,
-  },
-  table: {
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
   },
   tableHeader: {
     flexDirection: 'row',
@@ -426,73 +360,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
   headerCell: { ...Typography.caption, color: colors.text.secondary },
-  tableRow: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    paddingVertical: Spacing.lg,
-    paddingHorizontal: Spacing.lg,
-    alignItems: 'center',
-  },
-  cell: { ...Typography.body, color: colors.text.primary },
   logUser: { ...Typography.body, ...Semibold, color: colors.text.primary },
   logEmail: { ...Typography.caption, color: colors.text.secondary },
  logIp: { ...Typography.body, color: colors.text.secondary },
-  actionBadge: {
-    borderRadius: Radius.sm,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 3,
-  },
-  actionBadgeText: { ...Typography.eyebrow },
-  logCard: {
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: Spacing.lg,
-    marginBottom: Spacing.md,
-    gap: Spacing.sm,
-  },
-  logCardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  logCardTime: { ...Typography.caption, color: colors.text.secondary },
-  logCardDesc: { ...Typography.body, color: colors.text.primary },
-  logCardFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(0,0,0,0.02)',
-    paddingTop: Spacing.sm,
-    marginTop: Spacing.xs,
-  },
-  logCardUser: { ...Typography.caption, color: colors.text.secondary },
-  logCardIp: { ...Typography.caption, color: colors.text.secondary },
-  pagination: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: Spacing.xxl,
-  },
-  pagerBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.bg.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: Radius.md,
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    gap: Spacing.sm,
-  },
-  pagerBtnDisabled: {
-    borderColor: colors.border,
-    opacity: 0.5,
-  },
-  pagerText: { ...Typography.body, ...Semibold, color: colors.primary },
-  pageLabel: { ...Typography.body, color: colors.text.secondary },
+  actionBadgeText: { ...Typography.caption },
   modalScroll: {
     padding: Spacing.xxl,
   },
@@ -519,7 +390,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   jsonText: { ...Typography.body, color: colors.text.primary },
           ipCell: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-end' },
- detailLink: { ...Typography.eyebrow, color: colors.primary, marginTop: Spacing.xs },
+ detailLink: { ...Typography.caption, color: colors.primary, marginTop: Spacing.xs },
     paddingMd: { padding: Spacing.lg },
     timestampSortHeader: { flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
     marginLeftXs: { marginLeft: Spacing.xs },

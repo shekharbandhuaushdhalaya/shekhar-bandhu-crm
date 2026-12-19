@@ -2,6 +2,7 @@ import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { useTheme, useStyles } from '../../utils/themeContext';
+import { TableHeader } from '../../components/TableHeader';
 import { Spacing, Typography, LightColors, withAlpha, Semibold } from '../../constants/theme';
 
 export type TraceColumn = {
@@ -28,7 +29,9 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
- headerCell: { ...Typography.eyebrow, color: colors.text.secondary },
+ headerCell: { ...Typography.caption, color: colors.text.secondary, textTransform: 'none', letterSpacing: 0 },
+  // TraceTable rows carry no cell inset, so the header must not add one.
+  headerCellBox: { paddingHorizontal: 0 },
   row: {
     flexDirection: 'row',
     paddingVertical: Spacing.sm,
@@ -36,7 +39,6 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
   },
   rowDivider: { borderBottomWidth: 0.5, borderBottomColor: colors.border },
-  alignRight: { textAlign: 'right' },
   empty: { padding: Spacing.lg, textAlign: 'center', color: colors.text.secondary },
 
   bannerTitle: { ...Typography.body, ...Semibold },
@@ -51,7 +53,7 @@ const createTraceCellStyles = (colors: typeof LightColors) => StyleSheet.create(
   warning: { color: colors.warning },
   danger: { color: colors.danger },
   emphasis: { ...Semibold },
-  note: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
+  note: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   right: { textAlign: 'right' },
   stacked: { marginTop: 1 },
 });
@@ -93,16 +95,12 @@ export function TraceTable<T>({
   const body = (
     <ScrollView horizontal style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <View style={styles.body}>
-        <View style={styles.headerRow}>
-          {columns.map((column) => (
-            <Text
-              key={column.key}
-              style={[styles.headerCell, sizeOf(column), column.align === 'right' && styles.alignRight]}
-            >
-              {column.label}
-            </Text>
-          ))}
-        </View>
+        <TableHeader
+          columns={columns.map((column) => ({ key: column.key, title: column.label, ...sizeOf(column), align: column.align }))}
+          style={styles.headerRow}
+          textStyle={styles.headerCell}
+          cellStyle={styles.headerCellBox}
+        />
         {rows.length === 0 ? (
           <Text style={styles.empty}>{empty}</Text>
         ) : (

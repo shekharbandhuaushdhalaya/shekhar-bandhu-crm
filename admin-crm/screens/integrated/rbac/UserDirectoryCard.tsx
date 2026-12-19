@@ -87,7 +87,7 @@ export function UserDirectoryCard({
                       {isOnline ? 'Online' : 'Offline'}
                     </Text>
                     {item.lastActive && (
-                      <Text style={styles.eyebrowMuted}> • Active {formatTimeAgo(item.lastActive)}</Text>
+                      <Text style={styles.captionMuted}> • Active {formatTimeAgo(item.lastActive)}</Text>
                     )}
                   </View>
                 </View>

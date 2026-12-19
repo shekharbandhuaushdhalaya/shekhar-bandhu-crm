@@ -12,5 +12,5 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   input: { ...Typography.body, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.md },
   itemRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
   primaryText: { ...Typography.body, color: colors.text.primary },
-  mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
+  mutedEyebrow: { ...Typography.caption, color: colors.text.muted },
 });

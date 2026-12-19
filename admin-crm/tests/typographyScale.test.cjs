@@ -11,7 +11,16 @@ for (const match of block.matchAll(/^\s{2}(\w+):\s*\{([^}]*)\}/gm)) {
   const [, name, body] = match;
   const size = body.match(/fontSize:\s*(\d+(?:\.\d+)?)/);
   const line = body.match(/lineHeight:\s*(\d+(?:\.\d+)?)/);
-  roles[name] = { fontSize: size && Number(size[1]), lineHeight: line && Number(line[1]) };
+  const family = body.match(/fontFamily:\s*'([^']+)'/);
+  const weight = body.match(/fontWeight:\s*'([^']+)'/);
+  const tracking = body.match(/letterSpacing:\s*(-?\d+(?:\.\d+)?)/);
+  roles[name] = {
+    fontSize: size && Number(size[1]),
+    lineHeight: line && Number(line[1]),
+    family: family && family[1],
+    weight: weight && weight[1],
+    tracking: tracking ? Number(tracking[1]) : 0,
+  };
 }
 
 test('the scale has no role a screen could confuse with another', () => {
@@ -25,6 +34,17 @@ test('the scale has no role a screen could confuse with another', () => {
 
 test('there is one body role', () => {
   assert.deepEqual(Object.keys(roles).filter(name => name.toLowerCase().startsWith('body')), ['body']);
+});
+
+test('no role is another role in disguise', () => {
+  // `bodySm` was `body` with a 13 and `eyebrow` was `caption` with 0.1 of tracking: a second name
+  // for one body, which is how two screens drift apart. A role has to differ in something visible.
+  const seen = new Map();
+  for (const [name, role] of Object.entries(roles)) {
+    const key = [role.family, role.fontSize, role.weight, role.tracking].join('/');
+    assert.equal(seen.get(key), undefined, `${name} renders exactly as ${seen.get(key)}`);
+    seen.set(key, name);
+  }
 });
 
 test('every role sets a size and a line height that clears it', () => {

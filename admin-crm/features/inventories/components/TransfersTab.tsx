@@ -62,7 +62,7 @@ export default function TransfersTab({
                     render: (item: StockTransfer) => (
                       <View>
                         <Text style={[detail.cellText, { ...Semibold }]}>{item.transferNo}</Text>
-                        <Text style={styles.eyebrowMuted}>
+                        <Text style={styles.captionMuted}>
                           {item.createdAt ? formatDate(item.createdAt) : ''}
                         </Text>
                       </View>
@@ -75,7 +75,7 @@ export default function TransfersTab({
                     render: (item: StockTransfer) => (
                       <View>
                         <Text style={[detail.cellText, { ...Typography.caption }]}>{item.fromWarehouseName}</Text>
-                        <Text style={styles.eyebrowMuted}> {item.toWarehouseName}</Text>
+                        <Text style={styles.captionMuted}> {item.toWarehouseName}</Text>
                       </View>
                     )
                   },
@@ -133,7 +133,7 @@ export default function TransfersTab({
                     <View style={styles.rowBetweenStart}>
                       <View style={styles.flexFill}>
                         <Text style={[detail.cellText, { ...Semibold, paddingLeft: 0 }]}>{item.transferNo}</Text>
-                        <Text style={styles.eyebrowMuted}>
+                        <Text style={styles.captionMuted}>
                           {item.createdAt ? formatDate(item.createdAt) : ''}
                         </Text>
                       </View>

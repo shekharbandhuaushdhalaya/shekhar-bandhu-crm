@@ -49,7 +49,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screenBody: { flex: 1, padding: Spacing.xxl, paddingBottom: Spacing.xxxl },
   summaryBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   labelSecondary: { ...Typography.body, ...Semibold, color: colors.text.secondary },
- eyebrowColorPrimaryFontWeight600: { ...Typography.eyebrow, color: colors.primary },
+ eyebrowColorPrimaryFontWeight600: { ...Typography.caption, color: colors.primary },
   orderRowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
   fontWeight600FontFamilyMonospace: { ...Semibold, fontFamily: 'monospace' },
   chipRowTight: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginTop: Spacing.sm },

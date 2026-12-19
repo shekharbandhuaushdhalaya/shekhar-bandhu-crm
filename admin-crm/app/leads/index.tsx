@@ -122,17 +122,10 @@ export default function LeadsScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, marginBottom: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl },
-    summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
+    summaryLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   summaryValue: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   summaryDivider: { width: 1, height: 30, backgroundColor: colors.border },
-  column: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, paddingBottom: Spacing.lg, marginTop: Spacing.sm },
-  columnHeader: { flexDirection: 'row', alignItems: 'center', padding: Spacing.xxl, paddingBottom: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
                                     
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
-  searchBar: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, marginRight: Spacing.lg },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 40, color: colors.text.primary, marginLeft: Spacing.sm },
-  addBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: Spacing.lg, height: 40, borderRadius: Radius.md },
-  addBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold, marginLeft: Spacing.sm },
   contactsErrorRow: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.sm, gap: Spacing.xs },
     alignSelfFlexstartPaddingHorizontal0: { alignSelf: 'flex-start', paddingHorizontal: 0 },
 });

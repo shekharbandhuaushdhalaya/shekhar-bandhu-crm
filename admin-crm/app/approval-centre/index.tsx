@@ -202,7 +202,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   notice: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
   noticeText: { ...Typography.body, color: colors.text.secondary, flex: 1, lineHeight: 20 },
   group: { gap: Spacing.sm },
- groupTitle: { ...Typography.eyebrow, color: colors.text.muted, letterSpacing: 0.7 },
+ groupTitle: { ...Typography.caption, color: colors.text.muted, letterSpacing: 0.7 },
   queueCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, minHeight: 76 },
   queueIcon: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
   queueCopy: { flex: 1, gap: 3 },

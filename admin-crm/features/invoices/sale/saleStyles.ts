@@ -19,7 +19,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Missing from earlier migration
         itemCardForm: { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
-  itemSublabel: { ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.xs },
+  itemSublabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.xs },
 
   sectionTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
   itemsCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.xxl },
@@ -37,7 +37,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
               alignItems: 'center',
               gap: Spacing.xs
             },
- paidEyebrow: { ...Typography.eyebrow, color: colors.success },
+ paidEyebrow: { ...Typography.caption, color: colors.success },
   mutedCaption: { ...Typography.caption, color: colors.text.secondary },
   dispatchPanel: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, marginTop: Spacing.xs, borderWidth: 1, borderColor: colors.border, width: '100%' },
   dispatchHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.sm },
@@ -50,7 +50,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemMainColumn: { flex: 2 },
   itemBadgesRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: 3 },
   badgeRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
-  dangerEyebrow: { ...Typography.eyebrow, color: colors.danger },
+  dangerEyebrow: { ...Typography.caption, color: colors.danger },
   itemAmountColumn: { flex: 1, alignItems: 'flex-end', justifyContent: 'center' },
   totalsBlock: { borderTopWidth: 2, borderTopColor: colors.border, paddingTop: Spacing.md, marginTop: Spacing.xs, gap: Spacing.sm, paddingBottom: Spacing.md },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between' },
@@ -67,16 +67,16 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
         transportRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.md },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.md, marginBottom: Spacing.sm },
   amountCell: { flex: 1.5, minWidth: 90, alignItems: 'flex-end', justifyContent: 'center', minHeight: 40, marginTop: Spacing.md },
- amountLabel: { ...Typography.eyebrow, color: colors.text.muted },
+ amountLabel: { ...Typography.caption, color: colors.text.muted },
   stockInfoBlock: { marginTop: Spacing.xs },
   stockRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   metaInputRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   inlineIconField: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  hsnInput: { ...Typography.eyebrow, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 55, paddingVertical: 1, paddingHorizontal: Spacing.xs },
-  batchInput: { ...Typography.eyebrow, color: colors.primary, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.primary, 0.314), minWidth: 65, paddingVertical: 1, paddingHorizontal: Spacing.xs },
+  hsnInput: { ...Typography.caption, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 55, paddingVertical: 1, paddingHorizontal: Spacing.xs },
+  batchInput: { ...Typography.caption, color: colors.primary, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.primary, 0.314), minWidth: 65, paddingVertical: 1, paddingHorizontal: Spacing.xs },
   dateRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs, alignItems: 'center' },
-  dateInput: { ...Typography.eyebrow, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
-  expiryInput: { ...Typography.eyebrow, color: colors.danger, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.danger, 0.314), minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
+  dateInput: { ...Typography.caption, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
+  expiryInput: { ...Typography.caption, color: colors.danger, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.danger, 0.314), minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
   centeredRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'center' },
   primaryPill: {
               flexDirection: 'row',
@@ -90,5 +90,5 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   onPrimaryBold: { ...Typography.body, color: colors.onPrimary, ...Bold },
 
   dropdownAnchor: { position: 'relative', zIndex: 1 },
- fieldEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
+ fieldEyebrow: { ...Typography.caption, color: colors.text.muted },
 });

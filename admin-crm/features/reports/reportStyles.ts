@@ -62,7 +62,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  previewCellLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.sm },
+  previewCellLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm },
   previewCellValue: { ...Typography.h2, ...Semibold },
 
   // GST
@@ -106,7 +106,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  agingCardLabel: { ...Typography.eyebrow, marginBottom: Spacing.sm },
+  agingCardLabel: { ...Typography.caption, marginBottom: Spacing.sm },
   agingCardValue: { ...Typography.h2, ...Semibold },
   overdueAlert: {
     flexDirection: 'row',
@@ -128,7 +128,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   overdueRowParty: { ...Typography.body, ...Semibold, color: colors.text.primary },
   overdueRowInvNo: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   overdueRowAmt: { ...Typography.body, ...Semibold },
-  overdueRowDays: { ...Typography.eyebrow, marginTop: Spacing.xs },
+  overdueRowDays: { ...Typography.caption, marginTop: Spacing.xs },
 
   // Manufacturing
   mfgValGrid: {
@@ -181,7 +181,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   expiryMaterialName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   expiryBatchInfo: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
   expiryDate: { ...Typography.body, ...Semibold },
-  expiryDaysLeft: { ...Typography.eyebrow, marginTop: Spacing.xs },
+  expiryDaysLeft: { ...Typography.caption, marginTop: Spacing.xs },
   rmSearchBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -203,7 +203,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
     marginBottom: Spacing.xs,
   },
-  rmTh: { ...Typography.eyebrow, color: colors.text.muted },
+  rmTh: { ...Typography.caption, color: colors.text.muted },
   rmSummaryRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -219,7 +219,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
   },
   rmMaterialName: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  rmSkuLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
+  rmSkuLabel: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   rmTd: { ...Typography.body, color: colors.text.secondary },
   dataErrorBox: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, marginBottom: Spacing.md },
   sectionHeaderMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1, minWidth: 260 },
@@ -233,7 +233,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   batchTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   bodyMutedSpaced: { ...Typography.body, color: colors.text.secondary, marginTop: Spacing.xs },
   captionMutedSpaced: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
+  mutedEyebrow: { ...Typography.caption, color: colors.text.muted },
   reportFilterRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1, minWidth: 260 },
   reportChipRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   alignEnd2: { alignItems: 'flex-end' },
@@ -252,7 +252,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterPanel: { width: '100%', minWidth: 190 },
   filterPanelDesktop: { width: 260 },
 
-  criticalEyebrow: { ...Typography.eyebrow },
+  criticalEyebrow: { ...Typography.caption },
   criticalEyebrowHigh: { color: colors.danger },
   criticalEyebrowLow: { color: colors.warning },
 });

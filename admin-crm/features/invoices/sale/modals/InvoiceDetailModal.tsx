@@ -143,7 +143,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                   {it.batchNo ? (
                     <View style={styles.badgeRow}>
                       <Ionicons name="barcode-outline" size={11} color={colors.primary} />
-                      <Text style={styles.primaryEyebrow}>
+                      <Text style={styles.captionPrimary}>
                         Batch: {it.batchNo}
                       </Text>
                     </View>

@@ -191,7 +191,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
     summaryValue: { ...Typography.h3, color: colors.text.primary },
   summaryLabel: { ...Typography.caption, color: colors.text.secondary },
- sectionTitle: { ...Typography.eyebrow, color: colors.text.muted },
+ sectionTitle: { ...Typography.caption, color: colors.text.muted },
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,

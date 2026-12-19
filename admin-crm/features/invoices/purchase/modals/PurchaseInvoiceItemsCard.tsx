@@ -128,7 +128,7 @@ export function PurchaseInvoiceItemsCard({ form }: { form: PurchaseInvoiceFormSt
                     />
                     {row.unit ? (
                       <View style={styles.unitBadge}>
-                        <Text style={styles.primaryEyebrow}>{row.unit}</Text>
+                        <Text style={styles.captionPrimary}>{row.unit}</Text>
                       </View>
                     ) : null}
                   </View>

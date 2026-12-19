@@ -66,7 +66,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     maxWidth: 800,
   },
   eyebrow: {
-    ...Typography.eyebrow,
+    ...Typography.caption,
     color: colors.text.muted,
     ...Semibold,
     marginBottom: Spacing.xs,

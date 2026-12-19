@@ -157,7 +157,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailTitle: { ...Typography.h3, color: colors.text.primary, ...Semibold },
   detailBody: { paddingTop: Spacing.lg, gap: Spacing.lg },
   detailMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xxl },
-  metaLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
+  metaLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   metaValue: { ...Typography.body, color: colors.text.primary },
   sectionTitle: { ...Typography.body, color: colors.text.primary, ...Semibold, marginTop: Spacing.sm },
   lineItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },

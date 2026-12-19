@@ -289,7 +289,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                     <Text style={bmrStyles.bodyStrongAccent}>BATCH MEDICINE VERIFICATION LABEL</Text>
                     <Text style={bmrStyles.captionPrimary}>Batch No: {bmrReport.batchNo}</Text>
                     <Text style={bmrStyles.captionSecondary}>Scan to verify medicine identity, manufacturing/expiry dates and current release status.</Text>
-                    <Text style={bmrStyles.eyebrowMuted}>Recorded scans: {bmrReport.batchVerificationQr.scanCount || 0}</Text>
+                    <Text style={bmrStyles.captionMuted}>Recorded scans: {bmrReport.batchVerificationQr.scanCount || 0}</Text>
                   </View>
                 </>
               ) : (
@@ -339,7 +339,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                         {ing.pharmacopoeialStandard || 'API'}
                       </Text>
                       {ing.monographRef ? (
-                        <Text style={bmrStyles.eyebrowMuted}>{ing.monographRef}</Text>
+                        <Text style={bmrStyles.captionMuted}>{ing.monographRef}</Text>
                       ) : null}
                     </View>
                   </View>

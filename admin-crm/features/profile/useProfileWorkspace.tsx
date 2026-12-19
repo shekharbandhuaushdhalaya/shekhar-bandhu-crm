@@ -462,14 +462,14 @@ export function useProfileWorkspace({ prefill }: { prefill: ProfileWorkspacePref
 
                 <View style={styles.profileChipRow}>
                   <View style={styles.fillMinWidth120}>
-                    <Text style={styles.eyebrowMuted}>Location</Text>
+                    <Text style={styles.captionMuted}>Location</Text>
                     <Text style={styles.profileCaption}>
                       {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                     </Text>
                   </View>
                   {unit.contactPerson ? (
                     <View style={styles.fillMinWidth120}>
-                      <Text style={styles.eyebrowMuted}>Contact</Text>
+                      <Text style={styles.captionMuted}>Contact</Text>
                       <Text style={styles.profileCaption}>
                          {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                       </Text>

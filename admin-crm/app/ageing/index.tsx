@@ -377,5 +377,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mutedCaption: { ...NumericText, ...Typography.caption, color: colors.text.muted },
   customerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
      fieldLabel: { ...Typography.caption, color: colors.text.muted },
-                      mutedEyebrow: { ...NumericText, ...Typography.eyebrow, color: colors.text.muted },
+                      mutedEyebrow: { ...NumericText, ...Typography.caption, color: colors.text.muted },
     });
