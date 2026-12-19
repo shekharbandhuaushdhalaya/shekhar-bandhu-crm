@@ -110,7 +110,7 @@ report-only, so this changes what gets reported, not what gets blocked.
 
 ### Single instance, or not
 
-`docs/SINGLE_INSTANCE_AUDIT.md` records what breaks at two instances. Schedulers
+`docs/archive/SINGLE_INSTANCE_AUDIT.md` records what breaks at two instances. Schedulers
 and the job queue already take Mongo leases (`utils/schedulerLock.js`,
 `services/jobQueue.js`) and are safe. The rate-limit store, Socket.IO rooms and the
 error-tracker window are process memory. `INSTANCE_COUNT` now drives a startup log
@@ -270,7 +270,7 @@ a banner that keeps its icon and text, 5 avatars became `colors.bg.secondary`.
 The `tinted-surface` rule now counts every wash so the rest cannot grow. The
 classification, the per-site list of what is left, and the reason the 70 conditional
 row washes need a markup change rather than a style change are in
-`docs/UI_TINTED_SURFACES.md`.
+`docs/archive/UI_TINTED_SURFACES.md`.
 
 ## Phase 8 — one detail header
 
@@ -329,7 +329,7 @@ a text field — the exact suppression `no-outline-none` forbids, sitting outsid
 rule's scan roots. A rule only protects the files it reads.
 
 The rest of the dead code is inventoried rather than deleted: 76 exports nothing
-calls, 59 of them API client pass-throughs, in `docs/CLIENT_DEAD_CODE.md`. The same
+calls, 59 of them API client pass-throughs, in `docs/archive/CLIENT_DEAD_CODE.md`. The same
 document lists the eight things that a name-based scan reports as dead and that are
 not: Expo Router files, `React.lazy` imports, side-effect imports, and `.web.ts`
 platform extensions.
@@ -364,7 +364,7 @@ token travels in a header and `SameSite=Lax` blocks the only cookie-authenticate
 POST. The tests that pin each claim are named in it.
 
 `server/scripts/csp-summary.cjs` prints the policy the product serves, directive by
-directive, and fails if the API, Vercel and nginx copies disagree. `docs/DEPENDENCY_TRIAGE.md`
+directive, and fails if the API, Vercel and nginx copies disagree. `docs/archive/DEPENDENCY_TRIAGE.md`
 triages the twelve open Dependabot PRs: two merge today (168, 169), one is green but
 wrong (172 installs an SDK 58 package into an SDK 54 app), two are one Expo SDK
 upgrade wearing two hats (170, 173), two are a lint decision (171, 174), and one is
@@ -395,7 +395,7 @@ The remaining 82 are all `set-state-in-effect`, and each one needs a behaviour c
 per screen rather than a lint fix, so they are in a counted queue in
 `eslint.config.mjs` with a ratchet: `scripts/check-hooks-queue.cjs` runs before
 `eslint` and fails if the queue grows, if an entry is stale, or if a file is removed
-without lowering the pin. `docs/REACT_COMPILER_LINT.md` records the four families
+without lowering the pin. `docs/archive/REACT_COMPILER_LINT.md` records the four families
 and the one correct fix for each. A file added to the queue is a failed build.
 
 Per the same decision, the Expo SDK upgrade is frozen: PRs 170, 172 and 173 stay

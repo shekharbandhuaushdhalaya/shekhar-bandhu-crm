@@ -5,7 +5,7 @@ This checklist is the acceptance record for `project/ui-minimalisation`. Check a
 ## Governance and baseline
 - [x] Branch `project/ui-minimalisation` is isolated from the Phase 4 delivery branch.
 - [x] Initial audit completed for `docs/UI_STANDARDS.md`, `AppTextInput`, `FormField`, `WorkspaceButton` and the UI-conformance rules. Full component/screen inventory remains open.
-- [x] Route-level screen inventory records navigation area, risk, rollout priority and migration status in `docs/UI_MINIMALISATION_SCREEN_INVENTORY.md` (screen-by-screen visual inspection remains open).
+- [x] Route-level screen inventory records navigation area, risk, rollout priority and migration status in `docs/archive/UI_MINIMALISATION_SCREEN_INVENTORY.md` (screen-by-screen visual inspection remains open).
 - [x] UI-conformance baseline has not been expanded to hide new deviations; exact-head frontend test passed on the previous verified commit. Re-run on final head.
 - [ ] `project.md` and this checklist are updated after each implementation batch.
 

@@ -77,7 +77,7 @@ hoisting two components out of a render, two `useRef(...).current` reads replace
 with lazy state, and four `Date.now()` calls replaced with a clock held in state.
 The remaining 82 are `set-state-in-effect`, which needs a per-screen behaviour
 change rather than a lint fix, so they are in a counted migration queue with a
-ratchet. `docs/REACT_COMPILER_LINT.md` has the four families and the fix for each.
+ratchet. `docs/archive/REACT_COMPILER_LINT.md` has the four families and the fix for each.
 
 ## Red for an unrelated reason: 167
 

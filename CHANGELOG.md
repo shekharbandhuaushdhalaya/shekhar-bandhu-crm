@@ -41,7 +41,7 @@
 - Corrected demand forecasting to use finalized, non-cancelled sales and a consistent box-based unit for demand and stock comparison.
 - Legacy invoice lines derive boxes from units and packing only when an explicit box count is absent; incomplete lines do not invent demand.
 - Removed the undocumented 10% growth uplift. Forecasts now disclose the three-calendar-month moving-average method and return separate historical, average, projected and advisory reorder values.
-- Added focused forecast regression tests and `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md`.
+- Added focused forecast regression tests and `docs/archive/PHASE_4_ACCEPTANCE_CHECKLIST.md`.
 - Phase 3's last verified Project Quality and CodeQL workflows passed; the Dependency/Secret Security workflow remains blocked by 3 critical and 18 moderate backend transitive dependency advisories. Fresh CI is required after the Phase 4 implementation commits.
 - No dependency manifests, lockfiles or production stock/financial records were changed.
 
@@ -341,7 +341,7 @@ All notable changes to this project are documented here. This project uses the K
 
 ### Project roadmap
 - Reorganised the complete project into three business-outcome phases: Business Operations Foundation; Manufacturing, Quality and Traceability; and Intelligence, Automation and Production Readiness.
-- Added `docs/PROJECT_DELIVERY_ROADMAP.md` with detailed workstreams, dependencies, phase exit criteria and execution order; aligned `project.md` to the master roadmap while preserving historical production-readiness verification evidence.
+- Added `docs/archive/PROJECT_DELIVERY_ROADMAP.md` with detailed workstreams, dependencies, phase exit criteria and execution order; aligned `project.md` to the master roadmap while preserving historical production-readiness verification evidence.
 
 
 ### Real-world scenario hardening
