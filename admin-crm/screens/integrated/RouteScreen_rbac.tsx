@@ -23,6 +23,7 @@ import { CreateRoleModal } from './rbac/CreateRoleModal';
 import { createRbacStyles, getRoleColor, BUILTIN_ROLES } from './rbac/rbacStyles';
 import type { UserItem } from './rbac/types';
 import { Screen } from '../../components/Screen';
+import { usePermission } from '../../utils/permissions';
 
 type TabType = 'users' | 'permissions' | 'workspaces';
 
@@ -33,8 +34,20 @@ export default function RbacScreen() {
   const { confirm } = useConfirm();
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
+  const perm = usePermission();
+  const canManageRbac = perm.can('rbac:manage');
+  const canViewUsers = perm.can('user:view');
+  const canCreateUser = perm.can('user:create');
+  const canEditUser = perm.can('user:edit');
+  const canDeleteUser = perm.can('user:delete');
+  const tabs: { id: TabType; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [];
+  if (canViewUsers) tabs.push({ id: 'users', label: 'Users', icon: 'people-outline' });
+  if (canManageRbac) {
+    tabs.push({ id: 'permissions', label: 'Role permissions', icon: 'shield-checkmark-outline' });
+    tabs.push({ id: 'workspaces', label: 'Workspaces', icon: 'grid-outline' });
+  }
 
-  const [activeTab, setActiveTab] = useState<TabType>('users');
+  const [activeTab, setActiveTab] = useState<TabType>(() => (canViewUsers ? 'users' : 'permissions'));
 
   // --- User Management State ---
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -351,12 +364,8 @@ export default function RbacScreen() {
         subtitle="Manage users, roles, and fine-grained permissions."
       />
       <WorkspaceTabs
-        tabs={[
-          { id: 'users', label: 'Users', icon: 'people-outline' },
-          { id: 'permissions', label: 'Role permissions', icon: 'shield-checkmark-outline' },
-          { id: 'workspaces', label: 'Workspaces', icon: 'grid-outline' },
-        ]}
-        value={activeTab}
+        tabs={tabs}
+        value={tabs.some(tab => tab.id === activeTab) ? activeTab : tabs[0]?.id ?? activeTab}
         onChange={setActiveTab}
       />
 
@@ -364,12 +373,15 @@ export default function RbacScreen() {
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
-        {activeTab === 'users' && (
+        {activeTab === 'users' && canViewUsers && (
           <UserDirectoryCard
             users={users}
             availableRoles={availableRoles}
             actionLoading={actionLoading}
             isDesktop={isDesktop}
+            canCreate={canCreateUser}
+            canEdit={canEditUser}
+            canDelete={canDeleteUser}
             onAddUser={() => { setModalError(''); setIsUserModalOpen(true); }}
             onRoleChange={handleRoleChange}
             onCashToggle={handleCashToggle}
@@ -377,11 +389,11 @@ export default function RbacScreen() {
           />
         )}
 
-        {activeTab === 'workspaces' && (
+        {activeTab === 'workspaces' && canManageRbac && (
           <WorkspaceProfilePanel roles={roleConfigs} onChanged={fetchPermissions} />
         )}
 
-        {activeTab === 'permissions' && (
+        {activeTab === 'permissions' && canManageRbac && (
           <View>
             <View style={styles.card}>
               <View style={styles.cardHeader}>

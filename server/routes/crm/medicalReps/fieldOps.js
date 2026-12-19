@@ -388,7 +388,7 @@ router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), re
     const messageText = `Respected Dr. ${visit.doctorName}, Thank you for taking the time to meet our Medical Representative (${visit.mrName}) today. Sample Handover Acknowledgment: [${sampleItems}]. e-Brochure & Monograph Link: https://shekharbandhuaushdhalaya.com/catalog?doctorRef=${visit._id}`;
 
     const { sendMultiChannelNotification } = require('../../../services/smsFallbackService');
-    const delivery = await sendMultiChannelNotification(doctorPhone, messageText);
+    const delivery = await sendMultiChannelNotification(doctorPhone, messageText, { purpose: 'service', partyType: 'Doctor', partyId: visit.doctorId || null });
     if (!delivery?.success) return res.status(503).json({ error: delivery.reason || 'Unable to deliver visit summary', code: 'MESSAGE_DELIVERY_FAILED' });
 
     res.json({
@@ -420,7 +420,7 @@ router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'),
     const messageText = `Respected Dr. ${visit.doctorName}, please tap the link to digitally confirm sample receipt (${sampleItemsStr}): ${ackUrl}`;
 
     const { sendMultiChannelNotification } = require('../../../services/smsFallbackService');
-    const delivery = await sendMultiChannelNotification(doctorPhone, messageText);
+    const delivery = await sendMultiChannelNotification(doctorPhone, messageText, { purpose: 'service', partyType: 'Doctor', partyId: visit.doctorId || null });
     if (!delivery?.success) return res.status(503).json({ error: delivery.reason || 'Unable to deliver sample acknowledgement', code: 'MESSAGE_DELIVERY_FAILED' });
 
     res.json({

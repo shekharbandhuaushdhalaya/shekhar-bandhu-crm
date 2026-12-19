@@ -27,7 +27,12 @@ test('quotation print module is lazy and uses a synchronously opened window', ()
   assert.match(detail, /const printWindow = Platform\.OS === 'web'[\s\S]*?window\.open/);
   assert.match(detail, /import\(['"]\.\.\/printQuotation['"]\)/);
   assert.match(template, /printWindow\?: Window \| null/);
-  assert.match(template, /printWindow \|\| window\.open/);
+  // The window is still opened synchronously inside the click handler: the caller pre-opens it,
+  // and the fallback opens it through openPrintDocument without awaiting anything first.
+  assert.match(template, /if \(printWindow\)[\s\S]*?openPrintDocument\(html\)/);
+  const printTheme = read('utils/printTheme.ts');
+  assert.match(printTheme, /const win = window\.open\(/);
+  assert.doesNotMatch(printTheme, /await[\s\S]{0,80}window\.open/);
   assert.match(template, /LOGO_SRC/);
 });
 

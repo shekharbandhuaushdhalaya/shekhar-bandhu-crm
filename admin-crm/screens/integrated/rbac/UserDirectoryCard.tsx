@@ -18,6 +18,10 @@ type UserDirectoryCardProps = {
   /** Id of the user whose action is in flight; the row shows a spinner over it. */
   actionLoading: string | null;
   isDesktop: boolean;
+  /** Hidden, not disabled: a control a role cannot use should not appear at all. */
+  canCreate: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
   onAddUser: () => void;
   onRoleChange: (userId: string, currentRole: string, targetRole: string) => void;
   onCashToggle: (userId: string, value: boolean) => void;
@@ -29,6 +33,9 @@ export function UserDirectoryCard({
   availableRoles,
   actionLoading,
   isDesktop,
+  canCreate,
+  canEdit,
+  canDelete,
   onAddUser,
   onRoleChange,
   onCashToggle,
@@ -42,13 +49,15 @@ export function UserDirectoryCard({
     <View style={styles.card}>
       <View style={styles.cardHeader}>
         <Text style={styles.cardTitleText}>System user directory</Text>
-        <WorkspaceButton
-          label={isDesktop ? 'Add user' : undefined}
-          accessibilityLabel="Add user"
-          icon="person-add-outline"
-          size={isDesktop ? 'sm' : 'icon'}
-          onPress={onAddUser}
-        />
+        {canCreate && (
+          <WorkspaceButton
+            label={isDesktop ? 'Add user' : undefined}
+            accessibilityLabel="Add user"
+            icon="person-add-outline"
+            size={isDesktop ? 'sm' : 'icon'}
+            onPress={onAddUser}
+          />
+        )}
       </View>
 
       {users.map(item => {
@@ -86,40 +95,46 @@ export function UserDirectoryCard({
             </View>
 
             <View style={styles.actionsCol}>
-              <View style={styles.roleGroup}>
-                {availableRoles.map(roleOption => {
-                  const isSelected = item.role === roleOption;
-                  const optionColor = getRoleColor(roleOption, colors);
-                  return (
-                    <TouchableOpacity
-                      key={roleOption}
-                      style={[styles.roleOptionBtn, isSelected && { backgroundColor: colors.bg.secondary, borderColor: optionColor }]}
-                      onPress={() => onRoleChange(item._id, item.role, roleOption)}
-                      disabled={actionLoading === item._id}
-                    >
-                      <Text style={[styles.roleOptionText, isSelected && { color: optionColor, ...Semibold }]}>
-                        {roleOption.toUpperCase()}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+              {canEdit && (
+                <View style={styles.roleGroup}>
+                  {availableRoles.map(roleOption => {
+                    const isSelected = item.role === roleOption;
+                    const optionColor = getRoleColor(roleOption, colors);
+                    return (
+                      <TouchableOpacity
+                        key={roleOption}
+                        style={[styles.roleOptionBtn, isSelected && { backgroundColor: colors.bg.secondary, borderColor: optionColor }]}
+                        onPress={() => onRoleChange(item._id, item.role, roleOption)}
+                        disabled={actionLoading === item._id}
+                      >
+                        <Text style={[styles.roleOptionText, isSelected && { color: optionColor, ...Semibold }]}>
+                          {roleOption.toUpperCase()}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
 
-              <View style={styles.cashToggleGroup}>
-                <Ionicons name={item.canAccessCash ? 'cash-outline' : 'lock-closed-outline'} size={14} color={item.canAccessCash ? colors.success : colors.text.muted} />
-                <Text style={[styles.cashToggleLabel, item.canAccessCash && { color: colors.success, ...Semibold }]}>Cash</Text>
-                <Switch
-                  value={item.canAccessCash}
-                  onValueChange={val => onCashToggle(item._id, val)}
-                  disabled={actionLoading === item._id || item.role === 'admin'}
-                  trackColor={{ false: colors.border, true: withAlpha(colors.success, 0.251) }}
-                  thumbColor={item.canAccessCash ? colors.success : colors.text.muted}
-                />
-              </View>
+              {canEdit && (
+                <View style={styles.cashToggleGroup}>
+                  <Ionicons name={item.canAccessCash ? 'cash-outline' : 'lock-closed-outline'} size={14} color={item.canAccessCash ? colors.success : colors.text.muted} />
+                  <Text style={[styles.cashToggleLabel, item.canAccessCash && { color: colors.success, ...Semibold }]}>Cash</Text>
+                  <Switch
+                    value={item.canAccessCash}
+                    onValueChange={val => onCashToggle(item._id, val)}
+                    disabled={actionLoading === item._id || item.role === 'admin'}
+                    trackColor={{ false: colors.border, true: withAlpha(colors.success, 0.251) }}
+                    thumbColor={item.canAccessCash ? colors.success : colors.text.muted}
+                  />
+                </View>
+              )}
 
-              <TouchableOpacity style={styles.deleteBtn} onPress={() => onDeleteUser(item._id, item.name)} disabled={actionLoading === item._id} accessibilityRole="button" accessibilityLabel={`Delete ${item.name}`}>
-                <Ionicons name="trash-outline" size={16} color={colors.danger} />
-              </TouchableOpacity>
+              {canDelete && (
+                <TouchableOpacity style={styles.deleteBtn} onPress={() => onDeleteUser(item._id, item.name)} disabled={actionLoading === item._id} accessibilityRole="button" accessibilityLabel={`Delete ${item.name}`}>
+                  <Ionicons name="trash-outline" size={16} color={colors.danger} />
+                </TouchableOpacity>
+              )}
             </View>
 
             {actionLoading === item._id && (

@@ -472,7 +472,7 @@ const CustomerDetailBody = ({
           ) : null}
 
           <View style={styles.cdFooterRow}>
-            <WorkspaceButton label="Edit details" onPress={onEdit} variant="primary" icon="create-outline" />
+            {perm.can('customer:edit') && <WorkspaceButton label="Edit details" onPress={onEdit} variant="primary" icon="create-outline" />}
             {perm.can('customer:delete') && (
               <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" icon="trash-outline" />
             )}

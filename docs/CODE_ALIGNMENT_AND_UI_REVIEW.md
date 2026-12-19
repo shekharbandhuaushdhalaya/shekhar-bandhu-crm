@@ -2812,3 +2812,381 @@ keeps is its own *definition* of when an invoice is late.
 each bracket holds the invoice whose due date puts it there, and the total still equals the sum of the brackets
 with part payments deducted.
 
+
+## W61 — permissions that were only words, and an email that skipped the gate
+
+Two claims from the last measurement were wrong, and one was right but for the wrong reason. This pass
+corrects all three, gives the fourth real work, and leaves a ratchet so the list cannot quietly grow again.
+
+### The count was four; the truth was one
+
+The earlier pass reported four permissions no server code enforced: `invoice:markPaid`, `campaign:analytics`,
+`cash:access`, `inventory:viewValue`. Only one of them was actually unenforced.
+
+| Permission | Verdict |
+| --- | --- |
+| `inventory:viewValue` | **Enforced.** Not by `authorize(...)` but by field stripping in `utils/valueVisibility.js`, which is why a grep for the middleware missed it. |
+| `cash:access` | **Duplicated.** The control exists as `req.user.canAccessCash`, a per-user flag carried in the token and set from the staff screen. The permission string was never read. |
+| `invoice:markPaid` | **Dead.** Payment allocation already settles an invoice; no route wanted a second way in. |
+| `campaign:analytics` | **Dead, but wanted.** Campaigns carry their own performance block and nothing gated it. |
+
+The lesson is not "grep for `authorize`". It is that a permission can be enforced by what a response
+*omits*, and that a control can live on a user flag rather than a role.
+
+### What was removed, and why removing beat implementing
+
+`invoice:markPaid` and `cash:access` are gone from `utils/permissions.js` and from the manager bundle. Both
+had a plausible implementation, and both were the wrong one:
+
+- A `markPaid` route would be a second path into financial state that `POST /api/payments` already owns. Two
+  paths means two sets of invariants, and the invoice ledger only needs one.
+- Granting cash by role would have *widened* a deliberate control. The flag exists so that an accountant
+  bundle can include a person who must not touch cash; a role permission would have handed cash to every
+  holder of the bundle, and `*` would have handed it to every admin regardless of the flag. The five payment
+  tests that broke when the permission was wired in were telling the truth: the flag is the authority.
+
+So `docs/ROLE_WORKSPACES.md` now says cash is not a role permission at all, and
+`scripts/seed-workspace-roles.js` says the same in the place a future reader will look.
+
+### What was implemented: campaign performance
+
+`campaign:analytics` earned its place. `GET /api/campaigns/analytics` aggregates budget, spend, impressions,
+clicks, leads, conversions and revenue, adds CTR, conversion rate and return on spend, and breaks the same
+figures down by platform. It reads through one `$group`, so it does not load campaigns to add them up.
+
+The permission is only real if the number is not also in the list response. `GET /api/campaigns` and
+`GET /api/campaigns/:id` now strip the `analytics` block for a caller without the grant, the same way stock
+value is stripped from an inventory list. The client side followed: the campaigns screen and the dashboard
+marketing tab read `campaign.analytics?` and gate the block on `perm.can('campaign:analytics')`. Without that,
+stripping would have turned a hidden metric into a render crash.
+
+### The ratchet
+
+`server/__tests__/permissionEnforcement.test.js` reads the catalogue and the request path — `routes/`,
+`middleware/`, `services/`, `utils/`, `src/` — and fails if a catalogued permission appears in no file.
+Scripts and seeds are excluded on purpose: a role bundle is a grant, not a check, and counting grants would
+make the test pass for the wrong reason. The allowlist for genuinely client-only permissions is empty today,
+and the second test fails if an entry in it becomes stale.
+
+### The client test was blind, not the client
+
+`tests/permissionUsage.test.cjs` scanned `app/`, `features/`, `components/`, `utils/` and `constants/` — but not
+`screens/`, where the integrated screens live. Adding that directory dropped the unreferenced list from 51 to
+42 with no code change: nine permissions were already gated, and the test simply could not see the file that
+gated them.
+
+### Email was the one channel without a consent gate
+
+`services/emailService.js` sent to any address it was handed. WhatsApp already resolved the recipient through
+`consentService`, so email was the odd one out. It now resolves by address (`resolvePartyByEmail`, the
+counterpart of `resolvePartyByPhone`) and honours the same purposes: transactional mail is never gated,
+marketing is refused on a missing or withdrawn grant, and a refusal writes no `EmailLog` because the message
+never became one. Password reset passes `purpose: 'transactional'` explicitly rather than relying on a default.
+
+Six tests in `__tests__/emailConsentGate.test.js` pin the cases that matter: reset passes, marketing to a
+doctor with no grant is refused, a withdrawal after a grant still refuses, a grant lets it through, a service
+email survives a marketing withdrawal but not a service one, and an address nobody owns is not treated as
+consent-bearing.
+
+### The numbers
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Catalogue permissions | 122 | 120 |
+| Permissions read nowhere in the request path | 4 (claimed) | 0 |
+| Client-unreferenced permissions | 51 | 42 |
+| Documented operations | 522 | 523 |
+| Server suites / tests | 393 (README) | 400 / 2,378 |
+| Client files / tests | 63 / 394 | 63 / 394, unchanged |
+
+### Left standing
+
+- `task:delete` is the one task permission with no client control: the screen offers complete and reopen, not
+  delete. That is honest for now and stays on the unreferenced list.
+- The dashboard marketing tab still computes its totals on the client. The new aggregate endpoint is the
+  natural source once the tab is allowed to ask for one figure instead of loading every campaign.
+
+## W62 — the buttons that offered what the route would refuse
+
+The server has guarded every mutation for a while. The client had not caught up: a screen could render
+"Make payment" for a role the server answers with 403, and the operator learned the rule by being rejected.
+This pass closed the remaining screens where a rendered control had no permission check, and turned the
+client-side list into a ratchet that separates two different things.
+
+### Two buckets, because one list hid the truth
+
+`tests/permissionUsage.test.cjs` used to hold one list of permissions the client never mentions. That mixed
+two cases with opposite meanings:
+
+- **No client control at all.** `task:delete`, `challan:edit`, `commission:approve` and friends are reached by
+  no screen. Nothing is missing; the control lives in another workflow or in an admin path.
+- **A control that is rendered but ungated.** This is the actual defect, and it was invisible inside the
+  first bucket.
+
+The test now keeps them apart as `ENDPOINT_ONLY` and `NOT_YET_GATED`, enforces that each permission appears in
+exactly one of them, and fails when a permission moves from "listed as ungated" to "checked by the client"
+without leaving the list. `NOT_YET_GATED` is empty at the end of this pass.
+
+### What was gated
+
+| Screen | Control | Permission | Route |
+| --- | --- | --- | --- |
+| `RouteScreen_payments` | Make payment / Receive payment | `payment:create` | `POST /api/payments` |
+| `app/queries` | Mark contacted / Close query | `contact:edit` | `PATCH /api/queries/:id/status` |
+| `app/queries` | Convert to lead | `contact:create` | `POST /api/queries/:id/convert` |
+| `RouteScreen_salescrm` | Delete complaint | `quality:approve` | `DELETE /api/complaints/:id` |
+| `RouteScreen_salescrm` | Delete sample record | `inventory:delete` | `DELETE /api/samples/:id` |
+| `RouteScreen_salescrm` | Sample status chips | `inventory:edit` | `PATCH /api/samples/:id` |
+| `RouteScreen_salescrm` | Delete sales target | `settings:edit` | `DELETE /api/sales-targets/:id` |
+| `RouteScreen_gst-returns` | Record ARN | `invoice:finalize` | `POST /api/gst/filing-status` |
+| `RouteScreen_compliance` | Register machine | `manufacturing:create` | `POST /api/manufacturing/equipment` |
+| `RouteScreen_compliance` | Record CAPA / verify closure | `manufacturing:edit` | `PUT …/deviations/:id/signoff`, `PATCH …/verify-closure` |
+| `RawMaterialsTab` | Delete raw material | `manufacturing:delete` | `DELETE /api/manufacturing/raw-materials/:id` |
+
+Earlier in the same effort: contact toolbar actions, the pipeline stage control, warehouse delete, customer
+footer actions, finished-product QC submission and QA disposition, pack serial generate/revoke, and the MR
+hierarchy section.
+
+### Why the raw-material delete was the interesting one
+
+`manufacturing:delete` sat in the "no client control" bucket, and a grep for the permission string agreed.
+The control was still there: `RawMaterialsTab` rendered a Delete button that called a handler prop, and the
+handler prop was destructured as `_deleteMaterial` one level up — the underscore read as "unused" and the
+button read as harmless. The button is real and the route is real, so the permission moved from
+`ENDPOINT_ONLY` to a `perm.can()` check on the button itself.
+
+The rule this reinforces: an underscore-prefixed variable is not evidence that a control is gone. Follow the
+callback to the JSX before deciding a permission has no UI.
+
+### One correction worth recording
+
+An earlier draft dimmed a disabled control instead of removing it, and produced two `style` props on the same
+`TouchableOpacity` — valid JSX for the type checker's purposes only until it is not. The convention here is to
+omit the control, so the sales-CRM delete actions now conditionally render rather than render disabled. A
+disabled-looking control still tells a user the action exists and invites a support ticket; an absent one does
+not.
+
+### The numbers
+
+| Measure | Value |
+| --- | --- |
+| Catalogue permissions | 119 |
+| Referenced somewhere in the client | 106 |
+| Unreferenced — `ENDPOINT_ONLY` | 13 |
+| Unreferenced — `NOT_YET_GATED` | 0 |
+| Client tests | 395, all pass |
+| UI conformance rules at zero | all, including `hard-coded-colour`, `screen-too-long`, `direct-palette` |
+
+### Left standing
+
+- `manufacturing:verify`, `manufacturing:audit` and `manufacturing:correctReleased` remain endpoint-only. The
+  QC screen records the disposition but does not offer an independent re-verification path, which is a
+  workflow decision rather than a missing check.
+- `order:cancel` is endpoint-only because order cancellation runs through the payment and return flows.
+- `commission:*` and `stockmovement:*` are read or written only by scheduled jobs and admin maintenance.
+
+## W63 — ten print templates, one palette, and a print button that never fired
+
+### The bug hiding under the duplication
+
+Every printed document carried its own `<!DOCTYPE html>`, its own `<style>` block, and — in seven of
+them — a closing `<script>window.print()</script>`. Every one of those documents reaches the browser
+through `withPrintContentSecurityPolicy`, which injects `default-src 'none'; img-src https: data: blob:;
+style-src 'unsafe-inline'; font-src data:`. There is no `script-src`, so `default-src 'none'` applies to
+scripts and the inline `window.print()` was **blocked in all seven**. The operator got a document and
+no print dialog, and the only way out was Ctrl+P.
+
+That is what duplication costs. The same six lines were copied into seven files, so the same defect was
+copied into seven files, and each file looked correct on its own.
+
+Printing now happens from the opener, in `openPrintDocument`, which also waits for the logo and the QR
+images to settle before calling `win.print()` — something the inline script could not do either, so
+even a document that did print could print a blank letterhead.
+
+### One palette
+
+`utils/printTheme.ts` holds the printed colours as CSS custom properties and builds the document
+shell. Screens read `constants/theme.ts`; a document on A4 paper cannot, so the same decisions are
+restated once as `--ink`, `--rule`, `--brand`, `--verified`, `--danger-ink` and friends. Templates now
+write `var(--ink)` where they used to write `#000`.
+
+| Template | Literal hex before | After |
+| --- | --- | --- |
+| `utils/printInvoiceTemplate.ts` | 100 | 0 |
+| `features/quotations/printQuotation.ts` | 92 | 0 |
+| `screens/integrated/RouteScreen_credit-notes.tsx` | 22 | 0 |
+| `features/manufacturing/modals/BMRReportModal.tsx` | 14 | 0 |
+| `features/manufacturing/modals/CoAModal.tsx` | 12 | 0 |
+| `features/reports/useReportsWorkspace.tsx` (two documents) | 11 | 0 |
+| `features/parties/*/modals/*LedgerModal.tsx` | 10 each | 0 |
+| `features/inventories/printTransferChallan.ts` | 12 | 0 |
+| `app/pack-serialisation/index.tsx` | 2 | 0 |
+
+`buildPrintDocument({ title, css, body })` is now the only place that writes `<!DOCTYPE`, `<html>`,
+`<head>` or `<meta charset>`. A grep for `<!DOCTYPE` across `app/`, `features/`, `screens/`,
+`components/` and `utils/` returns exactly one file.
+
+Two escapes were also added where the templates interpolated operator-supplied text straight into
+markup: `printTransferChallan.ts` wrote `it.productName`, `t.fromWarehouseName` and `t.notes` into the
+document unescaped. The print CSP blocks scripts, so this was not script injection, but it was markup
+injection — a product name containing `<` broke the challan.
+
+### The two invoice dialogs
+
+The sale and purchase invoice dialogs each carried their own copy of four handlers: upload a document,
+attach one by URL, delete a document, delete the invoice. The copies had already drifted — "Enter
+document or receiving copy URL:" versus "Enter document or receipt URL:", "Attached Receiving Copy"
+versus "Attached Purchase Receipt" — which is the normal end state of duplicated text.
+
+`features/invoices/useInvoiceDocumentActions.ts` now owns all four. The copy differences live in one
+`COPY` record keyed by `'sale' | 'purchase'`.
+
+The markup stays split, deliberately. The two dialogs no longer show the same fields: the sale dialog
+renders boxes, packing, MRP and discount badges with a dispatch panel; the purchase dialog renders a
+raw-material quantity/unit/GST grid with warehouse, freight, cartage and e-way details. Merging them
+would have produced one component that is two components behind an `if`, which is worse than two
+components. The duplication worth removing was the behaviour, not the layout.
+
+### Reduced motion was honoured in three places and ignored in two
+
+`WorkspaceTransition`, `Skeleton` and `PressableOpacity` already read `useReducedMotion`. `Toast` and
+`AyurvedicLoader` did not, so a user who asked the operating system to stop animation still got a
+spring-loaded toast and a fading Sanskrit phrase rotator.
+
+`utils/useReducedMotionPreference.ts` reads the setting through `useSyncExternalStore`, so it needs no
+state-in-effect and works on both platforms: `matchMedia('(prefers-reduced-motion: reduce)')` on web,
+`AccessibilityInfo` on native. Both components now skip their animation and paint the end state.
+
+### A stale spec, found by the suite
+
+`server/docs/openapi.json` had drifted from the routers — the ratchet in `__tests__/openapiSpec.test.js`
+caught it. Regenerating picked up both the un-gated `GET /system/settings` and the new
+`GET /campaigns/analytics` operation from W61.
+
+### The numbers
+
+| Measure | Value |
+| --- | --- |
+| Print templates on the shared builder | 10 |
+| Files that still write their own `<!DOCTYPE` | 1 (`utils/printTheme.ts`) |
+| Literal hex in print templates | 0 |
+| Client tests | 402, all pass |
+| Server tests | 400 suites, 2378 tests, all pass |
+| `tsc --noEmit` | clean |
+| `eslint --max-warnings 0` | clean |
+| `check-hooks-queue` / `dead-exports` | 0 / none |
+| UI conformance rules at zero | all |
+
+`tests/printTheme.test.cjs` locks the two invariants that were violated: no print surface may write its
+own document shell, no print surface may carry an inline script, and every `var(--token)` a template reads
+must exist in the palette. The first two are source checks because the defect was structural; the rest
+exercise `buildPrintDocument` directly.
+
+### What is still misaligned, and why it is left
+
+These are recorded so the next pass starts from the truth rather than from a fresh audit.
+
+1. **Thirteen permissions are endpoint-only.** `order:cancel`, `challan:edit`, `manufacturing:verify`,
+   `manufacturing:correctReleased`, `manufacturing:audit`, `task:delete`, `stockmovement:create|edit|delete`,
+   `pricing:delete`, `commission:view|manage|approve`. The client never references them. Each is either a
+   workflow the client has not built (independent QC re-verification) or an action only a scheduled job or
+   an admin maintenance script performs. The ratchet in `tests/permissionUsage.test.cjs` keeps the list
+   from growing, which is the useful guarantee; inventing a button to make the number smaller is not.
+
+2. **The cross-repo route contract is checked, but only for the paths it can read.** `scripts/api-contract.cjs`
+   parses the routers and the client's domain modules and compares method plus path: 650 server routes
+   against 343 client calls, 3 of which are built from a variable and cannot be checked statically. It
+   normalises `:id` and `${id}` to one placeholder and requires a client placeholder to meet a server
+   placeholder, so `/customers/${id}` cannot pass for `/customers/export-csv`. It does not check the shape
+   of a request or a response, and it cannot see a route mounted behind a dynamic prefix. A renamed field
+   still fails at runtime.
+
+3. **`GET /api/parties/verify-gstin` stays authenticated rather than permission-gated,** and is recorded
+   as such in `__tests__/routeAuthAllowlist.json`. It runs a local regex and reads no tenant data. Gating
+   it on `customer:create` would break the vendor form and gating it on `vendor:create` would break the
+   customer form; both forms call it while typing.
+
+4. **A printed document stays open after the dialog closes.** That is deliberate: it is friendlier for a
+   reprint or a save-as-PDF than a window that vanishes. `renderPrintDocument` is now the only writer, so
+   every surface gets the same behaviour, including the quotation path that opens its window inside the
+   tap gesture to beat the pop-up blocker.
+
+### The UI pass, in the order it pays
+
+The UI is already consistent by measurement — every conformance rule sits at zero, the palette is
+tokenised, `Money`, `WorkspaceButton`, `FilterChip`, `SearchableSelect`, `EntityHeader` and `DetailItem`
+cover the repeated shapes. "More modern and minimalistic" from here is not a repaint. It is four
+changes, in order of visible return per hour spent:
+
+1. **One density scale.** `Spacing` runs 4, 8, 12, 16, 24, 32, 48, 64, and screens use most of them at
+   once. Fixing two roles — `section` (24) and `row` (12) — and letting everything else derive from them
+   would remove most of the vertical unevenness a user reads as "unfinished". This is the highest-return
+   change and needs no new components.
+
+2. **One table.** Six screens hand-build a table: header row, `flex` weights, zebra striping, empty state,
+   right-aligned money column. The conformance rule `table-without-empty-state` exists because this keeps
+   going wrong. A single `DataTable` with column definitions would delete the rule by making the mistake
+   unrepresentable.
+
+3. **Type scale with two weights.** `Typography` offers more sizes than the app needs. A heading, a body,
+   a caption and a numeral, at two weights, reads as calm. Every extra size is a decision someone has to
+   make per screen, and they make it differently.
+
+4. ~~**Delete the ornament.**~~ Done. `AyurvedicLoader` is one message line and a 168-point sweep that
+   parks under reduced motion. The couplets and the spinning ring are gone; the brand voice lives on the
+   login screen, where the reader is not waiting.
+
+What not to do: a redesign of the shells. The workspace, tabs, breadcrumbs and modal frames already share
+one implementation and pass their accessibility checks. The drift is inside screens, not around them.
+
+## 2026-12-10 (component pass) — the conformance net now covers `components/`
+
+`scripts/ui-conformance.cjs` scanned `app/`, `features/` and `screens/`. Every shared component —
+the sidebar, the pills, the tables, the overlays, the dashboards — sat outside every rule, so the
+"all rules at zero" figure described the screens and said nothing about the surfaces the screens
+inherit. Pointing the scan at `components/` surfaced 77 deviations across 14 rules. Fourteen were
+the primitives owning the raw control their rule forbids (`<Modal>` inside `AppModal`,
+`<TextInput>` inside `AppTextInput`, the `<select>` inside `ResponsiveSelect`); those are declared
+per file and per rule in `PRIMITIVE_ALLOWANCE`, with the reason next to each. The other 63 were
+drift, and are fixed.
+
+### Fixed
+
+| Was | Now |
+| --- | --- |
+| 45 off-scale `padding`/`margin`/`gap` literals across 13 components (5, 7, 9, 10, 14, 20, 60) | `Spacing` tokens, nearest step. The rule reports 0 across all four trees |
+| 15 style objects written inline in JSX (8 in the monthly-sales chart alone) | named entries in the file's sheet; only a single dynamic value (`maxHeight`, `width`, `flex`) stays in array form |
+| The monthly-sales financial-year picker: 70 lines of trigger, panel, rows and scrim, written inline | `FilterDropdown`, the component `hand-filter-menu` already points at. The widget supplies the year |
+| The sidebar connection badge: a hand-built tinted tile with its own dot and text | `<StatusPill tone={isOnline ? 'success' : 'warning'} />` inside a layout tile |
+| The dashboard expiry pill: a `withAlpha(danger, 0.125)` wash behind the row | `<StatusPill tone={isExpired ? 'danger' : 'warning'} />` |
+| The global-search ESC chip: a `TouchableOpacity` wrapping one word | `WorkspaceButton size="sm" variant="ghost"` |
+| `tone="purple"` on a metric tile, and `'purple'` in `StatusTone` | Purple is the chart series colour. It is out of the state vocabulary, so a state cannot pick it |
+| `AyurvedicLoader`: five Sanskrit couplets rotating every 3.2 s, a 32-point ring, a timer that swapped state on every tick | One message line and a 168-point sweep. Reduced motion parks the segment; the loader owns the `progressbar` role, so the layout wrapper no longer announces it twice |
+| `printQuotation` wrote into its gesture-opened window and never called `print()`, so the tab appeared and the dialog did not | `renderPrintDocument(win, html)` is the only writer: write, wait for images, print. `openPrintDocument` is a window plus that call |
+
+### The numbers
+
+| Measure | Value |
+| --- | --- |
+| UI conformance rules at zero, `components/` included | all |
+| Deviations found when `components/` was first scanned | 77 across 14 rules |
+| Primitive allowances declared | 14 |
+| Client tests | 410, all pass |
+| Server tests | 400 suites, all pass |
+| `tsc --noEmit` | clean |
+| `eslint --max-warnings 0` | clean |
+| `node scripts/api-contract.cjs` | 650 server routes, 343 client calls, 0 unmatched |
+
+`tests/printTheme.test.cjs` gained one invariant: no print surface may call `document.write`
+itself, because a surface that writes its own HTML into a pre-opened window skips the image wait
+and the `print()` call. That is the same defect the inline `<script>window.print()</script>` caused,
+reached from the other direction.
+
+### What this pass did not do
+
+The type scale still offers nine sizes, and `body` (14/20) against `bodySm` (13/18) is a one-pixel
+distinction that costs a decision per screen. Collapsing it is a token change plus a rendering pass
+over 576 call sites, because 13 to 14 points can wrap a table cell that was sized for the smaller
+value. That needs eyes on the screens, not a sed. The same applies to the two-role density idea in
+the UI section above: the tokens exist, the call sites are already on-scale, and the remaining
+question is which of them should move, which is a design review.

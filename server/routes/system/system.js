@@ -10,8 +10,12 @@ const idempotency = require('../../middleware/idempotency');
 
 const router = express.Router();
 
-// GET /api/system/settings — Authenticated endpoint for system settings (excludes raw base64 blobs by default)
-router.get('/settings', authenticateToken, authorize('settings:view'), async (req, res) => {
+// GET /api/system/settings — every signed-in shell reads this on boot for the firm name,
+// GSTIN, licence numbers and bank block that printed documents carry. It holds no
+// credential (the gateway secret is not here), so it is authenticated rather than
+// permission-gated: gating it left non-admin roles with blank letterheads. Editing stays
+// behind `settings:edit`.
+router.get('/settings', authenticateToken, async (req, res) => {
   try {
     const { includeAssets } = req.query;
     const projection = includeAssets === 'true' ? null : '-signatureBase64 -qrImageBase64';

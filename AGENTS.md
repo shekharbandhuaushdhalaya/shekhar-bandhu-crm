@@ -326,3 +326,14 @@ Markers, on the line above the `find`:
 When a list is windowed, its sort must end with `_id`. Sorting by a non-unique key lets `$skip`/`$limit` put a
 row on two pages or on none, and nothing reports it.
 
+
+## Permissions: the catalogue is a claim, not a fact
+- `server/utils/permissions.js` is the single catalogue; `admin-crm/utils/permissionKeys.ts` is generated from it (`node scripts/generate-permissions.cjs`). Never hand-edit the client file.
+- `server/__tests__/permissionEnforcement.test.js` fails when a catalogued permission is read by no file under `routes/`, `middleware/`, `services/`, `utils/` or `src/`. Seeds and scripts are excluded on purpose: a bundle is a grant, not a check.
+- A permission can be enforced by omission rather than by `authorize(...)`. `inventory:viewValue` works by stripping cost fields in `utils/valueVisibility.js`; `campaign:analytics` works by deleting the `analytics` block from campaign responses. Grep for the string, not for the middleware.
+- When you strip a field server-side, make the client read it as optional (`campaign.analytics?`) and gate the block on the same permission, or the hidden field becomes a render crash.
+- Cash is not a role permission. `canAccessCash` is a per-user flag on the token, set from the staff screen, and no bundle can grant it. Do not add `cash:access` back.
+- Client-side, `tests/permissionUsage.test.cjs` scans `app/`, `features/`, `screens/`, `components/`, `utils/` and `constants/`. Its unreferenced list may only shrink; gating a screen means removing the entry, not leaving it.
+
+## Consent
+- Marketing messages resolve the recipient through `services/consentService.js` before sending: `resolvePartyByPhone` in `utils/whatsappService.js` (and therefore the SMS fallback behind it), `resolvePartyByEmail` in `services/emailService.js`. Pass `purpose: 'transactional'` for service mail (password reset); a missing or withdrawn grant refuses anything else, and a refusal writes no message log because nothing was sent.

@@ -106,7 +106,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexBasis: 260,
     minWidth: 180,
     minHeight: 40,
-    paddingHorizontal: 10,
+    paddingHorizontal: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
     gap: Spacing.sm,

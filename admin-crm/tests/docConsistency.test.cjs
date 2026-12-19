@@ -46,6 +46,7 @@ test('every path cited by a document that describes the current tree exists', ()
     'docs/LEDGER_PRODUCTION_DESIGN.md',
     'docs/LEDGER_COSTING_DESIGN.md',
     'docs/UI_STANDARDS.md',
+    'docs/ROADMAP.md',
   ];
   const missing = check(documents).filter(item => item.reason === 'no such file');
   assert.deepEqual(missing, []);

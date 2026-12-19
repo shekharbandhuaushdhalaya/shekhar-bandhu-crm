@@ -106,7 +106,11 @@ describe('Task 1 — Daily Executive Digest Scheduler Suite', () => {
 
     expect(result.sentCount).toBe(1);
     expect(sendWhatsAppNotification).toHaveBeenCalledTimes(1);
-    expect(sendWhatsAppNotification).toHaveBeenCalledWith('+919876543210', expect.stringContaining('Daily Executive Sales & Inventory Digest'));
+    expect(sendWhatsAppNotification).toHaveBeenCalledWith(
+      '+919876543210',
+      expect.stringContaining('Daily Executive Sales & Inventory Digest'),
+      { purpose: 'service', partyType: 'User' },
+    );
     expect(result.failedCount).toBe(0);
     expect(result.digestText).toContain('Finalized invoice value (INR; before returns)');
     expect(result.digestText).toContain('15,000');

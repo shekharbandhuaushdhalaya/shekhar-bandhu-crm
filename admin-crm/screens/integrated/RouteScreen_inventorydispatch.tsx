@@ -24,6 +24,7 @@ import { FormField } from '../../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { usePermission } from '../../utils/permissions';
 import { messageOf } from '../../utils/errorMessage';
 import { Screen } from '../../components/Screen';
 
@@ -33,6 +34,7 @@ const isDispatchStatus = (value: string): value is Dispatch['status'] =>
   DISPATCH_STATUSES.some(status => status === value);
 
 export default function InventoryDispatchScreen() {
+  const perm = usePermission();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
@@ -270,11 +272,11 @@ export default function InventoryDispatchScreen() {
                   </View>
                 </View>
               )}
-              primaryAction={{
+              primaryAction={perm.can('dispatch:create') ? {
                 label: 'Create dispatch',
                 icon: 'add',
                 onPress: () => { setSelectedChallan(null); setShowDispModal(true); },
-              }}
+              } : undefined}
               containerStyle={{ paddingHorizontal: 0, paddingTop: 0, paddingBottom: Spacing.lg }}
             />
 
@@ -312,12 +314,16 @@ export default function InventoryDispatchScreen() {
 
                   {/* Actions */}
                   <View style={styles.actionRow}>
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251) }]} onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }} accessibilityRole="button" accessibilityLabel="Update dispatch status">
-                      <Ionicons name="create-outline" size={16} color={colors.primary} />
-                    </TouchableOpacity>
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteDispatch(disp._id)} accessibilityRole="button" accessibilityLabel="Delete dispatch">
-                      <Ionicons name="trash-outline" size={16} color={colors.danger} />
-                    </TouchableOpacity>
+                    {perm.can('dispatch:edit') && (
+                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251) }]} onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }} accessibilityRole="button" accessibilityLabel="Update dispatch status">
+                        <Ionicons name="create-outline" size={16} color={colors.primary} />
+                      </TouchableOpacity>
+                    )}
+                    {perm.can('dispatch:delete') && (
+                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteDispatch(disp._id)} accessibilityRole="button" accessibilityLabel="Delete dispatch">
+                        <Ionicons name="trash-outline" size={16} color={colors.danger} />
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
                 <Text style={styles.dateText}>Shipped Date: {formatDate(disp.dispatchDate)}</Text>

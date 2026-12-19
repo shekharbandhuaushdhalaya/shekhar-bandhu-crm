@@ -18,6 +18,7 @@ import { useStyles, useTheme } from '../../utils/themeContext';
 import { useRetainedList } from '../../utils/useRetainedList';
 import { FormField } from '../../components/FormField';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
 import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
@@ -37,6 +38,7 @@ const DISPOSITION_OPTIONS: { id: QaDisposition; label: string }[] = [
 type ModalMode = 'create' | 'qc' | 'reverse' | null;
 
 export default function SalesReturnsPage() {
+  const perm = usePermission();
   const { showToast } = useToast();
   const params = useLocalSearchParams<{ returnId?: string }>();
   const { colors } = useTheme();
@@ -218,7 +220,7 @@ export default function SalesReturnsPage() {
         searchPlaceholder="Search by return, customer or challan"
         itemCount={visibleReturns.length}
         totalCount={hasMore ? extras.total : undefined}
-        primaryAction={{ label: 'New return', icon: 'add', onPress: startCreate }}
+        primaryAction={perm.can('salesreturn:create') ? { label: 'New return', icon: 'add', onPress: startCreate } : undefined}
         renderActions={() => (
           <WorkspaceButton
             label="Refresh"
@@ -253,15 +255,15 @@ export default function SalesReturnsPage() {
                   <Text style={styles.itemTitle}>{item.name} · {item.batchNo || 'Batch not recorded'}</Text>
                   <Text style={styles.muted}>Qty {item.qty} · {item.condition} · QC {item.qcDisposition || 'pending'}</Text>
                 </View>
-                {row.status === 'posted' && (!item.qcDisposition || item.qcDisposition === 'pending') ? (
+                {row.status === 'posted' && (!item.qcDisposition || item.qcDisposition === 'pending') && perm.can('quality:approve') ? (
                   <WorkspaceButton label="QA review" onPress={() => openQc(row, index)} variant="primary" size="sm" />
                 ) : null}
               </View>
             ))}
-            {row.status === 'draft' ? (
+            {row.status === 'draft' && perm.can('salesreturn:post') ? (
               <WorkspaceButton label="Post return and place stock on QC hold" onPress={() => postDraft(row)} variant="primary" disabled={saving} />
             ) : null}
-            {row.status === 'posted' ? (
+            {row.status === 'posted' && perm.can('salesreturn:reverse') ? (
               <WorkspaceButton label="Reverse posted return" onPress={() => { setReviewReturn(row); setReason(''); setModal('reverse'); }} variant="secondary" disabled={saving} />
             ) : null}
           </View>

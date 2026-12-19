@@ -8,6 +8,7 @@ import { Money } from '../../components/Money';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { StatusPill } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { usePermission } from '../../utils/permissions';
 import { Spacing } from '../../constants/theme';
 import { Order } from '../../utils/api';
 import { formatDate } from '../../utils/format';
@@ -36,6 +37,9 @@ export function OrderDetailDrawer({
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
   const router = useRouter();
+  const perm = usePermission();
+  const canEditOrder = perm.can('order:edit');
+  const canCreateChallan = perm.can('order:fulfill');
   const itemCount = order.items.length;
 
   return (
@@ -63,7 +67,7 @@ export function OrderDetailDrawer({
         <View style={styles.customerBox}>
           <View style={styles.orderRowBetween}>
             <Text style={styles.boxTitle}>Customer contact details</Text>
-            <WorkspaceButton label="Edit" onPress={() => onEdit(order)} variant="secondary" icon="pencil-outline" />
+            {canEditOrder && <WorkspaceButton label="Edit" onPress={() => onEdit(order)} variant="secondary" icon="pencil-outline" />}
           </View>
           <Text style={styles.customerName}>{order.name}</Text>
           <Text style={styles.customerContact}>Phone: {order.phone}  |  Email: {order.email}</Text>
@@ -97,9 +101,9 @@ export function OrderDetailDrawer({
         <View style={styles.chipRowTight}>
           {order.hasChallan ? (
             <StatusNote icon="checkmark-done" text={`Challan created (${order.challanNo})`} style={styles.actionNote} />
-          ) : (
+          ) : canCreateChallan ? (
             <WorkspaceButton label="Create challan" onPress={() => onCreateChallan(order)} variant="primary" color={colors.info} icon="document-attach-outline" />
-          )}
+          ) : null}
 
           {order.hasInvoice ? (
             <StatusNote icon="checkmark-done" text={`Invoice created (${order.invoiceNo})`} style={styles.actionNote} />
@@ -113,7 +117,7 @@ export function OrderDetailDrawer({
             </TouchableOpacity>
           )}
 
-          {!['fulfilled', 'cancelled', 'delivered'].includes(order.status) && (
+          {!['fulfilled', 'cancelled', 'delivered'].includes(order.status) && canEditOrder && (
             <WorkspaceButton
               label={label('askToRelease')}
               onPress={() => onAskForRelease(order)}
@@ -121,7 +125,7 @@ export function OrderDetailDrawer({
               icon="lock-open-outline"
             />
           )}
-          {order.status === 'pending' && (
+          {order.status === 'pending' && canEditOrder && (
             <WorkspaceButton label="Start processing" onPress={() => onUpdateStatus(order._id, 'processing')} variant="primary" color={colors.warning} icon="cog-outline" />
           )}
           {order.status === 'processing' && (

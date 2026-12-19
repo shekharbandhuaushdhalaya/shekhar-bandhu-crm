@@ -417,7 +417,7 @@ router.post('/whatsapp/send-otp', validate(authSchemas.whatsappOtpSend), async (
     const code = allowMock
       ? '123456'
       : String(crypto.randomInt(100000, 1000000));
-    const delivery = await sendWhatsAppNotification(cleanPhone, `Your Shekhar Bandhu Aushadhalaya verification code is ${code}. It expires in 5 minutes.`);
+    const delivery = await sendWhatsAppNotification(cleanPhone, `Your Shekhar Bandhu Aushadhalaya verification code is ${code}. It expires in 5 minutes.`, { purpose: 'transactional' });
     if (!delivery?.success || (config.isProduction && delivery.simulated)) {
       return res.status(503).json({ error: 'Unable to deliver verification code', code: 'OTP_DELIVERY_FAILED' });
     }
@@ -587,6 +587,8 @@ router.post('/forgot-password', passwordResetLimiter, validate(authSchemas.forgo
       const { enqueue } = require('../../services/jobQueue');
       await enqueue('email.send', {
         to: cleanEmail,
+        // A code the person asked for seconds ago; the consent gate must let it through.
+        purpose: 'transactional',
         subject: 'Password reset code',
         text: `Your Shekhar Bandhu password reset code is ${code}. It expires in 15 minutes. If you did not request this, ignore this email.`,
         html: `<p>Your Shekhar Bandhu password reset code is <strong>${code}</strong>.</p><p>It expires in 15 minutes. If you did not request this, ignore this email.</p>`

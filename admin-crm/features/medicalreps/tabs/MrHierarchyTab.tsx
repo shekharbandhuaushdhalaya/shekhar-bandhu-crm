@@ -12,6 +12,7 @@ import { FormField } from '../../../components/FormField';
 import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { usePermission } from '../../../utils/permissions';
 
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
@@ -49,6 +50,7 @@ activityErrors, editHierarchyNode, handleSaveHierarchy, hierarchyLevelKey, hiera
 }: Props) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const perm = usePermission();
 
   const userRefLabel = (ref: SalesHierarchyNode['userId'] | null, fallback: string) =>
     typeof ref === 'object' && ref ? (ref.name || ref.email || fallback) : fallback;
@@ -58,6 +60,7 @@ activityErrors, editHierarchyNode, handleSaveHierarchy, hierarchyLevelKey, hiera
     const parentGroups = [{ title: 'Reporting superiors', options: [{ value: '', label: 'No parent / top of hierarchy' }, ...orgUsers.filter(item => String(item._id) !== hierarchyUserId).map(item => ({ value: String(item._id), label: `${item.name || item.email} · ${item.role || 'user'}` }))] }];
     return (
       <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        {perm.can('mr:manageHierarchy') && (
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>Configure reporting hierarchy</Text>
           {activityErrors.hierarchy ? <WorkspaceError message={activityErrors.hierarchy} onRetry={loadHierarchy} /> : null}
@@ -99,6 +102,7 @@ activityErrors, editHierarchyNode, handleSaveHierarchy, hierarchyLevelKey, hiera
             <WorkspaceButton label="Clear form" icon="refresh-outline" variant="secondary" onPress={resetHierarchyForm} />
           </View>
         </View>
+        )}
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>Configured reporting seats</Text>
           {hierarchyNodes.length === 0 ? <EmptyState title="No hierarchy seats configured yet" message="Create the first reporting seat above. MRs cannot submit doctor nominations until an immediate superior is configured." /> : hierarchyNodes.map(node => (

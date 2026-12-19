@@ -3,21 +3,22 @@ const PERMISSIONS = {
   inventory:     ['view', 'create', 'edit', 'delete', 'viewValue'],
   vendor:        ['view', 'create', 'edit', 'delete', 'approve'],
   customer:      ['view', 'create', 'edit', 'delete'],
-  invoice:       ['view', 'create', 'edit', 'delete', 'finalize', 'markPaid'],
+  invoice:       ['view', 'create', 'edit', 'delete', 'finalize'],
   order:         ['view', 'create', 'edit', 'approve', 'cancel', 'fulfill'],
   salesreturn:   ['view', 'create', 'post', 'reverse'],
   challan:       ['view', 'create', 'edit', 'delete', 'finalize'],
   quotation:     ['view', 'create', 'edit', 'delete'],
   report:        ['view'],
   user:          ['view', 'create', 'edit', 'delete'],
-  settings:      ['view', 'edit'],
+  settings:      ['edit'],
   audit:         ['view'],
   analytics:     ['query'],
-  cash:          ['access'],
   payment:       ['view', 'create'],
   dispatch:      ['view', 'create', 'edit', 'delete'],
   manufacturing: ['view', 'create', 'edit', 'delete', 'complete', 'verify', 'release', 'correctReleased', 'qcApprove', 'approveBmr', 'audit'],
   quality:       ['view', 'create', 'approve'],
+  consent:       ['view', 'manage'],
+  sms:   ['view', 'manage', 'approve'],
   task:          ['view', 'create', 'edit', 'delete'],
   contact:       ['view', 'create', 'edit', 'delete'],
   mr:            ['view', 'create', 'edit', 'delete', 'attendance', 'visits', 'expenses', 'approveExpenses', 'approveDoctors', 'manageHierarchy', 'transferTerritory'],
@@ -61,7 +62,7 @@ function getDefaultPermissionsForRole(role) {
         'inventory:view', 'inventory:create', 'inventory:edit', 'inventory:viewValue',
         'vendor:view', 'vendor:create', 'vendor:edit', 'vendor:approve',
         'customer:view', 'customer:create', 'customer:edit',
-        'invoice:view', 'invoice:create', 'invoice:edit', 'invoice:finalize', 'invoice:markPaid',
+        'invoice:view', 'invoice:create', 'invoice:edit', 'invoice:finalize',
         'order:view', 'order:create', 'order:edit', 'order:approve', 'order:cancel', 'order:fulfill',
         'salesreturn:view', 'salesreturn:create', 'salesreturn:post', 'salesreturn:reverse',
         'challan:view', 'challan:create', 'challan:edit', 'challan:finalize',
@@ -75,10 +76,10 @@ function getDefaultPermissionsForRole(role) {
         'task:view', 'task:create', 'task:edit',
         'contact:view', 'contact:create', 'contact:edit',
         'mr:view', 'mr:create', 'mr:edit', 'mr:attendance', 'mr:visits', 'mr:expenses', 'mr:approveExpenses', 'mr:approveDoctors', 'mr:transferTerritory', 'mr:manageHierarchy',
-        'cash:access',
         'stockmovement:view', 'stockmovement:create', 'stockmovement:edit',
         'decision:view', 'decision:approve',
         'accounting:view', 'accounting:post', 'accounting:manage',
+        'consent:view', 'consent:manage', 'sms:view', 'sms:manage',
       ];
     case 'agent':
       return [
@@ -102,6 +103,7 @@ function getDefaultPermissionsForRole(role) {
     case 'mr':
       return [
         'mr:view', 'mr:create', 'mr:attendance', 'mr:visits', 'mr:expenses',
+        'consent:view', 'consent:manage',
         'order:view', 'order:create',
         'contact:view', 'customer:view', 'product:view'
       ];

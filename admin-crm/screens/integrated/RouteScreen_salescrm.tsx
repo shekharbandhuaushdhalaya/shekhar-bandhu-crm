@@ -8,6 +8,7 @@ import { View, ScrollView, StyleSheet, RefreshControl, NativeScrollEvent, Native
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold, NumericText } from '../../constants/theme';
 import { api, Complaint, Sample } from '../../utils/api';
+import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
 import { useToast } from '../../utils/ToastContext';
@@ -30,6 +31,7 @@ type CRMTab = 'complaints' | 'samples' | 'targets';
 const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 export default function SalesCRMScreen() {
+  const perm = usePermission();
   const { user } = useAuth();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -223,9 +225,11 @@ export default function SalesCRMScreen() {
                         <Ionicons name="checkmark-circle-outline" size={16} color={colors.success} />
                       </TouchableOpacity>
                     )}
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteComplaint(cmp._id)} accessibilityRole="button" accessibilityLabel="Delete complaint">
-                      <Ionicons name="trash-outline" size={16} color={colors.danger} />
-                    </TouchableOpacity>
+                    {perm.can('quality:approve') && (
+                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteComplaint(cmp._id)} accessibilityRole="button" accessibilityLabel="Delete complaint">
+                        <Ionicons name="trash-outline" size={16} color={colors.danger} />
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
                 <Text style={styles.descriptionText}>{cmp.description}</Text>
@@ -286,6 +290,7 @@ export default function SalesCRMScreen() {
                   </View>
                   <View style={styles.amountColumn}>
                     <Money value={smp.totalMrpValue} compact style={[styles.bodyStrong, { color: colors.success }]} />
+                    {perm.can('inventory:delete') && (
                     <TouchableOpacity 
                       style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} 
                       accessibilityRole="button"
@@ -306,6 +311,7 @@ export default function SalesCRMScreen() {
                     >
                       <Ionicons name="trash-outline" size={14} color={colors.danger} />
                     </TouchableOpacity>
+                    )}
                   </View>
                 </View>
                 <View style={styles.sampleItems}>
@@ -318,7 +324,7 @@ export default function SalesCRMScreen() {
                   ))}
                 </View>
                 <View style={styles.sampleStatusChips}>
-                  {(['given','follow_up_done','converted','no_response'] as const).map(s => (
+                  {perm.can('inventory:edit') && (['given','follow_up_done','converted','no_response'] as const).map(s => (
                     <TouchableOpacity key={s} style={[styles.filterChip, smp.status === s && { backgroundColor: sampleStatusColors[s], borderColor: sampleStatusColors[s] }]}
                       onPress={() => { api.updateSample(smp._id, { status: s }).then(() => load()); }}>
                       <Text style={[styles.filterChipText, smp.status === s && { color: colors.onPrimary }]}>{s.replace('_',' ')}</Text>
@@ -417,9 +423,11 @@ export default function SalesCRMScreen() {
                     <Text style={styles.bodySmStrong}>{t.agentName}</Text>
                     <View style={styles.targetActions}>
                       <Money value={t.targetAmount} compact style={styles.targetAmount} />
+                      {perm.can('settings:edit') && (
                       <TouchableOpacity onPress={async () => { await api.deleteSalesTarget(t._id); load(); }} accessibilityRole="button" accessibilityLabel="Delete target">
                         <Ionicons name="trash-outline" size={14} color={colors.danger} />
                       </TouchableOpacity>
+                      )}
                     </View>
                   </View>
                 ))}

@@ -7,6 +7,7 @@ import { AppText as Text } from './AppText';
 import { LightColors, NumericText, Radius, STAGES, Semibold, Spacing, Stage, Typography, getStageColors, withAlpha } from '../constants/theme';
 import { Contact } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
+import { usePermission } from '../utils/permissions';
 import { Money } from '../components/Money';
 
 interface LeadPipelineColumnProps {
@@ -28,6 +29,8 @@ export function LeadPipelineColumn({
 }: LeadPipelineColumnProps) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const perm = usePermission();
+  const canMove = perm.can('contact:edit');
   const stageColors = getStageColors(colors);
   const stageColor = stageColors[stage];
   const stageValue = totalValue ?? contacts.reduce((sum, contact) => sum + contact.dealValue, 0);
@@ -71,13 +74,13 @@ export function LeadPipelineColumn({
                 <Money value={contact.dealValue} compact style={styles.amountValue} />
               </View>
               <View style={styles.cardActions}>
-                {stageIdx > 0 ? (
+                {canMove && stageIdx > 0 ? (
                   <TouchableOpacity style={styles.moveButton} onPress={() => onMoveContact(contact._id, STAGES[stageIdx - 1])}>
                     <Ionicons name="arrow-back" size={14} color={colors.text.muted} />
                     <Text style={styles.moveLabel}>{STAGES[stageIdx - 1].slice(0, 4).toUpperCase()}</Text>
                   </TouchableOpacity>
                 ) : <View />}
-                {stageIdx < STAGES.length - 1 ? (
+                {canMove && stageIdx < STAGES.length - 1 ? (
                   <TouchableOpacity style={styles.moveButton} onPress={() => onMoveContact(contact._id, STAGES[stageIdx + 1])}>
                     <Text style={[styles.moveLabel, { color: stageColors[STAGES[stageIdx + 1]] }]}>{STAGES[stageIdx + 1].slice(0, 4).toUpperCase()}</Text>
                     <Ionicons name="arrow-forward" size={14} color={stageColors[STAGES[stageIdx + 1]]} />

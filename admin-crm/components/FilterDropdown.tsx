@@ -62,8 +62,8 @@ export function FilterDropdown<T extends string = string>({
       </TouchableOpacity>
 
       {open && (
-        <View style={[styles.panel, { width }]}>
-          <ScrollView nestedScrollEnabled style={{ maxHeight }} keyboardShouldPersistTaps="handled">
+        <View style={[styles.panel, { width, maxHeight }]}>
+          <ScrollView nestedScrollEnabled style={styles.panelScroll} keyboardShouldPersistTaps="handled">
             {options.map(option => {
               const isSelected = selectedId === option.id;
               return (
@@ -99,6 +99,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.md,
   },
   triggerText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
+  panelScroll: { flexGrow: 0 },
   panel: {
     position: 'absolute',
     top: 40,

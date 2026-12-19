@@ -194,7 +194,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           )}
 
           {/* Edit Button */}
-          {!invoice.isFinalized && (
+          {!invoice.isFinalized && perm.can('quotation:edit') && (
             <WorkspaceButton label="Edit draft details" onPress={() => {
                 onClose();
                 onEdit(invoice);

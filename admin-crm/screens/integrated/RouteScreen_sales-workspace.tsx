@@ -24,6 +24,7 @@ import { createStyles } from '../../features/sales-workspace/salesWorkspaceStyle
 import type { Challan, ChallanPage, Customer, Order, Paginated, Product, SalesCommissionReport, SalesDashboard, SalesReturn, SalesReturnPage, SalesScheme, SalesWorkspaceSearch, Warehouse } from '../../utils/api';
 import { useLatestRef } from '../../utils/useLatestRef';
 import { Screen } from '../../components/Screen';
+import { usePermission } from '../../utils/permissions';
 
 type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commissions';
 
@@ -44,6 +45,7 @@ export default function SalesWorkspace() {
   const { showToast } = useToast();
   const { colors } = useTheme();
   const { confirm } = useConfirm();
+  const perm = usePermission();
   const params = useLocalSearchParams<{ tab?: string; orderId?: string; viewOrderId?: string; viewChallanId?: string }>();
   const styles = useStyles(createStyles);
   const [tab, setTab] = useState<Tab>('dashboard');
@@ -308,8 +310,8 @@ export default function SalesWorkspace() {
         <View style={styles.orderFooter}>
           <Text style={styles.fulfillmentText}>Fulfilled {fulfilled} of {ordered}</Text>
           <View style={styles.rowActions}>
-            {pendingApproval ? <WorkspaceButton label="Approve" onPress={() => approve(order._id)} variant="secondary" /> : null}
-            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <WorkspaceButton label="Prepare challan" onPress={() => prepareRemainingChallan(order)} variant="primary" size="sm" icon="document-text-outline" /> : null}
+            {pendingApproval && perm.can('order:approve') ? <WorkspaceButton label="Approve" onPress={() => approve(order._id)} variant="secondary" /> : null}
+            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) && perm.can('order:fulfill') ? <WorkspaceButton label="Prepare challan" onPress={() => prepareRemainingChallan(order)} variant="primary" size="sm" icon="document-text-outline" /> : null}
           </View>
         </View>
       </View>
@@ -510,9 +512,9 @@ export default function SalesWorkspace() {
                   <View style={styles.orderFooter}>
                     <Text style={styles.fulfillmentText}>{ch.invoiceNo ? `Invoice ${ch.invoiceNo}` : posted && sale ? 'Ready for invoice' : posted ? 'Inventory posted' : 'No stock moved yet'}</Text>
                     <View style={styles.rowActions}>
-                      {ch.status === 'draft' ? <TouchableOpacity disabled={!!busyAction} style={styles.primarySmallButton} onPress={() => actOnChallan(ch, 'finalize')}><Text style={styles.primarySmallButtonText}>{busyAction === `finalize:${ch._id}` ? 'Finalizing…' : 'Finalize'}</Text></TouchableOpacity> : null}
-                      {posted && sale && !ch.invoiceId && !ch.convertedToInvoice ? <TouchableOpacity disabled={!!busyAction} style={styles.primarySmallButton} onPress={() => actOnChallan(ch, 'convert')}><Text style={styles.primarySmallButtonText}>{busyAction === `convert:${ch._id}` ? 'Creating…' : 'Create Invoice'}</Text></TouchableOpacity> : null}
-                      {posted && !ch.invoiceId ? <WorkspaceButton label="Reverse" onPress={() => actOnChallan(ch, 'reverse')} variant="secondary" disabled={!!busyAction} /> : null}
+                      {ch.status === 'draft' && perm.can('challan:finalize') ? <TouchableOpacity disabled={!!busyAction} style={styles.primarySmallButton} onPress={() => actOnChallan(ch, 'finalize')}><Text style={styles.primarySmallButtonText}>{busyAction === `finalize:${ch._id}` ? 'Finalizing…' : 'Finalize'}</Text></TouchableOpacity> : null}
+                      {posted && sale && !ch.invoiceId && !ch.convertedToInvoice && perm.can('invoice:create') ? <TouchableOpacity disabled={!!busyAction} style={styles.primarySmallButton} onPress={() => actOnChallan(ch, 'convert')}><Text style={styles.primarySmallButtonText}>{busyAction === `convert:${ch._id}` ? 'Creating…' : 'Create Invoice'}</Text></TouchableOpacity> : null}
+                      {posted && !ch.invoiceId && perm.can('challan:delete') ? <WorkspaceButton label="Reverse" onPress={() => actOnChallan(ch, 'reverse')} variant="secondary" disabled={!!busyAction} /> : null}
                     </View>
                   </View>
                 </View>
@@ -523,7 +525,7 @@ export default function SalesWorkspace() {
         ) : null}
 
         {tab === 'schemes' ? (
-          <SchemesPanel products={products} schemes={schemes} onCreate={createScheme} busy={busyAction === 'scheme'} />
+          <SchemesPanel products={products} schemes={schemes} onCreate={createScheme} busy={busyAction === 'scheme'} canEdit={perm.can('pricing:edit')} />
         ) : null}
 
         {tab === 'returns' ? <ReturnsPanel returns={returns} loadingMore={loadingMore} /> : null}

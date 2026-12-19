@@ -29,6 +29,7 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { OrderDetailDrawer } from '../../features/orders/OrderDetailDrawer';
 import { createStyles } from '../../features/orders/orderStyles';
 import { Screen } from '../../components/Screen';
+import { usePermission } from '../../utils/permissions';
 import { RowActionMenu } from '../../components/RowActionMenu';
 
 const ORDER_FILTERS = ['all', 'pending', 'processing', 'shipped', 'delivered'] as const;
@@ -39,6 +40,7 @@ const FILTER_LABELS: Record<OrderFilter, string> = {
 const isOrderFilter = (value: string): value is OrderFilter => (ORDER_FILTERS as readonly string[]).includes(value);
 
 export default function OrdersScreen() {
+  const perm = usePermission();
   const [search, setSearch] = useListState('orders_search', '');
 
   const params = useLocalSearchParams<{ search?: string }>();
@@ -302,12 +304,14 @@ export default function OrdersScreen() {
             subtitle={o.name}
             accessibilityLabel={`Actions for order #${o._id.slice(-6)}`}
             actions={[
-              ...(o.status === 'pending'
+              ...(o.status === 'pending' && perm.can('order:edit')
                 ? [{ key: 'process', label: 'Start processing', icon: 'cog-outline' as const, onPress: () => handleUpdateStatus(o._id, 'processing') }]
                 : []),
-              o.hasChallan
-                ? { key: 'challan', label: 'Challan created', hint: o.challanNo || undefined, icon: 'checkmark-done' as const, disabled: true, onPress: () => {} }
-                : { key: 'challan', label: 'Create challan', icon: 'document-attach-outline' as const, onPress: () => handleCreateChallan(o) },
+              ...(o.hasChallan
+                ? [{ key: 'challan', label: 'Challan created', hint: o.challanNo || undefined, icon: 'checkmark-done' as const, disabled: true, onPress: () => {} }]
+                : perm.can('challan:create')
+                  ? [{ key: 'challan', label: 'Create challan', icon: 'document-attach-outline' as const, onPress: () => handleCreateChallan(o) }]
+                  : []),
             ]}
           />
         </View>

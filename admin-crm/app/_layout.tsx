@@ -284,8 +284,9 @@ function MainLayout() {
       {globalLoading && (
         <Modal transparent visible={globalLoading} animationType="none" onRequestClose={() => undefined}>
           {/* The loader paints its own dimmed full-screen backdrop and centres its card, so this wrapper must
-              fill the modal. A size-less wrapper collapses the card to the width of one word. */}
-          <View style={styles.flexFill} accessibilityRole="progressbar" accessibilityLabel="Loading workspace" accessibilityState={{ busy: true }}>
+              fill the modal. A size-less wrapper collapses the card to the width of one word. The loader
+              itself carries the progressbar role, so announcing it here too would say it twice. */}
+          <View style={styles.flexFill}>
             <AyurvedicLoader />
           </View>
         </Modal>

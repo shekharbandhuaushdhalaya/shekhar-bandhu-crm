@@ -1,5 +1,6 @@
 import { formatDate } from '../../utils/format';
 import { StatusPill, EmptyState, WorkspaceButton, WorkspaceError } from '../../components/WorkspacePrimitives';
+import { usePermission } from '../../utils/permissions';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useState } from 'react';
@@ -27,6 +28,7 @@ const queryTabLabel = (tab: QueryTab, count: number): string =>
   `${tab === 'all' ? 'All Statuses' : tab.charAt(0).toUpperCase() + tab.slice(1)} (${count})`;
 
 export default function QueriesScreen() {
+  const perm = usePermission();
   const { showToast } = useToast();
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 300);
@@ -221,13 +223,13 @@ export default function QueriesScreen() {
                 <ActivityIndicator size="small" color={colors.primary} style={styles.marginVerticalSm} />
               ) : (
                 <>
-                  {q.status === 'pending' && (
+                  {perm.can('contact:edit') && q.status === 'pending' && (
                     <WorkspaceButton label="Mark contacted" icon="chatbubble-ellipses-outline" variant="secondary" color={colors.warning} onPress={() => handleUpdateStatus(q._id, 'contacted')} />
                   )}
-                  {q.status !== 'converted' && q.status !== 'closed' && (
+                  {perm.can('contact:edit') && q.status !== 'converted' && q.status !== 'closed' && (
                     <WorkspaceButton label="Close query" icon="close-circle-outline" variant="secondary" color={colors.text.muted} onPress={() => handleUpdateStatus(q._id, 'closed')} />
                   )}
-                  {q.status !== 'converted' && (
+                  {perm.can('contact:create') && q.status !== 'converted' && (
                     <WorkspaceButton label="Convert to lead" icon="person-add-outline" onPress={() => handleConvertToLead(q._id)} />
                   )}
                   {q.status === 'converted' && (

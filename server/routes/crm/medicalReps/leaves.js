@@ -103,7 +103,7 @@ router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScop
     // Send WhatsApp notification to MR
     if (leave.mrId && leave.mrId.phone) {
       const msg = `Your Leave Application (${leave.leaveType.toUpperCase()}) from ${new Date(leave.startDate).toLocaleDateString()} to ${new Date(leave.endDate).toLocaleDateString()} has been ${status.toUpperCase()}.${status === 'rejected' ? ` Reason: ${rejectionReason}` : ''}`;
-      sendWhatsAppNotification(leave.mrId.phone, msg);
+      sendWhatsAppNotification(leave.mrId.phone, msg, { purpose: 'service', partyType: 'User' });
     }
 
     if (req.io) {

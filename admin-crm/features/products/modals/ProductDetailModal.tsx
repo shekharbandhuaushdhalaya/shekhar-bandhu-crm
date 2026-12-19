@@ -31,6 +31,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const perm = usePermission();
+  const canSeePricing = perm.can('product:viewPricing');
   const { showToast } = useToast();
 
   if (!product) return null;
@@ -168,18 +169,18 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
           </View>
 
           <View style={styles.variantsSection}>
-            <Text style={styles.sectionTitle}>Available Sizes & Pricing:</Text>
+            <Text style={styles.sectionTitle}>{canSeePricing ? 'Available sizes & pricing:' : 'Available sizes:'}</Text>
             <View style={styles.variantTable}>
               <View style={styles.variantHeaderRow}>
                 <Text style={styles.colValueWide}>Size</Text>
-                <Text style={styles.colValueMedium}>B2B price</Text>
+                {canSeePricing && <Text style={styles.colValueMedium}>B2B price</Text>}
                 <Text style={styles.colValueMedium}>MRP</Text>
                 <Text style={styles.colValueNarrow}>Stock</Text>
               </View>
               {allVariants.map((v, idx) => (
                 <View key={rowKey(v, idx)} style={styles.variantRow}>
                   <Text style={styles.cellWideStrong}>{v.size || 'N/A'}</Text>
-                  <Money value={v.price} compact style={styles.cellMedium} />
+                  {canSeePricing && <Money value={v.price} compact style={styles.cellMedium} />}
                   <Text style={styles.cellMedium}>{v.mrp ? `${formatMoneyAuto(v.mrp)}` : '—'}</Text>
                   <Text style={[styles.variantStock, v.stockLevel <= v.minReorder && styles.variantStockLow]}>
                     {v.stockLevel} units
@@ -190,10 +191,10 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
           </View>
 
           <View style={styles.footerActions}>
-            {!product.parentId && perm.can('product:editPricing') && (
+            {!product.parentId && perm.can('product:edit') && (
               <WorkspaceButton label="Add size" onPress={() => onAddSizeVariant(product._id)} variant="primary" color={colors.info} icon="git-branch-outline" />
             )}
-            {perm.can('product:editPricing') && (
+            {perm.can('product:edit') && (
               <WorkspaceButton label="Edit details" onPress={onEdit} variant="primary" icon="create-outline" />
             )}
             {perm.can('product:delete') && (

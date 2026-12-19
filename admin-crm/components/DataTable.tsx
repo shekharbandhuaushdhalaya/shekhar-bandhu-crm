@@ -204,7 +204,7 @@ function DataTableInner<T>({
             {col.render ? (
               col.render(item)
             ) : (
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary, ...(col.align === 'right' ? NumericText : null) }} numberOfLines={1}>
+              <Text style={[styles.cellText, col.align === 'right' && styles.cellTextNumeric]} numberOfLines={1}>
                 {String((item as Record<string, unknown>)[col.key] ?? '')}
               </Text>
             )}
@@ -324,6 +324,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
   },
   compactRow: { paddingVertical: Spacing.xs },
+  cellText: { ...Typography.bodySm, color: colors.text.primary },
+  cellTextNumeric: NumericText,
   cell: {
     paddingHorizontal: Spacing.sm,
     justifyContent: 'center',

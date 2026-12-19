@@ -18,7 +18,6 @@ import type {
   BmrDualEsignResult,
   CertificateOfAnalysis,
   Complaint,
-  HerbDetails,
   JobWorkDispatchResult,
   JobWorkReceiveResult,
   JobWorkSummary,
@@ -385,11 +384,6 @@ export async function getPharmacopoeia(this: ApiClient, search?: string, standar
   return res.json();
 }
 
-export async function lookupHerbDetails(this: ApiClient, name: string): Promise<HerbDetails> {
-  const res = await this.request(`${API_BASE}/raw-materials/botanical-lookup?name=${encodeURIComponent(name.trim())}`);
-  return res.json();
-}
-
 export async function searchPharmacopoeia(this: ApiClient, query: string): Promise<PharmacopoeiaEntry[]> {
   if (!query || !query.trim()) return [];
   const res = await this.request(`${API_BASE}/pharmacopoeia/search?q=${encodeURIComponent(query.trim())}`);
@@ -637,7 +631,6 @@ declare module '../client' {
     getVendorQualifications(): Promise<VendorQualification[]>;
     getBatchCoA(id: string): Promise<CertificateOfAnalysis>;
     getPharmacopoeia(search?: string, standard?: string, options?: { all?: boolean; page?: number; limit?: number }): Promise<PharmacopoeiaEntry[]>;
-    lookupHerbDetails(name: string): Promise<HerbDetails>;
     searchPharmacopoeia(query: string): Promise<PharmacopoeiaEntry[]>;
     importPharmacopoeiaToRawMaterials(data: { monographId?: string; importAll?: boolean }): Promise<PharmacopoeiaImportResult>;
     getUnverifiedPharmacopoeia(): Promise<PharmacopoeiaEntry[]>;
@@ -720,7 +713,6 @@ export const manufacturingMethods = {
   getVendorQualifications,
   getBatchCoA,
   getPharmacopoeia,
-  lookupHerbDetails,
   searchPharmacopoeia,
   importPharmacopoeiaToRawMaterials,
   getUnverifiedPharmacopoeia,

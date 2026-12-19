@@ -65,6 +65,7 @@ export default function ProductsScreen() {
 
   const { colors } = useTheme();
   const perm = usePermission();
+  const canSeePricing = perm.can('product:viewPricing');
   const styles = useStyles(createStyles);
   const detail = useDetailTableStyles();
 
@@ -165,7 +166,7 @@ export default function ProductsScreen() {
             {allVariants.map((v, idx) => (
               <View key={rowKey(v, idx)} style={styles.smallChip}>
                 <Text style={styles.eyebrowColorPrimary}>
-                  {v.size || 'N/A'}{v.price !== undefined ? <> (<Money value={v.price} compact />)</> : null}
+                  {v.size || 'N/A'}{canSeePricing && v.price !== undefined ? <> (<Money value={v.price} compact />)</> : null}
                 </Text>
               </View>
             ))}

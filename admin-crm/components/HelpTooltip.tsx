@@ -75,7 +75,7 @@ const createStyles = () => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    marginBottom: 10,
+    marginBottom: Spacing.sm,
   },
   title: {
     ...Typography.h3,

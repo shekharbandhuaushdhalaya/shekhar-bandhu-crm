@@ -5,15 +5,15 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../AppText';
 import { PressableOpacity as TouchableOpacity } from '../PressableOpacity';
-import { EmptyState } from '../WorkspacePrimitives';
-import { Spacing, Radius, Typography, LightColors, withAlpha, Semibold } from '../../constants/theme';
+import { EmptyState, StatusPill } from '../WorkspacePrimitives';
+import { Spacing, Radius, Typography, LightColors, Semibold } from '../../constants/theme';
 import type { Product, ExpiryAlert } from '../../utils/api';
 import { WorkspaceButton } from '../WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 
 const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.create({
     sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
-  activityItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 14 },
+  activityItem: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, marginBottom: Spacing.md },
   activityDot: { width: 9, height: 9, borderRadius: Radius.sm, marginTop: Spacing.xs },
  activityText: { ...Typography.bodySm, color: colors.text.primary },
   activityTime: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
@@ -26,12 +26,12 @@ const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.c
   rowTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   rowTrailing: { alignItems: 'flex-end' },
+  rowPill: { alignSelf: 'center' },
   rowDanger: { ...Typography.bodySm, color: colors.danger, ...Semibold },
   cardHeaderTap: { minHeight: 44, justifyContent: 'center' },
   errorBlock: { gap: Spacing.sm },
   errorText: { ...Typography.bodySm, color: colors.text.secondary },
   emptyText: { color: colors.text.muted },
-  statusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm },
 });
 
 export function LowStockAlerts({ products }: { products: Product[] }) {
@@ -110,11 +110,11 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
                   <Text style={styles.rowMeta}>Batch: {a.batchNo} • {a.warehouseName}</Text>
                   <Text style={styles.rowMeta}>Exp: {expDate} • {a.qtyBoxes} boxes</Text>
                 </View>
-                <View style={[styles.statusPill, { backgroundColor: isExpired ? withAlpha(colors.danger, 0.125) : withAlpha(colors.warning, 0.125) }]}>
-                  <Text style={{ ...Typography.caption, color: isExpired ? colors.danger : colors.warning }}>
-                    {isExpired ? 'EXPIRED' : `${a.daysToExpiry}d left`}
-                  </Text>
-                </View>
+                <StatusPill
+                  tone={isExpired ? 'danger' : 'warning'}
+                  label={isExpired ? 'Expired' : `${a.daysToExpiry}d left`}
+                  style={styles.rowPill}
+                />
               </View>
             );
           })}

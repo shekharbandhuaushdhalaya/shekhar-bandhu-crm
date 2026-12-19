@@ -39,11 +39,11 @@ before applying.
 
 | Role | Profile | Permissions | Deliberately absent |
 | --- | --- | --- | --- |
-| `accountant` | `accounts` | invoice/payment view, payment create, reports, inventory view, product/customer/vendor view, orders, quotations, sales returns, challans, dispatch, stock movements, pricing view | manufacturing, QC, RBAC, user management, `cash:access` |
-| `factory_worker` | `factory` | manufacturing view + complete, inventory view, product view, quality view, stock movements | prices, pricing, invoices, payments, reports, `cash:access`, `inventory:viewValue` |
+| `accountant` | `accounts` | invoice/payment view, payment create, reports, inventory view, product/customer/vendor view, orders, quotations, sales returns, challans, dispatch, stock movements, pricing view | manufacturing, QC, RBAC, user management, cash |
+| `factory_worker` | `factory` | manufacturing view + complete, inventory view, product view, quality view, stock movements | prices, pricing, invoices, payments, reports, cash, `inventory:viewValue` |
 
-Cash is never granted by a workspace bundle: `canAccessCash` stays a per-user
-flag. Cost data is stripped server-side for roles without
+Cash is not a role permission at all. `canAccessCash` is a per-user flag carried in the
+token, so no bundle can grant it and no bundle needs to withhold it. Cost data is stripped server-side for roles without
 `inventory:viewValue` (`utils/valueVisibility.js`), including the manufacturing
 batch list.
 

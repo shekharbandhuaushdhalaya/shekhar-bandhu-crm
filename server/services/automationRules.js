@@ -3,6 +3,7 @@ const expiryWatch = require('./rules/expiryWatch');
 const dunning = require('./rules/dunning');
 const reorder = require('./rules/reorder');
 const paymentRun = require('./rules/paymentRun');
+const licenceRenewal = require('./rules/licenceRenewal');
 
 /**
  * The rules a firm can turn on. Each entry names the policy subject it raises under, so the
@@ -35,6 +36,15 @@ const REGISTRY = {
     configSchema: reorder.configSchema,
     configFields: reorder.configFields,
     run: reorder.run,
+  },
+  licence_renewal: {
+    label: 'Drug licences nearing expiry',
+    description: 'Raises one task per licence inside the reminder window, due on the expiry date, so a renewal has an owner before the licence lapses.',
+    subjectType: licenceRenewal.SUBJECT_TYPE,
+    defaults: licenceRenewal.DEFAULTS,
+    configSchema: licenceRenewal.configSchema,
+    configFields: licenceRenewal.configFields,
+    run: licenceRenewal.run,
   },
   payment_run: {
     label: 'Vendor bills coming due',

@@ -165,24 +165,26 @@ export default function CampaignsScreen() {
               </View>
             </View>
 
-            <View style={styles.cardAnalytics}>
-              <View style={styles.analyticsItem}>
-                <Text style={styles.analyticsValue}>{c.analytics.impressions}</Text>
-                <Text style={styles.analyticsLabel}>Impressions</Text>
+            {perm.can('campaign:analytics') && c.analytics ? (
+              <View style={styles.cardAnalytics}>
+                <View style={styles.analyticsItem}>
+                  <Text style={styles.analyticsValue}>{c.analytics.impressions}</Text>
+                  <Text style={styles.analyticsLabel}>Impressions</Text>
+                </View>
+                <View style={styles.analyticsItem}>
+                  <Text style={styles.analyticsValue}>{c.analytics.clicks}</Text>
+                  <Text style={styles.analyticsLabel}>Clicks</Text>
+                </View>
+                <View style={styles.analyticsItem}>
+                  <Text style={styles.analyticsValue}>{c.analytics.leads}</Text>
+                  <Text style={styles.analyticsLabel}>Leads</Text>
+                </View>
+                <View style={styles.analyticsItem}>
+                  <Text style={[styles.analyticsValue, { color: colors.success }]}>{formatCurrency(c.analytics.revenue)}</Text>
+                  <Text style={styles.analyticsLabel}>Revenue</Text>
+                </View>
               </View>
-              <View style={styles.analyticsItem}>
-                <Text style={styles.analyticsValue}>{c.analytics.clicks}</Text>
-                <Text style={styles.analyticsLabel}>Clicks</Text>
-              </View>
-              <View style={styles.analyticsItem}>
-                <Text style={styles.analyticsValue}>{c.analytics.leads}</Text>
-                <Text style={styles.analyticsLabel}>Leads</Text>
-              </View>
-              <View style={styles.analyticsItem}>
-                <Text style={[styles.analyticsValue, { color: colors.success }]}>{formatCurrency(c.analytics.revenue)}</Text>
-                <Text style={styles.analyticsLabel}>Revenue</Text>
-              </View>
-            </View>
+            ) : null}
 
             {/* Action buttons */}
             {perm.can('campaign:publish') && (
@@ -408,21 +410,25 @@ export default function CampaignsScreen() {
               {detailCampaign.createdBy ? <DetailRow label="Created by" value={detailCampaign.createdBy.name} /> : null}
               {detailCampaign.launchedAt ? <DetailRow label="Launched at" value={formatDate(detailCampaign.launchedAt)} /> : null}
 
-              <Text style={styles.detailSectionTitle}>Analytics</Text>
-              <View style={styles.analyticsGrid}>
-                {[
-                  { label: 'Impressions', value: detailCampaign.analytics.impressions },
-                  { label: 'Clicks', value: detailCampaign.analytics.clicks },
-                  { label: 'Leads', value: detailCampaign.analytics.leads },
-                  { label: 'Conversions', value: detailCampaign.analytics.conversions },
-                  { label: 'Revenue', value: formatCurrency(detailCampaign.analytics.revenue) },
-                ].map(a => (
-                  <View key={a.label} style={styles.metricTile}>
-                    <Text style={styles.metricValue}>{a.value}</Text>
-                    <Text style={styles.metricLabel}>{a.label}</Text>
+              {perm.can('campaign:analytics') && detailCampaign.analytics ? (
+                <>
+                  <Text style={styles.detailSectionTitle}>Analytics</Text>
+                  <View style={styles.analyticsGrid}>
+                    {[
+                      { label: 'Impressions', value: detailCampaign.analytics.impressions },
+                      { label: 'Clicks', value: detailCampaign.analytics.clicks },
+                      { label: 'Leads', value: detailCampaign.analytics.leads },
+                      { label: 'Conversions', value: detailCampaign.analytics.conversions },
+                      { label: 'Revenue', value: formatCurrency(detailCampaign.analytics.revenue) },
+                    ].map(a => (
+                      <View key={a.label} style={styles.metricTile}>
+                        <Text style={styles.metricValue}>{a.value}</Text>
+                        <Text style={styles.metricLabel}>{a.label}</Text>
+                      </View>
+                    ))}
                   </View>
-                ))}
-              </View>
+                </>
+              ) : null}
             </ScrollView>
             <View style={styles.modalFooter}>
               {perm.can('campaign:edit') && (

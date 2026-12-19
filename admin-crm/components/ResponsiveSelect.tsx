@@ -5,6 +5,26 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { focusRing, suppressFocusRing } from '../utils/focusRing';
 import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors, withAlpha, Semibold } from '../constants/theme';
 
+// The native select is invisible: the value is painted over it. Its box still has to match the
+// app's control height and focus ring, which only exist as React Native styles, so the CSS is
+// assembled here rather than written as a JSX literal.
+function webSelectStyle(accent: string, disabled: boolean, focused: boolean): React.CSSProperties {
+  return {
+    ...Typography.bodySm,
+    width: '100%',
+    height: ControlHeight.input,
+    border: 'none',
+    background: 'transparent',
+    color: 'transparent',
+    paddingLeft: Spacing.sm,
+    paddingRight: Spacing.xxxl,
+    appearance: 'none',
+    cursor: disabled ? 'not-allowed' : 'pointer',
+    ...suppressFocusRing,
+    ...(focused ? focusRing(accent) : null),
+  } as React.CSSProperties;
+}
+
 export interface SelectOption {
   value: string;
   label: string;
@@ -75,20 +95,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
           onBlur={() => setSelectFocused(false)}
           disabled={disabled}
           aria-label={accessibilityLabel || label || placeholder}
-          style={{
-            ...Typography.bodySm,
-            width: '100%',
-            height: ControlHeight.input,
-            border: 'none',
-            background: 'transparent',
-            color: 'transparent',
-            paddingLeft: Spacing.sm,
-            paddingRight: Spacing.xxxl,
-            appearance: 'none',
-            cursor: disabled ? 'not-allowed' : 'pointer',
-            ...suppressFocusRing,
-            ...(selectFocused ? focusRing(colors.primary) : null),
-          } as React.CSSProperties}
+          style={webSelectStyle(colors.primary, disabled, selectFocused)}
         >
           <option value="" disabled>{placeholder}</option>
           {groups ? groups.map(g => (
@@ -333,7 +340,7 @@ const baseStyles = StyleSheet.create({
     maxHeight: '80%',
     ...Shadows.hover,
   },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: 14, borderBottomWidth: 1 },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, borderBottomWidth: 1 },
   modalTitle: {
     ...Typography.h3,
   },

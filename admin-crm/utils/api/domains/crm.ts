@@ -115,11 +115,6 @@ export async function getCustomers(this: ApiClient, search = '', mode = 'all', p
   return res.json();
 }
 
-export async function getCustomer(this: ApiClient, id: string): Promise<Customer | null> {
-  const res = await this.request(`${API_BASE}/customers/${id}`);
-  return res.json();
-}
-
 export async function createCustomer(this: ApiClient, data: Partial<Customer>): Promise<Customer> {
   const res = await this.request(`${API_BASE}/customers`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('customer-create') }, body: JSON.stringify(data) });
   return res.json();
@@ -144,11 +139,6 @@ export async function getVendors(this: ApiClient, search = '', page?: number, li
   if (limit !== undefined) params.append('limit', limit.toString());
   const query = params.toString() ? `?${params.toString()}` : '';
   const res = await this.request(`${API_BASE}/vendors${query}`);
-  return res.json();
-}
-
-export async function getVendor(this: ApiClient, id: string): Promise<Vendor | null> {
-  const res = await this.request(`${API_BASE}/vendors/${id}`);
   return res.json();
 }
 
@@ -216,11 +206,6 @@ export async function getProducts(this: ApiClient, search = '', vendorId: string
   const total = payload.length;
   const startIndex = (safePage - 1) * safeLimit;
   return { data: payload.slice(startIndex, startIndex + safeLimit), total, page: safePage, limit: safeLimit, totalPages: Math.max(1, Math.ceil(total / safeLimit)) };
-}
-
-export async function getProduct(this: ApiClient, id: string): Promise<Product | null> {
-  const res = await this.request(`${API_BASE}/products/${id}`);
-  return res.json();
 }
 
 export async function createProduct(this: ApiClient, data: Partial<Product>): Promise<Product> {
@@ -631,12 +616,10 @@ declare module '../client' {
     getActivities(): Promise<Activity[]>;
     askAiAnalytics(prompt: string): Promise<AiAnalyticsAnswer>;
     getCustomers(search?: string, mode?: string, page?: number, limit?: number, segment?: 'all' | 'b2c' | 'b2b' | 'doctor'): Promise<Customer[] | Paginated<Customer>>;
-    getCustomer(id: string): Promise<Customer | null>;
     createCustomer(data: Partial<Customer>): Promise<Customer>;
     updateCustomer(id: string, data: Partial<Customer>): Promise<Customer>;
     deleteCustomer(id: string): Promise<boolean>;
     getVendors(search?: string, page?: number, limit?: number): Promise<Vendor[] | Paginated<Vendor>>;
-    getVendor(id: string): Promise<Vendor | null>;
     createVendor(data: Partial<Vendor>): Promise<Vendor>;
     updateVendor(id: string, data: Partial<Vendor>): Promise<Vendor>;
     deleteVendor(id: string): Promise<boolean>;
@@ -644,7 +627,6 @@ declare module '../client' {
     getSupplierScorecard(id: string): Promise<SupplierScorecardResponse>;
     verifyGSTIN(gstin: string): Promise<{ companyName: string; billingAddress: string; state: string; placeOfSupply: string }>;
     getProducts(search?: string, vendorId?: string | number, page?: number, limit?: number): Promise<Product[] | Paginated<Product>>;
-    getProduct(id: string): Promise<Product | null>;
     createProduct(data: Partial<Product>): Promise<Product>;
     updateProduct(id: string, data: Partial<Product>): Promise<Product>;
     deleteProduct(id: string): Promise<boolean>;
@@ -686,12 +668,10 @@ export const crmMethods = {
   getActivities,
   askAiAnalytics,
   getCustomers,
-  getCustomer,
   createCustomer,
   updateCustomer,
   deleteCustomer,
   getVendors,
-  getVendor,
   createVendor,
   updateVendor,
   deleteVendor,
@@ -699,7 +679,6 @@ export const crmMethods = {
   getSupplierScorecard,
   verifyGSTIN,
   getProducts,
-  getProduct,
   createProduct,
   updateProduct,
   deleteProduct,

@@ -109,6 +109,37 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   headerUserName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
   roleText: { ...Typography.caption },
+  // A labelled trigger rather than a bare glyph: the palette is the fastest way through
+  // 52 pages, so it has to look like the front door it is.
+  searchTrigger: {
+    height: 36,
+    minWidth: 220,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bg.card,
+  },
+  searchTriggerText: {
+    flex: 1,
+    ...Typography.bodySm,
+    color: colors.text.muted,
+  },
+  searchKeycap: {
+    paddingHorizontal: Spacing.xs + 2,
+    paddingVertical: 2,
+    borderRadius: Radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bg.secondary,
+  },
+  searchKeycapText: {
+    ...Typography.caption,
+    color: colors.text.secondary,
+  },
   headerBtn: {
     width: 44,
     height: 44,

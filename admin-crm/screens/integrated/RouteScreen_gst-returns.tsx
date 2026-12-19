@@ -1,4 +1,5 @@
 import { formatDate } from '../../utils/format';
+import { usePermission } from '../../utils/permissions';
 import { AppModal } from '../../components/AppModal';
 import { WorkspaceTabs, EmptyState } from '../../components/WorkspacePrimitives';
 import { TableSkeleton } from '../../components/TableSkeleton';
@@ -20,6 +21,7 @@ import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { Screen } from '../../components/Screen';
 
 function GstReturnsPage() {
+  const perm = usePermission();
   const { colors } = useTheme();
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
@@ -237,7 +239,7 @@ function GstReturnsPage() {
                 <Text style={styles.receiptEmptyText}>No receipt attached</Text>
               </View>
             )
-          ) : (
+          ) : perm.can('invoice:finalize') ? (
             <TouchableOpacity 
               style={styles.recordArnBtn}
               onPress={() => {
@@ -249,6 +251,10 @@ function GstReturnsPage() {
               <Ionicons name="checkmark-done" size={13} color={colors.onPrimary} />
               <Text style={styles.recordArnText}>Record ARN</Text>
             </TouchableOpacity>
+          ) : (
+            <View style={styles.receiptEmpty}>
+              <Text style={styles.receiptEmptyText}>No receipt attached</Text>
+            </View>
           )}
         </View>
 

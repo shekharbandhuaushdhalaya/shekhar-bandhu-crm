@@ -19,10 +19,10 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
 
   const totalBudget = campaigns.reduce((acc, c) => acc + c.budget, 0);
   const totalSpent = campaigns.reduce((acc, c) => acc + c.spent, 0);
-  const totalRevenue = campaigns.reduce((acc, c) => acc + c.analytics.revenue, 0);
+  const totalRevenue = campaigns.reduce((acc, c) => acc + (c.analytics?.revenue || 0), 0);
   const netProfit = totalRevenue - totalSpent;
   const overallRoi = totalSpent > 0 ? (netProfit / totalSpent) * 100 : 0;
-  const totalLeads = campaigns.reduce((acc, c) => acc + c.analytics.leads, 0);
+  const totalLeads = campaigns.reduce((acc, c) => acc + (c.analytics?.leads || 0), 0);
   const averageCac = totalLeads > 0 ? totalSpent / totalLeads : 0;
 
   const platformTone = (platform: string) => PLATFORM_ACCENT[platform] || colors.primary;
@@ -30,7 +30,7 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
   const channels = PLATFORMS.map(platform => {
     const platformCampaigns = campaigns.filter(c => c.platform === platform);
     const spent = platformCampaigns.reduce((acc, c) => acc + c.spent, 0);
-    const revenue = platformCampaigns.reduce((acc, c) => acc + c.analytics.revenue, 0);
+    const revenue = platformCampaigns.reduce((acc, c) => acc + (c.analytics?.revenue || 0), 0);
     const profit = revenue - spent;
     return {
       platform,
@@ -113,7 +113,7 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
           <DetailHeaderCell style={styles.cellNum} align="right" title="ROI" last />
         </DetailRow>
         {campaigns.map((campaign, index) => {
-          const profit = campaign.analytics.revenue - campaign.spent;
+          const profit = (campaign.analytics?.revenue || 0) - campaign.spent;
           const roi = campaign.spent > 0 ? (profit / campaign.spent) * 100 : 0;
           return (
             <DetailRow key={campaign._id} last={index === campaigns.length - 1}>
@@ -127,7 +127,7 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
                 <DetailText tone="muted">{formatCurrency(campaign.spent)}</DetailText>
               </DetailCell>
               <DetailCell style={styles.cellNum} align="right">
-                <DetailText tone="success">{formatCurrency(campaign.analytics.revenue)}</DetailText>
+                <DetailText tone="success">{formatCurrency(campaign.analytics?.revenue || 0)}</DetailText>
               </DetailCell>
               <DetailCell style={styles.cellNum} align="right" last>
                 <DetailText tone={profit >= 0 ? 'success' : 'danger'}>{formatPercent(roi, 0)}</DetailText>

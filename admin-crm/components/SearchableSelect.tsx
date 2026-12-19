@@ -123,11 +123,11 @@ export function SearchableSelect({
       {trigger}
 
       {open && !disabled ? (
-        <View style={styles.panel}>
+        <View style={[styles.panel, { maxHeight }]}>
           <ScrollView
             nestedScrollEnabled
             keyboardShouldPersistTaps="handled"
-            style={{ maxHeight }}
+            style={styles.panelScroll}
           >
             {options.map(option => {
               const isSelected = option.value === value;
@@ -186,6 +186,7 @@ export function SearchableSelect({
 const createStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
   triggerText: { ...Typography.body, flex: 1, color: colors.text.primary },
   placeholder: { color: colors.text.muted },
+  panelScroll: { flexGrow: 0 },
   panel: {
     backgroundColor: colors.bg.card,
     borderWidth: 1,

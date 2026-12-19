@@ -14,6 +14,7 @@ import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { messageOf } from '../../../utils/errorMessage';
 import { Screen } from '../../../components/Screen';
+import DoctorConsentPanel from '../../../features/doctors/DoctorConsentPanel';
 
 // The rep reads this between calls, so the primary action stays thumb-sized.
 
@@ -135,6 +136,8 @@ export default function MrDoctorDetail() {
               <Text style={styles.summaryLabel}>Order value</Text>
             </View>
           </View>
+
+          {doctor?._id && can('consent:view') ? <DoctorConsentPanel doctorId={doctor._id} /> : null}
 
           <Text style={styles.sectionTitle}>
             {summary.lastCall ? `Last call ${formatDate(summary.lastCall)}` : 'Call history'}

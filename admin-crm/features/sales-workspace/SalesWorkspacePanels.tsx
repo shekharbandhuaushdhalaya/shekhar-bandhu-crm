@@ -174,11 +174,13 @@ export function SchemesPanel({
   schemes,
   onCreate,
   busy,
+  canEdit,
 }: {
   products: ProductOption[];
   schemes: SchemeRow[];
   onCreate: (draft: SchemeDraft) => void;
   busy: boolean;
+  canEdit: boolean;
 }) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
@@ -205,6 +207,7 @@ export function SchemesPanel({
 
   return (
     <View style={styles.twoColumn}>
+      {canEdit && (
       <Panel title="Create sales scheme" subtitle="Configure buy X get Y or percentage discount rules." style={styles.columnPanel}>
         <View style={styles.formRow}>
           <TextInput style={styles.input} placeholder="Scheme name" placeholderTextColor={colors.text.muted} value={name} onChangeText={setName} />
@@ -226,6 +229,7 @@ export function SchemesPanel({
         </View>
         <WorkspaceButton label="Save scheme" onPress={submit} variant="primary" icon="save-outline" disabled={busy} />
       </Panel>
+      )}
 
       <Panel title="Active schemes" subtitle="Current promotional rules." style={styles.columnPanel}>
         {!schemes.length ? <EmptyState icon="pricetags-outline" title="No schemes configured" /> : schemes.map(scheme => (

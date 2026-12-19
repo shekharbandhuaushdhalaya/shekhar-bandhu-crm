@@ -10,6 +10,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles, webNoOutlineStyle } from '../manufacturingStyles';
 import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { populated } from '../../../utils/api/refs';
+import { usePermission } from '../../../utils/permissions';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import type { ManufacturingUnit, RawMaterial, RawMaterialEntry } from '../../../utils/api';
 
@@ -43,6 +44,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
   loadingMore
 }: Props) {
   const { colors } = useTheme();
+  const canDeleteMaterial = usePermission().can('manufacturing:delete');
   const styles = useStyles(createStyles);
   const rowInnerStyle = [styles.rmRowInner, isDesktop ? styles.rmRowInnerDesktop : styles.rmRowInnerMobile];
 
@@ -201,7 +203,9 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                   <View style={[styles.rmActions, isDesktop ? styles.rmActionsDesktop : styles.rmActionsMobile]}>
                     <WorkspaceButton label="Edit" onPress={() => onEditMaterial(rm)} variant="tint" color={colors.primary} icon="pencil-outline" />
                     <WorkspaceButton label="Ledger" onPress={() => onTraceMaterial(rm)} variant="tint" color={colors.success} icon="list-outline" />
-                    <WorkspaceButton label="Delete" onPress={() => onDeleteMaterial(rm)} variant="tint" color={colors.danger} icon="trash-outline" disabled={hasStock} />
+                    {canDeleteMaterial && (
+                      <WorkspaceButton label="Delete" onPress={() => onDeleteMaterial(rm)} variant="tint" color={colors.danger} icon="trash-outline" disabled={hasStock} />
+                    )}
                   </View>
                 </View>
               </View>

@@ -91,12 +91,14 @@ function ContactDetailBody({ contact, visible, onClose, onDeleted }: ContactDeta
       bodyPadding="normal"
       toolbar={(
         <View style={styles.rowEnd}>
-          <WorkspaceButton
-            label={logVisible ? 'Hide log form' : 'Log interaction'}
-            icon={logVisible ? 'close-outline' : 'add-circle-outline'}
-            variant="ghost"
-            onPress={() => setLogVisible((prev: boolean) => !prev)}
-          />
+          {perm.can('contact:edit') && (
+            <WorkspaceButton
+              label={logVisible ? 'Hide log form' : 'Log interaction'}
+              icon={logVisible ? 'close-outline' : 'add-circle-outline'}
+              variant="ghost"
+              onPress={() => setLogVisible((prev: boolean) => !prev)}
+            />
+          )}
         </View>
       )}
     >

@@ -4,8 +4,8 @@ const Firm = require('../models/Firm');
 const RolePermission = require('../models/RolePermission');
 const { runWithTenant } = require('../utils/tenantContext');
 
-// Minimum bundles for the two new personas. Cash access stays a separate
-// per-user flag (canAccessCash); the accountant bundle never grants cash:access.
+// Minimum bundles for the two new personas. Cash access is not a role permission at
+// all: it stays the per-user flag (canAccessCash), so no bundle can hand it out.
 const WORKSPACE_ROLE_BUNDLES = [
   {
     role: 'accountant',

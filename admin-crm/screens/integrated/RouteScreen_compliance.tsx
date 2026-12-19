@@ -1,4 +1,5 @@
 import { formatDate } from '../../utils/format';
+import { usePermission } from '../../utils/permissions';
 import { StatusPill, WorkspaceLoading } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
@@ -51,6 +52,7 @@ const firstText = (row: object, keys: string[]): string => {
 };
 
 export default function ComplianceScreen() {
+  const perm = usePermission();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { showToast } = useToast();
@@ -277,7 +279,9 @@ export default function ComplianceScreen() {
         bodyPadding="tight"
         toolbar={activeCategory === 'equipment' ? (
           <View style={styles.headerActions}>
-            <WorkspaceButton label="Machine" icon="add" onPress={() => setAddEquipmentModal(true)} variant="secondary" />
+            {perm.can('manufacturing:create') && (
+              <WorkspaceButton label="Machine" icon="add" onPress={() => setAddEquipmentModal(true)} variant="secondary" />
+            )}
           </View>
         ) : undefined}
         footer={[{ label: 'Close', onPress: () => setActiveCategory(null) }]}
@@ -355,7 +359,7 @@ export default function ComplianceScreen() {
                         {item.rootCause ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Root cause: {item.rootCause}</Text> : null}
                         {item.correctiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Corrective: {item.correctiveAction}</Text> : null}
                         {item.preventiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Preventive: {item.preventiveAction}</Text> : null}
-                        {item.status !== 'closed' && (
+                        {item.status !== 'closed' && perm.can('manufacturing:edit') && (
                           <TouchableOpacity
                             style={[styles.miniActionBtn, { backgroundColor: colors.primary, alignSelf: 'flex-start', marginTop: Spacing.md }]}
                             onPress={() => openDeviationAction(item, item.status === 'resolved' ? 'close' : 'resolve')}

@@ -188,7 +188,7 @@ export default function MrMyDay() {
             <MetricTile label="Attributed sales" value={money(attr?.sales)} icon="trending-up-outline" tone="success" />
             <MetricTile label="Calls" value={String(attr?.calls || 0)} icon="call-outline" tone="info" />
             <MetricTile label="Orders" value={String(attr?.orders || 0)} icon="cart-outline" />
-            <MetricTile label="Visit → order" value={`${attr?.visitToOrderPercent || 0}%`} icon="git-compare-outline" tone="purple" />
+            <MetricTile label="Visit → order" value={`${attr?.visitToOrderPercent || 0}%`} icon="git-compare-outline" tone="info" />
             <MetricTile label="Field cost" value={money(attr?.fieldCost)} icon="cash-outline" tone="warning" />
           </View>
         </Panel>

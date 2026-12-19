@@ -1,7 +1,7 @@
 import { formatDate, formatMoney } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
-import { View, Platform, Linking, Alert } from 'react-native';
+import { View, Platform, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography, Semibold } from '../../../../constants/theme';
 import { api, Invoice, RawMaterial } from '../../../../utils/api';
@@ -9,7 +9,7 @@ import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
-import { useConfirm } from '../../../../utils/ConfirmContext';
+import { useInvoiceDocumentActions } from '../../useInvoiceDocumentActions';
 import { createStyles } from '../purchaseStyles';
 import { DetailItem } from '../../../../components/DetailItem';
 import { Money } from '../../../../components/Money';
@@ -22,102 +22,12 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const perm = usePermission();
-  const { confirm } = useConfirm();
   const { showToast } = useToast();
+  const { attachDocument, deleteDocument, deleteInvoice } = useInvoiceDocumentActions({
+    invoice, kind: 'purchase', onDeleted, onClose
+  });
 
   if (!invoice) return null;
-
-  const handleUploadInvoiceDoc = async () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*,application/pdf';
-      input.onchange = async (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (!file) return;
-        try {
-          const reader = new FileReader();
-          reader.onload = async () => {
-            try {
-              const dataUrl = reader.result as string;
-              const uploadRes = await api.uploadFile(dataUrl, file.name);
-              await api.addDocument('invoice', invoice._id, {
-                name: uploadRes.name,
-                url: uploadRes.url
-              });
-              onDeleted();
-              onClose();
-            } catch (err) {
-              showToast(messageOf(err, 'Failed to upload document'), 'error');
-            }
-          };
-          reader.readAsDataURL(file);
-        } catch {
-          showToast('Failed to read file', 'error');
-        }
-      };
-      input.click();
-    } else {
-      Alert.prompt(
-        'Attach Document',
-        'Enter document or receipt URL:',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Attach',
-            onPress: async (url?: string) => {
-              if (!url) return;
-              try {
-                await api.addDocument('invoice', invoice._id, { name: 'Attached Purchase Receipt', url });
-                onDeleted();
-                onClose();
-              } catch (err) {
-                showToast(messageOf(err, 'Failed to attach document'), 'error');
-              }
-            }
-          }
-        ]
-      );
-    }
-  };
-
-  const handleDeleteInvoiceDoc = (url: string) => {
-    confirm({
-      title: 'Delete document',
-      description: 'Are you sure you want to delete this document?',
-      destructive: true,
-      iconName: 'trash',
-      onConfirm: async () => {
-        try {
-          await api.deleteDocument('invoice', invoice._id, url);
-          onDeleted();
-          onClose();
-        } catch (err) {
-          showToast(messageOf(err, 'Failed to delete document'), 'error');
-        }
-      }
-    });
-  };
-
-  const handleDelete = () => {
-    confirm({
-      title: 'Delete invoice',
-      description: 'Are you sure you want to delete this purchase invoice?',
-      destructive: true,
-      iconName: 'trash',
-      onConfirm: async () => {
-        try {
-          const success = await api.deletePurchaseInvoice(invoice._id);
-          if (success) {
-            onDeleted();
-            onClose();
-          }
-        } catch (err) {
-          showToast(messageOf(err, 'Failed to delete invoice'), 'error');
-        }
-      }
-    });
-  };
 
   const isPending = invoice.status === 'pending';
 
@@ -135,7 +45,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         title={invoice.invoiceNo}
         subtitle={invoice.supplierName}
         titleAdornment={(
-          <TouchableOpacity style={styles.successPill} onPress={handleUploadInvoiceDoc}>
+          <TouchableOpacity style={styles.successPill} onPress={attachDocument}>
             <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
             <Text style={styles.eyebrowColorSuccessFontWeight600}>Upload receipt</Text>
           </TouchableOpacity>
@@ -252,7 +162,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                   <Ionicons name="document-attach" size={15} color={colors.primary} />
                   <Text style={styles.bodySmStrong} numberOfLines={1}>{doc.name}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleDeleteInvoiceDoc(doc.url)} style={styles.paddingXs} accessibilityRole="button" accessibilityLabel={`Delete ${doc.name}`}>
+                <TouchableOpacity onPress={() => deleteDocument(doc.url)} style={styles.paddingXs} accessibilityRole="button" accessibilityLabel={`Delete ${doc.name}`}>
                   <Ionicons name="trash-outline" size={14} color={colors.danger} />
                 </TouchableOpacity>
               </View>
@@ -266,7 +176,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       {/* Action Buttons Row (Single row layout for Desktop) */}
       <View style={styles.chipWrapSpaced}>
         {/* Finalize Button */}
-        {!invoice.isFinalized && (
+        {!invoice.isFinalized && perm.can('invoice:finalize') && (
           <TouchableOpacity
             style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.success }]}
             onPress={async () => {
@@ -285,7 +195,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         )}
 
         {/* Edit Button */}
-        {!invoice.isFinalized && (
+        {!invoice.isFinalized && perm.can('invoice:edit') && (
           <WorkspaceButton label="Edit draft" onPress={() => {
               onClose();
               onEdit(invoice);
@@ -300,7 +210,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         )}
 
         {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
-          <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" icon="trash-outline" />
+          <WorkspaceButton label="Delete" onPress={deleteInvoice} variant="danger" icon="trash-outline" />
         )}
       </View>
     </AppModal>

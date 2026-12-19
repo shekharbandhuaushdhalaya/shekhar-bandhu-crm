@@ -125,7 +125,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   panelItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.sm,
     minHeight: 40,
     paddingHorizontal: Spacing.lg,
     marginHorizontal: Spacing.xs,

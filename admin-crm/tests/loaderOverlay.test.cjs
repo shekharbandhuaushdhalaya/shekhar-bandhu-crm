@@ -9,12 +9,20 @@ const loader = read('components/AyurvedicLoader.tsx');
 const commonStyles = read('constants/commonStyles.ts');
 
 test('the global loading overlay wrapper fills the modal so the loader card is not squeezed to one word wide', () => {
-  assert.match(
-    layout,
-    /<View style=\{styles\.flexFill\} accessibilityRole="progressbar" accessibilityLabel="Loading workspace"[^>]*>\s*<AyurvedicLoader \/>\s*<\/View>/,
-  );
+  assert.match(layout, /<View style=\{styles\.flexFill\}>\s*<AyurvedicLoader \/>\s*<\/View>/);
   // flexFill now comes from the shared sheet useStyles() merges into every screen.
   assert.match(commonStyles, /flexFill: \{ flex: 1 \}/);
+});
+
+test('the loader owns the progressbar role, so it is announced once', () => {
+  assert.match(loader, /accessibilityRole="progressbar"/);
+  assert.match(loader, /accessibilityState=\{\{ busy: true \}\}/);
+  assert.equal(layout.includes('accessibilityRole="progressbar"'), false);
+});
+
+test('the loader shows one message and no rotating verse', () => {
+  assert.equal(/AYURVEDIC_PHRASES|setInterval/.test(loader), false);
+  assert.match(loader, /message \?\? 'Loading…'/);
 });
 
 test('the layout does not add a second dimming layer on top of the loader backdrop', () => {

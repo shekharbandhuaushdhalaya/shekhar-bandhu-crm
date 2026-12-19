@@ -23,6 +23,50 @@ const EXEMPT_COLOURS = [
 // new raw Modal in these files still trips the rule.
 const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries/index.tsx': 1 };
 
+// A primitive owns the raw control its rule forbids: the only place a <Modal>, a <TextInput> or a
+// <select> may appear is the component that wraps it, and the shared pill/shell is where the
+// pattern is defined rather than copied. The allowance is per file and per rule, so a second raw
+// control in the same file, or the same pattern anywhere else, still trips.
+const PRIMITIVE_ALLOWANCE = {
+  'raw-modal': {
+    'components/AppModal.tsx': 1,
+    'components/CustomDatePicker.tsx': 1,
+    'components/GlobalSearchModal.tsx': 1,
+    'components/HelpTooltip.tsx': 1,
+    'components/ResponsiveSelect.tsx': 1,
+    'components/Toast.tsx': 1,
+    'components/WorkspaceSwitcher.tsx': 1,
+  },
+  'raw-textinput': {
+    'components/AppTextInput.tsx': 2,
+    'components/InputShell.tsx': 1,
+    'components/ResponsiveSelect.tsx': 1,
+  },
+  'inline-web-select': { 'components/ResponsiveSelect.tsx': 1 },
+  'hand-tabs': { 'components/WorkspacePrimitives.tsx': 1 },
+  'hand-screen-frame': { 'components/Screen.tsx': 1 },
+  // StatusPill is the pill the rule points at.
+  'own-status-badge': { 'components/WorkspacePrimitives.tsx': 1 },
+  // An overlay panel is positioned by its own parent, so the shadow sits in a block that has no
+  // `position` of its own even though the layer floats.
+  'shadow-on-card': {
+    'components/AppModal.tsx': 1,
+    'components/GlobalSearchModal.tsx': 1,
+    'components/HelpTooltip.tsx': 1,
+    'components/ResponsiveSelect.tsx': 1,
+    'components/SearchableSelect.tsx': 1,
+    'components/Toast.tsx': 1,
+  },
+  // The selected chip is the pill; its tint is the control's own state, not a wash behind content.
+  'tinted-surface': { 'components/FilterChip.tsx': 1 },
+  // The public verification pages answer an unauthenticated token lookup: utils/api would attach a
+  // session and serve a cached copy to the next visitor, neither of which belongs here.
+  'direct-fetch': {
+    'components/PublicBatchVerificationScreen.tsx': 1,
+    'components/PublicPackVerificationScreen.tsx': 1,
+  },
+};
+
 // The RBAC card headers collapse to an icon-only 32-point control on phones, so
 // they cannot use WorkspaceButton's always-labelled shape.
 
@@ -606,7 +650,9 @@ function buildStyleKeyIndex(files, read) {
 
 // Routes live in app/, extracted sections and hooks in features/, and the lazy route
 // targets in screens/, so all three trees are in scope.
-const SOURCE_ROOTS = ['app', 'features', 'screens'].map(dir => path.join(ROOT, dir));
+// The shared components are in scope too: they are the surfaces every screen inherits, so a raw
+// control or an off-scale value there spreads to the whole app instead of staying local.
+const SOURCE_ROOTS = ['app', 'features', 'screens', 'components'].map(dir => path.join(ROOT, dir));
 
 function listScreens(dir = path.join(ROOT, 'app')) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
@@ -626,7 +672,7 @@ function measure() {
     const text = fs.readFileSync(file, 'utf8');
     for (const [rule, def] of Object.entries(RULES)) {
       if (!(def.extensions || ['.tsx']).some(ext => rel.endsWith(ext))) continue;
-      const n = def.count(text, rel);
+      const n = def.count(text, rel) - (PRIMITIVE_ALLOWANCE[rule]?.[rel] ?? 0);
       if (n > 0) result[rule][rel] = n;
     }
   }
@@ -642,4 +688,4 @@ if (require.main === module) {
   for (const rule of Object.keys(RULES)) console.log(rule.padEnd(20), Object.values(current[rule]).reduce((a, b) => a + b, 0), 'in', Object.keys(current[rule]).length, 'files');
 }
 
-module.exports = { RULES, measure, BASELINE, STYLE_KEY_INDEX, sentenceCase, titleCaseLabels, iconButtonsWithoutLabel, CASE_LABEL, CASE_ALLOW };
+module.exports = { RULES, measure, BASELINE, STYLE_KEY_INDEX, SOURCE_ROOTS, PRIMITIVE_ALLOWANCE, sentenceCase, titleCaseLabels, iconButtonsWithoutLabel, CASE_LABEL, CASE_ALLOW };

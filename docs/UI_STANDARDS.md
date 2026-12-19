@@ -4,6 +4,12 @@ One way to build each part of a screen, and one place to put it. These rules des
 app already works at its best; `admin-crm/scripts/ui-conformance.cjs` enforces them so new work
 cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 
+The scan reads `app/`, `features/`, `screens/` and `components/`. A primitive that owns the raw
+control a rule forbids — the `<Modal>` inside `AppModal`, the `<TextInput>` inside `AppTextInput`,
+the `<select>` inside `ResponsiveSelect` — declares it in `PRIMITIVE_ALLOWANCE`, per file and per
+rule, with the reason next to the entry. An allowance is a claim that the file *is* the component
+the rule points at, not a place to park a deviation.
+
 ## Page anatomy (top to bottom)
 1. **Page title** comes from the layout. Do not add a second header that repeats it.
    Use `PageHeader` only when a page needs breadcrumbs, a back button or page-level actions
