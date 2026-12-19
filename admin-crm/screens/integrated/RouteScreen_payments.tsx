@@ -166,7 +166,7 @@ export default function PaymentsScreen() {
     {
       key: 'date',
       title: 'Date',
-      width: 120,
+      width: 130,
       hideOnMobile: true,
       render: (p) => <Text style={styles.bodySmPrimary}>{formatDate(p.date)}</Text>
     },
@@ -205,7 +205,7 @@ export default function PaymentsScreen() {
     {
       key: 'amount',
       title: 'Amount',
-      width: 120,
+      width: 140,
       align: 'right',
       render: (p) => (
         <Text style={[styles.rowAmount, p.type === 'receive' ? styles.rowAmountIn : styles.rowAmountOut]}>

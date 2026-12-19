@@ -96,7 +96,7 @@ export default function QuotationsScreen() {
     {
       key: 'date',
       title: 'Date',
-      width: 120,
+      width: 130,
       hideOnMobile: true,
       priority: 'secondary',
       render: (item) => (

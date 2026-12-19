@@ -165,7 +165,7 @@ export default function PurchaseInvoicesScreen() {
     {
       key: 'date',
       title: 'Date',
-      width: 120,
+      width: 130,
       hideOnMobile: true,
       render: (item) => (
         <DetailText>{formatDate(item.date)}</DetailText>
@@ -174,7 +174,7 @@ export default function PurchaseInvoicesScreen() {
     {
       key: 'amount',
       title: 'Amount',
-      width: 120,
+      width: 140,
       render: (item) => (
         <Money value={item.amount} style={[detail.cellText, { ...Semibold }]} />
       )

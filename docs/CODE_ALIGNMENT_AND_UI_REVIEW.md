@@ -3184,9 +3184,50 @@ reached from the other direction.
 
 ### What this pass did not do
 
-The type scale still offers nine sizes, and `body` (14/20) against `bodySm` (13/18) is a one-pixel
-distinction that costs a decision per screen. Collapsing it is a token change plus a rendering pass
-over 576 call sites, because 13 to 14 points can wrap a table cell that was sized for the smaller
-value. That needs eyes on the screens, not a sed. The same applies to the two-role density idea in
-the UI section above: the tokens exist, the call sites are already on-scale, and the remaining
-question is which of them should move, which is a design review.
+The type scale still offers nine sizes. `body` was 14/21 against `bodySm` at 13/19 — a one-pixel
+distinction that costs a decision per screen. It has since been collapsed; see the next section for
+what that took and what it broke.
+
+## 2026-12-10 (type pass) — `bodySm` now carries `body`'s metrics
+
+`Typography.bodySm` was `13/19`; it is now `14/21`, identical to `body`. The name stays only until its
+call sites move, and the comment in `constants/theme.ts` says so. Nothing else in the scale moved.
+
+The reason is the one in the section above: a size one point below another is not a choice a screen
+author can make correctly, and 575 references were making it. `DataTable.cellText`, `DetailTable.cellText`
+and `commonStyles.ledgerCell` all read `bodySm`, so this is the table body text across the whole app.
+
+**Verified in a browser, not by reading the token.** `npm run build` produces a static export; serving
+it locally renders the login screen and the two public verification screens at the real fonts. For the
+tables, a throwaway harness route rendered a six-column table of realistic content — crore-scale amounts,
+batch numbers, expiry dates, long Indian trade names — at 13/19 and again at 14/21, side by side. The
+harness was deleted before the commit; the finding is what survived.
+
+**What the extra point broke.** Fixed-width columns sized for 13 points lost one to three characters,
+and the losses landed on exactly the content that must not be abbreviated:
+
+| Content | Column before | At 14 points | Now |
+| --- | --- | --- | --- |
+| `₹1,04,00,500.00` | 120 | `₹1,04,00,500.…` | 140 |
+| `12-Dec-2026` | 120 | `12-Dec-20…` | 130 |
+| `₹…` in the party ledgers | 120 / 130 | truncated | 140 / 150 |
+| Long trade name | flex | one character less | unchanged — prose may truncate |
+
+The three amount columns (`app/invoices/purchase.tsx`, `app/invoices/sale.tsx`,
+`screens/integrated/RouteScreen_payments.tsx`) went from 120 to 140. Both ledger modals went from
+120/130 to 140/150 on every row, header and total alike so the columns stay aligned; those tables sit
+inside a horizontal `ScrollView`, so the extra width costs a scroll rather than a clip. The six
+`title: 'Date'` columns went from 120 to 130.
+
+The GST return tables keep their 100-point tax columns: they render `Money compact` (`₹1.2L`), which
+does not grow with the type.
+
+**The rule this leaves behind.** At 14 points, a fixed column needs about 130 for a date, 140 for money
+up to eight digits, and 160 for an identifier such as a batch number. Prose belongs in a `flex` column,
+where the extra point redistributes instead of clipping. 133 fixed-width columns remain; the ones that
+carry money and dates are at the floor now, and the ones that carry names were always truncating.
+
+**Guarded.** `tests/typographyScale.test.cjs` parses the scale and fails if any two roles sit one point
+apart, if `bodySm` ever drifts from `body`, or if a role's line height drops below its size. The next
+size that wants to be one point below another has to argue for it.
+

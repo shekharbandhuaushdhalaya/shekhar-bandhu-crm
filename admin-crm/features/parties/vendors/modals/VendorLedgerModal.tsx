@@ -374,8 +374,8 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                   <Text style={[styles.ledgerHeaderCell, { width: 160 }]}>Invoice / Ref #</Text>
                   <Text style={[styles.ledgerHeaderCell, { width: 80 }]}>Mode</Text>
                   <Text style={[styles.ledgerHeaderCell, { width: 80 }]}>Status</Text>
-                  <Text style={[styles.ledgerHeaderCell, { width: 120, textAlign: 'right' }]}>Amount</Text>
-                  <Text style={[styles.ledgerHeaderCell, { width: 130, textAlign: 'right' }]}>Balance</Text>
+                  <Text style={[styles.ledgerHeaderCell, { width: 140, textAlign: 'right' }]}>Amount</Text>
+                  <Text style={[styles.ledgerHeaderCell, { width: 150, textAlign: 'right' }]}>Balance</Text>
                 </View>
 
                 {/* Closing balance */}
@@ -385,8 +385,8 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                     <Text style={[styles.ledgerCell, { width: 160, ...Semibold, color: colors.text.primary }]}>Closing balance</Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
-                    <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
-                    <Text style={[styles.ledgerCell, { ...Typography.body, width: 130, textAlign: 'right', ...Semibold, color: bal.color }]}>
+                    <Text style={[styles.ledgerCell, { width: 140 }]}></Text>
+                    <Text style={[styles.ledgerCell, { ...Typography.body, width: 150, textAlign: 'right', ...Semibold, color: bal.color }]}>
                       {bal.label} <Money value={closingBalance} style={Semibold} />
                     </Text>
                   </View>
@@ -446,9 +446,9 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                         value={row.amount}
                         signed
                         tone={row.amount > 0 ? 'negative' : 'positive'}
-                        style={[styles.ledgerCell, { width: 120, textAlign: 'right', ...Semibold }]}
+                        style={[styles.ledgerCell, { width: 140, textAlign: 'right', ...Semibold }]}
                       />
-                      <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', ...Semibold, color: bDC.color }]}>
+                      <Text style={[styles.ledgerCell, { width: 150, textAlign: 'right', ...Semibold, color: bDC.color }]}>
                         {bDC.label} <Money value={row.balance} style={Semibold} />
                       </Text>
                     </View>
@@ -461,8 +461,8 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                   <Text style={[styles.ledgerCell, { width: 160, color: colors.text.muted }]}>Opening balance</Text>
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
-                  <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
-                  <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', ...Semibold, color: startBal.color }]}>
+                  <Text style={[styles.ledgerCell, { width: 140 }]}></Text>
+                  <Text style={[styles.ledgerCell, { width: 150, textAlign: 'right', ...Semibold, color: startBal.color }]}>
                     {startBal.label} <Money value={initialBalance} style={Semibold} />
                   </Text>
                 </View>

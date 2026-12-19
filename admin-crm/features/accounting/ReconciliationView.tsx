@@ -47,7 +47,7 @@ export function ReconciliationView({ from, to }: { from?: string; to?: string })
     {
       key: 'date',
       title: 'Date',
-      width: 120,
+      width: 130,
       render: row => <Text style={styles.cellCode}>{formatDate(row.date)}</Text>,
     },
     {

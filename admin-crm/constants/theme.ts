@@ -138,7 +138,9 @@ export const Typography = {
   h2: { fontFamily: 'Manrope_700', fontSize: 16, lineHeight: 22, fontWeight: '700', letterSpacing: -0.2 },
   h3: { fontFamily: 'Manrope_700', fontSize: 14, lineHeight: 20, fontWeight: '700' },
   body: { fontFamily: 'Inter_500', fontSize: 14, lineHeight: 21, fontWeight: '500' },
-  bodySm: { fontFamily: 'Inter_500', fontSize: 13, lineHeight: 19, fontWeight: '500' },
+  // Same metrics as `body`. The name survives only until its call sites move to `body`; 13/19 sat
+  // one point below 14/21, which is invisible on screen and costs a decision per screen.
+  bodySm: { fontFamily: 'Inter_500', fontSize: 14, lineHeight: 21, fontWeight: '500' },
   caption: { fontFamily: 'Inter_500', fontSize: 11, lineHeight: 15, fontWeight: '500' },
   eyebrow: { fontFamily: 'Inter_500', fontSize: 11, lineHeight: 15, fontWeight: '500', letterSpacing: 0.1 },
 } satisfies Record<string, TextStyle>;

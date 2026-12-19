@@ -96,7 +96,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     ...Typography.bodySm,
     color: colors.text.secondary,
     marginTop: Spacing.xs,
-    lineHeight: 19,
   },
   actions: {
     flexDirection: 'row',
