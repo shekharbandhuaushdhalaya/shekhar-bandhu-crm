@@ -25,6 +25,7 @@ export function OrderDetailDrawer({
   onUpdateStatus,
   onCreateInvoice,
   onAskForRelease,
+  onCancelOrder,
 }: {
   order: Order;
   onClose: () => void;
@@ -33,12 +34,14 @@ export function OrderDetailDrawer({
   onUpdateStatus: (orderId: string, status: 'pending' | 'processing') => void;
   onCreateInvoice: () => void;
   onAskForRelease: (order: Order) => void;
+  onCancelOrder: (order: Order) => void;
 }) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
   const router = useRouter();
   const perm = usePermission();
   const canEditOrder = perm.can('order:edit');
+  const canCancelOrder = perm.can('order:cancel');
   const canCreateChallan = perm.can('order:fulfill');
   const itemCount = order.items.length;
 
@@ -127,6 +130,15 @@ export function OrderDetailDrawer({
           )}
           {order.status === 'pending' && canEditOrder && (
             <WorkspaceButton label="Start processing" onPress={() => onUpdateStatus(order._id, 'processing')} variant="primary" color={colors.warning} icon="cog-outline" />
+          )}
+          {canCancelOrder && !['cancelled', 'fulfilled', 'delivered'].includes(order.status) && (
+            <WorkspaceButton
+              label="Cancel order"
+              onPress={() => onCancelOrder(order)}
+              variant="secondary"
+              color={colors.danger}
+              icon="close-circle-outline"
+            />
           )}
           {order.status === 'processing' && (
             <StatusNote icon="airplane-outline" text="Shipment status is controlled by Dispatch" style={styles.actionNote} />

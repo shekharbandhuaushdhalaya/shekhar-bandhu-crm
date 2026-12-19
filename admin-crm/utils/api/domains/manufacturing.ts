@@ -250,6 +250,15 @@ export async function advanceStage(this: ApiClient, id: string, stageIndex: numb
   return res.json();
 }
 
+export async function verifyBatchStage(this: ApiClient, id: string, stageIndex: number): Promise<BatchProduction> {
+  const res = await this.request(`${API_BASE}/batch-productions/${id}/stage/${stageIndex}/verify`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey(`batch-stage-verify-${id}-${stageIndex}`) },
+    body: JSON.stringify({})
+  });
+  return res.json();
+}
+
 export async function completeBatchProduction(this: ApiClient, id: string, data: { actualYieldQty: number; wasteQty?: number; wasteReason?: string; qcNotes: string; qcPassedBy?: string; packing?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[]; warehouseId: string; qcStatus?: string; organoleptic?: string; moistureContent?: number | null; ashValue?: number | null; pHValue?: number | null; disintegrationTime?: number | null; heavyMetals?: string; microbialLimit?: string; labReportRef?: string; jobWorkerCertificateRef?: string; coaDocumentRef?: string; jobWorkCharges?: number }): Promise<BatchCompletionResult> {
   const res = await this.request(`${API_BASE}/batch-productions/${id}/complete`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`batch-complete-${id}`) }, body: JSON.stringify(data) });
   return res.json();
@@ -602,6 +611,7 @@ declare module '../client' {
     getPackSerialisation(batchId: string, page?: number, limit?: number): Promise<PackSerialPage>;
     generatePackSerialisation(batchId: string): Promise<PackSerialGeneration>;
     revokePackSerial(batchId: string, serialId: string, reason: string): Promise<PackSerialRevocation>;
+    verifyBatchStage(id: string, stageIndex: number): Promise<BatchProduction>;
     advanceStage(id: string, stageIndex: number, data: { status?: string; notes?: string; completedBy?: string; lossReason?: string; actualYieldQty?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[] }): Promise<BatchProduction>;
     completeBatchProduction(id: string, data: { actualYieldQty: number; wasteQty?: number; wasteReason?: string; qcNotes: string; qcPassedBy?: string; packing?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[]; warehouseId: string; qcStatus?: string; organoleptic?: string; moistureContent?: number | null; ashValue?: number | null; pHValue?: number | null; disintegrationTime?: number | null; heavyMetals?: string; microbialLimit?: string; labReportRef?: string; jobWorkerCertificateRef?: string; coaDocumentRef?: string; jobWorkCharges?: number }): Promise<BatchCompletionResult>;
     recordBatchQcTests(id: string, data: { qcSpecificationId?: string; tests: Array<{ code: string; result?: string; numericResult?: number; status: 'pass' | 'fail'; remarks?: string; }> }): Promise<BatchQcTestsResult>;
@@ -685,6 +695,7 @@ export const manufacturingMethods = {
   createMaterialDispensing,
   verifyMaterialDispensing,
   advanceStage,
+  verifyBatchStage,
   completeBatchProduction,
   recordBatchQcTests,
   approveBatchQcDisposition,

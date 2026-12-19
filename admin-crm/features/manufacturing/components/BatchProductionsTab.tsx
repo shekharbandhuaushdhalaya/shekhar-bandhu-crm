@@ -9,6 +9,7 @@ import { View, Platform, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
+import { useConfirm } from '../../../utils/ConfirmContext';
 import { createStyles } from '../manufacturingStyles';
 import { HelpTooltip } from '../../../components/HelpTooltip';
 import { Spacing } from '../../../constants/theme';
@@ -27,6 +28,9 @@ interface Props {
   onAdvanceStage: (batchId: string, idx: number) => void;
   onSkipStage: (batchId: string, idx: number) => void;
   onFailStage: (batchId: string, idx: number) => void;
+  onVerifyStage: (batchId: string, idx: number) => void;
+  canVerifyStage: boolean;
+  currentUserId?: string;
   onDeleteBatchDoc: (batchId: string, docUrl: string) => void;
   onUploadBatchDoc: (batchId: string) => void;
   onOpenBMR: (batchId: string) => void;
@@ -51,13 +55,14 @@ function QcParam({ label, value, tone = 'plain' }: { label: string; value: strin
 
 const BatchProductionsTab = React.memo(function BatchProductionsTab({
   batches, products, expandedBatchIds, toggleBatchExpanded,
-  onStartProductionBatch, onTraceBatch, onAdvanceStage, onSkipStage, onFailStage,
+  onStartProductionBatch, onTraceBatch, onAdvanceStage, onSkipStage, onFailStage, onVerifyStage, canVerifyStage, currentUserId,
   onDeleteBatchDoc, onUploadBatchDoc, onOpenBMR, onOpenCockpit, onOpenCoA, onCancelProduction, onQcSignOff, onOpenQcWorkflow,
   isIntegerQty, getStatusColor
 }: Props) {
   const router = useRouter();
   const { colors } = useTheme();
   const { showToast } = useToast();
+  const { confirm } = useConfirm();
   const styles = useStyles(createStyles);
 
   return (
@@ -252,14 +257,39 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 {batch.stages.some((s) => s.status === 'completed' || s.status === 'skipped') && (
                   <View style={styles.drawerSection}>
                     <Text style={styles.drawerSectionTitle}>Operator Audit Log:</Text>
-                    {batch.stages
-                      .filter((s) => s.status === 'completed' || s.status === 'skipped')
-                      .map((s, idx: number) => (
-                        <Text key={rowKey(s, idx)} style={styles.logLine}>
-                          • <Text style={styles.logStrong}>{s.name}</Text>: {s.status === 'completed' ? 'Completed' : 'Skipped'} by <Text style={styles.logOperator}>{s.completedBy || 'Operator'}</Text>
-                          {s.notes ? ` — "${s.notes}"` : ''}
-                        </Text>
-                      ))}
+                    {batch.stages.map((s, idx: number) => {
+                      if (s.status !== 'completed' && s.status !== 'skipped') return null;
+                      // Released records are locked, and the server refuses a verifier who performed the stage.
+                      const locked = batch.status === 'completed' && batch.qcStatus === 'approved' && Boolean(batch.releasedBy);
+                      const canVerifyHere = canVerifyStage && !locked && !s.verifiedByName
+                        && String(s.performedBy || '') !== String(currentUserId || '');
+                      return (
+                        <View key={rowKey(s, idx)} style={styles.logRow}>
+                          <Text style={styles.logLine}>
+                            • <Text style={styles.logStrong}>{s.name}</Text>: {s.status === 'completed' ? 'Completed' : 'Skipped'} by <Text style={styles.logOperator}>{s.performedByName || s.completedBy || 'Operator'}</Text>
+                            {s.notes ? ` — "${s.notes}"` : ''}
+                          </Text>
+                          {s.verifiedByName ? (
+                            <Text style={styles.logVerified}>4-eye ✓ {s.verifiedByName}</Text>
+                          ) : canVerifyHere ? (
+                            <WorkspaceButton
+                              label="Verify"
+                              variant="tint"
+                              color={colors.success}
+                              size="sm"
+                              icon="shield-checkmark-outline"
+                              onPress={() => confirm({
+                                title: `Verify ${s.name}?`,
+                                description: 'Your name is recorded as the second person against this stage. A batch record cannot be verified by whoever performed it.',
+                                confirmLabel: 'Verify stage',
+                                iconName: 'shield-checkmark-outline',
+                                onConfirm: () => onVerifyStage(batch._id, idx),
+                              })}
+                            />
+                          ) : null}
+                        </View>
+                      );
+                    })}
                   </View>
                 )}
 

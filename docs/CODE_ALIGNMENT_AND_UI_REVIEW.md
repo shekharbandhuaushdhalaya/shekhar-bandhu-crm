@@ -3086,12 +3086,28 @@ exercise `buildPrintDocument` directly.
 
 These are recorded so the next pass starts from the truth rather than from a fresh audit.
 
-1. **Thirteen permissions are endpoint-only.** `order:cancel`, `challan:edit`, `manufacturing:verify`,
-   `manufacturing:correctReleased`, `manufacturing:audit`, `task:delete`, `stockmovement:create|edit|delete`,
-   `pricing:delete`, `commission:view|manage|approve`. The client never references them. Each is either a
-   workflow the client has not built (independent QC re-verification) or an action only a scheduled job or
-   an admin maintenance script performs. The ratchet in `tests/permissionUsage.test.cjs` keeps the list
-   from growing, which is the useful guarantee; inventing a button to make the number smaller is not.
+1. **Ten permissions are endpoint-only, down from thirteen.** Three were not endpoint-only at all — they
+   guarded actions the product needed and the screens simply could not reach, so a user who wanted to
+   cancel an order or sign off a stage had no path to it, and `PATCH /orders/:id/status` answered
+   `USE_CANCEL_ENDPOINT` to anyone who tried:
+
+   | Permission | Where the control now lives |
+   |---|---|
+   | `order:cancel` | Order drawer → Cancel order, with a confirm that names the posted-Challan blocker |
+   | `task:delete` | Task row → trash, with a confirm that says an automation task returns |
+   | `manufacturing:verify` | Batch → Operator Audit Log → Verify on each completed stage, hidden from the performer and replaced by "4-eye ✓ name" once signed |
+
+   `tests/permissionGating.test.cjs` pins each control to its permission, to the client call, and to the
+   `authorize(...)` on the server route, so a control cannot drift onto an endpoint that wants a different
+   permission.
+
+   The remaining ten are genuinely endpoint-only. `challan:edit`, `pricing:delete` and the three
+   `commission:*` keys guard workflows with no screen at all: editing a draft Challan, deleting a customer
+   price row, and managing commission policies each need a form or a module, not a gate on an existing
+   control. `manufacturing:correctReleased` and `manufacturing:audit` (internal audits, training records)
+   are compliance modules of the same size. `stockmovement:create|edit|delete` guard routes that answer
+   `410 LEGACY_STOCK_MOVEMENT_RETIRED` — the permissions should be deleted with the routes, not gated. The
+   ratchet in `tests/permissionUsage.test.cjs` keeps the list from growing.
 
 2. **The cross-repo route contract is checked, but only for the paths it can read.** `scripts/api-contract.cjs`
    parses the routers and the client's domain modules and compares method plus path: 650 server routes

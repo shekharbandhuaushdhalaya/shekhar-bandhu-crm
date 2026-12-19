@@ -85,8 +85,11 @@ export type ManufacturingStage = {
   startedAt?: string;
   completedAt?: string;
   completedBy?: string;
+  performedBy?: string | null;
   performedByName?: string;
+  verifiedBy?: string | null;
   verifiedByName?: string;
+  verifiedAt?: string | null;
   targetDurationDays?: number;
   targetDurationHours?: number;
   targetCompletionDate?: string | null;

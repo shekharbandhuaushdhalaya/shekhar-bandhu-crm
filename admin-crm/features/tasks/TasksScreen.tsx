@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../utils/api';
 import type { TaskFilter, TaskRecord, TaskStatus } from '../../utils/api';
 import { AppText as Text } from '../../components/AppText';
@@ -10,15 +11,17 @@ import { FilterChip } from '../../components/FilterChip';
 import { FormField } from '../../components/FormField';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PageHeader } from '../../components/PageHeader';
+import { PressableOpacity } from '../../components/PressableOpacity';
 import { Screen } from '../../components/Screen';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceTabs } from '../../components/WorkspacePrimitives';
 import { formatDate } from '../../utils/format';
 import { messageOf } from '../../utils/errorMessage';
+import { useConfirm } from '../../utils/ConfirmContext';
 import { usePermission } from '../../utils/permissions';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
-import { useStyles } from '../../utils/themeContext';
-import { LightColors, Semibold, Spacing, Typography } from '../../constants/theme';
+import { useStyles, useTheme } from '../../utils/themeContext';
+import { LightColors, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
 
 const FILTERS: { id: TaskFilter; label: string; icon: 'time-outline' | 'play-circle-outline' | 'alert-circle-outline' | 'checkmark-circle-outline' }[] = [
   { id: 'pending', label: 'Pending', icon: 'time-outline' },
@@ -47,8 +50,11 @@ function subjectLabel(task: TaskRecord): string {
 export function TasksScreen() {
   const styles = useStyles(createStyles);
   const { can } = usePermission();
+  const { confirm } = useConfirm();
+  const { colors } = useTheme();
   const canCreate = can('task:create');
   const canEdit = can('task:edit');
+  const canDelete = can('task:delete');
 
   const [filter, setFilter] = useState<TaskFilter>('pending');
   const [mineOnly, setMineOnly] = useState(false);
@@ -107,6 +113,29 @@ export function TasksScreen() {
     }
   };
 
+  const removeTask = useCallback((task: TaskRecord) => {
+    confirm({
+      title: 'Delete this task?',
+      description: `"${task.title}" leaves the list for everyone. A task the automation raised comes back if its rule fires again.`,
+      confirmLabel: 'Delete task',
+      destructive: true,
+      iconName: 'trash-outline',
+      onConfirm: async () => {
+        if (busyId) return;
+        setBusyId(task._id);
+        setActionError('');
+        try {
+          await api.deleteTask(task._id);
+          query.patch((query.data || []).filter(row => row._id !== task._id));
+        } catch (err) {
+          setActionError(messageOf(err, 'The task could not be deleted.'));
+        } finally {
+          setBusyId('');
+        }
+      },
+    });
+  }, [busyId, confirm, query]);
+
   const columns = useMemo<Column<TaskRecord>[]>(() => [
     {
       key: 'title',
@@ -152,24 +181,39 @@ export function TasksScreen() {
       priority: 'secondary',
       render: task => <Text style={styles.text} numberOfLines={1}>{assigneeName(task)}</Text>,
     },
-    ...(canEdit ? [{
+    ...(canEdit || canDelete ? [{
       key: 'actions',
       title: '',
-      width: 130,
+      width: canDelete ? 184 : 130,
       align: 'right' as const,
       render: (task: TaskRecord) => (
-        <WorkspaceButton
-          label={task.status === 'completed' ? 'Reopen' : 'Complete'}
-          variant="secondary"
-          size="sm"
-          loading={busyId === task._id}
-          disabled={Boolean(busyId)}
-          accessibilityLabel={`${task.status === 'completed' ? 'Reopen' : 'Complete'} ${task.title}`}
-          onPress={() => changeStatus(task, task.status === 'completed' ? 'pending' : 'completed')}
-        />
+        <View style={styles.rowActions}>
+          {canEdit ? (
+            <WorkspaceButton
+              label={task.status === 'completed' ? 'Reopen' : 'Complete'}
+              variant="secondary"
+              size="sm"
+              loading={busyId === task._id}
+              disabled={Boolean(busyId)}
+              accessibilityLabel={`${task.status === 'completed' ? 'Reopen' : 'Complete'} ${task.title}`}
+              onPress={() => changeStatus(task, task.status === 'completed' ? 'pending' : 'completed')}
+            />
+          ) : null}
+          {canDelete ? (
+            <PressableOpacity
+              style={styles.iconBtn}
+              onPress={() => removeTask(task)}
+              disabled={Boolean(busyId)}
+              accessibilityRole="button"
+              accessibilityLabel={`Delete ${task.title}`}
+            >
+              <Ionicons name="trash-outline" size={15} color={colors.danger} />
+            </PressableOpacity>
+          ) : null}
+        </View>
       ),
     }] : []),
-  ], [busyId, canEdit, changeStatus, styles]);
+  ], [busyId, canDelete, canEdit, changeStatus, colors.danger, removeTask, styles]);
 
   return (
     <Screen
@@ -277,4 +321,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   muted: { ...Typography.caption, color: colors.text.muted },
   overdue: { ...Typography.caption, color: colors.danger },
   priorityRow: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
+  rowActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: Spacing.sm },
+  iconBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm },
 });

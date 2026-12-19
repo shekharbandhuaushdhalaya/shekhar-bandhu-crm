@@ -138,6 +138,26 @@ export default function OrdersScreen() {
     });
   };
 
+  const handleCancelOrder = (order: Order) => {
+    confirm({
+      title: 'Cancel this order?',
+      description: `Order for ${order.name} will be marked cancelled. No stock moves — sales orders never hold inventory. An order with a posted Challan cannot be cancelled until that movement is reversed.`,
+      confirmLabel: 'Cancel order',
+      destructive: true,
+      iconName: 'close-circle-outline',
+      onConfirm: async () => {
+        try {
+          await api.cancelOrder(order._id);
+          setSelectedOrder(null);
+          await list.refresh();
+          showToast('Order cancelled.', 'success');
+        } catch (err) {
+          showToast(messageOf(err, 'The order could not be cancelled.'), 'error');
+        }
+      },
+    });
+  };
+
   const handleUpdateStatus = async (id: string, newStatus: 'pending' | 'processing') => {
     setActionLoading(id);
     try {
@@ -387,6 +407,7 @@ export default function OrdersScreen() {
           onUpdateStatus={handleUpdateStatus}
           onCreateInvoice={() => setSelectedOrder(null)}
           onAskForRelease={handleAskForRelease}
+          onCancelOrder={handleCancelOrder}
         />
       )}
 

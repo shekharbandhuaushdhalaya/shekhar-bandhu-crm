@@ -14,9 +14,9 @@ const { getAllPermissions } = require(path.join(ROOT, '../server/utils/permissio
 // workflows owned by another client, admin-only maintenance endpoints).
 const ENDPOINT_ONLY = [
   'challan:edit', 'commission:approve', 'commission:manage', 'commission:view',
-  'manufacturing:audit', 'manufacturing:correctReleased',
-  'manufacturing:verify', 'order:cancel', 'pricing:delete',
-  'stockmovement:create', 'stockmovement:delete', 'stockmovement:edit', 'task:delete',
+  'manufacturing:audit', 'manufacturing:correctReleased', 'pricing:delete',
+  // Retired: these three guard routes that answer 410, so there is no control to gate.
+  'stockmovement:create', 'stockmovement:delete', 'stockmovement:edit',
 ];
 
 // NOT_YET_GATED: a screen renders the control but does not check the permission.

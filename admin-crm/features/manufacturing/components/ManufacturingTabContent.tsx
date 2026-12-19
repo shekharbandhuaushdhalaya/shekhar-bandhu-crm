@@ -3,6 +3,8 @@ import { AppText as Text } from '../../../components/AppText';
 import { WorkspaceError } from '../../../components/WorkspacePrimitives';
 import type { RawMaterial } from '../../../utils/api';
 import { useStyles, useTheme } from '../../../utils/themeContext';
+import { usePermission } from '../../../utils/permissions';
+import { useAuth } from '../../../utils/auth';
 import { createStyles } from '../manufacturingStyles';
 import RawMaterialsTab from '../components/RawMaterialsTab';
 import BatchProductionsTab from '../components/BatchProductionsTab';
@@ -38,6 +40,8 @@ type Props = ReturnType<typeof useManufacturingState> &
 export default function ManufacturingTabContent(props: Props) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
+  const { can } = usePermission();
+  const { user } = useAuth();
   const {
     activeTab,
     refreshing,
@@ -73,6 +77,7 @@ export default function ManufacturingTabContent(props: Props) {
     handleAdvanceStage,
     handleSkipStage,
     handleFailStage,
+    handleVerifyStage,
     handleDeleteBatchDoc,
     handleUploadBatchDoc,
     handleOpenBMR,
@@ -153,6 +158,9 @@ export default function ManufacturingTabContent(props: Props) {
             onAdvanceStage={handleAdvanceStage}
             onSkipStage={handleSkipStage}
             onFailStage={handleFailStage}
+            onVerifyStage={handleVerifyStage}
+            canVerifyStage={can('manufacturing:verify')}
+            currentUserId={user?.id}
             onDeleteBatchDoc={handleDeleteBatchDoc}
             onUploadBatchDoc={handleUploadBatchDoc}
             onOpenBMR={handleOpenBMR}

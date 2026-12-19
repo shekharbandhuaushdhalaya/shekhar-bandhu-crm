@@ -97,6 +97,8 @@ export const createFormStyles = (colors: typeof LightColors) => StyleSheet.creat
      drawerSectionTitle: { ...Typography.caption, color: colors.text.primary },
      drawerSectionDivider: { gap: Spacing.xs, marginTop: Spacing.xs, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm },
      logLine: { ...Typography.caption, color: colors.text.secondary },
+     logRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
+     logVerified: { ...Typography.caption, color: colors.success },
      logStrong: { ...Semibold, color: colors.text.primary },
      logOperator: { color: colors.primary, ...Semibold },
      consumedList: { gap: 3 },

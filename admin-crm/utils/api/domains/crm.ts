@@ -454,6 +454,16 @@ export async function updateOrderStatus(this: ApiClient, id: string, status: Man
   return res.json();
 }
 
+export async function cancelOrder(this: ApiClient, id: string): Promise<Order> {
+  const res = await this.request(`${API_BASE}/orders/${id}/cancel`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey(`order-cancel-${id}`) },
+    body: JSON.stringify({})
+  });
+  const data = await res.json();
+  return data.order ?? data;
+}
+
 export async function updateOrderDetails(this: ApiClient, id: string, data: OrderUpdatePayload): Promise<Order> {
   const res = await this.request(`${API_BASE}/orders/${id}`, {
     method: 'PUT',
@@ -645,6 +655,7 @@ declare module '../client' {
     convertQueryToLead(id: string): Promise<{ message: string; lead: Contact; query: ProductQuery }>;
     getOrders(page?: number, limit?: number, customerId?: string, status?: string): Promise<Order[] | Paginated<Order>>;
     updateOrderStatus(id: string, status: ManuallyAssignableOrderStatus): Promise<Order>;
+    cancelOrder(id: string): Promise<Order>;
     updateOrderDetails(id: string, data: OrderUpdatePayload): Promise<Order>;
     getLeads(search?: string, stage?: string, page?: number, limit?: number): Promise<Contact[] | Paginated<Contact>>;
     uploadFile(fileUri: string, filename?: string): Promise<{ name: string, url: string }>;
@@ -695,6 +706,7 @@ export const crmMethods = {
   convertQueryToLead,
   getOrders,
   updateOrderStatus,
+  cancelOrder,
   updateOrderDetails,
   getLeads,
   uploadFile,
