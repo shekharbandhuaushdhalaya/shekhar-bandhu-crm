@@ -76,7 +76,7 @@ describe('Product quality specification authoring and approval controls', () => 
     expect(ProductQualitySpecification.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'spec-2', status: 'draft', createdByUserId: { $ne: 'qa-2' } },
       { $set: expect.objectContaining({ status: 'approved', approvedBy: 'qa-2', approvedByName: 'QA Reviewer' }) },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   });
 });

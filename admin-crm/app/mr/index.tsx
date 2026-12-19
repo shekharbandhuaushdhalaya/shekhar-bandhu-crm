@@ -14,6 +14,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 
 type MyDay = {
@@ -94,13 +95,13 @@ export default function MrHome() {
 
   if (!mrId) {
     return (
-      <View style={styles.screen}>
+      <Screen>
         <EmptyState
           icon="person-circle-outline"
           title="Your login is not linked to an MR record"
           message="Ask an administrator to link this account to your medical representative profile."
         />
-      </View>
+      </Screen>
     );
   }
 
@@ -114,8 +115,9 @@ export default function MrHome() {
   const collections = Number(summary.totalPostedCollectionAmount || 0);
 
   return (
-    <ScrollView
-      style={styles.screen}
+    <Screen>
+      <ScrollView
+      style={styles.flexFill}
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.primary} />}
     >
@@ -214,6 +216,7 @@ export default function MrHome() {
         </View>
       </Panel>
     </ScrollView>
+  </Screen>
   );
 }
 

@@ -19,9 +19,9 @@ const COMPANY_SUB_TABS: ReadonlyArray<{
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
 }> = [
-  { id: 'general', label: 'General Info', icon: 'business-outline' },
+  { id: 'general', label: 'General info', icon: 'business-outline' },
   { id: 'integrations', label: 'Integrations & AI', icon: 'logo-instagram' },
-  { id: 'billing', label: 'Billing & Server', icon: 'options-outline' },
+  { id: 'billing', label: 'Billing & server', icon: 'options-outline' },
 ];
 
 export default function CompanySettingsTab(props: Props) {
@@ -139,7 +139,7 @@ export default function CompanySettingsTab(props: Props) {
                 Configure your Google AI Studio API Key to power the natural language Business AI Assistant and executive CRM analytics.
               </Text>
 
-              <Text style={styles.label}>Google Gemini API Key</Text>
+              <Text style={styles.label}>Google gemini API key</Text>
               <View style={styles.inlineInputRow}>
                 <TextInput
                   style={[styles.input, styles.inlineInput]}
@@ -160,10 +160,10 @@ export default function CompanySettingsTab(props: Props) {
           <View style={styles.card}>
             <View style={styles.cardHeader}>
               <Ionicons name="server-outline" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>App Server Settings</Text>
+              <Text style={styles.cardTitle}>App server settings</Text>
             </View>
             <View style={styles.cardContent}>
-              <Text style={styles.label}>Base API Server URL</Text>
+              <Text style={styles.label}>Base API server URL</Text>
               <View style={styles.inlineInputRow}>
                 <TextInput
                   style={[styles.input, styles.inlineInput]}
@@ -174,7 +174,7 @@ export default function CompanySettingsTab(props: Props) {
                   autoCapitalize="none"
                   autoCorrect={false}
                 />
-                <WorkspaceButton label="Save Link" onPress={handleSaveServerUrl} variant="primary" icon="save-outline" />
+                <WorkspaceButton label="Save link" onPress={handleSaveServerUrl} variant="primary" icon="save-outline" />
               </View>
             </View>
           </View>
@@ -191,7 +191,7 @@ export default function CompanySettingsTab(props: Props) {
             </View>
             <View style={[styles.cardContent, canEdit ? styles.editable : styles.locked]}>
               <View style={styles.rowInputs}>
-                <Field label="Invoice Prefix">
+                <Field label="Invoice prefix">
                   <TextInput
                     value={invoicePrefix}
                     onChangeText={setInvoicePrefix}
@@ -199,7 +199,7 @@ export default function CompanySettingsTab(props: Props) {
                     placeholderTextColor={colors.text.muted}
                   />
                 </Field>
-                <Field label="Quotation Prefix" grow="indented">
+                <Field label="Quotation prefix" grow="indented">
                   <TextInput
                     value={quotationPrefix}
                     onChangeText={setQuotationPrefix}
@@ -210,7 +210,7 @@ export default function CompanySettingsTab(props: Props) {
               </View>
 
               <View style={styles.rowInputs}>
-                <Field label="Challan Prefix">
+                <Field label="Challan prefix">
                   <TextInput
                     value={challanPrefix}
                     onChangeText={setChallanPrefix}
@@ -218,7 +218,7 @@ export default function CompanySettingsTab(props: Props) {
                     placeholderTextColor={colors.text.muted}
                   />
                 </Field>
-                <Field label="Default GST Slab (%)" grow="indented">
+                <Field label="Default GST slab (%)" grow="indented">
                   <TextInput
                     value={defaultGstRate}
                     onChangeText={setDefaultGstRate}
@@ -229,7 +229,7 @@ export default function CompanySettingsTab(props: Props) {
                 </Field>
               </View>
 
-              <FormField label="Invoice Terms & Conditions">
+              <FormField label="Invoice terms & conditions">
                 <TextInput
                   style={styles.termsInput}
                   value={defaultTerms}
@@ -248,9 +248,9 @@ export default function CompanySettingsTab(props: Props) {
       {/* Save & Revert Action Buttons */}
       {canEdit && (
         <View style={styles.footerActions}>
-          <WorkspaceButton label="Update Global Settings" onPress={handleSaveCompanyConfig} variant="primary" color={colors.success} icon="cloud-upload-outline" disabled={companyLoading} />
+          <WorkspaceButton label="Update global settings" onPress={handleSaveCompanyConfig} variant="primary" color={colors.success} icon="cloud-upload-outline" disabled={companyLoading} />
 
-          <WorkspaceButton label="Revert Changes" onPress={handleRevertCompanyConfig} variant="secondary" icon="refresh-outline" disabled={companyLoading} />
+          <WorkspaceButton label="Revert changes" onPress={handleRevertCompanyConfig} variant="secondary" icon="refresh-outline" disabled={companyLoading} />
         </View>
       )}
     </View>

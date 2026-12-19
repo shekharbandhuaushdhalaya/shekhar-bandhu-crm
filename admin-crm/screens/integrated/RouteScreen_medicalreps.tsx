@@ -5,6 +5,7 @@ import { WorkspaceTabs, WorkspaceTransition } from '../../components/WorkspacePr
 import { createStyles } from '../../features/medicalreps/medicalRepStyles';
 import { useMrWorkspace } from '../../features/medicalreps/useMrWorkspace';
 import { MrTabViews } from '../../features/medicalreps/MrTabViews';
+import { Screen } from '../../components/Screen';
 
 export default function MedicalRepsScreen() {
   const styles = useStyles(createStyles);
@@ -12,7 +13,7 @@ export default function MedicalRepsScreen() {
   const { TABS, activeTab, setActiveTab, selectedMrId, handleOpenNewMrModal, setVisitModal, setExpenseModal, perm } = ws;
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       {(activeTab === 'mrs' && perm.can('mr:create')) || (activeTab === 'visits' && selectedMrId && perm.can('mr:visits')) || (activeTab === 'expenses' && selectedMrId && perm.can('mr:expenses')) ? (
         <View style={styles.tabBarRow}>
           {activeTab === 'mrs' && perm.can('mr:create') ? <WorkspaceButton label="New MR" icon="add" onPress={handleOpenNewMrModal} /> : null}
@@ -29,6 +30,6 @@ export default function MedicalRepsScreen() {
       <WorkspaceTransition value={activeTab} style={styles.mainScreenContainer}>
         <MrTabViews ws={ws} />
       </WorkspaceTransition>
-    </View>
+    </Screen>
   );
 }

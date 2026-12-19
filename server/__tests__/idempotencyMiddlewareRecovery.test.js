@@ -85,7 +85,7 @@ describe('idempotency middleware recovery behavior', () => {
     expect(IdempotencyKey.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'record-stale', status: 'processing' },
       expect.objectContaining({ $set: expect.objectContaining({ status: 'needs_review' }) }),
-      { new: true }
+      { returnDocument: 'after' }
     );
     expect(res.status).toHaveBeenCalledWith(409);
     expect(res.body.code).toBe('IDEMPOTENCY_OUTCOME_UNKNOWN');

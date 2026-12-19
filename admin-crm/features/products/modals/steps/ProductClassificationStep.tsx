@@ -25,11 +25,11 @@ benefits, colors, description, disease, ingredients, setBenefits, setDescription
 }: Props) {
   return (
   <>
-    <FormField label="Description (Website Detail Popup)">
+    <FormField label="Description (website detail popup)">
       <InputShell multiline containerStyle={{ minHeight: 80 }} placeholder="Enter therapeutic profile, benefits, dosage..." placeholderTextColor={colors.text.muted} value={description} onChangeText={setDescription} />
     </FormField>
 
-    <FormField label="Health Benefits (Website Detail)">
+    <FormField label="Health benefits (website detail)">
       <InputShell multiline containerStyle={{ minHeight: 60 }}>
         <Ionicons name="sparkles-outline" size={16} color={colors.text.muted} style={styles.stepSpacingTop} />
         <TextInput
@@ -43,7 +43,7 @@ benefits, colors, description, disease, ingredients, setBenefits, setDescription
       </InputShell>
     </FormField>
 
-    <FormField label="Suggested Dosage (Website Detail)">
+    <FormField label="Suggested dosage (website detail)">
       <InputShell multiline containerStyle={{ minHeight: 60 }}>
         <Ionicons name="restaurant-outline" size={16} color={colors.text.muted} style={styles.stepSpacingTop} />
         <TextInput
@@ -57,11 +57,11 @@ benefits, colors, description, disease, ingredients, setBenefits, setDescription
       </InputShell>
     </FormField>
 
-    <FormField label="Used For (Disease Indications)">
+    <FormField label="Used for (disease indications)">
       <InputShell icon="medical-outline" placeholder="e.g. Constipation, Piles, Indigestion" placeholderTextColor={colors.text.muted} value={disease} onChangeText={setDisease} />
     </FormField>
 
-    <FormField label="Key Ingredients (Auto-Calculated from BOM)">
+    <FormField label="Key ingredients (auto-calculated from BOM)">
       <InputShell containerStyle={{ height: 60, backgroundColor: colors.bg.secondary, alignItems: 'flex-start', paddingTop: Spacing.sm }} placeholder="Will be auto-calculated from BOM recipe" placeholderTextColor={colors.text.muted} value={ingredients} editable={false} multiline />
     </FormField>
 

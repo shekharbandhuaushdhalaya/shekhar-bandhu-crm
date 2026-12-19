@@ -288,7 +288,7 @@ router.post('/refresh', validate(authSchemas.refresh), async (req, res) => {
     const consumed = await RefreshSession.findOneAndUpdate(
       { _id: session._id, revokedAt: null, expiresAt: { $gt: new Date() } },
       { $set: { revokedAt: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!consumed) return res.status(401).json({ error: 'Refresh token expired or already used' });
     const nextRefresh = await issueRefreshToken({ userId: user._id, firmId: membership.firmId, req });
@@ -389,7 +389,7 @@ router.delete('/users/:id', authenticateToken, authorize('user:delete'), idempot
       return res.status(400).json({ error: 'You cannot delete your own admin account.' });
     }
     
-    const membership = await UserFirm.findOneAndUpdate({ userId: req.params.id, firmId: req.user.firmId, active: true }, { $set: { active: false } }, { new: true });
+    const membership = await UserFirm.findOneAndUpdate({ userId: req.params.id, firmId: req.user.firmId, active: true }, { $set: { active: false } }, { returnDocument: 'after' });
     if (!membership) return res.status(404).json({ error: 'User is not a member of the active firm' });
     invalidateAuthCache(req.params.id);
     res.json({ message: 'User removed from the active firm', userId: req.params.id, firmId: req.user.firmId });
@@ -425,7 +425,7 @@ router.post('/whatsapp/send-otp', validate(authSchemas.whatsappOtpSend), async (
     await Otp.findOneAndUpdate(
       { phone: cleanPhone },
       { code, attempts: 0, expiresAt: new Date(Date.now() + 5 * 60 * 1000) },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     res.status(200).json({ message: 'Verification code sent to WhatsApp', ...(allowMock ? { devOtp: code } : {}) });
@@ -502,7 +502,7 @@ router.put('/update-profile', authenticateToken, validate(schemas.updateProfileS
       updateFields.email = emailLower;
     }
 
-    const user = await User.findByIdAndUpdate(req.user.id, updateFields, { new: true }).select('-password');
+    const user = await User.findByIdAndUpdate(req.user.id, updateFields, { returnDocument: 'after' }).select('-password');
     if (!user) return res.status(404).json({ error: 'User not found' });
     invalidateAuthCache(req.user.id);
     res.json(user);
@@ -580,7 +580,7 @@ router.post('/forgot-password', passwordResetLimiter, validate(authSchemas.forgo
     await Otp.findOneAndUpdate(
       { phone: `email:${cleanEmail}` },
       { code: '', codeHash, attempts: 0, expiresAt },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     if (emailConfigured) {
@@ -684,7 +684,7 @@ router.delete('/sessions/:sessionId', authenticateToken, async (req, res) => {
     const session = await RefreshSession.findOneAndUpdate(
       { userId: req.user.id, sessionId: req.params.sessionId, revokedAt: null },
       { $set: { revokedAt: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('-tokenHash');
     if (!session) return res.status(404).json({ error: 'Active session not found' });
 

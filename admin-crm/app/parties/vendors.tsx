@@ -73,7 +73,7 @@ export default function VendorsScreen() {
     return (
       <View style={styles.stateScreen}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={styles.vendorHeadingSpaced}>Access Denied</Text>
+        <Text style={styles.vendorHeadingSpaced}>Access denied</Text>
         <Text style={styles.vendorHintCentered}>You do not have permission to access vendor data.</Text>
       </View>
     );
@@ -82,7 +82,7 @@ export default function VendorsScreen() {
   const columns: Column<Vendor>[] = [
     {
       key: 'name',
-      title: 'Registered Name',
+      title: 'Registered name',
       width: 240,
       render: (v) => {
         const compName = toTitleCase(v.company || v.registeredName || v.name) || 'N/A';
@@ -91,12 +91,12 @@ export default function VendorsScreen() {
         return (
           <Pressable style={styles.vendorListRow} onPress={() => { setSelectedVend(v); setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
-              <Text style={[styles.avatarCircleText, { color: avatar.text }]}>
+              <Text style={[styles.bodySmSemibold, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}
               </Text>
             </View>
             <View style={styles.flexFill}>
-              <Text style={styles.primaryText} numberOfLines={1}>{compName}</Text>
+              <Text style={styles.bodySmStrong} numberOfLines={1}>{compName}</Text>
               {subName ? <Text style={styles.secondaryText} numberOfLines={1}>{subName}</Text> : null}
             </View>
           </Pressable>
@@ -114,12 +114,12 @@ export default function VendorsScreen() {
         return isUnregistered ? (
           <View style={[styles.gstinBadge, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.warning, 0.125) }]}>
             <Ionicons name="cash" size={10} color={colors.warning} />
-            <Text style={[styles.gstinText, { color: colors.warning }]}>Unregistered</Text>
+            <Text style={[styles.captionPrimary, { color: colors.warning }]}>Unregistered</Text>
           </View>
         ) : (
           <View style={styles.gstinBadge}>
             <Ionicons name="shield-checkmark" size={10} color={colors.primary} />
-            <Text style={styles.gstinText} numberOfLines={1}>{v.gstin}</Text>
+            <Text style={styles.captionPrimary} numberOfLines={1}>{v.gstin}</Text>
           </View>
         );
       }
@@ -127,13 +127,13 @@ export default function VendorsScreen() {
     {
       key: 'contactPerson',
       priority: 'secondary',
-      title: 'Contact Person',
+      title: 'Contact person',
       width: 150,
       hideOnMobile: true,
       render: (v) => (
         <View style={styles.rowCenterTight}>
           <Ionicons name="person-outline" size={12} color={colors.text.muted} />
-          <Text style={styles.bodySmMedium} numberOfLines={1}>
+          <Text style={styles.bodySmPrimary} numberOfLines={1}>
             {toTitleCase(v.contactPerson) || '—'}
           </Text>
         </View>
@@ -142,12 +142,12 @@ export default function VendorsScreen() {
     {
       key: 'phone',
       priority: 'secondary',
-      title: 'Contact No.',
+      title: 'Contact no.',
       width: 150,
       render: (v) => (
         <View style={styles.rowCenterTight}>
           <Ionicons name="call-outline" size={12} color={colors.success} />
-          <Text style={styles.monoText} numberOfLines={1}>{formatPhoneWithCountryCode(v.phone)}</Text>
+          <Text style={styles.bodySmSecondary} numberOfLines={1}>{formatPhoneWithCountryCode(v.phone)}</Text>
         </View>
       )
     },
@@ -161,7 +161,7 @@ export default function VendorsScreen() {
         <View style={styles.rowCenterTight}>
           <Ionicons name="location-outline" size={13} color={colors.danger} />
           <View style={styles.flexFill}>
-            <Text style={styles.bodySmMedium} numberOfLines={1}>{toTitleCase(v.addressCity) || '—'}</Text>
+            <Text style={styles.bodySmPrimary} numberOfLines={1}>{toTitleCase(v.addressCity) || '—'}</Text>
             {v.state ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(v.state)}</Text> : null}
           </View>
         </View>
@@ -205,7 +205,7 @@ export default function VendorsScreen() {
           onSearchChange={setSearch}
           searchPlaceholder="Search vendors..."
           primaryAction={perm.can('vendor:create') ? {
-            label: 'New Vendor',
+            label: 'New vendor',
             icon: 'add',
             onPress: () => { setSelectedVend(null); setIsEditing(false); setAddVisible(true); }
           } : undefined}
@@ -228,7 +228,7 @@ export default function VendorsScreen() {
               <EmptyState 
                 title={search ? <>No vendors found for "{search}"</> : <>No vendors registered</>} 
                 message={!search ? <>Add your first vendor to manage purchases and accounts.</> : undefined}
-                actionLabel={search ? 'Clear Search' : perm.can('vendor:create') ? 'Create Vendor' : undefined}
+                actionLabel={search ? 'Clear search' : perm.can('vendor:create') ? 'Create vendor' : undefined}
                 onAction={search ? () => setSearch('') : perm.can('vendor:create') ? () => { setSelectedVend(null); setIsEditing(false); setAddVisible(true); } : undefined}
               />
             }

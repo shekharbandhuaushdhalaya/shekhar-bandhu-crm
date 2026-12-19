@@ -78,7 +78,7 @@ export default function QuotationsScreen() {
   const columns: Column<Quotation>[] = [
     {
       key: 'quotationNo',
-      title: 'Quotation No',
+      title: 'Quotation no',
       width: 140,
       render: (item) => (
         <Text style={[detail.cellText, { ...Semibold }]}>{item.quotationNo}</Text>
@@ -86,7 +86,7 @@ export default function QuotationsScreen() {
     },
     {
       key: 'customerName',
-      title: 'Customer Name',
+      title: 'Customer name',
       flex: 2,
       width: 200,
       render: (item) => (
@@ -113,7 +113,7 @@ export default function QuotationsScreen() {
     },
     {
       key: 'docStatus',
-      title: 'Doc Status',
+      title: 'Doc status',
       width: 130,
       hideOnMobile: true,
       render: (item) => (
@@ -134,7 +134,7 @@ export default function QuotationsScreen() {
       width: 100,
       align: 'center',
       render: (item) => (
-        <TouchableOpacity style={styles.actionIconButton} onPress={() => { setSelectedInv(item); setDetailVisible(true); }}>
+        <TouchableOpacity style={styles.actionIconButton} onPress={() => { setSelectedInv(item); setDetailVisible(true); }} accessibilityRole="button" accessibilityLabel="Open quotation details">
           <Ionicons name="eye" size={16} color={colors.primary} />
         </TouchableOpacity>
       )
@@ -149,7 +149,7 @@ export default function QuotationsScreen() {
           itemCount={invoices ? invoices.length : 0}
           onSearchChange={setSearch}
           primaryAction={perm.can('quotation:create') ? {
-            label: 'New Quotation',
+            label: 'New quotation',
             icon: 'add',
             onPress: () => { setQuotationToEdit(null); setAddVisible(true); }
           } : undefined}
@@ -173,7 +173,7 @@ export default function QuotationsScreen() {
                  icon="document-text-outline"
                  title={debouncedSearch ? 'No quotations match your search' : 'No quotations found'}
                  message={debouncedSearch ? 'Try another quotation number or customer name.' : 'Create a quotation to get started.'}
-                 actionLabel={debouncedSearch ? 'Clear Search' : perm.can('quotation:create') ? 'New Quotation' : undefined}
+                 actionLabel={debouncedSearch ? 'Clear search' : perm.can('quotation:create') ? 'New quotation' : undefined}
                  onAction={debouncedSearch ? () => setSearch('') : perm.can('quotation:create') ? () => { setQuotationToEdit(null); setAddVisible(true); } : undefined}
                />
             }

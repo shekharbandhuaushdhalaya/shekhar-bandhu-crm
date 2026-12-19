@@ -70,12 +70,12 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
   <>
     <View style={[styles.formSectionHeader, { marginTop: Spacing.xl }]}><Text style={styles.formSectionTitle}>Recipe Formulation & Process Stages</Text></View>
 
-    <FormField label="Overhead Cost per Batch Run (₹)">
+    <FormField label="Overhead cost per batch run (₹)">
       <InputShell icon="calculator-outline" placeholder="e.g. 1500" placeholderTextColor={colors.text.muted} value={bomOverhead} onChangeText={setBomOverhead} keyboardType="numeric" />
     </FormField>
 
     <View style={styles.statusRow}>
-      <Text style={styles.groupLabel}>Formulation Status</Text>
+      <Text style={styles.groupLabel}>Formulation status</Text>
       <View style={styles.statusToggleGroup}>
 <TouchableOpacity
   onPress={() => setBomIsActive(true)}
@@ -92,20 +92,20 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
       </View>
     </View>
 
-    <FormField label="Default Production Execution Route" required error={showErrors && !bomDefaultProductionType ? 'Production Route is required' : undefined}>
+    <FormField label="Default production execution route" required error={showErrors && !bomDefaultProductionType ? 'Production Route is required' : undefined}>
       <ResponsiveSelect
         value={bomDefaultProductionType}
         onChange={(val) => setBomDefaultProductionType(val as 'in_house' | 'job_work')}
         options={[
-          { value: 'in_house', label: 'In-House Manufacturing' },
-          { value: 'job_work', label: 'Third-Party Job Work (Outsourced)' },
+          { value: 'in_house', label: 'In-House manufacturing' },
+          { value: 'job_work', label: 'Third-party job work (outsourced)' },
         ]}
       />
     </FormField>
 
     {bomDefaultProductionType === 'job_work' && (
       <>
-<FormField label="Default Job Worker Vendor" required error={showErrors && !bomDefaultJobWorkerId ? 'Job Worker Vendor is required' : undefined}>
+<FormField label="Default job worker vendor" required error={showErrors && !bomDefaultJobWorkerId ? 'Job Worker Vendor is required' : undefined}>
   <ResponsiveSelect
     value={bomDefaultJobWorkerId}
     onChange={setBomDefaultJobWorkerId}
@@ -118,24 +118,24 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
   />
 </FormField>
 
-<FormField label="Default Job Work Mode" required error={showErrors && !bomDefaultJobWorkMode ? 'Job Work Mode is required' : undefined}>
+<FormField label="Default job work mode" required error={showErrors && !bomDefaultJobWorkMode ? 'Job Work Mode is required' : undefined}>
   <ResponsiveSelect
     value={bomDefaultJobWorkMode}
     onChange={(val) => setBomDefaultJobWorkMode(val as 'raw_materials_supplied' | 'direct_purchase' | 'none')}
     options={[
-      { value: 'raw_materials_supplied', label: 'Raw Materials Supplied (we provide ingredients)' },
-      { value: 'direct_purchase', label: 'Direct Purchase of Finished Bulk (vendor raw materials)' },
+      { value: 'raw_materials_supplied', label: 'Raw materials supplied (we provide ingredients)' },
+      { value: 'direct_purchase', label: 'Direct purchase of finished bulk (vendor raw materials)' },
     ]}
   />
 </FormField>
 
-<FormField label="Default Packaging & Labeling" required error={showErrors && !bomDefaultPackagingMode ? 'Packaging Mode is required' : undefined}>
+<FormField label="Default packaging & labeling" required error={showErrors && !bomDefaultPackagingMode ? 'Packaging Mode is required' : undefined}>
   <ResponsiveSelect
     value={bomDefaultPackagingMode}
     onChange={(val) => setBomDefaultPackagingMode(val as 'packed_by_vendor' | 'self_packed')}
     options={[
       { value: 'self_packed', label: 'Self-Packed (deduct bottles/labels/caps from our stock)' },
-      { value: 'packed_by_vendor', label: 'Packed by Vendor (finished goods received fully boxed)' },
+      { value: 'packed_by_vendor', label: 'Packed by vendor (finished goods received fully boxed)' },
     ]}
   />
 </FormField>
@@ -150,12 +150,12 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
       <View key={`stage-${idx}`} style={styles.inlineRow}>
 <InputShell containerStyle={{ flex: 2 }} placeholder="e.g. Kwath (Boiling), Fermentation" placeholderTextColor={colors.text.muted} value={item.name} onChangeText={(val) => handleStageChange(idx, 'name', val)} />
 <InputShell containerStyle={{ flex: 1 }} placeholder="Days" placeholderTextColor={colors.text.muted} value={item.targetDurationDays} onChangeText={(val) => handleStageChange(idx, 'targetDurationDays', val)} keyboardType="numeric" />
-<TouchableOpacity onPress={() => handleRemoveStageRow(idx)}>
+<TouchableOpacity onPress={() => handleRemoveStageRow(idx)} accessibilityRole="button" accessibilityLabel="Remove stage">
   <Ionicons name="remove-circle" size={22} color={colors.danger} />
 </TouchableOpacity>
       </View>
     ))}
-    <WorkspaceButton label="Add Stage" icon="add-circle-outline" onPress={handleAddStageRow} variant="secondary" style={styles.addStageButton} />
+    <WorkspaceButton label="Add stage" icon="add-circle-outline" onPress={handleAddStageRow} variant="secondary" style={styles.addStageButton} />
 
     <View style={styles.formulaBasisPanel}>
       <Text style={styles.panelTitle}>
@@ -182,9 +182,9 @@ Enter ingredient quantities for this batch size. The system scales automatically
     </View>
 
     <View style={styles.rowHeader}>
-      <Text style={styles.bodyStrongText}> Step 2: Formulation Ingredients:</Text>
+      <Text style={styles.bodySmStrong}> Step 2: Formulation Ingredients:</Text>
       <View style={styles.totalChip}>
-<Text style={styles.primaryCaption}>
+<Text style={styles.captionPrimary}>
   Total: {formatNumber(totalFormulaQty, { minDecimals: 3, maxDecimals: 3 })} {formulaStd.unit}
 </Text>
       </View>
@@ -282,14 +282,14 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       />
     </View>
   )}
-  <TouchableOpacity onPress={() => handleRemoveIngredientRow(idx)}>
+  <TouchableOpacity onPress={() => handleRemoveIngredientRow(idx)} accessibilityRole="button" accessibilityLabel="Remove ingredient">
     <Ionicons name="remove-circle" size={22} color={colors.danger} />
   </TouchableOpacity>
 </View>
       );
     })}
 
-    <WorkspaceButton label="Add Formulation Raw Material" icon="add-circle-outline" onPress={() => handleAddIngredientRow('formulation')} variant="secondary" style={styles.addIngredientButton} />
+    <WorkspaceButton label="Add formulation raw material" icon="add-circle-outline" onPress={() => handleAddIngredientRow('formulation')} variant="secondary" style={styles.addIngredientButton} />
 
     <Text style={styles.subHeading}> Packaging Materials per Size Variant (Per-Unit Pcs):</Text>
     <Text style={styles.subHint}>
@@ -334,12 +334,12 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
     </View>
   ))}
 
-  <WorkspaceButton label="Add Packaging Material" icon="add-circle-outline" onPress={() => handleAddVariantPackagingRow(vIdx)} variant="secondary" style={styles.alignStart} />
+  <WorkspaceButton label="Add packaging material" icon="add-circle-outline" onPress={() => handleAddVariantPackagingRow(vIdx)} variant="secondary" style={styles.alignStart} />
 </View>
       );
     })}
 
-    <FormField label="Manufacturing SOP & Operational Notes" style={FieldLayout.spaced}>
+    <FormField label="Manufacturing SOP & operational notes" style={FieldLayout.spaced}>
       <InputShell multiline containerStyle={{ minHeight: 90 }} placeholder="Instructions for processing, boiling time, temperature settings, blending sequence..." placeholderTextColor={colors.text.muted} value={bomNotes} onChangeText={setBomNotes} />
     </FormField>
 

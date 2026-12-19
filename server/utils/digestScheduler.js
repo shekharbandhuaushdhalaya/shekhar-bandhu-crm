@@ -94,7 +94,7 @@ async function sendDoctorGreetingsForCurrentFirm() {
         claim = await DoctorGreetingDelivery.findOneAndUpdate(
           { doctorId: doc._id, eventType: event.type, eventYear, ...claimableFilter(claimTime) },
           claimUpdate(claimTime),
-          { new: true }
+          { returnDocument: 'after' }
         );
 
         if (!claim) {

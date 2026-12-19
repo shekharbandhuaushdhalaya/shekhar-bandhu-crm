@@ -113,3 +113,12 @@ test('heavy workspaces load on demand and show the shared route skeleton', () =>
   assert.doesNotMatch(read('app/index.tsx'), /RouteLoadingSkeleton|React\.lazy/);
   assert.doesNotMatch(read('app/login.tsx'), /RouteLoadingSkeleton|React\.lazy/);
 });
+
+test('a signed-in user is sent home from the sign-in route instead of seeing the form inside the shell', () => {
+  const gate = layout.indexOf('if (!user)');
+  const loginRedirect = layout.indexOf("if (pathname === '/login')");
+  const shell = layout.indexOf('styles.wrapperDesktop');
+  assert.ok(loginRedirect > gate, 'the /login guard must follow the missing-session gate');
+  assert.ok(shell > loginRedirect, 'the /login guard must run before the workspace shell is rendered');
+  assert.match(layout, /<Redirect href=\{resolveHomePath\(profile\)\} \/>/);
+});

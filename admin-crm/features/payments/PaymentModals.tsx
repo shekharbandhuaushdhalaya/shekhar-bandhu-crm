@@ -4,12 +4,13 @@ import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
+import { SearchableSelect } from '../../components/SearchableSelect';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Radius, Spacing } from '../../constants/theme';
 import { View, ScrollView, Platform } from 'react-native';
 import { api, Customer, Payment } from '../../utils/api';
-import { formatDate, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoneyAuto, formatMoneyCompact } from '../../utils/format';
 import { useAuth } from '../../utils/auth';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -67,7 +68,6 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
   const [partyName, setPartyName] = useState(fixedPartyName || '');
   const partyNameRef = useLatestRef(partyName);
   const [showPartyDropdown, setShowPartyDropdown] = useState(false);
-  const [, setDropdownLayout] = useState<{ x: number; y: number; width: number } | null>(null);
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(getLocalDateString());
   const [mode, setMode] = useState<'regular' | 'cash'>('regular');
@@ -112,7 +112,6 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
     setPartyId(p._id);
     setPartyName(p.company || p.name);
     setShowPartyDropdown(false);
-    setDropdownLayout(null);
   };
 
   const handleSave = async () => {
@@ -151,7 +150,7 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
     <AppModal
       visible={visible}
       onClose={onClose}
-      title={type === 'receive' ? 'Receive Payment' : 'Make Payment'}
+      title={type === 'receive' ? 'Receive payment' : 'Make payment'}
       size="md"
       keyboardAvoiding
       scrollable={false}
@@ -163,41 +162,31 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
       {/* Party Selection — outside ScrollView so dropdown can render below without being clipped by ScrollView */}
       <View style={styles.sheetHeader}>
         <Text style={styles.label}>{partyType} *</Text>
-        {/* Inner wrapper is the positioning anchor — dropdown left:0/right:0 matches input width */}
         <View style={styles.fieldShell}>
-          <TextInput
-            style={[styles.input, fixedPartyId && { backgroundColor: colors.bg.secondary, color: colors.text.muted }]}
-            placeholder={`Search ${type === 'receive' ? 'customer' : 'vendor'}...`}
-            placeholderTextColor={colors.text.muted}
-            value={partyName}
-            onChangeText={(txt) => {
+          <SearchableSelect
+            options={filteredParties.slice(0, 8).map(p => ({
+              value: p._id,
+              label: p.company || p.name,
+              sublabel: `GST balance: ${formatMoneyCompact(p.regularBalance || 0)}${canAccessCash ? ` · Cash balance: ${formatMoneyCompact(p.cashBalance || 0)}` : ''}`,
+            }))}
+            query={partyName}
+            onQueryChange={txt => {
               setPartyName(txt);
               const exact = parties.find(p => (p.company || p.name).toLowerCase() === txt.trim().toLowerCase());
-              if (exact) { setPartyId(exact._id); } else { setPartyId(''); }
+              setPartyId(exact ? exact._id : '');
               setShowPartyDropdown(true);
             }}
-            onFocus={() => { if (!fixedPartyId) setShowPartyDropdown(true); }}
-            editable={!fixedPartyId}
+            onSelect={option => {
+              const chosen = parties.find(p => p._id === option.value);
+              if (chosen) handleSelectParty(chosen);
+            }}
+            open={showPartyDropdown}
+            onToggleOpen={setShowPartyDropdown}
+            placeholder={`Search ${type === 'receive' ? 'customer' : 'vendor'}`}
+            accessibilityLabel={`Search ${type === 'receive' ? 'customer' : 'vendor'} by name`}
+            disabled={!!fixedPartyId}
+            maxHeight={220}
           />
-          {showPartyDropdown && filteredParties.length > 0 && (
-            <View style={[styles.dropdownList, { maxHeight: 220 }]}>
-              <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
-                {filteredParties.slice(0, 8).map((p) => (
-                  <TouchableOpacity
-                    key={p._id}
-                    style={styles.dropdownItem}
-                    onPress={() => handleSelectParty(p)}
-                  >
-                    <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
-                    <Text style={styles.dropdownItemSub}>
-                      GST Bal: <Money value={p.regularBalance || 0} compact />
-                      {canAccessCash ? <> | Cash Bal: <Money value={p.cashBalance || 0} compact /></> : null}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-          )}
         </View>
       </View>
 
@@ -222,7 +211,7 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
                 }
               }}
             >
-              <Text style={styles.fillBalanceText}>Fill Due</Text>
+              <Text style={styles.fillBalanceText}>Fill due</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -289,7 +278,7 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
         )}
           
           <View style={styles.fieldBlock}>
-            <Text style={styles.label}>Payment Method</Text>
+            <Text style={styles.label}>Payment method</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.methodStrip}>
               {methods.map(m => (
                 <TouchableOpacity
@@ -309,7 +298,7 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
 
         {/* Reference */}
         <View style={styles.referenceField}>
-          <FormField label="Reference No. (Cheque / UTR)">
+          <FormField label="Reference No. (cheque / UTR)">
             <TextInput
               placeholder="Optional"
               placeholderTextColor={colors.text.muted}
@@ -346,7 +335,7 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Payment Details"
+      title="Payment details"
       size="sm"
       bodyPadding="normal"
       footer={[{ label: 'Close', onPress: onClose }]}
@@ -375,12 +364,12 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
                 <Text style={styles.detailValue}>{payment.mode === 'regular' ? 'GST (Regular)' : 'Cash'} - {payment.paymentMethod}</Text>
               </View>
               <View style={styles.alignEnd}>
-                <Text style={styles.detailLabel}>Reference No</Text>
+                <Text style={styles.detailLabel}>Reference no</Text>
                 <Text style={styles.detailValue}>{payment.referenceNo || 'N/A'}</Text>
               </View>
             </View>
             <View style={styles.fieldBlock}>
-              <Text style={styles.detailLabel}>Approving Authority</Text>
+              <Text style={styles.detailLabel}>Approving authority</Text>
               <Text style={styles.detailValue}>{payment.approvedByName || payment.createdByName || 'Not recorded (legacy payment)'}</Text>
               {payment.approvedAt ? <Text style={styles.detailMeta}>Recorded {formatDate(payment.approvedAt, 'dateTime')}</Text> : null}
             </View>
@@ -454,7 +443,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Lump-Sum Gateway Settlement"
+      title="Lump-Sum gateway settlement"
       subtitle="Reconcile bulk payouts from Razorpay or courier COD remittance"
       size="md"
       keyboardAvoiding
@@ -487,7 +476,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
 
         <View style={styles.amountPair}>
           <View style={styles.flexFill}>
-            <FormField label="Gross Payout Amount" required>
+            <FormField label="Gross payout amount" required>
               <TextInput
                 placeholder="e.g. 50000"
                 placeholderTextColor={colors.text.muted}
@@ -499,7 +488,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
           </View>
 
           <View style={styles.flexFill}>
-            <FormField label="Gateway / COD Fee">
+            <FormField label="Gateway / COD fee">
               <TextInput
                 placeholder="e.g. 1000"
                 placeholderTextColor={colors.text.muted}
@@ -512,7 +501,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         </View>
 
         <View style={styles.netDepositCard}>
-          <Text style={styles.netDepositLabel}>Net Bank Deposit</Text>
+          <Text style={styles.netDepositLabel}>Net bank deposit</Text>
           <Money value={netDeposited} compact style={styles.netDepositValue} />
           <Text style={styles.netDepositMeta}>
             (Gross <Money value={Number(grossAmount || 0)} compact /> − Fee <Money value={Number(feeAmount || 0)} compact />)
@@ -520,7 +509,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         </View>
 
         <View style={styles.fieldBlockTight}>
-          <FormField label="Settlement Reference / UTR No.">
+          <FormField label="Settlement reference / UTR No.">
             <TextInput
               placeholder="e.g. UTR123456789 or Razorpay Payout ID"
               placeholderTextColor={colors.text.muted}
@@ -531,7 +520,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         </View>
 
         <View style={styles.fieldBlockTight}>
-          <FormField label="Settlement Date">
+          <FormField label="Settlement date">
             <TextInput
               placeholder="YYYY-MM-DD"
               placeholderTextColor={colors.text.muted}

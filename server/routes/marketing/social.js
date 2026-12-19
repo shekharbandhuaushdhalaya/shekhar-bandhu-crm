@@ -128,7 +128,7 @@ router.get('/callback', async (req, res) => {
           followersCount: 'Connected',
           isActive: true
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
       savedCount++;
 
@@ -148,7 +148,7 @@ router.get('/callback', async (req, res) => {
             followersCount: 'Connected',
             isActive: true
           },
-          { upsert: true, new: true }
+          { upsert: true, returnDocument: 'after' }
         );
         savedCount++;
       }
@@ -163,6 +163,8 @@ router.get('/callback', async (req, res) => {
   } catch (error) {
     logger.error('Meta OAuth Error:', error.message);
     logServerError(error, req);
+    // The provider redirected a browser here, so the body has to be the popup
+    // page: sendInternalError would hand the user raw JSON in a popup window.
     res.status(500).send(popupPage({
       ok: false,
       heading: 'Linking failed',

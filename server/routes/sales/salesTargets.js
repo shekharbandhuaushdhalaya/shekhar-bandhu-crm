@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const { authorize } = require('../../middleware/authorize');
 const router = express.Router();
 const SalesTarget = require('../../models/SalesTarget');
-const Invoice = require('../../models/Invoice');
+const { loadAgentInvoiceTotals } = require('../../services/salesFlexSummaryService');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
@@ -42,34 +42,7 @@ router.get('/commission', authorize('report:view'), async (req, res) => {
       };
     }
 
-    const invoices = await Invoice.find(filter).select('amount agentName agentId date');
-    const agentMap = new Map();
-    invoices.forEach(inv => {
-      const agentId = inv.agentId ? String(inv.agentId) : null;
-      const agentName = String(inv.agentName || '').trim() || 'Unassigned';
-      const key = agentId || `name:${agentName.toLocaleLowerCase('en-IN')}`;
-      if (!agentMap.has(key)) {
-        agentMap.set(key, {
-          agentId,
-          agentName,
-          totalSales: 0,
-          grossInvoicedSales: 0,
-          invoiceCount: 0,
-          commission: null,
-          commissionStatus: 'policy_not_configured'
-        });
-      }
-      const row = agentMap.get(key);
-      const amount = Number(inv.amount || 0);
-      if (Number.isFinite(amount) && amount >= 0) {
-        row.totalSales += amount;
-        row.grossInvoicedSales += amount;
-      }
-      row.invoiceCount += 1;
-    });
-
-    const agents = Array.from(agentMap.values())
-      .sort((a, b) => b.grossInvoicedSales - a.grossInvoicedSales);
+    const agents = await loadAgentInvoiceTotals(filter);
     res.json({
       commissionPolicyConfigured: false,
       commissionRate: null,

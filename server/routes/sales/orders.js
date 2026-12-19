@@ -11,11 +11,20 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { sendList } = require('../../utils/listWindow');
 const { respondWithError } = require('../../utils/httpErrors');
+const Customer = require('../../models/Customer');
+const DecisionPolicy = require('../../models/DecisionPolicy');
+const decisionService = require('../../services/decisionService');
+const { approvalReason, evaluate, findRelease } = require('../../services/creditControlService');
 
 const orderSchemas = {
   status: z.object({ status: z.string().optional() }).passthrough().default({}),
   reject: z.object({ reason: z.string().optional() }).passthrough().default({}),
+  creditRelease: z.object({
+    note: z.string().max(2000).optional(),
+    expiresAt: z.string().datetime().optional(),
+  }).passthrough().default({}),
 };
 
 const router = express.Router();
@@ -34,11 +43,14 @@ function addStatusAlert(order, newStatus) {
 async function enrichOrders(orders) {
   if (!orders.length) return [];
   const orderIds = orders.map(o => o._id);
+  // unbounded-ok: $in over the order ids on this page
   const challans = await Challan.find({ salesOrderId: { $in: orderIds } }).select('_id salesOrderId challanNo status inventoryPostingStatus invoiceId invoiceNo date createdAt').lean();
   const challanIds = challans.map(c => c._id);
   const invoiceIds = [...new Set(orders.flatMap(o => (o.invoiceIds || []).map(String)).concat(challans.map(c => c.invoiceId).filter(Boolean).map(String)))];
   const [invoices, dispatches] = await Promise.all([
+    // unbounded-ok: $in over the invoice ids of the orders on this page
     invoiceIds.length ? Invoice.find({ _id: { $in: invoiceIds } }).select('_id invoiceNo status isFinalized sourceDocId date amount createdAt').lean() : [],
+    // unbounded-ok: $in over the challan ids of the orders on this page
     challanIds.length ? Dispatch.find({ challanId: { $in: challanIds } }).select('_id challanId dispatchNo status trackingId courierName deliveredAt createdAt').lean() : [],
   ]);
   const challansByOrder = new Map();
@@ -122,13 +134,13 @@ router.get('/', authorize('order:view'), async (req, res) => {
         case 'cancelled': filter.status = 'cancelled'; break;
       }
     }
-    let query = Order.find(filter).sort({ createdAt: -1 });
-    if (paginate) query = query.skip((page - 1) * limit).limit(limit);
-    const orders = await query.lean();
+    const window = { page, limit, skip: (page - 1) * limit, paginated: paginate };
+    const [orders, total] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip(window.skip).limit(window.limit).lean(),
+      Order.countDocuments(filter),
+    ]);
     const data = await enrichOrders(orders);
-    if (!paginate) return res.json(data);
-    const total = await Order.countDocuments(filter);
-    res.json({ data, total, page, limit, totalPages: Math.ceil(total / limit) });
+    sendList(res, { items: data, total, window, key: 'data' });
   } catch (error) { sendInternalError(error, req, res); }
 });
 
@@ -170,6 +182,58 @@ router.put('/:id', authorize('order:edit'), validate(schemas.orderSchema.partial
   } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the order request' }); }
 });
 
+/**
+ * Ask for a recorded release of whatever is holding this order. The answer is a Decision
+ * in the existing inbox: the person who raised the order cannot approve it, and the
+ * dispatch reads that approval instead of a free-text note.
+ */
+router.post('/:id/credit-release', authorize('order:edit'), idempotency, validate(orderSchemas.creditRelease), async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ error: 'Order not found', code: 'ORDER_NOT_FOUND' });
+    if (['cancelled', 'fulfilled', 'delivered'].includes(order.status)) {
+      return res.status(409).json({ error: `Order is ${order.status} and cannot be released`, code: 'ORDER_NOT_RELEASABLE' });
+    }
+    const customer = await Customer.findById(order.customerId);
+    if (!customer) return res.status(404).json({ error: 'Customer not found', code: 'CUSTOMER_NOT_FOUND' });
+
+    const amount = Number(order.totalAmount || 0);
+    const assessment = await evaluate({ customer, amount });
+    const reasons = [...assessment.reasons];
+    const orderReason = approvalReason(order);
+    if (orderReason) reasons.unshift(orderReason);
+
+    if (!reasons.length) {
+      return res.status(409).json({ error: 'Nothing is holding this order, so there is nothing to release', code: 'NOTHING_TO_RELEASE' });
+    }
+
+    const existing = await findRelease({ orderId: order._id, amount });
+    if (existing) return res.json({ decision: existing, reasons, alreadyReleased: true });
+
+    const policy = await DecisionPolicy.findOne({ subjectType: 'credit_release', isActive: true }).lean();
+    const decision = await decisionService.createRequest({
+      type: 'credit_release',
+      subjectModel: 'Order',
+      subjectId: order._id,
+      subjectLabel: order.orderNo || String(order._id),
+      amount,
+      evidence: {
+        reasons,
+        credit: assessment.credit,
+        licence: assessment.licence,
+        hold: assessment.hold,
+        balance: assessment.balance,
+        coversAll: true,
+        note: typeof req.body?.note === 'string' ? req.body.note.slice(0, 2000) : '',
+        expiresAt: req.body?.expiresAt || null,
+      },
+      requestedBy: req.user?.id || req.user?._id || null,
+      policy,
+    });
+    res.status(201).json({ decision, reasons });
+  } catch (error) { sendInternalError(error, req, res); }
+});
+
 router.patch('/:id/approve', authorize('order:approve'), idempotency, async (req, res) => {
   try {
     const approverId = req.user?.id || req.user?._id;
@@ -198,7 +262,7 @@ router.patch('/:id/approve', authorize('order:approve'), idempotency, async (req
     };
     if (order.status === 'pending') update.status = 'processing';
     const approved = await Order.findOneAndUpdate(
-      filter, { $set: update }, { new: true, runValidators: true }
+      filter, { $set: update }, { returnDocument: 'after', runValidators: true }
     );
     if (!approved) return res.status(409).json({ error: 'Order changed while approval was being prepared; reload and review it again', code: 'ORDER_APPROVAL_CONCURRENT_UPDATE' });
     if (req.io) req.io.emit('order_updated', { type: 'approved', id: approved._id });
@@ -232,7 +296,7 @@ router.patch('/:id/reject', authorize('order:approve'), idempotency, validate(or
         approvalStatus: 'rejected', rejectionReason: reason.slice(0, 500),
         status: 'cancelled', rejectedBy: reviewerName, rejectedByUserId: reviewerId, rejectedAt: new Date()
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!rejected) return res.status(409).json({ error: 'Order changed while rejection was being prepared; reload and review it again', code: 'ORDER_REJECTION_CONCURRENT_UPDATE' });
     if (req.io) req.io.emit('order_updated', { type: 'rejected', id: rejected._id });

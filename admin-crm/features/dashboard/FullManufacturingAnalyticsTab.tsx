@@ -16,7 +16,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const router = useRouter();
-  const manufacturingPeriodLabel = dateRange === 'thisMonth' ? 'This Month' : dateRange === 'lastMonth' ? 'Last Month' : 'This Quarter';
+  const manufacturingPeriodLabel = dateRange === 'thisMonth' ? 'this month' : dateRange === 'lastMonth' ? 'last month' : 'this quarter';
   const reconciliation = mfgAnalytics?.materialConsumptionReconciliation;
   const reconciliationError = reconciliation && 'error' in reconciliation ? reconciliation.error : null;
   const reconciliationSummary = reconciliation && !('error' in reconciliation) ? reconciliation : null;
@@ -32,7 +32,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
         ) : (
           <>
             <WorkspaceLoading />
-            <Text style={styles.loadingText}>Loading Manufacturing Analytics...</Text>
+            <Text style={styles.loadingText}>Loading manufacturing analytics...</Text>
           </>
         )}
       </View>
@@ -46,22 +46,23 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
           <WorkspaceButton label="Retry" onPress={onRetry} variant="secondary" />
         </Panel>
       ) : null}
-      <Text style={styles.valuationHeading}>Manufacturing Facility Financial & Asset Valuation</Text>
-      <View style={styles.chipRow}>
-        <Text style={styles.chipRowLabel}>Batch start window:</Text>
-        {([
-          { id: 'thisMonth', label: 'This Month' },
-          { id: 'lastMonth', label: 'Last Month' },
-          { id: 'thisQuarter', label: 'This Quarter' },
-        ] as { id: DashboardDateRange; label: string }[]).map((option) => (
-          <FilterChip
-            key={option.id}
-            label={option.label}
-            selected={dateRange === option.id}
-            onPress={() => onDateRangeChange(option.id)}
-            accessibilityLabel={`${option.label} manufacturing batch start window`}
-          />
-        ))}
+      <View style={styles.sectionHeaderRow}>
+        <Text style={styles.periodTitle}>Facility valuation & batch activity</Text>
+        <View style={styles.chipRow}>
+          {([
+            { id: 'thisMonth', label: 'This month' },
+            { id: 'lastMonth', label: 'Last month' },
+            { id: 'thisQuarter', label: 'This quarter' },
+          ] as { id: DashboardDateRange; label: string }[]).map((option) => (
+            <FilterChip
+              key={option.id}
+              label={option.label}
+              selected={dateRange === option.id}
+              onPress={() => onDateRangeChange(option.id)}
+              accessibilityLabel={`${option.label} manufacturing batch start window`}
+            />
+          ))}
+        </View>
       </View>
       <Panel title="Stock valuation history" subtitle="Choose a recorded daily snapshot. Historical values exist only for days when manufacturing analytics captured a snapshot; no historical stock is backfilled.">
         <View style={styles.chipRow}>
@@ -104,14 +105,14 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
       </View>
 
       <Panel title="Batch activity" subtitle={`Batches started during ${manufacturingPeriodLabel}; status and yield metrics use this same cohort.`}>
-        <View style={styles.kpiRow}>
-          <MetricTile label="Total batches" value={String(mfgAnalytics?.batchesCount?.total || 0)} helper="Started in selected window" icon="layers-outline" tone="info" onPress={() => router.push('/manufacturing')} />
-          <MetricTile label="Completed" value={String(mfgAnalytics?.batchesCount?.completed || 0)} helper="Completed batches" icon="checkmark-circle-outline" tone="success" onPress={() => router.push('/manufacturing')} />
-          <MetricTile label="In progress" value={String(mfgAnalytics?.batchesCount?.inProgress || 0)} helper="Currently in progress" icon="time-outline" tone="info" onPress={() => router.push('/manufacturing')} />
-          <MetricTile label="QC hold" value={String(mfgAnalytics?.batchesCount?.qcHold || 0)} helper="Awaiting QC clearance" icon="alert-circle-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
-          <MetricTile label="Rejected" value={String(mfgAnalytics?.batchesCount?.rejected || 0)} helper="Rejected batches" icon="close-circle-outline" tone="danger" onPress={() => router.push('/manufacturing')} />
-          <MetricTile label="Total yield" value={String(mfgAnalytics?.yieldStats?.totalYield || 0)} helper="Completed cohort output" icon="trending-up-outline" tone="success" onPress={() => router.push('/manufacturing')} />
-          <MetricTile label="Recorded waste" value={String(mfgAnalytics?.yieldStats?.totalWaste || 0)} helper="Waste recorded in cohort" icon="trash-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
+        <View style={styles.quietGrid}>
+          <MetricTile quiet flat label="Total batches" value={String(mfgAnalytics?.batchesCount?.total || 0)} helper="Started in selected window" icon="layers-outline" tone="info" onPress={() => router.push('/manufacturing')} />
+          <MetricTile quiet flat label="Completed" value={String(mfgAnalytics?.batchesCount?.completed || 0)} helper="Completed batches" icon="checkmark-circle-outline" tone="success" onPress={() => router.push('/manufacturing')} />
+          <MetricTile quiet flat label="In progress" value={String(mfgAnalytics?.batchesCount?.inProgress || 0)} helper="Currently in progress" icon="time-outline" tone="info" onPress={() => router.push('/manufacturing')} />
+          <MetricTile quiet flat label="QC hold" value={String(mfgAnalytics?.batchesCount?.qcHold || 0)} helper="Awaiting QC clearance" icon="alert-circle-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
+          <MetricTile quiet flat label="Rejected" value={String(mfgAnalytics?.batchesCount?.rejected || 0)} helper="Rejected batches" icon="close-circle-outline" tone="danger" onPress={() => router.push('/manufacturing')} />
+          <MetricTile quiet flat label="Total yield" value={String(mfgAnalytics?.yieldStats?.totalYield || 0)} helper="Completed cohort output" icon="trending-up-outline" tone="success" onPress={() => router.push('/manufacturing')} />
+          <MetricTile quiet flat label="Recorded waste" value={String(mfgAnalytics?.yieldStats?.totalWaste || 0)} helper="Waste recorded in cohort" icon="trash-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
         </View>
       </Panel>
 
@@ -120,10 +121,10 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
           <Text accessibilityRole="alert" style={styles.alertText}>{reconciliationError}</Text>
         ) : (
           <>
-            <View style={styles.tileRow}>
-              <MetricTile label="Batches checked" value={String(reconciliationSummary?.checkedBatches || 0)} icon="clipboard-outline" tone="info" />
-              <MetricTile label="Reconciled" value={String(reconciliationSummary?.reconciledBatches || 0)} icon="checkmark-circle-outline" tone="success" />
-              <MetricTile label="Discrepant batches" value={String(reconciliationSummary?.discrepancyBatches || 0)} icon="alert-circle-outline" tone={reconciliationSummary?.discrepancyBatches ? 'warning' : 'success'} />
+            <View style={styles.quietGrid}>
+              <MetricTile quiet flat label="Batches checked" value={String(reconciliationSummary?.checkedBatches || 0)} icon="clipboard-outline" tone="info" />
+              <MetricTile quiet flat label="Reconciled" value={String(reconciliationSummary?.reconciledBatches || 0)} icon="checkmark-circle-outline" tone="success" />
+              <MetricTile quiet flat label="Discrepant batches" value={String(reconciliationSummary?.discrepancyBatches || 0)} icon="alert-circle-outline" tone={reconciliationSummary?.discrepancyBatches ? 'warning' : 'success'} />
             </View>
             {reconciliationSummary?.truncated ? (
               <Text style={styles.panelNoteWarning}>The report reached its 500-batch limit. Narrow the selected period to verify the full cohort.</Text>
@@ -145,11 +146,11 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
       </Panel>
 
       <Panel title="Quality control status" subtitle={`Current QC status of batches started in ${manufacturingPeriodLabel.toLowerCase()}.`}>
-        <View style={styles.tileRow}>
-          <MetricTile label="Pending" value={String(mfgAnalytics?.qcSummary?.pending || 0)} helper="Awaiting QC testing" icon="time-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
-          <MetricTile label="QA review" value={String(mfgAnalytics?.qcSummary?.pendingQaReview || 0)} helper="Awaiting QA review" icon="eye-outline" tone="info" onPress={() => router.push('/manufacturing')} />
-          <MetricTile label="Approved" value={String(mfgAnalytics?.qcSummary?.approved || 0)} helper="QC approved" icon="checkmark-circle-outline" tone="success" onPress={() => router.push('/manufacturing')} />
-          <MetricTile label="Rejected" value={String(mfgAnalytics?.qcSummary?.rejected || 0)} helper="QC rejected" icon="close-circle-outline" tone="danger" onPress={() => router.push('/manufacturing')} />
+        <View style={styles.quietGrid}>
+          <MetricTile quiet flat label="Pending" value={String(mfgAnalytics?.qcSummary?.pending || 0)} helper="Awaiting QC testing" icon="time-outline" tone="warning" onPress={() => router.push('/manufacturing')} />
+          <MetricTile quiet flat label="QA review" value={String(mfgAnalytics?.qcSummary?.pendingQaReview || 0)} helper="Awaiting QA review" icon="eye-outline" tone="info" onPress={() => router.push('/manufacturing')} />
+          <MetricTile quiet flat label="Approved" value={String(mfgAnalytics?.qcSummary?.approved || 0)} helper="QC approved" icon="checkmark-circle-outline" tone="success" onPress={() => router.push('/manufacturing')} />
+          <MetricTile quiet flat label="Rejected" value={String(mfgAnalytics?.qcSummary?.rejected || 0)} helper="QC rejected" icon="close-circle-outline" tone="danger" onPress={() => router.push('/manufacturing')} />
         </View>
       </Panel>
 

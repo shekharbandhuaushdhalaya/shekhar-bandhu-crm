@@ -162,7 +162,7 @@ describe('Independent supplier qualification verification', () => {
     expect(VendorQualification.findOneAndUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ _id: '507f1f77bcf86cd799439014', qualificationStatus: 'pending_verification' }),
       expect.objectContaining({ $set: expect.objectContaining({ verifiedByUserId: 'reviewer-2' }) }),
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   });
 

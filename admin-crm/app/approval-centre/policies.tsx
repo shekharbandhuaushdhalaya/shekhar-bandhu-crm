@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { PageHeader } from '../../components/PageHeader';
 import { ModalFormDialog } from '../../components/ModalForm';
+import { FilterChipGroup } from '../../components/FilterChip';
 import { Screen } from '../../components/Screen';
 import { AppTextInput } from '../../components/AppTextInput';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -13,7 +13,8 @@ import { api } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
-import type { DecisionPolicy, DecisionPolicyBand } from '../../utils/api/domains/decisions';
+import type { AutoApprovedSummary, DecisionPolicy, DecisionPolicyBand } from '../../utils/api/domains/decisions';
+import { Money } from '../../components/Money';
 
 type Draft = {
   name: string;
@@ -22,8 +23,15 @@ type Draft = {
   autoApproveMax: string;
   escalationRole: string;
   escalationHours: string;
-  bands: { minAmount: string; maxAmount: string; approverRoles: string; mode: 'any' | 'all' }[];
+  bands: { minAmount: string; maxAmount: string; approverRoles: string; mode: BandMode }[];
 };
+
+type BandMode = 'any' | 'all';
+
+const BAND_MODES: { id: BandMode; label: string }[] = [
+  { id: 'any', label: 'Any one' },
+  { id: 'all', label: 'Every one' },
+];
 
 const EMPTY_DRAFT: Draft = {
   name: '',
@@ -57,19 +65,45 @@ function toNumber(value: string, fallback = 0): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+/**
+ * Mirrors the server's band rule so a mistake is caught while typing rather than after a
+ * round trip: bands must meet end to end, and the top one must be open.
+ */
+function bandsProblem(draft: Draft): string | null {
+  const bands = draft.bands
+    .map((band, index) => ({
+      index,
+      min: toNumber(band.minAmount),
+      max: band.maxAmount.trim() === '' ? null : toNumber(band.maxAmount, -1),
+      roles: band.approverRoles.split(',').map(role => role.trim()).filter(Boolean),
+    }))
+    .sort((left, right) => left.min - right.min);
+
+  for (const band of bands) {
+    if (!band.roles.length) return `Band ${band.index + 1} needs at least one approver role.`;
+    if (band.max !== null && band.max <= band.min) {
+      return `Band ${band.index + 1}: the upper limit must be above the lower limit, or empty for no limit.`;
+    }
+  }
+  if (bands[0].min !== 0) return 'The first band must start at 0, or small amounts would match nothing.';
+  for (let index = 1; index < bands.length; index += 1) {
+    if (bands[index].min !== bands[index - 1].max) {
+      return `Band ${index + 1} must start where band ${index} ends (${bands[index - 1].max}), so no amount falls between them.`;
+    }
+  }
+  const last = bands[bands.length - 1];
+  if (last.max !== null) {
+    return 'The last band must have no upper limit, or larger amounts would fall into it without anyone deciding that.';
+  }
+  return null;
+}
+
 function draftProblem(draft: Draft): string | null {
   if (!draft.name.trim()) return 'Give the policy a name.';
   if (!draft.subjectType.trim()) return 'Say which kind of decision this covers, for example purchase_order.';
   if (!draft.bands.length) return 'Add at least one approval band.';
-  for (const [index, band] of draft.bands.entries()) {
-    if (!band.approverRoles.split(',').map(role => role.trim()).filter(Boolean).length) {
-      return `Band ${index + 1} needs at least one approver role.`;
-    }
-    const max = band.maxAmount.trim() === '' ? null : toNumber(band.maxAmount, -1);
-    if (max !== null && max <= toNumber(band.minAmount)) {
-      return `Band ${index + 1}: the upper limit must be above the lower limit, or empty for no limit.`;
-    }
-  }
+  const bandIssue = bandsProblem(draft);
+  if (bandIssue) return bandIssue;
   if (draft.autoApproveEnabled && toNumber(draft.autoApproveMax, -1) < 0) {
     return 'The auto-approve ceiling cannot be negative.';
   }
@@ -112,6 +146,7 @@ export default function DecisionPoliciesScreen() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [notice, setNotice] = useState('');
+  const [autoApproved, setAutoApproved] = useState<AutoApprovedSummary | null>(null);
 
   const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
@@ -125,6 +160,9 @@ export default function DecisionPoliciesScreen() {
       .catch(loadError => {
         if (active) setError(messageOf(loadError, 'Approval policies could not be loaded.'));
       });
+    api.getAutoApprovedSummary(30)
+      .then(next => { if (active) setAutoApproved(next); })
+      .catch(() => { if (active) setAutoApproved(null); });
     return () => { active = false; };
   }, [reloadKey]);
 
@@ -187,13 +225,12 @@ export default function DecisionPoliciesScreen() {
         control: <AppTextInput value={band.approverRoles} onChangeText={value => setBand(index, { approverRoles: value })} placeholder="manager, admin" editable={!saving} accessibilityLabel={`Band ${index + 1} approver roles`} /> },
       { key: `band-${index}-mode`, label: 'Needs', wide: true,
         control: (
-          <View style={styles.inlineRow}>
-            {(['any', 'all'] as const).map(mode => (
-              <TouchableOpacity key={mode} onPress={() => setBand(index, { mode })} style={[styles.chip, band.mode === mode && styles.chipActive]} accessibilityRole="button" accessibilityState={{ selected: band.mode === mode }} accessibilityLabel={`Band ${index + 1} needs ${mode === 'any' ? 'any one approver' : 'every approver'}`}>
-                <Text style={[styles.chipText, band.mode === mode && styles.chipTextActive]}>{mode === 'any' ? 'Any one' : 'Every one'}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <FilterChipGroup
+            options={BAND_MODES}
+            selectedIds={[band.mode]}
+            onSelect={mode => setBand(index, { mode })}
+            accessibilityLabel={`Band ${index + 1} approval rule`}
+          />
         ) },
     ])),
     { key: 'autoApproveMax', label: 'Auto-approve up to (0 turns it off)', wide: true,
@@ -220,6 +257,16 @@ export default function DecisionPoliciesScreen() {
             <Ionicons name="options-outline" size={28} color={colors.text.muted} />
             <Text style={styles.emptyTitle}>No policies yet</Text>
             <Text style={styles.emptyText}>Until a policy exists for a decision type, requests for it are not routed to anyone.</Text>
+          </View>
+        ) : null}
+        {autoApproved && autoApproved.count > 0 ? (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Approved without a person</Text>
+            <Text style={styles.cardSubtitle}>Last 30 days, {autoApproved.count} requests totalling <Money value={autoApproved.amount} compact /></Text>
+            <Text style={styles.bandLine}>Every one of these was approved by a policy ceiling, not by an approver. The decision log records the policy and the ceiling for each.</Text>
+            {autoApproved.byType.slice(0, 4).map(row => (
+              <Text key={row.type} style={styles.bandLine}>{row.type}: {row.count} · <Money value={row.amount} compact /></Text>
+            ))}
           </View>
         ) : null}
         {(policies || []).map(policy => (
@@ -273,11 +320,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bandLine: { ...Typography.bodySm, color: colors.text.secondary },
   inactive: { ...Typography.caption, color: colors.text.muted, paddingHorizontal: Spacing.sm, paddingVertical: 2, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
-  inlineRow: { flexDirection: 'row', gap: Spacing.sm },
-  chip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
-  chipActive: { borderColor: colors.primary, borderWidth: 2 },
-  chipText: { ...Typography.bodySm, color: colors.text.secondary },
-  chipTextActive: { color: colors.primary, ...Semibold },
   empty: { alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.xl },
   emptyTitle: { ...Typography.body, color: colors.text.primary },
   emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' },

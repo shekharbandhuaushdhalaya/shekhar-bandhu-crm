@@ -103,14 +103,14 @@ function DataTableInner<T>({
             col.align === 'center' ? { alignItems: 'center' } : col.align === 'right' ? { alignItems: 'flex-end' } : { alignItems: 'flex-start' },
           ]}
         >
-          <Text style={[styles.headerText, { color: colors.text.secondary }, headerTextStyle]}>
+          <Text style={[styles.headerText, headerTextStyle]}>
             {col.title}
           </Text>
         </View>
       ))}
     </View>
   );
-  }, [visibleColumns, colors, styles, headerStyle, headerTextStyle, renderTableHeader, useCardLayout]);
+  }, [visibleColumns, styles, headerStyle, headerTextStyle, renderTableHeader, useCardLayout]);
 
   const renderRow = useCallback(({ item, index }: { item: T; index: number }) => {
     if (renderTableRow && !useCardLayout) {
@@ -271,13 +271,15 @@ function DataTableInner<T>({
     ListFooterComponent: renderFooter,
   };
 
-  const listComponent = embedded ? <FlatList {...listProps} nestedScrollEnabled /> : <FlatList {...listProps} />;
+  // Embedded means "inside a page that already scrolls": the table takes its content height and
+  // leaves the vertical scrolling to the parent, so a detail table never grows a second scrollbar.
+  const listComponent = embedded ? <FlatList {...listProps} scrollEnabled={false} /> : <FlatList {...listProps} />;
 
   return (
     <View style={[
       styles.container, 
       { backgroundColor: useCardLayout ? 'transparent' : colors.bg.card, borderColor: 'transparent' },
-      embedded && { flex: 0, height: 420 }, 
+      embedded && { flex: 0, minHeight: data.length === 0 ? 240 : undefined }, 
       containerStyle
     ]}>
       {useCardLayout ? listComponent : (
@@ -305,13 +307,15 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   customHeader: { backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border },
   headerRow: {
     flexDirection: 'row',
-    paddingVertical: Spacing.sm,
+    paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     borderBottomWidth: 1,
     backgroundColor: colors.bg.primary,
     borderBottomColor: colors.border,
   },
-  headerText: { ...Typography.caption },
+  // Column titles are labels, not data: uppercase at caption size, muted, with enough
+  // tracking to separate the words. The rows below carry the ink.
+  headerText: { ...Typography.caption, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
   row: {
     flexDirection: 'row',
     minHeight: 44,

@@ -30,12 +30,14 @@ describe('sales target commission report safety', () => {
   });
 
   test('never accepts a caller-supplied commission rate or invents a default payout', async () => {
-    Invoice.find.mockReturnValue({
-      select: jest.fn().mockResolvedValue([
-        { _id: '1', agentId: '507f1f77bcf86cd799439001', agentName: 'MR One', amount: 10000 },
-        { _id: '2', agentId: '507f1f77bcf86cd799439001', agentName: 'MR One', amount: 5000 }
-      ])
-    });
+    // The report groups by agent in the database now.
+    Invoice.aggregate.mockResolvedValue([{
+      _id: '507f1f77bcf86cd799439001',
+      agentId: '507f1f77bcf86cd799439001',
+      agentName: 'MR One',
+      totalSales: 15000,
+      invoiceCount: 2
+    }]);
 
     const response = await request(app)
       .get('/api/sales-targets/commission?commissionRate=99');
@@ -57,6 +59,6 @@ describe('sales target commission report safety', () => {
   test('rejects incomplete or invalid reporting periods', async () => {
     const response = await request(app).get('/api/sales-targets/commission?month=13');
     expect(response.status).toBe(400);
-    expect(Invoice.find).not.toHaveBeenCalled();
+    expect(Invoice.aggregate).not.toHaveBeenCalled();
   });
 });

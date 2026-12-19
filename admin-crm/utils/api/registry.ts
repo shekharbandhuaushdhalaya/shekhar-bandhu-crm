@@ -9,6 +9,7 @@ import { manufacturingMethods } from './domains/manufacturing';
 import { fieldforceMethods } from './domains/fieldforce';
 import { approvalsMethods } from './domains/approvals';
 import { decisionMethods } from './domains/decisions';
+import { automationMethods } from './domains/automation';
 import { accountingMethods } from './domains/accounting';
 
 // Each domain module owns a slice of the client and augments its interface;
@@ -25,5 +26,6 @@ Object.assign(
   fieldforceMethods,
   approvalsMethods,
   decisionMethods,
+  automationMethods,
   accountingMethods,
 );

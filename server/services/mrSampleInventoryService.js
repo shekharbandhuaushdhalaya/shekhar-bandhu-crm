@@ -156,7 +156,7 @@ async function reserveDoctorMonthlySampleQuota({ doctorId, doctorName = '', visi
       ]
     },
     { $inc: { [usagePath]: requestedQty } },
-    { new: true, session, runValidators: true }
+    { returnDocument: 'after', session, runValidators: true }
   );
 
   if (!updatedDoctor) {
@@ -799,7 +799,7 @@ async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, 
         witnessedByName: String(witness.name || witness.email || '').trim()
       }
     } },
-    { new: true, session, runValidators: true }
+    { returnDocument: 'after', session, runValidators: true }
   );
   if (!disposed) throw sampleError('SAMPLE_RETURN_DISPOSITION_CONFLICT', 'The return changed or was disposed by another approver; reload before retrying');
   return disposed;

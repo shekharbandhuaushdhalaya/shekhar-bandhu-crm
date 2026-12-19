@@ -10,10 +10,14 @@ const LOCK_TTL_MS = 10 * 60 * 1000;
  * scheduler lease means only one of them does the work per tick.
  */
 async function escalateStalledDecisions() {
-  const { ran, result } = await withSchedulerLock('decision-escalation', LOCK_TTL_MS, () =>
-    decisionService.escalateOverdue());
-  if (ran && result.length) logger.warn(`[decisions] escalated ${result.length} stalled approval(s)`);
-  return result || [];
+  const { ran, result } = await withSchedulerLock('decision-escalation', LOCK_TTL_MS, async () => {
+    const escalated = await decisionService.escalateOverdue();
+    const expired = await decisionService.expireExhausted();
+    return { escalated, expired };
+  });
+  if (ran && result.escalated.length) logger.warn(`[decisions] escalated ${result.escalated.length} stalled approval(s)`);
+  if (ran && result.expired.length) logger.warn(`[decisions] expired ${result.expired.length} approval(s) nobody answered`);
+  return result || { escalated: [], expired: [] };
 }
 
 function startDecisionEscalation(io) {

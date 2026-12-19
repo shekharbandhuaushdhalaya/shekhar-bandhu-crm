@@ -1,13 +1,11 @@
-import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Bold, Regular, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha, Bold, Regular, Semibold } from '../../constants/theme';
 import { StyleSheet } from 'react-native';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dateInput: { ...Typography.body, flex: 1, height: '100%', color: colors.text.primary },
   
   actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.primary, 0.251) },
-  actionPillText: { ...Typography.caption },
 
-  modalBody: { padding: Spacing.xxl },
   row: { flexDirection: 'row', gap: Spacing.lg, marginBottom: Spacing.lg },
   label: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
@@ -15,15 +13,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   toggleGroup: { flexDirection: 'row', height: 44, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   toggleBtn: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
   toggleText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  
-  dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: Spacing.xs, maxHeight: 220, zIndex: 9999, ...Shadows.modal, overflow: 'hidden' },
-  dropdownItem: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  dropdownItemText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 
   fieldShell: { position: 'relative' },
   fill: { flex: 1, zIndex: 1000 },
-  alignEnd: { alignItems: 'flex-end' },
   balancePreview: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
  balanceLabel: { ...Typography.eyebrow, color: colors.text.muted },
   balanceValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginTop: Spacing.xs },
@@ -50,7 +42,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   netDepositValue: { ...Typography.h2, ...Semibold, color: colors.success, marginTop: Spacing.xs },
   netDepositMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   fieldBlockTight: { marginBottom: Spacing.md },
-  bodyText: { ...Typography.bodySm, color: colors.text.primary },
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
   secondaryText: { ...Typography.bodySm, color: colors.text.secondary },
   toolbarWrap: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
@@ -60,7 +51,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mutedCaption: { ...Typography.caption, color: colors.text.muted },
   primaryStrong: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   reviewStatsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, marginTop: Spacing.sm, marginBottom: Spacing.sm },
-  secondaryCaption: { ...Typography.caption, color: colors.text.secondary },
   warningCaption: { ...Typography.caption, color: colors.warning },
   successCaption: { ...Typography.caption, color: colors.success },
   dangerCaption: { ...Typography.caption, color: colors.danger },

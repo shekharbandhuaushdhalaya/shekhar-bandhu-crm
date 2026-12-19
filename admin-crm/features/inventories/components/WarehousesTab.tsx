@@ -42,7 +42,7 @@ export default function WarehousesTab({
                 columns={[
                   {
                     key: 'name',
-                    title: 'Warehouse Name',
+                    title: 'Warehouse name',
                     flex: 2,
                     render: (item: Warehouse) => (
                       <View>
@@ -63,7 +63,7 @@ export default function WarehousesTab({
                   },
                   {
                     key: 'contact',
-                    title: 'Contact Person',
+                    title: 'Contact person',
                     flex: 2,
                     render: (item: Warehouse) => (
                       <View>
@@ -81,6 +81,8 @@ export default function WarehousesTab({
                       perm.can('inventory:viewValue') ? (
                         <TouchableOpacity
                           style={styles.paddingSm}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Edit ${item.name}`}
                           onPress={() => {
                             setEditingWarehouse(item);
                             setAddWarehouseVisible(true);
@@ -97,7 +99,7 @@ export default function WarehousesTab({
                     <View style={styles.rowBetween}>
                       <Text style={styles.bodySmStrong}>{item.name}</Text>
                       {perm.can('inventory:viewValue') && (
-                        <TouchableOpacity onPress={() => { setEditingWarehouse(item); setAddWarehouseVisible(true); }}>
+                        <TouchableOpacity onPress={() => { setEditingWarehouse(item); setAddWarehouseVisible(true); }} accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`}>
                           <Ionicons name="pencil" size={16} color={colors.primary} />
                         </TouchableOpacity>
                       )}

@@ -102,7 +102,7 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
           const updated = await Doctor.findOneAndUpdate(
             { _id: doctor._id, approvalStatus: 'approved', isActive: true, assignedMrId: doctor.assignedMrId || null },
             update,
-            { new: true, session, runValidators: true }
+            { returnDocument: 'after', session, runValidators: true }
           );
           if (!updated) throw Object.assign(new Error('Doctor assignment changed concurrently; no partial assignment was retained'), { status: 409, code: 'DOCTOR_ASSIGNMENT_CONFLICT' });
           updatedCount += 1;
@@ -252,7 +252,7 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrParamScope()
     // These report components are independent once MR access/existence is confirmed.
     const [log, visits, plannedDoctors] = await Promise.all([
       MrDailyLog.findOne({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean(),
-      MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).lean(),
+      MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).limit(500).lean(),
       Doctor.find({ assignedMrId: req.params.mrId, preferredVisitDay: dayOfWeekStr }).lean()
     ]);
     const totalPlanned = plannedDoctors.length;

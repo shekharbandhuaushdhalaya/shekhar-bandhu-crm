@@ -8,6 +8,7 @@ import { FormField } from '../../components/FormField';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { Screen } from '../../components/Screen';
 
 export default function FactoryScan() {
   const { colors } = useTheme();
@@ -20,7 +21,7 @@ export default function FactoryScan() {
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <Screen><ScrollView style={styles.flexFill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.iconWrap}>
         <Ionicons name="scan-outline" size={40} color={colors.primary} />
       </View>
@@ -42,7 +43,7 @@ export default function FactoryScan() {
       </FormField>
 
       <WorkspaceButton label="Find batch" onPress={submit} variant="primary" />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 }
 

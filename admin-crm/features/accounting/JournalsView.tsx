@@ -17,7 +17,7 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
 import { api, JournalEntry, LedgerAccount } from '../../utils/api';
-import { formatDate, fromMinor, formatMoney } from '../../utils/format';
+import { formatDate, fromMinor } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { messageOf } from '../../utils/errorMessage';
@@ -325,7 +325,7 @@ export function JournalsView({ from, to }: { from?: string; to?: string }) {
           <WorkspaceButton label="Add line" variant="secondary" onPress={() => setDraftLines(lines => [...lines, emptyDraftLine()])} />
 
           <View style={[styles.totalRow, { borderTopWidth: 0 }]}>
-            <Text style={styles.totalLabel}>Dr {formatMoney(fromMinor(draftTotals.debit))} · Cr {formatMoney(fromMinor(draftTotals.credit))}</Text>
+            <Text style={styles.totalLabel}>Dr <Money value={fromMinor(draftTotals.debit)} /> · Cr <Money value={fromMinor(draftTotals.credit)} /></Text>
             <Ionicons
               name={draftTotals.balanced ? 'checkmark-circle-outline' : 'alert-circle-outline'}
               size={16}

@@ -57,7 +57,7 @@ export default function TransfersTab({
                 columns={[
                   {
                     key: 'transferNo',
-                    title: 'Transfer No',
+                    title: 'Transfer no',
                     flex: 1.2,
                     render: (item: StockTransfer) => (
                       <View>
@@ -70,7 +70,7 @@ export default function TransfersTab({
                   },
                   {
                     key: 'warehouses',
-                    title: 'From  To',
+                    title: 'From  to',
                     flex: 1.5,
                     render: (item: StockTransfer) => (
                       <View>
@@ -117,12 +117,12 @@ export default function TransfersTab({
                           <WorkspaceButton label="Receive" onPress={() => handleReceiveTransfer(item._id)} variant="primary" color={colors.success} size="sm" />
                         )}
                         {(item.status === 'in_transit' || item.status === 'completed') && Platform.OS === 'web' && (
-                          <WorkspaceButton label="Print Challan" onPress={() => {
+                          <WorkspaceButton label="Print challan" onPress={() => {
                               printTransferChallan(item);
                             }} variant="primary" color={colors.text.muted} size="sm" />
                         )}
                         {['pending', 'in_transit'].includes(item.status) && perm.can('inventory:edit') && (
-                          <WorkspaceButton label="Cancel" onPress={() => handleCancelTransfer(item._id)} variant="primary" color={colors.danger} size="sm" />
+                          <WorkspaceButton label="Cancel" onPress={() => handleCancelTransfer(item._id)} variant="danger" size="sm" />
                         )}
                       </View>
                     )
@@ -131,7 +131,7 @@ export default function TransfersTab({
                 renderMobileCard={(item: StockTransfer) => (
                   <View style={styles.gapSm}>
                     <View style={styles.rowBetweenStart}>
-                      <View style={styles.flexFill2}>
+                      <View style={styles.flexFill}>
                         <Text style={[detail.cellText, { ...Semibold, paddingLeft: 0 }]}>{item.transferNo}</Text>
                         <Text style={styles.eyebrowMuted}>
                           {item.createdAt ? formatDate(item.createdAt) : ''}
@@ -157,7 +157,7 @@ export default function TransfersTab({
                         {item.status === 'in_transit' && (
                           <WorkspaceButton label="Receive" onPress={() => handleReceiveTransfer(item._id)} variant="primary" color={colors.success} size="sm" />
                         )}
-                        <WorkspaceButton label="Cancel" onPress={() => handleCancelTransfer(item._id)} variant="primary" color={colors.danger} size="sm" />
+                        <WorkspaceButton label="Cancel" onPress={() => handleCancelTransfer(item._id)} variant="danger" size="sm" />
                       </View>
                     )}
                   </View>

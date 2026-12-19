@@ -79,7 +79,7 @@ const Body = ({ visible, onClose, onSaved, warehouses, products }: Props) => {
     <ModalFormDialog
       visible={visible}
       onClose={onClose}
-      title="Inter-Warehouse Transfer"
+      title="Inter-Warehouse transfer"
       size="lg"
       busy={loading}
       error={error}
@@ -87,7 +87,7 @@ const Body = ({ visible, onClose, onSaved, warehouses, products }: Props) => {
       fields={[
         {
           key: 'from',
-          label: 'From Warehouse (Source)',
+          label: 'From warehouse (source)',
           required: true,
           control: (
             <ResponsiveSelect
@@ -101,7 +101,7 @@ const Body = ({ visible, onClose, onSaved, warehouses, products }: Props) => {
         },
         {
           key: 'to',
-          label: 'To Warehouse (Destination)',
+          label: 'To warehouse (destination)',
           required: true,
           control: (
             <ResponsiveSelect
@@ -150,7 +150,7 @@ const Body = ({ visible, onClose, onSaved, warehouses, products }: Props) => {
         </View>
       ))}
 
-      <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={styles.addLineButton} />
+      <WorkspaceButton label="Add line item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={styles.addLineButton} />
 
       <FormField label="Notes">
         <InputShell placeholder="Additional transfer notes..." placeholderTextColor={colors.text.muted} value={notes} onChangeText={setNotes} />

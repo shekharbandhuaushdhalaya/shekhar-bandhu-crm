@@ -41,9 +41,9 @@ export function UserDirectoryCard({
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <Text style={styles.cardTitleText}>System User Directory</Text>
+        <Text style={styles.cardTitleText}>System user directory</Text>
         <WorkspaceButton
-          label={isDesktop ? 'Add User' : undefined}
+          label={isDesktop ? 'Add user' : undefined}
           accessibilityLabel="Add user"
           icon="person-add-outline"
           size={isDesktop ? 'sm' : 'icon'}
@@ -117,7 +117,7 @@ export function UserDirectoryCard({
                 />
               </View>
 
-              <TouchableOpacity style={styles.deleteBtn} onPress={() => onDeleteUser(item._id, item.name)} disabled={actionLoading === item._id}>
+              <TouchableOpacity style={styles.deleteBtn} onPress={() => onDeleteUser(item._id, item.name)} disabled={actionLoading === item._id} accessibilityRole="button" accessibilityLabel={`Delete ${item.name}`}>
                 <Ionicons name="trash-outline" size={16} color={colors.danger} />
               </TouchableOpacity>
             </View>

@@ -11,6 +11,7 @@ import { EmptyState, WorkspaceError, StatusPill, WorkspaceTabs, WorkspaceTransit
 import { ListToolbar } from '../../components/ListToolbar';
 import InventoryDispatchScreen from '../inventorydispatch';
 import { useRetainedList } from '../../utils/useRetainedList';
+import { Screen } from '../../components/Screen';
 
 const typeLabel = (value?: string) => ({
   sale: 'Legacy sale', sample: 'Legacy sample', order: 'Legacy online order', return: 'Legacy return',
@@ -46,17 +47,17 @@ export default function StockMovementsArchive() {
   ], [styles]);
 
   if (tab === 'dispatches') return (
-    <View style={styles.screen}>
+    <Screen>
 
-      <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement Archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
+      <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
       <WorkspaceTransition value={tab} style={styles.flexFill}><InventoryDispatchScreen /></WorkspaceTransition>
-    </View>
+    </Screen>
   );
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
-      <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement Archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
+      <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
       <WorkspaceTransition value={tab} style={styles.toolbar}>
         <ListToolbar
           searchValue={search}
@@ -86,7 +87,7 @@ export default function StockMovementsArchive() {
           />
         </View>
       ) : null}
-    </View>
+    </Screen>
   );
 }
 

@@ -1,4 +1,4 @@
-import { formatDate, formatMoneyAuto, formatMoney } from '../../../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
 import React from 'react';
@@ -198,7 +198,7 @@ const CustomerDetailBody = ({
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Customer Details"
+      title="Customer details"
       subtitle={customer.company || customer.name || undefined}
       size="lg"
       bodyPadding="normal"
@@ -216,31 +216,31 @@ const CustomerDetailBody = ({
             ) : isCash ? (
               <View style={[styles.cdBadge, styles.cdBadgeWarning]}>
                 <Ionicons name="cash" size={11} color={colors.warning} />
-                <Text style={[styles.cdBadgeText, styles.cdBadgeTextWarning]}>Cash Customer</Text>
+                <Text style={[styles.cdBadgeText, styles.cdBadgeTextWarning]}>Cash customer</Text>
               </View>
             ) : (
               <View style={[styles.cdBadge, styles.cdBadgePrimary]}>
                 <Ionicons name="business" size={11} color={colors.primary} />
-                <Text style={[styles.cdBadgeText, styles.cdBadgeTextPrimary]}>GST Customer</Text>
+                <Text style={[styles.cdBadgeText, styles.cdBadgeTextPrimary]}>GST customer</Text>
               </View>
             )}
           </EntityHeader>
 
           <View style={styles.infoGrid}>
             <View style={styles.infoSectionHeader}>
-              <Text style={styles.infoSectionTitle}>General Profile</Text>
+              <Text style={styles.infoSectionTitle}>General profile</Text>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="person" size={16} color={colors.primary} style={styles.infoIcon} />
               <View>
-                <Text style={styles.infoLabel}>Contact Person</Text>
+                <Text style={styles.infoLabel}>Contact person</Text>
                 <Text style={styles.infoValue}>{customer.contactPerson || customer.name || 'N/A'}</Text>
               </View>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="call" size={16} color={colors.success} style={styles.infoIcon} />
               <View>
-                <Text style={styles.infoLabel}>Phone Number</Text>
+                <Text style={styles.infoLabel}>Phone number</Text>
                 <Text style={styles.infoValue}>{customer.phone || 'N/A'}</Text>
               </View>
             </View>
@@ -282,7 +282,7 @@ const CustomerDetailBody = ({
             )}
 
             <View style={styles.infoSectionHeader}>
-              <Text style={styles.infoSectionTitle}>Billing Address</Text>
+              <Text style={styles.infoSectionTitle}>Billing address</Text>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="location" size={16} color={colors.text.muted} style={styles.infoIcon} />
@@ -298,7 +298,7 @@ const CustomerDetailBody = ({
             </View>
 
             <View style={styles.infoSectionHeader}>
-              <Text style={styles.infoSectionTitle}>Shipping Address</Text>
+              <Text style={styles.infoSectionTitle}>Shipping address</Text>
             </View>
             <View style={styles.infoItem}>
               <Ionicons name="location-outline" size={16} color={colors.text.muted} style={styles.infoIcon} />
@@ -327,7 +327,7 @@ const CustomerDetailBody = ({
               <View>
                 <Text style={styles.infoLabel}>Invoice Balance (GST) {customer.recordTracking !== 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, customer.regularBalance > 0 ? styles.cdBalanceSuccess : styles.cdBalanceMuted]}>
-                  {formatMoney(customer.regularBalance)}
+                  <Money value={customer.regularBalance} />
                 </Text>
               </View>
             </View>
@@ -337,7 +337,7 @@ const CustomerDetailBody = ({
               <View>
                 <Text style={styles.infoLabel}>Challan Balance (Cash/No GST) {customer.recordTracking === 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, (customer.cashBalance || 0) > 0 ? styles.cdBalanceWarning : styles.cdBalanceMuted]}>
-                  {formatMoney((customer.cashBalance || 0))}
+                  <Money value={(customer.cashBalance || 0)} />
                 </Text>
               </View>
             </View>
@@ -353,7 +353,7 @@ const CustomerDetailBody = ({
           </View>
 
           {/* Storefront E-Commerce Order History */}
-          <DetailSection title="Sales Order History">
+          <DetailSection title="Sales order history">
             {loadingCustomer360 ? (
               <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
             ) : customerOrders.length === 0 ? (
@@ -371,7 +371,7 @@ const CustomerDetailBody = ({
                           #{o._id.substring(o._id.length - 8).toUpperCase()}
                         </Text>
                         <Text style={styles.cdOrderMeta}>
-                          Date: {formatDate(o.createdAt)}  |  Amt: {formatMoneyAuto(o.totalAmount)}
+                          Date: {formatDate(o.createdAt)}  |  Amt: <Money value={o.totalAmount} compact />
                         </Text>
                       </View>
                       <View style={[styles.cdStatusPill, statusPillStyle(tone, colors.bg.secondary)]}>
@@ -392,7 +392,7 @@ const CustomerDetailBody = ({
           ) : null}
 
           {canViewCustomerLedger ? (
-            <DetailSection title="Financial Position">
+            <DetailSection title="Financial position">
               {loadingCustomer360 ? (
                 <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
               ) : customerLedger ? (
@@ -418,7 +418,7 @@ const CustomerDetailBody = ({
             </DetailSection>
           ) : null}
 
-          <DetailSection title="Recent Activity Timeline">
+          <DetailSection title="Recent activity timeline">
             {loadingCustomer360 ? (
               <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
             ) : customerTimeline.length === 0 ? (
@@ -450,7 +450,7 @@ const CustomerDetailBody = ({
           </DetailSection>
 
           {canViewCustomerReturns ? (
-            <DetailSection title="Sales Return History">
+            <DetailSection title="Sales return history">
               {loadingCustomer360 ? (
                 <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
               ) : customerReturns.length === 0 ? (
@@ -472,9 +472,9 @@ const CustomerDetailBody = ({
           ) : null}
 
           <View style={styles.cdFooterRow}>
-            <WorkspaceButton label="Edit Details" onPress={onEdit} variant="primary" icon="create-outline" />
+            <WorkspaceButton label="Edit details" onPress={onEdit} variant="primary" icon="create-outline" />
             {perm.can('customer:delete') && (
-              <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
+              <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" icon="trash-outline" />
             )}
           </View>
     </AppModal>

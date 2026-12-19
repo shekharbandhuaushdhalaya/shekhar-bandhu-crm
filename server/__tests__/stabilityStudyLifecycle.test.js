@@ -131,7 +131,7 @@ describe('Stability study lifecycle safeguards', () => {
       expect.objectContaining({ $set: expect.objectContaining({
         realTimeFollowUpStudyId: followUpId, submittedToLicensingAuthority: true, status: 'closed'
       }) }),
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   });
 

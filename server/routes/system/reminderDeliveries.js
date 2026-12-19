@@ -66,7 +66,7 @@ router.patch('/:id/requeue', authorize('mr:approveDoctors'), idempotency, valida
         $set: { status: 'failed', attempts: 0, nextAttemptAt: null, leaseExpiresAt: null, deadLetteredAt: null, lastRequeuedAt: new Date(), lastRequeuedBy: actorId },
         $inc: { requeueCount: 1 }
       },
-      { new: false }
+      { returnDocument: 'before' }
     ).select('status attempts lastError doctorId eventType eventYear').lean();
     if (!previous) {
       return res.status(409).json({ error: 'Delivery is not awaiting review or no longer exists', code: 'DELIVERY_NOT_REQUEUEABLE' });

@@ -6,6 +6,19 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
+const { logAction } = require('../../utils/auditLogger');
+
+const WARNING_WINDOW_DAYS = 60;
+
+// One rule for every read and write: the stored `status` is a cache of this, never a
+// second opinion. A licence that expired overnight must read as expired on the next list.
+function statusFor(expiryDate, now = new Date()) {
+  const expiry = new Date(expiryDate);
+  if (Number.isNaN(expiry.getTime())) return 'valid';
+  if (expiry <= now) return 'expired';
+  if (expiry <= new Date(now.getTime() + WARNING_WINDOW_DAYS * 86400000)) return 'expiring_soon';
+  return 'valid';
+}
 
 const drugLicenceSchemas = {
   create: z.object({
@@ -18,7 +31,20 @@ const drugLicenceSchemas = {
     expiryDate: z.union([z.string(), z.number()]).optional(),
     notes: z.string().optional(),
   }).passthrough(),
+  update: z.object({
+    licenseNo: z.string().max(80).optional(),
+    title: z.string().max(200).optional(),
+    licenseType: z.string().max(40).optional(),
+    issuingAuthority: z.string().max(200).optional(),
+    state: z.string().max(80).optional(),
+    issuedDate: z.union([z.string(), z.number()]).optional(),
+    expiryDate: z.union([z.string(), z.number()]).optional(),
+    renewalAppliedDate: z.union([z.string(), z.number(), z.null()]).optional(),
+    notes: z.string().max(2000).optional(),
+  }).passthrough(),
 };
+
+const LICENCE_TYPES = ['Ayush_Form_25D', 'Ayush_Form_28D', 'Wholesale_20B', 'Retail_20', 'GMP_Certificate', 'Other'];
 
 const router = express.Router();
 
@@ -26,19 +52,7 @@ const router = express.Router();
 router.get('/', authorize('manufacturing:view'), async (req, res) => {
   try {
     const licenses = await DrugLicense.find({}).sort({ expiryDate: 1 }).lean();
-    const now = new Date();
-    const d60 = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
-
-    const enriched = licenses.map(lic => {
-      const exp = new Date(lic.expiryDate);
-      let status = 'valid';
-      if (exp <= now) status = 'expired';
-      else if (exp <= d60) status = 'expiring_soon';
-
-      return { ...lic, status };
-    });
-
-    res.json(enriched);
+    res.json(licenses.map(lic => ({ ...lic, status: statusFor(lic.expiryDate) })));
   } catch (err) {
     sendInternalError(err, req, res);
   }
@@ -53,11 +67,9 @@ router.post('/', authorize('manufacturing:create'), idempotency, validate(drugLi
     }
 
     const exp = new Date(expiryDate);
-    const now = new Date();
-    const d60 = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
-    let status = 'valid';
-    if (exp <= now) status = 'expired';
-    else if (exp <= d60) status = 'expiring_soon';
+    if (Number.isNaN(exp.getTime())) {
+      return res.status(400).json({ error: 'expiryDate must be a date', code: 'INVALID_LICENCE_EXPIRY' });
+    }
 
     const lic = await DrugLicense.create({
       licenseNo: licenseNo.trim(),
@@ -67,11 +79,53 @@ router.post('/', authorize('manufacturing:create'), idempotency, validate(drugLi
       state: state || 'Uttar Pradesh',
       issuedDate: issuedDate ? new Date(issuedDate) : new Date(),
       expiryDate: exp,
-      status,
+      status: statusFor(exp),
       notes: notes || ''
     });
 
     res.status(201).json(lic);
+  } catch (err) {
+    respondWithError(res, err, req, { message: 'Unable to complete the drug licence request' });
+  }
+});
+
+// PATCH /api/drug-licenses/:id — correct the record, or record a renewal.
+// A renewal is the same edit as any other: the expiry moves, and the status follows.
+router.patch('/:id', authorize('manufacturing:create'), idempotency, validate(drugLicenceSchemas.update), async (req, res) => {
+  try {
+    const licence = await DrugLicense.findById(req.params.id);
+    if (!licence) return res.status(404).json({ error: 'Drug licence not found', code: 'LICENCE_NOT_FOUND' });
+
+    const body = req.body || {};
+    if (body.licenseType !== undefined && !LICENCE_TYPES.includes(body.licenseType)) {
+      return res.status(400).json({ error: `licenseType must be one of ${LICENCE_TYPES.join(', ')}`, code: 'INVALID_LICENCE_TYPE' });
+    }
+
+    const before = { expiryDate: licence.expiryDate, status: licence.status };
+    for (const field of ['licenseNo', 'title', 'licenseType', 'issuingAuthority', 'state', 'notes']) {
+      if (typeof body[field] === 'string' && body[field].trim()) licence[field] = body[field].trim();
+    }
+    for (const field of ['issuedDate', 'expiryDate', 'renewalAppliedDate']) {
+      if (body[field] === null) { licence[field] = null; continue; }
+      if (body[field] === undefined) continue;
+      const parsed = new Date(body[field]);
+      if (Number.isNaN(parsed.getTime())) {
+        return res.status(400).json({ error: `${field} must be a date`, code: 'INVALID_LICENCE_DATE' });
+      }
+      licence[field] = parsed;
+    }
+    licence.status = statusFor(licence.expiryDate);
+    await licence.save();
+
+    const renewed = Boolean(body.expiryDate) && new Date(body.expiryDate).getTime() !== new Date(before.expiryDate).getTime();
+    await logAction({
+      action: renewed ? 'DRUG_LICENCE_RENEWED' : 'DRUG_LICENCE_UPDATED',
+      description: `${licence.licenseNo} — ${licence.title}`,
+      details: { before, after: { expiryDate: licence.expiryDate, status: licence.status } },
+      req,
+    });
+
+    res.json(licence);
   } catch (err) {
     respondWithError(res, err, req, { message: 'Unable to complete the drug licence request' });
   }

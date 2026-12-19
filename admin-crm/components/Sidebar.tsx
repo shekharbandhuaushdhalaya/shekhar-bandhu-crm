@@ -182,10 +182,12 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       marginHorizontal: Spacing.xs,
       borderRadius: Radius.md,
       marginBottom: Spacing.sm,
+      borderWidth: 1,
+      borderColor: 'transparent',
     },
     dashboardItemActive: {
-      backgroundColor: colors.primaryLight,
-      paddingLeft: 5,
+      backgroundColor: colors.bg.card,
+      borderColor: colors.border,
     },
     dashboardText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginLeft: 10 },
     dashboardTextActive: {
@@ -207,10 +209,14 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       borderRadius: Radius.md,
       position: 'relative',
       overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: 'transparent',
     },
+    // A raised card with a hairline, not an accent wash that also nudged the label 3px
+    // sideways: the shift made the whole column jump as the cursor moved down it.
     navItemActive: {
-      backgroundColor: colors.primaryLight,
-      paddingLeft: 7,
+      backgroundColor: colors.bg.card,
+      borderColor: colors.border,
     },
  navItemText: { ...Typography.bodySm, color: colors.text.secondary, marginLeft: 10, flex: 1, flexShrink: 1 },
     navItemTextActive: {

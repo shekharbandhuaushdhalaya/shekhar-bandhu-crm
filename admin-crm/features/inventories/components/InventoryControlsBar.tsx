@@ -94,13 +94,13 @@ export function InventoryControlsBar({
                     onPress={() => stock.onSelectStockMode('in-stock')}
                   />
                   <FilterChip
-                    label="Zero Stock"
+                    label="Zero stock"
                     selected={stock.stockMode === 'zero'}
                     accessibilityLabel="Show zero-stock items"
                     onPress={() => stock.onSelectStockMode('zero')}
                   />
                   <FilterChip
-                    label="Dead Stock"
+                    label="Dead stock"
                     selected={stock.stockMode === 'dead'}
                     accessibilityLabel="Show dead-stock items"
                     onPress={() => stock.onSelectStockMode('dead')}
@@ -118,7 +118,7 @@ export function InventoryControlsBar({
                   selectedId={stock.selectedVendorId}
                   onSelect={stock.onSelectVendor}
                   options={[
-                    { id: 'all', label: 'All Vendors' },
+                    { id: 'all', label: 'All vendors' },
                     ...stock.vendors.map(v => ({
                       id: v._id,
                       label: toTitleCase(v.displayName || v.name),
@@ -138,7 +138,7 @@ export function InventoryControlsBar({
                   selectedId={stock.selectedWarehouseId}
                   onSelect={stock.onSelectWarehouse}
                   options={[
-                    { id: 'all', label: 'All Warehouses (Consolidated)' },
+                    { id: 'all', label: 'All warehouses (consolidated)' },
                     ...stock.warehouses.map(w => ({
                       id: w._id,
                       label: w.name,
@@ -149,7 +149,7 @@ export function InventoryControlsBar({
               </View>
             )}
             {...(canEdit ? {
-              primaryAction: { label: 'Add Stock', icon: 'add-circle' as const, onPress: onAddStock },
+              primaryAction: { label: 'Add stock', icon: 'add-circle' as const, onPress: onAddStock },
             } : {})}
           />
         </>
@@ -157,13 +157,13 @@ export function InventoryControlsBar({
 
       {activeTab === 'transfers' && canEdit && (
         <View style={styles.tabActionRow}>
-          <WorkspaceButton label="Request Transfer" icon="add-circle" onPress={onAddTransfer} />
+          <WorkspaceButton label="Request transfer" icon="add-circle" onPress={onAddTransfer} />
         </View>
       )}
 
       {activeTab === 'warehouses' && canEdit && (
         <View style={styles.tabActionRow}>
-          <WorkspaceButton label="Add Warehouse" icon="add-circle" onPress={onAddWarehouse} />
+          <WorkspaceButton label="Add warehouse" icon="add-circle" onPress={onAddWarehouse} />
         </View>
       )}
 

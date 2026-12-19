@@ -4,6 +4,7 @@
   "hand-label": {},
   "bare-alert": {},
   "table-without-empty-state": {},
+  "inert-button": {},
   "floating-action-button": {},
   "inline-locale-format": {},
   "alert-alert": {},
@@ -30,12 +31,23 @@
   "tinted-surface": {},
   "no-outline-none": {},
   "shadow-on-card": {},
-  "second-accent": {
-    "features/dashboard/DashboardMarketingAnalyticsTab.tsx": 1
-  },
+  "second-accent": {},
   "font-weight-literal": {},
   "ad-hoc-metric-size": {},
   "hand-table-chrome": {},
+  "hand-filter-menu": {},
+  "hand-search-panel": {
+    "features/invoices/purchase/modals/PurchaseInvoiceItemsCard.tsx": 1,
+    "features/sales-crm/SampleModal.tsx": 1
+  },
+  "money-in-jsx": {},
+  "hand-chip": {},
+  "labelled-action-button": {},
+  "danger-tone": {},
+  "search-input-unnamed": {},
+  "icon-button-unlabelled": {},
+  "title-case-label": {},
+  "money-column-not-right": {},
   "hand-modal-body-padding": {},
   "hand-form-label": {},
   "hand-action-button": {},
@@ -45,5 +57,6 @@
   "raw-font-size": {},
   "direct-palette": {},
   "hand-screen-frame": {},
+  "action-label-case": {},
   "hard-coded-colour": {}
 }

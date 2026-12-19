@@ -6,10 +6,11 @@ import { useLocalSearchParams } from 'expo-router';
 import { View, ScrollView, RefreshControl, FlatList, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { messageOf } from '../../utils/errorMessage';
+import { creditBlockMessage, isCreditBlock } from '../../utils/creditBlock';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api } from '../../utils/api';
 import { Spacing, getStatusTone } from '../../constants/theme';
-import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError } from '../../components/WorkspacePrimitives';
+import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTabBar, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { ListToolbar } from '../../components/ListToolbar';
 import { HelpTooltip } from '../../components/HelpTooltip';
@@ -22,6 +23,7 @@ import { QuickSalePanel, SchemesPanel, ReturnsPanel, CommissionsPanel, SchemeDra
 import { createStyles } from '../../features/sales-workspace/salesWorkspaceStyles';
 import type { Challan, ChallanPage, Customer, Order, Paginated, Product, SalesCommissionReport, SalesDashboard, SalesReturn, SalesReturnPage, SalesScheme, SalesWorkspaceSearch, Warehouse } from '../../utils/api';
 import { useLatestRef } from '../../utils/useLatestRef';
+import { Screen } from '../../components/Screen';
 
 type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commissions';
 
@@ -254,7 +256,7 @@ export default function SalesWorkspace() {
       await load();
       showToast(`Challan prepared: ${out.challan.challanNo} is a draft. Review and finalize it to move stock.`, 'success');
     } catch (error: unknown) {
-      showToast(`Fulfillment: ${messageOf(error, 'Request failed')}`, 'error');
+      showToast(isCreditBlock(error) ? creditBlockMessage(error, 'This dispatch is on hold.') : `Fulfillment: ${messageOf(error, 'Request failed')}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -307,7 +309,7 @@ export default function SalesWorkspace() {
           <Text style={styles.fulfillmentText}>Fulfilled {fulfilled} of {ordered}</Text>
           <View style={styles.rowActions}>
             {pendingApproval ? <WorkspaceButton label="Approve" onPress={() => approve(order._id)} variant="secondary" /> : null}
-            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <WorkspaceButton label="Prepare Challan" onPress={() => prepareRemainingChallan(order)} variant="primary" size="sm" icon="document-text-outline" /> : null}
+            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <WorkspaceButton label="Prepare challan" onPress={() => prepareRemainingChallan(order)} variant="primary" size="sm" icon="document-text-outline" /> : null}
           </View>
         </View>
       </View>
@@ -327,7 +329,7 @@ export default function SalesWorkspace() {
       if (action === 'reverse') {
         setBusyAction('');
         confirm({
-          title: 'Reverse Challan',
+          title: 'Reverse challan',
           description: `Reverse ${challan.challanNo}? This creates compensating inventory entries.`,
           destructive: true,
           iconName: 'refresh',
@@ -367,18 +369,10 @@ export default function SalesWorkspace() {
   const resultGroups = searchGroups.flatMap(([type, rows]) => rows.map((row) => ({ type, ...row })));
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.sectionNavigation}>
+    <Screen>
+      <WorkspaceTabBar>
         <WorkspaceTabs tabs={tabs} value={tab} onChange={setTab} />
-      </View>
-
-      <View style={styles.tabBarEnd}>
-        <WorkspaceButton
-          label={showQuickSale ? 'Close quick sale' : 'New sale'}
-          icon={showQuickSale ? 'close' : 'add'}
-          onPress={() => setShowQuickSale((v) => !v)}
-        />
-      </View>
+      </WorkspaceTabBar>
 
       {showQuickSale ? (
         <QuickSalePanel
@@ -396,6 +390,7 @@ export default function SalesWorkspace() {
           batch={qsBatch}
           onBatchChange={setQsBatch}
           onPrepare={createQuickSale}
+          onClose={() => setShowQuickSale(false)}
           busy={busyAction === 'quick-sale'}
         />
       ) : null}
@@ -407,8 +402,9 @@ export default function SalesWorkspace() {
         searchPlaceholder="Search customer, order, challan, invoice or product"
         itemCount={orders ? orders.length : 0}
         primaryAction={{
-          label: 'Search',
-          onPress: doSearch
+          label: 'New sale',
+          icon: 'add',
+          onPress: () => setShowQuickSale(true)
         }}
         containerStyle={{ paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm }}
       />
@@ -424,7 +420,7 @@ export default function SalesWorkspace() {
         </ScrollView>
       ) : null}
 
-      {initialLoading ? <WorkspaceLoading title="Loading Sales Workspace…" message="Fetching orders, schemes, returns, commissions and stock choices." /> : null}
+      {initialLoading ? <WorkspaceLoading title="Loading sales…" message="Fetching orders, schemes, returns, commissions and stock choices." /> : null}
       {!initialLoading && loadError ? <WorkspaceError message={loadError} onRetry={load} /> : null}
       {!initialLoading && !loadError ? (tab === 'orders' ? (
         <FlatList
@@ -476,7 +472,7 @@ export default function SalesWorkspace() {
                 )) : <EmptyState icon="git-branch-outline" title="No attribution data yet" message="Attributed sales will appear here as orders are created." />}
               </Panel>
 
-              <Panel title="Fulfillment health" subtitle="The Challan remains the physical stock movement document." style={styles.columnPanel}>
+              <Panel title="Fulfillment health" subtitle="The challan remains the physical stock movement document." style={styles.columnPanel}>
                 <View style={styles.healthRow}><Text style={styles.healthLabel}>Invoices</Text><Text style={styles.healthValue}>{formatNumber(Number(k.invoices || 0))}</Text></View>
                 <View style={styles.healthRow}><Text style={styles.healthLabel}>Partially fulfilled</Text><Text style={styles.healthValue}>{formatNumber(Number(k.partiallyFulfilled || 0))}</Text></View>
                 <View style={styles.ruleBox}>
@@ -490,11 +486,11 @@ export default function SalesWorkspace() {
 
         {tab === 'challans' ? (
           <Panel
-            title="Authoritative Sale Challans"
+            title="Authoritative sale challans"
             subtitle="Finalize physical movement here, then create the financial invoice. Posted Challans remain immutable except through controlled reversal."
-            action={<HelpTooltip title="What is a Challan?" description="A Sale Challan (Delivery Challan) is the document that authorizes the physical movement of goods from your warehouse to the customer. Stock is deducted from inventory only when the Challan is finalized/posted. The financial invoice is generated from the posted Challan." iconSize={15} />}
+            action={<HelpTooltip title="What is a challan?" description="A Sale Challan (Delivery Challan) is the document that authorizes the physical movement of goods from your warehouse to the customer. Stock is deducted from inventory only when the Challan is finalized/posted. The financial invoice is generated from the posted Challan." iconSize={15} />}
           >
-            {!challans.length ? <EmptyState icon="document-text-outline" title="No Challans" message="Draft Challans prepared from Sales Orders will appear here." /> : challans.map((ch) => {
+            {!challans.length ? <EmptyState icon="document-text-outline" title="No challans" message="Draft Challans prepared from Sales Orders will appear here." /> : challans.map((ch) => {
               const posted = ch.status === 'finalized' && ch.inventoryPostingStatus === 'posted';
               const sale = (ch.challanType || 'sale') === 'sale';
               return (
@@ -522,7 +518,7 @@ export default function SalesWorkspace() {
                 </View>
               );
             })}
-            {loadingMore ? <WorkspaceLoading title="Loading more Challans…" /> : null}
+            {loadingMore ? <WorkspaceLoading title="Loading more challans…" /> : null}
           </Panel>
         ) : null}
 
@@ -535,6 +531,6 @@ export default function SalesWorkspace() {
         {tab === 'commissions' ? <CommissionsPanel report={commissions} loadingMore={loadingMore} /> : null}
       </WorkspaceTransition></ScrollView>
       )) : null}
-    </View>
+    </Screen>
   );
 }

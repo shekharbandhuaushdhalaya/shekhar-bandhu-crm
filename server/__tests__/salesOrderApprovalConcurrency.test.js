@@ -52,7 +52,7 @@ describe('Sales order maker-checker and concurrent approval', () => {
         approvedByUserId: '507f191e810c19729de860ea',
         approvedBy: 'Order Reviewer', approvedAt: expect.any(Date)
       }) },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   });
 

@@ -94,7 +94,7 @@ router.put('/tour-plans/:id/status', authorize('mr:edit'), requireMrOrganization
         approvedAt: new Date(),
         rejectionReason: rejectionReason || ''
       } },
-      { new: true }
+      { returnDocument: 'after' }
     ).populate('approvedBy', 'name');
 
     if (!tourPlan) return res.status(404).json({ error: 'Tour plan not found' });

@@ -14,6 +14,7 @@ import type { PermissionApi } from '../../../utils/permissions';
 import type { LightColors } from '../../../constants/theme';
 import type { Product } from '../../../utils/api';
 import type { createStyles } from '../inventoryStyles';
+import type { CommonStyles } from '../../../constants/commonStyles';
 import type { GroupedInventoryItem, GroupedVendorDetail } from '../groupInventoryItems';
 
 type Props = {
@@ -23,7 +24,7 @@ type Props = {
   isConsolidated: boolean;
   products: Product[];
   colors: typeof LightColors;
-  styles: ReturnType<typeof createStyles>;
+  styles: ReturnType<typeof createStyles> & CommonStyles;
   perm: PermissionApi;
   onAddStock: (productId: string) => void;
   onAdjustStock: (entry: GroupedVendorDetail) => void;
@@ -56,7 +57,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
         >
           <View style={styles.rowMobileTop}>
             <View style={styles.rowMobileName}>
-              <Text style={styles.primaryText}>{getDisplayName(item)}</Text>
+              <Text style={styles.bodySmStrong}>{getDisplayName(item)}</Text>
               <Text style={styles.rowHsn}>HSN: {item.hsnCode}</Text>
             </View>
             <Ionicons
@@ -118,7 +119,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                 </View>
               </View>
             ))}
-            <WorkspaceButton label="View Ledger" onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), packing: item.vendorDetails[0]?.packing, vendorId: item.vendorDetails[0]?.vendorId })} variant="secondary" size="sm" icon="list" />
+            <WorkspaceButton label="View ledger" onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), packing: item.vendorDetails[0]?.packing, vendorId: item.vendorDetails[0]?.vendorId })} variant="secondary" size="sm" icon="list" />
           </View>
         )}
       </View>
@@ -133,6 +134,9 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
           isLowStock ? styles.rowLowStock : (pressed ? styles.rowPressed : null),
         ]}
         onPress={onToggleExpand}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isExpanded }}
+        accessibilityLabel={isExpanded ? 'Collapse batch stock' : 'Expand batch stock'}
       >
         <DetailCell style={styles.cellIcon}>
           <Ionicons
@@ -143,7 +147,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
         </DetailCell>
 
         <DetailCell style={styles.cellProduct}>
-          <Text style={styles.primaryText}>{getDisplayName(item)}</Text>
+          <Text style={styles.bodySmStrong}>{getDisplayName(item)}</Text>
           <View style={styles.productMetaRow}>
             <Text style={styles.rowHsnInline}>HSN: {item.hsnCode}</Text>
             {isLowStock && (
@@ -290,10 +294,10 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                         <StatusPill key={wIdx} label={wh.warehouseName} textStyle={styles.warehouseBadgeText} />
                       ))}
                       {perm.can('inventory:edit') && (
-                        <WorkspaceButton label="Adjust Stock" onPress={() => onAdjustStock(vd)} variant="secondary" icon="options-outline" />
+                        <WorkspaceButton label="Adjust stock" onPress={() => onAdjustStock(vd)} variant="secondary" icon="options-outline" />
                       )}
                       {perm.can('inventory:edit') && vd._id && (
-                        <WorkspaceButton label="Cost Basis" onPress={() => onEditCost(vd)} variant="secondary" icon="calculator-outline" />
+                        <WorkspaceButton label="Cost basis" onPress={() => onEditCost(vd)} variant="secondary" icon="calculator-outline" />
                       )}
                     </>
                   )}

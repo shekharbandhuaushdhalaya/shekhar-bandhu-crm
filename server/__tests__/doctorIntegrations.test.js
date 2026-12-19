@@ -100,7 +100,13 @@ describe('5 CRM Enhancements Integration Suite', () => {
       Doctor.findById.mockReturnValue({
         lean: jest.fn().mockResolvedValue({ _id: 'doc_123', name: 'Dr. V. K. Sharma' })
       });
+      // The totals come from an aggregation now; the list is a bounded page.
+      Invoice.aggregate.mockResolvedValue([{ _id: null, totalRxRevenue: 8500, invoiceCount: 2 }]);
       Invoice.find.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
         lean: jest.fn().mockResolvedValue([
           { _id: 'inv_1', invoiceNo: 'INV-001', amount: 5000, customerName: 'Apollomed' },
           { _id: 'inv_2', invoiceNo: 'INV-002', amount: 3500, customerName: 'City Chemist' }
@@ -247,15 +253,11 @@ describe('5 CRM Enhancements Integration Suite', () => {
           lean: jest.fn().mockResolvedValue(doctors)
         })
       });
-      MrVisit.find.mockReturnValue({
-        lean: jest.fn().mockResolvedValue([
-          { doctorId: 'doctor_a', doctorName: 'Dr. A' },
-          { doctorId: 'doctor_a', doctorName: 'Dr. A' },
-          { doctorId: 'doctor_a', doctorName: 'Dr. A' },
-          { doctorId: 'doctor_b', doctorName: 'Dr. B' },
-          { doctorId: 'doctor_b', doctorName: 'Dr. B' }
-        ])
-      });
+      // One document: the counts per doctor id and per typed name.
+      MrVisit.aggregate.mockResolvedValue([{
+        byId: [{ _id: 'doctor_a', count: 3 }, { _id: 'doctor_b', count: 2 }],
+        byName: [{ _id: 'dr. a', count: 3 }, { _id: 'dr. b', count: 2 }]
+      }]);
 
       const res = await request(app).get('/api/doctors/matrix');
 
@@ -268,8 +270,8 @@ describe('5 CRM Enhancements Integration Suite', () => {
         approvalStatus: { $nin: ['pending', 'returned_for_correction', 'rejected'] },
         isActive: { $ne: false }
       }));
-      expect(MrVisit.find).toHaveBeenCalledTimes(1);
-      const visitFilter = MrVisit.find.mock.calls[0][0];
+      expect(MrVisit.aggregate).toHaveBeenCalledTimes(1);
+      const visitFilter = MrVisit.aggregate.mock.calls[0][0][0].$match;
       expect(visitFilter.date.$gte).toBeInstanceOf(Date);
       expect(visitFilter.date.$lte).toBeInstanceOf(Date);
       expect(visitFilter.mrId).toBeUndefined();

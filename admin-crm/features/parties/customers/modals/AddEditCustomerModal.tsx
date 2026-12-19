@@ -11,19 +11,35 @@ import { isCompletePincode, lookupPincode } from '../../../../utils/lookup';
 import { validateGstinWithState } from '../../../../utils/gst';
 import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
+import { FilterChipGroup, type FilterChipOption } from '../../../../components/FilterChip';
 import { FormField } from '../../../../components/FormField';
 import { createStyles } from '../customerStyles';
 import { GST_STATE_CODES } from '../partyConstants';
+import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { InputShell } from '../../../../components/InputShell';
 import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { CustomerAddressFields } from './CustomerAddressFields';
 import { messageOf } from '../../../../utils/errorMessage';
 
-const STANDARD_TERMS = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
+const STANDARD_TERMS = ['Due on receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
 
 type AddEditCustomerModalProps = {
   visible: boolean; onClose: () => void; onSaved: () => void; customer?: Customer | null;
 };
+
+type BusinessSubtype = 'distributor' | 'super_stockist' | 'wholesaler' | 'retailer' | 'pharmacy' | 'hospital' | 'clinic' | 'institution' | 'other';
+
+const BUSINESS_SUBTYPE_OPTIONS: FilterChipOption<BusinessSubtype>[] = [
+  { id: 'distributor', label: 'Distributor' },
+  { id: 'super_stockist', label: 'Super stockist' },
+  { id: 'wholesaler', label: 'Wholesaler' },
+  { id: 'retailer', label: 'Retailer' },
+  { id: 'pharmacy', label: 'Pharmacy' },
+  { id: 'hospital', label: 'Hospital' },
+  { id: 'clinic', label: 'Clinic' },
+  { id: 'institution', label: 'Institution' },
+  { id: 'other', label: 'Other' },
+];
 
 export default function AddEditCustomerModal(props: AddEditCustomerModalProps) {
   // A fresh open, or a different record, mounts a fresh form: the fields below are seeded
@@ -212,7 +228,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
 
   const handleSave = async () => {
     if (saving) return;
-    if (customerSegment === 'doctor') { showToast('Doctor profiles are created and approved through the Medical Representative lifecycle.', 'success'); return; }
+    if (customerSegment === 'doctor') { showToast('Doctor profiles are created and approved through the Medical representative lifecycle.', 'success'); return; }
     const isCash = customerSegment === 'b2c' || customerType === 'cash';
     const primaryName = isCash ? contactPerson.trim() : company.trim();
 
@@ -284,7 +300,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
     <AppModal
       visible
       onClose={onClose}
-      title={customer ? 'Edit Customer' : 'Add Customer'}
+      title={customer ? 'Edit customer' : 'Add customer'}
       subtitle={customer ? customer.company || customer.name || undefined : undefined}
       size="lg"
       keyboardAvoiding
@@ -294,15 +310,15 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
         { label: customer ? 'Save customer' : 'Add customer', primary: true, onPress: handleSave, loading: saving },
       ]}
     >
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Business Segment</Text></View>
+          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Business segment</Text></View>
           {customer?.customerSegment === 'doctor' ? (
             <Text style={styles.customerHint}>Doctor / Healthcare Professional records are managed through the MR approval workflow and are read-only in this customer form.</Text>
           ) : (
             <View style={styles.formActionRow}>
-              {([{ value: 'b2c', label: 'B2C · Individual', icon: 'person-outline' }, { value: 'b2b', label: 'B2B · Business', icon: 'business-outline' }] as const).map(option => (
+              {([{ value: 'b2c', label: 'B2C · individual', icon: 'person-outline' }, { value: 'b2b', label: 'B2B · business', icon: 'business-outline' }] as const).map(option => (
                 <TouchableOpacity key={option.value} onPress={() => { setCustomerSegment(option.value); if (option.value === 'b2c') { setCustomerType('cash'); setRecordTracking('cash_ledger'); } else { setCustomerType('gst'); setRecordTracking('invoice_ledger'); } }} style={[styles.typeSelectorBtn, { borderColor: customerSegment === option.value ? colors.primary : colors.border, backgroundColor: customerSegment === option.value ? withAlpha(colors.primary, 0.078) : colors.bg.card }]}>
                   <Ionicons name={option.icon} size={16} color={customerSegment === option.value ? colors.primary : colors.text.muted} />
-                  <Text style={[styles.typeSelectorText, { color: customerSegment === option.value ? colors.primary : colors.text.secondary }]}>{option.label}</Text>
+                  <Text style={[styles.bodySmSemibold, { color: customerSegment === option.value ? colors.primary : colors.text.secondary }]}>{option.label}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -310,17 +326,13 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
 
           {customerSegment === 'b2b' && (
             <FormField label="Business account subtype">
-              <View style={styles.formChipRow}>
-                {([
-                  ['distributor', 'Distributor'], ['super_stockist', 'Super stockist'], ['wholesaler', 'Wholesaler'],
-                  ['retailer', 'Retailer'], ['pharmacy', 'Pharmacy'], ['hospital', 'Hospital'],
-                  ['clinic', 'Clinic'], ['institution', 'Institution'], ['other', 'Other']
-                ] as const).map(([value, label]) => (
-                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={[styles.typeChip, partySubType === value && styles.typeChipActive]}>
-                    <Text style={[styles.typeChipLabel, partySubType === value && styles.typeChipLabelActive]}>{label}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <FilterChipGroup
+                options={BUSINESS_SUBTYPE_OPTIONS}
+                selectedIds={[partySubType]}
+                onSelect={setPartySubType}
+                size="sm"
+                accessibilityLabel="Business account subtype"
+              />
             </FormField>
           )}
 
@@ -341,7 +353,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
                     }}
                   >
                     <Ionicons name="business-outline" size={16} color={customerType === 'gst' ? colors.primary : colors.text.muted} />
-                    <Text style={[styles.typeSelectorText, { color: customerType === 'gst' ? colors.primary : colors.text.secondary }]}>
+                    <Text style={[styles.bodySmSemibold, { color: customerType === 'gst' ? colors.primary : colors.text.secondary }]}>
                       GST Registered
                     </Text>
                   </TouchableOpacity>
@@ -356,7 +368,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
                     }}
                   >
                     <Ionicons name="cash-outline" size={16} color={customerType === 'cash' ? colors.warning : colors.text.muted} />
-                    <Text style={[styles.typeSelectorText, { color: customerType === 'cash' ? colors.warning : colors.text.secondary }]}>
+                    <Text style={[styles.bodySmSemibold, { color: customerType === 'cash' ? colors.warning : colors.text.secondary }]}>
                       Cash / Unregistered
                     </Text>
                   </TouchableOpacity>
@@ -377,7 +389,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
                     onPress={() => setRecordTracking('invoice_ledger')}
                   >
                     <Ionicons name="receipt-outline" size={16} color={recordTracking === 'invoice_ledger' ? colors.primary : colors.text.muted} />
-                    <Text style={[styles.typeSelectorText, { color: recordTracking === 'invoice_ledger' ? colors.primary : colors.text.secondary }]}>
+                    <Text style={[styles.bodySmSemibold, { color: recordTracking === 'invoice_ledger' ? colors.primary : colors.text.secondary }]}>
                       GST / Regular Invoice Ledger {customerType === 'cash' ? '(Disabled)' : ''}
                     </Text>
                   </TouchableOpacity>
@@ -389,7 +401,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
                     onPress={() => setRecordTracking('cash_ledger')}
                   >
                     <Ionicons name="wallet-outline" size={16} color={recordTracking === 'cash_ledger' ? colors.warning : colors.text.muted} />
-                    <Text style={[styles.typeSelectorText, { color: recordTracking === 'cash_ledger' ? colors.warning : colors.text.secondary }]}>
+                    <Text style={[styles.bodySmSemibold, { color: recordTracking === 'cash_ledger' ? colors.warning : colors.text.secondary }]}>
                       Cash / Challan Ledger
                     </Text>
                   </TouchableOpacity>
@@ -398,50 +410,50 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
             </>
           )}
 
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>General Profile</Text></View>
+          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>General profile</Text></View>
 
           {customerSegment === 'b2b' && customerType === 'gst' ? (
-            <FormField label="Company / Business Name" required error={showErrors && !company.trim() ? 'Company Name is required' : undefined}>
+            <FormField label="Company / business name" required error={showErrors && !company.trim() ? 'Company Name is required' : undefined}>
               <InputShell icon="business" placeholder="e.g. Acme Corp Pvt Ltd" placeholderTextColor={colors.text.muted} value={company} onChangeText={setCompany} />
             </FormField>
           ) : null}
 
-          <FormField label={customerSegment === 'b2c' || customerType === 'cash' ? 'Customer Name' : 'Contact Person'} required={customerSegment === 'b2c' || customerType === 'cash'} error={showErrors && (customerSegment === 'b2c' || customerType === 'cash') && !contactPerson.trim() ? 'Customer Name is required' : undefined}>
+          <FormField label={customerSegment === 'b2c' || customerType === 'cash' ? 'Customer name' : 'Contact person'} required={customerSegment === 'b2c' || customerType === 'cash'} error={showErrors && (customerSegment === 'b2c' || customerType === 'cash') && !contactPerson.trim() ? 'Customer Name is required' : undefined}>
             <InputShell icon="person" placeholder="e.g. Clark Kent" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />
           </FormField>
 
-          <FormField label="Phone Number">
+          <FormField label="Phone number">
             <InputShell icon="call" placeholder="e.g. +91 9876543210" placeholderTextColor={colors.text.muted} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
           </FormField>
 
-          <FormField label="Email Address (Optional)">
+          <FormField label="Email address (optional)">
             <InputShell icon="mail" placeholder="e.g. billing@acme.com" placeholderTextColor={colors.text.muted} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
           </FormField>
 
-          <FormField label="Payment Terms" layer={1010}>
+          <FormField label="Payment terms" layer={1010}>
             <SearchableSelect
               icon="time"
               value={selectedDropdownTerm}
               onSelect={option => handleDropdownTermChange(option.value)}
               open={showTermsDropdown}
               onToggleOpen={setShowTermsDropdown}
-              placeholder="Select Terms..."
+              placeholder="Select terms..."
               accessibilityLabel="Choose payment terms"
               maxHeight={150}
               options={[
-                { value: 'Due on Receipt', label: 'Due on Receipt' },
-                { value: 'Net 15', label: 'Net 15 (15 Days)' },
-                { value: 'Net 30', label: 'Net 30 (30 Days)' },
-                { value: 'Net 45', label: 'Net 45 (45 Days)' },
-                { value: 'Net 60', label: 'Net 60 (60 Days)' },
-                { value: 'Net 90', label: 'Net 90 (90 Days)' },
+                { value: 'Due on receipt', label: 'Due on receipt' },
+                { value: 'Net 15', label: 'Net 15 (15 days)' },
+                { value: 'Net 30', label: 'Net 30 (30 days)' },
+                { value: 'Net 45', label: 'Net 45 (45 days)' },
+                { value: 'Net 60', label: 'Net 60 (60 days)' },
+                { value: 'Net 90', label: 'Net 90 (90 days)' },
                 { value: 'Custom', label: 'Custom...' },
               ]}
             />
           </FormField>
 
           {selectedDropdownTerm === 'Custom' && (
-            <FormField label="Custom Payment Terms">
+            <FormField label="Custom payment terms">
               <InputShell icon="create-outline" placeholder="e.g. Net 7 or 10 Days" placeholderTextColor={colors.text.muted} value={paymentTerms} onChangeText={setPaymentTerms} />
             </FormField>
           )}
@@ -475,20 +487,15 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
                 <InputShell icon="finger-print" placeholder="e.g. 27AAAAA1111A1Z1" placeholderTextColor={colors.text.muted} value={gstin} onChangeText={handleGstinChange} autoCapitalize="characters" right={loadingGst ? (
                     <ActivityIndicator size="small" color={colors.primary} style={styles.marginLeftSm} />
                   ) : (
-                    <TouchableOpacity
-                      onPress={handleAutoFillGst}
-                      style={styles.countBadge}
-                    >
-                      <Text style={styles.captionPrimary}>Auto-Fill</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Auto-fill" size="sm" variant="tint" onPress={handleAutoFillGst} accessibilityLabel="Auto-fill from GST number" />
                   )} />
               </FormField>
 
-              <FormField label="PAN Card Number (Auto-extracted)">
+              <FormField label="PAN card number (auto-extracted)">
                 <InputShell icon="card" placeholder="PAN details" placeholderTextColor={colors.text.muted} value={pan} onChangeText={setPan} autoCapitalize="characters" />
               </FormField>
 
-              <FormField label="Place of Supply (GST State - Auto-extracted)">
+              <FormField label="Place of supply (GST state - auto-extracted)">
                 <InputShell icon="map" placeholder="State place of supply" placeholderTextColor={colors.text.muted} value={placeOfSupply} onChangeText={setPlaceOfSupply} />
               </FormField>
             </>
@@ -497,18 +504,18 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Balances & Volumes</Text></View>
 
           {customerType === 'gst' ? (
-            <FormField label="Opening Invoice Balance (₹)">
+            <FormField label="Opening invoice balance (₹)">
               <InputShell icon="cash" placeholder="0" placeholderTextColor={colors.text.muted} value={regularBalance} onChangeText={setRegularBalance} keyboardType="numeric" />
             </FormField>
           ) : null}
 
           {canAccessCash ? (
-            <FormField label="Opening Cash/Challan Balance (₹)">
+            <FormField label="Opening cash/challan balance (₹)">
               <InputShell icon="wallet-outline" placeholder="0" placeholderTextColor={colors.text.muted} value={cashBalance} onChangeText={setCashBalance} keyboardType="numeric" />
             </FormField>
           ) : null}
 
-          <FormField label="Initial Sales Volume (₹)">
+          <FormField label="Initial sales volume (₹)">
             <InputShell icon="cart" placeholder="0" placeholderTextColor={colors.text.muted} value={salesVolume} onChangeText={setSalesVolume} keyboardType="numeric" />
           </FormField>
     </AppModal>

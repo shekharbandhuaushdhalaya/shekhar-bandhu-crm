@@ -1,14 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  allocationBody: { padding: Spacing.xxl },
   fieldLabel: { ...Typography.caption, color: colors.text.muted },
-  customerHeading: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
-  stepHeading: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
-  stepHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
-  paymentList: { gap: Spacing.sm, marginBottom: Spacing.lg },
-  paymentRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   paymentSelectCard: {
     backgroundColor: colors.bg.secondary,
     borderWidth: 1,
@@ -16,7 +10,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
     padding: Spacing.md,
   },
-  paymentMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   autoBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -39,10 +32,5 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
     marginBottom: Spacing.sm,
   },
-  strongBodySm: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
-  successAmount: { ...Typography.bodySm, ...Semibold, color: colors.success },
-  allocatedAmount: { ...Typography.bodySm, color: colors.success, ...Semibold },
-  flexTwo: { flex: 2 },
-  flexOneHalfEnd: { flex: 1.5, alignItems: 'flex-end' },
 });

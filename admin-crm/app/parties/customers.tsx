@@ -89,7 +89,7 @@ export default function CustomersScreen() {
   const columns: Column<Customer>[] = [
     {
       key: 'name',
-      title: 'Registered Name / Customer',
+      title: 'Registered name / customer',
       width: 240,
       render: (c) => {
         const compName = toTitleCase(c.company || c.name) || 'N/A';
@@ -97,16 +97,16 @@ export default function CustomersScreen() {
         return (
           <Pressable style={styles.customerListRow} onPress={() => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
-              <Text style={[styles.avatarCircleText, { color: avatar.text }]}>
+              <Text style={[styles.bodySmSemibold, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}
               </Text>
             </View>
             <View style={styles.flexFill}>
-              <Text style={styles.primaryText} numberOfLines={1}>{compName}</Text>
+              <Text style={styles.bodySmStrong} numberOfLines={1}>{compName}</Text>
               {c.name && c.company ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(c.name)}</Text> : null}
               <StatusPill
                 tone={c.customerSegment === 'doctor' ? 'primary' : c.customerSegment === 'b2c' ? 'warning' : 'success'}
-                label={c.customerSegment === 'doctor' ? 'Doctor / HCP' : c.customerSegment === 'b2c' ? 'B2C Individual' : 'B2B Account'}
+                label={c.customerSegment === 'doctor' ? 'Doctor / HCP' : c.customerSegment === 'b2c' ? 'B2C individual' : 'B2B account'}
               />
             </View>
           </Pressable>
@@ -125,17 +125,17 @@ export default function CustomersScreen() {
         return isCash ? (
           <View style={[styles.gstinBadge, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.warning, 0.125) }]}>
             <Ionicons name="cash" size={10} color={colors.warning} />
-            <Text style={[styles.gstinText, { color: colors.warning }]}>Cash only</Text>
+            <Text style={[styles.captionPrimary, { color: colors.warning }]}>Cash only</Text>
           </View>
         ) : gstin ? (
           <View style={styles.gstinBadge}>
             <Ionicons name="shield-checkmark" size={10} color={colors.primary} />
-            <Text style={styles.gstinText} numberOfLines={1}>{gstin}</Text>
+            <Text style={styles.captionPrimary} numberOfLines={1}>{gstin}</Text>
           </View>
         ) : (
           <View style={[styles.gstinBadge, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.text.muted, 0.125) }]}>
             <Ionicons name="alert-circle-outline" size={10} color={colors.text.muted} />
-            <Text style={[styles.gstinText, { color: colors.text.muted }]}>GST · no number</Text>
+            <Text style={[styles.captionPrimary, { color: colors.text.muted }]}>GST · no number</Text>
           </View>
         );
       }
@@ -143,13 +143,13 @@ export default function CustomersScreen() {
     {
       key: 'contactPerson',
       priority: 'secondary',
-      title: 'Contact Person',
+      title: 'Contact person',
       width: 160,
       hideOnMobile: true,
       render: (c) => (
         <View style={styles.rowCenterTight}>
           <Ionicons name="person-outline" size={12} color={colors.text.muted} />
-          <Text style={styles.bodySmMedium} numberOfLines={1}>
+          <Text style={styles.bodySmPrimary} numberOfLines={1}>
             {toTitleCase(c.contactPerson || c.name) || '—'}
           </Text>
         </View>
@@ -163,7 +163,7 @@ export default function CustomersScreen() {
       render: (c) => (
         <View style={styles.rowCenterTight}>
           <Ionicons name="call-outline" size={12} color={colors.success} />
-          <Text style={styles.monoText} numberOfLines={1}>{formatPhoneWithCountryCode(c.phone)}</Text>
+          <Text style={styles.bodySmSecondary} numberOfLines={1}>{formatPhoneWithCountryCode(c.phone)}</Text>
         </View>
       )
     },
@@ -179,7 +179,7 @@ export default function CustomersScreen() {
           <View style={styles.rowCenterTight}>
             <Ionicons name="location-outline" size={13} color={colors.danger} />
             <View style={styles.flexFill}>
-              <Text style={styles.bodySmMedium} numberOfLines={1}>{toTitleCase(billing.city) || '—'}</Text>
+              <Text style={styles.bodySmPrimary} numberOfLines={1}>{toTitleCase(billing.city) || '—'}</Text>
               {c.state || billing.state ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(c.state || billing.state)}</Text> : null}
             </View>
           </View>
@@ -236,7 +236,7 @@ export default function CustomersScreen() {
             itemCount={customers ? customers.length : 0}
             searchPlaceholder={isDesktop ? "Search customers..." : "Search..."}
             primaryAction={perm.can('customer:create') && customerSegmentFilter !== 'doctor' ? {
-              label: 'New Customer',
+              label: 'New customer',
               icon: 'add',
               onPress: () => { setSelectedCust(null); setIsEditing(false); setAddVisible(true); }
             } : undefined}
@@ -244,7 +244,7 @@ export default function CustomersScreen() {
               <FilterDropdown
                 icon={activeTab === 'gst' ? 'business' : 'cash'}
                 iconColor={activeTab === 'gst' ? colors.primary : colors.warning}
-                label={activeTab === 'gst' ? (isDesktop ? 'GST Customers' : 'GST') : (isDesktop ? 'Cash / Unreg' : 'Cash')}
+                label={activeTab === 'gst' ? (isDesktop ? 'GST customers' : 'GST') : (isDesktop ? 'Cash / Unreg' : 'Cash')}
                 accessibilityLabel="Filter customers by registration type"
                 open={showFilterDropdown}
                 onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
@@ -256,8 +256,8 @@ export default function CustomersScreen() {
                 width={isDesktop ? 220 : 160}
                 maxHeight={200}
                 options={[
-                  { id: 'gst', label: 'GST Customers' },
-                  ...(canAccessCash ? [{ id: 'cash' as const, label: 'Cash / Unregistered' }] : []),
+                  { id: 'gst', label: 'GST customers' },
+                  ...(canAccessCash ? [{ id: 'cash' as const, label: 'Cash / unregistered' }] : []),
                 ]}
               />
             )}
@@ -295,7 +295,7 @@ export default function CustomersScreen() {
                       : customerSegmentFilter === 'doctor'
                         ? 'HCP profiles are created by medical representatives and appear here once onboarding is approved.'
                         : undefined
-                  } actionLabel={search.trim() ? 'Clear Search' : undefined} onAction={search.trim() ? () => setSearch('') : undefined} />
+                  } actionLabel={search.trim() ? 'Clear search' : undefined} onAction={search.trim() ? () => setSearch('') : undefined} />
                 }
               />
             </>

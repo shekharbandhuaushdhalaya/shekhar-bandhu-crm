@@ -64,11 +64,11 @@ export function TargetModal({
     <AppModal
       visible={visible}
       onClose={close}
-      title="Set Sales Target"
+      title="Set sales target"
       size="md"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: close },
-        { label: 'Save Target', variant: 'primary', onPress: save },
+        { label: 'Save target', variant: 'primary', onPress: save },
       ]}
     >
       {error ? <Text style={styles.modalError}>{error}</Text> : null}
@@ -84,10 +84,10 @@ export function TargetModal({
           placeholder="Select agent"
           searchable
         />
-        <FormField label="Target Amount (₹)" required>
+        <FormField label="Target amount (₹)" required>
           <TextInput value={amount} onChangeText={setAmount} placeholder="e.g. 100000" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
         </FormField>
-        <Text style={styles.periodNote}>Period: {monthLabel} {year}</Text>
+        <Text style={styles.captionMutedTop}>Period: {monthLabel} {year}</Text>
       </View>
     </AppModal>
   );

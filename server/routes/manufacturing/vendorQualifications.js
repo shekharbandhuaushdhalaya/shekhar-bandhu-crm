@@ -190,7 +190,7 @@ router.patch('/:id/verify', authorize('manufacturing:qcApprove'), idempotency, v
         verifiedAt: new Date(),
         verificationNotes
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!verified) {
       return res.status(409).json({ error: 'Supplier qualification was already verified or changed by another reviewer', code: 'SUPPLIER_QUALIFICATION_CONCURRENT_REVIEW' });

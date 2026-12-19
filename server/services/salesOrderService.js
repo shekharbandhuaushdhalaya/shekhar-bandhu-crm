@@ -8,6 +8,7 @@ const BatchProduction = require('../models/BatchProduction');
 const { generateAtomicDocumentNumber, getNextSequenceValue } = require('../utils/documentCounter');
 const { priceOrderItems, evaluateOrderApproval, money } = require('./salesPricingService');
 const { loadSalesOrderFulfillmentReadData } = require('./salesOrderFulfillmentReadService');
+const { assertDispatchAllowed } = require('./creditControlService');
 
 function salesOrderError(code, message, status = 400) {
   const error = new Error(message);
@@ -296,6 +297,11 @@ async function createDraftFulfillment(order, payload) {
     throw salesOrderError('ORDER_NOT_FULFILLABLE', `Order is ${order.status}`, 409);
   }
   if (!order.customerId) throw salesOrderError('ORDER_CUSTOMER_REQUIRED', 'Sales Order must be linked to a customer', 409);
+
+  const customer = await Customer.findOne({ _id: { $eq: order.customerId } });
+  if (customer) {
+    await assertDispatchAllowed({ customer, order, amount: Number(order.totalAmount || 0) });
+  }
 
   const warehouseId = payload.warehouseId || (order.warehouseId ? String(order.warehouseId) : '');
   if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId)) throw salesOrderError('INVALID_WAREHOUSE_ID', 'A valid fulfillment warehouse identifier is required');

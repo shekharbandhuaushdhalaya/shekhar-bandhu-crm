@@ -120,6 +120,7 @@ router.get('/:batchNo', authorize('inventory:view'), async (req, res) => {
     const searchRegex = new RegExp(rawBatchNo.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&'), 'i');
 
     // A. Query Sale Invoices containing this batch
+    // unbounded-ok: a batch trace must find every document carrying the batch
     const invoices = await Invoice.find({
       type: 'sale',
       isFinalized: true,
@@ -143,6 +144,7 @@ router.get('/:batchNo', authorize('inventory:view'), async (req, res) => {
     }
 
     // B. Query Dispatches containing this batch (if not already covered by Invoice)
+    // unbounded-ok: a batch trace must find every document carrying the batch
     const dispatches = await Dispatch.find({
       'items.batchNo': { $regex: searchRegex }
     }).lean();
@@ -168,6 +170,7 @@ router.get('/:batchNo', authorize('inventory:view'), async (req, res) => {
 
     // C. Query StockLedger for any direct stock movements OUT
     if (dispatchedTo.length === 0) {
+      // unbounded-ok: a batch trace must find every movement of the batch
       const ledgerOut = await StockLedger.find({
         batchNo: { $regex: searchRegex },
         type: 'OUT'

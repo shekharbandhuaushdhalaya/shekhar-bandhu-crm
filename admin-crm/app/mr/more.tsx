@@ -6,6 +6,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { useAuth } from '../../utils/auth';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
+import { Screen } from '../../components/Screen';
 
 export default function MrMore() {
   const { user, logout } = useAuth();
@@ -13,9 +14,9 @@ export default function MrMore() {
   const styles = useStyles(createStyles);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <Screen><ScrollView style={styles.flexFill} contentContainerStyle={styles.content}>
       <View style={styles.card}>
-        <Text style={styles.name}>{user?.name || 'Medical Representative'}</Text>
+        <Text style={styles.bodyStrong}>{user?.name || 'Medical representative'}</Text>
         <Text style={styles.meta}>{user?.email || ''}</Text>
       </View>
 
@@ -29,7 +30,7 @@ export default function MrMore() {
         <Ionicons name="log-out-outline" size={20} color={colors.danger} />
         <Text style={[styles.rowLabel, { color: colors.danger }]}>Sign out</Text>
       </TouchableOpacity>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 }
 

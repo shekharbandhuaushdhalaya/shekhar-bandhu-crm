@@ -225,7 +225,7 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
     <AppModal
       visible
       onClose={onClose}
-      title={invoiceToEdit ? 'Edit Sale Quotation' : 'New Sale Quotation'}
+      title={invoiceToEdit ? 'Edit sale quotation' : 'New sale quotation'}
       size="full"
       keyboardAvoiding
       bodyPadding="normal"
@@ -247,7 +247,7 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
               }}
             />
           )}
-          <FormField label="Quotation Number">
+          <FormField label="Quotation number">
             <InputShell icon="barcode-outline" readOnly value={invoiceToEdit ? quotationNo : "Auto-generated on Save"} editable={false} />
           </FormField>
 
@@ -262,7 +262,7 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
           </View>
 
           {/* Source Warehouse Selection */}
-          <FormField label="Source Warehouse" required layer={1020}>
+          <FormField label="Source warehouse" required layer={1020}>
             <SearchableSelect
               icon="business-outline"
               value={warehouseId}
@@ -273,7 +273,7 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
               }}
               open={showWarehouseDropdown}
               onToggleOpen={setShowWarehouseDropdown}
-              placeholder="Select Source Warehouse..."
+              placeholder="Select source warehouse..."
               accessibilityLabel="Source Warehouse"
               options={warehouses.map(w => ({
                 value: w._id,
@@ -284,7 +284,7 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
           </FormField>
 
           {/* Party Name Customer Search Input Selector */}
-          <FormField label="Party Name (Customer/Vendor)" required layer={1010}>
+          <FormField label="Party name (customer/vendor)" required layer={1010}>
             <SearchableSelect
               icon="person-outline"
               options={filteredCustomers.map(c => ({
@@ -310,12 +310,12 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
           </FormField>
 
           {/* Billing Address Input */}
-          <FormField label="Billing Address (Party Address)">
+          <FormField label="Billing address (party address)">
             <InputShell icon="location-outline" placeholder="Enter billing address..." placeholderTextColor={colors.text.muted} value={partyAddress} onChangeText={setPartyAddress} multiline />
           </FormField>
 
           {/* Shipping Address Input */}
-          <FormField label="Shipping Address">
+          <FormField label="Shipping address">
             <InputShell icon="bus-outline" placeholder="Enter shipping address..." placeholderTextColor={colors.text.muted} value={shippingAddress} onChangeText={setShippingAddress} multiline />
           </FormField>
 
@@ -331,12 +331,12 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
             <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.sm }]}>
               <View style={styles.previewRow}>
                 <Text style={styles.previewLabel}>Total Base Value:</Text>
-                <Money value={totalBase} style={styles.previewValue} />
+                <Money value={totalBase} style={styles.bodySmStrong} />
               </View>
               {freightVal > 0 && (
                 <View style={styles.previewRow}>
                   <Text style={styles.previewLabel}>Freight Added:</Text>
-                  <Money value={freightVal} style={styles.previewValue} />
+                  <Money value={freightVal} style={styles.bodySmStrong} />
                 </View>
               )}
               {isIntraState ? (

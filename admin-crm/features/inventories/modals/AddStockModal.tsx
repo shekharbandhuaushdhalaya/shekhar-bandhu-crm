@@ -107,14 +107,14 @@ const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, product
     <ModalFormDialog
       visible={visible}
       onClose={onClose}
-      title="Add Stock (IN)"
+      title="Add stock (IN)"
       size="lg"
       busy={loading}
       error={error}
       fields={[
         {
           key: 'warehouse',
-          label: 'Destination Warehouse',
+          label: 'Destination warehouse',
           required: true,
           layer: 1010,
           control: (
@@ -134,7 +134,7 @@ const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, product
                   setShowVendorDropdown(false);
                 }
               }}
-              placeholder="Select Warehouse"
+              placeholder="Select warehouse"
               accessibilityLabel="Destination warehouse"
               maxHeight={150}
               options={warehouses.map(w => ({ value: w._id, label: w.name }))}
@@ -143,7 +143,7 @@ const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, product
         },
         {
           key: 'product',
-          label: 'Select Product',
+          label: 'Select product',
           required: true,
           layer: 1000,
           control: (
@@ -184,7 +184,7 @@ const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, product
         },
         {
           key: 'vendor',
-          label: 'Select Vendor',
+          label: 'Select vendor',
           layer: 990,
           control: (
             <>
@@ -223,7 +223,7 @@ const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, product
         },
         {
           key: 'qty',
-          label: 'Quantity (Pcs)',
+          label: 'Quantity (pcs)',
           required: true,
           control: <InputShell placeholder="e.g. 500" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qtyBoxes} onChangeText={setQtyBoxes} />,
         },
@@ -235,7 +235,7 @@ const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, product
         },
         {
           key: 'mfgDate',
-          label: 'Mfg Date (Optional)',
+          label: 'Mfg date (optional)',
           control: Platform.OS === 'web' ? React.createElement('input', {
             type: 'date',
             value: mfgDate,
@@ -245,7 +245,7 @@ const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, product
         },
         {
           key: 'expiryDate',
-          label: 'Expiry Date (Optional)',
+          label: 'Expiry date (optional)',
           control: Platform.OS === 'web' ? React.createElement('input', {
             type: 'date',
             value: expiryDate,
@@ -255,7 +255,7 @@ const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, product
         },
         {
           key: 'date',
-          label: 'Date (Optional backdating)',
+          label: 'Date (optional backdating)',
           control: Platform.OS === 'web' ? React.createElement('input', {
             type: 'date',
             value: date,
@@ -265,7 +265,7 @@ const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, product
         },
         {
           key: 'reference',
-          label: 'Reference (Challan # / Invoice #)',
+          label: 'Reference (challan # / invoice #)',
           control: <InputShell placeholder="e.g. DC-2026-88" placeholderTextColor={colors.text.muted} value={reference} onChangeText={setReference} />,
         },
         {

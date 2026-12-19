@@ -13,7 +13,7 @@ const MOBILE_TAB_CONFIG: readonly MobileTabConfig[] = [
   { name: 'index', label: 'Dashboard', outline: 'grid-outline', filled: 'grid' },
   { name: 'orders', label: 'Orders', outline: 'cart-outline', filled: 'cart' },
   { name: 'sales-workspace', label: 'Sales', outline: 'options-outline', filled: 'options' },
-  { name: 'mr-my-day', label: 'My Day', outline: 'today-outline', filled: 'today', permission: 'mr:view' },
+  { name: 'mr-my-day', label: 'My day', outline: 'today-outline', filled: 'today', permission: 'mr:view' },
 ] as const;
 
 export function MobileTabBar({ state, navigation, onMore, permissions }: BottomTabBarProps & {

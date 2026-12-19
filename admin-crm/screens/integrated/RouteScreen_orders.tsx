@@ -24,8 +24,12 @@ import { FormField } from '../../components/FormField';
 import { InlineAlert } from '../../components/InlineAlert'
 import { Money } from '../../components/Money';
 import { messageOf } from '../../utils/errorMessage';
+import { label } from '../../constants/creditControl';
+import { useConfirm } from '../../utils/ConfirmContext';
 import { OrderDetailDrawer } from '../../features/orders/OrderDetailDrawer';
 import { createStyles } from '../../features/orders/orderStyles';
+import { Screen } from '../../components/Screen';
+import { RowActionMenu } from '../../components/RowActionMenu';
 
 const ORDER_FILTERS = ['all', 'pending', 'processing', 'shipped', 'delivered'] as const;
 type OrderFilter = (typeof ORDER_FILTERS)[number];
@@ -68,6 +72,7 @@ export default function OrdersScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { showToast } = useToast();
+  const { confirm } = useConfirm();
   const router = useRouter();
 
   const handleCreateChallan = (order: Order) => {
@@ -107,6 +112,29 @@ export default function OrdersScreen() {
       sub3.remove();
     };
   }, [refreshOrders]);
+
+  const handleAskForRelease = (order: Order) => {
+    confirm({
+      title: label('confirmTitle'),
+      description: label('confirmBody'),
+      confirmLabel: label('confirmAction'),
+      iconName: 'lock-open-outline',
+      onConfirm: async () => {
+        try {
+          await api.requestJson(`/orders/${order._id}/credit-release`, {
+            method: 'POST',
+            headers: { 'Idempotency-Key': `ui-credit-release-${order._id}` },
+            body: JSON.stringify({}),
+          });
+          showToast(label('asked'), 'success');
+          setSelectedOrder(null);
+          await list.refresh();
+        } catch (err) {
+          showToast(messageOf(err, label('failed')), 'error');
+        }
+      },
+    });
+  };
 
   const handleUpdateStatus = async (id: string, newStatus: 'pending' | 'processing') => {
     setActionLoading(id);
@@ -202,7 +230,7 @@ export default function OrdersScreen() {
   const columns: Column<Order>[] = [
     {
       key: 'orderId',
-      title: 'Order & Date',
+      title: 'Order & date',
       width: 140,
       render: (o) => (
         <View style={styles.cellCenterTight}>
@@ -217,7 +245,7 @@ export default function OrdersScreen() {
       flex: 2,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Text style={styles.primaryText} numberOfLines={1}>{o.name}</Text>
+          <Text style={styles.bodySmStrong} numberOfLines={1}>{o.name}</Text>
           <Text style={styles.subText} numberOfLines={1}>Phone: {o.phone}</Text>
         </View>
       )
@@ -230,7 +258,7 @@ export default function OrdersScreen() {
       hideOnMobile: true,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Text style={styles.primaryText}>{o.items.length} {o.items.length === 1 ? 'Item' : 'Items'}</Text>
+          <Text style={styles.bodySmStrong}>{o.items.length} {o.items.length === 1 ? 'Item' : 'Items'}</Text>
           <Text style={styles.subText} numberOfLines={1}>{o.items.map(i => i.name).join(', ')}</Text>
         </View>
       )
@@ -241,7 +269,7 @@ export default function OrdersScreen() {
       width: 120,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Money value={(o.totalAmount || 0)} compact style={[styles.primaryText, { color: colors.success, ...Semibold }]} />
+          <Money value={(o.totalAmount || 0)} compact style={[styles.bodySmStrong, { color: colors.success, ...Semibold }]} />
         </View>
       )
     },
@@ -257,8 +285,8 @@ export default function OrdersScreen() {
     },
     {
       key: 'action',
-      title: 'Action',
-      width: 200,
+      title: 'Actions',
+      width: 150,
       render: (o) => (
         <View style={styles.cellRowStart}>
           <TouchableOpacity
@@ -269,37 +297,26 @@ export default function OrdersScreen() {
             <Text style={[styles.actionPillText, { color: colors.primary }]}>View</Text>
           </TouchableOpacity>
 
-          {o.status === 'pending' && (
-            <TouchableOpacity
-              style={[styles.actionPillBtn, { backgroundColor: colors.bg.secondary, borderColor: colors.warning }]}
-              onPress={() => handleUpdateStatus(o._id, 'processing')}
-            >
-              <Ionicons name="cog-outline" size={13} color={colors.warning} />
-              <Text style={[styles.actionPillText, { color: colors.warning }]}>Process</Text>
-            </TouchableOpacity>
-          )}
-
-          {o.hasChallan ? (
-            <View style={[styles.actionPillBtn, { backgroundColor: colors.bg.secondary, borderColor: colors.border, maxWidth: 110 }]}>
-              <Ionicons name="checkmark-done" size={13} color={colors.text.muted} />
-              <Text style={[styles.actionPillText, { color: colors.text.muted, flexShrink: 1 }]} numberOfLines={1} ellipsizeMode="tail">{o.challanNo || 'Challan'}</Text>
-            </View>
-          ) : (
-            <TouchableOpacity
-              style={[styles.actionPillBtn, { backgroundColor: colors.infoLight, borderColor: colors.info }]}
-              onPress={() => handleCreateChallan(o)}
-            >
-              <Ionicons name="document-attach-outline" size={13} color={colors.info} />
-              <Text style={[styles.actionPillText, { color: colors.info }]}>Challan</Text>
-            </TouchableOpacity>
-          )}
+          <RowActionMenu
+            title={`Order #${o._id.slice(-6)}`}
+            subtitle={o.name}
+            accessibilityLabel={`Actions for order #${o._id.slice(-6)}`}
+            actions={[
+              ...(o.status === 'pending'
+                ? [{ key: 'process', label: 'Start processing', icon: 'cog-outline' as const, onPress: () => handleUpdateStatus(o._id, 'processing') }]
+                : []),
+              o.hasChallan
+                ? { key: 'challan', label: 'Challan created', hint: o.challanNo || undefined, icon: 'checkmark-done' as const, disabled: true, onPress: () => {} }
+                : { key: 'challan', label: 'Create challan', icon: 'document-attach-outline' as const, onPress: () => handleCreateChallan(o) },
+            ]}
+          />
         </View>
       )
     }
   ];
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       {/* Integrated Search & Filter Header */}
       <ListToolbar
@@ -329,8 +346,7 @@ export default function OrdersScreen() {
           columns={columns}
           keyExtractor={(item, index) => item._id || String(index)}
           minWidth={1100}
-          embedded
-          containerStyle={{ flex: 1, height: '100%' }}
+          containerStyle={{ flex: 1 }}
           onRowPress={o => setSelectedOrder(o)}
           rowStyle={o => {
             const tone = getStatusTone(o.status);
@@ -351,7 +367,7 @@ export default function OrdersScreen() {
             <EmptyState 
               title={search ? <>No orders found for "{search}"</> : <>No orders found</>} 
               message={!search ? <>{activeTab === 'all' ? 'No B2B orders have been placed yet.' : `No orders with status "${activeTab}" found.`}</> : undefined}
-              actionLabel={search ? 'Clear Search' : undefined}
+              actionLabel={search ? 'Clear search' : undefined}
               onAction={search ? () => setSearch('') : undefined}
             />
           }
@@ -366,6 +382,7 @@ export default function OrdersScreen() {
           onCreateChallan={handleCreateChallan}
           onUpdateStatus={handleUpdateStatus}
           onCreateInvoice={() => setSelectedOrder(null)}
+          onAskForRelease={handleAskForRelease}
         />
       )}
 
@@ -377,29 +394,29 @@ export default function OrdersScreen() {
         size="md"
         footer={[
           { label: 'Cancel', onPress: () => setEditingOrder(null), variant: 'secondary' },
-          { label: 'Save Changes', onPress: handleSaveEdit, variant: 'primary', loading: savingEdit },
+          { label: 'Save changes', onPress: handleSaveEdit, variant: 'primary', loading: savingEdit },
         ]}
       >
         <View>
-            <Text style={styles.sectionHeaderTitle}>Customer Contact Info</Text>
+            <Text style={styles.sectionHeaderTitle}>Customer contact info</Text>
 
             <View style={styles.formGroup}>
-              <FormField label="Customer Name">
+              <FormField label="Customer name">
                 <TextInput
                   value={editName}
                   onChangeText={setEditName}
-                  placeholder="Customer Name"
+                  placeholder="Customer name"
                   placeholderTextColor={colors.text.muted}
                 />
               </FormField>
             </View>
 
             <View style={styles.formGroup}>
-              <FormField label="Phone Number">
+              <FormField label="Phone number">
                 <TextInput
                   value={editPhone}
                   onChangeText={setEditPhone}
-                  placeholder="Phone Number"
+                  placeholder="Phone number"
                   placeholderTextColor={colors.text.muted}
                   keyboardType="phone-pad"
                 />
@@ -407,7 +424,7 @@ export default function OrdersScreen() {
             </View>
 
             <View style={styles.formGroup}>
-              <FormField label="Email Address">
+              <FormField label="Email address">
                 <TextInput
                   value={editEmail}
                   onChangeText={setEditEmail}
@@ -420,11 +437,11 @@ export default function OrdersScreen() {
             </View>
 
             <View style={styles.formGroup}>
-              <FormField label="Shipping Address">
+              <FormField label="Shipping address">
                 <TextInput
                   style={styles.notesArea}                  value={editAddress}
                   onChangeText={setEditAddress}
-                  placeholder="Shipping Address"
+                  placeholder="Shipping address"
                   placeholderTextColor={colors.text.muted}
                   multiline
                 />
@@ -434,7 +451,7 @@ export default function OrdersScreen() {
             <Text style={[styles.sectionHeaderTitle, { marginTop: Spacing.md }]}>Courier &amp; Delivery Tracking</Text>
 
             <View style={styles.formGroup}>
-              <FormField label="Courier Service Name">
+              <FormField label="Courier service name">
                 <TextInput
                   value={editCourierName}
                   onChangeText={setEditCourierName}
@@ -445,18 +462,18 @@ export default function OrdersScreen() {
             </View>
 
             <View style={styles.formGroup}>
-              <FormField label="Tracking ID / AWB Number">
+              <FormField label="Tracking ID / AWB number">
                 <TextInput
                   value={editTrackingId}
                   onChangeText={setEditTrackingId}
-                  placeholder="AWB Tracking Number"
+                  placeholder="AWB tracking number"
                   placeholderTextColor={colors.text.muted}
                 />
               </FormField>
             </View>
 
             <View style={styles.formGroup}>
-              <FormField label="Courier Tracking URL Link">
+              <FormField label="Courier tracking URL link">
                 <TextInput
                   value={editCourierLink}
                   onChangeText={setEditCourierLink}
@@ -469,7 +486,7 @@ export default function OrdersScreen() {
             </View>
 
             <View style={styles.formGroup}>
-              <FormField label="Internal Admin Notes">
+              <FormField label="Internal admin notes">
                 <TextInput
                   style={styles.notesArea}                  value={editAdminNotes}
                   onChangeText={setEditAdminNotes}
@@ -481,6 +498,6 @@ export default function OrdersScreen() {
             </View>
         </View>
       </AppModal>
-    </View>
+    </Screen>
   );
 }

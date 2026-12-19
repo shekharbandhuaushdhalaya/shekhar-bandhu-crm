@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppModal } from '../../../components/AppModal';
 import { StatusPill } from '../../../components/WorkspacePrimitives';
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
+import { FilterChipGroup, type FilterChipOption } from '../../../components/FilterChip';
 import { AppText as Text } from '../../../components/AppText';
 import { api, BatchProduction, ProductQualitySpecification } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
@@ -16,6 +16,11 @@ import { useLatestRef } from '../../../utils/useLatestRef';
 
 type TestValue = { result: string; status: 'pass' | 'fail'; remarks: string };
 interface Props { visible: boolean; batch: BatchProduction | null; onClose: () => void; onCompleted: () => void; }
+
+const PASS_FAIL_OPTIONS: FilterChipOption<'pass' | 'fail'>[] = [
+  { id: 'pass', label: 'Pass', tone: 'success' },
+  { id: 'fail', label: 'Fail', tone: 'danger' },
+];
 
 export default function FinishedProductQcModal({ visible, batch, onClose, onCompleted }: Props) {
   const { colors } = useTheme();
@@ -151,11 +156,13 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
             <>
               {!pinned ? <>
                 <Text style={styles.fieldLabel}>Approved product-specific quality specification</Text>
-                <View style={styles.row}>
-                  {specifications.map(spec => <TouchableOpacity key={spec._id} onPress={() => setSelectedSpecId(spec._id)} style={[styles.choice, selectedSpecId === spec._id && styles.choiceSelected]}>
-                    <Text style={styles.choiceText}>v{spec.specificationVersion} · {spec.pharmacopoeialStandard}</Text>
-                  </TouchableOpacity>)}
-                </View>
+                <FilterChipGroup
+                  options={specifications.map(spec => ({ id: String(spec._id), label: `v${spec.specificationVersion} · ${spec.pharmacopoeialStandard}` }))}
+                  selectedIds={[String(selectedSpecId ?? '')]}
+                  onSelect={setSelectedSpecId}
+                  size="sm"
+                  accessibilityLabel="Approved specification"
+                />
               </> : <Text style={styles.muted}>Pinned approved specification: {specification?.specificationVersion || batch?.qcSpecificationVersion || 'Loading…'}</Text>}
               {!specifications.length ? <Text style={styles.error}>No approved product-specific QC specification is available. Create and independently approve one in GMP & Compliance before recording results.</Text> : null}
               {specification ? (specification.tests || []).map((test) => {
@@ -172,10 +179,13 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
                   {editable ? <>
                     <TextInput value={value.result} onChangeText={next => updateValue(test.code, 'result', next)} placeholder="Actual observed result" placeholderTextColor={colors.text.muted} style={styles.input} />
                     <TextInput value={value.remarks} onChangeText={next => updateValue(test.code, 'remarks', next)} placeholder="Analyst remarks (optional)" placeholderTextColor={colors.text.muted} style={styles.input} />
-                    <View style={styles.row}>
-                      <TouchableOpacity onPress={() => updateValue(test.code, 'status', 'pass')} style={[styles.choice, value.status === 'pass' && styles.passSelected]}><Text style={styles.choiceText}>Pass</Text></TouchableOpacity>
-                      <TouchableOpacity onPress={() => updateValue(test.code, 'status', 'fail')} style={[styles.choice, value.status === 'fail' && styles.failSelected]}><Text style={styles.choiceText}>Fail</Text></TouchableOpacity>
-                    </View>
+                    <FilterChipGroup
+                      options={PASS_FAIL_OPTIONS}
+                      selectedIds={[value.status]}
+                      onSelect={next => updateValue(test.code, 'status', next)}
+                      size="sm"
+                      accessibilityLabel={`Result for ${test.name}`}
+                    />
                   </> : null}
                 </View>;
               }) : null}
@@ -192,7 +202,7 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
           </> : null}
 
           {mode === 'release' ? <>
-            <StatusPill label="QC approved · Market release pending" tone="success" />
+            <StatusPill label="QC approved · market release pending" tone="success" />
             <Text style={styles.muted}>QC analyst: {analystName} · QA approver: {batch?.qcApprovedByName || '—'}</Text>
             <Text style={styles.muted}>Market release rechecks BMR approval, line clearance, retention samples, packaging reconciliation, material genealogy and closed QC CAPAs. This action is separately authorised.</Text>
             {sameAnalyst ? <Text style={styles.error}>The QC analyst cannot release the same batch.</Text> : null}
@@ -208,7 +218,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  fieldLabel: { ...Typography.caption, color: colors.text.secondary },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
-  choiceSelected: { borderColor: colors.primary },
   passSelected: { borderColor: colors.success },
   failSelected: { borderColor: colors.danger },
     testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },

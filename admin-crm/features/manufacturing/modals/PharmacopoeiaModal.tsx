@@ -138,18 +138,18 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Ayurvedic Pharmacopoeia Library (API / AFI)"
-      subtitle="Official Ayurvedic Ingredients Master Monograph Database & Verification Review"
+      title="Ayurvedic Pharmacopoeia library (API / AFI)"
+      subtitle="Official Ayurvedic ingredients master monograph database & verification review"
       size="lg"
       bodyPadding="tight"
       bodyStyle={styles.phStack}
-      footer={[{ label: 'Close Library', onPress: onClose }]}
+      footer={[{ label: 'Close library', onPress: onClose }]}
       toolbar={(
         <>
           <WorkspaceTabs
             tabs={[
-              { id: 'all', label: 'All Monograph Database' },
-              { id: 'unverified', label: 'Pending Review', badge: unverifiedCount },
+              { id: 'all', label: 'All monograph database' },
+              { id: 'unverified', label: 'Pending review', badge: unverifiedCount },
             ]}
             value={viewTab}
             onChange={setViewTab}
@@ -159,7 +159,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
           {viewTab === 'all' && (
             <View style={styles.phBanner}>
               <View style={styles.phBannerBody}>
-                <Text style={styles.phBannerTitle}>Bulk Import Ayurvedic Ingredients</Text>
+                <Text style={styles.phBannerTitle}>Bulk import ayurvedic ingredients</Text>
                 <Text style={styles.phBannerText}>
                   Instantly populate your Raw Materials Master with all standard Ayurvedic herbs, oils & Rasa Shastra minerals.
                 </Text>
@@ -177,7 +177,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                   <Ionicons name="cloud-download-outline" size={16} color={colors.onPrimary} />
                 )}
                 <Text style={styles.phActionTextPrimary}>
-                  {importingAll ? 'Importing All...' : 'Import All Monograph Ingredients'}
+                  {importingAll ? 'Importing all...' : 'Import all monograph ingredients'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -189,6 +189,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
               <TextInput
                 style={styles.phSearchInput}
                 placeholder="Search Ayurvedic name, botanical binomial, or monograph ref..."
+                accessibilityLabel="Search Ayurvedic name, botanical name or monograph reference"
                 placeholderTextColor={colors.text.muted}
                 value={search}
                 onChangeText={setSearch}
@@ -213,7 +214,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 {['all', 'API', 'AFI'].map(std => (
                   <FilterChip
                     key={std}
-                    label={std === 'all' ? 'All Standards' : std}
+                    label={std === 'all' ? 'All standards' : std}
                     selected={selectedStandard === std}
                     onPress={() => setSelectedStandard(std)}
                   />
@@ -276,10 +277,10 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
 
                 <View style={styles.phActions}>
                   {m.verified === false && (
-                    <WorkspaceButton label="Approve & Verify" onPress={() => handleVerify(m)} variant="primary" icon="checkmark-circle-outline" disabled={verifyingId === m._id} />
+                    <WorkspaceButton label="Approve & verify" onPress={() => handleVerify(m)} variant="primary" icon="checkmark-circle-outline" disabled={verifyingId === m._id} />
                   )}
 
-                  <WorkspaceButton label="Import to Raw Materials" onPress={() => handleImportSingle(m)} variant="tint" color={colors.success} icon="add-circle-outline" disabled={importingId === m._id} />
+                  <WorkspaceButton label="Import to raw materials" onPress={() => handleImportSingle(m)} variant="tint" color={colors.success} icon="add-circle-outline" disabled={importingId === m._id} />
                 </View>
               </View>
 

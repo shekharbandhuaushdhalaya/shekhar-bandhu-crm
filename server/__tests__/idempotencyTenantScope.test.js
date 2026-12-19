@@ -103,7 +103,7 @@ describe('tenant-scoped idempotency', () => {
     expect(IdempotencyKey.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'stale-record', status: 'processing' },
       { $set: { status: 'needs_review', needsReviewAt: expect.any(Date) } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     expect(res.status).toHaveBeenCalledWith(409);
     expect(res.body.code).toBe('IDEMPOTENCY_OUTCOME_UNKNOWN');

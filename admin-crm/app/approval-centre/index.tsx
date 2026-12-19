@@ -17,6 +17,7 @@ import { LightColors, Radius, Spacing, Typography, withAlpha, Semibold } from '.
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
+import { Screen } from '../../components/Screen';
 
 type Queue = {
   title: string;
@@ -38,6 +39,8 @@ const QUEUES: Queue[] = [
   { title: 'Manufacturing and BMR sign-offs', description: 'Open production plans, batch records, QC checkpoints and release controls.', route: '/manufacturing', permission: 'manufacturing:approveBmr', icon: 'hammer-outline', group: 'Quality & Manufacturing' },
   { title: 'Sales returns and disposition', description: 'Review return drafts, physical receipt, quality disposition and posting status.', route: '/sales-returns', permission: 'quality:approve', countKey: 'salesReturns', icon: 'return-up-back-outline', group: 'Sales & Finance' },
   { title: 'Bank statement verification', description: 'Verify each statement line against an existing posted ledger payment or record a reasoned exception.', route: '/payments', permission: 'payment:create', countKey: 'bankVerification', icon: 'wallet-outline', group: 'Sales & Finance' },
+  { title: 'Decision inbox', description: 'Every request the engine holds, whatever raised it: reorders, payment runs, credit releases, write-offs.', route: '/approval-centre/decisions', permission: 'decision:view', icon: 'file-tray-full-outline', group: 'Governance' },
+  { title: 'Stock write-offs', description: 'Expiring lots awaiting a decision, and approved write-offs still sitting on the books.', route: '/approval-centre/write-offs', permission: 'inventory:view', icon: 'trash-outline', group: 'Governance' },
   { title: 'Approval policies', description: 'Who approves what by value, when a request approves itself, and when it escalates.', route: '/approval-centre/policies', permission: 'decision:view', icon: 'options-outline', group: 'Governance' },
   { title: 'Quality, CAPA and compliance', description: 'Review controlled quality records, deviations, CAPA and compliance evidence.', route: '/compliance', permission: 'quality:approve', icon: 'shield-checkmark-outline', group: 'Quality & Manufacturing' },
 ];
@@ -100,8 +103,8 @@ export default function ApprovalCentreScreen() {
   const groups = Array.from(new Set(visibleQueues.map(queue => queue.group)));
 
   return (
-    <View style={styles.screen}>
-      <PageHeader title="Approval Centre" showTitle subtitle="One starting point for controlled reviews across business workspaces." />
+    <Screen>
+      <PageHeader title="Approval centre" showTitle subtitle="One starting point for controlled reviews across business workspaces." />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.notice}>
           <Ionicons name="information-circle-outline" size={19} color={colors.primary} />
@@ -190,7 +193,7 @@ export default function ApprovalCentreScreen() {
           { label: pending?.action.label || 'Confirm', onPress: submitDecision, primary: true, variant: pending?.action.key === 'reject' ? 'danger' : 'primary', loading: submitting, disabled: submitting },
         ]}
       />
-    </View>
+    </Screen>
   );
 }
 

@@ -21,6 +21,9 @@
       "name": "auth"
     },
     {
+      "name": "automation"
+    },
+    {
       "name": "bank-reconciliations"
     },
     {
@@ -653,7 +656,7 @@
         "tags": [
           "analytics"
         ],
-        "summary": "Ageing analysis for B2B customer sales invoices",
+        "summary": "retired; use /api/payments/ageing",
         "responses": {
           "200": {
             "description": "OK"
@@ -725,6 +728,48 @@
             "description": "OK"
           }
         }
+      }
+    },
+    "/automation/rules": {
+      "get": {
+        "tags": [
+          "automation"
+        ],
+        "summary": "GET /automation/rules",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:view"
+      }
+    },
+    "/automation/rules/:type": {
+      "patch": {
+        "tags": [
+          "automation"
+        ],
+        "summary": "PATCH /automation/rules/:type",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:manage"
+      }
+    },
+    "/automation/rules/:type/run": {
+      "post": {
+        "tags": [
+          "automation"
+        ],
+        "summary": "Manual run, so an owner can see what a rule would raise before turning it on.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:manage"
       }
     },
     "/bank-reconciliations": {
@@ -1719,6 +1764,20 @@
         "x-permission": "decision:view"
       }
     },
+    "/decisions/:id/cancel": {
+      "post": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "is cancelled with a reason, and the log keeps the reason; a decided one keeps its signature.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:manage"
+      }
+    },
     "/decisions/:id/decide": {
       "post": {
         "tags": [
@@ -1731,6 +1790,34 @@
           }
         },
         "x-permission": "decision:approve"
+      }
+    },
+    "/decisions/:id/dispose": {
+      "post": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "request that takes it off the lot, and it only accepts the lot the approval named.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/decisions/auto-approved/summary": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "only safe if somebody can read back what crossed it.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:view"
       }
     },
     "/decisions/policies": {
@@ -1771,6 +1858,20 @@
           }
         },
         "x-permission": "decision:manage"
+      }
+    },
+    "/decisions/policies/effective": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "GET /decisions/policies/effective",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:view"
       }
     },
     "/dispatches": {
@@ -2031,6 +2132,20 @@
           "drug-licenses"
         ],
         "summary": "Register a drug license",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/drug-licenses/:id": {
+      "patch": {
+        "tags": [
+          "drug-licenses"
+        ],
+        "summary": "A renewal is the same edit as any other: the expiry moves, and the status follows.",
         "responses": {
           "200": {
             "description": "OK"
@@ -2547,6 +2662,62 @@
           }
         },
         "x-permission": "inventory:view"
+      }
+    },
+    "/inventory/reconciliation/run": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "drift. Nothing is repaired.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/inventory/reconciliation/runs": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "list, not an export.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory/stock-level-audit": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Which unit is Product.stockLevel actually in? Read-only, per product, with the evidence.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory/stock-level-audit/repair": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Rewrites the cache from the lots, in pieces. Dry run unless `apply` is true.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
       }
     },
     "/inventory/transfers": {
@@ -3916,6 +4087,20 @@
           }
         },
         "x-permission": "order:cancel"
+      }
+    },
+    "/orders/:id/credit-release": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "POST /orders/:id/credit-release",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:edit"
       }
     },
     "/orders/:id/invoice": {

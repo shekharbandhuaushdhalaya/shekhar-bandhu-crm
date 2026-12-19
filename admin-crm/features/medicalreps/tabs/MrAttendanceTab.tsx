@@ -169,20 +169,20 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
             })}
 
             {attendanceLogs.length === 0 && !activityErrors.attendance && (
-              <EmptyState title={<>No Attendance Records</>} message={<>Selected MR has not submitted any field check-ins yet.</>} />
+              <EmptyState title={<>No attendance records</>} message={<>Selected MR has not submitted any field check-ins yet.</>} />
             )}
           </View>
           {activityLoadingMore ? <WorkspaceLoading title="Loading more attendance…" /> : null}
         </ScrollView>
       ) : (
-        <EmptyState title={<>Select a Medical Representative</>} message={<>Choose an MR from the chips above to inspect field attendance.</>} />
+        <EmptyState title={<>Select a Medical representative</>} message={<>Choose an MR from the chips above to inspect field attendance.</>} />
       )}
 
       {/* Modal: Field Check-In */}
       <AppModal
         visible={checkInModal}
         onClose={() => setCheckInModal(false)}
-        title="Record Field Check-In"
+        title="Record field check-In"
         size="md"
         bodyPadding="normal"
         footer={[
@@ -200,7 +200,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                   : 'Acquiring device GPS location...'}
               </Text>
             </View>
-            <TouchableOpacity onPress={async () => {
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh GPS location" onPress={async () => {
               const coords = await fetchGpsLocation();
               if (coords.latitude && coords.longitude) {
                 setCheckInForm(prev => ({ ...prev, latitude: coords.latitude, longitude: coords.longitude }));
@@ -225,7 +225,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
       <AppModal
         visible={checkOutModal}
         onClose={() => setCheckOutModal(false)}
-        title="Record Field Check-Out"
+        title="Record field check-Out"
         size="md"
         bodyPadding="normal"
         footer={[
@@ -243,7 +243,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                   : 'Acquiring device GPS location...'}
               </Text>
             </View>
-            <TouchableOpacity onPress={async () => {
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh GPS location" onPress={async () => {
               const coords = await fetchGpsLocation();
               if (coords.latitude && coords.longitude) {
                 setCheckOutForm(prev => ({ ...prev, latitude: coords.latitude, longitude: coords.longitude }));
@@ -255,7 +255,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
           </View>
 
           <View style={styles.formField}>
-            <Text style={styles.fieldLabelText}>End Location</Text>
+            <Text style={styles.fieldLabelText}>End location</Text>
             <TextInput style={styles.fieldInput} value={checkOutForm.location} onChangeText={v => setCheckOutForm({ ...checkOutForm, location: v })} placeholder="e.g. Home Base" placeholderTextColor={colors.text.muted} />
           </View>
           <View style={styles.formField}>

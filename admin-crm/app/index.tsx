@@ -20,7 +20,6 @@ import { sumPartyBalances } from '../utils/dashboardFinancials';
 import { messageOf } from '../utils/errorMessage';
 import { MetricTile, QuickActionGrid, Panel, WorkspaceLoading, WorkspaceTabs, WorkspaceTransition, WorkspaceButton } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
-import DashboardPulseMetric from './../components/dashboard/DashboardPulseMetric';
 import { LowStockAlerts, ExpiryAlerts } from './../components/dashboard/DashboardOverviewWidgets';
 import { MonthlySalesWidget } from './../components/dashboard/DashboardFinancialWidgets';
 const FullMrAnalyticsTab = lazy(() => import('../features/dashboard/FullMrAnalyticsTab'));
@@ -253,7 +252,7 @@ export default function DashboardScreen() {
     [allSales, allPurchases, allCreditNotes, salesDateRange]
   );
   const grossProfit = financialSummary.grossProfit;
-  const salesPeriodLabel = salesDateRange === 'thisMonth' ? 'This Month' : salesDateRange === 'lastMonth' ? 'Last Month' : 'This Quarter';
+  const salesPeriodLabel = salesDateRange === 'thisMonth' ? 'this month' : salesDateRange === 'lastMonth' ? 'last month' : 'this quarter';
   const greetingName = user?.name?.split(' ')[0] || 'Team';
   const todayLabel = formatDate(new Date(), 'longWeekday');
 
@@ -310,62 +309,43 @@ export default function DashboardScreen() {
               </Panel>
             ) : null}
             {canViewReports && canViewInvoices ? (
-              <View style={styles.wrapRowCentered}>
-                <Text style={styles.captionColorSecondaryFontWeight600}>Financial period (sales & payments):</Text>
-                {([
-                  { id: 'thisMonth', label: 'This Month' },
-                  { id: 'lastMonth', label: 'Last Month' },
-                  { id: 'thisQuarter', label: 'This Quarter' },
-                ] as { id: DashboardDateRange; label: string }[]).map((option) => (
-                  <FilterChip
-                    key={option.id}
-                    label={option.label}
-                    selected={salesDateRange === option.id}
-                    onPress={() => setSalesDateRange(option.id)}
-                    accessibilityLabel={`${option.label} sales performance window`}
-                  />
-                ))}
+              <View style={styles.sectionHeaderRow}>
+                <Text style={styles.periodTitle}>Sales & payments this period</Text>
+                <View style={styles.chipRow}>
+                  {([
+                    { id: 'thisMonth', label: 'This month' },
+                    { id: 'lastMonth', label: 'Last month' },
+                    { id: 'thisQuarter', label: 'This quarter' },
+                  ] as { id: DashboardDateRange; label: string }[]).map((option) => (
+                    <FilterChip
+                      key={option.id}
+                      label={option.label}
+                      selected={salesDateRange === option.id}
+                      onPress={() => setSalesDateRange(option.id)}
+                      accessibilityLabel={`${option.label} sales performance window`}
+                    />
+                  ))}
+                </View>
               </View>
             ) : null}
             <View style={styles.tileGrid}>
               {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={formatMoneyAuto(financialSummary.revenue)} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Collections" value={paymentSummary ? formatMoneyAuto(paymentSummary.received) : '—'} helper={paymentSummaryError || `Active customer receipts · ${salesPeriodLabel}`} icon="wallet-outline" tone="success" onPress={() => router.push('/payments')} /> : null}
-              {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? formatMoneyAuto(paymentSummary.made) : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} /> : null}
               {canViewReports && canViewCustomers && canViewPayments ? <MetricTile label="Receivables" value={formatMoneyAuto(recInvoice)} helper="Current outstanding customer balances" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/ageing')} /> : null}
-              {canViewReports && canViewVendors && canViewPayments ? <MetricTile label="Payables" value={formatMoneyAuto(payInvoice)} helper="Current outstanding vendor balances" icon="wallet-outline" tone={payInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/parties/vendors')} /> : null}
-              {canQueryAnalytics && canViewOrders ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} onPress={() => router.push('/orders')} /> : null}
+            </View>
+            <View style={styles.quietGrid}>
+              {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? formatMoneyAuto(paymentSummary.made) : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} quiet /> : null}
+              {canViewReports && canViewVendors && canViewPayments ? <MetricTile label="Payables" value={formatMoneyAuto(payInvoice)} helper="Current outstanding vendor balances" icon="wallet-outline" tone={payInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/parties/vendors')} quiet /> : null}
+              {canQueryAnalytics && canViewOrders ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} onPress={() => router.push('/orders')} quiet /> : null}
             </View>
 
-            {canQueryAnalytics ? <Panel title="Business pulse" subtitle="Secondary signals kept compact so the dashboard stays easy to scan.">
-              <View style={styles.pulseRow}>
-                <DashboardPulseMetric
-                  value={formatMoneyAuto(Number(stats.totalWebSales || 0))}
-                  label="Website sales"
-                  accessibilityLabel={`Website sales ${formatMoneyAuto(Number(stats.totalWebSales || 0))}`}
-                  onPress={canViewOrders ? () => router.push('/orders') : undefined}
-                />
-                <View style={styles.pulseDivider} />
-                <DashboardPulseMetric
-                  value={String(stats.completedWebOrdersCount || 0)}
-                  label="Completed deliveries"
-                  accessibilityLabel={`Completed website deliveries ${stats.completedWebOrdersCount || 0}`}
-                  onPress={canViewOrders ? () => router.push('/orders') : undefined}
-                />
-                <View style={styles.pulseDivider} />
-                <DashboardPulseMetric
-                  value={String(stats.webQueriesCount || 0)}
-                  label="Website enquiries"
-                  accessibilityLabel={`Website enquiries ${stats.webQueriesCount || 0}`}
-                  onPress={canViewContacts ? () => router.push('/salescrm') : undefined}
-                />
-                {perm.can('report:view') && canViewInvoices ? <>
-                  <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={formatMoneyAuto(grossProfit)} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ${formatMoneyAuto(grossProfit)} for ${salesPeriodLabel}. Taxable sales less date-effective invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper={`Taxable sales less date-effective invoice-derived purchase-rate cost · ${salesPeriodLabel} · not reconciled to stock ledger`} onPress={() => router.push('/reports')} />
-                </> : null}
-                {perm.can('report:view') && canViewInvoices ? <>
-                  <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={formatMoneyAuto(assetValue)} label="Net purchase-cost estimate" accessibilityLabel={`Net purchase-cost estimate ${formatMoneyAuto(assetValue)}. All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption.`} helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption" onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
-                </> : null}
+            {canQueryAnalytics ? <Panel title="Website & margin">
+              <View style={styles.quietGrid}>
+                <MetricTile quiet flat label="Website sales" value={formatMoneyAuto(Number(stats.totalWebSales || 0))} accessibilityLabel={`Website sales ${formatMoneyAuto(Number(stats.totalWebSales || 0))}`} onPress={canViewOrders ? () => router.push('/orders') : undefined} />
+                <MetricTile quiet flat label="Completed deliveries" value={String(stats.completedWebOrdersCount || 0)} accessibilityLabel={`Completed website deliveries ${stats.completedWebOrdersCount || 0}`} onPress={canViewOrders ? () => router.push('/orders') : undefined} />
+                <MetricTile quiet flat label="Website enquiries" value={String(stats.webQueriesCount || 0)} accessibilityLabel={`Website enquiries ${stats.webQueriesCount || 0}`} onPress={canViewContacts ? () => router.push('/salescrm') : undefined} />
+                {perm.can('report:view') && canViewInvoices ? <MetricTile quiet flat label="Estimated invoice margin" value={formatMoneyAuto(grossProfit)} accessibilityLabel={`Estimated invoice margin ${formatMoneyAuto(grossProfit)} for ${salesPeriodLabel}. Taxable sales less date-effective invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper={`Taxable sales less date-effective invoice-derived purchase-rate cost · ${salesPeriodLabel} · not reconciled to stock ledger`} onPress={() => router.push('/reports')} /> : null}
+                {perm.can('report:view') && canViewInvoices ? <MetricTile quiet flat label="Net purchase-cost estimate" value={formatMoneyAuto(assetValue)} accessibilityLabel={`Net purchase-cost estimate ${formatMoneyAuto(assetValue)}. All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption.`} helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption" onPress={canViewInventory ? () => router.push('/inventories') : undefined} /> : null}
               </View>
             </Panel> : null}
 
@@ -377,7 +357,7 @@ export default function DashboardScreen() {
               ) : null}
               {(canViewProducts || canViewInventory) ? (
                 <View style={styles.feedWrapper}>
-                  <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={styles.padding0}>
+                  <Panel title="Needs attention" subtitle="Critical operational alerts requiring action." style={styles.padding0}>
                     {canViewProducts ? <LowStockAlerts products={lowStockProds} /> : null}
                     {canViewInventory ? (
                       <>

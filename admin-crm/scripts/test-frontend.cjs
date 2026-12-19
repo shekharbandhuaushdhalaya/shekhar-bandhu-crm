@@ -44,6 +44,9 @@ try {
     'utils/format.ts',
     'utils/lookup.ts',
     'utils/approvalDecision.ts',
+    'utils/creditBlock.ts',
+    'constants/creditControl.ts',
+    'constants/licences.ts',
     'utils/globalSearch.ts',
     'utils/workspaceProfile.ts',
     'utils/appEventNames.ts',
@@ -64,6 +67,8 @@ try {
       '--test',
       'tests/gst.test.cjs',
       'tests/approvalDecision.test.cjs',
+      'tests/creditBlock.test.cjs',
+      'tests/licences.test.cjs',
       'tests/globalSearch.test.cjs',
       'tests/uiConformance.test.cjs',
       'tests/layoutShell.test.cjs',
@@ -117,7 +122,8 @@ try {
       'tests/permissionKeys.test.cjs',
       'tests/anyRatchet.test.cjs',
       'tests/tableDensity.test.cjs',
-      'tests/accountingRange.test.cjs'
+      'tests/accountingRange.test.cjs',
+      'tests/rowActionMenu.test.cjs'
     ]);
   }
 } finally {

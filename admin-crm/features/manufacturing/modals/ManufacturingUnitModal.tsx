@@ -36,23 +36,23 @@ export default function ManufacturingUnitModal({
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Define New Manufacturing Unit"
+      title="Define new manufacturing unit"
       size="md"
       scrollable
       footer={[
         { label: 'Cancel', onPress: onClose, variant: 'secondary' },
-        { label: 'Save Unit', onPress: onSave, primary: true },
+        { label: 'Save unit', onPress: onSave, primary: true },
       ]}
     >
       <View style={styles.modalForm}>
         {unitError ? <Text style={styles.modalError}>{unitError}</Text> : null}
-        <FormField label="Unit Name" required>
+        <FormField label="Unit name" required>
           <TextInput style={styles.input} placeholder="e.g. Varanasi Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
         </FormField>
-        <FormField label="Unit Code / Abbreviation" required>
+        <FormField label="Unit code / abbreviation" required>
           <TextInput style={styles.input} placeholder="e.g. MFG-VARANASI" placeholderTextColor={colors.text.muted} value={unitCode} onChangeText={setUnitCode} />
         </FormField>
-        <FormField label="Address Line 1">
+        <FormField label="Address line 1">
           <TextInput style={styles.input} placeholder="e.g. Phase 2 Industrial Area" placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
         </FormField>
         <FormField label="City">
@@ -64,10 +64,10 @@ export default function ManufacturingUnitModal({
         <FormField label="Pincode">
           <TextInput style={styles.input} placeholder="e.g. 221002" placeholderTextColor={colors.text.muted} value={unitPincode} onChangeText={setUnitPincode} keyboardType="numeric" />
         </FormField>
-        <FormField label="Contact Person">
+        <FormField label="Contact person">
           <TextInput style={styles.input} placeholder="Name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
         </FormField>
-        <FormField label="Phone Number">
+        <FormField label="Phone number">
           <TextInput style={styles.input} placeholder="Phone" placeholderTextColor={colors.text.muted} value={unitPhone} onChangeText={setUnitPhone} keyboardType="phone-pad" />
         </FormField>
       </View>

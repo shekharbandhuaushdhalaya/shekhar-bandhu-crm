@@ -63,7 +63,9 @@ router.get('/', authorize('report:view'), async (req, res) => {
     if (!req.user || !req.user.canAccessCash) paymentQuery.mode = 'regular';
 
     const [invoices, payments] = await Promise.all([
+      // unbounded-ok: the Tally export must contain every document in the period.
       Invoice.find(invoiceQuery).sort({ date: 1, invoiceNo: 1 }).lean(),
+      // unbounded-ok: the Tally export must contain every document in the period.
       Payment.find(paymentQuery).sort({ date: 1, createdAt: 1 }).lean()
     ]);
 

@@ -17,12 +17,14 @@ describe('quotation list query safeguards', () => {
       .toBeLessThan(listHandler.indexOf('Quotation.find(filter)'));
   });
 
-  test('keeps the unpaginated array contract and paginates only when requested', () => {
+  test('every path is windowed, and a caller that did not page still gets the count', () => {
     const route = fs.readFileSync(path.join(__dirname, '../routes/sales/quotations.js'), 'utf8');
     const listHandler = route.slice(route.indexOf("router.get('/',"), route.indexOf('// POST /api/quotations'));
-    expect(listHandler).toContain('if (!hasPagination)');
-    expect(listHandler).toContain('query.skip((page - 1) * limit).limit(limit).lean()');
+    // No path may answer with the collection unwindowed.
+    expect(listHandler).not.toMatch(/res\.json\(quotations\)/);
+    expect(listHandler).toContain('.skip(window.skip).limit(window.limit).lean()');
     expect(listHandler).toContain('Quotation.countDocuments(filter)');
+    expect(listHandler).toContain('sendList(res, { items, total, window })');
   });
 });
 

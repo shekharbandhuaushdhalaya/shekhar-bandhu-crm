@@ -6,7 +6,6 @@ import { Money } from '../../components/Money';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { EmptyState, Panel, StatusPill, WorkspaceLoading } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { formatMoneyAuto } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createStyles } from './salesWorkspaceStyles';
 
@@ -89,6 +88,7 @@ export function QuickSalePanel({
   batch,
   onBatchChange,
   onPrepare,
+  onClose,
   busy,
 }: {
   customers: CustomerOption[];
@@ -105,6 +105,7 @@ export function QuickSalePanel({
   batch: string;
   onBatchChange: (value: string) => void;
   onPrepare: () => void;
+  onClose: () => void;
   busy: boolean;
 }) {
   const styles = useStyles(createStyles);
@@ -113,8 +114,9 @@ export function QuickSalePanel({
   return (
     <View style={styles.inlinePanelWrap}>
       <Panel
-        title="Quick Sale"
+        title="Quick sale"
         subtitle="Prepare a Sales Order and draft Sale Challan together. Stock moves only after Challan finalization."
+        action={<WorkspaceButton size="icon" variant="ghost" icon="close" accessibilityLabel="Close quick sale" onPress={onClose} />}
       >
         <View style={styles.gapSm}>
             <ResponsiveSelect
@@ -203,7 +205,7 @@ export function SchemesPanel({
 
   return (
     <View style={styles.twoColumn}>
-      <Panel title="Create sales scheme" subtitle="Configure Buy X Get Y or percentage discount rules." style={styles.columnPanel}>
+      <Panel title="Create sales scheme" subtitle="Configure buy X get Y or percentage discount rules." style={styles.columnPanel}>
         <View style={styles.formRow}>
           <TextInput style={styles.input} placeholder="Scheme name" placeholderTextColor={colors.text.muted} value={name} onChangeText={setName} />
           <TextInput style={styles.input} placeholder="Code" placeholderTextColor={colors.text.muted} value={code} onChangeText={setCode} />
@@ -246,7 +248,7 @@ export function ReturnsPanel({ returns, loadingMore }: { returns: ReturnRow[]; l
   const styles = useStyles(createStyles);
 
   return (
-    <Panel title="Sales returns" subtitle="Controlled incoming stock transaction linked to the original Challan.">
+    <Panel title="Sales returns" subtitle="Controlled incoming stock transaction linked to the original challan.">
       {!returns.length ? (
         <EmptyState icon="return-down-back-outline" title="No sales returns" message="Posted returns and credit-note resolutions will appear here." />
       ) : returns.map(r => (
@@ -275,7 +277,7 @@ export function CommissionsPanel({ report, loadingMore }: { report: CommissionRe
         <View style={styles.dataRow} key={row.orderId}>
           <View style={styles.flexFill}>
             <Text style={styles.rowMain}>{row.personName || 'Unassigned'}</Text>
-            <Text style={styles.rowSub}>{row.orderNo} • {formatMoneyAuto(row.netSales)} × {row.rate}%</Text>
+            <Text style={styles.rowSub}>{row.orderNo} • <Money value={row.netSales} compact /> × {row.rate}%</Text>
           </View>
           <Money value={row.commission} compact style={styles.money} />
         </View>

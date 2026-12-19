@@ -172,7 +172,7 @@ describe('Bank reconciliation API', () => {
         matchBasis: 'reference_amount_direction',
         matchNotes: 'Verified against bank advice'
       }) },
-      { new: true, runValidators: true, session: { id: 'session-1' } }
+      { returnDocument: 'after', runValidators: true, session: { id: 'session-1' } }
     );
   });
 
@@ -240,7 +240,7 @@ describe('Bank reconciliation API', () => {
         reviewedByName: 'Finance Reviewer',
         reviewNotes: 'Bank charge requires separate finance classification'
       }) },
-      { new: true, runValidators: true, session: { id: 'session-1' } }
+      { returnDocument: 'after', runValidators: true, session: { id: 'session-1' } }
     );
     expect(Payment.create).not.toHaveBeenCalled();
   });

@@ -1,4 +1,5 @@
 import { AppModal } from '../../../components/AppModal';
+import { FilterChipGroup } from '../../../components/FilterChip';
 import { FormField } from '../../../components/FormField';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
@@ -45,6 +46,11 @@ interface Props {
   onQcYieldChange: (i: number, key: 'productId' | 'actualYieldQty' | 'packing', val: string) => void;
 }
 
+const SPLIT_OPTIONS = [
+  { id: 'yes', label: 'Yes' },
+  { id: 'no', label: 'No' },
+];
+
 export default function QCSignoffModal({
   visible, selectedBatchRun, warehouses, products,
   qcYieldQty, setQcYieldQty, 
@@ -70,18 +76,18 @@ export default function QCSignoffModal({
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Manufacturing Completion"
+      title="Manufacturing completion"
       bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
-        { label: 'Complete Batch & Create Transfer', onPress: onComplete, primary: true },
+        { label: 'Complete batch & create transfer', onPress: onComplete, primary: true },
       ]}
     >
           {qcError ? <Text style={styles.modalError}>{qcError}</Text> : null}
           <>
             <Text style={styles.warningDisclaimer}>This step records manufacturing output and creates a controlled production-transfer Challan. Finished-product QC testing, independent QA disposition and market release are separate steps after completion.</Text>
 
-            <FormField label="Actual Output Yield Size (units) *">
+            <FormField label="Actual output yield size (units) *">
               <TextInput style={styles.input} placeholder="e.g. 498" placeholderTextColor={colors.text.muted} value={qcYieldQty} onChangeText={setQcYieldQty} keyboardType="numeric" />
             </FormField>
 
@@ -109,17 +115,14 @@ export default function QCSignoffModal({
               <>
                 <View style={styles.rowBetweenSpaced}>
                   <Text style={[styles.inputLabel, { marginBottom: 0 }]}>Split Yield into Multiple Sizes / Packages?</Text>
-                  <View style={styles.rowGapTight}>
-                    {[{ val: true, label: 'Yes' }, { val: false, label: 'No' }].map(({ val, label }) => (
-                      <TouchableOpacity
-                        key={label}
-                        onPress={() => setQcEnableSplit(val)}
-                        style={[styles.splitChip, qcEnableSplit === val ? (val ? styles.splitChipOn : styles.splitChipOff) : styles.splitChipIdle]}
-                      >
-                        <Text style={[styles.splitChipLabel, qcEnableSplit === val && styles.splitChipLabelOn]}>{label}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
+                  <FilterChipGroup
+                    options={SPLIT_OPTIONS}
+                    selectedIds={[qcEnableSplit ? 'yes' : 'no']}
+                    onSelect={next => setQcEnableSplit(next === 'yes')}
+                    tone="solid"
+                    size="sm"
+                    accessibilityLabel="Split yield into multiple sizes"
+                  />
                 </View>
 
                 {qcEnableSplit && (
@@ -142,13 +145,13 @@ export default function QCSignoffModal({
                         </TouchableOpacity>
                       </View>
                     ))}
-                    <WorkspaceButton label="Add Split Package" icon="add" variant="secondary" onPress={onAddQcYieldRow} style={styles.loadingSpinner} />
+                    <WorkspaceButton label="Add split package" icon="add" variant="secondary" onPress={onAddQcYieldRow} style={styles.loadingSpinner} />
                   </View>
                 )}
               </>
             )}
 
-            <FormField label="Target Storage Warehouse (Finished Goods) *">
+            <FormField label="Target storage warehouse (finished goods) *">
             <View style={styles.pickerWrapper}>
               <ResponsiveSelect
                 value={qcWarehouseId}
@@ -160,21 +163,21 @@ export default function QCSignoffModal({
             </View>
             </FormField>
 
-            <FormField label="Waste / Shrinkage Quantity">
+            <FormField label="Waste / shrinkage quantity">
               <TextInput style={styles.input} placeholder="e.g. 2 (leave empty to auto-calculate)" placeholderTextColor={colors.text.muted} value={qcWasteQty} onChangeText={setQcWasteQty} keyboardType="numeric" />
             </FormField>
 
-            <FormField label="Waste / Variance Reason">
+            <FormField label="Waste / variance reason">
               <TextInput style={styles.input} placeholder="e.g. Drying loss, spillage, QC rejects" placeholderTextColor={colors.text.muted} value={qcWasteReason} onChangeText={setQcWasteReason} />
             </FormField>
 
             {selectedBatchRun && selectedBatchRun.productionType === 'job_work' && (
               <View style={styles.noteCard}>
                 <Text style={styles.labelSemiboldTight}>Job-work completion references</Text>
-                <FormField label="Job Worker Batch Certificate No. *">
+                <FormField label="Job worker batch certificate No. *">
                   <TextInput style={styles.input} placeholder="e.g. JW-CERT-88762" placeholderTextColor={colors.text.muted} value={qcJobWorkerCertificateRef} onChangeText={setQcJobWorkerCertificateRef} />
                 </FormField>
-                <FormField label="Certificate of Analysis (CoA) document reference">
+                <FormField label="Certificate of analysis (CoA) document reference">
                   <TextInput style={styles.input} placeholder="Document reference" placeholderTextColor={colors.text.muted} value={qcCoaDocumentRef} onChangeText={setQcCoaDocumentRef} />
                 </FormField>
                 <FormField label="Job-work processing service charges (₹)">

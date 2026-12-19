@@ -473,3 +473,5 @@ export function useAddPurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pic
     handleSave,
   };
 }
+
+export type PurchaseInvoiceFormState = ReturnType<typeof useAddPurchaseInvoiceForm>;

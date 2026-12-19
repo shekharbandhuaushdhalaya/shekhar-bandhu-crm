@@ -71,7 +71,7 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
     const signedBatch = await BatchProduction.findOneAndUpdate(
       { _id: batch._id, updatedAt: batch.updatedAt },
       { $set: set },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!signedBatch) {
       return res.status(409).json({ error: 'BMR stage changed concurrently; reload the stage before signing', code: 'BMR_SIGNATURE_CONCURRENT_UPDATE' });

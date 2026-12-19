@@ -1,31 +1,70 @@
 const fs = require('fs');
 const path = require('path');
-const { measure } = require('../scripts/measure-unbounded-reads');
+const { measure, summarise } = require('../scripts/measure-unbounded-reads');
 
 // A find() on a collection that grows with every transaction reads more rows as
 // the firm ages: the endpoint gets slower each month and eventually exhausts
 // memory. New reads must either window the result or say why they cannot, with
 // an `unbounded-ok: <reason>` comment on the line above.
+//
+// The count is split in two because the fixes are not interchangeable. A *list*
+// read is fixed by a cap. A *totals* read is not: the handler sums the rows, so
+// a cap returns a smaller, wrong number with no error — the failure mode is a
+// wrong balance on a statement, which is worse than a slow page. The two buckets
+// therefore have separate baselines, and capping a totals read does not make its
+// number go down until the sum moves into the database.
 const BASELINE = path.join(__dirname, 'unboundedReadBaseline.json');
 
 describe('unbounded read ratchet', () => {
   const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
 
-  test('no route adds an unbounded read on a growing collection', () => {
-    const current = measure();
-    const offenders = Object.entries(current)
-      .filter(([file, count]) => count > (baseline[file] || 0))
-      .map(([file, count]) => `${file}: ${count} (baseline ${baseline[file] || 0})`);
+  for (const bucket of ['list', 'totals']) {
+    test(`no route adds an unbounded ${bucket} read on a growing collection`, () => {
+      const current = measure().buckets[bucket];
+      const offenders = Object.entries(current)
+        .filter(([file, count]) => count > (baseline[bucket].per[file] || 0))
+        .map(([file, count]) => `${file}: ${count} (baseline ${baseline[bucket].per[file] || 0})`);
+      expect(offenders).toEqual([]);
+    });
 
-    expect(offenders).toEqual([]);
+    test(`the ${bucket} baseline is pruned when a read is fixed`, () => {
+      const current = measure().buckets[bucket];
+      const stale = Object.entries(baseline[bucket].per)
+        .filter(([file, count]) => (current[file] || 0) < count)
+        .map(([file, count]) => `${file}: baseline ${count}, now ${current[file] || 0}`);
+      expect(stale).toEqual([]);
+    });
+  }
+
+  test('the list bucket is empty and stays empty', () => {
+    // Every list read on a growing collection is now windowed or carries a
+    // reason. This is the end state, not a target: a new list read fails here
+    // rather than quietly joining a baseline.
+    expect(measure().sites.filter(site => site.bucket === 'list')).toEqual([]);
   });
 
-  test('the baseline is pruned when a read is windowed', () => {
-    const current = measure();
-    const stale = Object.entries(baseline)
-      .filter(([file, count]) => (current[file] || 0) < count)
-      .map(([file, count]) => `${file}: baseline ${count}, now ${current[file] || 0}`);
+  test('every remaining totals read carries a written reason', () => {
+    // The totals bucket cannot reach zero: a reconciliation has to compare every
+    // movement, and a commission ledger has to cover every order. What it can do
+    // is stop growing. So the assertion is not a number - it is that each site
+    // still in the bucket says, in the code, why a cap would be wrong.
+    const { sites } = measure();
+    const unreasoned = sites
+      .filter(site => site.bucket === 'totals')
+      .filter(site => {
+        const lines = fs.readFileSync(path.join(__dirname, '..', site.file), 'utf8').split('\n');
+        const context = lines.slice(Math.max(0, site.line - 7), site.line).join('\n');
+        return !/totals-ok:\s*\S/.test(context);
+      })
+      .map(site => `${site.file}:${site.line}`);
+    expect(unreasoned).toEqual([]);
+  });
 
-    expect(stale).toEqual([]);
+  test('the totals bucket is the one a cap would break', () => {
+    const { buckets } = measure();
+    // A guard on the classifier, not on the code: if it ever filed everything as
+    // list reads, the totals baseline would empty out and nobody would notice.
+    expect(summarise(buckets.totals)).toBeGreaterThan(0);
+    expect(buckets.totals['routes/finance/payments.js']).toBeGreaterThan(0);
   });
 });

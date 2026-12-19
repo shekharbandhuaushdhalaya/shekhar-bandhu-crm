@@ -59,6 +59,14 @@ const challanSchema = new mongoose.Schema({
   igst: { type: Number, default: 0 },
   roundOff: { type: Number, default: 0 },
   nettTotal: { type: Number, default: 0 },
+  // What credit control knew when this dispatch was written: the reasons it found and,
+  // when one was used, the Decision that released the hold.
+  creditAssessment: { type: mongoose.Schema.Types.Mixed, default: null },
+  creditRelease: {
+    decisionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Decision', default: null },
+    approvedAt: { type: Date, default: null },
+    reasons: { type: [String], default: [] },
+  },
   convertedToInvoice: { type: Boolean, default: false },
   invoiceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Invoice' },
   invoiceNo: { type: String, default: '' },

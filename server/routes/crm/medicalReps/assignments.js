@@ -12,6 +12,7 @@ const { respondWithError } = require('../../../utils/httpErrors');
 const schemas = require('../../../validation/schemas');
 const { sendInternalError } = require('../../../utils/sendInternalError');
 const { verifyMrAccess } = require('../../../utils/medicalRepAccess');
+const { validate } = require('../../../middleware/validate');
 
 const router = express.Router();
 
@@ -41,26 +42,22 @@ router.get('/:mrId/assignments', authorize('mr:view'), requireMrParamScope(), as
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/:mrId/assignments', authorize('mr:edit'), requireMrParamScope(), idempotency, async (req, res) => {
+router.post('/:mrId/assignments', authorize('mr:edit'), requireMrParamScope(), idempotency, validate(schemas.mrAssignmentSchema), async (req, res) => {
   try {
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
-    const parsedAssignment = schemas.mrAssignmentSchema.safeParse(req.body);
-    if (!parsedAssignment.success) return res.status(400).json({ error: 'Invalid medical representative assignment' });
-    const assignment = await MrAssignment.create({ mrId: req.params.mrId, ...parsedAssignment.data });
+    const assignment = await MrAssignment.create({ mrId: req.params.mrId, ...req.validatedBody });
     if (req.io) req.io.emit('medrep_updated', { type: 'assignment_created', mrId: req.params.mrId, id: assignment._id });
     res.status(201).json(assignment);
   } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' }); }
 });
 
-router.put('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordScope(MrAssignment, 'assignmentId', 'Assignment'), idempotency, async (req, res) => {
+router.put('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordScope(MrAssignment, 'assignmentId', 'Assignment'), idempotency, validate(schemas.mrAssignmentUpdateSchema), async (req, res) => {
   try {
     if (typeof req.params.assignmentId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.assignmentId)) return res.status(400).json({ error: 'Invalid assignment identifier' });
-    const parsedUpdate = schemas.mrAssignmentUpdateSchema.safeParse(req.body);
-    if (!parsedUpdate.success) return res.status(400).json({ error: 'Invalid assignment update' });
     const assignment = await MrAssignment.findById(new mongoose.Types.ObjectId(req.params.assignmentId));
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
-    Object.assign(assignment, parsedUpdate.data);
+    Object.assign(assignment, req.validatedBody);
     await assignment.save();
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
     res.json(assignment);
@@ -69,7 +66,7 @@ router.put('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordSc
 
 router.delete('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordScope(MrAssignment, 'assignmentId', 'Assignment'), idempotency, async (req, res) => {
   try {
-    const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, { isActive: false, endDate: new Date() }, { new: true });
+    const assignment = await MrAssignment.findByIdAndUpdate(req.params.assignmentId, { isActive: false, endDate: new Date() }, { returnDocument: 'after' });
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
     res.json({ message: 'Assignment ended', assignment });
   } catch (err) { sendInternalError(err, req, res); }

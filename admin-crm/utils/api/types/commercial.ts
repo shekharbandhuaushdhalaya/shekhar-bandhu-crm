@@ -8,6 +8,8 @@ export type Paginated<T> = {
 };
 
 export type AgeingBucket = 'notDue' | 'b0_30' | 'b31_60' | 'b61_90' | 'b90_plus';
+/** Party rows arrive ordered by this column, largest first. */
+export type AgeingSort = 'totalOutstanding' | AgeingBucket;
 
 /** What `GET /payments/ageing` returns, as `services/invoiceAgingService.js` builds it. */
 export type ReceivableAgeingInvoice = {

@@ -2,14 +2,16 @@ import React from 'react';
 import { View, ScrollView, RefreshControl, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { Spacing, Typography } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import type { MedicalRepresentative, MrExpense } from '../../../utils/api';
 import type { MrExpenseForm } from '../mrRequests';
 import type { usePermission } from '../../../utils/permissions';
 import { createStyles } from '../medicalRepStyles';
+const EXPENSE_CATEGORIES = ['travel', 'food', 'stay', 'conveyance', 'stationery', 'mobile', 'misc']
+  .map(id => ({ id, label: id.toUpperCase() }));
 import { AppModal } from '../../../components/AppModal';
+import { FilterChipGroup } from '../../../components/FilterChip';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { formatDate } from '../../../utils/format';
@@ -57,11 +59,16 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
+  const statusOptions = ['all', 'pending', 'approved', 'rejected', 'cancelled', 'reversed'].map(status => ({
+    id: status,
+    label: `${status.toUpperCase()} (${expenses.filter(e => status === 'all' || e.status === status).length})`,
+  }));
+
   return (
 
-    <View style={styles.flexFill3}>
+    <View style={styles.flexFill}>
       <View style={styles.rowBetweenTight}>
-        <View style={styles.flexFill3}>
+        <View style={styles.flexFill}>
           {mrSelector(setSelectedMrId, selectedMrId)}
         </View>
       </View>
@@ -98,19 +105,13 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
           })()}
 
           {/* Status Filters */}
-          <View style={styles.filterChipRow}>
-            {['all', 'pending', 'approved', 'rejected', 'cancelled', 'reversed'].map(s => {
-              const isActive = expenseFilter === s;
-              const count = expenses.filter(e => s === 'all' || e.status === s).length;
-              return (
-                <TouchableOpacity key={s} style={[styles.filterChipItem, isActive && styles.filterChipItemActive]} onPress={() => setExpenseFilter(s)}>
-                  <Text style={[styles.filterChipItemText, isActive && styles.filterChipItemTextActive]}>
-                    {s.toUpperCase()} ({count})
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          <FilterChipGroup
+            options={statusOptions}
+            selectedIds={[expenseFilter]}
+            onSelect={setExpenseFilter}
+            size="sm"
+            accessibilityLabel="Expense status"
+          />
 
           <View style={styles.gapSnug}>
             {expenses.filter(e => expenseFilter === 'all' || e.status === expenseFilter).map(e => {
@@ -129,10 +130,10 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                       <Ionicons name={iconName} size={18} color={colors.primary} />
                     </View>
 
-                    <View style={styles.flexFill3}>
+                    <View style={styles.flexFill}>
                       <View style={styles.rowCenterBetween2}>
                         <Text style={styles.bodySemiboldCapitalized}>{e.category} Claim</Text>
-                        <Money value={e.amount} compact style={styles.amountValue} />
+                        <Money value={e.amount} compact style={styles.expenseAmountValue} />
                       </View>
                       {mrName ? (
                         <Text style={styles.expenseCaption}>
@@ -156,9 +157,9 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                         }} variant="primary" color={colors.text.muted} size="sm" icon="repeat" />
                     )}
                     {e.status === 'pending' && perm.can('mr:approveExpenses') && (
-                      <View style={styles.rowGapTight}>
+                      <View style={styles.rowGapSm}>
                         <WorkspaceButton label="Approve" onPress={() => handleApproveExpense(e._id, 'approved')} variant="primary" color={colors.success} size="sm" icon="checkmark" />
-                        <WorkspaceButton label="Reject" onPress={() => handleApproveExpense(e._id, 'rejected')} variant="primary" color={colors.danger} size="sm" icon="close" />
+                        <WorkspaceButton label="Reject" onPress={() => handleApproveExpense(e._id, 'rejected')} variant="danger" size="sm" icon="close" />
                       </View>
                     )}
                   </View>
@@ -167,36 +168,36 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             })}
 
             {expenses.length === 0 && (
-              <EmptyState title={<>No Expense Claims</>} message={<>No travel or field expenses logged for this Medical Representative.</>} />
+              <EmptyState title={<>No expense claims</>} message={<>No travel or field expenses logged for this Medical representative.</>} />
             )}
           </View>
           {activityLoadingMore ? <WorkspaceLoading title="Loading more expenses…" /> : null}
         </ScrollView>
       ) : (
-        <EmptyState title={<>Select a Medical Representative</>} message={<>Choose an MR from above to inspect their submitted expense claims.</>} />
+        <EmptyState title={<>Select a Medical representative</>} message={<>Choose an MR from above to inspect their submitted expense claims.</>} />
       )}
 
       {/* Modal: Add Expense */}
       <AppModal
         visible={expenseModal}
         onClose={() => setExpenseModal(false)}
-        title="Submit Expense Claim"
+        title="Submit expense claim"
         size="md"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setExpenseModal(false) },
-          { label: 'Submit Claim', variant: 'primary', onPress: handleSaveExpense },
+          { label: 'Submit claim', variant: 'primary', onPress: handleSaveExpense },
         ]}
       >
-        <View style={styles.padLg}>
+        <View style={styles.modalBody}>
           <View style={styles.formField}>
             <Text style={styles.fieldLabelText}>Expense Category *</Text>
-            <View style={styles.expenseChipRow}>
-              {['travel', 'food', 'stay', 'conveyance', 'stationery', 'mobile', 'misc'].map(c => (
-                <TouchableOpacity key={c} style={[styles.chipPill, expenseForm.category === c && styles.chipPillActive]} onPress={() => setExpenseForm({ ...expenseForm, category: c })}>
-                  <Text style={[styles.chipPillText, expenseForm.category === c && styles.chipPillTextActive]}>{c.toUpperCase()}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <FilterChipGroup
+              options={EXPENSE_CATEGORIES}
+              selectedIds={[expenseForm.category]}
+              onSelect={category => setExpenseForm({ ...expenseForm, category })}
+              tone="solid"
+              accessibilityLabel="Expense category"
+            />
           </View>
 
           <View style={styles.formField}>
@@ -214,14 +215,14 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
       <AppModal
         visible={!!expenseRejectionId}
         onClose={() => { setExpenseRejectionId(null); setExpenseRejectionReason(''); }}
-        title="Reject Expense Claim"
+        title="Reject expense claim"
         size="md"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => { setExpenseRejectionId(null); setExpenseRejectionReason(''); } },
-          { label: 'Reject Claim', variant: 'danger', onPress: handleConfirmExpenseRejection },
+          { label: 'Reject claim', variant: 'danger', onPress: handleConfirmExpenseRejection },
         ]}
       >
-        <View style={styles.padLg}>
+        <View style={styles.modalBody}>
           <Text style={styles.bodySecondarySpaced}>
             Record a clear reason. The claim and its review history will be retained.
           </Text>
@@ -244,7 +245,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
           setExpenseReversalReason('');
           setExpenseReversalReference('');
         }}
-        title="Reverse Approved Expense Claim"
+        title="Reverse approved expense claim"
         size="md"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => {
@@ -252,10 +253,10 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             setExpenseReversalReason('');
             setExpenseReversalReference('');
           } },
-          { label: 'Record Reversal', variant: 'danger', onPress: handleConfirmExpenseReversal },
+          { label: 'Record reversal', variant: 'danger', onPress: handleConfirmExpenseReversal },
         ]}
       >
-        <View style={styles.padLg}>
+        <View style={styles.modalBody}>
           <Text style={styles.bodySecondarySpaced}>
             Use this only after the matching finance journal or settlement adjustment has been posted. This records the claim reversal and audit reference; it does not move money automatically.
           </Text>

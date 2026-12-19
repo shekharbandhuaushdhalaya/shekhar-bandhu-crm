@@ -3,11 +3,9 @@ import { LightColors, Radius, Spacing, Typography, Semibold } from '../../consta
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
-  actionIconButton: { width: 30, height: 30, borderRadius: Radius.md, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
 
 
   // Modal Styles
-  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
   timelineItem: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg, paddingLeft: Spacing.xs },
   timelineDot: { width: 28, height: 28, borderRadius: Radius.md, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.xs },
@@ -30,11 +28,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   stageSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm },
   stageSelectorBtn: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   stageSelectorText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  rowEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
-  flexFill: { flex: 1 },
   alertRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.dangerLight },
   colorDangerFill: { color: colors.danger, flex: 1 },
-  bodySmPrimary: { ...Typography.bodySm, color: colors.text.primary },
 
   dropdownAnchor: { position: 'relative', zIndex: 1 },
 });

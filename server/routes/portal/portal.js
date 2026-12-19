@@ -15,6 +15,7 @@ const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { parsePagination } = require('../../utils/pagination');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
+const { getInvoiceAgeMetrics } = require('../../services/invoiceAgingService');
 
 const portalSchemas = {
   orderCreate: z.object({
@@ -90,20 +91,35 @@ router.get('/invoices/:id/pdf', async (req, res) => {
   } catch (error) { sendInternalError(error, req, res, { message: 'Unable to complete portal request' }); }
 });
 
+// An invoice that is not yet due is not "current" - it is not due. The portal
+// used to report both under one heading, so a customer reading it believed a
+// bill due next week was already late.
+const PORTAL_BRACKET = {
+  notDue: 'notDue',
+  b0_30: 'current',
+  b31_60: 'days31To60',
+  b61_90: 'days61To90',
+  b90_plus: 'days90Plus',
+};
+
 router.get('/receivables-ageing', async (req, res) => {
   try {
+    // unbounded-ok: one customer's own open invoices
     const invoices = await Invoice.find({ type: 'sale', customerId: req.customer._id, isFinalized: true, status: { $in: ['unpaid','partially_paid'] } }).lean();
     const now = new Date();
-    const brackets = { current: 0, days31To60: 0, days61To90: 0, days90Plus: 0 };
+    const brackets = { notDue: 0, current: 0, days31To60: 0, days61To90: 0, days90Plus: 0 };
     const rows = invoices.map(invoice => {
       const balanceDue = Math.max(0, Number(invoice.amount || 0) - Number(invoice.amountPaid || 0));
-      const due = invoice.dueDate ? new Date(invoice.dueDate) : new Date(invoice.date || now);
-      const ageDays = Math.max(0, Math.floor((now - due) / 86400000));
-      if (ageDays <= 30) brackets.current += balanceDue;
-      else if (ageDays <= 60) brackets.days31To60 += balanceDue;
-      else if (ageDays <= 90) brackets.days61To90 += balanceDue;
-      else brackets.days90Plus += balanceDue;
-      return { id: invoice._id, invoiceNo: invoice.invoiceNo, date: invoice.date, dueDate: invoice.dueDate, totalAmount: invoice.amount, balanceDue: money(balanceDue), ageDays };
+      // The bracket edges come from the helper the finance report uses, so a
+      // customer and the collections desk read the same invoice the same way.
+      const { daysOverdue, bucket } = getInvoiceAgeMetrics(invoice, now);
+      const bracket = PORTAL_BRACKET[bucket];
+      brackets[bracket] += balanceDue;
+      return {
+        id: invoice._id, invoiceNo: invoice.invoiceNo, date: invoice.date, dueDate: invoice.dueDate,
+        totalAmount: invoice.amount, balanceDue: money(balanceDue),
+        ageDays: daysOverdue, daysOverdue, bracket,
+      };
     });
     Object.keys(brackets).forEach(key => { brackets[key] = money(brackets[key]); });
     res.json({ customerId: req.customer._id, customerName: req.customer.name, totalOutstanding: money(Object.values(brackets).reduce((a,b)=>a+b,0)), brackets, invoices: rows });
@@ -129,8 +145,8 @@ router.get('/orders/:id/track', async (req, res) => {
   try {
     const order = await Order.findOne({ _id: { $eq: req.params.id }, customerId: { $eq: req.customer._id } }).lean();
     if (!order) return res.status(404).json({ error: 'Order not found' });
-    const challans = await Challan.find({ salesOrderId: order._id, status: 'finalized', inventoryPostingStatus: 'posted' }).select('_id challanNo').lean();
-    const dispatches = challans.length ? await Dispatch.find({ challanId: { $in: challans.map(c => c._id) } }).sort({ dispatchDate: 1, createdAt: 1 }).lean() : [];
+    const challans = await Challan.find({ salesOrderId: order._id, status: 'finalized', inventoryPostingStatus: 'posted' }).select('_id challanNo').limit(50).lean();
+    const dispatches = challans.length ? await Dispatch.find({ challanId: { $in: challans.map(c => c._id) } }).sort({ dispatchDate: 1, createdAt: 1 }).limit(100).lean() : [];
     res.json({
       orderId: order._id, orderNo: order.orderNo, orderStatus: order.status || 'processing', orderDate: order.createdAt,
       totalAmount: order.totalAmount || 0,

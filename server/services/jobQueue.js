@@ -18,7 +18,7 @@ async function processOne() {
   const job = await Job.findOneAndUpdate(
     { status: 'queued', runAt: { $lte: now } },
     { $set: { status: 'processing', lockedAt: now, lockedBy: workerId }, $inc: { attempts: 1 } },
-    { sort: { runAt: 1, createdAt: 1 }, new: true }
+    { sort: { runAt: 1, createdAt: 1 }, returnDocument: 'after' }
   );
   if (!job) return false;
 

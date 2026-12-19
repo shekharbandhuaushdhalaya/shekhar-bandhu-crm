@@ -14,6 +14,7 @@ import { useStyles, useTheme } from '../../utils/themeContext';
 import { createStyles } from '../../features/profile/profileStyles';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { useCallback } from 'react';
+import { Screen } from '../../components/Screen';
 
 export default function ProfileScreen() {
   const { user } = useAuth();
@@ -93,21 +94,22 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
   } = useProfileWorkspace({ prefill });
 
   return (
+    <Screen>
     <ScrollView
-      style={styles.screen}
+      style={styles.flexFill}
       contentContainerStyle={styles.scrollContent}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />}
     >
       <PageHeader 
-        title="Settings & Profile" 
+        title="Settings & profile" 
         subtitle="Manage credentials, workspace preferences, and application settings."
       />
       {/* Tabs */}
       <WorkspaceTabs
         tabs={[
-          { id: 'profile', label: 'My Credentials', icon: 'key-outline' },
-          { id: 'company', label: 'Company Configuration', icon: 'business-outline' },
-          { id: 'units', label: 'Manufacturing Facilities', icon: 'hammer-outline', badge: manufacturingUnits.length },
+          { id: 'profile', label: 'My credentials', icon: 'key-outline' },
+          { id: 'company', label: 'Company configuration', icon: 'business-outline' },
+          { id: 'units', label: 'Manufacturing facilities', icon: 'hammer-outline', badge: manufacturingUnits.length },
         ] as { id: 'profile' | 'company' | 'units'; label: string; icon: keyof typeof Ionicons.glyphMap; badge?: number }[]}
         value={activeTab}
         onChange={setActiveTab}
@@ -124,7 +126,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
         <AppModal
           visible={unitModalVisible}
           onClose={() => setUnitModalVisible(false)}
-          title={editingUnitId ? 'Edit Manufacturing Unit' : 'Define New Manufacturing Unit'}
+          title={editingUnitId ? 'Edit manufacturing unit' : 'Define new manufacturing unit'}
           size="md"
           keyboardAvoiding
           bodyPadding="normal"
@@ -139,15 +141,15 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
           </View>
         ) : null}
 
-        <FormField label="Unit Name" required>
+        <FormField label="Unit name" required>
           <TextInput placeholder="e.g. Varanasi Main Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
         </FormField>
 
-        <FormField label="Unit Code / Abbreviation" required>
+        <FormField label="Unit code / abbreviation" required>
           <TextInput placeholder="e.g. MFG-VARANASI" placeholderTextColor={colors.text.muted} value={unitCode} onChangeText={setUnitCode} />
         </FormField>
 
-        <FormField label="Address Line 1">
+        <FormField label="Address line 1">
           <TextInput placeholder="Address..." placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
         </FormField>
 
@@ -177,8 +179,8 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
           </View>
         </View>
 
-        <FormField label="Contact Person">
-          <TextInput placeholder="Contact Person Name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
+        <FormField label="Contact person">
+          <TextInput placeholder="Contact person name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
         </FormField>
         </AppModal>
       )}
@@ -187,7 +189,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
       <AppModal
         visible={mfaSetupModalVisible}
         onClose={() => setMfaSetupModalVisible(false)}
-        title="Set Up Two-Factor Authentication"
+        title="Set up two-Factor authentication"
         size="sm"
         bodyPadding="normal"
         footer={[
@@ -219,7 +221,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
           <View style={styles.divider} />
 
           <View style={styles.marginTopComfortable}>
-            <FormField label="3. Enter 6-Digit Code">
+            <FormField label="3. Enter 6-digit code">
               <TextInput
                 style={styles.codeInputLarge}
                 placeholder="000000"
@@ -238,7 +240,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
       <AppModal
         visible={mfaDisableModalVisible}
         onClose={() => setMfaDisableModalVisible(false)}
-        title="Disable Two-Factor Auth"
+        title="Disable two-Factor auth"
         size="sm"
         bodyPadding="normal"
         footer={[
@@ -254,7 +256,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
 
           <View style={styles.gapMd}>
             <View>
-              <FormField label="Current Password">
+              <FormField label="Current password">
                 <TextInput
                   placeholder="Enter password"
                   secureTextEntry
@@ -265,7 +267,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
             </View>
 
             <View>
-              <FormField label="Authenticator Code">
+              <FormField label="Authenticator code">
                 <TextInput
                   style={styles.codeInputMedium}
                   placeholder="000000"
@@ -281,5 +283,6 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
       </AppModal>
 
     </ScrollView>
+    </Screen>
   );
 }

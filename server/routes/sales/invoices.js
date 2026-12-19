@@ -47,7 +47,7 @@ const router = express.Router();
 // GET /api/invoices/sales — List sale invoices
 router.get('/sales', authorize('invoice:view'), async (req, res) => {
   try {
-    const { search, mode, page, limit } = req.query;
+    const { search, mode } = req.query;
     if (search !== undefined && (typeof search !== 'string' || search.length > 100)) return res.status(400).json({ error: 'Invoice search must be plain text of at most 100 characters' });
     if (mode !== undefined && (typeof mode !== 'string' || !['all', 'regular', 'pakka', 'cash', 'non_gst'].includes(mode))) return res.status(400).json({ error: 'Invalid invoice mode filter' });
     const filter = { type: 'sale' };
@@ -62,8 +62,12 @@ router.get('/sales', authorize('invoice:view'), async (req, res) => {
 
     applyInvoiceModeFilter(filter, mode);
 
-    const { isPaginated, pageNum, limitNum } = normalizeInvoicePagination(page, limit);
+    const { isPaginated, pageNum, limitNum } = normalizeInvoicePagination(req.query.page, req.query.limit);
 
+    // The dashboard derives a purchase/sales total by summing this list client-side, so a
+    // window here would silently shrink a number on the home screen. The fix is a summary
+    // endpoint that sums in the database, not a cap; until then this answers in full.
+    // unbounded-ok: a client total is derived from this list (needs a summary endpoint).
     let query = Invoice.find(filter)
       .populate('prescribingDoctorId', 'name clinicName specialization category city')
       .sort({ date: -1, createdAt: -1 });
@@ -77,7 +81,8 @@ router.get('/sales', authorize('invoice:view'), async (req, res) => {
     // Fetch associated dispatches
     const Dispatch = require('../../models/Dispatch');
     const invoiceIds = invoices.map(inv => inv._id);
-    const dispatches = await Dispatch.find({ invoiceId: { $in: invoiceIds } }).lean();
+    // unbounded-ok: $in over the invoice ids on this page
+const dispatches = await Dispatch.find({ invoiceId: { $in: invoiceIds } }).lean();
     const dispatchMap = {};
     for (const d of dispatches) {
       if (d.invoiceId) {
@@ -110,7 +115,7 @@ router.get('/sales', authorize('invoice:view'), async (req, res) => {
 // GET /api/invoices/purchases — List purchase invoices
 router.get('/purchases', authorize('invoice:view'), async (req, res) => {
   try {
-    const { search, mode, page, limit } = req.query;
+    const { search, mode } = req.query;
     if (search !== undefined && (typeof search !== 'string' || search.length > 100)) return res.status(400).json({ error: 'Invoice search must be plain text of at most 100 characters' });
     if (mode !== undefined && (typeof mode !== 'string' || !['all', 'regular', 'pakka', 'cash', 'non_gst'].includes(mode))) return res.status(400).json({ error: 'Invalid invoice mode filter' });
     const filter = { type: 'purchase' };
@@ -127,30 +132,17 @@ router.get('/purchases', authorize('invoice:view'), async (req, res) => {
       filter.mode = { $eq: mode };
     }
 
-    const pageNum = parseInt(page);
-    const limitNum = parseInt(limit) || 50;
-    const isPaginated = !isNaN(pageNum) && pageNum > 0;
-
+    const { isPaginated, pageNum, limitNum } = normalizeInvoicePagination(req.query.page, req.query.limit);
+    // The dashboard derives a purchase/sales total by summing this list client-side, so a
+    // window here would silently shrink a number on the home screen. The fix is a summary
+    // endpoint that sums in the database, not a cap; until then this answers in full.
+    // unbounded-ok: a client total is derived from this list (needs a summary endpoint).
     let query = Invoice.find(filter).sort({ date: -1, createdAt: -1 });
-    
-    if (isPaginated) {
-      query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-    }
-
+    if (isPaginated) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
     const invoices = await query.lean();
-
-    if (isPaginated) {
-      const total = await Invoice.countDocuments(filter);
-      return res.json({
-        data: invoices,
-        total,
-        page: pageNum,
-        limit: limitNum,
-        totalPages: Math.ceil(total / limitNum)
-      });
-    }
-
-    res.json(invoices);
+    if (!isPaginated) return res.json(invoices);
+    const total = await Invoice.countDocuments(filter);
+    res.json({ data: invoices, total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum) });
   } catch (err) {
     sendInternalError(err, req, res);
   }

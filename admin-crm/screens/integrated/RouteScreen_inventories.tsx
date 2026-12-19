@@ -1,7 +1,7 @@
 import { DataTable } from '../../components/DataTable';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { WorkspaceTabs, WorkspaceError, EmptyState } from '../../components/WorkspacePrimitives';
+import { WorkspaceTabs, WorkspaceTabBar, WorkspaceError, EmptyState } from '../../components/WorkspacePrimitives';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { useToast } from '../../utils/ToastContext';
@@ -193,9 +193,9 @@ export default function InventoriesScreen() {
 
   const handleShipTransfer = (id: string) => {
     confirm({
-      title: 'Ship Transfer?',
+      title: 'Ship transfer?',
       description: 'Stock will be deducted from source warehouse.',
-      confirmLabel: 'Ship Transfer',
+      confirmLabel: 'Ship transfer',
       iconName: 'boat-outline',
       onConfirm: async () => {
         try {
@@ -211,9 +211,9 @@ export default function InventoriesScreen() {
 
   const handleReceiveTransfer = (id: string) => {
     confirm({
-      title: 'Receive Transfer?',
+      title: 'Receive transfer?',
       description: 'Stock will be added to target warehouse.',
-      confirmLabel: 'Receive Transfer',
+      confirmLabel: 'Receive transfer',
       iconName: 'download-outline',
       onConfirm: async () => {
         try {
@@ -229,10 +229,10 @@ export default function InventoriesScreen() {
 
   const handleCancelTransfer = (id: string) => {
     confirm({
-      title: 'Cancel Transfer?',
+      title: 'Cancel transfer?',
       description: 'Pending/Shipped stock will be reverted.',
       destructive: true,
-      confirmLabel: 'Cancel Transfer',
+      confirmLabel: 'Cancel transfer',
       iconName: 'close-circle-outline',
       onConfirm: async () => {
         try {
@@ -288,7 +288,7 @@ export default function InventoriesScreen() {
   return (
     <Screen>
         {/* Inventory section navigation stays above the page metrics and content. */}
-        <View style={styles.sectionNavigation}>
+        <WorkspaceTabBar>
           <WorkspaceTabs
             tabs={[
               { id: 'stock', label: 'Stock', icon: 'cube-outline' },
@@ -299,7 +299,7 @@ export default function InventoriesScreen() {
             value={activeTab}
             onChange={setActiveTab}
           />
-        </View>
+        </WorkspaceTabBar>
 
         <InventorySummaryBar
           totalWarehouses={totalWarehouses}
@@ -393,10 +393,10 @@ export default function InventoriesScreen() {
                 renderTableHeader={() => (
                   <DetailRow header>
                     <DetailHeaderCell style={styles.cellIcon} title=" " />
-                    <DetailHeaderCell style={styles.cellProduct} title="Item Name" />
+                    <DetailHeaderCell style={styles.cellProduct} title="Item name" />
                     <DetailHeaderCell style={styles.cellVendors} title="Vendors" />
                     <DetailHeaderCell style={styles.cellWarehouses} title="Godowns" />
-                    <DetailHeaderCell style={styles.cellTotal} title="Total Stock" last />
+                    <DetailHeaderCell style={styles.cellTotal} title="Total stock" last />
                   </DetailRow>
                 )}
                 renderMobileCard={(item: GroupedInventoryItem) => (

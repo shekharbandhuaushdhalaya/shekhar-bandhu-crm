@@ -17,13 +17,14 @@ const readSection = dir => {
 };
 const dashboardSections = [...readSection('../app/dashboard'), ...readSection('../features/dashboard')];
 const source = [fs.readFileSync(path.join(__dirname, '../app/index.tsx'), 'utf8'), ...dashboardSections].join('\n');
-const pulseMetric = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardPulseMetric.tsx'), 'utf8');
+const metricTile = fs.readFileSync(path.join(__dirname, '../components/WorkspacePrimitives.tsx'), 'utf8');
 const overviewWidgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardOverviewWidgets.tsx'), 'utf8');
 const financialWidgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardFinancialWidgets.tsx'), 'utf8');
 
 test('dashboard pulse metrics expose accessible drilldowns for permitted destinations', () => {
-  assert.match(pulseMetric, /function DashboardPulseMetric/);
-  assert.match(pulseMetric, /accessibilityRole="button"/);
+  assert.match(metricTile, /export function MetricTile/);
+  assert.match(metricTile, /accessibilityRole="button"/);
+  assert.match(metricTile, /accessibilityLabel=\{labelText\}/, 'a drilldown tile is named by its label and value');
   assert.match(source, /onPress=\{canViewOrders \? \(\) => router\.push\('\/orders'\) : undefined\}/);
   assert.match(source, /onPress=\{canViewContacts \? \(\) => router\.push\('\/salescrm'\) : undefined\}/);
   assert.match(source, /onPress=\{canViewInventory \? \(\) => router\.push\('\/inventories'\) : undefined\}/);
@@ -34,7 +35,7 @@ test('MR analytics date-window controls announce their selected state', () => {
   const chip = fs.readFileSync(path.join(__dirname, '../components/FilterChip.tsx'), 'utf8');
   assert.match(source, /accessibilityLabel=\{\`\$\{d\.label\} performance window\`\}/);
   assert.match(source, /<FilterChip[\s\S]{0,200}selected=\{dateRange === d\.id\}/);
-  assert.match(chip, /accessibilityState=\{\{ selected \}\}/);
+  assert.match(chip, /accessibilityState=\{\{ selected, disabled: Boolean\(disabled\) \}\}/);
 });
 
 test('monthly sales financial-year selector exposes expanded and selected accessibility state', () => {
@@ -55,7 +56,7 @@ test('overview sales revenue and margin filters expose selected period state', (
   assert.match(source, /getDashboardFinancialSummary\(allSales, allPurchases, allCreditNotes, salesDateRange\)/);
   assert.match(source, /accessibilityLabel=\{\`\$\{option\.label\} sales performance window\`\}/);
   assert.match(source, /selected=\{salesDateRange === option\.id\}/);
-  assert.match(filterChipSource, /accessibilityState=\{\{ selected \}\}/);
+  assert.match(filterChipSource, /accessibilityState=\{\{ selected, disabled: Boolean\(disabled\) \}\}/);
   assert.match(source, /helper=\{\`Finalized sales invoices · \$\{salesPeriodLabel\}\`\}/);
 });
 
@@ -86,7 +87,7 @@ test('dashboard receivables and payables use maintained regular and cash ledger 
 });
 
 test('invoice-derived dashboard estimates are hidden when invoice permission is absent', () => {
-  assert.equal((source.match(/perm\.can\('report:view'\) && canViewInvoices \? <>/g) || []).length, 2);
+  assert.equal((source.match(/perm\.can\('report:view'\) && canViewInvoices \? <MetricTile/g) || []).length, 2);
 });
 
 test('dashboard financial estimates display their calculation limitations', () => {
@@ -108,7 +109,7 @@ test('dashboard collections and vendor payments use the selected period and paym
   assert.match(source, /api\.getPaymentSummary\(from!, to!\)/);
   assert.match(source, /canViewReports && canViewPayments \? <MetricTile label="Collections"/);
   assert.match(source, /canViewReports && canViewPayments \? <MetricTile label="Vendor payments"/);
-  assert.match(source, /Financial period \(sales & payments\):/);
+  assert.match(source, /Sales & payments this period/);
 });
 
 test('dashboard distinguishes current party balances from period-scoped sales and payments', () => {
@@ -116,7 +117,7 @@ test('dashboard distinguishes current party balances from period-scoped sales an
   assert.match(source, /Current outstanding vendor balances/);
   assert.match(source, /canViewReports && canViewVendors && canViewPayments \? <MetricTile label="Payables"/);
   assert.match(source, /router\.push\('\/parties\/vendors'\)/);
-  assert.match(source, /Financial period \(sales & payments\):/);
+  assert.match(source, /Sales & payments this period/);
 });
 
 
@@ -126,7 +127,7 @@ test('finished-goods expiry alerts support 30, 60 and 90 day windows with access
   assert.match(source, /\(\[30, 60, 90\] as const\)\.map\(\(days\) =>/);
   assert.match(source, /accessibilityLabel=\{\`Show expiry alerts for the next \$\{days\} days\`\}/);
   assert.match(source, /selected=\{expiryAlertDays === days\}/);
-  assert.match(filterChipSource, /accessibilityState=\{\{ selected \}\}/);
+  assert.match(filterChipSource, /accessibilityState=\{\{ selected, disabled: Boolean\(disabled\) \}\}/);
   assert.match(source, /onRetry=\{reloadExpiryAlerts\}/);
 });
 

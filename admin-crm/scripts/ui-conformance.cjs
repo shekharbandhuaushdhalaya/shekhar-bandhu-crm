@@ -29,6 +29,117 @@ const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries/index.tsx
 // Shell screens own the frame rather than a domain, so they stay at the app root.
 const SHELL_SCREENS = new Set(['_layout.tsx', 'index.tsx', 'login.tsx', 'more.tsx']);
 
+// Sentence case: capitalise the first word, lower the rest, except acronyms (GST, CoA),
+// brand and product names (Shekhar Bandhu, Sales Intelligence), and the domain nouns this
+// workspace treats as names (Ayurvedic, Pharmacopoeia). Labels only: prose keeps its own
+// grammar, and a sentence may legitimately capitalise after a full stop.
+const CASE_ALLOW = new Set([
+  'No', 'No.', 'Qty', 'ID', 'GST', 'GSTIN', 'GSTR', 'GSTR-1', 'GSTR-3B', 'HSN', 'UOM', 'QC', 'CoA', 'COA',
+  'BMR', 'GRN', 'GRNs', 'MR', 'ROI', 'HCP', 'HCPs', 'AWB', 'LR', 'UTR', 'PIN', 'PAN', 'SKU', 'PDF', 'CSV',
+  'JSON', 'API', 'AFI', 'IP', 'IGST', 'CGST', 'SGST', 'AYUSH', 'GMP', 'CAPA', 'COD', 'MLT', 'MRP', 'SOP',
+  'BOM', 'IN', 'OUT', 'B2B', 'B2C', 'OTP', 'URL', 'AI', 'X', 'Y', 'Shekhar', 'Bandhu', 'Aushadhalaya',
+  'Razorpay', 'Gemini', 'WhatsApp', 'Instagram', 'Facebook', 'Google', 'Jaunpur', 'Ghazipur', 'Varanasi',
+  'Sharma', 'India', 'Indian', 'Ayurvedic', 'Ayurveda', 'Pharmacopoeia', 'Pharmacopoeial', 'InventoryEntry',
+  'StockLedger', 'Field', 'Intelligence', 'Workspace', 'Analytics', 'E-Way',
+]);
+const CASE_LABEL = /(?:\b(?:title|label|placeholder|headerTitle|primaryAction|emptyStateTitle|emptyStateActionLabel|actionLabel|confirmLabel|cancelLabel|subtitle|sectionTitle|panelTitle))\s*[:=]\s*(['"])([^'"\n]{3,80})\1/g;
+
+// A token that carries no word of its own: an arrow, a bullet, a number, a roman numeral.
+// The label's first word comes after them, so they never take the capital.
+function isPrefix(token) {
+  return !/[A-Za-z]/.test(token) || /^[IVXLC]+\.?$/.test(token) || /^\d+[.)]?$/.test(token);
+}
+
+// A word after "No." or "Dr." continues the same sentence; a word after a real full stop starts a new one.
+function endsSentence(token) {
+  if (!/[.?!]$/.test(token)) return false;
+  return !/^(?:No|Nos|e\.g|i\.e|vs|Dr|Mr|Mrs|Ms|Pvt|Ltd|etc)\.$/.test(token);
+}
+
+// The label's first word: past arrows and bullets, and past a list marker ("01 -", "3.") but not
+// past the number that opens the text itself ("0 - 30 Days" starts at "30").
+function firstWordIndex(words) {
+  for (let i = 0; i < words.length; i += 1) {
+    if (!isPrefix(words[i])) return i;
+    if (/\d/.test(words[i])) {
+      let j = i + 1;
+      while (j < words.length && isPrefix(words[j]) && !/\d/.test(words[j])) j += 1;
+      if (j < words.length && /\d/.test(words[j])) return j;
+    }
+  }
+  return -1;
+}
+
+// Product names keep their capitals wherever they appear: "Loading Sales Intelligence…" is a
+// product loading, not a sentence about intelligence.
+const CASE_NAMES = [/Sales Intelligence/, /Sales Workspace/];
+
+function caseWords(text) {
+  if (/e\.g\./.test(text) || CASE_NAMES.some(re => re.test(text))) return [];
+  const words = text.split(' ');
+  const first = firstWordIndex(words);
+  const bad = [];
+  for (let i = first + 1; i < words.length; i += 1) {
+    const word = words[i];
+    if (isPrefix(word)) continue;
+    if (endsSentence(words[i - 1])) continue;
+    const core = word.replace(/^[("'“‘[]+|[)"'”’\],.:;?!]+$/g, '');
+    if (!core || !/^[A-Z]/.test(core)) continue;
+    if (/^[A-Z0-9][A-Z0-9.\-]*$/.test(core)) continue;
+    if (CASE_ALLOW.has(core)) continue;
+    bad.push(core);
+  }
+  return bad;
+}
+
+function sentenceCase(text) {
+  if (/e\.g\./.test(text) || CASE_NAMES.some(re => re.test(text))) return text;
+  const words = text.split(' ');
+  const first = firstWordIndex(words);
+  return words.map((word, i) => {
+    if (i <= first || isPrefix(word)) return word;
+    if (endsSentence(words[i - 1])) return word;
+    const core = word.replace(/^[("'“‘[]+|[)"'”’\],.:;?!]+$/g, '');
+    if (!core || !/^[A-Z]/.test(core)) return word;
+    if (/^[A-Z0-9][A-Z0-9.\-]*$/.test(core)) return word;
+    if (CASE_ALLOW.has(core)) return word;
+    const at = word.indexOf(core);
+    return word.slice(0, at) + core.toLowerCase() + word.slice(at + core.length);
+  }).join(' ');
+}
+
+function titleCaseLabels(text) {
+  const out = [];
+  for (const m of text.matchAll(CASE_LABEL)) {
+    if (caseWords(m[2]).length) out.push(m[2]);
+  }
+  return out;
+}
+
+// A control that shows only an icon has no text for a screen reader to announce, so it needs
+// an explicit name. Containers that merely swallow a tap (a backdrop, a popover body) are not
+// controls and are skipped.
+function iconButtonsWithoutLabel(text) {
+  const found = [];
+  for (const m of text.matchAll(/<(Pressable|TouchableOpacity|PressableOpacity)\b/g)) {
+    let i = m.index + m[0].length;
+    let depth = 0;
+    for (; i < text.length; i += 1) {
+      const c = text[i];
+      if (c === '{') depth += 1;
+      else if (c === '}') depth -= 1;
+      else if (c === '>' && depth === 0) break;
+    }
+    const tag = text.slice(m.index, i + 1);
+    if (/accessibilityLabel/.test(tag)) continue;
+    if (/stopPropagation|styles\.backdrop/.test(tag)) continue;
+    const body = text.slice(i + 1, i + 800);
+    if (!/Ionicons/.test(body) || /<Text/.test(body)) continue;
+    found.push(tag);
+  }
+  return found;
+}
+
 const RULES = {
   'raw-modal': {
     message: 'Use AppModal (or ConfirmDialog) instead of a raw <Modal>.',
@@ -46,6 +157,12 @@ const RULES = {
   'table-without-empty-state': {
     message: 'A list renders its empty state: pass ListEmptyComponent to DataTable/InfiniteScrollList, or an EmptyState for the same rows.',
     count: t => (/<DataTable\b|<InfiniteScrollList\b/.test(t) && !/ListEmptyComponent|<EmptyState\b/.test(t) ? 1 : 0),
+  },
+  // A button-shaped View reads as a control that ignored the tap. Where the action is
+  // unavailable, the line is a StatusNote.
+  'inert-button': {
+    message: 'A View styled as a button is inert: render the unavailable action as <StatusNote> or make it a real control.',
+    count: t => (t.match(/<View style=\{\[styles\.[A-Za-z]*Btn/g) || []).length,
   },
   'floating-action-button': {
     message: 'Keep the primary action in the screen toolbar; a floating button duplicates it.',
@@ -120,10 +237,10 @@ const RULES = {
     count: t => (t.match(/fontWeight:\s*'(?:700|800|900)'/g) || []).length,
   },
   'radius-literal': {
-    message: 'Use Radius tokens (sm 6, md 12, pill). A small literal radius drifts from the scale; 0 is a square edge and values above 20 are circles, so both are exempt.',
+    message: 'Use Radius tokens (sm 8, md 14, pill). A small literal radius drifts from the scale; 0 is a square edge and values above 20 are circles, so both are exempt.',
     count: t => (t.match(/borderRadius:\s*(\d+)/g) || [])
       .map(m => Number(m.replace(/[^0-9]/g, '')))
-      .filter(n => n > 0 && n <= 20 && ![6, 12].includes(n)).length,
+      .filter(n => n > 0 && n <= 20 && ![8, 14].includes(n)).length,
   },
   'inline-style-object': {
     message: 'Move the object into createStyles(colors) and reference it by name; a style literal in JSX cannot be themed, reviewed or reused.',
@@ -237,6 +354,90 @@ const RULES = {
     message: 'Use <DetailRow>/<DetailCell>/<DetailHeaderCell> from components/DetailTable.tsx.',
     count: t => (t.match(/styles\.(tableCellContainer|tableHeaderCellContainer|tableBodyRow|tableHeaderCell)\b/g) || []).length,
   },
+  // A search box takes its accessible name from accessibilityLabel; the placeholder is a
+  // hint, and a hint read as a name is announced as "Search by batch number, edit text".
+  // `variant="primary"` plus a danger colour is `variant="danger"` spelled the long way, and a
+  // danger variant that repeats the colour says nothing. Soft destructive controls (`tint`,
+  // `secondary`) keep their colour because no variant expresses them.
+  // A toolbar filter is `FilterDropdown`: trigger, chevron, panel, selected row and the raised
+  // anchor all live there. Re-declaring its four style names is how one screen's filter grew a
+  // different panel edge, a different active row and its own outside-press scrim.
+  'hand-filter-menu': {
+    message: 'A toolbar filter is FilterDropdown, not a local trigger and panel pair.',
+    extensions: ['.tsx'],
+    count: t => (/FilterDropdown|SearchableSelect/.test(t) ? 0
+      : (t.match(/\bstyles\.dropdown(Anchor|Trigger|Panel|Item)\b/g) || []).length),
+  },
+  // A search input with a hand-built panel under it is a picker: the input, the filtering, the
+  // empty row and the keyboard handling all get re-decided, and each copy closes on a different
+  // event. `SearchableSelect` owns that whole shape.
+  'hand-search-panel': {
+    message: 'A type-ahead picker is SearchableSelect, not a TextInput with a local dropdown panel.',
+    extensions: ['.tsx'],
+    count: t => (/SearchableSelect/.test(t) ? 0
+      : (/placeholder=\{?[`"'][^"'`]*[Ss]earch/.test(t) && /\bstyles\.\w*(?:[Dd]ropdown|[Rr]esults)\w*/.test(t) ? 1 : 0)),
+  },
+  // An amount is a figure, not prose: it needs tabular figures so a column lines up, and one place
+  // that decides the symbol, the grouping and the decimals. A bare `{formatMoney(...)}` child picks
+  // up whatever the parent Text happens to use, which is how two columns of the same list ended up
+  // with different digit widths. A string prop (`value={formatMoney(x)}`) is allowed: the row
+  // component owns its own figure style.
+  'money-in-jsx': {
+    message: 'Render an amount with <Money value={...} />; a bare {formatMoney(...)} child loses tabular figures.',
+    extensions: ['.tsx'],
+    skip: f => f.endsWith('components/Money.tsx'),
+    count: t => (t.match(/(?<![$=])\{formatMoney(?:Auto|Compact)?\(/g) || []).length,
+  },
+  // A selectable chip is `FilterChip`; a row of them is `FilterChipGroup`. Thirteen families of them
+  // had been declared across the app — `chip/chipActive/chipText`, `chipPill/…`, `segmentedBtn/…`,
+  // `choiceSelected`, `ChipOn` — each deciding its own selected treatment, so the same "choose one"
+  // control looked different on four screens and announced itself as a button rather than a radio.
+  'hand-chip': {
+    message: 'A selectable chip is FilterChip (a row of them is FilterChipGroup), not a local chip/chipActive pair.',
+    extensions: ['.tsx', '.ts'],
+    skip: f => f.endsWith('components/FilterChip.tsx'),
+    count: t => (/FilterChip/.test(t) ? 0
+      : (t.match(/(?:chip|Chip|segmented|choice|toggle)\w*(?:Active|Selected|On)\s*:\s*\{/g) || []).length),
+  },
+  'labelled-action-button': {
+    message: 'A pressable whose whole content is a word is an action: use WorkspaceButton, which owns the height, padding, disabled state and busy spinner.',
+    extensions: ['.tsx'],
+    skip: f => f.endsWith('components/PressableOpacity.tsx'),
+    count: t => (t.match(/<TouchableOpacity\b[^>]*>\s*<Text\b[^>]*>[A-Za-z][^<>{}]{1,40}?<\/Text>\s*<\/TouchableOpacity>/g) || []).length,
+  },
+  'danger-tone': {
+    message: 'A destructive button is variant="danger": drop the colour override, and do not spell danger as primary.',
+    extensions: ['.tsx'],
+    count: t => (t.match(/<WorkspaceButton\b(?:(?!\/>)[\s\S])*?\/>/g) || [])
+      .filter(tag => /color=\{colors\.danger\}/.test(tag) && /variant="(primary|danger)"/.test(tag)).length,
+  },
+  'search-input-unnamed': {
+    message: 'A search input needs accessibilityLabel: the placeholder is the hint, not the name.',
+    extensions: ['.tsx'],
+    count: t => (t.match(/<(?:TextInput|AppTextInput)\b(?:(?!\/>)[\s\S])*?\/>/g) || [])
+      .filter(tag => /placeholder="Search/i.test(tag) && !/accessibilityLabel|accessibilityLabelledBy/.test(tag)).length,
+  },
+  'icon-button-unlabelled': {
+    message: 'Give an icon-only control an accessibilityLabel (and accessibilityRole) so it can be announced.',
+    count: t => iconButtonsWithoutLabel(t).length,
+  },
+  'title-case-label': {
+    message: 'Write a label in sentence case: capitalise the first word, lower the rest (acronyms and names excepted).',
+    count: t => titleCaseLabels(t).length,
+  },
+  // An amount column reads down: figures end on the same edge, and the header ends with them.
+  'money-column-not-right': {
+    message: "Give a column that renders <Money> align: 'right' so the figures and its header share an edge.",
+    count: t => {
+      let hits = 0;
+      const starts = [...t.matchAll(/\{ key: '[^']+'/g)].map(m => m.index);
+      starts.forEach((at, i) => {
+        const block = t.slice(at, starts[i + 1] ?? at + 700);
+        if (/<Money\b/.test(block) && !/align: 'right'/.test(block)) hits += 1;
+      });
+      return hits;
+    },
+  },
   // AppModal owns the body inset: four named rhythms, one of which matches the footer's
   // horizontal padding so fields and buttons share a left edge. A dialog that writes its
   // own padding is inventing a fifth, and the two dialogs beside it will disagree.
@@ -319,9 +520,23 @@ const RULES = {
   // Every domain declared its own `screen` + `innerContainer` pair, so the canvas
   // width and page padding were re-decided per folder. components/Screen.tsx owns
   // the frame; a local canvas copy is the reason two pages do not line up.
+  // A local frame drops the centred content canvas, and then every screen decides
+  // its own background and body sizing.
   'hand-screen-frame': {
     message: 'Render the page through <Screen header={…}> instead of a local screen + innerContainer pair.',
-    count: t => (t.match(/styles\.innerContainer\b/g) || []).length,
+    skip: f => f === 'components/Screen.tsx',
+    count: t => (t.match(/styles\.(?:innerContainer|screen)\b/g) || []).length,
+  },
+  'action-label-case': {
+    message: 'Action labels are sentence case: "New customer", not "New Customer". Acronyms keep their capitals.',
+    count: t => {
+      const titleCase = /['"][A-Z][a-z]+(?: [A-Z][a-z]+)+['"]/g;
+      let n = 0;
+      for (const m of t.matchAll(/(?:primaryAction=\{\{|emptyStateActionLabel[=:]|actionLabel[=:])/g)) {
+        n += (t.slice(m.index, m.index + 280).match(titleCase) || []).length;
+      }
+      return n;
+    },
   },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
@@ -427,4 +642,4 @@ if (require.main === module) {
   for (const rule of Object.keys(RULES)) console.log(rule.padEnd(20), Object.values(current[rule]).reduce((a, b) => a + b, 0), 'in', Object.keys(current[rule]).length, 'files');
 }
 
-module.exports = { RULES, measure, BASELINE, STYLE_KEY_INDEX };
+module.exports = { RULES, measure, BASELINE, STYLE_KEY_INDEX, sentenceCase, titleCaseLabels, iconButtonsWithoutLabel, CASE_LABEL, CASE_ALLOW };

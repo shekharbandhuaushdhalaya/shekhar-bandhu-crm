@@ -7,7 +7,7 @@ import { EmptyState } from '../../components/WorkspacePrimitives';
 import { Money } from '../../components/Money';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { api, Payment } from '../../utils/api';
@@ -158,19 +158,19 @@ function BillMatchingBody({
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Bill-Wise Matching"
+      title="Bill-Wise matching"
       size="md"
       loading={saving}
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
-        { label: 'Save Allocation', variant: 'primary', onPress: handleSave, loading: saving },
+        { label: 'Save allocation', variant: 'primary', onPress: handleSave, loading: saving },
       ]}
     >
-      <View style={styles.allocationBody}>
+      <View style={styles.modalBody}>
         <Text style={styles.fieldLabel}>Customer</Text>
         <Text style={styles.customerHeading}>{customer?.customerName}</Text>
 
-        <Text style={styles.stepHeading}>1. Select Customer Payment Receipt Record</Text>
+        <Text style={styles.bodySmStrongSpaced}>1. Select Customer Payment Receipt Record</Text>
         {receipts.length > 0 ? (
           <View style={styles.paymentList}>
             {receipts.map(receipt => (
@@ -180,7 +180,7 @@ function BillMatchingBody({
                 onPress={() => setSelectedReceipt(receipt)}
               >
                 <View style={styles.paymentRow}>
-                  <Text style={styles.strongBodySm}>Receipt No: {receipt.referenceNo || receipt._id.slice(-6).toUpperCase()}</Text>
+                  <Text style={styles.bodySmStrong}>Receipt No: {receipt.referenceNo || receipt._id.slice(-6).toUpperCase()}</Text>
                   <Money value={receipt.amount} compact style={styles.successAmount} />
                 </View>
                 <Text style={styles.paymentMeta}>Received Date: {formatDate(receipt.date)}</Text>
@@ -194,7 +194,7 @@ function BillMatchingBody({
         {selectedReceipt && (
           <>
             <View style={styles.stepHeaderRow}>
-              <Text style={styles.strongBodySm}>2. Distribute Receipt Amount</Text>
+              <Text style={styles.bodySmStrong}>2. Distribute Receipt Amount</Text>
               <TouchableOpacity style={styles.autoBtn} onPress={autoDistribute}>
                 <Ionicons name="flash-outline" size={12} color={colors.primary} />
                 <Text style={styles.primaryEyebrow}>Auto-Distribute (FIFO)</Text>
@@ -205,20 +205,20 @@ function BillMatchingBody({
               const allocated = parseFloat(amounts[invoice._id] || '0') || 0;
               return (
                 <View key={invoice._id} style={styles.allocRow}>
-                  <View style={styles.flexTwo}>
-                    <Text style={styles.strongBodySm}>{invoice.invoiceNo}</Text>
-                    <Text style={styles.mutedEyebrow}>Outstanding: {formatMoneyAuto(Math.round(Number(invoice.outstanding) || 0))}</Text>
+                  <View style={styles.flex2}>
+                    <Text style={styles.bodySmStrong}>{invoice.invoiceNo}</Text>
+                    <Text style={styles.mutedEyebrow}>Outstanding: <Money value={Math.round(Number(invoice.outstanding) || 0)} compact /></Text>
                   </View>
                   <View style={styles.flexFill}>
                     <WorkspaceButton
-                      label="Match Full"
+                      label="Match full"
                       onPress={() => setAmounts(prev => ({ ...prev, [invoice._id]: String(invoice.outstanding ?? 0) }))}
                       variant="secondary"
                       size="sm"
                     />
                   </View>
                   <View style={styles.flexOneHalfEnd}>
-                    <Money value={allocated} style={styles.allocatedAmount} />
+                    <Money value={allocated} style={styles.amountValue} />
                   </View>
                 </View>
               );

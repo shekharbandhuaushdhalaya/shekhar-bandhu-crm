@@ -2,7 +2,6 @@ import { formatDate } from '../../utils/format';
 import type { AuditLogEntry } from '../../utils/api/types';
 import { DataTable, Column } from '../../components/DataTable';
 import { useLocalSearchParams } from 'expo-router';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { ListToolbar } from '../../components/ListToolbar';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { TableSkeleton } from '../../components/TableSkeleton';
@@ -12,7 +11,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useListState } from '../../utils/useListState';
-import { View, StyleSheet, ScrollView, RefreshControl, Platform } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
@@ -106,12 +105,6 @@ export default function AuditLogsScreen() {
 
   const activeSearch = debouncedSearchText || searchVal;
 
-  const handleLoadMore = useInfiniteScrollTrigger(
-    () => setPage(value => value + 1),
-    loading || loadingMore,
-    page < totalPages,
-  );
-
   useEffect(() => {
     if (permRef.current.can('audit:view')) {
       fetchLogs(page, activeSearch);
@@ -137,7 +130,7 @@ export default function AuditLogsScreen() {
   if (!perm.can('audit:view')) {
     return (
       <UnauthorizedScreen
-        title="Audit Logs Chamber Restricted"
+        title="Audit logs chamber restricted"
         description="Administrative credentials are required for inspecting security logs, system events & audit trails."
         requiredPermission="audit:view"
       />
@@ -204,7 +197,7 @@ export default function AuditLogsScreen() {
     {
       key: 'ip',
       priority: 'secondary',
-      title: 'IP & Detail',
+      title: 'IP & detail',
       flex: 1.5,
       align: 'right',
       render: (item) => (
@@ -246,66 +239,54 @@ export default function AuditLogsScreen() {
             />
           </View>
         )}
-        primaryAction={{
-          label: 'Search',
-          onPress: handleSearchSubmit
-        }}
         containerStyle={{ paddingBottom: Spacing.lg }}
       />
 
       {/* Log Feed */}
-      {loadError ? <View style={styles.paddingMd}><Text accessibilityRole="alert" style={styles.colorDanger}>{loadError}</Text><WorkspaceButton label="Retry" onPress={() => fetchLogs(page, activeSearch)} variant="secondary" /></View> : null}
+      {loadError ? <View style={styles.paddingMd}><Text accessibilityRole="alert" style={styles.dangerText}>{loadError}</Text><WorkspaceButton label="Retry" onPress={() => fetchLogs(page, activeSearch)} variant="secondary" /></View> : null}
       {loading && !refreshing ? (
         <View style={styles.loadingContainer}>
           <TableSkeleton rows={8} columns={5} />
         </View>
       ) : (
-        <ScrollView
-          style={styles.flexFill}
-          contentContainerStyle={{ paddingBottom: Spacing.xxxl }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-          scrollEventThrottle={300}
-          onScroll={({ nativeEvent }) => {
-            const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
-            if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160) handleLoadMore();
-          }}
-        >
-          <View style={styles.logsContainer}>
-              <DataTable 
-                data={sortedLogs || []} 
-                columns={columns} 
-                keyExtractor={(item, index) => item._id || String(index)} 
-                minWidth={900} 
-                embedded 
-                onRowPress={(item) => setSelectedLog(item)}
-                ListEmptyComponent={<EmptyState title="No audit log entries found" message="No activity matches the current filters." actionLabel={searchText.trim() ? 'Clear search' : undefined} onAction={searchText.trim() ? () => { setSearchText(''); setSearchVal(''); } : undefined} />}
-                renderTableHeader={() => (
-                  <View style={styles.tableHeader}>
-                    <TouchableOpacity style={styles.timestampSortHeader} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                      <Text style={styles.captionSecondary}>Timestamp</Text>
-                      {sortField === 'timestamp' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.columnSortHeader} onPress={() => { setSortField('user'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                      <Text style={styles.captionSecondary}>User</Text>
-                      {sortField === 'user' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.columnSortHeader} onPress={() => { setSortField('action'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                      <Text style={styles.captionSecondary}>Action</Text>
-                      {sortField === 'action' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
-                    </TouchableOpacity>
-                    <Text style={[styles.headerCell, { flex: 4, paddingHorizontal: Spacing.md }]}>Description</Text>
-                    <Text style={[styles.headerCell, { flex: 1.5, textAlign: 'right', paddingHorizontal: Spacing.md }]}>IP & Detail</Text>
-                  </View>
-                )} 
-              />
-          </View>
-
-          {loadingMore ? <View style={styles.padCompactCenter}><Text style={styles.captionMuted}>Loading more audit records…</Text></View> : null}
-        </ScrollView>
+        <View style={styles.logsContainer}>
+          <DataTable
+            data={sortedLogs || []}
+            columns={columns}
+            keyExtractor={(item, index) => item._id || String(index)}
+            minWidth={900}
+            containerStyle={{ flex: 1 }}
+            isRefreshing={refreshing}
+            onRefresh={onRefresh}
+            onLoadMore={() => setPage(value => value + 1)}
+            hasMore={page < totalPages}
+            isLoadingMore={loadingMore}
+            onRowPress={(item) => setSelectedLog(item)}
+            ListEmptyComponent={<EmptyState title="No audit log entries found" message="No activity matches the current filters." actionLabel={searchText.trim() ? 'Clear search' : undefined} onAction={searchText.trim() ? () => { setSearchText(''); setSearchVal(''); } : undefined} />}
+            renderTableHeader={() => (
+              <View style={styles.tableHeader}>
+                <TouchableOpacity style={styles.timestampSortHeader} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
+                  <Text style={styles.captionSecondary}>Timestamp</Text>
+                  {sortField === 'timestamp' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.columnSortHeader} onPress={() => { setSortField('user'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
+                  <Text style={styles.captionSecondary}>User</Text>
+                  {sortField === 'user' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.columnSortHeader} onPress={() => { setSortField('action'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
+                  <Text style={styles.captionSecondary}>Action</Text>
+                  {sortField === 'action' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
+                </TouchableOpacity>
+                <Text style={[styles.headerCell, { flex: 4, paddingHorizontal: Spacing.md }]}>Description</Text>
+                <Text style={[styles.headerCell, { flex: 1.5, textAlign: 'right', paddingHorizontal: Spacing.md }]}>IP & detail</Text>
+              </View>
+            )}
+          />
+        </View>
       )}
 
       {/* Audit Detail Modal */}
-      <AppModal visible={!!selectedLog} onClose={() => setSelectedLog(null)} title="Log Details" size="md">
+      <AppModal visible={!!selectedLog} onClose={() => setSelectedLog(null)} title="Log details" size="md">
         {selectedLog && (
           <View style={styles.modalScroll}>
                 <View style={styles.detailRow}>
@@ -315,23 +296,23 @@ export default function AuditLogsScreen() {
                   </Text>
                 </View>
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Action Event</Text>
+                  <Text style={styles.detailLabel}>Action event</Text>
                   <Text style={[styles.detailVal, { ...Semibold, color: colors.primary }]}>
                     {selectedLog.action}
                   </Text>
                 </View>
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>User Operator</Text>
+                  <Text style={styles.detailLabel}>User operator</Text>
                   <Text style={styles.detailVal}>
                     {selectedLog.userName} ({selectedLog.userEmail || 'anonymous'})
                   </Text>
                 </View>
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>IP Address</Text>
+                  <Text style={styles.detailLabel}>IP address</Text>
                   <Text style={styles.detailVal}>{selectedLog.ipAddress || '—'}</Text>
                 </View>
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Client User-Agent</Text>
+                  <Text style={styles.detailLabel}>Client user-Agent</Text>
                   <Text style={styles.detailVal}>{selectedLog.deviceInfo || '—'}</Text>
                 </View>
                 <View style={[styles.detailRow, { borderBottomWidth: 0 }]}>
@@ -341,7 +322,7 @@ export default function AuditLogsScreen() {
 
                 {selectedLog.details != null && (
                   <View style={styles.jsonContainer}>
-                    <Text style={styles.jsonLabel}>Payload Metadata</Text>
+                    <Text style={styles.jsonLabel}>Payload metadata</Text>
                     <View style={styles.jsonBox}>
                       <Text style={styles.jsonText}>
                         {JSON.stringify(selectedLog.details, null, 2)}
@@ -425,7 +406,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   emptyText: { ...Typography.body, color: colors.text.muted },
   logsContainer: {
+    flex: 1,
     paddingHorizontal: Spacing.xxl,
+    paddingBottom: Spacing.xl,
   },
   table: {
     backgroundColor: colors.bg.card,

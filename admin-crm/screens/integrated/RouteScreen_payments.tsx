@@ -7,7 +7,7 @@ import { StatusPill, EmptyState, MetricTile } from '../../components/WorkspacePr
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api, BankStatementReviewRow, Payment } from '../../utils/api';
-import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { useEffect, useState, useCallback } from 'react';
@@ -22,6 +22,7 @@ import { InlineAlert } from '../../components/InlineAlert';
 import { AddPaymentModal, PaymentDetailModal, SettleGatewayModal } from '../../features/payments/PaymentModals';
 import { messageOf } from '../../utils/errorMessage';
 import { Screen } from '../../components/Screen';
+import { Money } from '../../components/Money';
 
 export default function PaymentsScreen() {
   const { showToast } = useToast();
@@ -164,16 +165,16 @@ export default function PaymentsScreen() {
       title: 'Date',
       width: 120,
       hideOnMobile: true,
-      render: (p) => <Text style={styles.bodyText}>{formatDate(p.date)}</Text>
+      render: (p) => <Text style={styles.bodySmPrimary}>{formatDate(p.date)}</Text>
     },
     {
       key: 'partyName',
-      title: 'Party Name',
+      title: 'Party name',
       flex: 2,
       width: 200,
       render: (p) => (
         <View>
-          <Text style={styles.bodyStrongText} numberOfLines={1}>{p.partyName}</Text>
+          <Text style={styles.bodySmStrong} numberOfLines={1}>{p.partyName}</Text>
           <Text style={styles.mutedEyebrow}>{p.partyType}</Text>
         </View>
       )
@@ -205,7 +206,7 @@ export default function PaymentsScreen() {
       align: 'right',
       render: (p) => (
         <Text style={[styles.rowAmount, p.type === 'receive' ? styles.rowAmountIn : styles.rowAmountOut]}>
-          {p.type === 'receive' ? '+' : '-'} {formatMoney(p.amount)}
+          {p.type === 'receive' ? '+' : '-'} <Money value={p.amount} />
         </Text>
       )
     },
@@ -233,7 +234,7 @@ export default function PaymentsScreen() {
             searchPlaceholder="Search by party or reference..."
             renderFilters={() => (
               <FilterDropdown
-                label={filterType === 'all' ? 'All Types' : filterType === 'receive' ? 'Received' : 'Made'}
+                label={filterType === 'all' ? 'All types' : filterType === 'receive' ? 'Received' : 'Made'}
                 accessibilityLabel="Filter payments by type"
                 open={showFilterDropdown}
                 onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
@@ -243,7 +244,7 @@ export default function PaymentsScreen() {
                   setShowFilterDropdown(false);
                 }}
                 options={[
-                  { id: 'all', label: 'All Types' },
+                  { id: 'all', label: 'All types' },
                   { id: 'receive', label: 'Received' },
                   { id: 'make', label: 'Made' },
                 ]}
@@ -278,7 +279,7 @@ export default function PaymentsScreen() {
         <View style={styles.bankReviewCard}>
           <View style={styles.bankReviewHeader}>
             <View style={styles.flexFill}>
-              <Text style={styles.cardTitle}>Bank Statement Verification</Text>
+              <Text style={styles.bodyStrong}>Bank statement verification</Text>
               <Text style={styles.mutedCaption}>Every statement line requires finance-authority review before it is considered reconciled.</Text>
             </View>
             <TouchableOpacity onPress={() => void loadBankReview()} disabled={bankReviewLoading}>
@@ -286,7 +287,7 @@ export default function PaymentsScreen() {
             </TouchableOpacity>
           </View>
           <View style={styles.reviewStatsRow}>
-            <Text style={styles.secondaryCaption}>Pending: {bankReviewStats.pending}</Text>
+            <Text style={styles.captionSecondary}>Pending: {bankReviewStats.pending}</Text>
             <Text style={styles.warningCaption}>Exceptions: {bankReviewStats.exceptions}</Text>
             <Text style={styles.successCaption}>Verified posted: {bankReviewStats.verified}</Text>
             {!bankReviewStats.complete && <Text style={styles.dangerCaption}>Partial scan — more entries remain</Text>}
@@ -306,7 +307,7 @@ export default function PaymentsScreen() {
                     <View style={styles.flexFill}>
                       <Text style={styles.reviewDescription} numberOfLines={1}>{entry.description || entry.reference || 'Bank statement entry'}</Text>
                       <Text style={styles.mutedCaption}>
-                        {entry.transactionDate ? formatDate(entry.transactionDate) : 'Date unavailable'} · {formatMoney(amount)} · {entry.credit > 0 ? 'Credit' : 'Debit'}
+                        {entry.transactionDate ? formatDate(entry.transactionDate) : 'Date unavailable'} · <Money value={amount} /> · {entry.credit > 0 ? 'Credit' : 'Debit'}
                       </Text>
                       <Text style={[styles.reviewCaption, entry.reviewStatus === 'exception' && styles.reviewCaptionException]}>
                         {entry.reviewStatus === 'exception' ? 'Exception — not posted' : suggestion ? 'Ledger payment suggestion available' : 'Awaiting ledger verification'}
@@ -316,7 +317,7 @@ export default function PaymentsScreen() {
                       onPress={() => reviewBankLine(entry)}
                       style={styles.reviewAction}
                     >
-                      <Text style={styles.primaryCaptionStrong}>{suggestion || entry.matchedPaymentId ? 'Verify' : 'Mark exception'}</Text>
+                      <Text style={styles.captionPrimary}>{suggestion || entry.matchedPaymentId ? 'Verify' : 'Mark exception'}</Text>
                     </TouchableOpacity>
                   </View>
                 );
@@ -358,7 +359,7 @@ export default function PaymentsScreen() {
               <EmptyState 
                 title={search ? <>No payments found for "{search}"</> : <>No payments recorded</>} 
                 message={!search ? <>Record your first payment to track cash flow.</> : undefined}
-                actionLabel={!search ? 'Record Payment' : 'Clear Search'}
+                actionLabel={!search ? 'Record payment' : 'Clear search'}
                 onAction={!search ? () => setAddVisible(true) : () => setSearch('')}
               />
             }

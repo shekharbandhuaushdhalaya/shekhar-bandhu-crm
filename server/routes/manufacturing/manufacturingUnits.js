@@ -80,7 +80,7 @@ router.put('/:id', authorize('manufacturing:edit'), validate(schemas.manufacturi
     const updated = await ManufacturingUnit.findOneAndUpdate(
       { _id: { $eq: unitId } },
       { $set: updateFields },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) return res.status(404).json({ error: 'Manufacturing unit not found' });
     res.json(updated);

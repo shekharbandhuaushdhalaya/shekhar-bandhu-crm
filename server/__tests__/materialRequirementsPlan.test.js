@@ -19,6 +19,12 @@ jest.mock('../models/Counter', () => ({
 
 const Product = require('../models/Product');
 const Invoice = require('../models/Invoice');
+// computeDemandForecast reads a (product, month) table of boxes now, not raw
+// invoice lines, so the stub is the grouped result.
+const lastMonthKey = () => new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15))
+  .toISOString().slice(0, 7);
+const groupedSales = rows => rows.map(([productId, boxes]) => ({ _id: { productId, month: lastMonthKey() }, boxes }));
+
 const RawMaterial = require('../models/RawMaterial');
 const RawMaterialEntry = require('../models/RawMaterialEntry');
 const BillOfMaterials = require('../models/BillOfMaterials');
@@ -60,13 +66,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       });
 
       // 300 boxes sold over three completed months -> 100-box monthly average and 100-box shortfall
-      Invoice.find.mockReturnValue({
-        select: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([
-            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] }
-          ])
-        })
-      });
+      Invoice.aggregate.mockResolvedValue(groupedSales([['prod_1', 300]]));
 
       // Recipe: formulationBasis 100, qtyRequired = 5 kg per 100 output units
       BillOfMaterials.findOne.mockImplementation(({ productId }) => {
@@ -123,13 +123,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
         })
       });
 
-      Invoice.find.mockReturnValue({
-        select: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([
-            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] } // 100-box shortfall
-          ])
-        })
-      });
+      Invoice.aggregate.mockResolvedValue(groupedSales([['prod_1', 300]]));
 
       BillOfMaterials.findOne.mockReturnValue({
         lean: jest.fn().mockResolvedValue({
@@ -190,13 +184,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       });
 
       // Three-month average: 100 boxes for Syrup A and 200 for Tablet B.
-      Invoice.find.mockReturnValue({
-        select: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([
-            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }, { productId: 'prod_2', qty: 600, boxes: 600, packing: 1 }] }
-          ])
-        })
-      });
+      Invoice.aggregate.mockResolvedValue(groupedSales([['prod_1', 300], ['prod_2', 600]]));
 
       BillOfMaterials.findOne.mockImplementation(({ productId }) => {
         if (productId === 'prod_1') {
@@ -246,11 +234,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
         })
       });
 
-      Invoice.find.mockReturnValue({
-        select: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([])
-        })
-      });
+      Invoice.aggregate.mockResolvedValue([]);
 
       // Raw Material with minReorder = 20 kg
       RawMaterial.find.mockReturnValue({
@@ -285,11 +269,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
           lean: jest.fn().mockResolvedValue([])
         })
       });
-      Invoice.find.mockReturnValue({
-        select: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([])
-        })
-      });
+      Invoice.aggregate.mockResolvedValue([]);
       RawMaterial.find.mockReturnValue({
         lean: jest.fn().mockResolvedValue([])
       });
@@ -312,13 +292,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
         })
       });
 
-      Invoice.find.mockReturnValue({
-        select: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([
-            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] } // 100-box shortfall
-          ])
-        })
-      });
+      Invoice.aggregate.mockResolvedValue(groupedSales([['prod_1', 300]]));
 
       Warehouse.findOne.mockReturnValue({
         lean: jest.fn().mockResolvedValue({ _id: 'wh_main', name: 'Varanasi Main Factory' })
@@ -374,13 +348,7 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
           ])
         })
       });
-      Invoice.find.mockReturnValue({
-        select: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([
-            { date: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)), items: [{ productId: 'prod_1', qty: 300, boxes: 300, packing: 1 }] }
-          ])
-        })
-      });
+      Invoice.aggregate.mockResolvedValue(groupedSales([['prod_1', 300]]));
       Warehouse.findOne.mockReturnValue({
         lean: jest.fn().mockResolvedValue({ _id: 'wh_main', name: 'Varanasi Main Factory' })
       });

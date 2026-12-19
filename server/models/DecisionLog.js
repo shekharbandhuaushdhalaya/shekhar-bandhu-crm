@@ -9,7 +9,7 @@ const decisionLogSchema = new mongoose.Schema({
   decisionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Decision', required: true, index: true },
   action: {
     type: String,
-    enum: ['created', 'auto_approved', 'step_approved', 'step_rejected', 'escalated', 'returned', 'cancelled', 'expired'],
+    enum: ['created', 'auto_approved', 'step_approved', 'step_rejected', 'escalated', 'returned', 'cancelled', 'expired', 'executed'],
     required: true,
   },
   actorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },

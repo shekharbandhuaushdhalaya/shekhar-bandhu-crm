@@ -331,7 +331,7 @@ router.post('/:id/image', authorize('product:edit'), upload.single('image'), asy
     const updatedProduct = await Product.findByIdAndUpdate(
       req.params.id,
       { image: imageUrl },
-      { new: true }
+      { returnDocument: 'after' }
     );
     res.json(updatedProduct);
   } catch (err) {
@@ -398,7 +398,7 @@ router.patch('/:id/pricing', authorize('product:editPricing'), validate(z.object
     const updated = await Product.findByIdAndUpdate(
       req.params.id,
       updateFields,
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) return res.status(404).json({ error: 'Product not found' });
 

@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatMoneyAuto } from '../../../utils/format';
+import { formatDate, formatMoney } from '../../../utils/format';
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
@@ -64,7 +64,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Sale Quotation"
+      title="Sale quotation"
       size="full"
       bodyPadding="normal"
       footer={[
@@ -75,29 +75,29 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           <EntityHeader icon="receipt" title={invoice.quotationNo} subtitle={invoice.customerName} />
 
           <View style={styles.infoGrid}>
-            <DetailItem icon="pricetag" label="Billing Mode">INVOICE</DetailItem>
-            <DetailItem icon="cash" label="Total Amount"><Money value={invoice.amount} compact /></DetailItem>
+            <DetailItem icon="pricetag" label="Billing mode">INVOICE</DetailItem>
+            <DetailItem icon="cash" label="Total amount"><Money value={invoice.amount} compact /></DetailItem>
 
             {invoice.mode === 'pakka' && (
               <>
                 <DetailItem
                   icon="calculator-outline"
-                  label="GST Breakdown"
+                  label="GST breakdown"
                   caption={invoice.igst && invoice.igst > 0
                     ? `IGST: ${formatMoney(invoice.igst)} (Inter-state)`
                     : `CGST: ${formatMoney((invoice.cgst || 0))} | SGST: ${formatMoney((invoice.sgst || 0))} (Intra-state)`}
                 >
-                  Base: {formatMoneyAuto(invoice.baseAmount) || '0'} | Rate: {invoice.gstRate || 0}%
+                  Base: <Money value={invoice.baseAmount || 0} compact /> | Rate: {invoice.gstRate || 0}%
                 </DetailItem>
-                <DetailItem icon="map-outline" label="State of Supply & Party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
+                <DetailItem icon="map-outline" label="State of supply & party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
               </>
             )}
-            <DetailItem icon="calendar" label="Quotation Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
-            <DetailItem icon="shield-checkmark" valueTone={isOutstanding ? 'warning' : 'success'} label="Payment Status">{invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}</DetailItem>
-            <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
+            <DetailItem icon="calendar" label="Quotation date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
+            <DetailItem icon="shield-checkmark" valueTone={isOutstanding ? 'warning' : 'success'} label="Payment status">{invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}</DetailItem>
+            <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
           </View>
 
-          <Text style={styles.sectionTitle}>Items Details</Text>
+          <Text style={styles.sectionTitle}>Items details</Text>
           <View style={styles.itemsCard}>
             {(invoice.items || []).map((it, idx) => {
               const rate = it.rate || 0;
@@ -107,8 +107,8 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                 <View key={rowKey(it, idx)} style={[styles.itemRowDetail, idx < (invoice.items || []).length - 1 && styles.itemRowBorder]}>
                   <View style={styles.flex2}>
                     <Text style={styles.itemNameText}>{it.name}</Text>
-                    <Text style={styles.itemSubTextDetail}>
-                      {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}Rate: {formatMoney(rate)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
+                    <Text style={styles.captionMutedTop}>
+                      {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}Rate: <Money value={rate} />/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
                     </Text>
                     {it.batchNo ? (
                       <View style={styles.quotationMetaRow}>
@@ -129,9 +129,9 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
             {invoice.mode === 'pakka' && ((invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 || (invoice.igst || 0) > 0) ? (
               <View style={styles.totalsDivider}>
                 <View style={styles.rowBetween}>
-                  <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Base Amount</Text>
+                  <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Base amount</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
-                    {formatMoney((invoice.baseAmount || 0))}
+                    <Money value={(invoice.baseAmount || 0)} />
                   </Text>
                 </View>
                 {(invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 ? (
@@ -139,13 +139,13 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                     <View style={styles.rowBetween}>
                       <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>CGST</Text>
                       <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                        {formatMoney((invoice.cgst || 0))}
+                        <Money value={(invoice.cgst || 0)} />
                       </Text>
                     </View>
                     <View style={styles.rowBetween}>
                       <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>SGST</Text>
                       <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                        {formatMoney((invoice.sgst || 0))}
+                        <Money value={(invoice.sgst || 0)} />
                       </Text>
                     </View>
                   </>
@@ -153,22 +153,22 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                   <View style={styles.rowBetween}>
                     <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>IGST</Text>
                     <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                      {formatMoney((invoice.igst || 0))}
+                      <Money value={(invoice.igst || 0)} />
                     </Text>
                   </View>
                 )}
                 <View style={styles.totalsRow}>
-                  <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Nett Total</Text>
+                  <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Nett total</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
-                    {formatMoney((invoice.amount || 0))}
+                    <Money value={(invoice.amount || 0)} />
                   </Text>
                 </View>
               </View>
             ) : (
               <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.lg, marginTop: Spacing.xs }]}>
-                <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Grand Total</Text>
+                <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Grand total</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
-                  {formatMoney((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)))}
+                  <Money value={(invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0))} />
                 </Text>
               </View>
             )}
@@ -189,13 +189,13 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
               }}
             >
               <Ionicons name="checkmark-done-circle" size={18} color={colors.onPrimary} />
-              <Text style={styles.printBtnText}>Finalize Quotation</Text>
+              <Text style={styles.printBtnText}>Finalize quotation</Text>
             </TouchableOpacity>
           )}
 
           {/* Edit Button */}
           {!invoice.isFinalized && (
-            <WorkspaceButton label="Edit Draft Details" onPress={() => {
+            <WorkspaceButton label="Edit draft details" onPress={() => {
                 onClose();
                 onEdit(invoice);
               }} variant="primary" color={colors.info} icon="create-outline" />
@@ -222,7 +222,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           )}
 
           {perm.can('quotation:delete') && (
-            <WorkspaceButton label="Delete Quotation" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
+            <WorkspaceButton label="Delete quotation" onPress={handleDelete} variant="danger" icon="trash-outline" />
           )}
     </AppModal>
   );

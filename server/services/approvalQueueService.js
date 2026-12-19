@@ -32,7 +32,8 @@ const SOURCES = [
     label: 'Purchase requisitions',
     permission: 'vendor:edit',
     model: PurchaseRequisition,
-    filter: { status: 'pending_approval' },
+    // A requisition submitted through the decision engine is listed once, as its decision.
+    filter: { status: 'pending_approval', decisionId: null },
     select: 'requisitionNo department requestedByUserId requestedByName submittedAt createdAt updatedAt items',
     makerField: 'requestedByUserId',
     sortField: 'submittedAt',
@@ -54,7 +55,8 @@ const SOURCES = [
     label: 'Purchase orders',
     permission: 'vendor:edit',
     model: PurchaseOrder,
-    filter: { status: 'draft' },
+    // A draft raised through the decision engine is listed once, as its decision.
+    filter: { status: 'draft', decisionId: null },
     select: 'poNo vendorName totalAmount createdBy createdByUserId createdAt updatedAt',
     makerField: 'createdByUserId',
     sortField: 'createdAt',
@@ -144,7 +146,7 @@ const SOURCES = [
     label: 'Supplier returns',
     permission: 'vendor:approve',
     model: SupplierReturn,
-    filter: { status: 'pending_approval' },
+    filter: { status: 'pending_approval', decisionId: null },
     select: 'returnNo vendorName itemName qty unit requestedByUserId requestedByName createdAt updatedAt',
     makerField: 'requestedByUserId',
     sortField: 'createdAt',
@@ -178,6 +180,9 @@ SOURCES.push({
   scope: (doc, { userId, role }) => {
     const step = decisionStep(doc);
     if (!step) return false;
+    // A step with no role came from a decision raised without a policy: the route's
+    // permission is the gate, exactly as it was before the flow moved onto the engine.
+    if (!step.role && !step.userId) return true;
     if (String(role).toLowerCase() === 'admin') return true;
     if (step.userId && String(step.userId) === String(userId)) return true;
     return step.role === role;
@@ -188,7 +193,7 @@ SOURCES.push({
     return {
       reference: text(doc.subjectLabel) || String(doc.subjectId || ''),
       title: `${text(doc.subjectLabel) || 'Decision'} — ${text(doc.type).replace(/_/g, ' ')}`,
-      subtitle: step ? `Step ${doc.currentStep + 1} of ${total}: ${text(step.role)}` : '',
+      subtitle: step ? `Step ${doc.currentStep + 1} of ${total}: ${text(step.role) || 'any approver'}` : '',
       amount: Number.isFinite(Number(doc.amount)) ? Number(doc.amount) : null,
       requestedBy: '',
       requestedAt: doc.createdAt

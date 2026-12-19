@@ -91,7 +91,7 @@ test('the busiest tables keep the decision columns on a tablet', () => {
 
 test('repeating line-item inputs announce which line they belong to', () => {
   const sale = read('features/invoices/sale/modals/AddInvoiceModal.tsx');
-  const purchase = read('features/invoices/purchase/modals/AddInvoiceModal.tsx');
+  const purchase = read('features/invoices/purchase/modals/PurchaseInvoiceItemsCard.tsx');
   for (const [file, source] of [['sale', sale], ['purchase', purchase]]) {
     assert.match(source, /const lineLabel = .*idx|const lineLabel = .*index/, `${file} should name each line`);
     assert.match(source, /accessibilityLabel=\{`Boxes for \$\{lineLabel\}`\}|accessibilityLabel=\{`Quantity for \$\{lineLabel\}`\}/);

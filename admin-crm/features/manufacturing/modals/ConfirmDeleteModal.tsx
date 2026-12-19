@@ -50,7 +50,7 @@ export default function ConfirmDeleteModal({
     <AppModal
       visible={visible}
       onClose={onClose}
-      title={isBlocked ? 'Cannot Delete Ingredient' : 'Double Check Deletion'}
+      title={isBlocked ? 'Cannot delete ingredient' : 'Double check deletion'}
       size="sm"
       scrollable={false}
       dismissOnBackdrop={false}
@@ -58,7 +58,7 @@ export default function ConfirmDeleteModal({
       footer={[
         { label: isBlocked ? 'Close' : 'Cancel', onPress: onClose, variant: 'secondary', disabled: submitting },
         ...(isBlocked ? [] : [{
-          label: 'Yes, Delete Material',
+          label: 'Yes, delete material',
           icon: 'trash' as const,
           onPress: handleDelete,
           variant: 'danger' as const,
@@ -79,10 +79,10 @@ export default function ConfirmDeleteModal({
               ) : null}
               
               <View style={styles.inlineRowSpaced}>
-                <Text style={styles.secondaryCaption}>
+                <Text style={styles.captionSecondary}>
                   Category: <Text style={styles.primaryText}>{rawMaterial.category || 'Herb'}</Text>
                 </Text>
-                <Text style={styles.secondaryCaption}>
+                <Text style={styles.captionSecondary}>
                   Stock Qty: <Text style={[styles.qty, isBlocked ? styles.qtyBlocked : styles.qtyOk]}>
                     {stock} {rawMaterial.unit || 'kg'}
                   </Text>

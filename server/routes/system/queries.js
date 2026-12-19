@@ -67,7 +67,7 @@ router.patch('/:id/status', authorize('contact:edit'), idempotency, validate(que
     const updated = await ProductQuery.findByIdAndUpdate(
       new mongoose.Types.ObjectId(req.params.id),
       { $set: { status } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) return res.status(404).json({ error: 'Query not found' });
     res.json(updated);

@@ -13,6 +13,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, NumericText, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { Screen } from '../../components/Screen';
 
 const TOUCH_TARGET = 48;
 
@@ -45,7 +46,8 @@ export default function AccountsHome() {
     if (isRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     const [ageing, payments, filing] = await Promise.allSettled([
-      api.getReceivableAgeing(1, 5),
+      // The five most overdue customers, not the five largest balances re-sorted.
+      api.getReceivableAgeing(1, 5, undefined, undefined, undefined, 'b90_plus'),
       api.getPayments(undefined, undefined, undefined, 'receive', undefined, 1, 5),
       api.getGstFilingStatus(monthPeriod(), 'gstr3b'),
     ]);
@@ -61,10 +63,8 @@ export default function AccountsHome() {
       return;
     }
 
-    const overdue = [...((ageingValue?.customers || []) as AgeingCustomer[])]
-      .filter(customer => Number(customer.totalOutstanding || 0) > 0)
-      .sort((a, b) => Number(b.b90_plus || 0) - Number(a.b90_plus || 0))
-      .slice(0, 5);
+    const overdue = ((ageingValue?.customers || []) as AgeingCustomer[])
+      .filter(customer => Number(customer.totalOutstanding || 0) > 0);
 
     setData({
       ageing: ageingValue?.summary || {},
@@ -86,8 +86,9 @@ export default function AccountsHome() {
   const overdueTotal = Number(summary.b31_60 || 0) + Number(summary.b61_90 || 0) + Number(summary.b90_plus || 0);
 
   return (
-    <ScrollView
-      style={styles.screen}
+    <Screen>
+      <ScrollView
+      style={styles.flexFill}
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.primary} />}
     >
@@ -179,6 +180,7 @@ export default function AccountsHome() {
         </TouchableOpacity>
       </Panel>
     </ScrollView>
+  </Screen>
   );
 }
 

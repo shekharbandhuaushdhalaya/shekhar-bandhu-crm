@@ -1,10 +1,11 @@
-import { formatDate, formatMoneyAuto } from '../../utils/format';
+import { formatDate } from '../../utils/format';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { AppModal } from '../../components/AppModal';
 import { PendingWritesBanner } from '../../components/PendingWritesBanner';
 import { TableSkeleton } from '../../components/TableSkeleton';
 import { ListToolbar } from '../../components/ListToolbar';
+import { FilterChipGroup } from '../../components/FilterChip';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
@@ -21,8 +22,18 @@ import { useToast } from '../../utils/ToastContext';
 import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
 import { rowKey } from '../../utils/listKey';
+import { Screen } from '../../components/Screen';
 
 type ReturnCondition = 'saleable' | 'damaged' | 'expired' | 'other';
+type QaDisposition = 'approved' | 'rejected';
+
+const CONDITION_OPTIONS: { id: ReturnCondition; label: string }[] = [
+  { id: 'saleable', label: 'Saleable' }, { id: 'damaged', label: 'Damaged' },
+  { id: 'expired', label: 'Expired' }, { id: 'other', label: 'Other' },
+];
+const DISPOSITION_OPTIONS: { id: QaDisposition; label: string }[] = [
+  { id: 'approved', label: 'Approved' }, { id: 'rejected', label: 'Rejected' },
+];
 type ModalMode = 'create' | 'qc' | 'reverse' | null;
 
 export default function SalesReturnsPage() {
@@ -198,7 +209,7 @@ export default function SalesReturnsPage() {
   }, [returns, search]);
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       <PendingWritesBanner />
       <ListToolbar
@@ -230,7 +241,7 @@ export default function SalesReturnsPage() {
           <View style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.bg.secondary } : null]}>
             <View style={styles.row}>
               <View style={styles.flexFill}>
-                <Text style={styles.cardTitle}>{row.returnNo}</Text>
+                <Text style={styles.bodyStrong}>{row.returnNo}</Text>
                 <Text style={styles.muted}>Challan {row.challanNo || '—'} · {row.customerName || 'Customer'}</Text>
               </View>
               <Text style={[styles.status, row.status === 'posted' ? styles.statusPosted : null]}>{String(row.status || '').toUpperCase()}</Text>
@@ -288,15 +299,15 @@ export default function SalesReturnsPage() {
           },
         ]}
       >
-        <View style={styles.padLg}>
+        <View style={styles.modalBody}>
           {modal === 'create' ? (
             <>
               {!selectedChallan ? (
                 <>
                   <Text style={styles.fieldLabel}>Select original posted Sale Challan</Text>
                   {postedChallans.map(c => (
-                    <TouchableOpacity key={c._id} style={styles.choice} onPress={() => setSelectedChallan(c)}>
-                      <Text style={styles.choiceTitle}>{c.challanNo || c._id}</Text>
+                    <TouchableOpacity key={c._id} style={styles.optionCard} onPress={() => setSelectedChallan(c)}>
+                      <Text style={styles.optionCardTitle}>{c.challanNo || c._id}</Text>
                       <Text style={styles.muted}>{c.partyName || 'Customer'} · {formatDate(c.date || c.createdAt)}</Text>
                     </TouchableOpacity>
                   ))}
@@ -309,9 +320,9 @@ export default function SalesReturnsPage() {
                   </TouchableOpacity>
                   <Text style={styles.fieldLabel}>Select returned item and batch</Text>
                   {(selectedChallan.items || []).map((item, index) => (
-                    <TouchableOpacity key={rowKey(item, index)} style={[styles.choice, selectedItem === item ? styles.choiceSelected : null]} onPress={() => setSelectedItem(item)}>
-                      <Text style={styles.choiceTitle}>{item.name} · {item.batchNo || 'No batch recorded'}</Text>
-                      <Text style={styles.muted}>Dispatched qty {item.qty} · rate {formatMoneyAuto(item.rate || 0)}</Text>
+                    <TouchableOpacity key={rowKey(item, index)} style={[styles.optionCard, selectedItem === item ? styles.optionCardSelected : null]} onPress={() => setSelectedItem(item)}>
+                      <Text style={styles.optionCardTitle}>{item.name} · {item.batchNo || 'No batch recorded'}</Text>
+                      <Text style={styles.muted}>Dispatched qty {item.qty} · rate <Money value={item.rate || 0} compact /></Text>
                     </TouchableOpacity>
                   ))}
                   {selectedItem ? (
@@ -320,13 +331,12 @@ export default function SalesReturnsPage() {
                         <TextInput value={qty} onChangeText={setQty} keyboardType="decimal-pad" placeholder="Quantity" />
                       </FormField>
                       <Text style={styles.fieldLabel}>Reported condition</Text>
-                      <View style={styles.wrap}>
-                        {(['saleable','damaged','expired','other'] as ReturnCondition[]).map(value => (
-                          <TouchableOpacity key={value} style={[styles.chip, condition === value ? styles.chipSelected : null]} onPress={() => setCondition(value)}>
-                            <Text style={[styles.chipText, condition === value ? styles.chipTextSelected : null]}>{value}</Text>
-                          </TouchableOpacity>
-                        ))}
-                      </View>
+                      <FilterChipGroup
+                        options={CONDITION_OPTIONS}
+                        selectedIds={[condition]}
+                        onSelect={setCondition}
+                        accessibilityLabel="Reported condition"
+                      />
                       <FormField label="Return reason">
                         <TextInput value={reason} onChangeText={setReason} placeholder="Reason for return" multiline />
                       </FormField>
@@ -340,13 +350,12 @@ export default function SalesReturnsPage() {
             <>
               <Text style={styles.muted}>Return {reviewReturn?.returnNo} · line {reviewIndex + 1}. The return poster cannot approve this stock.</Text>
               <Text style={styles.fieldLabel}>Independent QA disposition</Text>
-              <View style={styles.wrap}>
-                {(['approved','rejected'] as const).map(value => (
-                  <TouchableOpacity key={value} style={[styles.chip, disposition === value ? styles.chipSelected : null]} onPress={() => setDisposition(value)}>
-                    <Text style={[styles.chipText, disposition === value ? styles.chipTextSelected : null]}>{value}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <FilterChipGroup
+                options={DISPOSITION_OPTIONS}
+                selectedIds={[disposition]}
+                onSelect={setDisposition}
+                accessibilityLabel="QA disposition"
+              />
               <FormField label="Inspection notes / evidence">
                 <TextInput value={reviewNotes} onChangeText={setReviewNotes} placeholder="Describe identity, condition and inspection evidence" multiline />
               </FormField>
@@ -362,7 +371,7 @@ export default function SalesReturnsPage() {
           ) : null}
         </View>
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 
@@ -386,14 +395,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalCard: { maxHeight: '90%', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.xxl, gap: Spacing.md },
   modalTitle: { ...Typography.h3, color: colors.text.primary, ...Semibold },
   fieldLabel: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, marginTop: Spacing.md, marginBottom: Spacing.sm },
-  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.sm },
-  choiceSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
-  choiceTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  optionCard: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.sm },
+  optionCardSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
+  optionCardTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   linkText: { ...Typography.bodySm, color: colors.primary, marginBottom: Spacing.md },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  chip: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
-  chipSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
-  chipText: { ...Typography.caption, color: colors.text.secondary, textTransform: 'capitalize' },
-  chipTextSelected: { color: colors.primary, ...Semibold },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingTop: Spacing.sm },
     });

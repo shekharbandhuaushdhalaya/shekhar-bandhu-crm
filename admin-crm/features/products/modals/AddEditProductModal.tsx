@@ -38,7 +38,7 @@ function ProductFormLoader({ onClose, onSaved, product, products }: Omit<Props, 
     useCallback(() => loadProductFormPrefill(product, products), [product, products]),
     'Could not load raw materials, BOM, or product data. Close and retry.',
   );
-  const title = product ? 'Edit Product' : 'New Product';
+  const title = product ? 'Edit product' : 'New product';
   if (!prefill.data) {
     return (
       <AppModal visible onClose={onClose} title={title} size="lg" loading={prefill.loading}>
@@ -175,7 +175,7 @@ function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<
     <AppModal
       visible
       onClose={handleCloseAttempt}
-      title={product ? 'Edit Product Specification' : 'New Product Specification'}
+      title={product ? 'Edit product specification' : 'New product specification'}
       subtitle={product ? product.name : undefined}
       size="lg"
       keyboardAvoiding
@@ -189,7 +189,7 @@ function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<
           disabled: isSaving,
         }]),
         {
-          label: activeStep === 'step4' ? 'Save Product' : 'Next Step',
+          label: activeStep === 'step4' ? 'Save product' : 'Next step',
           onPress: handleAdvance,
           variant: 'primary' as const,
           loading: isSaving,
@@ -199,7 +199,7 @@ function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<
       <ScrollView ref={scrollRef} contentContainerStyle={{ padding: Spacing.xxl }}>
       
       <View style={styles.galleryBlock}>
-      <Text style={styles.groupLabel}>Product Gallery</Text>
+      <Text style={styles.groupLabel}>Product gallery</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.galleryScroll} contentContainerStyle={styles.galleryScrollContent}>
       {Platform.OS === 'web' && (
       <input
@@ -217,6 +217,8 @@ function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<
                   <TouchableOpacity
                     style={styles.thumbDelete}
                     onPress={() => handleDeleteImage(url, idx)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Remove photo"
                     >
                     <Ionicons name="trash" size={14} color={colors.danger} />
                     </TouchableOpacity>
@@ -229,6 +231,8 @@ function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<
                     <TouchableOpacity
                     style={styles.thumbDelete}
                     onPress={() => handleDeleteImage(uri, idx)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Remove photo"
                     >
                     <Ionicons name="trash" size={14} color={colors.danger} />
                     </TouchableOpacity>
@@ -240,7 +244,7 @@ function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<
                     style={styles.thumbAdd}
                     >
                     <Ionicons name="add" size={24} color={colors.primary} />
-                    <Text style={styles.thumbAddText}>Add Photo</Text>
+                    <Text style={styles.thumbAddText}>Add photo</Text>
                     </TouchableOpacity>
                     </ScrollView>
                     </View>

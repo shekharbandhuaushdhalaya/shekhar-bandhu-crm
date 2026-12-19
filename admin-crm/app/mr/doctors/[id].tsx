@@ -7,12 +7,13 @@ import { PageHeader } from '../../../components/PageHeader';
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../../components/WorkspacePrimitives';
 import { usePermission } from '../../../utils/permissions';
 import { api, Doctor, MrVisit } from '../../../utils/api';
-import { formatDate, formatMoneyAuto, formatTime } from '../../../utils/format';
+import { formatDate, formatTime } from '../../../utils/format';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, NumericText, Radius, Semibold, Spacing, Typography } from '../../../constants/theme';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { messageOf } from '../../../utils/errorMessage';
+import { Screen } from '../../../components/Screen';
 
 // The rep reads this between calls, so the primary action stays thumb-sized.
 
@@ -88,7 +89,7 @@ export default function MrDoctorDetail() {
   const subtitle = [doctor?.specialization, doctor?.clinicName, doctor?.city].filter(Boolean).join(' · ');
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <PageHeader
         title={doctor?.name || 'Doctor'}
         showTitle
@@ -169,14 +170,14 @@ export default function MrDoctorDetail() {
                 {call.notes ? <Text style={styles.notes} numberOfLines={3}>{call.notes}</Text> : null}
 
                 {call.orderTaken ? (
-                  <Text style={styles.orderTag}>Order {formatMoneyAuto(Number(call.orderAmount || 0))}</Text>
+                  <Text style={styles.orderTag}>Order <Money value={Number(call.orderAmount || 0)} compact /></Text>
                 ) : null}
               </View>
             ))
           )}
         </ScrollView>
       )}
-    </View>
+    </Screen>
   );
 }
 

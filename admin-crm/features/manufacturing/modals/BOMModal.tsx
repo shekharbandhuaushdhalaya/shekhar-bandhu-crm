@@ -73,7 +73,7 @@ export default function BOMModal({
       bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
-        { label: editingBomId ? 'Save Changes' : 'Save Recipe', onPress: onSave, primary: true },
+        { label: editingBomId ? 'Save changes' : 'Save recipe', onPress: onSave, primary: true },
       ]}
     >
           {bomError ? <Text style={styles.modalError}>{bomError}</Text> : null}
@@ -90,7 +90,7 @@ export default function BOMModal({
               />
             </View>
 
-            <FormField label="Recipe Name" required>
+            <FormField label="Recipe name" required>
               <TextInput
                 style={styles.input}
                 placeholder="e.g. Standard Recipe, Sugar-Free Formula"
@@ -100,11 +100,11 @@ export default function BOMModal({
               />
             </FormField>
 
-            <FormField label="Standard Batch Yield Size (units)" required>
+            <FormField label="Standard batch yield size (units)" required>
               <TextInput style={styles.input} placeholder="e.g. 100" placeholderTextColor={colors.text.muted} value={bomYield} onChangeText={setBomYield} keyboardType="numeric" />
             </FormField>
 
-            <Text style={styles.inputLabel}>Default Production Type</Text>
+            <Text style={styles.inputLabel}>Default production type</Text>
             <View style={styles.pickerWrapper}>
               <ResponsiveSelect
                 value={bomDefaultProductionType}
@@ -113,22 +113,22 @@ export default function BOMModal({
                   if (v === 'in_house') setBomDefaultJobWorkMode('none');
                 }}
                 options={[
-                  { value: 'in_house', label: 'In-House Manufacturing' },
-                  { value: 'job_work', label: 'Third-Party Job Work (Outsourced)' },
+                  { value: 'in_house', label: 'In-House manufacturing' },
+                  { value: 'job_work', label: 'Third-Party job work (outsourced)' },
                 ]}
               />
             </View>
 
             {bomDefaultProductionType === 'job_work' && (
               <>
-                <Text style={styles.inputLabel}>Default Job Work Mode</Text>
+                <Text style={styles.inputLabel}>Default job work mode</Text>
                 <View style={styles.pickerWrapper}>
                   <ResponsiveSelect
                     value={bomDefaultJobWorkMode}
                     onChange={(v) => setBomDefaultJobWorkMode(v === 'direct_purchase' ? 'direct_purchase' : 'raw_materials_supplied')}
                     options={[
-                      { value: 'raw_materials_supplied', label: 'Raw Materials Supplied' },
-                      { value: 'direct_purchase', label: 'Direct Purchase of Finished Bulk' },
+                      { value: 'raw_materials_supplied', label: 'Raw materials supplied' },
+                      { value: 'direct_purchase', label: 'Direct purchase of finished bulk' },
                     ]}
                   />
                 </View>
@@ -180,12 +180,12 @@ export default function BOMModal({
                   onChangeText={(v) => onStageChange(idx, 'targetDurationDays', v)}
                   keyboardType="numeric"
                 />
-                <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveStage(idx)}>
+                <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveStage(idx)} accessibilityRole="button" accessibilityLabel="Remove stage">
                   <Ionicons name="remove-circle" size={20} color={colors.danger} />
                 </TouchableOpacity>
               </View>
             ))}
-            <WorkspaceButton label="Add Process Stage" icon="add" onPress={onAddStage} variant="secondary" />
+            <WorkspaceButton label="Add process stage" icon="add" onPress={onAddStage} variant="secondary" />
 
             {/* ── STEP 2: Ingredients mapped to stages ── */}
             <Text style={[styles.formIngredientsTitle, { marginTop: Spacing.lg }]}> Step 2: Formulation Ingredients *</Text>
@@ -247,18 +247,18 @@ export default function BOMModal({
                     ]}
                   />
                 </View>
-                <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveIngredient(idx)}>
+                <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveIngredient(idx)} accessibilityRole="button" accessibilityLabel="Remove ingredient">
                   <Ionicons name="remove-circle" size={20} color={colors.danger} />
                 </TouchableOpacity>
               </View>
             ))}
-            <WorkspaceButton label="Add Ingredient Row" icon="add" onPress={onAddIngredient} variant="secondary" />
+            <WorkspaceButton label="Add ingredient row" icon="add" onPress={onAddIngredient} variant="secondary" />
 
-            <FormField label="Overhead / Fixed Process Cost (₹)">
+            <FormField label="Overhead / fixed process cost (₹)">
               <TextInput style={styles.input} placeholder="e.g. 500" placeholderTextColor={colors.text.muted} value={bomOverhead} onChangeText={setBomOverhead} keyboardType="numeric" />
             </FormField>
 
-            <FormField label="Production Notes (Optional)">
+            <FormField label="Production notes (optional)">
               <TextInput
                 style={[styles.input, { height: 80, paddingVertical: Spacing.sm }]}
                 placeholder="Internal notes about this formulation..."
@@ -287,7 +287,7 @@ export default function BOMModal({
                 active={bomIsDefault}
                 onPress={() => setBomIsDefault(!bomIsDefault)}
                 icon={{ on: 'star', off: 'star-outline' }}
-                label={bomIsDefault ? 'Default' : 'Not Default'}
+                label={bomIsDefault ? 'Default' : 'Not default'}
               />
             </View>
       </>

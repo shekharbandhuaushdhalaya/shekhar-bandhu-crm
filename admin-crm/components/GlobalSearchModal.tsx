@@ -280,16 +280,16 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 else if (item._type === 'customer') { icon = 'people'; label = 'Customer'; }
                 else if (item._type === 'vendor') { icon = 'business'; label = 'Vendor'; }
                 else if (item._type === 'product') { icon = 'cube'; label = 'Product'; }
-                else if (item._type === 'sale_invoice') { icon = 'document-text'; label = 'Sales Invoice'; }
-                else if (item._type === 'purchase_invoice') { icon = 'document-text'; label = 'Purchase Invoice'; }
+                else if (item._type === 'sale_invoice') { icon = 'document-text'; label = 'Sales invoice'; }
+                else if (item._type === 'purchase_invoice') { icon = 'document-text'; label = 'Purchase invoice'; }
                 else if (item._type === 'payment') { icon = 'cash'; label = 'Payment'; }
-                else if (item._type === 'mr') { icon = 'people-circle'; label = 'Medical Rep'; }
-                else if (item._type === 'batch') { icon = 'hammer'; label = 'Manufacturing Batch'; title = item.batchNo ?? ''; }
-                else if (item._type === 'grn') { icon = 'receipt'; label = 'Goods Received Note'; title = item.grnNo ?? ''; }
+                else if (item._type === 'mr') { icon = 'people-circle'; label = 'Medical rep'; }
+                else if (item._type === 'batch') { icon = 'hammer'; label = 'Manufacturing batch'; title = item.batchNo ?? ''; }
+                else if (item._type === 'grn') { icon = 'receipt'; label = 'Goods received note'; title = item.grnNo ?? ''; }
                 else if (item._type === 'dispatch') { icon = 'cube'; label = 'Dispatch'; title = item.dispatchNo ?? ''; }
-                else if (item._type === 'salesReturn') { icon = 'return-up-back'; label = 'Sales Return'; title = item.returnNo ?? ''; }
-                else if (item._type === 'audit') { icon = 'shield-checkmark'; label = 'Audit Record'; title = item.action ?? ''; }
-                else if (item._type === 'purchaseOrder') { icon = 'cart'; label = 'Purchase Order'; title = item.poNo ?? ''; }
+                else if (item._type === 'salesReturn') { icon = 'return-up-back'; label = 'Sales return'; title = item.returnNo ?? ''; }
+                else if (item._type === 'audit') { icon = 'shield-checkmark'; label = 'Audit record'; title = item.action ?? ''; }
+                else if (item._type === 'purchaseOrder') { icon = 'cart'; label = 'Purchase order'; title = item.poNo ?? ''; }
                 
                 return (
                   <TouchableOpacity

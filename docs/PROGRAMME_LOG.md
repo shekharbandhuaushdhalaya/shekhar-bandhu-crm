@@ -1,0 +1,1642 @@
+# Programme log
+
+One page per workstream: what it covered, what changed, what is switched off, what a person
+must do to accept it. Numbers here come from commands, not from memory; each row names the
+command that produces it.
+
+## Baseline (2026-12-10, `origin/main` @ `39ade392`)
+
+| Measure | Value | Command |
+|---|---|---|
+| Mongoose models | 116 | `ls server/models/*.js \| wc -l` |
+| Route files over 800 lines | 4 | `wc -l server/routes/**/*.js` |
+| Unbounded reads on hot collections | 84 across 30 files | `node server/scripts/measure-unbounded-reads.js` |
+| Models that keep their own approval fields | 16 | `grep -rln "approvedBy\|approvalStatus\|approvedAt" server/models \| wc -l` |
+| Free-text `unit` fields on models | 12 | `grep -rn "unit: { type: String" server/models \| wc -l` |
+| UI conformance, non-zero rules | `second-accent` 1 in 1 file | `node admin-crm/scripts/ui-conformance.cjs` |
+| Client tests | 339 pass | `npm test` in `admin-crm` |
+| Server tests | 2031 pass in 357 suites | `npx jest` in `server` |
+
+Not measured, because no command measures it honestly: which server mounts have no client
+screen. The client builds request paths as suffixes of a base URL, so matching mount strings
+to client strings reports every mount as unbuilt. The reliable version is a reading of
+`api.requestJson` call sites, which is work for the workstream that adds those screens.
+
+---
+
+## W1 — credit control at dispatch
+
+**Goal.** A party over its limit, past its terms, on hold, or with an expired drug licence
+cannot receive goods, and a person who needs an exception can ask for one without leaving
+the app.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/creditControlService.js` | New. Reads the party's position in one aggregation, returns every reason a dispatch is held, finds an existing release, raises one |
+| `server/utils/featureFlags.js` | `creditControlMode()` — `off`, `warn`, `block`; off unless the environment says exactly otherwise |
+| `server/routes/sales/challans.js` | Gate on challan creation and again on finalize, where stock moves |
+| `server/routes/sales/orders.js` | `POST /:id/credit-release` raises a decision; validated body, idempotent |
+| `server/services/salesOrderService.js` | Same gate on the Sales Workspace fulfil path, which is the path the screen uses |
+| `server/models/SystemSettings.js` | `salesPolicy.blockOverdueDays` |
+| `admin-crm/constants/creditControl.ts` | English and Hindi labels for the release flow |
+| `admin-crm/utils/creditBlock.ts` | Turns `CREDIT_BLOCKED` into one plain sentence a person can act on |
+| `admin-crm/screens/integrated/RouteScreen_orders.tsx` | **Ask to release this order** on the order screen |
+| `admin-crm/features/orders/OrderDetailDrawer.tsx` | The button itself |
+| `admin-crm/screens/integrated/RouteScreen_sales-workspace.tsx` | A held dispatch reads as a hold, not as "Request failed" |
+
+**Switched off.** `CREDIT_CONTROL_MODE` defaults to `off`. Nothing is checked until the
+owner sets `warn`, then `block`. The questions that decide the default are in
+`docs/CREDIT_CONTROL_DESIGN.md`.
+
+**Tests.** `server/__tests__/creditControl.test.js` — 29 tests: limit, overdue, hold,
+expired licence, warn mode records without blocking, block mode refuses, a release lets the
+dispatch through, the same party cannot approve their own release, and all three dispatch
+paths (challan create, workspace fulfil, finalize) are covered. Client:
+`admin-crm/tests/creditBlock.test.cjs` — 5 tests.
+
+**To accept it.** Work through `docs/pilots/w1.md` with the accountant in the room. The
+acceptance that matters: a party over its limit is refused at the gate with a sentence the
+counter staff can read, and the owner can release that one order from their phone.
+
+**Known limits.**
+
+- The limit counts open sale invoices only; credit notes and undelivered orders are not
+  netted off (see the questions in the design note).
+- The party list does not yet warn before a licence expires.
+- `Customer.creditLimit = 0` means "no limit set", which is the wrong default for a
+  cash-only party; that is question 5 for the accountant.
+
+---
+
+## W2 — the licence register
+
+**Goal.** The firm's own licences — the manufacturing licence, GMP certificate, wholesale and
+retail forms — live somewhere a person can see what expires next, instead of in a file. This
+is the other half of W1: the credit gate blocks a party with an expired drug licence, and
+until now nothing in the product told the firm its *own* licence had lapsed.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/utils/licenceStatus.js` | New. One rule for standing: expired on the expiry instant, `expiring_soon` inside 60 days. The stored `status` is a cache of this, never a second opinion |
+| `server/routes/manufacturing/drugLicenses.js` | The rule replaces two copies of the same if/else in list and create; new `PATCH /:id` records a renewal (later expiry) or a correction, with an audit entry that says which |
+| `admin-crm/constants/licences.ts` | New. Type labels, the standing sentence ("Expired 3 days ago"), and the ordering a person renews in |
+| `admin-crm/features/licences/LicenceModal.tsx` | New. Register a licence, or renew/correct one; same dialog, because a renewal *is* a later date |
+| `admin-crm/screens/integrated/RouteScreen_licences.tsx` | New. The register: expired first, then soonest expiry, with the sentence under each |
+| `admin-crm/constants/routes.ts` | `/licences` under Inventory, `manufacturing:view` to read, `manufacturing:create` to change |
+
+**Why the server recomputes standing.** The list previously trusted the stored `status`
+field, which only changed when something wrote it — so a licence that expired overnight read
+as "valid" until someone touched the record. The list now derives standing from the expiry
+date on every read, and the field is refreshed on write.
+
+**Tests.** `server/__tests__/drugLicenceRegister.test.js` — 8 tests: the boundary at the
+expiry instant, the 60-day window at both edges, an unparseable date, the list reporting
+standing over a stale stored field, a renewal flipping expired to valid, a correction being
+logged as an update rather than a renewal, an unknown licence type, and a missing record.
+Client: `admin-crm/tests/licences.test.cjs` — 6 tests on the vocabulary and ordering.
+
+**Known limits.** No document upload in the screen (the model has a `documents` array and the
+route does not accept it), and no reminder is sent before a licence expires — the list shows
+it, nobody is told.
+
+---
+
+## W3 — the decision engine can be trusted with the approvals
+
+**Why this came before the migration.** `docs/DECISION_COVERAGE.md` step 1 is "migrate the
+twelve existing approval fields onto the engine". Doing that first would have moved
+correct, race-safe approval paths (purchase requisitions use a conditional update) onto an
+engine that had three defects:
+
+1. **`decide()` was read-then-save.** Two approvers pressing Approve at the same moment both
+   passed the `status !== 'pending'` check, both saved, and both wrote a `step_approved` log
+   line — two signatures for one step. Four eyes became one pair of eyes with two names on
+   it.
+2. **A policy that could not be resolved turned four eyes off.** `canAct` read
+   `policy && policy.fourEyes !== false`, so a decision whose `policyId` pointed at a
+   deleted policy, or at another firm's policy under the tenant filter, fell through to
+   "any admin, no self-approval check".
+3. **The inbox API reported every outcome as 500.** `sendInternalError` ignores
+   `err.status`, so "someone else already decided this" reached the approver as
+   `500 INTERNAL_ERROR` — the one case where the UI most needs to say "reload, it moved".
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/decisionService.js` | `decide()` is one `findOneAndUpdate` guarded on `{status, currentStep, steps.<n>.status}`; a null result is a 409. Four eyes fails closed when the policy is missing |
+| `server/routes/system/decisions.js` | `sendInternalError` → `respondWithError`, so 403/404/409 arrive as themselves |
+| `server/__tests__/decisionConcurrency.test.js` | New. Real Mongo (memory server), so the race is real rather than mocked |
+
+**What the tests prove.** Two simultaneous approvals: one fulfilled, one rejected with 409,
+one `step_approved` log entry, decision approved once. A second decision after the fact:
+refused. Self-approval with no policy: 403. Two-step `mode: 'all'` policy: first approval
+leaves it pending at step 2, second approves both. Over HTTP: 409 with
+`DECISION_NOT_PENDING`, 404 with `DECISION_NOT_FOUND`, 403 with `DECISION_NOT_YOURS`.
+
+**Left alone deliberately.** An actor whose role is `admin` still bypasses every band. For
+an owner-operated firm that is the right default, but it means "the owner can approve
+anything" is a policy statement, not a bug — if the owner should be bound by their own
+bands, that is a policy field (`adminsBoundByBands`), not a code change.
+
+**Tests.** Server suite **2076 pass in 360 suites** (W2: 2068 in 359; the extra suite is
+this one).
+
+---
+
+## W4 — the first flow moves onto the decision engine
+
+**Why purchase requisitions first.** They already had the right behaviour — maker-checker,
+a conditional update on approve, a conflict code — which makes them the cheapest flow to
+move without regressing anything, and the best proof that the engine can carry a real
+approval rather than only the credit-release path it was written for.
+
+**What moved.**
+
+| Where | Before | After |
+|---|---|---|
+| `PATCH /purchase-requisitions/:id/submit` | flipped status to `pending_approval` | raises a `purchase_requisition` decision with the estimated total, then flips status |
+| `PATCH /purchase-requisitions/:id/approve` | maker-checker + conditional update | decides through the engine, then mirrors the outcome |
+| `PATCH /purchase-requisitions/:id/reject` | same, with a reason | same, with the reason carried as the decision comment |
+| `POST /decisions/:id/decide` | updated the decision only | also mirrors onto the subject record |
+| approval queue | requisition listed as a requisition | listed once, as its decision |
+
+The last two rows are the ones that decide whether a migration is real. Approving from the
+inbox without a mirror would leave the requisition `pending_approval` forever, so the
+requisition screen and the inbox would tell different stories — worse than not migrating.
+`services/decisionSubjectSync.js` is the registry that makes the inbox write through to the
+record; each flow that adopts the engine adds one line to it.
+
+**New files.** `server/services/requisitionApproval.js` (estimate, raise, mirror),
+`server/services/decisionSubjectSync.js` (subject registry), `decisionService.getById`,
+`PurchaseRequisition.decisionId`.
+
+**Two defects found while writing the tests, both in the test harness rather than the code
+— and both worth recording because they would have hidden the third.**
+
+1. A decision created inside a supertest request came out with `firmId: null`. The cause was
+   the test app not doing what `authenticateJWT` does: wrap the rest of the chain in
+   `runWithTenant`. Without it, whether a request saw a tenant depended on the async chain it
+   happened to inherit. The test now establishes the tenant per request, as production does.
+2. The approve route answered self-approval with the legacy
+   `REQUISITION_MAKER_CHECKER_REQUIRED` before the engine ever ran, because the maker check
+   sat above the decision branch. The engine now answers first when a decision exists — one
+   authority, one code.
+
+**What the tests prove** (`__tests__/requisitionDecisionMigration.test.js`, real Mongo):
+submitting raises one decision with the right subject, amount (₹25,000) and requester, and
+submitting twice does not raise a second; approving approves both records and records the
+approver's name; the requester cannot approve their own (`DECISION_NOT_YOURS`, 403);
+two simultaneous approvals give one 200 and one 409 with the decision signed once; rejecting
+carries the reason to both records; a band naming only `owner` refuses the purchase head and
+admits the owner; deciding in the inbox approves/rejects the requisition, and "send back"
+leaves it waiting; the queue lists it once.
+
+**Tests.** Server suite **2087 pass in 361 suites** (W3: 2076 in 360). `openapi` regenerated
+and current — the approve endpoint gained an optional `comment`, which is now validated
+rather than trusted.
+
+**Left for the next flow.** Eleven more approval fields. The next cheapest are supplier
+returns and purchase orders: both already answer `PATCH .../approve` with a decision body, so
+they need the same four-line treatment plus their own `describe`/`mirror` entry.
+
+---
+
+## W5 — supplier returns move onto the engine
+
+**Why this flow next.** A return is created already waiting (`pending_approval`), so it has
+the state the engine needs and nothing had to be invented. It also carries the strongest
+existing review rule in the procurement area — a substantive note of at least ten characters,
+and a separate substantive reason when rejecting — which is exactly the kind of rule that
+should be written once.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `services/decisionService.js` | `createRequest` and `log` accept a `session`, so a request can join the caller's transaction |
+| `services/supplierReturnApproval.js` | New: raise, mirror, policy lookup. `valueOf` returns 0 by design — see below |
+| `services/decisionSubjectSync.js` | `SupplierReturn` registered, so an inbox decision reaches the return |
+| `models/SupplierReturn.js` | `decisionId` |
+| `routes/procurement/purchaseOrders.js` | creation raises the decision inside the same transaction; review decides through the engine; legacy maker check kept for records without a decision |
+| `services/approvalQueueService.js` | return source excludes rows that carry a decision |
+
+**Two judgement calls, both recorded rather than assumed.**
+
+1. **A return has no value.** It carries `qty` and `unit` but no price, because the debit note
+   is raised later. `valueOf()` therefore returns 0 and the bands for `supplier_return` are
+   role-based only. Inventing a price from the PO would put a number in the audit trail that
+   nobody quoted.
+2. **The decision joins the return's transaction.** If the engine cannot record the request,
+   the return is not created at all and the operator retries. That is the opposite of the
+   choice made for requisitions (where the draft survives and the failure is the approval
+   path), and it is right here because a return is created from a GRN rejection that has
+   already reserved quantity — a half-created return is harder to clean up than a retry.
+
+**A behaviour kept on purpose.** Records created before this change have no `decisionId`, so
+they keep the original maker check, answered *before* the body is judged. That ordering is why
+`supplierReturnWorkflow.test.js` still passes untouched on that assertion: a maker who sends
+too-short notes gets 403, not 400. The engine answers first only when a decision exists.
+
+**What the tests prove** (`__tests__/supplierReturnDecisionMigration.test.js`, real Mongo):
+the decision carries the return, the vendor and the requester; approving records the reviewer
+and the notes on both records; rejecting keeps the reason in both places; the requester cannot
+review their own (`DECISION_NOT_YOURS`); a band naming only `owner` refuses the purchase head
+and admits the owner; two simultaneous reviews give one 200 and one 409; an inbox approval
+reaches the return; the queue lists it once.
+
+**Tests.** Server suite **2095 pass in 362 suites** (W4: 2087 in 361). Two unit suites that
+mock every model (`supplierReturnWorkflow`, `grnVerification`) now mock the engine service as
+well — they test the route's guards, not the engine.
+
+**Purchase orders are deliberately not in this PR.** Their approval is a single step from
+`draft` to `approved` with no waiting state, so there is nowhere to hang a decision without
+first giving a draft PO a submitted state — which means a status, a screen action, and a queue
+entry of its own. Doing it halfway (a band check bolted onto the existing route while the
+maker check stays in the route) would leave two authorities for one rule, which is the defect
+W3 was written to remove. It gets its own PR.
+
+---
+
+## W6 — purchase orders move onto the engine
+
+**The blocker I named in W5, and how it dissolved.** I said a purchase order had no waiting
+state to hang a decision on. That was half right: there is no *submit* step, but the approval
+queue has always listed a `draft` order as waiting for approval. A draft PO *is* the waiting
+state — the operator's mental model already had it. So creation raises the request, and no
+status, screen action or queue entry had to be invented.
+
+**A defect this flow exposed in W3, and the fix.**
+
+Migrating a PO would have taken approvals away from the purchase head. `pickBand` falls back
+to `DEFAULT_BAND`, whose only approver role is `admin` — so any flow that adopts the engine
+without a configured policy would suddenly answer "waiting on admin" to the very people who
+approve it today. Requisitions and supplier returns shipped with that hole in W4 and W5; this
+PR closes it for all three.
+
+The rule now: **a decision raised without a policy carries a step that names no role.** The
+caller's route permission stays the gate — exactly what it was before the migration — while
+four eyes still applies, because that check runs before the role check. `role` is no longer
+`required` on a step, and the queue shows a role-free step to anyone holding the permission.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `services/decisionService.js` | role-free step when no policy; `canAct` honours it |
+| `models/Decision.js` | step `role` defaults to empty rather than being required |
+| `services/purchaseOrderApproval.js` | New: raise on creation, mirror the outcome |
+| `models/PurchaseOrder.js` | `decisionId` |
+| `routes/procurement/purchaseOrders.js` | both creation paths raise the request; approve decides through the engine; qualification extracted to `assertVendorQualified` and run on both paths |
+| `services/decisionSubjectSync.js`, `approvalQueueService.js` | PO registered; draft rows carrying a decision are not listed twice |
+
+**A rejection cancels the order.** The PO workflow has no rejection state and the queue never
+offered a reject action. The engine does allow one, so the inbox would have been able to leave
+an order stranded in draft with a rejected decision beside it. A rejected order is cancelled,
+and the reason lives on the decision — the record of why.
+
+**Tests.** `__tests__/purchaseOrderDecisionMigration.test.js`, 10 on real Mongo: the decision
+carries the order and its total (₹26,250); approving records the approver on both records; the
+buyer cannot approve their own; **without a policy the purchase role still approves**; a
+configured band naming only `owner` refuses the purchase head and admits the owner; two
+simultaneous approvals give one 200 and one 409; an unqualified vendor is still refused on the
+engine path (`VENDOR_MATERIAL_NOT_QUALIFIED`, order stays draft); an inbox approval settles the
+order; an inbox rejection cancels it; the queue lists the order once.
+
+`__tests__/decisionConcurrency.test.js` gained the engine-level case: a request raised without
+a policy admits a `finance` actor, and still refuses the person who raised it.
+
+Two existing unit suites needed their mocks brought up to the route's new read
+(`PurchaseOrder.findById` now supports `.lean()`), and the approve route gained
+`validate(poSchemas.purchaseOrderApprove)` because it now reads an optional `comment` — the
+coverage gate caught the missing validation before I did.
+
+**Tests.** Server suite **2106 pass in 363 suites** (W5: 2095 in 362). `eslint` clean,
+`openapi` current.
+
+**Where this leaves the programme.** Three of the twelve approval fields now run on the engine:
+requisitions, supplier returns, purchase orders. The next flow is a choice rather than a
+sequence — the remaining nine are listed in `DECISION_COVERAGE.md` — and the policy console
+(phase 2) can now be built against three real subjects instead of a hypothetical one, which is
+the point at which its screens can be judged.
+
+---
+
+## W7 — the policy console's server contract
+
+The screen already existed and could edit bands, auto-approve and escalation. What it could
+not do was tell the truth about what it was writing, so this phase is about the contract
+underneath it rather than the screen.
+
+**Four ways a saved policy could be wrong, silently.**
+
+1. **Bands that overlap.** `pickBand` takes the first band whose range contains the amount, so
+   `0–10,000 owner` and `5,000–∞ finance` routed ₹7,000 by array order. Nothing said so.
+2. **A top band with a ceiling.** Amounts above it fell into the last band — the one written
+   for small money. A ₹1 crore order could be approved by whoever signs ₹5,000.
+3. **A misspelled role.** `onwer` is a band nobody holds, which is a decision nobody can make.
+   The request simply sits there looking like an unanswered approval.
+4. **Two active policies for one subject.** `activePolicy()` takes the newest, so editing a
+   policy silently made it win.
+
+All four are now refused at save with a code the console can show: `POLICY_BAND_GAP`,
+`POLICY_BAND_OPEN_TOP_REQUIRED`, `POLICY_BAND_RANGE_INVALID`, `POLICY_BAND_ROLE_UNKNOWN`,
+`POLICY_ALREADY_ACTIVE`. Bands stored out of order are sorted rather than rejected — order
+carries no meaning, so refusing it would be pedantry.
+
+**Delegation was a field that did nothing.** `DecisionPolicy.delegations` existed and was never
+read. `canAct` now admits a stand-in whose delegator holds the step's role, inside the
+delegation window, and the decision log records `onBehalfOf`. Four eyes still runs first: a
+delegation cannot let the person who raised a request sign it, and there is a test for exactly
+that.
+
+**`GET /policies/effective?subjectType=&amount=`** answers what the policy would do with a
+number: the band, whether it auto-approves, and how many users hold each role — with a warning
+naming any role nobody holds. This is the endpoint that lets the console explain itself instead
+of asking an owner to infer routing from a list of ranges.
+
+**On the screen.** The band rule is now mirrored in `draftProblem`, so a gap is caught while
+typing rather than after a round trip. The preview endpoint is not wired into the UI yet, and
+delegations have no editor — both need a user picker, which is a screen of its own.
+
+**Tests.** `__tests__/decisionPolicyConsole.test.js`, 14 on real Mongo: overlap, gap, capped
+top, unknown role, out-of-order bands sorted, second active policy refused by name, inactive
+sibling allowed, self-edit not colliding, preview resolving both bands with holder counts and
+a warning, preview with no policy, delegation admitted with `onBehalfOf` logged, expired
+delegation refused, delegation that would let a requester self-approve refused, bad delegation
+window refused.
+
+Three existing tests had encoded the old shapes and were changed deliberately:
+`decisionsRoutes.test.js` created a single capped band (now a valid two-band policy),
+the query-bounds ratchet caught two unbounded reads I added, and `openapi.json` was regenerated.
+
+**Tests.** Server suite **2120 pass in 364 suites** (W6: 2106 in 363). Client `tsc --noEmit`
+and `eslint` clean.
+
+**Next.** Rules automation (phase 3): FEFO, dunning, payment run, reorder, auto-approve bands.
+The engine now has three real subjects and a policy contract that can be trusted, which is what
+those rules need before they can be scheduled.
+
+---
+
+## W8 — rules automation, starting with the expiry watch
+
+**What was already there.** `utils/expiryAlertChecker.js` runs every six hours and writes
+`Notification` rows for expiring raw materials, low-stock products and MR sample bags. It has
+worked for a long time and it is not wrong. What it cannot do is give anyone a job: a
+notification is read once and dismissed, and a batch that expires next month looks exactly like
+a batch that expired last month.
+
+**The rule.** `expiry_watch` scans finished-goods lots (`InventoryEntry`) that fall inside a
+configurable warning window, and raises one `stock_disposal` request per lot, carrying the
+batch, the expiry, the days left, the quantity and the three ways out — discount and sell
+first, return to supplier, destroy with a witness. The request lands in the inbox under
+whatever policy the firm has set for `stock_disposal`, so it has an owner, an escalation path
+and a record of what was decided.
+
+**Value is only claimed when it is known.** `InventoryEntry.purchaseRate` carries a
+`purchaseRateBasis`, and when the basis is `unknown` the rate is not a price. Those lots raise
+a decision worth ₹0 rather than a number nobody can defend. A decision that says ₹40,000 when
+nobody knows is worse than one that says nothing.
+
+**Idempotence is per lot, not per run.** A lot with a pending decision is skipped, so the daily
+pass does not pile up duplicates. A lot whose decision was rejected or approved is not skipped
+— the lot is still expiring, and a fresh decision is the honest thing to ask for.
+
+**Runs.** `AutomationRule` holds one row per rule per firm, created on first read so a new rule
+reaches existing firms without a migration. A daily cron at 02:30 enqueues `automation.run` per
+enabled rule per firm; the queue retries failures and keeps a slow rule off the scheduler.
+`POST /api/automation/rules/:type/run` runs one by hand — which is how an owner checks the
+effect before turning it on.
+
+**The screen.** `/automation` lists each rule with a switch, the warning window, the last run
+and what it did, and a Run now button. `decision:view` reads, `decision:manage` writes.
+
+**What this does not do.** Approving a disposal decision does not dispose of anything: there is
+no disposal workflow, and inventing one inside a rules PR would be worse than saying so. The
+decision records the call; the stock leaves through a supplier return or a stock adjustment
+that already exist. FEFO itself is untouched — ordering lots by expiry at issue already exists
+(`sortStockLotsFEFO`); what was missing was somebody owning the consequence of a lot not being
+sold in time.
+
+**Tests.** `__tests__/automationExpiryWatch.test.js`, 14 on real Mongo: a lot inside the window
+raises and one beyond it does not; value claimed only for a known rate basis; a second run
+raises nothing; a settled decision does not block a new one; zero stock and rejected stock are
+outside the default window; the configured window decides; the active disposal policy supplies
+the step role; the run is recorded; and on the routes, rules appear disabled with defaults, can
+be turned on and reconfigured, reject a 4,000-day window, 404 an unknown rule, and a manual run
+reports what it did.
+
+**Tests.** Server suite **2134 pass in 365 suites** (W7: 2120 in 364). Client 350 pass,
+`tsc --noEmit` and `eslint` clean.
+
+**Next.** Dunning and the payment run are the same shape — a scheduled rule raising decisions
+under a policy — and the registry is now the place to add them.
+
+---
+
+## W9 — dunning, and rules that can be added without touching each other
+
+**The rule.** `dunning` scans finalised sale invoices whose due date is older than a
+configured grace period and whose balance is above a configured floor, and raises one
+`dunning` decision per invoice carrying the balance, the days overdue, the ageing band and the
+action that band suggests — reminder call, written reminder, hold new orders, hold credit and
+start recovery.
+
+**The bands are the report's bands.** `b0_30`, `b31_60`, `b61_90`, `b90_plus`, the same four
+the ageing report uses, so a conversation about a customer and a report about a customer
+describe the same thing.
+
+**Idempotence is per band, not per invoice.** An invoice already waiting on a decision for its
+current band is skipped. An invoice that drifts from `b0_30` into `b61_90` is asked about
+again, because the suggested action changed and the earlier decision answered a different
+question. That is the one place this differs from the expiry watch, and it is deliberate.
+
+**Purchase invoices are out.** Collecting from a supplier is a different conversation with a
+different owner; `type: 'sale'` is the filter.
+
+**Rules now carry their own config schema.** `expiry_watch` accepted `warningDays` because a
+shared zod object said so, and adding `dunning` to that object would have quietly let every
+rule accept every other rule's fields. Each rule module exports a strict `configSchema` and a
+`configFields` list; the route validates the body's shape, the registry validates against that
+rule's schema, and the screen renders whatever fields the rule declares instead of a
+hard-coded "warning window". A field from another rule is now a 400 rather than a silent no-op.
+
+**Tests.** `__tests__/automationDunning.test.js`, 11 on real Mongo: an overdue invoice raises
+with its band and suggested action; an invoice inside the grace period does not; only the
+unpaid balance is asked about (₹25,000 invoiced, ₹20,000 paid, ₹5,000 raised); a paid invoice
+is not examined at all; a balance below the floor is skipped; a second run raises nothing; an
+invoice that moves into a worse band is asked about again; the band boundaries match the
+report; the configured collection policy supplies the approver; purchase invoices are outside
+the rule; and a config field belonging to another rule is refused.
+
+The route-validation gate caught my first attempt at per-rule validation, because it was
+hidden inside a middleware the gate could not see. The body shape is now validated at the
+route and the rule's own schema in the service — both are real checks, and the gate can read
+one of them.
+
+**Tests.** Server suite **2145 pass in 366 suites** (W8: 2134 in 365). Client 350 pass,
+`tsc --noEmit` and `eslint` clean.
+
+**Next.** The payment run and reorder follow the same shape. Reorder is the more interesting
+of the two: `RawMaterial.minReorder` and `Product.minReorderLevel` are already checked by the
+notification job, so the question there is the same one the expiry watch answered — who owns
+the consequence.
+
+---
+
+## W10 — reorder, and two alerts that had been reading a field that does not exist
+
+**What the rule does.** `reorder` examines every raw material and product with a reorder point
+set, reads how much is actually on hand, and raises one `reorder` decision per item at or under
+its point, carrying the stock, the minimum, the shortfall and a suggested order quantity
+(`max(target - stock, minimum - stock, 0)` where the target is the minimum times a configurable
+multiple). The decision lists the three answers a buyer actually has: raise a requisition, order
+less and accept the risk, or leave it because demand has fallen.
+
+**Two bugs the rule surfaced, both older than this phase.**
+
+`Product` has `minReorder`. It does not have `minReorderLevel` — that field exists nowhere on
+the schema, yet `Product.find({ minReorderLevel: { $gt: 0 } })` was used by both
+`utils/expiryAlertChecker.js` and `GET /api/inventories/alerts/reorder`. Mongoose drops unknown
+paths from a query filter, so that find returned **every product**, and the follow-up comparison
+`stockLevel <= minReorderLevel` read an undefined threshold, i.e. `<= 0`. The low-stock product
+alert has therefore only ever fired for products at exactly zero stock, whatever their reorder
+point said.
+
+`RawMaterial` has no `stockLevel` at all — stock lives in `RawMaterialEntry.qty` — so
+`(rm.stockLevel || 0) <= rm.minReorder` was `0 <= minReorder`, true for every material with a
+reorder point set. The raw-material alert fired for everything, every day, which is the same as
+firing for nothing.
+
+Neither alert was wrong in intent and neither had a failing test, because nothing compared them
+to the stock the lots actually hold.
+
+**One place now computes stock.** `services/rules/reorder.js` exports `rawMaterialStock` and
+`productStock`; the rule, the alert job and the endpoint all call them. Raw material stock is
+the sum of approved lots' remaining quantity. Product stock is the sum of approved,
+market-released `InventoryEntry` rows in pieces, through `baseQtyOf` — the same conversion the
+reconciliation and FEFO paths use, so boxes never get compared to pieces.
+
+**Idempotence is per item, not per band.** A reorder decision stays the right answer until
+somebody acts on it, unlike dunning where the suggested action changes with age. An item whose
+decision was approved and which is still short is raised again on the next pass, because a
+reorder that did not arrive is a fact worth repeating.
+
+**Tests.** `__tests__/automationReorder.test.js`, 11 on real Mongo: a material under its point
+raises with the right shortfall and suggested quantity; stock above the point raises nothing;
+a product is measured in pieces from its packing rather than from the legacy `stockLevel`
+(a product with `stockLevel: 999` and 5 boxes of 10 raises on 50 pcs); unapproved stock is not
+counted; an item with no reorder point is not examined; a second run does not repeat; an item
+still short after its decision was approved is raised again; the suggested order follows the
+configured multiple; the policy supplies the approver; and the endpoint's helpers return the
+same figures as the rule.
+
+**Tests.** Server suite **2156 pass in 367 suites** (W9: 2145 in 366). Client 350 pass,
+`tsc --noEmit` and `eslint` clean. No route shape changed, so `openapi.json` is untouched.
+
+**Next.** The payment run is the last rule in this group and the simplest: a scheduled batch
+of approved payments is a policy question, not a stock question.
+
+---
+
+## W11 — payment run, and what approval does not mean
+
+**The rule.** `payment_run` looks ahead a configurable horizon (seven days by default), collects
+finalised purchase invoices falling due in that window, and batches them **by vendor**. Each
+vendor with a balance above the configured floor raises one `payment_run` decision carrying the
+total, the number of bills, the overdue part of it, and the bills themselves — newest due date
+last, capped at twenty with a `truncated` flag.
+
+**One decision per vendor, not per bill.** A payment run is a single instruction to the bank.
+The owner answers "pay Herb Traders ₹2,40,000", not twenty separate questions about twenty
+bills from the same supplier.
+
+**The bands price the approval.** The decision's amount is the vendor's total, so the policy
+that says a ₹5 lakh run needs the owner and a ₹5,000 run needs the accountant applies here
+without any new machinery. That is the whole reason the engine takes an amount.
+
+**Approval is not payment, and the rule says so.** Approving a payment run records the
+instruction; it does not mark the bills paid and it does not move money. The bills stay unpaid,
+so the next pass asks again for the same vendor — including the bills that were already
+approved. A test asserts exactly that (`₹1,000` approved, a new `₹2,000` bill lands, the next
+run asks for `₹3,000`), because the alternative — silently assuming an approved run was executed
+— would be the more dangerous mistake.
+
+**Tests.** `__tests__/automationPaymentRun.test.js`, 12 on real Mongo: two bills from one vendor
+raise one decision for the total; two vendors raise two; a bill beyond the horizon is excluded;
+an overdue bill is included and its overdue part reported; only the unpaid balance counts; a
+paid bill and a sale invoice are outside the run; a run below the floor is skipped; a second run
+does not repeat; an approved run is asked about again while its bills are unpaid; the policy
+band follows the total; and a long list is capped at twenty with `truncated: true`.
+
+One test I wrote failed for the right reason: I expected the re-run to total `₹2,000` and got
+`₹3,000`. The code was right and my expectation was the naive one — the earlier bill had not
+been paid, only approved. I changed the expectation and the test name rather than the code.
+
+**Tests.** Server suite **2168 pass in 368 suites** (W10: 2156 in 367). Client 350 pass,
+`tsc --noEmit` and `eslint` clean.
+
+---
+
+## Where phase 3 stands
+
+Four rules now sit on one registry — expiry watch, dunning, reorder, payment run — each with
+its own strict config schema, its own idempotence rule, and one daily pass per firm through the
+job queue. Adding a fifth means writing a module that exports `configSchema`, `configFields`
+and `run`, and registering it; the route, the screen and the scheduler need no changes.
+
+What is still missing from phase 3, in the order I would take it:
+
+1. **The reconciliation queue.** `stockQuantityService.reconcile` can find drift between stock
+   slots and the ledger, and nothing calls it on a schedule. Drift that nobody looks at is how a
+   unit migration goes wrong quietly. This is the largest of the remaining pieces and the one I
+   would do next.
+2. **Auto-approve bands.** `DecisionPolicy.autoApprove` exists and is validated, but a band that
+   auto-approves is still a decision a human never sees. That needs an audit trail that says so
+   in as many words, not just a status field.
+3. **A disposal workflow.** `stock_disposal` decisions are recorded and nothing consumes them;
+   the stock leaves through a supplier return or an adjustment, which is honest but incomplete.
+
+---
+
+## W12 — the reconciliation report now runs without anybody opening it
+
+**What was already there.** `utils/inventoryReconciliation.js` compares every stock slot against
+the append-only ledger, checks raw-material lots against their own ledger, and finds challans
+posted to stock with no ledger row behind them. It is a good report: read-only, it refuses to
+guess, and it flags its own truncation rather than pretending the sample is the whole.
+
+Its only problem was that it ran when a human opened the screen. Drift found in March and drift
+found today were the same page.
+
+**The pass.** `services/reconciliationJob.js` runs the report, writes a `ReconciliationRun` row,
+and raises one `reconciliation` decision when the counts are non-zero, carrying the counts, how
+much was checked, and a ten-row sample. The job is registered as `inventory.reconcile`, a cron
+enqueues it per firm at 03:15, and `POST /api/inventory/reconciliation/run` runs it on demand.
+
+**A run is recorded even when it finds nothing.** "Checked at 03:15, clean, 4,812 slots and
+9,204 ledger rows" is the sentence that makes the next clean night worth anything. A pass that
+failed is recorded with its error rather than thrown away, so a job that has been broken for a
+week is visible as a week of failed rows rather than as silence.
+
+**Nothing is repaired.** The decision offers three answers — correct the ledger, correct the
+lots, leave it and record why — because a number that moved on its own needs somebody to say
+which side was right. Automatic repair of an accounting figure is not a feature.
+
+**One decision at a time.** Drift is a standing condition, not an event, so an open
+`reconciliation` decision suppresses new ones. When it is settled and the drift is still there,
+the next pass raises a fresh decision, which is the correct reading: somebody looked and it is
+still wrong.
+
+**The screen** gained a "Scheduled checks" panel: the last five passes with their date, counts
+and status, and a Run now button for `inventory:edit`.
+
+**A test I had to write honestly.** The first version of the failure-path test spied on the
+report function, which cannot work because the job destructures it at load time — and a mock
+would have tested the mock. The report function is now an injectable parameter of
+`runReconciliation`, and the test passes a function that throws, exercising the real catch
+block that writes the failed run.
+
+**Tests.** `__tests__/reconciliationJob.test.js`, 9 on real Mongo: a clean firm records a run and
+no decision; drift raises exactly one decision and a second pass raises none; the decision names
+the counts and shows `storedQty 5` against `ledgerQty 0` for the drifted slot; drift that clears
+lets a fresh decision be raised; a failing pass is recorded with its error; the summary caps the
+sample at ten; and on the routes, history answers with what happened, a manual run reports its
+findings, and the history limit is bounded.
+
+**Tests.** Server suite **2177 pass in 369 suites** (W11: 2168 in 368). Client 350 pass,
+`tsc --noEmit` and `eslint` clean.
+
+**Honest limits.** The report caps at 2,000 slots per pass and says so with `truncated`; a firm
+larger than that is checked in part, and the decision carries the flag rather than hiding it.
+Raw-material and finished-goods drift are separate counts because they are separate ledgers, and
+merging them would hide which one moved.
+
+**Next.** Auto-approve bands, and the audit trail they need before they can be trusted.
+
+---
+
+## W13 — an approval nobody saw now leaves a signature worth checking
+
+**Three defects, all in the same place.** Auto-approve has been there since the engine was
+built and it worked, in the sense that the decision came back `auto_approved` with no steps and
+no due date. What it left behind was thinner than it looked.
+
+**The signature hashed a placeholder.** The auto-approve hash was computed *before* the insert,
+over `_id: 'auto'`, so two identical requests — same type, same subject, same amount — produced
+the **same hash**. A signature that cannot tell two decisions apart proves nothing about either.
+The hash is now computed after the insert over the real decision, and a test creates two
+identical ₹1,000 requests and asserts the hashes differ.
+
+**The log did not say a machine decided.** The entry said `auto_approved` and nothing else, so
+in an audit "approved" and "approved by a machine under a ceiling" read the same. The log entry
+now carries `auto: true`, the policy id and name, the ceiling, and `approversSkipped` — the band
+that would have been asked had the ceiling not applied — plus a note in words: *Approved by
+policy "Small spends" under its 5000 ceiling. No approver saw this request.*
+
+**They were invisible.** `listForUser` applied the "is this step mine" filter to every status,
+and an auto-approved decision has no steps, so the filter matched nothing: the firm's own record
+of what its ceilings approved could not be listed by anyone but an admin who thought to ask for
+that status. The step filter is an inbox rule and now applies only to `pending`. History is
+gated by `decision:view` on the route, which is the honest gate for a firm-level approval
+record.
+
+**The counterweight.** `autoApprovedSummary` and `GET /api/decisions/auto-approved/summary`
+answer "what did the machine approve in the last N days": count, total, by decision type, by
+policy, and the recent rows. The policy console shows it as a panel, because a ceiling is only
+safe if somebody can read back what crossed it.
+
+**Tests.** `__tests__/decisionAutoApproveAudit.test.js`, 9 on real Mongo: two identical requests
+get different signatures; the stored hash matches what was returned; the auto-approved log entry
+names the policy, the ceiling and the skipped approvers and says so in words; a queued request is
+logged as `created` with no auto note; a storekeeper can list auto-approved decisions; the
+pending inbox is still role-filtered (an accountant sees nothing in a ₹40,000 request that sits
+in the owner band); the summary counts and totals only what crossed the ceiling; nothing outside
+the window is counted; and the route answers while refusing a 999-day window.
+
+Two test expectations I got wrong first: I expected an accountant to see a ₹40,000 request that
+sits in the owner band, and I tried to age a decision with `updateOne({ createdAt })`, which
+Mongoose timestamps overwrite. Both were my errors, not the code's, and I fixed the tests.
+
+**Tests.** Server suite **2186 pass in 370 suites** (W12: 2177 in 369). Client 350 pass,
+`tsc --noEmit` and `eslint` clean; `openapi.json` regenerated.
+
+**Next.** The disposal workflow: `stock_disposal` decisions are recorded and nothing consumes
+them.
+
+---
+
+## W14 — approval said the stock may go; nothing took it off the shelf
+
+**The gap.** Expiry watch has raised `stock_disposal` decisions since W8. Somebody approves
+one. Then what? Nothing. The lot sat in `InventoryEntry` with its boxes and its value, and the
+only way to move it was a manual stock adjustment that knew nothing about the decision — no
+link, no quantity check, no record on the decision that its approval had been used.
+
+So a firm could approve twenty write-offs, execute none, and see a clean approval log. Approval
+is permission, not movement. This phase adds the movement.
+
+**`services/stockDisposal.js`.** One transaction writes the lot's new quantity, the `OUT` ledger
+row and the decision's `execution` block. The ledger row carries `reference: DISPOSAL:<id>` and
+the decision carries `movementReference` back — so from the ledger you can reach the approval and
+from the approval you can reach the movement. `movementKey` is derived from the decision id, so
+a retried request cannot post twice even if two callers race.
+
+**What it refuses.** Each refusal is a code, not a shrug:
+
+- `DISPOSAL_NOT_APPROVED` — including `auto_approved`. A policy ceiling that waves through a
+  ₹4,000 purchase has not agreed that a batch of medicine should be destroyed. Write-offs need
+  a person.
+- `DISPOSAL_ALREADY_EXECUTED` — an approval is used once.
+- `NOT_A_DISPOSAL`, `DISPOSAL_SUBJECT_UNSUPPORTED` — the endpoint carries out disposals, not
+  whatever decision id you have to hand.
+- `DISPOSAL_LOT_MISSING`, `DISPOSAL_LOT_EMPTY` — the lot moved on since the decision was raised.
+- `DISPOSAL_EXCEEDS_LOT` — the lot holds four boxes, you asked for nine. The message says four.
+
+**Partial disposals are allowed** and are the honest case: two of four boxes destroyed, two
+returned to the supplier. The rest of the lot stays with its own balance.
+
+**One inherited oddity, left alone.** The legacy `Product.stockLevel` aggregate moves in boxes
+here, matching the manual adjustment route, which has always done that. It looks wrong against
+`baseQtyOf`, and it may well be, but fixing the unit is a migration with its own reconciliation
+pass, not something to change quietly inside a write-off. The comment in the code says so.
+
+**The screen.** `app/approval-centre/write-offs.tsx`, under Approvals. Two lists, and the
+distinction is the whole point: *Awaiting a decision* (nothing moves), and *Approved, not yet
+carried out* (still on the books — this is the list that was previously invisible). Approve and
+reject need `decision:approve`; recording the disposal needs `inventory:edit`, so the person who
+signs it off and the person who carries it out can be different people. The disposal dialog
+defaults to the lot's full quantity and asks for a witness name, because destruction of medicine
+is witnessed in practice and the record should say who watched.
+
+**Server list filter.** `GET /api/decisions?type=stock_disposal` now filters by type (a single
+`[a-z_]{3,40}` value, otherwise 400). The screen needed it; it is generally useful.
+
+**Tests.** `__tests__/stockDisposal.test.js`, 11 on a replica set: the whole lot goes and the
+ledger says why; the decision records who did it and when; a partial disposal leaves the balance;
+more than the lot holds is refused and nothing is written; pending and auto-approved are both
+refused; a second execution is refused and the ledger still holds one row; another decision type
+is refused; a deleted lot leaves no ledger row; and the route carries one out over HTTP and
+answers 409 with the code for a bad quantity.
+
+The first run of that test file failed for a reason worth remembering: `MongoMemoryServer` is a
+standalone instance and refuses transactions. It needs `MongoMemoryReplSet`. That is now in
+AGENTS.md.
+
+**Tests.** Server suite **2197 pass in 371 suites** (W13: 2186 in 370). Client 350 pass,
+`tsc --noEmit` and `eslint` clean; `openapi.json` regenerated. The client's UI-conformance test
+caught my hand-built field labels and pushed me to `FormField`, which is exactly what it is for.
+
+**Where phase 3 stands.** Every decision type the engine can raise now has a path from request
+to consequence, and each consequence is recorded. The next honest step is not another feature:
+it is to read the whole of phase 3 back against the code and say what is still thin.
+
+---
+
+## W15 — reading phase 3 back
+
+Ten phases of features, then a pass with no new features in it: read the code and say what is
+thin. Three things came out of it, and one of them was a hole big enough to matter.
+
+**Nothing ended.** `expired` and `cancelled` had been in the status enum since the first week and
+nothing ever wrote them. An unanswered request escalated one more step every window, forever, and
+a request whose subject had been dealt with elsewhere stayed in the inbox permanently. A queue
+that only grows is a queue nobody reads. Now: `cancel()` withdraws a pending request with a
+reason in the log (a decided one keeps its signature — withdrawing is not deciding), and
+`expireExhausted()` ends one nobody answered after `maxEscalations` chases. `escalateOverdue`
+stops at the same ceiling so the two halves agree.
+
+**Five of nine decision types had no screen.** `reorder`, `dunning`, `payment_run`,
+`credit_release` and stock `reconciliation` were reachable only by calling the API — a storekeeper
+whose reorder request was waiting had nowhere to look. The approval centre lists module queues,
+not engine decisions. So: a decision inbox, generic over type, with approve, reject and withdraw.
+A type added tomorrow appears in it without a new screen.
+
+**The write-offs screen now shows the loop**, not just the two open ends: waiting, approved but
+still on the books, and written off. The third list is what tells you the second is shrinking.
+
+**Two things named and left alone.** `Product.stockLevel` moves in boxes while `baseQtyOf`
+computes pieces — fixing that means choosing what the field means, migrating history and re-running
+reconciliation, which is a phase, not a patch. And a lot rejected for disposal is raised again on
+the next expiry run, because a rejection is not a disposal; that may be right, but it is now a
+recorded decision rather than an accident. Both are in `docs/PHASE3_REVIEW.md` with the rest.
+
+**Tests.** `__tests__/decisionLifecycle.test.js`, 9: withdrawal records its reason; a decided and
+an auto-approved request both refuse withdrawal; the route insists on a reason; escalation stops
+at its ceiling; an unanswered request expires with a log line; one inside its budget is left
+alone; a policy with no escalation role expires nothing; an expired request leaves the pending
+inbox and appears in history.
+
+**Tests.** Server suite **2206 pass in 372 suites** (W14: 2197 in 371). Client 350 pass,
+`tsc --noEmit` and `eslint` clean; `openapi.json` regenerated.
+
+**Next.** Phase 4 should start with `Product.stockLevel`: one field, two units, and every
+inventory number downstream of it.
+
+---
+
+## W16 — one field, two units, and the audit before the flip
+
+The plan for phase 4 was to migrate `Product.stockLevel`. I started with the audit I said I would
+do first, and the audit changed the plan.
+
+**What the field actually is.** Eight writers, and all eight move it in boxes: stock receipts,
+manual adjustments, write-offs, GRN receipts, challan transfers, sale reversals, production
+receipts, and the disposal added in W14. The field is not random. It is boxes, everywhere.
+
+**What the readers think it is.** Three of them — the compliance dashboard, analytics, and the
+nightly low-stock notification — compare it against `minReorder` as though it were pieces. Two
+others, the reorder rule and the inventory alerts, do not read the field at all: they sum the lots
+in pieces, which is the correct thing. So the firm has two low-stock answers that disagree by a
+factor of `packing`. For a product packed ten to a box, the dashboard says 3 and the reorder rule
+says 30.
+
+**Why boxes cannot win.** A product's lots can carry different packing sizes. Two boxes of ten and
+three boxes of four is five boxes and thirty-two pieces; five boxes is not a stock figure, it is a
+count of unlike containers. Pieces are the only unit that adds up, which is why `baseQtyOf` exists.
+
+**So I built the measurement, not the migration.** `services/productStockService.js` audits every
+product — cache, lots in boxes, lots in pieces, and a verdict — and repairs the cache from the
+lots in pieces, dry run by default, skipping any product whose lot has unknown packing rather than
+counting it as zero. `GET /api/inventory/stock-level-audit`,
+`POST /api/inventory/stock-level-audit/repair`, and `npm run audit:stock-level [-- --apply]`.
+
+**Why not flip the writers now.** If the eight writers change unit in the same commit as the audit,
+the audit's findings stop being verifiable: after the flip there is no way to separate drift the
+flip caused from drift that was already there. The honest order is measure, repair, then flip one
+writer at a time with the slot-versus-ledger reconciliation run after each. That order is written
+down in `docs/STOCK_LEVEL_AUDIT.md` with the evidence behind it.
+
+**Tests.** `__tests__/productStockAudit.test.js`, 12: a figure matching boxes is called boxes and
+one matching pieces is called pieces; a figure matching neither is called neither rather than
+rounded into one; lots with different packing sizes are reported in both units so the box count
+cannot be mistaken for a total; an unconvertible lot makes the product ambiguous, not zero; only
+approved and market-released stock counts as sellable; the repair is a dry run unless asked, is
+idempotent, and never zeroes an unconvertible product; and the routes answer and validate.
+
+**Tests.** Server suite **2218 pass in 373 suites** (W15: 2206 in 372). `openapi.json` regenerated.
+The route-validation gate caught the repair route shipping without a body schema — added.
+
+**Next.** Run the audit against real data and read the verdict summary. If the `neither` count is
+large, there is a writer this audit has not found, and that is worth knowing before anything is
+rewritten.
+
+---
+
+## W17 — pieces, and one answer instead of two
+
+`minReorder` is in pieces. That settled the question the audit had left open, and it settled it
+against the cache: the reorder rule was right, and the compliance dashboard, analytics, the nightly
+notification and the digest were all wrong by a factor of `packing`.
+
+**The readers went first, and they stopped reading the cache.** All four now go through
+`lowStockProducts()`, which sums approved and market-released lots in pieces — the same definition
+the reorder rule uses. That makes the two answers one answer, and it makes the fix independent of
+the cache's state: even a cache that is still wrong cannot produce a wrong low-stock list.
+
+**Then the writers.** All eight now move the cache through one function,
+`applyProductStockDelta({ boxes, packing })`, which converts to pieces and refuses to write when it
+cannot: a GRN slot carries `packing: 0`, and a product may carry no packing, so those writes are
+skipped rather than guessed at. A cache that cannot be computed must not be written — that is how
+this field got its reputation. The negative guard now compares pieces with pieces.
+
+**The order matters and it is in the doc.** Repair the cache to pieces as a migration step, then
+deploy: the old writers only `$inc` and guard on `>= -qty`, so a pieces cache does not upset them
+for the few minutes before the new code takes traffic. Repairing after the deploy instead would
+leave a window where box deltas land on a pieces cache.
+
+**Two guards in the repo caught this work.** The query-bounds ratchet noticed that an unbounded
+`Product.find` had become bounded and demanded the number be lowered — the gain is now kept. And
+the analytics parallelism test caught that the inventory read still has to start inside the same
+`Promise.all`; it now asserts on `lowStockProducts()` rather than on `Product.find`.
+
+**Tests.** `__tests__/productStockUnits.test.js`, 8: two boxes of ten add twenty; a dispatch of one
+box removes ten; a dispatch larger than the cache holds is a conflict and leaves the figure alone;
+a lot with no packing size writes nothing; a zero delta writes nothing; one box of ten against a
+minimum of five is not low stock, though one box is; a stale cache does not decide the list, the
+lots do; and stock not yet released to market does not count. The compliance tests were rewritten
+to assert the same thing from the route: a cache claiming 999 with one box of two in the lots is
+low stock at 2.
+
+**Tests.** Server suite **2226 pass in 374 suites** (W16: 2218 in 373). `openapi.json` regenerated.
+
+**Next.** Retire `stockLevel`. Every reader that matters already computes from the lots; the field
+survives for display, and pointing those screens at the canonical query is the last step.
+
+---
+
+## W18 — the interface the standard already described
+
+The UI standards doc has said "neutral, low-contrast slate canvas with white content surfaces" for a
+while. The tokens said warm paper: `#FAF9F7` canvas, `#E7E3DD` borders, brown-black ink. On screen
+that reads as beige next to a white card, and it makes the brick accent the second warmest thing in
+the view. The refresh brings the tokens onto the standard the doc already set.
+
+**Everything changed lives in shared tokens and primitives**, which is the only kind of visual change
+this codebase can absorb: 47 conformance rules are at zero, and a per-screen restyle would have
+traded that for a baseline with entries in it. So the palette, the radius scale, the type tracking,
+`MetricTile`, `Panel`, `StatusPill`, `WorkspaceButton`, the sidebar active state and the table header
+moved — and every screen inherited the result without being touched.
+
+**Two decisions worth naming.** An active navigation item is now a raised card with a hairline, not
+an accent wash that also shifted the label three pixels sideways: the shift made the column twitch as
+the cursor moved down it, and a wash made the reader decode a tint to learn something a border says
+plainly. And table column titles are uppercase caption labels in muted ink, so the header stops
+competing with the data under it.
+
+**The contrast test earned its place.** `text.muted` at `#71717A` fails WCAG AA on `#F6F6F7` by a
+hair; the test caught it on the first run and the token is `#6B6B73`. That is exactly the kind of
+thing a human eye approves and an auditor rejects.
+
+**Verified in the browser, not just in tests.** Expo web against a memory Mongo and a seeded admin,
+dashboard and inventory list, light and dark. The first inventory render crashed — that turned out to
+be the Metro dev server dying mid-session (`eventsQueue is not iterable` inside the Expo CLI), not the
+change; the same screen renders cleanly after a restart. Worth recording because the symptom looked
+like a regression.
+
+**Tests.** 350 client tests pass, `tsc --noEmit` and `npm run lint` clean, and
+`tests/ui-conformance-baseline.json` is untouched: the `radius-literal` allow-list moved with the
+tokens (6/12 → 8/14) so the rule and the scale still agree.
+
+**Next.** The per-screen work that a token refresh cannot reach: dashboards that still print a wall of
+equal-weight figures, and the three raw-`Modal` page sheets.
+
+---
+
+## W19 — the dashboard ranks its own numbers
+
+W18 fixed the surface. The dashboard still gave six figures identical cards and identical 34-point
+numbers, which is a list pretending to be a hierarchy. It now has two tiers: sales revenue,
+collections and receivables at 34 points in tall tiles; vendor payments, payables and active web
+orders at 20 points in short ones, in the same columns so the difference reads as rank rather than as
+two components.
+
+`MetricTile` gained `quiet` rather than a screen growing its own smaller card — the same reason the
+refresh went into tokens. Three lead figures is the ceiling; a fourth starts the wall again, and the
+standard now says so.
+
+Two smaller things came with it. The period chips were a loose row floating above the tiles with the
+label "Financial period (sales & payments):" — a sentence fragment doing a heading's job. They are
+now a section header, "Sales & payments this period", with the chips on the right. And the panel
+called "Business pulse" with the subtitle "Secondary signals kept compact so the dashboard stays easy
+to scan" became "Website & margin": the subtitle described the layout to the designer, which is not
+what a subtitle is for.
+
+**Tests.** 350 pass. `dashboardDrilldowns.test.cjs` asserted the old period label as a proxy for "the
+selector exists"; it now asserts the new heading. The permission-gating assertions are untouched,
+which is the part of that test that matters.
+
+**Verified in both themes** against a seeded admin: three lead tiles, three quiet tiles, one
+section header.
+
+**Found while verifying:** the login brand panel is `colors.primary` full-bleed, so in dark mode it is
+a wall of coral with near-black text. The panel's ink is the inverted `bg.primary` token, which only
+works while the panel is dark. That is a dark-mode brand surface problem, not a dashboard one, and it
+is the next PR.
+
+---
+
+## W20 — the brand panel gets its own field
+
+W18 and W19 moved the surfaces onto neutral slate and left the accent as the only warm thing. That
+exposed a mistake the old warm palette had been hiding: the login art panel is a full-bleed
+`colors.primary`, and in the dark theme the accent is a light coral, so the panel became the
+brightest object in the product with near-black text on it.
+
+`brandSurface` and `onBrand` are now tokens — a deeper field in both themes, with one ink that goes on
+it. The gold tagline on that panel was 1.8:1 against the old brick, so it moved to `onBrand` too; the
+leaf icon keeps the gold. Two tests hold it: AA contrast for the pair in both themes, and a guard that
+fails if the panel goes back to the accent.
+
+---
+
+## W21 — the analytics tabs stop printing figure walls
+
+W19 fixed the dashboard's six equal cards. The other three tabs had the same defect and more of it:
+seventeen equal `MetricTile`s in the manufacturing tab, six in marketing, five in MR.
+
+They are now ranked the same way the dashboard is — three lead figures, the rest quiet — and the
+in-panel figures dropped their borders, because a bordered tile inside a bordered panel is a card in a
+card. `MetricTile` carries the whole system in one component with `quiet` and `flat`; the third
+component that rendered "label, figure, helper", `DashboardPulseMetric`, is deleted and the dashboard's
+website-and-margin panel uses the flat tile instead.
+
+The two chip rows that announced themselves with a sentence fragment ("Performance Window:", "Batch
+start window:") are section headers now, with the chips on the right. The manufacturing heading lost
+its shouting ("MANUFACTURING FACILITY FINANCIAL & ASSET VALUATION" became "Facility valuation & batch
+activity").
+
+Verified in the browser in dark mode: dashboard, MR and manufacturing. Marketing shows its empty state
+on the seeded database, and its tiered row is the same code path as MR's.
+
+---
+
+## W22 — the sign-in form stops appearing inside the workspace
+
+The layout renders the sign-in form itself when the session is missing, and `/login` is also a route.
+A signed-in user who reached `/login` got the form inside the sidebar shell — a login card with a
+navigation bar around it. The layout now sends a signed-in user to their workspace home from that
+route, before the shell is built.
+
+Found by accident, while verifying W19: the shell was visible around the form in every screenshot.
+
+---
+
+## W23 — the API stops warning on every write
+
+Mongoose 9 deprecated the `new` option for `findOneAndUpdate` and friends: 141 call sites were still
+passing it, so every write in the product printed `[MONGOOSE] Warning: the 'new' option ... is
+deprecated` into the API log. A log that warns on every request is a log nobody reads, and a real
+error in it would have been invisible.
+
+All 141 are `returnDocument: 'after'` now (and the one `new: false` is `'before'`), tests included, so
+the mocks assert the options the code actually passes. Behaviour is unchanged — `'after'` is what
+`new: true` meant.
+
+`Document.prototype.validateSync()` is deprecated for Mongoose 10 and still appears in the log. That
+one changes behaviour when it changes, so it is not part of this sweep.
+
+---
+
+## W24 — the log and the conformance report are both empty
+
+Two small things that make the two instruments worth reading.
+
+The marketing channel palette borrowed `colors.purple` for email because email has no brand colour.
+That was the last live conformance deviation, and it was the wrong tool: `constants/socialBrand.ts`
+already holds the canonical colour for every channel, so `PLATFORM_ACCENT` now covers `email`, `sms`
+and `other` and the tab has no special case. The conformance report is now silent.
+
+The two `validateSync()` calls left in the server tests were the last deprecation warnings in the API
+log. They assert that a document validates, which is what `validate()` does, so they await it now.
+
+---
+
+## W25 — one tab shelf, one toolbar row
+
+Two screens (Sales Workspace, Inventories) wrapped `WorkspaceTabs` in a full-bleed white shelf with a
+bottom border. The other fourteen screens, the dashboard included, put the same component straight on
+the page background. On a wide screen the shelf ran to the window edge while the panels below it
+stopped at the 1440px content column, so the two screens read as a different product.
+
+`WorkspaceTabBar` now owns that geometry: the content-column inset and the top rhythm, nothing else.
+The tabs sit on the page background with the underline marking the active tab, the way every other
+workspace presents them, and the three duplicate `sectionNavigation` style keys are gone.
+
+The same two screens also put a `Search` button in `ListToolbar`'s `primaryAction` slot. That slot is
+the create action everywhere else — `New Customer`, `Add Contact`, `New return` — and search submits
+on Enter in the other twenty-two callers. In Sales Workspace the misplacement had pushed `New sale`
+onto a row of its own above the search box, so the page opened with three stacked rows. Search is
+Enter-only there now and `New sale` sits where a create action belongs, in the toolbar, next to the
+result count. The audit log had the same redundant button and no create action to replace it, so it
+just loses the button.
+
+An empty embedded `DataTable` reserved a fixed 420px and, on the audit log, collapsed instead: the
+empty state was in the DOM but clipped to a sliver, so a fresh install showed a blank page where the
+"No audit log entries found" panel belonged. Empty embedded tables size to their content now; tables
+with rows keep the fixed height that gives them their own scroll.
+
+---
+
+## W26 — one vocabulary, one create action
+
+The app wrote its labels two ways. Twelve toolbars said `New Customer`, `New Bill`, `Add Contact`
+and two said `New return`, `New sale`; field labels, column headers and dialog titles were Title Case
+throughout, while every sentence of prose was sentence case. Half the interface was shouting the first
+letter of every word and the other half was not, and the split ran through the same screens: the
+Customers toolbar said `New Customer` while the empty state under it said `Clear Search`.
+
+Every label, column header, metric, dialog title, page title and line of inline text is sentence
+case now — 751 strings across 147 files. Capitals survive where the trade uses them: GST, MR, HSN, BMR, CoA, UPI, AYUSH, QR,
+ID, MRP, FY. `action-label-case` in `scripts/ui-conformance.cjs` holds the rule for the three places
+an action label is declared (`primaryAction`, `actionLabel`, `emptyStateActionLabel`), and
+`docs/UI_STANDARDS.md` states it for the rest.
+
+Two destinations also carried a second name. The sidebar said `Sell` and the page said `Sales
+Workspace`; the sidebar said `Inventory` and the page said `Inventories & Warehouses`. The page is
+`Sales` and `Inventory` now, the words the sidebar uses, and the title of a list is the name of the
+thing it lists.
+
+The last misalignment was structural. `primaryAction` is the create action in every caller, but Sales
+Workspace turned it into a toggle: `New sale` became `Close quick sale` while the panel was open. The
+create button is now always `New sale`, and the Quick sale panel carries its own close control in the
+`Panel` header `action` slot, where a panel's dismiss belongs.
+
+## W27 — one scroll container, and tables that size to their content
+
+A table inside a page that already scrolls was given a fixed height: 420 on data, 240 while empty.
+The page scrolled, and the table scrolled inside it, so a reader met two scrollbars and a table that
+stopped 420 pixels down however few rows it held. `DataTable` now takes `embedded`, and an embedded
+table is a body, not a window: it draws its own height from its rows and leaves vertical scrolling to
+the page. Empty keeps a 240 minimum so the message has room to be read.
+
+Three callers changed. `ageing` forced its own height per customer
+(`Math.min(360, 58 + invoices * 70)`), which guessed at a row height and cut the table short when the
+guess was wrong; it now passes the table as the page body and lets it measure. The audit log replaced
+its outer `ScrollView` with a plain `View`, so the page owns the scroll and the table owns the rows.
+Orders stopped treating the page table as a detail table, which is what it had become by habit.
+
+One page keeps a scroll view of its own — GST returns, because its filing queue and its two views are
+separate readings of the same period and each scrolls independently by design.
+
+## W28 — amounts end on one edge
+
+`Money` has always printed tabular figures, so the digits of a column line up with each other; the
+column itself did not line up with anything. The GST return tables put `Taxable`, `CGST`, `SGST` and
+`IGST` on the left edge, which leaves the reader comparing numbers by their first digit, and the
+header sitting over a gap.
+
+Those four columns now declare `align: 'right'` and end their cells on the right edge, so the figures
+and the header share it. The rule is written down in `docs/UI_STANDARDS.md` and enforced:
+`money-column-not-right` counts a column object that renders `Money` without right alignment. It reads
+one column at a time, because a file can hold an amount column and a text column and only one of them
+is an amount.
+
+## W29 — one case for every label, and a rule that keeps it
+
+The casing sweep was a hand pass over 147 files, and it missed about three hundred labels. `Phone
+Number`, `Shipping Address`, `Contact Person Name`, `Address Line 1`, `Targets & Commission`,
+`Complaints & Returns`, `Certificate of Analysis (CoA)` — each one a label a reader meets, each one
+still in title case. A hand sweep cannot prove it finished; a rule can.
+
+`title-case-label` reads the label props (`title`, `label`, `placeholder`, `subtitle`, `sectionTitle`,
+`panelTitle`, and the four action labels) in `app/`, `screens/`, `features/` and `components/`, and
+counts a label whose later words start with a capital. It knows what is not a violation: an acronym
+(GST, CoA, AWB), an abbreviation (`No.`), a brand or place (Shekhar Bandhu, Razorpay, Jaunpur), the
+domain nouns this workspace treats as names (Ayurvedic, Pharmacopoeia), a product name (Sales
+Intelligence), and `e.g.` examples, which are data rather than copy.
+
+It also knows where a label starts, which is the part a naive check gets wrong. An arrow, a bullet or
+a list number is not a word: "← Back to login" capitalises `Back`, and "01 - Sales return" capitalises
+`Sales`. A number that opens the text is a word: "0 - 30 days" lowers `days`. A word after a real full
+stop starts a new sentence and keeps its capital, while a word after `No.` or `Dr.` does not.
+
+The rule found 377 labels in 85 files. All of them are fixed, so it reports zero and any new title-case
+label fails the check. Prose is out of scope by design — `message`, `description` and `caption` keep
+their own grammar, and a sentence may legitimately capitalise after a full stop.
+
+Two labels changed their meaning rather than their case, and the rule surfaced them: "Loading Sales
+Workspace…" is "Loading sales…" now, because the page is Sales, and "90+ Days (Overdue)" is
+"90+ days (overdue)", which is how the other ageing buckets read.
+
+## W30 — a name for every control that shows only a picture
+
+An icon-only control is silent to a screen reader: the icon is the whole of what it has to announce, and
+a picture has no text. Fifty-two of them in thirty-two files had no name — the delete controls on a
+complaint card, the eye that opens a contact, the pencil on a warehouse row, the month arrows in the
+date picker, the eye that reveals a password field.
+
+All fifty-two are named now, each in the words of the thing it acts on: `Delete complaint`, `Edit
+Kumar Ayurvedic Clinic`, `Show or hide the current password`, `Reduce sample quantity for Ashwagandha
+Churna`. A control that toggles also states its state: the batch size checkbox carries
+`accessibilityState={{ checked }}`, and the stock row carries `{ expanded }` so the chevron announces
+whether the row is open or closed.
+
+`icon-button-unlabelled` holds the line. It reads one element at a time: a pressable whose body is an
+`Ionicons` and no `Text` is a control that needs a name; a pressable that wraps an icon beside a label
+is not, and neither is a container that only swallows a tap. Fifty-two fixed, zero remaining.
+
+One file, `features/invoices/purchase/modals/AddInvoiceModal.tsx`, sat exactly on the 600-line ceiling
+and the two new attributes tipped it over. The attributes share the `onPress` line, which is how the
+long single-line rows in `ageing` already read. The real fix for that file is a split, and it is worth
+a phase of its own.
+
+## W31 — every page stands in the same frame
+
+`components/Screen.tsx` has been the page frame since W18, but 36 screens never used it: 13 in
+`screens/integrated/` and 23 under `app/`, the secondary ones included (`factory/scan`,
+`mr/visits/*`, `mr/doctors/[id]`, the two `more` tabs). Each opened with its own
+`<View style={styles.screen}>`, or with a `ScrollView` / `KeyboardAvoidingView` carrying the same
+style, and each then decided its own background and body sizing. The visible result was a page that
+painted edge to edge on one route and stopped at the 1440 canvas on the next.
+
+The frame now comes from one place. A page renders `<Screen>`; a page that scrolls as a whole puts
+its single `ScrollView` inside (`style={styles.flexFill}`, `contentContainerStyle` unchanged), so the
+canvas still centres the content and the scroll still owns the body. Where a screen already wrapped
+its content in a `container` view with `flex: 1`, that view moved inside the frame rather than being
+rewritten, which keeps its insets exactly where they were.
+
+Two style keys went with it: `screen` in `features/profile/profileStyles.ts` and
+`features/reports/reportStyles.ts` had no reader once the pages used the frame, and `dead-style-key`
+caught them.
+
+`hand-screen-frame` used to count only `styles.innerContainer`. It now counts `styles.screen` on any
+element, skips `components/Screen.tsx` itself, and reports zero across `app/` and `screens/`. The
+rule, its test and the standards page all state the same thing: the frame is not a style you write
+per page.
+
+Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 357 pass.
+
+## W32 — the purchase invoice modal splits at the table
+
+`features/invoices/purchase/modals/AddInvoiceModal.tsx` was 598 lines, and W30 pushed it to the
+600-line ceiling by adding two `accessibilityLabel` attributes to one `onPress` line. The ceiling was
+the symptom; the file held three things: the loader that fetches suppliers, units and material, the
+header rows, and a 230-line line-item table with its own dropdown, quantity sanitiser and date picker.
+
+The table is now `PurchaseInvoiceItemsCard.tsx` (250 lines) and takes the form object the hook
+already returns, so no prop list had to be invented and the state stays in one place. The hook exports
+`PurchaseInvoiceFormState` (`ReturnType<typeof useAddPurchaseInvoiceForm>`) so the card types against
+the same shape the modal destructures. The modal is 369 lines.
+
+Six names left the modal's destructuring with the table (`addRow`, `removeRow`,
+`updateRowProductSearch`, `selectableItems`, `materialTypeLabel`, `handleSelectRowItem`) and four
+imports went with them; ESLint's `unused-imports` caught both.
+
+`tests/accountsCockpit.test.cjs` read the modal to prove each repeated line input announces its line;
+it now reads the card, which is where those inputs live.
+
+Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 357 pass.
+
+## W33 — an unavailable action is a sentence, not a button
+
+The order drawer and the orders table showed five "buttons" that could not be pressed: a bordered,
+filled box reading "Challan Created (CH-1042)", "Invoice Created (…)", and two lines of
+"Shipment status is controlled by Dispatch" and "Delivery status is controlled by Dispatch". They used
+`primaryActionBtn` and `actionPillBtn` — the same styles as the live controls beside them — so the
+only way to know they were inert was to tap them.
+
+They are now `StatusNote`: an icon and a muted sentence with no border and no fill. The component
+takes `text` rather than `label` because it holds prose, and `title-case-label` is right to treat a
+`label` as a control's name.
+
+`inert-button` counts a `<View>` styled with a `…Btn` key and is at **0**. The five conversions are
+the whole population; a sixth fails the build.
+
+Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 358 pass.
+
+## W34 — one verb per row, and the rest behind a menu
+
+The orders table put three pill-shaped buttons in every row: View, Process (only while pending) and
+Challan. They were the same size, the same weight and three different colours, so the row had no
+answer to "what is the thing I do here", and a table of ten rows read as thirty buttons.
+
+The row now carries the primary verb — View — and a `⋯` that opens `RowActionMenu`. The menu lists
+the verbs that apply to that row ("Start processing" while pending, "Create challan", or "Challan
+created" with the number as a hint when it already exists) and names the row in its title, so the
+sheet is readable when it covers the table.
+
+The menu is an `AppModal` rather than a fourth hand-rolled overlay: it inherits the backdrop,
+Escape-to-close, the focus trap and the mobile bottom-sheet layout that the other dialogs already
+have. The one behaviour worth stating is that the sheet closes *before* the action runs, so a
+navigation does not leave a modal behind it.
+
+`tests/rowActionMenu.test.cjs` pins the four properties that make this safe: it is a dialog, the
+trigger is 44 points and named, an action closes first, and the orders row carries exactly one pill.
+
+Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 362 pass.
+
+## W35 — a search box says what it searches
+
+Eight search inputs carried no accessible name: challans, permissions, stock materials, the
+pharmacopoeia, batch trace, the raw-material report, sample products, and the material search inside a
+purchase-invoice line. A screen reader announced the placeholder, so the field came out as "Search by
+batch number, edit text" — a hint in the position where the name belongs, and no hint left to give.
+
+Each now has an `accessibilityLabel` that names the field; the placeholder stays as the hint. The
+material search inside the invoice line names its row too ("Search material for line 3"), which is the
+same reasoning as the quantity input beside it.
+
+`ListToolbar` gained `searchLabel` (default "Search") and passes the placeholder as
+`accessibilityHint`, so every list screen inherits the split without touching its call site.
+
+`search-input-unnamed` reads one element at a time: a `Search…` placeholder with no
+`accessibilityLabel` or `accessibilityLabelledBy` on the same tag. It ignores form fields, which take
+their name from `FormField` — the rule cannot see that nesting, so it only counts the placeholder it
+recognises. Zero across `app/`, `screens/`, `features/` and `components/`.
+
+Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 364 pass.
+
+## W36 — a destructive button says danger in one place
+
+Thirteen `WorkspaceButton`s spelled the destructive tone two ways: seven used `variant="primary"` with
+`color={colors.danger}`, which renders identically to `variant="danger"` and hides the intent behind a
+colour override; six used `variant="danger"` *and* the colour, which says the same thing twice.
+
+They now use the variant alone. The three `variant="tint"` / `"secondary"` buttons that carry
+`color={colors.danger}` are left as they are: there is no soft-destructive variant, so the colour is the
+only way to say it, and the rule allows exactly that shape.
+
+`danger-tone` counts a `WorkspaceButton` whose tag carries `color={colors.danger}` with `variant="primary"`
+or `"danger"`. The other 207 `colors.danger` uses in the app are text, icons and borders, which the rule
+does not read.
+
+Verification: `tsc` clean, every conformance rule 0, `dead-exports` none, Jest 365 pass.
+
+## W37 — the last two hand-built pickers
+
+The credit-note party field and the payment party field each paired a `TextInput` with a panel they had
+written themselves. The two panels were the same shape with different edges: one closed on select, one
+left the input's text as the source of truth, neither had an empty row, and both re-derived the balance
+sub-line from a different helper.
+
+Both are `SearchableSelect` now, so the field, the panel, the selected marker, the empty line and the
+keyboard handling come from the one component the other eight pickers use. The sub-lines keep their
+figures through `formatMoneyCompact`, which is what `<Money compact>` prints.
+
+Two leftovers went with them: the payment modal's `dropdownLayout` state, whose setter was the only
+remaining writer and whose value had been discarded (`const [, setDropdownLayout]`), and seven style keys
+in the two sheets that nothing read.
+
+`hand-search-panel` counts a `TextInput` beside a local `styles.*dropdown*` panel. Two per-row table
+pickers — the purchase invoice line item and the sample product field — stay in the baseline: a table
+cell is not a form field, and both search the server rather than an in-memory list.
+
+Verification: `tsc` clean, every rule at its baseline, `dead-exports` none, Jest 366 pass.
+
+## W38 — one filter control
+
+Three filter menus lived on the reports screen and one on the campaigns screen. Each had written its own
+trigger, chevron, panel, active row and closing behaviour, and each disagreed with the others about when
+it closed: reports kept an outside-press scrim and reset its siblings on open, campaigns had neither. The
+purchase list's mode filter was a fourth copy, with an icon in front of the label.
+
+All five are `FilterDropdown`. The screens keep the scrim, because closing on outside press is the screen's
+decision, but the trigger, the panel and the selected row now come from one place. The reports filters also
+lost their hard-coded pixel widths inside the JSX: `width` is a prop now.
+
+Removing the copies exposed style keys that had been dead for a while. The conformance rule's consumer
+index treats any file that says `styles.` without importing a sheet as a possible consumer of every sheet,
+which hid them; once the last reader of `dropdownItem` was gone, 25 keys across five sheets surfaced and
+were deleted.
+
+`hand-filter-menu` counts a screen that declares its own `dropdownAnchor`/`dropdownTrigger`/`dropdownPanel`
+/`dropdownItem` outside `FilterDropdown` and `SearchableSelect`. It reads 0.
+
+Verification: `tsc` clean, `eslint` clean, every rule at its baseline, Jest 367 pass.
+
+## W39 — one chip
+
+The app already had `FilterChip`, used on nine screens. The pass started by writing a second chip
+component, which is the exact mistake this programme keeps counting: two components that both mean
+"choose one", differing in radius, in what a selected chip looks like and in the role they announce.
+`FilterChip` was extended instead — `FilterChipGroup`, `size`, `shape`, `icon`, `role`, `disabled`,
+and `PressableOpacity` for the press feedback the rest of the app has — and the new file was deleted
+before it shipped.
+
+Nine screens moved onto it: the approval policy band mode, purchase requisition statuses, sales-return
+condition and QA disposition, MR expense category, visit purpose and the doctor transfer target and
+action, workspace profile roles, and the raw-material view toggle. The chip styles those screens had
+declared went with them: 12 keys across five sheets, plus `chipWrapTight` and `mrCardTagRow` whose only
+reader was the transfer row.
+
+`hand-chip` counts a local chip family outside `FilterChip.tsx`. It reads 21 declarations in 8 files,
+down from 27 in 11. What remains is not laziness: an inspection chip whose border is `success` or
+`danger` says something `FilterChip` has no tone for, and a specification or material row is a list
+row, not a chip. Those keep their local styles and stay in the baseline until the component grows a
+semantic tone.
+
+Verification: `tsc` clean, `eslint` clean (0 errors, 0 warnings), `dead-exports` clean, every
+conformance rule at its baseline, Jest 368 pass.
+
+## W40 — an amount is a figure
+
+`<Money>` existed and nine screens used it; everywhere else printed an amount with `formatMoney(...)`
+as a bare child of whatever `Text` happened to be there, so the figure took the parent's typography and
+lost `tabular-nums`. That is why the same list had one column of amounts that lined up and one that did
+not.
+
+The pass converted every bare child: **46 sites in 24 files**, `formatMoneyAuto` to `<Money compact>`
+and `formatMoneyCompact` to `<Money abbreviate>`. Two shapes needed a hand: `formatMoney(x) || '0.00'`
+became `value={x || 0}` — `<Money>` prints `—` for a missing value, and the fallback wanted `0.00` — and
+one call passing `{ minDecimals: 0, maxDecimals: 2 }` became `decimals={{ min: 0, max: 2 }}`.
+
+The count of call sites overstated the work. Of the 169 `formatMoney` references, 55 were inside
+template literals and 41 were string props on `InfoRow`, `MetricTile` and the detail rows. Those are
+correct as they stand: the row component owns the figure style, and `MetricTile` builds its
+accessibility label as `${label}: ${value}`, which a node would turn into `[object Object]`. Widening
+that prop to `ReactNode` would have been a visible refactor that quietly broke every tile's screen
+reader label. The rule counts the child form only, and reads 0.
+
+Verification: `tsc` clean, `eslint` clean, `dead-exports` clean, every conformance rule at its
+baseline, Jest 368 pass.
+
+## W41 — no chip left behind
+
+The last phase left 21 declarations in 8 files and named the blocker: `FilterChip` had no way to colour a
+selected value green or red, so the QC pass/fail pair, the inspection outcome pair and the split-yield
+Yes/No each kept a local style. That was true, and it was the whole of the blocker. `tone` now takes
+`success` and `danger` — the tint treatment in a semantic colour — and a single `FilterChipOption` can
+override its group's tone, which is what lets one radio group hold a green Pass beside a red Fail.
+
+The rest were plain single-selects that only needed the group call: doctor tier and MR assignment, customer
+business subtype, inventory rate basis, six raw-material groups, the QC specification choice, the MR
+performance window, expense status counts and three portfolio pill rows. `hand-chip` reads 0 in 0 files,
+and the sheets lost 30 keys as they went dead (`dead-style-key` stays 0).
+
+The rule had one thing wrong. `app/sales-returns/index.tsx` draws a bordered box with a title line and a
+detail line — a selectable card, not a chip — and calling its styles `choice`/`choiceSelected` made the
+rule count a card. A rule that miscounts is worse than no rule, because the next pass either converts the
+card into a chip it is not, or leaves a number in the baseline nobody can explain. They are
+`optionCard`/`optionCardSelected` now.
+
+`FilterChipGroup` also accepts `readonly` options, so a `as const` table no longer needs a mutable copy.
+
+Verification: `tsc` clean, `eslint` clean, `dead-exports` clean, `hand-chip` 0, every other rule at
+baseline, Jest 369 pass.
+
+## W42 — closing a finding by measuring it
+
+The review listed 334 pressables against 229 buttons and called it the second-largest population in the
+client, with a mechanical fix. Measured by shape instead of by element, four pressables had a word as their
+entire content: two "Save" buttons beside a custom-type input, two "Auto-fill" buttons beside a GST field.
+They are `WorkspaceButton`s now. The other 293 are rows, cards and icon buttons, and a row is a target,
+not an action — giving it a fixed height and a centred label would be worse than leaving it alone.
+
+`labelled-action-button` counts the shape so the four cannot come back, with cases for the multi-line form,
+a data row and an icon-plus-word row. Four style keys died with the conversion and were deleted.
+
+The same pass found three more of the eight findings already closed: dialog footers (0 node footers across
+86 dialogs), `TableSkeleton` (every one of the 21 `DataTable` screens gets it from `DataTable` itself), and
+the `res.status(500)` count is down to one. The review said so in a table that had not been re-measured.
+That is the actual defect this phase fixed: a roadmap that points at finished work.
+
+Verification: `tsc` clean, `eslint` clean, `dead-exports` none, `hand-chip` 0, `labelled-action-button` 0,
+`dead-style-key` 0, Jest 370 pass.
+
+## W43 — the duplication had collected in one file
+
+Finding #3 said 124 style keys were declared in three or more sheets. Measuring it again, the keys were not
+spread across screens: `constants/commonStyles.ts` had grown a name per screen, so six names resolved to
+`bodySm + Semibold + primary`. Nothing looked wrong, because `useStyles` merges that sheet under every screen
+sheet — the aliases were invisible by construction.
+
+Deleted rather than restyled: 51 aliases folded into 25 role names, and 155 local declarations in 26 sheets
+that were byte-identical to a key already merged underneath them. `commonStyles` went from 184 keys to 136.
+Two names that meant different things on different screens (`primaryText`, `cardTitle`) were resolved by
+deleting the common definition and letting `tsc` name the eight files that depended on it.
+
+Two tests now fail on a second name for an existing body, or on a sheet re-declaring a common style.
+
+Verification: `tsc` clean, `eslint` clean, `dead-exports` none, conformance 0 except `hand-search-panel` (2,
+baselined), Jest 372 pass.
+
+## W44 — the server findings were mostly already closed
+
+Payload validation read as 91 unvalidated endpoints. Classified by what each handler reads: 18 are retired
+410 stubs, 71 read only params, and 2 parsed inline — so 0 endpoints accept an unparsed payload. The two
+inline ones were worth converting: the assignment `PUT` spread schema defaults over the document, so a
+partial update silently reset every omitted field. That is the bug `validate()` exists to prevent, and both
+routes now use it. A scanner plus test hold the invariant, including a floor on how many registrations were
+inspected so the test cannot pass by matching nothing.
+
+The last raw `res.status(500)` is the Meta OAuth popup: the provider redirects a browser there, so JSON
+would be wrong. It carries a comment now instead of a change.
+
+Unbounded reads already have a ratchet (84 across 30 files) with an `unbounded-ok:` escape hatch. The
+paydown is a per-route decision, because a `.limit()` changes what an endpoint returns.
+
+Verification: `npx jest routePayloadValidation routeAuthCoverage unboundedReadRatchet mrRouterComposition`
+22 pass, eslint clean on the touched files.
+
+## W45 — split the read ratchet
+
+The 84 unbounded reads were two problems wearing one number: 25 return a list, where a cap is the fix, and 59
+sum the rows, where a cap returns a wrong number with no error. Split into two buckets with two baselines, so
+the metric can no longer be satisfied by the harmful fix. A guard test fails if the classifier ever files
+everything as list reads.
+
+## W46 — characterisation before the rewrite
+
+Nine tests freeze the party statement's money rules before the read behind it changes. They caught one rule I
+had backwards — on a vendor statement a debit note is a debit, the opposite column from the customer side.
+
+## W47 — party ledger built by the database
+
+Three full-collection reads became one `$unionWith` + `$lookup` + `$group` aggregation: rows read are now
+bounded by page depth instead of by how long the party has been a customer. Two traps: `$unionWith` is not
+tenant-scoped, so each sub-pipeline carries its own `firmId`; and the note lookup must not inherit the cash
+filter, or the cash-exclusion rule stops working.
+
+The JS implementation stays as the executable specification, and a parity test runs both over the same
+documents in a real MongoDB — eight scenarios including a second tenant. Baseline 84 -> 82.
+
+Verification: 33 ledger tests + 5 route tests pass, eslint clean, full server suite in the background log.
+
+## W48 — GST returns summed in paise
+
+GST is filed, so the question changed from "is this slow" to "is this right". It was not right in the last
+place: the totals were raw float sums, and on a realistic fixture the net figures came out as
+`1150.3500000000001` and `103.61999999999999`, with the CSV rounding and the JSON not.
+
+All figures now sum integer paise in `services/gstReturnService.js`, and a hand-computed oracle test asserts
+the arithmetic instead of snapshotting it. A second test fails if any figure in either return is not a whole
+paise. The eighteen existing GST tests passed unchanged, which is the evidence the refactor did not move any
+number that was already right.
+
+The GSTR reads keep their mandatory-period reason rather than gaining a cap: an export must be complete.
+Ratchet 82 -> 76.
+
+## W49 — pagination stops being opt-in
+
+Ten list endpoints answered with the whole collection when the caller omitted `page`. `utils/listWindow.js`
+makes the window unconditional and adds `X-Total-Count`, so a truncation is visible; a caller that did not
+page still gets a bare array, so no screen changes shape.
+
+The measurement was wrong in both directions along the way: a query windowed through a variable looked
+unbounded, and an endpoint with an unbounded legacy branch looked bounded. The scanner stayed strict and the
+code moved to put the window on the find.
+
+`/invoices/sales` and `/invoices/purchases` were left unbounded on purpose: the dashboard sums them to show a
+home-screen total, so a cap would have silently shrunk it. They carry a reason naming the real fix — a summary
+endpoint.
+
+Ratchet 76 -> 66.
+
+## W50 — the ageing report is a query, not a list
+
+Receivables and payables ageing now run as an aggregation; the JS report stays as the specification and a
+parity test compares both over a seeded database. The bracket filter had to move inside the facet (the summary
+covers every invoice) and the invoice detail needs its own query (the result document must not grow with the
+number of open invoices). The finance cockpit was showing the most overdue customers among the five largest
+balances; it now asks for the five most overdue.
+
+Ratchet 66 -> 64.
+
+## W51 — the list bucket reaches zero
+
+The last thirteen list reads: five were already scoped and got an explicit cap, two were bounded by ids from
+the page above and carry a reason, three reduce in a service and got a new `totals-ok:` marker that keeps them
+in the totals count, and one - `/sales-intelligence/collections` - was a real list nobody renders, now a
+`$facet` with parity tests.
+
+The paging test found a bug that had been latent since the endpoints started paging: sorting by a non-unique
+key means `$skip`/`$limit` can drop or duplicate rows across pages. Every windowed sort now ends with `_id`.
+
+Ratchet 64 -> 54, list bucket 0.
+
+## W52 — the totals bucket, sorted into what it actually holds
+
+A third of the 54 totals reads were misfiled: `$in` over a page's ids, one order's children, one customer's
+own invoices, one rep's own visits - and three families where completeness is the requirement (batch trace,
+recall, Tally export). Those carry a reason now and leave the count. `/finance/tds-tcs-summary` really was
+growing with the firm's whole history and is a `$facet` with a parity test, grouping months in the process
+time zone so invoices do not move across a boundary.
+
+54 -> 32 totals, list still 0.
+
+## W53 — the revenue tables are built by the database
+
+Four reads in `routes/analytics/analytics.js` read every invoice in a window to build a table with one row per
+month and currency. Both reductions are `$group`s in `services/revenueAnalyticsService.js` now, parity-tested
+against the JS they replaced. The grouping key is `(month, currency)` because summing a rupee and a dollar
+gives a number that looks right and is not.
+
+32 -> 28 totals, list still 0.
+
+## W54 — the demand table is built by the database
+
+The forecast and its backtest read every invoice line in a window to build boxes-per-product-per-month. That
+table is a `$unwind` + `$group` now; the moving average stays in JS over a few dozen rows. The box rule
+(persisted count, else units over packing) exists twice on purpose - spec and query - with a parity test
+holding them together, including a legacy line inserted past schema validation because that is the only way
+such a row can exist.
+
+28 -> 26 totals, list still 0.
+
+## W55 — the MR dashboard adds up in the database
+
+The MR dashboard read every visit, expense and daily log for the selected reps and built three maps by hand.
+Each is a `$group` now (visits with order count and enquiry value, expenses, attendance days and distance),
+parity-tested. Three reads in mrFieldIntelligence are scoped to one rep and say so. The ratchet's own sanity
+floor had to come down from 25 to 5 - it was failing on a successful phase.
+
+26 -> 20 totals, list still 0.
+
+## W56 — doctor panels and MR attribution count in the database
+
+Four panels now get their counts and sums from the database: the doctor matrix (one $facet producing counts by
+doctor id and by typed name), the Rx panel (sum aggregated, list bounded with X-Total-Count), the sample-ROI
+panel, and MR attribution (three aggregations, one a $facet for calls and product mentions). Attribution is
+the one whose window has no default ceiling, so it needed the aggregation rather than a marker.
+
+20 -> 14 totals, list still 0. The older Model.find counter finally moves: 162 -> 161.
+
+## W57 — the sales dashboards add up in the database
+
+Dashboard, analytics, commission report and territory heatmap now group in the database. The parity test caught
+a real bug in the first version: `qty || boxes` treats a stored zero as absent, `$ifNull` does not, so box-only
+lines reported zero revenue until the expression became a $cond on $ne: [qty, 0]. The order source key needed
+the same treatment ($strLenCP > 0 rather than $ifNull).
+
+The commission ledger is marked totals-ok: its total must cover every order, and the rate depends on per-person
+slab rules a cap would truncate.
+
+14 -> 7 totals, list still 0. Older counter 161 -> 157.
+
+## W58 — the last five reads, and a ratchet that asks for a reason
+
+AI insights customer-frequency is a $group now (two conditional counts per customer; the email||phone||name
+fallback needed $strLenCP, not $ifNull). The roi.js marker was on the wrong line and is fixed.
+
+Five reads stay: three reconciliations (which must compare every movement), the commission ledger (its total
+must cover every order and the rate depends on slab rules), and the receivables-ageing endpoint (its payload is
+every unpaid invoice, and it is a divergent duplicate pending a decision).
+
+The ratchet now asserts a property instead of a count: every remaining totals site carries a totals-ok reason.
+List stays at zero.
+
+Final: 0 list + 5 reasoned totals. Older counter 162 -> 156.
+
+## W59 — one ageing report
+
+/api/analytics/receivables-ageing is retired (410 with a pointer to /api/payments/ageing). It counted cancelled
+invoices as receivable, ignored cash visibility, merged customers by name, and had no "not due" bracket.
+Nothing in this repo called it; the tombstone exists for callers I cannot see.
+
+5 -> 4 reasoned totals; older counter 156 -> 155. The portal's own ageing copy still lacks a "not due" bracket
+and is a later correctness fix.
+
+## W60 — portal ageing gets a "not due" bracket
+
+The portal reused neither of the other two reports and had no not-due bucket, so a bill due next week was shown
+as current, beside genuinely overdue ones. It now uses getInvoiceAgeMetrics, the same helper as the finance
+report, and returns brackets.notDue plus per-row bracket/daysOverdue. ageDays keeps its old meaning.
+
+Bracket edges are now defined once; the portal keeps its own names and its own scoped read.
+

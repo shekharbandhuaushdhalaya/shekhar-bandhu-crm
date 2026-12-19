@@ -70,7 +70,7 @@ router.post('/', authorize('quality:create'), idempotency, validate(lineClearanc
         verifiedByName: '',
         verifiedAt: null
       } },
-      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+      { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
     if (req.io) req.io.emit('line_clearance_updated', { batchId, phase, cleared: false });
     res.status(201).json(record);

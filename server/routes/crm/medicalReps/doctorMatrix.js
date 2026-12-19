@@ -1,9 +1,9 @@
 const express = require('express');
 const Doctor = require('../../../models/Doctor');
-const MrVisit = require('../../../models/MrVisit');
 const { authorize } = require('../../../middleware/authorize');
 const { requireMrQueryScope } = require('../../../middleware/requireMrScope');
 const { sendInternalError } = require('../../../utils/sendInternalError');
+const { loadVisitCountsByDoctor } = require('../../../services/doctorInsightsService');
 
 const router = express.Router();
 
@@ -25,21 +25,15 @@ router.get('/doctors/matrix', authorize('mr:view'), requireMrQueryScope('mrId', 
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 
-    const visitsThisMonth = await MrVisit.find({
-      date: { $gte: startOfMonth, $lte: endOfMonth }, status: { $ne: 'cancelled' }
-    }).lean();
-
-    const visitCounts = {};
-    visitsThisMonth.forEach(v => {
-      if (v.doctorId) {
-        const idKey = v.doctorId.toString();
-        visitCounts[idKey] = (visitCounts[idKey] || 0) + 1;
-      }
-      if (v.doctorName) {
-        const nameKey = v.doctorName.trim().toLowerCase();
-        visitCounts[nameKey] = (visitCounts[nameKey] || 0) + 1;
-      }
+    const { byId, byName } = await loadVisitCountsByDoctor({
+      visitFilter: { date: { $gte: startOfMonth, $lte: endOfMonth }, status: { $ne: 'cancelled' } }
     });
+    // One lookup table keyed by either an id or a typed name; a visit that
+    // carries both contributes to both, as it did when this was a loop.
+    const visitCounts = { ...byId };
+    for (const [name, count] of Object.entries(byName)) {
+      visitCounts[name] = (visitCounts[name] || 0) + count;
+    }
 
     const report = doctors.map(doc => {
       const requiredVisits = doc.category === 'A' ? 4 : (doc.category === 'B' ? 2 : 1);

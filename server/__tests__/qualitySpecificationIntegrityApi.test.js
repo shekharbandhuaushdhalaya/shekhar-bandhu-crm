@@ -89,7 +89,7 @@ describe('Product quality specification API integrity', () => {
         approvedByName: 'QA User',
         approvedAt: expect.any(Date)
       }) },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   });
 

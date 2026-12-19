@@ -91,7 +91,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
               <ResponsiveSelect
                 value={mfgUnitFilter}
                 onChange={setMfgUnitFilter}
-                options={[{ value: 'all', label: 'All Units' }, ...manufacturingUnits.map(unit => ({ value: unit._id, label: unit.name }))]}
+                options={[{ value: 'all', label: 'All units' }, ...manufacturingUnits.map(unit => ({ value: unit._id, label: unit.name }))]}
                 accessibilityLabel="Filter by manufacturing unit"
               />
             </View>
@@ -101,12 +101,13 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
               <TextInput
                 style={[styles.rmSearchInput, Platform.OS === 'web' ? webNoOutlineStyle : null]}
                 placeholder="Search stocks..."
+                accessibilityLabel="Search stock materials"
                 placeholderTextColor={colors.text.muted}
                 value={materialSearch}
                 onChangeText={setMaterialSearch}
               />
               {materialSearch.length > 0 && (
-                <TouchableOpacity onPress={() => setMaterialSearch('')} style={styles.rmClearSearch}>
+                <TouchableOpacity onPress={() => setMaterialSearch('')} style={styles.rmClearSearch} accessibilityRole="button" accessibilityLabel="Clear search">
                   <Ionicons name="close-circle" size={14} color={colors.text.muted} />
                 </TouchableOpacity>
               )}
@@ -117,9 +118,9 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                 value={stockFilter}
                 onChange={(v) => setStockFilter(v === 'low' ? 'low' : v === 'in_stock' ? 'in_stock' : 'all')}
                 options={[
-                  { value: 'all', label: 'All Stocks' },
-                  { value: 'low', label: 'Low Stock' },
-                  { value: 'in_stock', label: 'In Stock' },
+                  { value: 'all', label: 'All stocks' },
+                  { value: 'low', label: 'Low stock' },
+                  { value: 'in_stock', label: 'In stock' },
                 ]}
                 accessibilityLabel="Filter by stock level"
               />
@@ -164,7 +165,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       ) : null}
                       {rm.isScheduleE1 ? (
                         <View style={[styles.rmTag, styles.rmTagDanger]}>
-                          <Text style={styles.rmTagDangerText}> Schedule E1 Poison</Text>
+                          <Text style={styles.rmTagDangerText}> Schedule E1 poison</Text>
                         </View>
                       ) : null}
                     </View>

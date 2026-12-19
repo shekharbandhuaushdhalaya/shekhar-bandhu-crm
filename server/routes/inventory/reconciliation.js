@@ -5,6 +5,8 @@ const { summarizeInventoryPosition } = require('../../utils/inventoryPosition');
 const InventoryEntry = require('../../models/InventoryEntry');
 const BatchProduction = require('../../models/BatchProduction');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const ReconciliationRun = require('../../models/ReconciliationRun');
+const { runReconciliation } = require('../../services/reconciliationJob');
 
 const POSITION_LOT_LIMIT = 20000;
 
@@ -32,6 +34,33 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
     const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
     const error = status === 500 ? 'Inventory reconciliation is temporarily unavailable' : err.message;
     res.status(status).json({ success: false, error, code: 'INVENTORY_RECONCILIATION_FAILED' });
+  }
+});
+
+// The history of checks, so a drift can be dated. Bounded: this is a "what happened lately"
+// list, not an export.
+router.get('/runs', authorize('inventory:view'), async (req, res) => {
+  try {
+    const limit = Math.min(Number(req.query.limit) || 20, 100);
+    const runs = await ReconciliationRun.find({})
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .lean();
+    res.json({ runs, count: runs.length });
+  } catch (err) {
+    sendInternalError(res, err, 'INVENTORY_RECONCILIATION_RUNS_FAILED');
+  }
+});
+
+// Runs the same read-only report the GET does, records it, and raises a decision if it found
+// drift. Nothing is repaired.
+router.post('/run', authorize('inventory:edit'), async (_req, res) => {
+  try {
+    const result = await runReconciliation({ triggeredBy: 'manual' });
+    res.json(result);
+  } catch (err) {
+    const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
+    res.status(status).json({ success: false, error: err.message, code: 'INVENTORY_RECONCILIATION_RUN_FAILED' });
   }
 });
 

@@ -6,7 +6,6 @@ export const createStockTraceStyles = (colors: typeof LightColors) => StyleSheet
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   loadingLabel: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.md, ...Semibold },
 
-  frame: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', backgroundColor: colors.bg.card },
   frameBanner: {
     backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.063),
     padding: Spacing.md,

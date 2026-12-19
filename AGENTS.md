@@ -53,6 +53,63 @@ A list screen owns exactly one empty state, and it belongs to `DataTable` via
 One primary action per screen: if the toolbar carries the action (`primaryAction`),
 no floating button repeats it. Two red buttons for the same job read as two different jobs.
 
+`scripts/ui-conformance.cjs` carries two copy/accessibility rules. `title-case-label` reads the
+label props (`title`, `label`, `placeholder`, `subtitle`, `sectionTitle`, `panelTitle`, action
+labels) one label at a time; prose (`message`, `description`, `caption`) is out of scope, and an
+arrow, bullet or list number is not a word, so `← Back to login` and `01 - Sales return` keep the
+capital on the first real word. Acronyms, `No.`, brands and product names (`Sales Intelligence`)
+are exempt through `CASE_ALLOW` / `CASE_NAMES`. `icon-button-unlabelled` counts a pressable whose
+body is an `Ionicons` and no `Text`; give it `accessibilityLabel` and `accessibilityRole`, plus
+`accessibilityState` when it toggles. A pressable that only swallows a tap is not counted.
+
+`hand-screen-frame` now counts `styles.screen` as well as `styles.innerContainer`: the page frame is
+`<Screen>`, and a page that scrolls as a whole puts its single `ScrollView` inside it
+(`style={styles.flexFill}`) so the centred canvas still applies. 36 screens that opened with their own
+`<View style={styles.screen}>` were converted in one pass; a page-level `ScrollView` or
+`KeyboardAvoidingView` outside the frame is the same violation. `components/Screen.tsx` is skipped
+because it owns the key.
+
+A table row carries one visible verb and `components/RowActionMenu.tsx` for the rest. The menu is an
+`AppModal` with `size="sm"`, not a fourth overlay: it inherits the backdrop, Escape, the focus trap and
+the mobile sheet layout, and it closes before running the action so a navigation does not leave a modal
+behind it.
+
+A toolbar filter is `FilterDropdown` — it takes `label`, `options`, `selectedId`, `onSelect`, `open`,
+`onToggle`, an optional `icon`/`iconColor`, `width` and `maxHeight`. `hand-filter-menu` counts a screen
+that declares its own `dropdownAnchor`/`Trigger`/`Panel`/`Item`.
+
+A type-ahead picker is `SearchableSelect`, including the panel: `sublabel` carries the second line
+("Outstanding balance: ₹1,200"), `footer` carries a trailing row, and the panel closes through the
+`open` / `onToggleOpen` pair the caller owns. `hand-search-panel` counts a `TextInput` with a local
+`styles.*dropdown*` panel; the invoice line-item picker and the sample product picker stay in the
+baseline because they live inside a table cell.
+
+A selectable chip is `FilterChip` (`components/FilterChip.tsx`); a row of them is `FilterChipGroup` with
+`options` / `selectedIds` / `onSelect`. One component owns the selected treatment (`tone="solid"` fills,
+`tone="tint"` outlines), the 44-point target, `size`, `shape` (`rounded` / `pill`), an optional leading
+`icon`, `disabled`, and the `radio` / `checkbox` role (`multiple`). `hand-chip` counts a local
+`chip`/`chipActive`/`chipTextActive` family outside that file; the 21 declarations left in 8 files are
+the ones whose colour the component cannot express (QC pass/fail borders) or that are list rows rather
+than chips. `ToggleChip` is the separate two-state switch and stays.
+
+A search box is named by `accessibilityLabel` (`ListToolbar` takes `searchLabel`, default "Search") and
+its placeholder is the `accessibilityHint`; `search-input-unnamed` reads one `TextInput` tag at a time and
+only counts a `Search…` placeholder, because a form field takes its name from `FormField` and the rule
+cannot see that nesting.
+
+A destructive control is `variant="danger"`; `color={colors.danger}` is only for the soft
+`tint`/`secondary` shape that no variant expresses. `danger-tone` counts the other two spellings.
+
+`inert-button` counts a `<View>` styled with a `…Btn` key. An action that exists but is unavailable is
+a `StatusNote` (icon + muted sentence, no border or fill), never a button-shaped box that ignores the
+tap. `StatusNote` takes `text`, not `label`, because it holds prose and `title-case-label` treats a
+`label` as a control's name.
+
+A form object from a `use*Form` hook can be passed whole to the pieces of its JSX
+(`<PurchaseInvoiceItemsCard form={form} />`) instead of threading a twenty-prop list; the hook exports
+its own state type as `ReturnType<typeof useXForm>`, so the child types against exactly what the parent
+destructures. That is how `AddInvoiceModal` went 598 → 369 lines without moving a line of logic.
+
 `components/ResponsiveSelect.tsx` renders a native `<select>` on web for non-searchable
 choices. The browser paints that control's text with form-control styling, which came out
 blank on the light theme — the visible value is therefore drawn as an absolutely
@@ -136,6 +193,7 @@ the select itself only handles clicks and keyboard.
 - The ledger is idempotent by `(sourceType, sourceId)`: `ledgerService.postJournal` *replays* the existing entry instead of throwing when that pair repeats. A document that is replaced (opening balances, a re-finalised note) therefore needs a fresh `sourceId`, or the new values silently disappear into a replay of the old ones. Reversals are `sourceType: 'reversal'` with `sourceId` = the original entry id, so they never collide with the document's own key.
 - Cost of goods sold posts through `services/cogsService.js` and only when `LEDGER_COGS_ENABLED` is on (default off, read through `utils/featureFlags.js`). The cost of a dispatch is the **issued lot's** recorded rate (`InventoryEntry.purchaseRate` copied onto the Challan item with its `purchaseRateBasis`), never an average and never a fallback to a selling price: a line whose basis is `unknown` is left out of the journal and counted in `uncosted`. `GET /api/accounting/cogs/shadow-report` projects what the flag would post without writing anything, and `GET /api/accounting/cogs/summary` answers from the ledger when the flag is on and from the projection when it is off. Design and the accountant's open questions: `docs/LEDGER_COSTING_DESIGN.md`.
 - Every document that moves money posts through `services/documentPostingService.js` inside the same transaction that writes the document, and `services/ledgerReconciliationService.js` reads each measure twice (journals vs documents) to prove it. A new document type that skips posting shows up there as a permanent delta, which is the intended alarm — not a bug in the reconciliation.
+- A test that must exercise a real transaction uses `MongoMemoryReplSet.create({ replSet: { count: 1 } })`, not `MongoMemoryServer` — a standalone instance refuses transaction numbers. `__tests__/stockDisposal.test.js` is the smallest example.
 - Route tests that mock models must also mock `services/documentPostingService` (it reaches for a real Mongo and hangs the test), and `utils/withTransaction` must be mocked to `fn => fn(null)` because a standalone `mongodb-memory-server` cannot run transactions. Real transaction behaviour belongs in `__tests__/documentPosting.test.js`, which runs under `runWithTenant`.
 - A Books view loads through `useRetainedQuery(key, load, fallback)` (`utils/useRetainedQuery.ts`): it repaints the last answer on remount, refreshes on focus, and treats `loading` as "nothing to show yet" so a refetch never blanks the table. The retained value is keyed by the question (`trial-balance:<from>:<to>`), not the URL, and it is discarded when `api.cacheEpoch()` moves — any `clearCache`, which includes every mutation, socket invalidation and sign-out. Do not add a second cache with its own lifetime; the epoch is the one invalidation story. `OpeningBalancesView` is the deliberate exception: it hydrates an editable grid from the server, so it keeps its own load.
 - `react-hooks/set-state-in-effect` does not distinguish "synchronously" from "after an await": `useEffect(() => { void load(); }, [load])` is flagged whenever `load` calls any setter, even one reached only after `await`. A `fetch().then(setState)` written inline in the effect is not flagged. That is why the migration queue in `eslint.config.mjs` (now empty) was never a pile of one-line mistakes — most are ordinary fetch-on-mount screens, and the honest fix is to move them onto a shared query hook (the `useRetainedQuery` family) in batches, not to wrap the call in a timer to silence the rule. What is left sorts into three families: a screen that asks one question per key (`gst-returns`, `payments`, `compliance`, the factory batch detail) moves straight onto `useRetainedQuery`; a screen with several paged sources (sales workspace, incoming QC, sales CRM, the doctors and MR workspaces) gets one `useRetainedList` per source and picks the active one; a form that hydrates editable state from the server (`useAddSaleInvoiceForm`, the customer/vendor/product modals, `useProfileWorkspace`, RBAC's permission grid) is the one case the hook cannot take as-is — the keyed body moves into a child component keyed by the record id, so a different record mounts a different form instead of overwriting one. The queue emptied by moving each screen onto the retained sources, and by deriving cross-tab errors and flags (`activityErrors`, `hasLoaded*`, `expiryAlertsLoading`) from the query that owns the data instead of mirroring them in state. The three that were fixed early are the shapes that really were wrong: `usePermission` reset its own state on sign-out and kept the previous firm's rights across `switchFirm`; `GlobalSearchModal` cleared the last search in an effect (adjust during render instead); `WorkspaceProfilePanel` fetched through a helper it did not need.
@@ -178,3 +236,93 @@ The refresh cookie is set on the API origin with `path=/api/auth`, so a browser 
 different origin (the static export on `127.0.0.1:12001`, say) never sends it back. Every
 hard page load therefore lands on the sign-in form and the session lives only in memory —
 sign in once and move between screens with in-app links, not the address bar.
+
+## Feature flags and credit control
+
+`server/utils/featureFlags.js` reads each switch from the environment, and a switch is on
+only for an exact value — a typo leaves the feature off rather than half on. The live ones:
+`LEDGER_COGS_ENABLED` and `CREDIT_CONTROL_MODE` (`off` | `warn` | `block`, default `off`);
+`LEDGER_PRODUCTION_POSTING_ENABLED` arrives with the production-posting PR.
+
+Credit control has three entry points that must stay in step: challan creation, the Sales
+Workspace fulfil path (`salesOrderService.createDraftFulfillment`), and challan finalize —
+the last is the one that moves stock, so it re-checks even when the draft passed. All three
+call `creditControlService.assessDispatch`; none of them re-implements the rules. A blocked
+dispatch answers `409` with `code: 'CREDIT_BLOCKED'` and a `reasons` array; the client turns
+that into one sentence through `admin-crm/utils/creditBlock.ts` rather than showing
+"Request failed".
+
+## Reading less: the two read ratchets
+
+`server/scripts/measure-unbounded-reads.js` counts `find()` calls on collections that grow with
+every transaction. The count is split in two because the fixes are not interchangeable: a read
+that **returns a list** is fixed by a cap, a read whose rows the handler **sums** is not — a cap
+there returns a smaller, correct-looking, wrong number with no error. 25 list / 59 totals at the
+time of writing, with separate baselines in `__tests__/unboundedReadBaseline.json`. Capping a
+totals read does not make its number fall; the sum has to move into the database first.
+
+The pattern for that move, from the party statement (`services/partyLedgerPipeline.js`):
+
+1. **Freeze first.** `__tests__/partyLedgerCharacterisation.test.js` captured the money rules
+   before anything changed. It found one rule I had backwards — on a vendor statement a debit
+   note is a debit, the opposite column from the customer side.
+2. **Rewrite, then prove equality.** `__tests__/partyLedgerPipelineParity.test.js` runs the JS
+   implementation and the aggregation over the same documents in a real in-memory MongoDB and
+   fails on any difference. The JS version stays as the executable specification until the
+   parity test has earned its retirement.
+3. **`$unionWith` is not tenant-scoped.** The tenant plugin only scopes the outer aggregate, so
+   every unioned sub-pipeline carries its own `firmId` match. `$lookup` needs the same
+   treatment. A test that seeds a second firm is the only thing that catches this.
+4. **A lookup that feeds a rule must not inherit the rule's own filter.** The note lookup had
+   to resolve against the full invoice set, not the cash-filtered one, or the cash-exclusion
+   rule could not see the note it was supposed to hide.
+
+## Forwarding a payload into a model
+
+`validate()` sets `req.validatedBody` as well as `req.body`. A handler that spreads a whole
+payload into a model reads `req.validatedBody`; a handler that reads individual fields keeps
+using `req.body`. The mass-assignment ratchet (`__tests__/massAssignmentRatchet.test.js`) flags
+any `...req.body` reaching a model and has no exemption for validated routes, so provenance has
+to be visible in the code.
+
+## Gates
+
+Run the full server suite, not a handful of suites: `npx jest --silent` (~100s, 378 suites).
+`__tests__/massAssignmentRatchet.test.js` failed on a phase whose gates ran four suites and
+passed, and only surfaced when the full run happened two phases later.
+
+## Listing rows
+
+`utils/listWindow.js` is the only way to answer a list. The window is not opt-in: a caller that omits
+`page`/`limit` still gets one page, plus `X-Total-Count`, and the paging envelope appears only when the caller
+asked for it. Screens that page use `useRetainedList` and pass `page`/`limit`; screens that do not get a bare
+array and no count, so migrate them rather than widening the default.
+
+Put the window on the `find` statement. `let q = X.find(f); if (paged) q = q.skip().limit()` is windowed, but
+the ratchet cannot see it, and the version with an `if (!paged) return res.json(await q.lean())` branch is
+genuinely unbounded. `.limit()` before `.skip()` is fine - Mongo applies them as separate fields.
+
+Never cap a list that a client sums. The dashboard derives purchase and sales totals from
+`/invoices/sales` and `/invoices/purchases`, so both still answer in full; the fix is a summary endpoint that
+sums in the database, not a smaller page.
+
+## Unbounded reads
+
+`scripts/measure-unbounded-reads.js` counts `.find()` on collections that grow with every transaction. Run it
+with `--list` to see each site. Two buckets, and they are not interchangeable:
+
+- **list** — the endpoint returns the rows, so a cap is the fix. This bucket is empty and a test asserts it
+  stays empty: window the read, do not add a baseline entry.
+- **totals** — the handler reduces the rows, so a cap returns a smaller, wrong number with no error. The fix is
+  to move the sum into the database, as `partyLedgerPipeline` and `invoiceAgingPipeline` do.
+
+Markers, on the line above the `find`:
+
+- `// unbounded-ok: <reason>` — not actually unbounded (ids from the page above, a single document's children).
+  Leaves the count entirely.
+- `// totals-ok: <reason>` — a totals read whose reduction happens in a service, so the shape test cannot see
+  it. Keeps it in the totals count.
+
+When a list is windowed, its sort must end with `_id`. Sorting by a non-unique key lets `$skip`/`$limit` put a
+row on two pages or on none, and nothing reports it.
+

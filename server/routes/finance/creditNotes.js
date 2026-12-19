@@ -164,6 +164,7 @@ router.get('/reconciliation', authorize('invoice:view'), async (req, res) => {
     const [customers, vendors, invoices] = await Promise.all([
       customerIds.length ? Customer.find({ _id: { $in: customerIds } }).select('_id').lean() : [],
       vendorIds.length ? Vendor.find({ _id: { $in: vendorIds } }).select('_id').lean() : [],
+      // unbounded-ok: $in over the invoice ids of the credit notes on this page.
       invoiceIds.length ? Invoice.find({ _id: { $in: invoiceIds } })
         .select('_id isFinalized type customerId vendorId').lean() : []
     ]);

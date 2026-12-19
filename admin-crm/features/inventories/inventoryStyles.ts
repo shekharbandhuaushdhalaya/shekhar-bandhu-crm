@@ -3,11 +3,7 @@ import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '.
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerDateInput: { ...Typography.bodySm, color: colors.text.primary },
-  
-
-  sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, minHeight: 46 },
   summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg },
-  summaryItem: { alignItems: 'center' },
   summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
   summaryValue: { ...Typography.h2, ...Semibold, color: colors.text.primary },
   summaryDivider: { width: 1, height: 26, backgroundColor: colors.border },
@@ -92,26 +88,21 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabBody: { flex: 1, marginTop: Spacing.lg },
   eyebrowColorPrimary: { ...Typography.eyebrow, color: colors.text.primary },
  eyebrowOnPrimary: { ...Typography.eyebrow, color: colors.onPrimary },
-  gapSm: { gap: Spacing.sm },
-  rowBetweenStart: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   secondaryPanel: { backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderRadius: Radius.sm, gap: Spacing.xs },
   transferActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs, justifyContent: 'flex-end' },
   eyebrowMuted2: { ...Typography.eyebrow, color: colors.text.muted },
   paddingSm: { padding: Spacing.sm },
   gapSm2: { gap: Spacing.sm },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between' },
-  captionSecondary: { ...Typography.caption, color: colors.text.secondary },
       transferRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm },
   flex1: { flex: 1 },
   flex1Point2: { flex: 1.2 },
   addLineButton: { marginTop: Spacing.xs, marginBottom: Spacing.md },
-  rowGapSm: { flexDirection: 'row', gap: Spacing.sm },
   panelHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
   filterControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 32 },
   fieldLabelMuted: { ...Typography.bodySm, color: colors.text.muted, marginRight: Spacing.sm },
   bodySmColorPrimaryMinWidth90: { ...Typography.bodySm, color: colors.text.primary, minWidth: 90 },
   metricChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
-  bodySmSecondary: { ...Typography.bodySm, color: colors.text.secondary },
   ledgerScroll: { flex: 1, marginVertical: Spacing.lg },
   padXlCenter: { padding: Spacing.xxxl, alignItems: 'center' },
   colorMuted: { color: colors.text.muted },
@@ -119,14 +110,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   captionMuted2: { ...Typography.caption, color: colors.text.muted },
   mutedBodySpaced: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
 
-  basisChip: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  basisChipActive: { borderColor: colors.primary, backgroundColor: colors.bg.secondary },
-  basisChipLabel: { ...Typography.caption, color: colors.text.secondary },
-  basisChipLabelActive: { color: colors.primary },
 
   // The stock row reads these; the dead-key purge removed them while the row
   // took its styles as an `any` prop, so nothing was attributed to this sheet.
-  flexFill: { flex: 1 },
   breakdownActionBadge: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: 3, backgroundColor: colors.bg.secondary, gap: Spacing.xs },
   breakdownActionPress: { flex: 1.2, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingRight: Spacing.sm },
   breakdownActionText: { ...Typography.eyebrow, color: colors.text.secondary },
@@ -149,7 +135,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   lowStockPill: { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.warning, 0.376), borderWidth: 1, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, marginTop: Spacing.sm, alignSelf: 'flex-start' },
   lowStockPillInline: { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.warning, 0.376), borderWidth: 1, paddingHorizontal: Spacing.sm, paddingVertical: 1, borderRadius: Radius.sm },
   lowStockPillText: { ...Typography.eyebrow, color: colors.warning },
-  primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   productMetaRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap', marginTop: Spacing.xs },
   rowCard: { borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.card },
   rowCardMobile: { marginHorizontal: Spacing.lg, marginTop: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', backgroundColor: colors.bg.card },

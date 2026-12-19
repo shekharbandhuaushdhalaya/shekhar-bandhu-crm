@@ -27,7 +27,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
   return (
     <View style={styles.tabContent}>
       <View style={styles.sectionHeaderRow}>
-        <Text style={styles.sectionTitle}>Visual Batch Timeline</Text>
+        <Text style={styles.sectionTitle}>Visual batch timeline</Text>
       </View>
 
       {mfgAnalytics?.timeline && mfgAnalytics.timeline.length > 0 ? (
@@ -125,7 +125,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                 )}
 
                 {run.status === 'completed' && (
-                  <WorkspaceButton label="Generate BMR Report" onPress={() => onOpenBMR(run.id)} variant="secondary" icon="document-text-outline" />
+                  <WorkspaceButton label="Generate BMR report" onPress={() => onOpenBMR(run.id)} variant="secondary" icon="document-text-outline" />
                 )}
               </View>
             );

@@ -92,7 +92,7 @@ activityErrors, editHierarchyNode, handleSaveHierarchy, hierarchyLevelKey, hiera
             </View>
           </View>
           <FormField label="Managed territories (comma separated)">
-            <TextInput style={styles.fieldInput} value={hierarchyTerritories} onChangeText={setHierarchyTerritories} placeholder="Varanasi North, Jaunpur, Ghazipur" placeholderTextColor={colors.text.muted} />
+            <TextInput style={styles.fieldInput} value={hierarchyTerritories} onChangeText={setHierarchyTerritories} placeholder="Varanasi north, Jaunpur, Ghazipur" placeholderTextColor={colors.text.muted} />
           </FormField>
           <View style={styles.hierarchyRow}>
             <WorkspaceButton label="Save hierarchy seat" icon="save-outline" onPress={handleSaveHierarchy} loading={hierarchySaving} />
@@ -108,7 +108,7 @@ activityErrors, editHierarchyNode, handleSaveHierarchy, hierarchyLevelKey, hiera
                 <Text style={styles.sectionSubtitle}>{userRefLabel(node.userId, 'User')} → {userRefLabel(node.parentUserId, 'Top level')} · {node.region || 'No region'} / {node.zone || 'No zone'}</Text>
                 <Text style={styles.sectionSubtitle}>{(node.territories || []).join(', ') || 'No territory scope configured'}</Text>
               </View>
-              <TouchableOpacity style={styles.circleActionBtn} onPress={() => editHierarchyNode(node)}>
+              <TouchableOpacity style={styles.circleActionBtn} onPress={() => editHierarchyNode(node)} accessibilityRole="button" accessibilityLabel={`Edit ${node.title}`}>
                 <Ionicons name="pencil-outline" size={15} color={colors.primary} />
               </TouchableOpacity>
             </View>

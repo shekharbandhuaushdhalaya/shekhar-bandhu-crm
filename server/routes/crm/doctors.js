@@ -11,6 +11,12 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
+const { readListWindow } = require('../../utils/listWindow');
+const {
+  loadVisitCountsByDoctor,
+  doctorInvoiceMatch,
+  loadDoctorInvoiceTotals,
+} = require('../../services/doctorInsightsService');
 
 
 function parseDoctorUpdate(body) {
@@ -181,24 +187,10 @@ router.get('/matrix', authorize('mr:view'), async (req, res) => {
     const visitFilter = { date: { $gte: startOfMonth, $lte: endOfMonth } };
     if (visibleMrIds !== null) visitFilter.mrId = { $in: visibleMrIds.map(id => new mongoose.Types.ObjectId(id)) };
 
-    const [doctors, visitsThisMonth] = await Promise.all([
+    const [doctors, { byId: visitCountsById, byName: visitCountsByName }] = await Promise.all([
       Doctor.find(filter).populate('assignedMrId', 'name code').lean(),
-      MrVisit.find(visitFilter).lean()
+      loadVisitCountsByDoctor({ visitFilter })
     ]);
-
-    const visitCountsById = {};
-    const visitCountsByName = {};
-
-    visitsThisMonth.forEach(v => {
-      if (v.doctorId) {
-        const idKey = v.doctorId.toString();
-        visitCountsById[idKey] = (visitCountsById[idKey] || 0) + 1;
-      }
-      if (v.doctorName) {
-        const nameKey = v.doctorName.trim().toLowerCase();
-        visitCountsByName[nameKey] = (visitCountsByName[nameKey] || 0) + 1;
-      }
-    });
 
     const report = doctors.map(doc => {
       const requiredVisits = doc.category === 'A' ? 4 : (doc.category === 'B' ? 2 : 1);
@@ -337,29 +329,27 @@ router.get('/:id/rx-analytics', authorize('mr:view'), async (req, res) => {
     }
     if (!await canAccessDoctor(req, doctor)) return res.status(403).json({ error: 'Access denied' });
 
-    const invoices = await Invoice.find({
-      $or: [
-        { prescribingDoctorId: doctor._id },
-        { doctorName: { $regex: new RegExp(`^${doctor.name.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')}$`, 'i') } }
-      ]
-    }).lean();
+    const match = doctorInvoiceMatch(doctor);
+    const window = readListWindow(req, res, { defaultLimit: 100, maxLimit: 500 });
+    if (!window) return;
 
-    const totalRxRevenue = invoices.reduce((sum, inv) => sum + (inv.amount || 0), 0);
-    const invoiceCount = invoices.length;
+    const [{ totalRxRevenue, invoiceCount }, invoices] = await Promise.all([
+      loadDoctorInvoiceTotals(match),
+      Invoice.find(match)
+        .select('invoiceNo customerName amount date status')
+        .sort({ date: -1, _id: -1 })
+        .skip(window.skip)
+        .limit(window.limit)
+        .lean()
+    ]);
 
+    res.set('X-Total-Count', String(invoiceCount));
     res.json({
       doctorId: doctor._id,
       doctorName: doctor.name,
       totalRxRevenue,
       invoiceCount,
-      invoices: invoices.map(i => ({
-        _id: i._id,
-        invoiceNo: i.invoiceNo,
-        customerName: i.customerName,
-        amount: i.amount,
-        date: i.date,
-        status: i.status
-      }))
+      invoices
     });
   } catch (err) {
     sendInternalError(err, req, res);
@@ -369,7 +359,6 @@ router.get('/:id/rx-analytics', authorize('mr:view'), async (req, res) => {
 // GET /api/doctors/:id/sample-roi — Doctor Sample ROI Report (Sample Cost vs Rx Revenue)
 router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
   try {
-    const Invoice = require('../../models/Invoice');
     const MrSampleIssuance = require('../../models/MrSampleIssuance');
     const SampleConversion = require('../../models/SampleConversion');
 
@@ -379,13 +368,8 @@ router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
     }
     if (!await canAccessDoctor(req, doctor)) return res.status(403).json({ error: 'Access denied' });
 
-    const [invoices, issuances, conversions] = await Promise.all([
-      Invoice.find({
-        $or: [
-          { prescribingDoctorId: doctor._id },
-          { doctorName: { $regex: new RegExp(`^${doctor.name.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')}$`, 'i') } }
-        ]
-      }).lean(),
+    const [invoiceTotals, issuances, conversions] = await Promise.all([
+      loadDoctorInvoiceTotals(doctorInvoiceMatch(doctor)),
       MrSampleIssuance.find({ doctorId: doctor._id }).lean(),
       SampleConversion.find({ doctorId: doctor._id }).lean()
     ]);
@@ -394,7 +378,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
     const pendingRecords = conversions.filter(c => c.conversionStatus === 'pending');
 
     const convertedRevenue = convertedRecords.reduce((sum, c) => sum + (c.prescriptionOrderAmount || 0), 0);
-    const estimatedInvoiceRevenue = invoices.reduce((sum, inv) => sum + (inv.amount || 0), 0);
+    const estimatedInvoiceRevenue = invoiceTotals.totalRxRevenue;
 
     let totalRxRevenue = 0;
     if (convertedRecords.length > 0) {
@@ -403,7 +387,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
       totalRxRevenue = estimatedInvoiceRevenue;
     }
 
-    const invoiceCount = invoices.length;
+    const invoiceCount = invoiceTotals.invoiceCount;
     const totalSampleCost = issuances.reduce((sum, iss) => sum + ((iss.qty || 0) * (iss.unitCost || 0)), 0);
     const roiRatio = totalSampleCost > 0 ? Number((totalRxRevenue / totalSampleCost).toFixed(2)) : 0;
 

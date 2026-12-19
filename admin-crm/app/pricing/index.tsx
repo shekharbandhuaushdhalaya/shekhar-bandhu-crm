@@ -16,6 +16,7 @@ import { useRetainedList } from '../../utils/useRetainedList';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { unwrapPage } from '../../utils/api/core';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 type PricingRow = {
   _id: string;
@@ -217,7 +218,7 @@ export default function PricingScreen() {
     },
     {
       key: 'promoLabel',
-      title: 'Promo Label',
+      title: 'Promo label',
       flex: 1.8,
       hideOnMobile: true,
       priority: 'secondary',
@@ -262,6 +263,8 @@ export default function PricingScreen() {
             onPress={() => saveRow(row)}
             disabled={!row.dirty || !canEdit}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Save this row"
           >
             <Ionicons
               name={row.dirty ? 'checkmark-circle' : 'checkmark-circle-outline'}
@@ -275,23 +278,24 @@ export default function PricingScreen() {
   ];
 
   return (
-    <View style={styles.container}>
+    <Screen>
+      <View style={styles.container}>
       {/* Stats Strip with Integrated Save All Button */}
       <View style={styles.statsStrip}>
         <View style={styles.statCard}>
           <Ionicons name="cube-outline" size={18} color={colors.primary} />
           <Text style={styles.statValue}>{rows.length}</Text>
-          <Text style={styles.statLabel}>Total Products</Text>
+          <Text style={styles.statLabel}>Total products</Text>
         </View>
         <View style={styles.statCard}>
           <Ionicons name="pricetag-outline" size={18} color={colors.warning} />
           <Text style={styles.statValue}>{activePromoCount}</Text>
-          <Text style={styles.statLabel}>Active Promos</Text>
+          <Text style={styles.statLabel}>Active promos</Text>
         </View>
         <View style={styles.statCard}>
           <Ionicons name="pencil-outline" size={18} color={colors.success} />
           <Text style={styles.statValue}>{dirtyCount}</Text>
-          <Text style={styles.statLabel}>Unsaved Changes</Text>
+          <Text style={styles.statLabel}>Unsaved changes</Text>
         </View>
 
         {canEdit && (
@@ -346,6 +350,7 @@ export default function PricingScreen() {
         </View>
       )}
     </View>
+  </Screen>
   );
 }
 

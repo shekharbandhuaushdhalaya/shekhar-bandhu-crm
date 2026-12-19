@@ -21,6 +21,15 @@ jest.mock('../models/RolePermission');
 jest.mock('../utils/auditLogger', () => ({ logAction: jest.fn().mockResolvedValue(true) }));
 jest.mock('../utils/documentCounter', () => ({ generateAtomicDocumentNumber: jest.fn().mockResolvedValue('SR-000001') }));
 jest.mock('../utils/withTransaction', () => ({ withTransaction: jest.fn(async work => work({})) }));
+// The engine is exercised in supplierReturnDecisionMigration.test.js; these suites are
+// about the route's own guards, and every other model here is mocked too.
+jest.mock('../services/supplierReturnApproval', () => ({
+  openDecision: jest.fn().mockResolvedValue(null),
+  mirrorOutcome: jest.fn(),
+  valueOf: jest.fn(() => 0),
+  activePolicy: jest.fn().mockResolvedValue(null),
+  SUBJECT_TYPE: 'supplier_return',
+}));
 
 const SupplierReturn = require('../models/SupplierReturn');
 const GoodsReceivedNote = require('../models/GoodsReceivedNote');
@@ -69,7 +78,7 @@ describe('Supplier return lifecycle', () => {
     expect(SupplierReturn.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'return-2', status: 'pending_approval', requestedByUserId: { $ne: 'reviewer-2' } },
       { $set: expect.objectContaining({ status: 'approved', reviewedByUserId: 'reviewer-2' }) },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   });
 
@@ -122,7 +131,7 @@ describe('Supplier return lifecycle', () => {
     })], { session: {} });
     expect(GoodsReceivedNote.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: grn._id, status: 'verified' }, { $inc: { returnReservationVersion: 1 } },
-      { new: true, session: {} }
+      { returnDocument: 'after', session: {} }
     );
   });
 
@@ -163,7 +172,7 @@ describe('Supplier return lifecycle', () => {
     expect(SupplierReturn.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'return-accepted-1', status: 'approved' },
       { $set: expect.objectContaining({ status: 'dispatched', dispatchRef: 'LR-SR-1' }) },
-      { new: true, runValidators: true, session: {} }
+      { returnDocument: 'after', runValidators: true, session: {} }
     );
   });
 
@@ -217,7 +226,7 @@ describe('Supplier return lifecycle', () => {
     expect(SupplierReturn.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'return-debit-1', status: 'approved' },
       { $set: expect.objectContaining({ status: 'closed', supplierDebitNoteRef: 'DN-2026-01' }) },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   });
 
@@ -264,12 +273,12 @@ describe('Supplier return lifecycle', () => {
     expect(GoodsReceivedNote.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'replacement-grn-5', status: 'verified' },
       { $inc: { replacementReservationVersion: 1 } },
-      { new: true, session: {} }
+      { returnDocument: 'after', session: {} }
     );
     expect(SupplierReturn.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'return-5', status: 'dispatched' },
       { $set: expect.objectContaining({ status: 'closed', supplierReference: 'SUP-ACK-5', replacementBatchNo: 'REPL-BATCH-5' }) },
-      { new: true, runValidators: true, session: {} }
+      { returnDocument: 'after', runValidators: true, session: {} }
     );
   });
 });
