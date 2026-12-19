@@ -6,17 +6,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../AppText';
 import { PressableOpacity as TouchableOpacity } from '../PressableOpacity';
 import { EmptyState, StatusPill } from '../WorkspacePrimitives';
-import { Spacing, Radius, Typography, LightColors, Semibold } from '../../constants/theme';
+import { Spacing, Typography, LightColors, Semibold } from '../../constants/theme';
 import type { Product, ExpiryAlert } from '../../utils/api';
 import { WorkspaceButton } from '../WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 
 const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.create({
     sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
-  activityItem: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, marginBottom: Spacing.md },
-  activityDot: { width: 9, height: 9, borderRadius: Radius.sm, marginTop: Spacing.xs },
- activityText: { ...Typography.body, color: colors.text.primary },
-  activityTime: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.lg },
   headerIcon: { marginRight: Spacing.sm },
   scrollList: { maxHeight: 240 },

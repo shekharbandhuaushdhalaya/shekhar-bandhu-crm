@@ -42,7 +42,7 @@ export const createStyles = (colors: typeof LightColors) =>
     modalForm: { padding: Spacing.xxl },
     inputLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
     input: { ...Typography.body, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.lg },
-    detailRow: { flexDirection: 'row', paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314) },
+    detailRow: { flexDirection: 'row', paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314) },
     detailRowLabel: { ...Typography.body, flex: 0.35, ...Semibold, color: colors.text.secondary },
     detailRowValue: { ...Typography.body, flex: 0.65, color: colors.text.primary },
     platformRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginBottom: Spacing.lg },

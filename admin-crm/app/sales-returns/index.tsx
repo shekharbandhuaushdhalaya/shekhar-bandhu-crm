@@ -378,7 +378,6 @@ export default function SalesReturnsPage() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-    toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
   content: { padding: Spacing.lg, paddingBottom: Spacing.xxxl, gap: Spacing.lg },
   card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.md },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
@@ -388,18 +387,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusPosted: { color: colors.success || colors.primary },
   itemRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm },
   itemTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
-  primaryButtonText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
-  secondaryButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  secondaryButtonText: { ...Typography.body, color: colors.text.primary, ...Semibold },
   empty: { ...Typography.body, color: colors.text.secondary, textAlign: 'center', padding: Spacing.xl },
   error: { ...Typography.body, color: colors.danger },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: Spacing.lg },
-  modalCard: { maxHeight: '90%', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.xxl, gap: Spacing.md },
-  modalTitle: { ...Typography.h3, color: colors.text.primary, ...Semibold },
   fieldLabel: { ...Typography.body, color: colors.text.primary, ...Semibold, marginTop: Spacing.md, marginBottom: Spacing.sm },
   optionCard: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.sm },
   optionCardSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   optionCardTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
   linkText: { ...Typography.body, color: colors.primary, marginBottom: Spacing.md },
-  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingTop: Spacing.sm },
     });

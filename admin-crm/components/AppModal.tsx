@@ -65,7 +65,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomLeftRadius: 0, borderBottomRightRadius: 0,
   },
   fullMobilePanel: { height: '100%', maxHeight: '100%', borderRadius: 0 },
-  fullDesktopPanel: { height: '92%', maxHeight: '96%' },
   header: {
     minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: Spacing.lg,
     paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg,

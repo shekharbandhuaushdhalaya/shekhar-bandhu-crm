@@ -7,12 +7,10 @@ import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { TableSkeleton } from '../../components/TableSkeleton';
 import { Screen } from '../../components/Screen';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useListState } from '../../utils/useListState';
 import { View, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -140,6 +138,7 @@ export default function AuditLogsScreen() {
   const columns: Column<AuditLogEntry>[] = [
     {
       key: 'timestamp',
+      sortable: true,
       title: 'Timestamp',
       flex: 1.5,
       render: (item) => {
@@ -156,6 +155,7 @@ export default function AuditLogsScreen() {
     },
     {
       key: 'user',
+      sortable: true,
       title: 'User',
       flex: 2,
       render: (item) => (
@@ -167,6 +167,7 @@ export default function AuditLogsScreen() {
     },
     {
       key: 'action',
+      sortable: true,
       title: 'Action',
       flex: 2,
       render: (item) => {
@@ -262,25 +263,10 @@ export default function AuditLogsScreen() {
             hasMore={page < totalPages}
             isLoadingMore={loadingMore}
             onRowPress={(item) => setSelectedLog(item)}
+            sortField={sortField}
+            sortDirection={sortDir}
+            onSort={(field) => { setSortField(field as typeof sortField); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}
             ListEmptyComponent={<EmptyState title="No audit log entries found" message="No activity matches the current filters." actionLabel={searchText.trim() ? 'Clear search' : undefined} onAction={searchText.trim() ? () => { setSearchText(''); setSearchVal(''); } : undefined} />}
-            renderTableHeader={() => (
-              <View style={styles.tableHeader}>
-                <TouchableOpacity style={styles.timestampSortHeader} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                  <Text style={styles.captionSecondary}>Timestamp</Text>
-                  {sortField === 'timestamp' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.columnSortHeader} onPress={() => { setSortField('user'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                  <Text style={styles.captionSecondary}>User</Text>
-                  {sortField === 'user' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.columnSortHeader} onPress={() => { setSortField('action'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                  <Text style={styles.captionSecondary}>Action</Text>
-                  {sortField === 'action' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
-                </TouchableOpacity>
-                <Text style={[styles.headerCell, { flex: 4, paddingHorizontal: Spacing.md }]}>Description</Text>
-                <Text style={[styles.headerCell, { flex: 1.5, textAlign: 'right', paddingHorizontal: Spacing.md }]}>IP & detail</Text>
-              </View>
-            )}
           />
         </View>
       )}
@@ -338,7 +324,6 @@ export default function AuditLogsScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  title: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   dateInput: { ...Typography.body, width: 110, height: 40, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md },
   loadingContainer: {
     flex: 1,
@@ -351,15 +336,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.xxl,
     paddingBottom: Spacing.xl,
   },
-  tableHeader: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(0,0,0,0.02)',
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-  },
-  headerCell: { ...Typography.caption, color: colors.text.secondary },
   logUser: { ...Typography.body, ...Semibold, color: colors.text.primary },
   logEmail: { ...Typography.caption, color: colors.text.secondary },
  logIp: { ...Typography.body, color: colors.text.secondary },
@@ -392,7 +368,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
           ipCell: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-end' },
  detailLink: { ...Typography.caption, color: colors.primary, marginTop: Spacing.xs },
     paddingMd: { padding: Spacing.lg },
-    timestampSortHeader: { flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
-    marginLeftXs: { marginLeft: Spacing.xs },
-  columnSortHeader: { flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
     });

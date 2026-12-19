@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
+import { TableHeader } from '../../components/TableHeader';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { CustomDatePicker } from '../../components/CustomDatePicker';
 import { FormField } from '../../components/FormField';
@@ -192,11 +193,16 @@ export function OpeningBalancesView() {
             <CustomDatePicker value={asOf} onChange={setAsOf} />
           </FormField>
 
-          <View style={styles.tableHead}>
-            <Text style={[styles.tableHeadCell, styles.flexDouble]}>Account</Text>
-            <Text style={[styles.tableHeadCell, styles.measureCell]}>Debit</Text>
-            <Text style={[styles.tableHeadCell, styles.measureCell]}>Credit</Text>
-          </View>
+          <TableHeader
+            style={styles.tableHead}
+            textStyle={styles.tableHeadCell}
+            cellStyle={{ paddingHorizontal: 0 }}
+            columns={[
+              { key: 'account', title: 'Account', flex: 2 },
+              { key: 'debit', title: 'Debit', width: 120, align: 'right' },
+              { key: 'credit', title: 'Credit', width: 120, align: 'right' },
+            ]}
+          />
           {accounts.map(account => {
             const entry = entries[account.code] || { debit: '', credit: '' };
             return (

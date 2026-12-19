@@ -256,18 +256,6 @@ export function StatusPill({ label, status, tone, color, style, textStyle, acces
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: Spacing.lg, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.xxl, paddingBottom: Spacing.lg },
-  headerCopy: { flex: 1, maxWidth: 760 },
-  eyebrow: { ...Typography.caption, color: colors.text.muted, marginBottom: 5 },
-  title: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  subtitle: { ...Typography.body, color: colors.text.secondary, marginTop: 5, maxWidth: 680 },
-  headerActions: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', justifyContent: 'flex-end' },
-  action: { minHeight: 44, paddingHorizontal: Spacing.md, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, borderWidth: 1 },
-  actionPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
-  actionSecondary: { backgroundColor: colors.bg.card, borderColor: colors.border },
-  actionText: { ...Typography.body, ...Semibold },
-  actionTextPrimary: { color: colors.onPrimary },
-  actionTextSecondary: { color: colors.primary },
   // ScrollView defaults to flexGrow:1 on web when no `style` is given, which lets
   // this tab strip stretch to fill the container's remaining height (with its
   // short content then pinned to the bottom by `tabs.alignItems: 'flex-end'`
@@ -309,8 +297,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   stateCard: { margin: Spacing.xxl, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.xxl, alignItems: 'center', justifyContent: 'center', minHeight: 180 },
   stateTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginTop: Spacing.sm, textAlign: 'center' },
   stateMessage: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center', maxWidth: 420 },
-  retryButton: { marginTop: Spacing.md, minHeight: 44, paddingHorizontal: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  retryText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
   statusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.pill, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1 },
   statusDot: { width: 6, height: 6, borderRadius: Radius.sm },
   statusText: { ...Typography.caption },

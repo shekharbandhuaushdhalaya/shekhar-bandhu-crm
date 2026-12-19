@@ -201,7 +201,7 @@ Enter ingredient quantities for this batch size. The system scales automatically
       </View>
     )}
 
-    <View style={styles.tableHeaderRow2}>
+    <View style={styles.fieldLabelRow}>
       <Text style={styles.colHeaderWide}>Ingredient</Text>
       <Text style={styles.colHeaderNarrow}>QTY / {formulationBasis || 1}</Text>
       {bomStages.filter(s => s.name.trim()).length > 0 && (

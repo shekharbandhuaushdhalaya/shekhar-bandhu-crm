@@ -105,7 +105,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   customerListRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
  bodyMedium: { ...Typography.body, color: colors.text.primary },
   customerTabRow: { flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm },
-  customerRowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
+  customerSummaryRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
   customerHint: { ...Typography.body, color: colors.text.muted, marginBottom: Spacing.md },
   formActionRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
   formFieldRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs },

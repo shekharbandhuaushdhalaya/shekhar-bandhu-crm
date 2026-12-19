@@ -126,6 +126,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summaryValue: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   summaryDivider: { width: 1, height: 30, backgroundColor: colors.border },
                                     
-  contactsErrorRow: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.sm, gap: Spacing.xs },
+  contactsErrorRow: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, gap: Spacing.xs },
     alignSelfFlexstartPaddingHorizontal0: { alignSelf: 'flex-start', paddingHorizontal: 0 },
 });

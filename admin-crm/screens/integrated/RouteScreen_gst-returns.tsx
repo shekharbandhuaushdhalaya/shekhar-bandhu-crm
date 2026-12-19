@@ -399,7 +399,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   queueReturn: { ...Typography.caption, color: colors.text.secondary, width: 64 },
  queueStatus: { ...Typography.caption, flex: 1 },
   queueFootnote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-    modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   scroll: { flex: 1 },
   scrollContent: { padding: Spacing.xxl },
   toolbarRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.md, marginBottom: Spacing.xxl },

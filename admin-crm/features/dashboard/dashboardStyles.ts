@@ -21,7 +21,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summaryRowMeta: { ...Typography.caption, color: colors.text.muted },
   summaryRowValue: { ...Typography.body, color: colors.text.primary, ...Semibold },
   discrepancyList: { marginTop: Spacing.md, gap: Spacing.sm },
-  discrepancyRow: { minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: Spacing.sm },
+  discrepancyRow: { minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: Spacing.md },
   runList: { gap: Spacing.sm },
   runRow: { minHeight: 48, paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
   yieldCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg },

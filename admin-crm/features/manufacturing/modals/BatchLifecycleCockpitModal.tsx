@@ -53,7 +53,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 const Line = ({ label, value }: { label: string; value: string | number | boolean | null }) => {
   const styles = useStyles(createStyles);
   return (
-    <View style={styles.cockpitLine}>
+    <View style={styles.compactCockpitLine}>
       <Text style={styles.cockpitLineLabel}>{label}</Text>
       <Text style={styles.cockpitLineValue}>{String(value ?? '—')}</Text>
     </View>

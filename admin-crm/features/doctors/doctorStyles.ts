@@ -92,7 +92,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: '100%',
     borderRadius: Radius.sm,
   },
-  eventRow: {
+  compactEventRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,

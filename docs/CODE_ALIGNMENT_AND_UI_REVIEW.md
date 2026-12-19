@@ -3118,19 +3118,15 @@ tokenised, `Money`, `WorkspaceButton`, `FilterChip`, `SearchableSelect`, `Entity
 cover the repeated shapes. "More modern and minimalistic" from here is not a repaint. It is four
 changes, in order of visible return per hour spent:
 
-1. **One density scale.** `Spacing` runs 4, 8, 12, 16, 24, 32, 48, 64, and screens use most of them at
-   once. Fixing two roles — `section` (24) and `row` (12) — and letting everything else derive from them
-   would remove most of the vertical unevenness a user reads as "unfinished". This is the highest-return
-   change and needs no new components.
+1. ~~**One density scale.**~~ Done, 2026-12-10. A row is 12 and a section gap is 24; `row-density-drift`
+   holds it. See "The rows disagreed before the screens did" below.
 
-2. **One table.** Six screens hand-build a table: header row, `flex` weights, zebra striping, empty state,
-   right-aligned money column. The conformance rule `table-without-empty-state` exists because this keeps
-   going wrong. A single `DataTable` with column definitions would delete the rule by making the mistake
-   unrepresentable.
+2. ~~**One table.**~~ Done, 2026-12-10. `TableHeader` carries the per-column inset and the sorting control,
+   which were the two reasons a screen still built its own header; `DataTable` passes both through, and the
+   audit log dropped its `renderTableHeader`.
 
-3. **Type scale with two weights.** `Typography` offers more sizes than the app needs. A heading, a body,
-   a caption and a numeral, at two weights, reads as calm. Every extra size is a decision someone has to
-   make per screen, and they make it differently.
+3. ~~**Type scale with two weights.**~~ Done. Seven roles, two weights, and a test that fails when two roles
+   render identically.
 
 4. ~~**Delete the ornament.**~~ Done. `AyurvedicLoader` is one message line and a 168-point sweep that
    parks under reduced motion. The couplets and the spinning ring are gone; the brand voice lives on the
@@ -3320,3 +3316,70 @@ renders prose: the five prose columns with a fixed width are 170 (`Warehouse`, `
 Nothing to change, so nothing changed. The measurement is the finding: the money floor of 140 exists
 because a full `₹1,04,00,500.00` needs 118 at 14 points, and the harness confirmed it fits with its
 cell padding.
+
+## 2026-12-10 (density pass) — the rows disagreed before the screens did
+
+The three remaining items on the UI list are closed. The interesting part is that two of them were already
+"done" by measurement, and the measurement was wrong.
+
+### The instrument read zero while the defect sat outside it
+
+`row-density-drift` was written, reported zero, and was wrong. Its first version read a sheet with
+`^\s{2}(key): {`, and six sheets indent their body four spaces — `rbacStyles`, `purchaseStyles`,
+`formStyles`, `bmrReportStyles`, `campaignStyles`, `packSerialisationStyles`. The RBAC permission matrix
+was the loudest offender in the app at `paddingVertical: 16` and the rule could not see it. `dead-style-key`
+had the same pattern and the same blind spot, which is the note AGENTS.md has carried since the sheet
+barrel split: "a sheet with 4-space entries is invisible to it".
+
+`sheetEntries()` now walks the braces and reads depth-1 keys at any indentation. Re-run, the rule found 21
+rows at 4, 8 or 16, then 10 more once the indented sheets were visible: ledger lines, purchase item rows,
+MRP driven rows, suggestion rows, the RBAC matrix and user rows, the audit rows, the doc rows, the stage
+picker rows. All are 12 now. Three exemptions, each visible at the definition: a row that is deliberately
+tighter says `compact` in its name (`compactRow` in the trace ledger, `compactEventRow` in the calendar,
+`compactCockpitLine` in the batch cockpit); a row with a `minHeight` is already sized; and a name that says
+it is not a list row (`*MetaRow`, `*SummaryRow`, `*FooterRow`, `*Cell`, `*Banner`, `*Chip`, `*GridItem`) is
+left alone. Seven rows were renamed to say what they are rather than padded into a shape they are not:
+`customerRowBetween` → `customerSummaryRow`, `eventRow` → `compactEventRow`, `cockpitLine` →
+`compactCockpitLine`. The two printed forms are skipped: a page sets its own rhythm.
+
+The skeleton row was the one that mattered beyond taste: `TableSkeleton` padded its rows at 16 while
+`DataTable` pads at 12, so every table shifted under the reader when the data landed.
+
+### The one table was two tables: the header could not sort
+
+`hand-table-chrome` counted four `DetailTable` style names and read zero, so "one table" looked finished.
+It was not. The audit log passed a `renderTableHeader` override because `TableHeader` had no way to express
+a sortable column, and three more tables — the MRP plan, the RBAC matrix, both accounting views — built
+their own header row to get a per-column inset or a fixed width. The rule could not see a `<View>` wrapping
+labels under a local name.
+
+`TableHeader` now takes `columnStyle` (a column whose inset differs from the table's) and `onPress` with
+`sortDirection` (a sortable column renders as a pressable label with the arrow). `DataTable` takes
+`sortField`, `sortDirection` and `onSort` and marks a column `sortable`, so the audit screen's override is
+gone and its sort state drives the shared header. `hand-table-chrome` now also counts the shape — a
+`<View style={styles.*tableHead*}>` wrapping two or more `<Text>` — and passing row chrome into
+`<TableHeader style={…}>` is not a hit, because that is a prop rather than a wrapper.
+
+A label strip over a form's inputs is not a table header. The BOM and formulation steps had one each named
+`tableHeaderRow`/`tableHeaderRow2`; both are `columnLabelRow` now, with no background rule and no widths,
+because the inputs beneath them own the geometry.
+
+### 83 dead style keys in sheets the scan could not read
+
+A sheet written inside a screen has no importer for `dead-style-key` to attribute through, so nothing
+checked it. `inline-dead-style-key` treats the file as its own importer: it strips the sheet's own span —
+not everything after it, which reported every key dead in the files that declare the sheet above the
+component — and counts keys nothing reads. 83 keys in 17 files, deleted: 14 in `WorkspacePrimitives`, 13 in
+`queries`, 12 in `ai-analytics`, 10 in `ageing`, and the rest across `sales-returns`, `stockmovements`,
+`DashboardOverviewWidgets`, `AppModal`, `DataTable` and three route screens. A file with a string-indexed
+access (`styles[tone]` in `Surface`, `styles[GROW_STYLE[grow]]` in `CompanyField`) is skipped whole.
+
+`skip` was also dead in the scanner: three rules declared it and `measure()` never called it. It is read
+once, before `count`, so a rule that names an exempt file honours it.
+
+### Gates
+
+`tsc` clean · ESLint clean · 414 client tests · every conformance rule at zero, including the three that
+were extended · web export `EXIT=0`. The row padding changes are visible on every list screen and were
+verified by build and by the rule rather than screen by screen: the app has no login fixture, so the
+honest claim is "consistent and compiles", not "seen on each screen".

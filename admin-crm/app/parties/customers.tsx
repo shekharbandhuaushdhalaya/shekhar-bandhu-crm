@@ -270,7 +270,7 @@ export default function CustomersScreen() {
           ) : (
             <>
               {loadError && customers.length > 0 ? (
-                <View style={styles.customerRowBetween}>
+                <View style={styles.customerSummaryRow}>
                   <Text style={styles.bodyColorDangerFill} numberOfLines={2}>{loadError}</Text>
                   <WorkspaceButton label="Retry" variant="secondary" onPress={load} />
                 </View>

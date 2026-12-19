@@ -219,7 +219,7 @@ const createStyles = (c: typeof LightColors) => StyleSheet.create({
   nextIcon: { width: 44, height: 44, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryLight },
   main: { ...Typography.h3, ...Semibold, color: c.text.primary },
   muted: { ...Typography.caption, color: c.text.secondary, marginTop: Spacing.xs },
-  line: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
+  line: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
   lineIcon: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg.secondary },
   lineA: { ...Typography.body, ...Semibold, color: c.text.primary },
   coverageHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: Spacing.md, flexWrap: 'wrap' },

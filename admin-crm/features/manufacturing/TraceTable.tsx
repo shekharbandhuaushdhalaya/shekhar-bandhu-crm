@@ -21,7 +21,7 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
   scrollContent: { flexGrow: 1 },
   body: { minWidth: '100%', flex: 1 },
   banner: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  headerRow: {
+  compactHeaderRow: {
     flexDirection: 'row',
     backgroundColor: colors.bg.secondary,
     paddingVertical: Spacing.sm,
@@ -32,7 +32,7 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
  headerCell: { ...Typography.caption, color: colors.text.secondary, textTransform: 'none', letterSpacing: 0 },
   // TraceTable rows carry no cell inset, so the header must not add one.
   headerCellBox: { paddingHorizontal: 0 },
-  row: {
+  compactRow: {
     flexDirection: 'row',
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
@@ -97,7 +97,7 @@ export function TraceTable<T>({
       <View style={styles.body}>
         <TableHeader
           columns={columns.map((column) => ({ key: column.key, title: column.label, ...sizeOf(column), align: column.align }))}
-          style={styles.headerRow}
+          style={styles.compactHeaderRow}
           textStyle={styles.headerCell}
           cellStyle={styles.headerCellBox}
         />
@@ -107,7 +107,7 @@ export function TraceTable<T>({
           rows.map((row, index) => (
             <View
               key={rowKey ? rowKey(row, index) : index}
-              style={[styles.row, index < rows.length - 1 && styles.rowDivider]}
+              style={[styles.compactRow, index < rows.length - 1 && styles.rowDivider]}
             >
               {columns.map((column) => (
                 <View key={column.key} style={sizeOf(column)}>

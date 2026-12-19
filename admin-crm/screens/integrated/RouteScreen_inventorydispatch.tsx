@@ -474,7 +474,6 @@ export default function InventoryDispatchScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-      tabBarScroll: { backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
   content: { padding: Spacing.lg, maxWidth: Layout.contentMaxWidth, alignSelf: 'center', width: '100%' },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
   statsRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md, flexWrap: 'wrap' },
@@ -489,7 +488,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.sm, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm },
   detailsItem: { ...Typography.body, color: colors.text.secondary, width: '45%' },
   iconBtn: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-    emptyText: { ...Typography.body, color: colors.text.muted },
     modalForm: { padding: Spacing.lg, maxHeight: 420 },
   modalError: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), ...Typography.body, margin: Spacing.md, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, color: colors.danger, ...Semibold },
   inputLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },

@@ -57,7 +57,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mutedText: { ...Typography.body, color: colors.text.muted },
   successText: { ...Typography.body, color: colors.success },
   reviewScroll: { maxHeight: 230 },
-  reviewRow: { paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  reviewRow: { paddingVertical: Spacing.md, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   reviewDescription: { ...Typography.body, color: colors.text.primary, ...Semibold },
   reviewAction: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.208) },
  primaryCaptionStrong: { ...Typography.caption, color: colors.primary },

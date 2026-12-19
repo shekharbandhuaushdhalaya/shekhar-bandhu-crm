@@ -52,7 +52,7 @@ export const createMrpPlanStyles = (colors: typeof LightColors) =>
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: Spacing.xs,
+    paddingVertical: Spacing.md,
   },
   screenStack: { gap: Spacing.xxl },
   headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },

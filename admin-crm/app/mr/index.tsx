@@ -235,7 +235,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   hello: { ...Typography.h1, color: colors.text.primary },
   sub: { ...Typography.body, color: colors.text.secondary },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.md },
   rowIcon: {
     width: 34,
     height: 34,

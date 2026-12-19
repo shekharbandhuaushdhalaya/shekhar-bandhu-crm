@@ -344,7 +344,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
               },
   suggestionRow: {
                         paddingHorizontal: Spacing.md,
-                        paddingVertical: Spacing.sm,
+                        paddingVertical: Spacing.md,
                         borderBottomWidth: 1,
                         borderBottomColor: colors.border,
                       },
@@ -354,7 +354,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   samplePickerRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   addedSamples: { gap: Spacing.sm, marginTop: Spacing.md },
   mutedCaptionSm: { ...Typography.caption, color: colors.text.muted },
-  addedSampleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
+  addedSampleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, borderRadius: Radius.sm },
   addedSampleName: { ...Typography.body, ...Semibold, color: colors.text.primary, flex: 1 },
   qtyControls: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   qtyButton: { width: 24, height: 24, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },

@@ -204,6 +204,14 @@ Never invent a fifth style, and never show several toasts for one action.
   second name for one body. It is gone; a surface that wants the uppercase label treatment says so in its
   own style (`textTransform: 'uppercase'` plus tracking), which is where `TableHeader` keeps it. The
   scale test now fails on any two roles that render identically.
+- A column-label row is `TableHeader`, and it now carries the two things that kept a screen building its own:
+  a per-column inset (`columnStyle`) and sorting (`onPress` with `sortDirection`, rendered as a pressable label
+  with the arrow). The MRP plan, the RBAC permission matrix and both accounting tables pass row chrome and
+  per-column widths into it; `DataTable` marks a column `sortable` and takes `sortField`, `sortDirection` and
+  `onSort`, which retired the audit log's `renderTableHeader`. `hand-table-chrome` now also catches the shape —
+  a `<View style={styles.*tableHead*}>` wrapping two or more `<Text>` — so the next hand-built header fails on
+  the commit that adds it. A label strip over a form's inputs is not a table header: it is `columnLabelRow`,
+  with no background rule and no column widths, because the inputs beneath it own the geometry.
 - The type scale is two weights. Manrope 700 carries the display roles; Inter 500 carries every text role,
   including `caption`, which used to be 600. Hierarchy comes from size, colour and
   letter-spacing, so an 11-point label no longer outranks the 14-point sentence beneath it.
@@ -216,6 +224,16 @@ Never invent a fifth style, and never show several toasts for one action.
   `off-scale-spacing` counts literals above 6px that fall outside the scale, and it is at zero: pick a step, or
   change the scale, but do not type a number. Print CSS lengths (`gap: 12px`, `margin: 10mm` in a template) are
   not spacing and are not counted.
+- The scale is a ladder, not a licence: two of its steps carry the vertical rhythm. A row in a table or list is
+  `md` (12); the gap between page sections is `xl` (24). `row-density-drift` counts a row whose `paddingVertical`
+  is anything else, and it is at zero across the 30 row styles that carry one — the ledger lines, the purchase
+  item rows, the MRP rows, the RBAC matrix rows and the audit rows all sat at 4, 8 or 16 and now sit at 12.
+  Three exemptions, each stated at the definition rather than inferred from the value: a row that is
+  deliberately tighter says so in its name (`compactRow`, `compactEventRow`, `compactCockpitLine`); a row that
+  declares a `minHeight` is already sized, so its padding is decoration; and a name that says it is not a list
+  row (`*MetaRow`, `*SummaryRow`, `*FooterRow`, `*Cell`, `*Banner`, `*Chip`, `*GridItem`) is left alone, because
+  12 there loosens a definition list rather than aligning it. Printed forms (`bmrReportStyles`, `coaStyles`)
+  are skipped: the page sets their rhythm.
 - `bespoke-stat-card` is at **0**: no module keeps a bordered figure card of its own. The last five families
   went in one pass — the trial balance, the balance sheet and the GST books shared `statCard` in
   `accountingStyles`, the payments screen and the credit-notes screen each had their own, and the raw-materials

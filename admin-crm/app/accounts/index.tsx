@@ -187,7 +187,7 @@ export default function AccountsHome() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, minHeight: TOUCH_TARGET },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, minHeight: TOUCH_TARGET },
   rowIcon: {
     width: 32,
     height: 32,

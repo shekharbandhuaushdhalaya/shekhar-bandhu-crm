@@ -40,7 +40,7 @@ export const createAccountingStyles = (colors: typeof LightColors) => StyleSheet
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.lg,
-    paddingVertical: Spacing.sm,
+    paddingVertical: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },

@@ -467,7 +467,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formGroup: {
     marginBottom: Spacing.xxl,
   },
-  label: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -520,7 +519,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: Spacing.xxl,
   },
   errorText: { ...Typography.body, color: colors.danger, ...Semibold, flex: 1 },
-  footerText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xl, ...Medium },
   logoBadge: {
                   width: 140,
                   height: 140,

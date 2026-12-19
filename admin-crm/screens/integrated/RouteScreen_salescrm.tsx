@@ -472,7 +472,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dateText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
   resolutionBox: { padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, marginTop: Spacing.sm },
   iconBtn: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-    emptyText: { ...Typography.body, color: colors.text.muted },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
   tableHeader: { flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.xs },
   th: { ...Typography.caption, color: colors.text.muted },
@@ -507,8 +506,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   targetActions: { flexDirection: 'row', gap: Spacing.md, alignItems: 'center' },
   targetAmount: { ...Typography.body, ...Semibold, color: colors.primary },
   loadingMoreText: { ...Typography.body, color: colors.text.secondary, textAlign: 'center', padding: Spacing.lg },
-    itemRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
-      primaryText: { ...Typography.body, color: colors.text.primary },
     
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderTopWidth: 1, borderTopColor: colors.border },
   metaRowFirst: { borderTopWidth: 0 },

@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../utils/api';
 import type { Customer, Customer360, LostSalesReport, OrderMarginRow, SalesActionCenter, SalesCollectionsReport } from '../../utils/api';
 import { useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Spacing, Typography, Semibold } from '../../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError, WorkspaceBreadcrumbs } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useToast } from '../../utils/ToastContext';
@@ -221,5 +221,4 @@ const makeStyles = (c: typeof LightColors) => StyleSheet.create({
   rowB: { ...Typography.caption, color: c.text.secondary, marginTop: 3 },
   toolbarRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md, flexWrap: 'wrap' },
   rowFill: { flex: 1 },
-  input: { minHeight: 44, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: c.border, borderRadius: Radius.md, color: c.text.primary, backgroundColor: c.bg.card, maxWidth: 440 },
 });

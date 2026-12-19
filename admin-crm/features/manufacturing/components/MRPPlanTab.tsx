@@ -10,6 +10,7 @@ import { Spacing, Typography, withAlpha, Semibold } from '../../../constants/the
 import { MrpResponse, MrpSuggestion } from '../../../utils/api/types';
 import { createMrpPlanStyles } from './mrpPlanStyles';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { TableHeader } from '../../../components/TableHeader';
 
 interface MRPPlanTabProps {
   mrpData: MrpResponse | null;
@@ -94,15 +95,19 @@ export default function MRPPlanTab({
           <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.fullWidth} contentContainerStyle={{ minWidth: '100%' }}>
             <View style={styles.tableMinWidth}>
               {/* Table Header */}
-              <View style={[styles.tableHeader, { backgroundColor: colors.bg.primary, borderBottomColor: colors.border }]}>
-                <Text style={[styles.th, { flex: 2.5, paddingRight: Spacing.sm }]}>Raw material</Text>
-                <Text style={[styles.th, { flex: 1.3, textAlign: 'right', paddingHorizontal: Spacing.sm }]}>Prod need</Text>
-                <Text style={[styles.th, { flex: 1.3, textAlign: 'right', paddingHorizontal: Spacing.sm }]}>Avail stock</Text>
-                <Text style={[styles.th, { flex: 1.3, textAlign: 'right', paddingHorizontal: Spacing.sm }]}>Safety stock</Text>
-                <Text style={[styles.th, { flex: 1.8, textAlign: 'right', paddingHorizontal: Spacing.sm }]}>Suggested purchase</Text>
-                <Text style={[styles.th, { flex: 1.5, paddingLeft: Spacing.xl, paddingRight: Spacing.sm }]}>Preferred vendor</Text>
-                <Text style={[styles.th, { flex: 2.3, textAlign: 'center' }]}>Actions</Text>
-              </View>
+              <TableHeader
+                style={styles.tableHeader}
+                textStyle={styles.th}
+                columns={[
+                  { key: 'material', title: 'Raw material', flex: 2.5, columnStyle: { paddingLeft: 0 } },
+                  { key: 'need', title: 'Prod need', flex: 1.3, align: 'right' },
+                  { key: 'avail', title: 'Avail stock', flex: 1.3, align: 'right' },
+                  { key: 'safety', title: 'Safety stock', flex: 1.3, align: 'right' },
+                  { key: 'suggested', title: 'Suggested purchase', flex: 1.8, align: 'right' },
+                  { key: 'vendor', title: 'Preferred vendor', flex: 1.5, columnStyle: { paddingLeft: Spacing.xl } },
+                  { key: 'actions', title: 'Actions', flex: 2.3, align: 'center', columnStyle: { paddingHorizontal: 0 } },
+                ]}
+              />
 
               {/* Table Rows */}
               {suggestions.map((item: MrpSuggestion, idx: number) => {

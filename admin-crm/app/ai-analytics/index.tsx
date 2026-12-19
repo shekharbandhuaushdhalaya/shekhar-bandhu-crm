@@ -272,28 +272,6 @@ export default function AiAnalyticsPage() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
-  header: {
-    paddingHorizontal: Spacing.xxl,
-    paddingVertical: Spacing.md,
-    backgroundColor: colors.bg.card,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  },
-  aiIconBadge: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  headerSubtitle: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
-  keyConfigBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
-  keyConfigBtnText: { ...Typography.body, ...Semibold, color: colors.primary },
-
-  keyCard: { margin: Spacing.xxl, padding: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
-  keyCardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  keyCardSubtitle: { ...Typography.body, color: colors.text.muted, marginTop: Spacing.xs },
-  keyInput: { ...Typography.body, flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
-  keySaveBtn: { paddingHorizontal: Spacing.lg, minHeight: 44, backgroundColor: colors.primary, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center' },
-  keySaveBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
 
   metricDictionaryToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
  metricDictionaryToggleText: { ...Typography.caption, color: colors.primary },
@@ -314,7 +292,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   
   dataContainer: { marginTop: Spacing.md, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: withAlpha(colors.border, 0.376) },
   dataTitle: { ...Typography.caption, color: colors.primary, marginBottom: Spacing.xs },
-  dataRow: { paddingVertical: Spacing.xs },
+  dataRow: { paddingVertical: Spacing.md },
   dataRowText: { ...Typography.caption, color: colors.text.muted },
 
   bottomBar: { padding: Spacing.lg, backgroundColor: colors.bg.card, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: Spacing.md },

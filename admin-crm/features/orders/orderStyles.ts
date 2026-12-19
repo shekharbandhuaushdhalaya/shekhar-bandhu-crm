@@ -22,7 +22,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   courierInfoText: { ...Typography.body, color: colors.text.primary, marginVertical: Spacing.xs },
 
   itemsBox: { backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.sm, marginBottom: Spacing.xs },
-  itemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs },
+  itemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.md },
   itemNameText: { ...Typography.body, color: colors.text.primary, flex: 1 },
   itemQtyPriceText: { ...Typography.body, color: colors.text.secondary, marginLeft: Spacing.sm },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, marginTop: Spacing.sm, paddingTop: Spacing.sm },

@@ -30,7 +30,7 @@ export const createStageModalStyles = (colors: typeof LightColors) => StyleSheet
    saPicker: { marginTop: Spacing.sm, marginBottom: Spacing.md, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border },
    saPickerTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
    saPickerScroll: { maxHeight: 200 },
-   saPickerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border },
+   saPickerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.md, paddingHorizontal: Spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border },
    saPickerName: { ...Typography.body, ...Semibold, color: colors.text.primary },
    saPickerSize: { ...Typography.caption, color: colors.text.muted },
    saPickerEmpty: { ...Typography.body, color: colors.text.muted, padding: Spacing.sm },
@@ -78,7 +78,7 @@ export const createStageModalStyles = (colors: typeof LightColors) => StyleSheet
 
    saHistory: { marginTop: Spacing.md, padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
    saHistoryTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
-   saHistoryRow: { paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
+   saHistoryRow: { paddingVertical: Spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
    saHistoryName: { ...Typography.body, ...Semibold, color: colors.text.primary },
    saHistoryItems: { ...Typography.caption, color: colors.text.secondary },
    saVerifiedText: { ...Typography.caption, color: colors.success, marginTop: Spacing.xs },

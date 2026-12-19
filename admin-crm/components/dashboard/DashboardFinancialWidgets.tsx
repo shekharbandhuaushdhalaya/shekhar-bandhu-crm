@@ -18,7 +18,6 @@ const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleShee
   legend: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.lg, marginTop: Spacing.xs },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   legendDot: { width: 10, height: 10, borderRadius: Radius.sm },
-  legendVal: { ...Typography.body, color: colors.text.primary, ...Semibold, marginTop: Spacing.xs },
 });
 
 export function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] }) {

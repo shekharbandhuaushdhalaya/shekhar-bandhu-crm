@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
+import { TableHeader } from '../../components/TableHeader';
 import { Money } from '../../components/Money';
 import { DataTable, Column } from '../../components/DataTable';
 import { useDetailTableStyles } from '../../components/DetailTable';
@@ -74,12 +75,17 @@ export function ReconciliationView({ from, to }: { from?: string; to?: string })
           </Text>
         </View>
 
-        <View style={styles.tableHead}>
-          <Text style={[styles.tableHeadCell, styles.flexDouble]}>Measure</Text>
-          <Text style={[styles.tableHeadCell, styles.measureCell]}>Ledger</Text>
-          <Text style={[styles.tableHeadCell, styles.measureCell]}>Documents</Text>
-          <Text style={[styles.tableHeadCell, styles.measureCell]}>Delta</Text>
-        </View>
+        <TableHeader
+          style={styles.tableHead}
+          textStyle={styles.tableHeadCell}
+          cellStyle={{ paddingHorizontal: 0 }}
+          columns={[
+            { key: 'measure', title: 'Measure', flex: 2 },
+            { key: 'ledger', title: 'Ledger', width: 120, align: 'right' },
+            { key: 'documents', title: 'Documents', width: 120, align: 'right' },
+            { key: 'delta', title: 'Delta', width: 120, align: 'right' },
+          ]}
+        />
 
         {MEASURES.map(key => {
           const row = measure(key);

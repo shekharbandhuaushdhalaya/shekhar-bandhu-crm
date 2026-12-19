@@ -19,6 +19,8 @@ export interface Column<T> {
   hideOnMobile?: boolean;
   /** Hidden below 1100px so a tablet keeps the columns that carry the decision. */
   priority?: 'primary' | 'secondary';
+  /** The header cell becomes the control that changes the order. */
+  sortable?: boolean;
 }
 
 interface DataTableProps<T> {
@@ -37,6 +39,9 @@ interface DataTableProps<T> {
   onRowPress?: (item: T) => void;
   rowStyle?: ViewStyle | ((item: T) => ViewStyle);
   headerStyle?: ViewStyle;
+  sortField?: string;
+  sortDirection?: 'asc' | 'desc';
+  onSort?: (key: string) => void;
   headerTextStyle?: TextStyle;
   containerStyle?: ViewStyle;
   
@@ -67,6 +72,9 @@ function DataTableInner<T>({
   rowStyle,
   headerStyle,
   headerTextStyle,
+  sortField,
+  sortDirection,
+  onSort,
   containerStyle,
   onLoadMore,
   isLoadingMore = false,
@@ -91,12 +99,12 @@ function DataTableInner<T>({
 
   const renderHeader = useCallback(() => {
     if (useCardLayout) return null;
-    return renderTableHeader ? (
-    <View style={styles.customHeader}>{renderTableHeader()}</View>
-  ) : (
-    <TableHeader columns={visibleColumns} style={headerStyle} textStyle={headerTextStyle} />
-  );
-  }, [visibleColumns, styles, headerStyle, headerTextStyle, renderTableHeader, useCardLayout]);
+    if (renderTableHeader) return <View style={styles.customHeader}>{renderTableHeader()}</View>;
+    const headerColumns = visibleColumns.map(column => (column.sortable && onSort
+      ? { ...column, onPress: () => onSort(column.key), sortDirection: sortField === column.key ? sortDirection ?? null : null }
+      : column));
+    return <TableHeader columns={headerColumns} style={headerStyle} textStyle={headerTextStyle} />;
+  }, [visibleColumns, styles, headerStyle, headerTextStyle, renderTableHeader, useCardLayout, onSort, sortField, sortDirection]);
 
   const renderRow = useCallback(({ item, index }: { item: T; index: number }) => {
     if (renderTableRow && !useCardLayout) {
@@ -320,22 +328,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   scrollEmbedded: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   scrollContent: { minWidth: '100%' },
   minWidthFill: { flex: 1 },
-  paginationContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
-    borderTopWidth: 1,
-  },
-  pageBtn: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.sm,
-    borderWidth: 1,
-  },
 });

@@ -392,11 +392,63 @@ const RULES = {
     count: (t, file) => (file.endsWith('constants/theme.ts') ? 0 : (t.match(/fontSize:\s*(?:2[4-9]|[3-9]\d)\b/g) || []).length),
     skip: f => f.endsWith('constants/theme.ts'),
   },
+  // A row in a table or list is one height. The value drifted between 8, 12 and 16 as each
+  // screen decided again, and that unevenness is what a reader sees before they can name it.
+  // The role is Spacing.md; a row that is deliberately tighter says `compact` in its name, so
+  // the exception is visible at the definition rather than inferred from the value.
+  'row-density-drift': {
+    message: 'A row is Spacing.md (12) tall; a row that is tighter says `compact` (or `grid`, `chip`, `banner`) in its name.',
+    extensions: ['.ts', '.tsx'],
+    // A printed form is laid out to fit a page, not to match the app's list rhythm.
+    skip: f => /(bmrReport|coa)Styles\.ts$/.test(f),
+    count: t => sheetEntries(t).filter(({ key, body }) => {
+      if (!/row|item|line|entry|tile/i.test(key)) return false;
+      // The name has to say what the shape is. A label/value pair, a card footer, a form cell
+      // and a stats strip are not rows in a list, and 12 there would loosen a definition list
+      // rather than align it.
+      if (/compact|dense|grid|matrix|chip|pill|badge|banner|control|button|empty|meta|info|summary|stats|footer|cell|preview|error/i.test(key)) return false;
+      // A row that declares its own height is already sized; padding there is decoration.
+      if (/minHeight/.test(body)) return false;
+      const pad = body.match(/paddingVertical:\s*Spacing\.(\w+)/);
+      return !!pad && pad[1] !== 'md';
+    }).length,
+  },
+  // The same gap one level out: `dead-style-key` reads sheets that a screen imports, and a sheet
+  // written inline in the screen itself has no importer to attribute through. Here the file is
+  // its own importer, so a key nothing in the file mentions is dead on the spot.
+  'inline-dead-style-key': {
+    message: 'Delete the style key: nothing in this file reads it.',
+    extensions: ['.ts', '.tsx'],
+    count: (t, rel) => {
+      if (rel.endsWith('Styles.ts') || /styles\[/.test(t)) return 0;
+      const keys = sheetEntries(t).map(e => e.key);
+      if (keys.length === 0) return 0;
+      const range = sheetRange(t);
+      // Strip the sheet itself, not everything after it: a sheet declared above its component
+      // would otherwise delete the very JSX that reads it and report every key dead.
+      const rest = range ? t.slice(0, range[0]) + t.slice(range[1]) : t;
+      return keys.filter(k => !new RegExp(`\\.${k}\\b`).test(rest) && !new RegExp(`\\b${k}\\b`).test(rest.replace(/\/\*[\s\S]*?\*\//g, ''))).length;
+    },
+  },
   // Dense-table chrome belongs to components/DetailTable.tsx. A local
   // tableCellContainer/tableBodyRow copy is how nine sheets drifted apart.
   'hand-table-chrome': {
-    message: 'Use <DetailRow>/<DetailCell>/<DetailHeaderCell> from components/DetailTable.tsx.',
-    count: t => (t.match(/styles\.(tableCellContainer|tableHeaderCellContainer|tableBodyRow|tableHeaderCell)\b/g) || []).length,
+    message: 'Use <TableHeader> for a column-label row, and <DetailRow>/<DetailCell>/<DetailHeaderCell> from components/DetailTable.tsx.',
+    count: t => {
+      const named = (t.match(/styles\.(tableCellContainer|tableHeaderCellContainer|tableBodyRow|tableHeaderCell)\b/g) || []).length;
+      // The four names above only catch a table built from DetailTable's parts. A header row
+      // written as a View wrapping two or more Text labels is the same mistake under a local
+      // name, and it is the one that kept reappearing (rbac, mrp plan, bom, formulation).
+      // Passing row chrome into <TableHeader style={...}> is not a hit: that is a prop, not a wrapper.
+      const lines = t.split('\n');
+      let built = 0;
+      lines.forEach((line, i) => {
+        if (!/<View[^>]*style=\{styles\.(?:tableHead|tableHeader|thCell|thRow|colHeader|headerCell)\w*\}/i.test(line)) return;
+        const window = lines.slice(i + 1, i + 9).join('\n');
+        if ((window.match(/<Text\b/g) || []).length >= 2) built++;
+      });
+      return named + built;
+    },
   },
   // A search box takes its accessible name from accessibilityLabel; the placeholder is a
   // hint, and a hint read as a name is announced as "Search by batch number, edit text".
@@ -595,6 +647,54 @@ const RULES = {
 // marks a key live as soon as any other module happens to use that word.
 const STYLE_KEY_INDEX = new Map();
 
+// The sheet's own keys, at depth 1, whatever the indentation. A `^\s{2}key: {` pattern missed
+// every sheet that nests its body one level deeper (rbacStyles, purchaseStyles, formStyles and
+// three others), so a rule reading it saw a smaller file than the one that ships.
+function sheetRange(text) {
+  const at = text.indexOf('StyleSheet.create(');
+  if (at === -1) return null;
+  const open = text.indexOf('{', at);
+  if (open === -1) return null;
+  let depth = 0;
+  for (let p = open; p < text.length; p++) {
+    if (text[p] === '{') depth++;
+    else if (text[p] === '}') {
+      depth--;
+      if (depth === 0) return [at, p + 1];
+    }
+  }
+  return null;
+}
+
+function sheetEntries(text) {
+  const at = text.indexOf('StyleSheet.create(');
+  if (at === -1) return [];
+  const open = text.indexOf('{', at);
+  if (open === -1) return [];
+  const entries = [];
+  let depth = 0;
+  let key = null;
+  let bodyStart = -1;
+  for (let p = open; p < text.length; p++) {
+    const ch = text[p];
+    if (ch === '{') {
+      depth++;
+      if (depth === 2 && key === null) {
+        const m = text.slice(Math.max(open, p - 96), p).match(/([A-Za-z0-9_]+)\s*:\s*$/);
+        if (m) { key = m[1]; bodyStart = p + 1; }
+      }
+    } else if (ch === '}') {
+      depth--;
+      if (depth === 1 && key !== null) {
+        entries.push({ key, body: text.slice(bodyStart, p) });
+        key = null;
+      }
+      if (depth === 0) break;
+    }
+  }
+  return entries;
+}
+
 function styleSheetKeys(text) {
   const start = text.indexOf('StyleSheet.create(');
   if (start === -1) return [];
@@ -672,6 +772,9 @@ function measure() {
     const text = fs.readFileSync(file, 'utf8');
     for (const [rule, def] of Object.entries(RULES)) {
       if (!(def.extensions || ['.tsx']).some(ext => rel.endsWith(ext))) continue;
+      // `skip` was declared by three rules and never consulted, so a rule that named an exempt
+      // file still counted it. Read it here, once, for every rule.
+      if (def.skip && def.skip(rel)) continue;
       const n = def.count(text, rel) - (PRIMITIVE_ALLOWANCE[rule]?.[rel] ?? 0);
       if (n > 0) result[rule][rel] = n;
     }

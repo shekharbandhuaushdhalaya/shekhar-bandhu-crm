@@ -1,7 +1,9 @@
 import { AppText as Text } from './AppText';
+import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import React from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { DimensionValue, StyleProp, StyleSheet, TextStyle, View, ViewStyle } from 'react-native';
-import { useStyles } from '../utils/themeContext';
+import { useStyles, useTheme } from '../utils/themeContext';
 import { LightColors, Spacing, Typography } from '../constants/theme';
 
 export interface TableHeaderColumn {
@@ -11,6 +13,11 @@ export interface TableHeaderColumn {
   width?: DimensionValue;
   minWidth?: number;
   align?: 'left' | 'center' | 'right';
+  /** A column whose inset differs from the table's, so its label sits over its cells. */
+  columnStyle?: StyleProp<ViewStyle>;
+  /** Set on a sortable column: the header becomes the control that changes the order. */
+  onPress?: () => void;
+  sortDirection?: 'asc' | 'desc' | null;
 }
 
 const alignment = {
@@ -37,6 +44,7 @@ export function TableHeader({
   cellStyle?: StyleProp<ViewStyle>;
 }) {
   const styles = useStyles(createStyles);
+  const { colors } = useTheme();
   return (
     <View style={[styles.row, style]}>
       {columns.map((column) => {
@@ -47,12 +55,32 @@ export function TableHeader({
             style={[
               styles.cell,
               cellStyle,
+              column.columnStyle,
               column.flex ? { flex: column.flex } : { width: column.width },
               column.minWidth ? { minWidth: column.minWidth } : null,
               { alignItems: align.alignItems },
             ]}
           >
-            <Text style={[styles.label, textStyle, { textAlign: align.textAlign }]}>{column.title}</Text>
+            {column.onPress ? (
+              <TouchableOpacity
+                style={[styles.sortControl, { justifyContent: align.alignItems === 'flex-end' ? 'flex-end' : align.alignItems === 'center' ? 'center' : 'flex-start' }]}
+                onPress={column.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={`Sort by ${column.title}`}
+              >
+                <Text style={[styles.label, textStyle, { textAlign: align.textAlign }]}>{column.title}</Text>
+                {column.sortDirection ? (
+                  <Ionicons
+                    name={column.sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'}
+                    size={10}
+                    color={colors.primary}
+                    style={styles.sortArrow}
+                  />
+                ) : null}
+              </TouchableOpacity>
+            ) : (
+              <Text style={[styles.label, textStyle, { textAlign: align.textAlign }]}>{column.title}</Text>
+            )}
           </View>
         );
       })}
@@ -73,4 +101,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Column titles are labels, not data: uppercase at caption size, muted, with enough
   // tracking to separate the words. The rows below carry the ink.
   label: { ...Typography.caption, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
+  sortControl: { flexDirection: 'row', alignItems: 'center' },
+  sortArrow: { marginLeft: Spacing.xs },
 });
