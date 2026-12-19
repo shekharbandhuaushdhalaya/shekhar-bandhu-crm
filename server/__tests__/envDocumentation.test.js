@@ -25,13 +25,23 @@ const READ_PATTERNS = [
   /readFlag\(\s*[A-Za-z_$][\w$]*\s*,\s*['"]([A-Z0-9_]+)['"]\s*\)/g,
 ];
 
+// A fourth way: a helper that takes the whole env object and reads it with a dot
+// (utils/restoreSafety.js does this so a test can pass its own env). Scoped to the
+// running service, because the one-off scripts under scripts/ each read a per-run
+// confirmation literal that belongs in the script, not in a deployment file.
+const ENV_OBJECT_PATTERN = /\benv\??\.([A-Z][A-Z0-9_]{3,})\b/g;
+
 function usedVariables() {
   const used = new Map();
   for (const file of listJsFiles(SERVER_ROOT)) {
     const text = fs.readFileSync(file, 'utf8');
-    for (const pattern of READ_PATTERNS) {
+    const relative = path.relative(SERVER_ROOT, file);
+    const patterns = relative.startsWith('scripts' + path.sep)
+      ? READ_PATTERNS
+      : [...READ_PATTERNS, ENV_OBJECT_PATTERN];
+    for (const pattern of patterns) {
       for (const match of text.matchAll(pattern)) {
-        if (!used.has(match[1])) used.set(match[1], path.relative(SERVER_ROOT, file));
+        if (!used.has(match[1])) used.set(match[1], relative);
       }
     }
   }

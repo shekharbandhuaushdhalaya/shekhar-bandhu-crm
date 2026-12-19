@@ -97,3 +97,31 @@ Never set the restore confirmation flags in a general application environment or
 ## Implementation status
 
 The repository provides backup creation, SHA-256 sidecar generation, integrity verification, guarded restore scripts, and an opt-in local retention-pruning command for verified archives. Scheduling, off-site replication, provider-side retention, backup-age alert delivery, and routine restore drills remain deployment responsibilities and are not claimed as configured.
+
+## Dependency and vulnerability review
+
+Dependabot version updates are switched off (`.github/dependabot.yml` sets
+`open-pull-requests-limit: 0` for every ecosystem). Dependabot *security* updates are
+also off; that is a repository setting under Settings → Code security, not a file in the
+repo, so it cannot be reviewed here.
+
+Two things replace them:
+
+- `.github/workflows/security-audit.yml` runs `npm audit --audit-level=high` for
+  `server/` and `admin-crm/` on every push and pull request, and weekly on a schedule
+  (Mondays 06:00 UTC). A high or critical advisory fails the job.
+- A manual review once a month. Open the Security → Dependabot alerts tab, read every
+  high and critical advisory, and either upgrade the package in a dedicated pull request
+  or record here why it does not apply. Do the same for
+  `npm audit` output on both workspaces if the workflow has been red for more than a
+  week.
+
+Upgrades are deliberately not automatic: this project pins a working set, and an
+unreviewed bump to Expo, Mongoose or Express has broken the build before. A dependency
+change is a normal pull request that must pass the same gates as any other.
+
+Record each review in the table below so the next person can see when it last happened.
+
+| Date | Reviewer | Advisories found | Action taken |
+| --- | --- | --- | --- |
+| _(none recorded yet)_ | | | |

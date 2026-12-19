@@ -5,6 +5,11 @@ on:
     branches: [main, "work/**", "project/**", "refactor/**", "audit/**", "perf/**", "fix/**", "feat/**"]
   push:
     branches: [main, "work/**", "project/**", "refactor/**", "audit/**", "perf/**", "fix/**", "feat/**"]
+  # Dependabot version updates are switched off, so a vulnerability that lands in a
+  # dependency nobody is editing is only found by a scheduled run. Weekly, and the
+  # audit step fails the job on high or critical.
+  schedule:
+    - cron: "0 6 * * 1"
   workflow_dispatch:
 
 permissions:

@@ -4,14 +4,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppModal } from '../../components/AppModal';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
-import { Money } from '../../components/Money';
 import { FormField } from '../../components/FormField';
+import { SearchableSelect } from '../../components/SearchableSelect';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { Spacing } from '../../constants/theme';
 import { api, Product, SampleItem } from '../../utils/api';
 import { unwrapList } from '../../utils/api/core';
-import {  } from '../../utils/format';
+import { formatMoneyCompact } from '../../utils/format';
 import { rowKey } from '../../utils/listKey';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createStyles } from './salesCrmModalStyles';
@@ -117,10 +117,14 @@ export function SampleModal({
           <View key={rowKey(item, idx)} style={styles.itemField}>
             <View style={styles.itemRow}>
               <View style={styles.flex2}>
-                <TextInput
-                  style={[styles.input, { marginBottom: 0 }]}
-                  value={item.productName}
-                  onChangeText={value => {
+                <SearchableSelect
+                  options={productResults.slice(0, 8).map(p => ({
+                    value: p._id,
+                    label: p.name,
+                    sublabel: `MRP: ${formatMoneyCompact(p.price)} | ${p.size || 'N/A'}`,
+                  }))}
+                  query={item.productName}
+                  onQueryChange={value => {
                     patchItem(idx, { productName: value, productId: undefined, mrp: 0, size: undefined });
                     if (value.length >= 2) {
                       api.getProducts(value)
@@ -131,28 +135,19 @@ export function SampleModal({
                       setProductDropdownIdx(null);
                     }
                   }}
+                  onSelect={option => {
+                    const chosen = productResults.find(p => p._id === option.value);
+                    if (chosen) patchItem(idx, { productName: chosen.name, productId: chosen._id, mrp: chosen.price, size: chosen.size });
+                    setProductResults([]);
+                    setProductDropdownIdx(null);
+                  }}
+                  open={productDropdownIdx === idx}
+                  onToggleOpen={open => setProductDropdownIdx(open ? idx : null)}
                   placeholder="Search product..."
+                  emptyTitle="No products matched that search"
+                  maxHeight={240}
                   accessibilityLabel="Search products"
-                  placeholderTextColor={colors.text.muted}
                 />
-                {productDropdownIdx === idx && productResults.length > 0 && (
-                  <View style={styles.productDropdown}>
-                    {productResults.slice(0, 8).map(p => (
-                      <TouchableOpacity
-                        key={p._id}
-                        style={styles.productOption}
-                        onPress={() => {
-                          patchItem(idx, { productName: p.name, productId: p._id, mrp: p.price, size: p.size });
-                          setProductResults([]);
-                          setProductDropdownIdx(null);
-                        }}
-                      >
-                        <Text style={styles.primaryText}>{p.name}</Text>
-                        <Text style={styles.mutedEyebrow}>MRP: <Money value={p.price} compact /> | {p.size || 'N/A'}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                )}
               </View>
               <TextInput
                 style={[styles.input, { flex: 0.6, marginBottom: 0 }]}

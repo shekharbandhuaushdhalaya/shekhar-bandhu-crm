@@ -1640,3 +1640,61 @@ report, and returns brackets.notDue plus per-row bracket/daysOverdue. ageDays ke
 
 Bracket edges are now defined once; the portal keeps its own names and its own scoped read.
 
+
+---
+
+## Baseline N0 (2026-12-10, `origin/main` @ `593934f7`)
+
+Re-measured at the start of N0, because the baseline above was taken at `39ade392` and
+several numbers have moved since. Every value here comes from the command beside it.
+
+| Measure | Value | Command |
+|---|---|---|
+| Mongoose models | 118 | `ls server/models/*.js \| wc -l` |
+| Free-text unit fields on models | 14 | `grep -rnE "^\s*(unit\|uom\|formulationBasisUnit\|baseUnit)[A-Za-z]*: *\{ *type: *String" server/models \| wc -l` |
+| Models already carrying `uomId`/`baseQty` | 2 | `grep -rlE "uomId\|baseQty" server/models \| wc -l` |
+| Models keeping their own approval fields | 15 | `grep -rlE "approvalStatus\|approvedBy" server/models \| wc -l` |
+| Route/service files using `decisionService` | 12 | `grep -rl decisionService server/routes server/services \| wc -l` |
+| Unbounded list reads | 0 | `server/__tests__/unboundedReadBaseline.json` |
+| Unbounded totals reads | 4 | same file |
+| UI conformance, non-zero rules | 0 | `node admin-crm/scripts/ui-conformance.cjs` |
+| Living documents at `docs/*.md` | 25 | `ls docs/*.md \| wc -l` |
+| Client test files | 63 | `ls admin-crm/tests/*.test.cjs \| wc -l` |
+| Consent records / files | 0 | `grep -rli consent server/models server/routes \| wc -l` |
+| DLT template files | 0 | `grep -rli "dlt\|templateId" server/models server/services \| wc -l` |
+
+Client reference counts by route name — files under `admin-crm` mentioning each, all zero
+except the one screen that exists:
+
+| Route | Files | Route | Files |
+|---|---|---|---|
+| `stocktakes` | 0 | `retention-samples` | 0 |
+| `general-expenses` | 0 | `sample-conversions` | 0 |
+| `debit-notes` | 0 | `mr-incentives` | 0 |
+| `eway-bills` | 0 | `loyalty-schemes` | 0 |
+| `recurring-invoices` | 0 | `drip-campaigns` | 0 |
+| `tally` | 0 | `drug-licenses` | 1 |
+
+### Where this baseline disagrees with the brief
+
+The brief carried figures from an earlier tip. These are the differences, measured, so the
+workstreams plan against reality:
+
+- **Unbounded reads: 4, not 156.** W44–W60 fixed the list reads; the ratchet now allows
+  0 list and 4 totals. Any workstream that treats 156 as the starting point will
+  over-scope. The ratchet may only fall from 4.
+- **README says 393 suites, not 317.** The typed count was replaced by a generated block
+  in W61; `scripts/update-readme-counts.js --check` fails if it drifts.
+- **Client tests: 63 files, not 372.** 372 was a test-case count at the time; the files
+  now discover themselves and report 394 cases.
+- **Models with their own approval fields: 15, not 16.** One model stopped writing
+  `approvedBy` since the brief was written. N3 should re-derive its list from the command
+  rather than from the brief.
+- **`decisionService` call sites: 12, not 14.** Same cause.
+
+### Reading of "keep docs/ under 35 files"
+
+`docs/*.md` is 25. `docs/archive/` and `docs/pilots/` are excluded: the archive exists so
+superseded documents do not count against the living set, and the pilots are one file per
+workstream by design (23 today). Counting them would make the cap and the pilot
+requirement contradict each other.

@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Bold, Semibold } from '../../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Semibold } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
@@ -21,10 +21,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tableInputBtnText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   tableRowSubtotal: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   
-  rowDropdown: { position: 'absolute', top: 40, left: 0, right: 0, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, zIndex: 3000, ...Shadows.floating },
-  rowDropdownItem: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowDropdownItemText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  rowDropdownItemSubtext: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
 
   rowGstDropdown: { position: 'absolute', top: 40, left: 0, right: 0, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, zIndex: 3000, ...Shadows.floating },
   rowGstDropdownItem: { padding: Spacing.sm, alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border },
@@ -35,7 +31,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailTableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   detailTableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314), paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, alignItems: 'center' },
   detailTableCell: { ...Typography.bodySm, color: colors.text.primary },
-  dropdownScroll: { maxHeight: 180 },
     printTable: { width: '100%', minWidth: 1050, minHeight: 220 },
   colNarrow: { width: 36 },
   colUnit: { width: 110, position: 'relative', justifyContent: 'center' },
@@ -66,9 +61,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  colNarrow44Center: { ...Typography.caption, width: 44, color: colors.text.muted, textAlign: 'center' },
  colWide75Center: { ...Typography.caption, width: 75, color: colors.text.muted, textAlign: 'center' },
  colWide120Right: { ...Typography.caption, width: 120, color: colors.text.muted, textAlign: 'right' },
-  suggestionEmptyBox: { padding: Spacing.md },
-  suggestionEmptyText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center' },
-  suggestionAddText: { ...Typography.caption, color: colors.primary, textAlign: 'center', ...Bold },
   unitBadge: { position: 'absolute', right: 5, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 0.5, borderColor: withAlpha(colors.primary, 0.188) },
   lineTotalCell: { width: 120, justifyContent: 'center', alignItems: 'flex-end', paddingRight: Spacing.xs },
   removeLineButton: { width: 36, height: 36, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' },
