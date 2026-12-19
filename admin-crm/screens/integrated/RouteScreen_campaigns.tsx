@@ -4,12 +4,22 @@ import { AppText as Text } from '../../components/AppText';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
+import { FilterDropdown, type FilterOption } from '../../components/FilterDropdown';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PLATFORM_LABELS } from '../../features/campaigns/campaignHelpers';
+
+const STATUS_OPTIONS: FilterOption[] = [
+  { id: '', label: 'All statuses' },
+  { id: 'draft', label: 'Draft' },
+  { id: 'running', label: 'Running' },
+  { id: 'paused', label: 'Paused' },
+  { id: 'completed', label: 'Completed' },
+  { id: 'cancelled', label: 'Cancelled' },
+];
 import type { Campaign } from '../../utils/api';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, withAlpha, Semibold } from '../../constants/theme';
-import { View, ScrollView, ActivityIndicator, RefreshControl, Pressable, Platform, Switch, Image } from 'react-native';
+import { View, ScrollView, ActivityIndicator, RefreshControl, Platform, Switch, Image } from 'react-native';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { useStyles } from '../../utils/themeContext';
 import { createStyles } from '../../features/campaigns/campaignStyles';
@@ -18,6 +28,7 @@ import { SOCIAL_PLATFORMS, CONNECTED_SOCIAL_PLATFORMS } from '../../constants/so
 import type { SocialPlatformId } from '../../constants/socialBrand';
 import { useCampaignsWorkspace } from '../../features/campaigns/useCampaignsWorkspace';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { Screen } from '../../components/Screen';
 
 export default function CampaignsScreen() {
   const {
@@ -74,13 +85,13 @@ export default function CampaignsScreen() {
     return (
       <View style={styles.loadingContainer}>
         <WorkspaceLoading />
-        <Text style={styles.loadingText}>Loading Campaigns...</Text>
+        <Text style={styles.loadingText}>Loading campaigns...</Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       {loadError && campaigns.length === 0 ? <WorkspaceError message={loadError} onRetry={fetchCampaigns} /> : loadError ? <View style={styles.loadErrorBox}><Text accessibilityRole="alert" style={styles.dangerText}>{loadError}</Text><WorkspaceButton label="Retry" onPress={fetchCampaigns} variant="secondary" /></View> : null}
       {/* Stats Bar */}
@@ -107,56 +118,21 @@ export default function CampaignsScreen() {
           totalCount={totalCampaigns}
           searchPlaceholder="Search campaigns..."
           primaryAction={perm.can('campaign:create') ? {
-            label: 'New Campaign',
+            label: 'New campaign',
             icon: 'add',
             onPress: openCreateModal
           } : undefined}
           renderFilters={() => (
-            <View style={styles.statusDropdownAnchor}>
-              <Pressable
-                onPress={() => setIsStatusDropdownOpen(!isStatusDropdownOpen)}
-                style={styles.statusDropdownTrigger}
-              >
-                <Text style={styles.mutedCaption}>
-                  {statusFilter ? statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1) : 'All Statuses'}
-                </Text>
-                <Ionicons name={isStatusDropdownOpen ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.secondary} />
-              </Pressable>
-
-              {isStatusDropdownOpen && (
-                <View style={styles.statusDropdownPanel}>
-                  {[
-                    { label: 'All Statuses', val: '' },
-                    { label: 'Draft', val: 'draft' },
-                    { label: 'Running', val: 'running' },
-                    { label: 'Paused', val: 'paused' },
-                    { label: 'Completed', val: 'completed' },
-                    { label: 'Cancelled', val: 'cancelled' },
-                  ].map(item => (
-                    <Pressable
-                      key={item.val}
-                      onPress={() => {
-                        setStatusFilter(item.val);
-                        setIsStatusDropdownOpen(false);
-                      }}
-                      style={({ pressed }) => ({
-                        paddingHorizontal: Spacing.md,
-                        paddingVertical: Spacing.sm,
-                        backgroundColor: statusFilter === item.val
-                          ? colors.primaryLight
-                          : (pressed ? colors.bg.secondary : colors.bg.card),
-                        borderBottomWidth: 1,
-                        borderBottomColor: withAlpha(colors.border, 0.251),
-                      })}
-                    >
-                      <Text style={[styles.filterLabel, statusFilter === item.val && styles.filterLabelActive]}>
-                        {item.label}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-            </View>
+            <FilterDropdown
+              label={statusFilter ? statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1) : 'All statuses'}
+              open={isStatusDropdownOpen}
+              onToggle={() => setIsStatusDropdownOpen(!isStatusDropdownOpen)}
+              options={STATUS_OPTIONS}
+              selectedId={statusFilter}
+              onSelect={value => { setStatusFilter(value); setIsStatusDropdownOpen(false); }}
+              accessibilityLabel="Filter by status"
+              width={180}
+            />
           )}
         />
       </View>
@@ -268,7 +244,7 @@ export default function CampaignsScreen() {
               <View style={styles.feedCardMetrics}>
                 <View style={styles.feedMetricItem}>
                   <Text style={styles.feedMetricValue}>{post.metrics.reach}</Text>
-                  <Text style={styles.feedMetricLabel}>Est. Reach</Text>
+                  <Text style={styles.feedMetricLabel}>Est. reach</Text>
                 </View>
                 <View style={styles.feedMetricItem}>
                   <Text style={styles.feedMetricValue}>{post.metrics.clicks}</Text>
@@ -295,7 +271,7 @@ export default function CampaignsScreen() {
       <AppModal
         visible={isModalOpen}
         onClose={handleCloseModal}
-        title={editingId ? 'Edit Campaign' : 'New Campaign'}
+        title={editingId ? 'Edit campaign' : 'New campaign'}
         size="xl"
         scrollable={false}
         bodyStyle={{ flex: 1 }}
@@ -314,7 +290,7 @@ export default function CampaignsScreen() {
       
         <View style={styles.modalSplit}>
           <ScrollView style={[styles.modalForm, { flex: 1, borderRightWidth: Platform.OS === 'web' ? 1 : 0, borderRightColor: colors.border }]}>
-            <FormField label="Campaign Name" required>
+            <FormField label="Campaign name" required>
               <TextInput placeholder="e.g. Monsoon Offer 2026" placeholderTextColor={colors.text.muted} value={form.name} onChangeText={v => setForm(p => ({ ...p, name: v }))} />
             </FormField>
             <Text style={styles.inputLabel}>Platform</Text>
@@ -327,21 +303,21 @@ export default function CampaignsScreen() {
             </View>
             <View style={styles.formRow}>
               <View style={styles.flexFill}>
-                <Text style={styles.inputLabel}>Start Date</Text>
+                <Text style={styles.inputLabel}>Start date</Text>
                 <CustomDatePicker value={form.startDate} onChange={v => setForm(p => ({ ...p, startDate: v }))} placeholder="YYYY-MM-DD" />
               </View>
               <View style={styles.flexFill}>
-                <Text style={styles.inputLabel}>End Date</Text>
+                <Text style={styles.inputLabel}>End date</Text>
                 <CustomDatePicker value={form.endDate} onChange={v => setForm(p => ({ ...p, endDate: v }))} placeholder="YYYY-MM-DD" />
               </View>
             </View>
             <FormField label="Budget (₹)">
               <TextInput placeholder="0" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={form.budget} onChangeText={v => setForm(p => ({ ...p, budget: v }))} />
             </FormField>
-            <FormField label="Target Audience">
+            <FormField label="Target audience">
               <TextInput placeholder="e.g. Doctors in Patna, age 30-50" placeholderTextColor={colors.text.muted} value={form.targetAudience} onChangeText={v => setForm(p => ({ ...p, targetAudience: v }))} />
             </FormField>
-            <FormField label="Content / Message">
+            <FormField label="Content / message">
               <TextInput style={styles.multilineInput}placeholder="Campaign message, offer details..." placeholderTextColor={colors.text.muted} multiline value={form.content} onChangeText={v => setForm(p => ({ ...p, content: v }))} />
             </FormField>
             <FormField label="Notes">
@@ -351,7 +327,7 @@ export default function CampaignsScreen() {
             {form.platform === 'social_media' && (
               <View style={styles.publishPanel}>
                 <View style={styles.publishRow}>
-                  <Text style={styles.bodyStrongText}>Publish directly to connected social pages?</Text>
+                  <Text style={styles.bodySmStrong}>Publish directly to connected social pages?</Text>
                   <Switch
                     value={publishSocialNow}
                     onValueChange={setPublishSocialNow}
@@ -362,7 +338,7 @@ export default function CampaignsScreen() {
               
                 {publishSocialNow && (
                   <>
-                    <Text style={styles.inputLabel}>Social Platforms</Text>
+                    <Text style={styles.inputLabel}>Social platforms</Text>
                     <View style={[styles.platformSelectorRow, { marginBottom: Spacing.md, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }]}>
                       {(['facebook', 'instagram', 'linkedin', 'whatsapp'] as const).map(id => {
                         const acc = { id, ...SOCIAL_PLATFORMS[id], connected: CONNECTED_SOCIAL_PLATFORMS[id] };
@@ -386,7 +362,7 @@ export default function CampaignsScreen() {
                       })}
                     </View>
 
-                    <FormField label="Banner / Graphic URL">
+                    <FormField label="Banner / graphic URL">
                       <TextInput 
                     
                         placeholder="Attach image URL..." 
@@ -426,11 +402,11 @@ export default function CampaignsScreen() {
               <DetailRow label="Period" value={`${formatDate(detailCampaign.startDate)} — ${formatDate(detailCampaign.endDate)}`} />
               <DetailRow label="Budget" value={formatCurrency(detailCampaign.budget)} />
               <DetailRow label="Spent" value={formatCurrency(detailCampaign.spent)} />
-              {detailCampaign.targetAudience ? <DetailRow label="Target Audience" value={detailCampaign.targetAudience} /> : null}
+              {detailCampaign.targetAudience ? <DetailRow label="Target audience" value={detailCampaign.targetAudience} /> : null}
               {detailCampaign.content ? <DetailRow label="Content" value={detailCampaign.content} /> : null}
               {detailCampaign.notes ? <DetailRow label="Notes" value={detailCampaign.notes} /> : null}
-              {detailCampaign.createdBy ? <DetailRow label="Created By" value={detailCampaign.createdBy.name} /> : null}
-              {detailCampaign.launchedAt ? <DetailRow label="Launched At" value={formatDate(detailCampaign.launchedAt)} /> : null}
+              {detailCampaign.createdBy ? <DetailRow label="Created by" value={detailCampaign.createdBy.name} /> : null}
+              {detailCampaign.launchedAt ? <DetailRow label="Launched at" value={formatDate(detailCampaign.launchedAt)} /> : null}
 
               <Text style={styles.detailSectionTitle}>Analytics</Text>
               <View style={styles.analyticsGrid}>
@@ -453,14 +429,14 @@ export default function CampaignsScreen() {
                 <WorkspaceButton label="Edit" onPress={() => { const c = detailCampaign; setDetailCampaign(null); openEditModal(c); }} variant="primary" color={colors.warning} />
               )}
               {perm.can('campaign:delete') && (
-                <WorkspaceButton label="Delete" onPress={() => { handleDelete(detailCampaign._id, detailCampaign.name); setDetailCampaign(null); }} variant="primary" color={colors.danger} />
+                <WorkspaceButton label="Delete" onPress={() => { handleDelete(detailCampaign._id, detailCampaign.name); setDetailCampaign(null); }} variant="danger" />
               )}
               <WorkspaceButton label="Close" onPress={() => setDetailCampaign(null)} variant="secondary" />
             </View>
           </>
         )}
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 

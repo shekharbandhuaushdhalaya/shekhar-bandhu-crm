@@ -38,6 +38,9 @@ import type {
   PharmacopoeiaEntry,
   PharmacopoeiaImportResult,
   ProductQualitySpecification,
+  DrugLicence,
+  DrugLicenceInput,
+  DrugLicenceUpdate,
   ProductRecall,
   BomStageInput,
   QualitySpecificationInput,
@@ -308,6 +311,18 @@ export async function getBMRReport(this: ApiClient, id: string): Promise<BMRRepo
 export async function getQualitySpecifications(this: ApiClient, productId?: string): Promise<ProductQualitySpecification[]> {
   const q = productId ? `?productId=${encodeURIComponent(productId)}` : '';
   const res = await this.request(`${API_BASE}/manufacturing/quality-specifications${q}`); return res.json();
+}
+
+export async function getDrugLicences(this: ApiClient): Promise<DrugLicence[]> {
+  const res = await this.request(`${API_BASE}/drug-licenses`); return res.json();
+}
+
+export async function createDrugLicence(this: ApiClient, data: DrugLicenceInput): Promise<DrugLicence> {
+  const res = await this.request(`${API_BASE}/drug-licenses`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('drug-licence-create') }, body: JSON.stringify(data) }); return res.json();
+}
+
+export async function updateDrugLicence(this: ApiClient, id: string, data: DrugLicenceUpdate): Promise<DrugLicence> {
+  const res = await this.request(`${API_BASE}/drug-licenses/${id}`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`drug-licence-update-${id}`) }, body: JSON.stringify(data) }); return res.json();
 }
 
 export async function createQualitySpecification(this: ApiClient, data: QualitySpecificationInput): Promise<ProductQualitySpecification> {
@@ -605,6 +620,9 @@ declare module '../client' {
     traceBatch(batchNo: string): Promise<TraceResult>;
     getBatchLifecycleCockpit(id: string): Promise<BatchLifecycleCockpit>;
     getBMRReport(id: string): Promise<BMRReport>;
+    getDrugLicences(): Promise<DrugLicence[]>;
+    createDrugLicence(data: DrugLicenceInput): Promise<DrugLicence>;
+    updateDrugLicence(id: string, data: DrugLicenceUpdate): Promise<DrugLicence>;
     getQualitySpecifications(productId?: string): Promise<ProductQualitySpecification[]>;
     createQualitySpecification(data: QualitySpecificationInput): Promise<ProductQualitySpecification>;
     approveQualitySpecification(id: string): Promise<ProductQualitySpecification>;
@@ -685,6 +703,9 @@ export const manufacturingMethods = {
   traceBatch,
   getBatchLifecycleCockpit,
   getBMRReport,
+  getDrugLicences,
+  createDrugLicence,
+  updateDrugLicence,
   getQualitySpecifications,
   createQualitySpecification,
   approveQualitySpecification,

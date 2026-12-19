@@ -159,7 +159,7 @@ router.patch('/:batchId/pack-serialisation/:packId/revoke', authorize('manufactu
     const updated = await SerializedPack.findOneAndUpdate(
       { _id: req.params.packId, batchId: req.params.batchId, status: 'active' },
       { $set: { status: 'revoked', revokedAt: new Date(), revokedBy: userId, revocationReason: reason } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) return res.status(409).json({ error: 'Active pack serial not found or already revoked', code: 'PACK_REVOCATION_CONFLICT' });
     req.io?.emit('mfg_pack_serial_revoked', { batchId: String(updated.batchId), serial: updated.serial, revokedAt: updated.revokedAt });

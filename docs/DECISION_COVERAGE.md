@@ -251,6 +251,71 @@ from the vendor, and without the owner becoming a systems administrator.
 1. **Decision engine** (Decision, DecisionPolicy, DecisionLog, inbox API, inbox UI, mobile
    approval). Migrate the twelve existing approval fields onto it. Nothing else on this
    page is possible without it.
+
+   *Step 3g, done:* the disposal workflow closes the loop. `POST /api/decisions/:id/dispose`
+   carries out an approved `stock_disposal` through `services/stockDisposal.js`: the lot, the
+   ledger row and the decision's `execution` block are written in one transaction, the movement
+   is referenced as `DISPOSAL:<decisionId>`, and the decision log gets an `executed` entry.
+   Refused: pending or auto-approved decisions (a ceiling does not approve a write-off), a
+   second execution, another decision type, a lot that has gone, and more boxes than the lot
+   holds. Admin-crm `app/approval-centre/write-offs.tsx` lists both halves — waiting, and
+   approved-but-still-on-the-books.
+
+   *Step 3f, done:* auto-approve is auditable. The auto-approved signature now hashes the real
+   decision id, the log names the policy, the ceiling and the approvers it skipped, settled
+   decisions are visible to anyone with `decision:view`, and
+   `GET /api/decisions/auto-approved/summary` reports what crossed a ceiling in a window.
+
+   *Step 3e, done:* reconciliation on a schedule. The read-only drift report now runs nightly
+   per firm, every pass is recorded in `ReconciliationRun`, and drift raises one
+   `reconciliation` decision naming the counts and a sample of the discrepancies. History at
+   `GET /api/inventory/reconciliation/runs`, on demand at `POST /run`.
+
+   *Step 3d, done:* payment run. Vendor bills falling due inside a horizon are batched by
+   vendor into one `payment_run` decision, so a run is approved before it is late and the
+   policy bands price the approval by the size of the run.
+
+   *Step 3c, done:* reorder. Materials and products at or under their own reorder point raise a
+   `reorder` decision with the shortfall and a suggested order quantity. Stock is read from the
+   lots, which also fixed the low-stock alert and the reorder endpoint — both compared a legacy
+   aggregate against a field that does not exist on `Product`.
+
+   *Step 3b, done:* dunning. Overdue sale invoices past a grace period raise a `dunning`
+   decision in the same ageing bands as the report, and an invoice that moves into a worse
+   band is asked about again. Rules now carry their own config schema, so adding a rule does
+   not widen a shared one.
+
+   *Step 3a, done:* rules automation starts with the expiry watch — lots inside the warning
+   window raise a `stock_disposal` request instead of a notification nobody owns. Rules live in
+   `AutomationRule`, run daily per firm through the job queue, and can be run by hand.
+
+   *Step 2, done:* the policy console's server contract. Bands must meet end to end with an
+   open top, approver roles must exist, one policy may be active per subject, delegations are
+   accepted and honoured, and `GET /policies/effective` answers what a policy would do with an
+   amount before anyone relies on it.
+
+   *Step 1d, done:* purchase orders go through the engine too. Creating one raises the
+   request, so a draft is what the queue already shows; approving from the order screen or
+   the inbox settles both, and a rejection cancels the order because the workflow has no
+   rejection state. Vendor qualification stays in the route: it is a domain rule, not a
+   question of who may approve.
+
+   *Step 1c, done:* supplier returns go through the engine too. The return and its decision
+   are created in one transaction, reviewing from either screen settles both, and the queue
+   lists a migrated return once. Their bands are role-based only: a return carries a quantity
+   but no price, because the credit note is raised afterwards.
+
+   *Step 1b, done:* purchase requisitions now go through the engine. Submitting raises a
+   `purchase_requisition` decision carrying the estimate; approving in the requisition
+   screen and approving in the inbox both write the decision, and the outcome is mirrored
+   onto the requisition so the paperwork and the authority cannot disagree. The queue lists
+   a migrated requisition once, as its decision.
+
+   *Step 1a, done:* the engine's own write path is now safe to migrate onto. `decide()`
+   was read-then-save, so two approvers pressing Approve together both succeeded and both
+   wrote a signature; it is one conditional update guarded on the state it read, and the
+   loser gets a 409. A policy that cannot be resolved no longer switches the four-eyes
+   rule off, and the inbox API returns the service's 403/404/409 instead of a 500.
 2. **Policy console** — the owner edits bands, approvers, escalation and delegation.
 3. **Rules automation** — FEFO, dunning, payment run, reorder, auto-approve bands.
 4. **Exception dashboard** — the owner's home screen, driven by the same engine.

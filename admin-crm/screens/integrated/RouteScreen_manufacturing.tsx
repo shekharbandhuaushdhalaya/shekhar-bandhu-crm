@@ -35,6 +35,7 @@ import { useBatchTrace } from '../../features/manufacturing/useBatchTrace';
 import ManufacturingTabContent from '../../features/manufacturing/components/ManufacturingTabContent';
 
 import { isIntegerQty } from '../../features/manufacturing/manufacturingHelpers';
+import { Screen } from '../../components/Screen';
 // Which datasets each tab needs. Module-level so the loader hooks can depend on
 // it: rebuilt inline it changed identity every render and defeated every useCallback.
 const TAB_DATA_REQUIREMENTS: Record<string, string[]> = {
@@ -499,11 +500,11 @@ export default function ManufacturingScreen() {
   });
 
   if (loading) {
-    return <View style={styles.screen} />;
+    return <Screen />;
   }
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       {((TAB_DATA_REQUIREMENTS[activeTab] || []).filter((key: string) => datasetErrors[key])).map((key: string) => <WorkspaceError key={key} message={datasetErrors[key]} onRetry={() => { loadedRef.current.delete(key); fetchDataset(key); }} />)}
       <WorkspaceTabs
@@ -526,14 +527,14 @@ export default function ManufacturingScreen() {
         />
         <WorkspaceButton label="Trace" onPress={handleTrace} variant="secondary" icon="search-outline" disabled={!traceBatchNo.trim()} />
 
-        <WorkspaceButton label="Define Material" icon="add-circle-outline" onPress={() => setMaterialModalVisible(true)} />
+        <WorkspaceButton label="Define material" icon="add-circle-outline" onPress={() => setMaterialModalVisible(true)} />
 
         <TouchableOpacity
           style={styles.libraryButton}
           onPress={() => setPharmacopoeiaModalVisible(true)}
         >
           <Ionicons name="book-outline" size={15} color={colors.success} style={styles.marginRightXs} />
-          <Text style={styles.libraryButtonText}> Ayurvedic Library</Text>
+          <Text style={styles.libraryButtonText}> Ayurvedic library</Text>
         </TouchableOpacity>
       </View>
 
@@ -569,7 +570,7 @@ export default function ManufacturingScreen() {
         handleConfirmDeleteMaterial={handleConfirmDeleteMaterial}
       />
 
-    </View>
+    </Screen>
   );
 }
 

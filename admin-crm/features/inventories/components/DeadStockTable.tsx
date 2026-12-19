@@ -5,7 +5,6 @@ import { EmptyState, WorkspaceError } from '../../../components/WorkspacePrimiti
 import { Money } from '../../../components/Money';
 import { DetailCell, DetailRow, DetailText, useDetailTableStyles } from '../../../components/DetailTable';
 import { Semibold } from '../../../constants/theme';
-import { formatMoneyAuto } from '../../../utils/format';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import type { DeadStockItem } from '../../../utils/api';
@@ -70,7 +69,7 @@ export function DeadStockTable({ items, error, loading, refreshing, hasMore, loa
           },
           {
             key: 'qty',
-            title: 'Qty (Boxes)',
+            title: 'Qty (boxes)',
             flex: 1.2,
             align: 'right',
             render: (item: DeadStockItem) => (
@@ -79,7 +78,7 @@ export function DeadStockTable({ items, error, loading, refreshing, hasMore, loa
           },
           {
             key: 'stockValue',
-            title: 'Stock Value (₹)',
+            title: 'Stock value (₹)',
             flex: 1.5,
             align: 'right',
             render: (item: DeadStockItem) => (
@@ -88,7 +87,7 @@ export function DeadStockTable({ items, error, loading, refreshing, hasMore, loa
           },
           {
             key: 'inactiveDays',
-            title: 'Inactive Days',
+            title: 'Inactive days',
             flex: 1.2,
             align: 'right',
             render: (item: DeadStockItem) => (
@@ -111,7 +110,7 @@ export function DeadStockTable({ items, error, loading, refreshing, hasMore, loa
               </DetailCell>
               <DetailCell style={styles.deadStockValueCell}>
                 <Text style={styles.deadStockSummaryValue}>
-                  {formatMoneyAuto(items.reduce((s, a) => s + a.stockValue, 0))}
+                  <Money value={items.reduce((s, a) => s + a.stockValue, 0)} compact />
                 </Text>
               </DetailCell>
               <DetailCell style={styles.deadStockTailCell} last />

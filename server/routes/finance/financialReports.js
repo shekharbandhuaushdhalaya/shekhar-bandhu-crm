@@ -53,6 +53,7 @@ router.get('/net-sales-reconciliation', authorize('report:view'), async (req, re
     const [invoices, creditNotes, returns] = await Promise.all([
       Invoice.find({ type: 'sale', isFinalized: true, status: { $nin: ['Cancelled', 'cancelled'] }, date: dateFilter })
         .select('type isFinalized status currency amount').limit(limit).lean(),
+      // unbounded-ok: $in over this page's invoice ids
       CreditNote.find({ type: 'credit_note', partyType: 'Customer', status: 'finalized', date: dateFilter })
         .select('type partyType status invoiceId totalAmount').limit(limit).lean(),
       SalesReturn.find({ status: 'posted', postedAt: dateFilter })
@@ -71,6 +72,7 @@ router.get('/net-sales-reconciliation', authorize('report:view'), async (req, re
     ])];
     const returnNoteIds = [...new Set(returns.map(item => item.creditNoteId).filter(Boolean).map(String))];
     const [linkedInvoices, returnCreditNotes, cumulative] = await Promise.all([
+      // unbounded-ok: $in over the invoice ids of the returns and notes in this report range.
       linkedIds.length ? Invoice.find({ _id: { $in: linkedIds } }).select('type isFinalized status currency amount').lean() : [],
       returnNoteIds.length ? CreditNote.find({ _id: { $in: returnNoteIds } }).select('type partyType status invoiceId totalAmount').lean() : [],
       linkedIds.length ? CreditNote.aggregate([
@@ -135,13 +137,17 @@ router.get('/sales-fulfillment-reconciliation', authorize('report:view'), async 
       });
     }
 
-    const challans = await Challan.find({ invoiceId: { $in: invoiceIds } }).select('_id invoiceId').lean();
+    // unbounded-ok: $in over the invoice ids of this page
+const challans = await Challan.find({ invoiceId: { $in: invoiceIds } }).select('_id invoiceId').lean();
     const invoiceByChallan = new Map(challans.map(challan => [String(challan._id), String(challan.invoiceId)]));
     const challanIds = challans.map(challan => challan._id);
     const linkedDocumentFilter = { $or: [{ invoiceId: { $in: invoiceIds } }, { challanId: { $in: challanIds } }] };
     const [dispatches, payments, returns, creditNotes] = await Promise.all([
+      // unbounded-ok: $in over this page's invoice and challan ids
       Dispatch.find(linkedDocumentFilter).lean(),
+      // unbounded-ok: $in over this page's invoice ids
       Payment.find({ type: 'receive', status: 'active', 'allocations.invoiceId': { $in: invoiceIds } }).lean(),
+      // unbounded-ok: $in over this page's invoice and challan ids
       SalesReturn.find({ ...linkedDocumentFilter, status: 'posted' }).lean(),
       CreditNote.find({
         invoiceId: { $in: invoiceIds }, partyType: 'Customer',

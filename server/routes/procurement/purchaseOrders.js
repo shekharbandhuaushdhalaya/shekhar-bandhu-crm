@@ -1,4 +1,5 @@
 const express = require('express');
+const { applyProductStockDelta } = require('../../services/productStockService');
 const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const PurchaseOrder = require('../../models/PurchaseOrder');
@@ -32,6 +33,9 @@ const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const supplierReturnApproval = require('../../services/supplierReturnApproval');
+const purchaseOrderApproval = require('../../services/purchaseOrderApproval');
+const decisionService = require('../../services/decisionService');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
@@ -55,6 +59,9 @@ const poSchemas = {
     decision: z.string().optional(),
     reviewNotes: z.string().optional(),
     rejectionReason: z.string().optional(),
+  }).passthrough().default({}),
+  purchaseOrderApprove: z.object({
+    comment: z.string().max(2000).optional(),
   }).passthrough().default({}),
   supplierReturnDispatch: z.object({ dispatchRef: z.string().optional() }).passthrough().default({}),
   supplierReturnResolve: z.object({
@@ -222,6 +229,11 @@ router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchem
         requisition.status = 'converted';
         requisition.purchaseOrderId = created._id;
         await requisition.save({ session });
+        await purchaseOrderApproval.openDecision({
+          purchaseOrder: created,
+          user: { id: req.user?.id || req.user?._id, name: req.user?.name || 'System' },
+          session,
+        });
         return created;
       });
       req.io?.emit('po_updated', { type: 'created', id: po._id });
@@ -272,17 +284,64 @@ router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchem
       totalAmount: Number((subtotal + taxAmount).toFixed(2)), status: 'draft', notes,
       createdBy: req.user?.name || 'System', createdByUserId: req.user?.id || null
     });
+    await purchaseOrderApproval.openDecision({
+      purchaseOrder: po,
+      user: { id: req.user?.id || req.user?._id, name: req.user?.name || 'System' },
+    });
     req.io?.emit('po_updated', { type: 'created', id: po._id });
     res.status(201).json(po);
   } catch (err) { res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to complete the purchase order operation'), ...(err.code ? { code: err.code } : {}) }); }
 });
 
 
-router.patch('/:id/approve', authorize('vendor:edit'), idempotency, async (req, res) => {
+// Qualification is a domain rule, not a question of authority: it runs before the engine is
+// asked who may approve, and on both the engine path and the legacy one.
+async function assertVendorQualified(po, session = null) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  for (const item of (po.items || []).filter(line => line.rawMaterialId)) {
+    const query = VendorQualification.findOne({
+      vendorId: po.vendorId, qualificationStatus: 'approved',
+      verifiedByUserId: { $ne: null }, verifiedAt: { $ne: null },
+      nextAuditDue: { $gte: today }, rawMaterialIds: item.rawMaterialId
+    });
+    if (session) query.session(session);
+    const qualified = await query.lean();
+    if (!qualified) throw Object.assign(
+      new Error('Vendor has no current approved qualification for raw material ' + item.name),
+      { statusCode: 409, code: 'VENDOR_MATERIAL_NOT_QUALIFIED', rawMaterialId: item.rawMaterialId }
+    );
+  }
+}
+
+router.patch('/:id/approve', authorize('vendor:edit'), idempotency, validate(poSchemas.purchaseOrderApprove), async (req, res) => {
   try {
     const approverId = req.user?.id || req.user?._id;
     if (!approverId) return res.status(403).json({ error: 'Authenticated approver identity is required' });
     const approverName = req.user?.name || req.user?.email || 'Approver';
+
+    const existing = await PurchaseOrder.findById(req.params.id).lean();
+    if (!existing) throw Object.assign(new Error('Purchase Order not found'), { statusCode: 404 });
+    if (existing.status !== 'draft') throw Object.assign(new Error('Only draft purchase orders can be approved'), { statusCode: 409, code: 'PO_APPROVAL_CONFLICT' });
+    if (existing.decisionId) {
+      await assertVendorQualified(existing);
+      const made = await decisionService.decide({
+        decisionId: existing.decisionId,
+        actor: { id: approverId, role: req.user?.role },
+        outcome: 'approve',
+        comment: String((req.body && req.body.comment) || ''),
+      });
+      if (made.status !== 'approved') {
+        // A multi-step policy: this approval moved the order on but did not settle it.
+        req.io?.emit('po_updated', { type: 'approval_step', id: existing._id });
+        return res.json({ ...existing, decisionStatus: made.status, decisionStep: made.currentStep });
+      }
+      const mirrored = await purchaseOrderApproval.mirrorOutcome({ decision: made, actor: { id: approverId, name: approverName }, outcome: 'approve' });
+      if (!mirrored) throw Object.assign(new Error('Purchase order changed while approval was being prepared; reload and review it again'), { statusCode: 409, code: 'PO_APPROVAL_CONFLICT' });
+      req.io?.emit('po_updated', { type: 'approved', id: mirrored._id });
+      return res.json(mirrored);
+    }
+
     const approvedPo = await withTransaction(async session => {
       const po = await PurchaseOrder.findById(req.params.id).session(session);
       if (!po) throw Object.assign(new Error('Purchase Order not found'), { statusCode: 404 });
@@ -290,24 +349,12 @@ router.patch('/:id/approve', authorize('vendor:edit'), idempotency, async (req, 
       if (po.createdByUserId && String(po.createdByUserId) === String(approverId)) {
         throw Object.assign(new Error('Purchase order creator cannot approve their own purchase order'), { statusCode: 403, code: 'PO_MAKER_CHECKER_REQUIRED' });
       }
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      for (const item of (po.items || []).filter(line => line.rawMaterialId)) {
-        const qualified = await VendorQualification.findOne({
-          vendorId: po.vendorId, qualificationStatus: 'approved',
-          verifiedByUserId: { $ne: null }, verifiedAt: { $ne: null },
-          nextAuditDue: { $gte: today }, rawMaterialIds: item.rawMaterialId
-        }).session(session).lean();
-        if (!qualified) throw Object.assign(
-          new Error('Vendor has no current approved qualification for raw material ' + item.name),
-          { statusCode: 409, code: 'VENDOR_MATERIAL_NOT_QUALIFIED', rawMaterialId: item.rawMaterialId }
-        );
-      }
+      await assertVendorQualified(po, session);
       const filter = { _id: po._id, status: 'draft' };
       if (po.updatedAt) filter.updatedAt = po.updatedAt;
       const updated = await PurchaseOrder.findOneAndUpdate(filter, {
         $set: { status: 'approved', approvedByUserId: approverId, approvedBy: approverName, approvedAt: new Date() }
-      }, { new: true, runValidators: true, session });
+      }, { returnDocument: 'after', runValidators: true, session });
       if (!updated) throw Object.assign(
         new Error('Purchase order changed while approval was being prepared; reload and review it again'),
         { statusCode: 409, code: 'PO_APPROVAL_CONFLICT' }
@@ -317,7 +364,7 @@ router.patch('/:id/approve', authorize('vendor:edit'), idempotency, async (req, 
     req.io?.emit('po_updated', { type: 'approved', id: approvedPo._id });
     res.json(approvedPo);
   } catch (err) {
-    res.status(err.statusCode || 500).json({ error: safeMessage(err, 'Unable to complete the purchase order operation'), ...(err.code ? { code: err.code } : {}) });
+    res.status(err.statusCode || err.status || 500).json({ error: safeMessage(err, 'Unable to complete the purchase order operation'), ...(err.code ? { code: err.code } : {}) });
   }
 });
 
@@ -439,9 +486,11 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
               ...(mfgDate ? { mfgDate } : {}), ...(expiryDate ? { expiryDate } : {})
             },
             $setOnInsert: { packing: 0, batchNo: item.batchNo, qcStatus: 'under_test' }
-          }, { new: true, upsert: true, session, setDefaultsOnInsert: true });
+          }, { returnDocument: 'after', upsert: true, session, setDefaultsOnInsert: true });
           grnItems[idx].inventoryEntryId = entry._id;
-          await Product.updateOne({ _id: product._id }, { $inc: { stockLevel: accepted } }, { session });
+          // The GRN slot carries packing 0 (unset), so the product's own packing is the only
+          // conversion available; without it the cache is left alone rather than guessed at.
+          await applyProductStockDelta({ productId: product._id, boxes: accepted, packing: product.packing, session });
           await StockLedger.create([{
             productId: product._id, warehouseId: wh._id, warehouseName: wh.name,
             type: 'IN', qtyBoxes: accepted, balanceBoxes: Number(entry.qtyBoxes || 0),
@@ -637,11 +686,16 @@ router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, 
       const reservation = await GoodsReceivedNote.findOneAndUpdate(
         { _id: grn._id, status: 'verified' },
         { $inc: { returnReservationVersion: 1 } },
-        { new: true, session }
+        { returnDocument: 'after', session }
       );
       if (!reservation) throw Object.assign(new Error('Verified GRN changed while reserving rejected quantity; reload and retry'), { statusCode: 409, code: 'SUPPLIER_RETURN_RESERVATION_CONFLICT' });
       const returnNo = await generateAtomicDocumentNumber('supplierReturnNo', 'SR', 6, session);
       const docs = await SupplierReturn.create([{ returnNo, grnId: grn._id, grnNo: grn.grnNo, poId: grn.poId, poNo: grn.poNo, vendorId: grn.vendorId, vendorName: grn.vendorName, itemIndex: b.itemIndex, returnType, sourceInventoryEntryId, sourceRawMaterialEntryId, sourceWarehouseId: grn.warehouseId, rawMaterialId: item.rawMaterialId || null, productId: item.productId || null, itemName: item.name, batchNo: item.batchNo, qty: Number(b.qty), unit: item.unit || '', reason: String(b.reason).trim(), resolutionType: b.resolutionType, status: 'pending_approval', requestedByUserId: makerId, requestedByName: makerName }], { session });
+      await supplierReturnApproval.openDecision({
+        supplierReturn: docs[0],
+        user: { id: makerId, name: makerName },
+        session,
+      });
       return docs[0];
     });
     await logAction({ action: 'SUPPLIER_RETURN_REQUESTED', description: 'Supplier return ' + record.returnNo + ' requested', details: { supplierReturnId: record._id, returnNo: record.returnNo, grnId: record.grnId, qty: record.qty, resolutionType: record.resolutionType }, req });
@@ -656,7 +710,11 @@ router.patch('/supplier-returns/:id/approve', authorize('vendor:approve'), idemp
     const record = await SupplierReturn.findById(req.params.id);
     if (!record) return res.status(404).json({ error: 'Supplier return not found' });
     if (record.status !== 'pending_approval') return res.status(409).json({ error: 'Only pending supplier returns can be reviewed' });
-    if (String(record.requestedByUserId) === String(reviewerId)) return res.status(403).json({ error: 'Requester cannot approve own supplier return', code: 'SUPPLIER_RETURN_MAKER_CHECKER_REQUIRED' });
+    // Records raised before the engine existed have no decision; they keep the original
+    // maker check, answered before the body is judged.
+    if (!record.decisionId && String(record.requestedByUserId) === String(reviewerId)) {
+      return res.status(403).json({ error: 'Requester cannot approve own supplier return', code: 'SUPPLIER_RETURN_MAKER_CHECKER_REQUIRED' });
+    }
     const decision = req.body?.decision || 'approved';
     if (!['approved', 'rejected'].includes(decision)) return res.status(400).json({ error: 'Invalid decision' });
     const reviewNotes = String(req.body?.reviewNotes || '').trim();
@@ -664,13 +722,36 @@ router.patch('/supplier-returns/:id/approve', authorize('vendor:approve'), idemp
     if (reviewNotes.length < 10 || (decision === 'rejected' && rejectionReason.length < 10)) {
       return res.status(400).json({ error: 'Substantive review notes and, when rejecting, a substantive rejection reason are required' });
     }
+    if (record.decisionId) {
+      const outcome = decision === 'rejected' ? 'reject' : 'approve';
+      const made = await decisionService.decide({
+        decisionId: record.decisionId,
+        actor: { id: reviewerId, role: req.user?.role },
+        outcome,
+        comment: decision === 'rejected' ? rejectionReason : reviewNotes,
+      });
+      if (made.status !== (outcome === 'reject' ? 'rejected' : 'approved')) {
+        // A multi-step policy: this review moved the return on but did not settle it.
+        return res.json({ ...record.toObject(), decisionStatus: made.status, decisionStep: made.currentStep });
+      }
+      const mirrored = await supplierReturnApproval.mirrorOutcome({
+        decision: made,
+        actor: { id: reviewerId, name: reviewerName },
+        outcome,
+        reason: decision === 'rejected' ? rejectionReason : reviewNotes,
+      });
+      if (!mirrored) return res.status(409).json({ error: 'Supplier return was changed by another reviewer', code: 'SUPPLIER_RETURN_REVIEW_CONFLICT' });
+      await logAction({ action: 'SUPPLIER_RETURN_REVIEWED', description: 'Supplier return ' + mirrored.returnNo + ' ' + decision, details: { supplierReturnId: mirrored._id, decision }, req });
+      req.io?.emit('supplier_return_updated', { type: decision, id: mirrored._id });
+      return res.json(mirrored);
+    }
     const reviewed = await SupplierReturn.findOneAndUpdate(
       { _id: record._id, status: 'pending_approval', requestedByUserId: { $ne: reviewerId } },
       { $set: {
         status: decision, reviewedByUserId: reviewerId, reviewedByName: reviewerName,
         reviewedAt: new Date(), reviewNotes, rejectionReason: decision === 'rejected' ? rejectionReason : ''
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!reviewed) return res.status(409).json({ error: 'Supplier return was changed by another reviewer', code: 'SUPPLIER_RETURN_REVIEW_CONFLICT' });
     await logAction({ action: 'SUPPLIER_RETURN_REVIEWED', description: 'Supplier return ' + reviewed.returnNo + ' ' + decision, details: { supplierReturnId: reviewed._id, decision }, req });
@@ -740,7 +821,7 @@ router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), idempot
         const updated = await SupplierReturn.findOneAndUpdate(
           { _id: current._id, status: 'approved' },
           { $set: { status: 'dispatched', dispatchRef: ref, dispatchedByUserId: actorId, dispatchedByName: actorName, dispatchedAt: new Date() } },
-          { new: true, runValidators: true, session }
+          { returnDocument: 'after', runValidators: true, session }
         );
         if (!updated) throw Object.assign(new Error('Supplier return changed before stock dispatch was posted'), { statusCode: 409, code: 'SUPPLIER_RETURN_DISPATCH_CONFLICT' });
         return updated;
@@ -751,7 +832,7 @@ router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), idempot
       dispatched = await SupplierReturn.findOneAndUpdate(
         filter,
         { $set: { status: 'dispatched', dispatchRef: ref, dispatchedByUserId: actorId, dispatchedByName: actorName, dispatchedAt: new Date() } },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
     }
     if (!dispatched) return res.status(409).json({ error: 'Supplier return changed before dispatch was recorded', code: 'SUPPLIER_RETURN_DISPATCH_CONFLICT' });
@@ -826,7 +907,7 @@ router.patch('/supplier-returns/:id/resolve', authorize('vendor:edit'), idempote
         const reservation = await GoodsReceivedNote.findOneAndUpdate(
           { _id: replacementGrn._id, status: 'verified' },
           { $inc: { replacementReservationVersion: 1 } },
-          { new: true, session }
+          { returnDocument: 'after', session }
         );
         if (!reservation) throw Object.assign(new Error('Replacement GRN changed before quantity could be reserved; reload and retry'), { statusCode: 409, code: 'SUPPLIER_REPLACEMENT_RESERVATION_CONFLICT' });
         const priorAllocations = await SupplierReturn.find({
@@ -840,12 +921,12 @@ router.patch('/supplier-returns/:id/resolve', authorize('vendor:edit'), idempote
           throw Object.assign(new Error('Replacement GRN accepted quantity has already been allocated to other supplier returns'), { statusCode: 409, code: 'SUPPLIER_REPLACEMENT_QTY_ALREADY_ALLOCATED' });
         }
         return SupplierReturn.findOneAndUpdate(
-          filter, { $set: set }, { new: true, runValidators: true, session }
+          filter, { $set: set }, { returnDocument: 'after', runValidators: true, session }
         );
       });
     } else {
       resolved = await SupplierReturn.findOneAndUpdate(
-        filter, { $set: set }, { new: true, runValidators: true }
+        filter, { $set: set }, { returnDocument: 'after', runValidators: true }
       );
     }
     if (!resolved) return res.status(409).json({ error: 'Supplier return changed before resolution was recorded', code: 'SUPPLIER_RETURN_RESOLUTION_CONFLICT' });

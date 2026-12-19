@@ -250,7 +250,7 @@ export function useCampaignsWorkspace() {
 
   const handleDelete = (id: string, name: string) => {
     confirm({
-      title: 'Delete Campaign',
+      title: 'Delete campaign',
       description: `Delete campaign "${name}"?`,
       destructive: true,
       iconName: 'trash',

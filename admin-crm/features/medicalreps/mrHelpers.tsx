@@ -29,7 +29,7 @@ export function MrSelector({ mrs, selectedId, onSelect, onAdd }: MrSelectorProps
   const styles = useStyles(createStyles);
   const activeMRs = mrs.filter(m => m.isActive);
   if (activeMRs.length === 0) {
-    return <EmptyState title={<>No active Medical Representatives found.</>} actionLabel="Add Representative" onAction={onAdd} />;
+    return <EmptyState title={<>No active medical representatives found.</>} actionLabel="Add representative" onAction={onAdd} />;
   }
   const groupedMRs = activeMRs.reduce((acc, m) => {
     const territory = m.territory || 'Headquarters';

@@ -244,12 +244,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
       SampleConversion.find.mockReturnValue({
         lean: jest.fn().mockResolvedValue([])
       });
-      Invoice.find.mockReturnValue({
-        lean: jest.fn().mockResolvedValue([
-          { _id: 'inv_1', amount: 10000 },
-          { _id: 'inv_2', amount: 5000 }
-        ])
-      });
+      Invoice.aggregate.mockResolvedValue([{ _id: null, totalRxRevenue: 15000, invoiceCount: 2 }]);
       MrSampleIssuance.find.mockReturnValue({
         lean: jest.fn().mockResolvedValue([
           { qty: 10, unitCost: 100 },
@@ -274,12 +269,7 @@ describe('Task 3: Sample Issuance Log, Doctor ROI & Doctor-Linked Tour Planning'
           { conversionStatus: 'converted', prescriptionOrderAmount: 25000 }
         ])
       });
-      Invoice.find.mockReturnValue({
-        select: jest.fn().mockReturnThis(),
-        lean: jest.fn().mockResolvedValue([
-          { _id: '507f1f77bcf86cd799439051', mrId: '507f1f77bcf86cd799439033', prescribingDoctorId: '507f1f77bcf86cd799439034', amount: 5000 }
-        ])
-      });
+      Invoice.aggregate.mockResolvedValue([{ _id: null, totalRxRevenue: 5000, invoiceCount: 1 }]);
       CreditNote.find.mockReturnValue({
         select: jest.fn().mockReturnThis(),
         lean: jest.fn().mockResolvedValue([])

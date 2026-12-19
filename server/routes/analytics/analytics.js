@@ -1,4 +1,5 @@
 const express = require('express');
+const { lowStockProducts } = require('../../services/productStockService');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const analyticsSchemas = {
@@ -15,7 +16,7 @@ router.get('/metric-definitions', authorize('analytics:query'), (_req, res) => {
 });
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 // Import models
-const Invoice = require('../../models/Invoice');
+const { loadMonthlyRevenue, loadRevenueByCurrency } = require('../../services/revenueAnalyticsService');
 const InventoryEntry = require('../../models/InventoryEntry');
 const Customer = require('../../models/Customer');
 const InventorySnapshot = require('../../models/InventorySnapshot');
@@ -53,29 +54,14 @@ router.get('/query', authorize('analytics:query'), async (req, res) => {
 
       const now = new Date();
       const windowStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 4, 1));
-      const sales = await Invoice.find({
-        type: 'sale',
-        isFinalized: true,
-        status: { $nin: ['Cancelled', 'cancelled'] },
-        date: { $gte: windowStart, $lt: now }
-      }).select('date amount currency').lean();
-
-      // Group by both month and currency; different currencies are never summed.
-      const monthlySales = new Map();
-      for (const invoice of sales) {
-        const invoiceDate = invoice.date ? new Date(invoice.date) : null;
-        if (!invoiceDate || !Number.isFinite(invoiceDate.getTime())) continue;
-        const currency = invoice.currency || 'UNSPECIFIED';
-        const month = invoiceDate.toISOString().slice(0, 7);
-        const key = `${month}:${currency}`;
-        const current = monthlySales.get(key) || { month, currency, revenue: 0, invoiceCount: 0 };
-        current.revenue += Number(invoice.amount) || 0;
-        current.invoiceCount += 1;
-        monthlySales.set(key, current);
-      }
-      formattedData = Array.from(monthlySales.values())
-        .sort((a, b) => a.month.localeCompare(b.month) || a.currency.localeCompare(b.currency))
-        .map(row => ({ ...row, revenue: Number(row.revenue.toFixed(2)) }));
+      // Grouped by both month and currency; different currencies are never summed.
+      const monthlySales = await loadMonthlyRevenue({ from: windowStart, to: now });
+      formattedData = monthlySales.map(row => ({
+        month: row.month,
+        currency: row.currency,
+        revenue: row.amount,
+        invoiceCount: row.invoiceCount
+      }));
 
       type = 'table';
       dbContextStr = `Finalized Sales Invoice Amount by Month and Currency: ${JSON.stringify(formattedData)}. This is invoice amount, not profit, and currencies are not converted or combined.`;
@@ -172,6 +158,7 @@ const { authenticateToken } = require('../auth/auth');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { canSeeInventoryValue } = require('../../utils/valueVisibility');
 const logger = require('../../utils/logger');
+const { loadCustomerOrderFrequency } = require('../../services/customerOrderFrequencyService');
 
 // Same role resolution and wildcard handling as the authorize() middleware, so a permission check made
 // inside a handler can never disagree with the route-level check.
@@ -216,27 +203,13 @@ router.post('/ask', authenticateToken, authorize('analytics:query'), validate(an
 
       const now = new Date();
       const windowStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
-      const invoices = await Invoice.find({
-        type: 'sale',
-        isFinalized: true,
-        status: { $nin: ['Cancelled', 'cancelled'] },
-        date: { $gte: windowStart, $lt: new Date(now.getTime() + 1) }
-      }).select('date amount currency').lean();
-      const monthly = new Map();
-      for (const invoice of invoices) {
-        const invoiceDate = invoice.date ? new Date(invoice.date) : null;
-        if (!invoiceDate || !Number.isFinite(invoiceDate.getTime())) continue;
-        const month = invoiceDate.toISOString().slice(0, 7);
-        const currency = invoice.currency || 'UNSPECIFIED';
-        const key = `${month}:${currency}`;
-        const row = monthly.get(key) || { month, currency, invoiceAmount: 0, invoiceCount: 0 };
-        row.invoiceAmount += Number(invoice.amount) || 0;
-        row.invoiceCount += 1;
-        monthly.set(key, row);
-      }
-      dataContext = Array.from(monthly.values())
-        .sort((a, b) => a.month.localeCompare(b.month) || a.currency.localeCompare(b.currency))
-        .map(row => ({ ...row, invoiceAmount: Number(row.invoiceAmount.toFixed(2)) }));
+      const monthly = await loadMonthlyRevenue({ from: windowStart, to: new Date(now.getTime() + 1) });
+      dataContext = monthly.map(row => ({
+        month: row.month,
+        currency: row.currency,
+        invoiceAmount: row.amount,
+        invoiceCount: row.invoiceCount
+      }));
       aggregateContext = { category: 'finalized_sales_invoice_amount', months: dataContext.length, currencies: [...new Set(dataContext.map(row => row.currency))] };
     } else if (isCustomerQuery) {
       const canViewCustomers = await checkUserPermission(req.user, 'customer:view') ||
@@ -585,100 +558,29 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
   }
 });
 
-// GET /api/analytics/receivables-ageing — Ageing analysis for B2B customer sales invoices
-router.get('/receivables-ageing', authorize('report:view'), async (req, res) => {
-  try {
-    const Invoice = require('../../models/Invoice');
-    const unpaidInvoices = await Invoice.find({
-      type: 'sale',
-      isFinalized: true,
-      status: { $ne: 'paid' }
-    }).sort({ date: -1 }).lean();
-
-    const now = new Date();
-    const brackets = {
-      b0_30: 0,
-      b31_60: 0,
-      b61_90: 0,
-      b90_plus: 0,
-      totalOutstanding: 0
-    };
-
-    const customerMap = {};
-
-    unpaidInvoices.forEach(inv => {
-      const outstanding = Math.max(0, (inv.amount || 0) - (inv.amountPaid || 0));
-      if (outstanding <= 0) return;
-
-      brackets.totalOutstanding += outstanding;
-
-      const baseDate = inv.dueDate ? new Date(inv.dueDate) : new Date(inv.date || inv.createdAt);
-      const diffTime = now.getTime() - baseDate.getTime();
-      const diffDays = Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
-
-      let bracket;
-      if (diffDays <= 30) {
-        brackets.b0_30 += outstanding;
-        bracket = '0-30';
-      } else if (diffDays <= 60) {
-        brackets.b31_60 += outstanding;
-        bracket = '31-60';
-      } else if (diffDays <= 90) {
-        brackets.b61_90 += outstanding;
-        bracket = '61-90';
-      } else {
-        brackets.b90_plus += outstanding;
-        bracket = '90+';
-      }
-
-      const custName = inv.customerName || 'Walk-in Customer';
-      if (!customerMap[custName]) {
-        customerMap[custName] = {
-          customerName: custName,
-          totalOutstanding: 0,
-          b0_30: 0,
-          b31_60: 0,
-          b61_90: 0,
-          b90_plus: 0,
-          invoices: []
-        };
-      }
-      customerMap[custName].totalOutstanding += outstanding;
-      if (bracket === '0-30') customerMap[custName].b0_30 += outstanding;
-      else if (bracket === '31-60') customerMap[custName].b31_60 += outstanding;
-      else if (bracket === '61-90') customerMap[custName].b61_90 += outstanding;
-      else customerMap[custName].b90_plus += outstanding;
-
-      customerMap[custName].invoices.push({
-        _id: inv._id,
-        invoiceNo: inv.invoiceNo,
-        date: inv.date,
-        dueDate: inv.dueDate || inv.date,
-        amount: inv.amount,
-        amountPaid: inv.amountPaid || 0,
-        balanceDue: outstanding,
-        daysOld: diffDays,
-        daysOverdue: diffDays,
-        bracket
-      });
-    });
-
-    res.json({
-      summary: brackets,
-      customers: Object.values(customerMap).sort((a, b) => b.totalOutstanding - a.totalOutstanding)
-    });
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
+// A second ageing report answered the same question with different rules: it
+// keyed parties by typed name, counted cancelled invoices as receivable, and
+// ignored cash visibility. /api/payments/ageing is the one the app reads and the
+// only one tested; it keys on the customer id, excludes cancelled invoices and
+// cash the caller may not see, has a "not due" bracket, and pages its result.
+//
+// The route stays as a tombstone rather than disappearing, so a caller outside
+// this repository gets a pointer instead of a 404. Delete it once nothing asks.
+//
+// GET /api/analytics/receivables-ageing — retired; use /api/payments/ageing
+router.get('/receivables-ageing', authorize('report:view'), (req, res) => {
+  res.status(410).json({
+    error: 'This ageing report has been retired',
+    code: 'AGEING_REPORT_RETIRED',
+    use: '/api/payments/ageing',
+    payables: '/api/payments/payables/ageing',
+  });
 });
 
 // GET /api/analytics/ai-insights — Proactive anomaly signals and Gemini AI executive summary
 router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
   try {
-    const Invoice = require('../../models/Invoice');
-    const Product = require('../../models/Product');
     const BatchProduction = require('../../models/BatchProduction');
-    const Order = require('../../models/Order');
     const SystemSettings = require('../../models/SystemSettings');
 
     const now = new Date();
@@ -697,25 +599,12 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
     const comparablePreviousDay = Math.min(now.getUTCDate(), previousMonthDays);
     const previousPeriodEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, comparablePreviousDay + 1));
     const currentPeriodEnd = new Date(now.getTime() + 1);
-    const salesFilter = {
-      type: 'sale',
-      isFinalized: true,
-      status: { $nin: ['Cancelled', 'cancelled'] }
-    };
-
     // Compare month-to-date with the same elapsed calendar days last month.
     // Keep currencies separate; the legacy scalar fields remain explicitly INR.
-    const [currentInvoices, lastInvoices] = canViewFinancials ? await Promise.all([
-      Invoice.find({ ...salesFilter, date: { $gte: currentMonthStart, $lt: currentPeriodEnd } }).select('amount currency date').lean(),
-      Invoice.find({ ...salesFilter, date: { $gte: previousMonthStart, $lt: previousPeriodEnd } }).select('amount currency date').lean()
-    ]) : [[], []];
-    const sumByCurrency = invoices => invoices.reduce((totals, invoice) => {
-      const currency = invoice.currency || 'UNSPECIFIED';
-      totals[currency] = (totals[currency] || 0) + (Number(invoice.amount) || 0);
-      return totals;
-    }, {});
-    const currentRevenueByCurrency = sumByCurrency(currentInvoices);
-    const lastRevenueByCurrency = sumByCurrency(lastInvoices);
+    const [currentRevenueByCurrency, lastRevenueByCurrency] = canViewFinancials ? await Promise.all([
+      loadRevenueByCurrency({ from: currentMonthStart, to: currentPeriodEnd }),
+      loadRevenueByCurrency({ from: previousMonthStart, to: previousPeriodEnd })
+    ]) : [{}, {}];
     const currencies = Array.from(new Set([
       ...Object.keys(currentRevenueByCurrency),
       ...Object.keys(lastRevenueByCurrency)
@@ -741,20 +630,15 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
     // the three reads together rather than serialising their database latency.
     const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
     const threeMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
-    const [lowStockProducts, recentBatches, pastOrders] = await Promise.all([
-      canViewInventory ? Product.find({
-        $expr: { $lte: ['$stockLevel', { $ifNull: ['$minReorder', 5] }] }
-      }).select('name sku stockLevel minReorder').lean() : Promise.resolve([]),
+    const [lowStockRows, recentBatches, pastOrders] = await Promise.all([
+      canViewInventory ? lowStockProducts() : Promise.resolve([]),
       canViewManufacturing ? BatchProduction.find({
         status: 'completed',
         createdAt: { $gte: ninetyDaysAgo }
       }).lean() : Promise.resolve([]),
-      canViewCustomers ? Order.find({
-        createdAt: { $gte: threeMonthsAgo, $lt: currentPeriodEnd },
-        status: { $nin: ['cancelled', 'Cancelled'] }
-      }).lean() : Promise.resolve([])
+      canViewCustomers ? loadCustomerOrderFrequency({ since: threeMonthsAgo, until: currentPeriodEnd, currentMonthStart }) : Promise.resolve([])
     ]);
-    const lowStockCount = canViewInventory ? lowStockProducts.length : null;
+    const lowStockCount = canViewInventory ? lowStockRows.length : null;
     const productYields = new Map();
     recentBatches.forEach(batch => {
       if (!batch.productId) return;
@@ -798,18 +682,9 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
     // Use the last three completed UTC calendar months plus current month-to-date;
     // compare customer activity by stable customer ID when available.
     const custOrdersMonthMap = {};
-    pastOrders.forEach(order => {
-      const key = order.customerId
-        ? String(order.customerId)
-        : (order.email || order.phone || order.name || '').trim().toLowerCase();
-      if (!key) return;
-      if (!custOrdersMonthMap[key]) {
-        custOrdersMonthMap[key] = { name: order.name || 'Customer', currentMonth: 0, pastTotal: 0 };
-      }
-      const orderDate = new Date(order.createdAt);
-      if (orderDate >= currentMonthStart) custOrdersMonthMap[key].currentMonth++;
-      else custOrdersMonthMap[key].pastTotal++;
-    });
+    for (const row of pastOrders) {
+      custOrdersMonthMap[row.key] = { name: row.name || 'Customer', currentMonth: row.currentMonth, pastTotal: row.pastTotal };
+    }
 
     const droppedCustomers = [];
     Object.values(custOrdersMonthMap).forEach(customer => {
@@ -859,7 +734,7 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
         },
         lowStockProductsCount: lowStockCount,
         lowStockMetricsAvailable: canViewInventory,
-        lowStockProducts: lowStockProducts.map(product => ({
+        lowStockProducts: lowStockRows.map(product => ({
           name: product.name,
           stock: product.stockLevel,
           minReorder: product.minReorder ?? 5

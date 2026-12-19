@@ -6,6 +6,15 @@ jest.mock('../models/SupplierReturn');
 jest.mock('../utils/documentCounter', () => ({ generateAtomicDocumentNumber: jest.fn().mockResolvedValue('SR-000001') }));
 jest.mock('../models/RolePermission');
 jest.mock('../utils/withTransaction', () => ({ withTransaction: jest.fn(async work => work({})) }));
+// The engine is exercised in supplierReturnDecisionMigration.test.js; these suites are
+// about the route's own guards, and every other model here is mocked too.
+jest.mock('../services/supplierReturnApproval', () => ({
+  openDecision: jest.fn().mockResolvedValue(null),
+  mirrorOutcome: jest.fn(),
+  valueOf: jest.fn(() => 0),
+  activePolicy: jest.fn().mockResolvedValue(null),
+  SUBJECT_TYPE: 'supplier_return',
+}));
 jest.mock('../utils/auditLogger', () => ({ logAction: jest.fn().mockResolvedValue(true) }));
 
 const GoodsReceivedNote = require('../models/GoodsReceivedNote');
@@ -214,7 +223,7 @@ describe('GRN independent receipt and supplier-document verification', () => {
     expect(GoodsReceivedNote.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'grn-1', status: 'verified' },
       { $inc: { returnReservationVersion: 1 } },
-      { new: true, session: {} }
+      { returnDocument: 'after', session: {} }
     );
     expect(SupplierReturn.create).toHaveBeenCalledWith([expect.objectContaining({ qty: 2, status: 'pending_approval', requestedByUserId: '507f1f77bcf86cd799439022' })], { session: {} });
   });

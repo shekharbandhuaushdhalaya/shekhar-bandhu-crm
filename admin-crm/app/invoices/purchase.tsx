@@ -1,6 +1,5 @@
 import { formatDate } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
-import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -26,11 +25,12 @@ import { LightColors, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import * as appEvents from '../../utils/appEvents';
 import { Screen } from '../../components/Screen';
+import { FilterDropdown, type FilterOption } from '../../components/FilterDropdown';
 
-const MODE_FILTERS: ReadonlyArray<{ id: 'all' | 'regular' | 'cash'; label: string }> = [
-  { id: 'all', label: ' All Bills' },
-  { id: 'regular', label: ' GST Invoices' },
-  { id: 'cash', label: ' Non-GST / Cash' },
+const MODE_FILTER_OPTIONS: FilterOption<'all' | 'regular' | 'cash'>[] = [
+  { id: 'all', label: 'All bills' },
+  { id: 'regular', label: 'GST invoices' },
+  { id: 'cash', label: 'Non-GST / cash' },
 ];
 
 const getOverdueText = (item: Invoice, vendors: Vendor[], colors: typeof LightColors) => {
@@ -138,7 +138,7 @@ export default function PurchaseInvoicesScreen() {
     return (
       <View style={styles.stateScreen}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={styles.headingSpaced}>Access Denied</Text>
+        <Text style={styles.headingSpaced}>Access denied</Text>
         <Text style={styles.mutedHintCentered}>You do not have permission to access purchase invoices.</Text>
       </View>
     );
@@ -147,7 +147,7 @@ export default function PurchaseInvoicesScreen() {
   const columns: Column<Invoice>[] = [
     {
       key: 'invoiceNo',
-      title: 'Invoice No',
+      title: 'Invoice no',
       width: 160,
       render: (item) => (
         <Text style={[detail.cellText, { ...Semibold }]} numberOfLines={1}>{item.invoiceNo}</Text>
@@ -155,7 +155,7 @@ export default function PurchaseInvoicesScreen() {
     },
     {
       key: 'supplierName',
-      title: 'Supplier Name',
+      title: 'Supplier name',
       flex: 2,
       width: 200,
       render: (item) => (
@@ -181,7 +181,7 @@ export default function PurchaseInvoicesScreen() {
     },
     {
       key: 'status',
-      title: 'Doc Status',
+      title: 'Doc status',
       width: 120,
       hideOnMobile: true,
       render: (item) => (
@@ -194,13 +194,13 @@ export default function PurchaseInvoicesScreen() {
     {
       key: 'overdue',
       priority: 'secondary',
-      title: 'Overdue Status',
+      title: 'Overdue status',
       width: 130,
       hideOnMobile: true,
       render: (item) => {
         const overdueInfo = getOverdueText(item, vendors, colors);
         return (
-          <Text style={[styles.overdueLabel, { color: overdueInfo.color }]}>
+          <Text style={[styles.bodySmSemibold, { color: overdueInfo.color }]}>
             {overdueInfo.text}
           </Text>
         );
@@ -226,46 +226,23 @@ export default function PurchaseInvoicesScreen() {
             itemCount={invoices ? invoices.length : 0}
             searchPlaceholder="Search purchase bills..."
             primaryAction={perm.can('invoice:create') ? {
-              label: 'New Bill',
+              label: 'New bill',
               icon: 'add',
               onPress: () => { setInvoiceToEdit(null); setAddVisible(true); }
             } : undefined}
             renderFilters={() => canAccessCash ? (
-              <View style={styles.positionRelativeZIndex2000}>
-                <TouchableOpacity
-                  style={styles.chipSurface}
-                  onPress={() => setShowFilterDropdown(!showFilterDropdown)}
-                >
-                  <Ionicons 
-                    name={modeFilter === 'all' ? 'globe-outline' : modeFilter === 'regular' ? 'document-text-outline' : 'cash-outline'} 
-                    size={16} 
-                    color={modeFilter === 'cash' ? colors.warning : colors.primary} 
-                  />
-                  <Text style={styles.bodySmStrong}>
-                    {modeFilter === 'all' ? 'All Bills' : modeFilter === 'regular' ? 'GST Invoices' : 'Cash / Non-GST'}
-                  </Text>
-                  <Ionicons name={showFilterDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                </TouchableOpacity>
-
-                {showFilterDropdown && (
-                  <View style={styles.dropdownPanel}>
-                    {MODE_FILTERS.map(f => (
-                      <TouchableOpacity
-                        key={f.id}
-                        style={[styles.modeFilterRow, f.id === 'cash' && styles.modeFilterRowLast, modeFilter === f.id && styles.modeFilterRowActive]}
-                        onPress={() => {
-                          setModeFilter(f.id);
-                          setShowFilterDropdown(false);
-                        }}
-                      >
-                        <Text style={[styles.modeFilterLabel, modeFilter === f.id && styles.modeFilterLabelActive]}>
-                          {f.label}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                )}
-              </View>
+              <FilterDropdown
+                label={modeFilter === 'all' ? 'All bills' : modeFilter === 'regular' ? 'GST invoices' : 'Cash / non-GST'}
+                icon={modeFilter === 'all' ? 'globe-outline' : modeFilter === 'regular' ? 'document-text-outline' : 'cash-outline'}
+                iconColor={modeFilter === 'cash' ? colors.warning : colors.primary}
+                open={showFilterDropdown}
+                onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
+                options={MODE_FILTER_OPTIONS}
+                selectedId={modeFilter}
+                onSelect={id => { setModeFilter(id); setShowFilterDropdown(false); }}
+                accessibilityLabel="Filter bills by type"
+                width={200}
+              />
             ) : null}
           />
         </View>
@@ -286,7 +263,7 @@ export default function PurchaseInvoicesScreen() {
               <EmptyState 
                 title={search ? <>No invoices found for "{search}"</> : <>No purchase invoices found</>} 
                 message={!search ? <>Record your first purchase invoice to manage vendor bills.</> : undefined}
-                actionLabel={!search ? 'New Purchase Invoice' : 'Clear Search'}
+                actionLabel={!search ? 'New purchase invoice' : 'Clear search'}
                 onAction={!search ? () => setAddVisible(true) : () => setSearch('')}
               />
             }

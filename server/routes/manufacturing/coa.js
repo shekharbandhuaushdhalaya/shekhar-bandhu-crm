@@ -207,7 +207,7 @@ router.patch('/:id/approve', authorize('quality:approve'), idempotency, validate
     const updated = await CertificateOfAnalysis.findOneAndUpdate(
       { _id: coa._id, status: 'draft' },
       { $set: disposition },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) return res.status(409).json({ error: 'CoA disposition was already finalized by another request', code: 'COA_DISPOSITION_FINALIZED' });
     return res.json(updated);

@@ -1,11 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, Shadows, Layout, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg.primary,
-  },
 
   // Tab bar
 
@@ -52,39 +48,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.sm,
     alignItems: 'center',
   },
-  dropdownTrigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    height: 40,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  dropdownTriggerText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginRight: Spacing.sm },
-  dropdownPanel: {
-    position: 'absolute',
-    top: 44,
-    left: 0,
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...Shadows.modal,
-    zIndex: 9999,
-  },
-  dropdownItem: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  dropdownItemActive: {
-    backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.063),
-  },
-  dropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
   previewGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -219,30 +182,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   expiryBatchInfo: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
   expiryDate: { ...Typography.bodySm, ...Semibold },
   expiryDaysLeft: { ...Typography.eyebrow, marginTop: Spacing.xs },
-  toggleGroup: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-  },
-  toggleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.md,
-    backgroundColor: colors.bg.secondary,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  toggleBtnActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  toggleBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  toggleBtnTextActive: {
-    color: colors.onPrimary,
-    ...Semibold,
-  },
   rmSearchBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -283,12 +222,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rmSkuLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   rmTd: { ...Typography.bodySm, color: colors.text.secondary },
   dataErrorBox: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, marginBottom: Spacing.md },
-  dangerText: { color: colors.danger },
   sectionHeaderMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1, minWidth: 260 },
   overlayZ: { zIndex: 4000 },
-  scrollCapTall: { maxHeight: 250 },
-  scrollCap: { maxHeight: 200 },
-  alignEnd: { alignItems: 'flex-end' },
   yieldList: { gap: Spacing.xl },
   yieldHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.sm, alignItems: 'center' },
   yieldLabelBlock: { flex: 1, marginRight: Spacing.sm },
@@ -299,10 +234,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodyMutedSpaced: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
   captionMutedSpaced: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
-  scrollTail: { height: 40 },
   reportFilterRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1, minWidth: 260 },
   reportChipRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
-  fontWeight600: { ...Semibold },
   alignEnd2: { alignItems: 'flex-end' },
   reportToolbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg, flexWrap: 'wrap', gap: Spacing.md },
   reportCellText: { ...Typography.bodySm, color: colors.text.primary, flex: 1, paddingVertical: Spacing.xs },
@@ -316,8 +249,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   height38BorderColorPrimary: { height: 38, borderColor: colors.primary },
 
   dropdownAnchor: { position: 'relative', zIndex: 1 },
-  dropdownAnchorTop: { position: 'relative', zIndex: 2000 },
-  barFill: { height: '100%', borderRadius: Radius.sm },
   filterPanel: { width: '100%', minWidth: 190 },
   filterPanelDesktop: { width: 260 },
 

@@ -33,7 +33,7 @@ export function CampaignPreviewPane({
   return (
     <ScrollView style={styles.previewPane} contentContainerStyle={{ gap: Spacing.md }}>
       <View style={styles.previewToggleRow}>
-        <Text style={styles.previewTitle}>Live Platform Preview</Text>
+        <Text style={styles.bodySmStrong}>Live platform preview</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.previewPillsStrip} contentContainerStyle={styles.previewPills}>
           <TouchableOpacity 
             style={[styles.previewPill, platform === 'facebook' && styles.previewPillActive]}
@@ -54,7 +54,7 @@ export function CampaignPreviewPane({
             onPress={() => onSelectPlatform('google')}
           >
             <Ionicons name="logo-google" size={12} color={platform === 'google' ? SOCIAL_PLATFORMS.google.color : colors.text.secondary} />
-            <Text style={[styles.previewPillText, platform === 'google' && { color: SOCIAL_PLATFORMS.google.color }]}>Google Ad</Text>
+            <Text style={[styles.previewPillText, platform === 'google' && { color: SOCIAL_PLATFORMS.google.color }]}>Google ad</Text>
           </TouchableOpacity>
           <TouchableOpacity 
             style={[styles.previewPill, platform === 'email' && styles.previewPillActive]}
@@ -202,7 +202,7 @@ export function CampaignPreviewPane({
               {content || 'Experience the purity of traditional wellness formulas. Certified natural ingredients, direct shipping nationwide. Order online now.'}
             </Text>
             <View style={styles.emailMockBtn}>
-              <Text style={styles.emailMockBtnText}>Shop Now</Text>
+              <Text style={styles.emailMockBtnText}>Shop now</Text>
             </View>
           </ScrollView>
         </View>

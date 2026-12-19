@@ -1,9 +1,9 @@
+import { FilterChipGroup } from '../../../components/FilterChip';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { View, ScrollView, RefreshControl } from 'react-native';
 import { formatMoneyAuto, formatNumber } from '../../../utils/format';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { MrDashboardSummary } from '../../../utils/api';
@@ -17,6 +17,12 @@ interface Props {
   refreshing: boolean;
   setDateRange: (value: string) => void;
 }
+
+const DATE_RANGE_OPTIONS = [
+  { id: 'thisMonth', label: 'This month' },
+  { id: 'lastMonth', label: 'Last month' },
+  { id: 'thisQuarter', label: 'This quarter' },
+];
 
 export default function MrDashboardTab({
 activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setDateRange
@@ -40,22 +46,14 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
             <Ionicons name="calendar-outline" size={16} color={colors.primary} />
             <Text style={styles.bodySmStrong}>Performance Window:</Text>
           </View>
-          <View style={styles.segmentedControl}>
-            {[
-              { id: 'thisMonth', label: 'This Month' },
-              { id: 'lastMonth', label: 'Last Month' },
-              { id: 'thisQuarter', label: 'This Quarter' }
-            ].map(d => (
-              <TouchableOpacity
-                key={d.id}
-                style={[styles.segmentedBtn, dateRange === d.id && styles.segmentedBtnActive]}
-                onPress={() => setDateRange(d.id)}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.segmentedBtnText, dateRange === d.id && styles.segmentedBtnTextActive]}>{d.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <FilterChipGroup
+            options={DATE_RANGE_OPTIONS}
+            selectedIds={[dateRange]}
+            onSelect={setDateRange}
+            tone="solid"
+            size="sm"
+            accessibilityLabel="Performance window"
+          />
         </View>
 
         {/* Hero KPI Cards */}
@@ -113,7 +111,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
 
         {/* MR Performance Breakdown */}
         {mrData.length === 0 ? (
-          <EmptyState title={<>No Activity Records</>} message={<>No doctor visits or field logs recorded for the selected window.</>} />
+          <EmptyState title={<>No activity records</>} message={<>No doctor visits or field logs recorded for the selected window.</>} />
         ) : (
           <View style={styles.marginTopMd}>
             <View style={styles.sectionHeaderRow}>
@@ -130,7 +128,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
                       <Text style={[styles.avatarLargeText, { color: colors.primary }]}>{m.name.charAt(0)}</Text>
                     </View>
 
-                    <View style={styles.flexFill2}>
+                    <View style={styles.flexFill}>
                       <View style={styles.rowCenterBetween}>
                         <Text style={styles.mrNameText}>{m.name}</Text>
                         <StatusPill label="ROI unavailable — cost policy incomplete" textStyle={[styles.roiBadgeText, { color: colors.warning }]} />
@@ -172,11 +170,11 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
                     </View>
                     <View style={styles.statGridCell}>
                       <Text style={styles.statGridValue}>{m.daysWorked}</Text>
-                      <Text style={styles.statGridLabel}>Days Field</Text>
+                      <Text style={styles.statGridLabel}>Days field</Text>
                     </View>
                     <View style={styles.statGridCell}>
                       <Text style={styles.statGridValue}>{formatNumber(m.totalDistance, { maxDecimals: 0 })} km</Text>
-                      <Text style={styles.statGridLabel}>GPS Dist.</Text>
+                      <Text style={styles.statGridLabel}>GPS dist.</Text>
                     </View>
                   </View>
                 </View>

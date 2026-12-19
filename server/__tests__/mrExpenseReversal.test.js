@@ -89,7 +89,7 @@ describe('approved MR expense reversal', () => {
         reversalReference: validInput.reference,
         reversedAt: expect.any(Date)
       }) },
-      { new: true, runValidators: true, session: null }
+      { returnDocument: 'after', runValidators: true, session: null }
     );
     expect(documentPosting.reverseDocument).toHaveBeenCalledWith(
       expect.objectContaining({ sourceType: 'mr_expense', sourceId: existing._id, postedBy: REVERSER_ID })

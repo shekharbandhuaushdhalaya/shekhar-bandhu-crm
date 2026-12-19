@@ -47,14 +47,14 @@ export function ResolveComplaintModal({
       size="md"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: close },
-        { label: 'Mark Resolved', variant: 'primary', onPress: save },
+        { label: 'Mark resolved', variant: 'primary', onPress: save },
       ]}
     >
       <View style={styles.modalForm}>
-        <FormField label="Resolution Details" required>
+        <FormField label="Resolution details" required>
           <TextInput style={styles.textareaTall} value={resolution} onChangeText={setResolution} placeholder="What action was taken?" placeholderTextColor={colors.text.muted} multiline />
         </FormField>
-        <FormField label="Resolved By">
+        <FormField label="Resolved by">
           <TextInput value={resolvedBy} onChangeText={setResolvedBy} placeholder="Staff name" placeholderTextColor={colors.text.muted} />
         </FormField>
       </View>

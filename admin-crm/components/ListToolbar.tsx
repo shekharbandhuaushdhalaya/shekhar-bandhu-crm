@@ -10,6 +10,8 @@ import { Radius, Spacing, Typography, LightColors, Semibold } from '../constants
 
 export interface ListToolbarProps {
   searchPlaceholder?: string;
+  /** The field's name for assistive technology; the placeholder is the hint. */
+  searchLabel?: string;
   searchValue: string;
   onSearchChange: (text: string) => void;
   onSubmitEditing?: () => void;
@@ -27,6 +29,7 @@ export interface ListToolbarProps {
 
 export function ListToolbar({
   searchPlaceholder = 'Search...',
+  searchLabel = 'Search',
   searchValue,
   onSearchChange,
   onSubmitEditing,
@@ -49,6 +52,8 @@ export function ListToolbar({
             style={[styles.searchInput, { color: colors.text.primary }]}
             placeholder={searchPlaceholder}
             placeholderTextColor={colors.text.muted}
+            accessibilityLabel={searchLabel}
+            accessibilityHint={searchPlaceholder}
             value={searchValue}
             onChangeText={onSearchChange}
             onSubmitEditing={onSubmitEditing}

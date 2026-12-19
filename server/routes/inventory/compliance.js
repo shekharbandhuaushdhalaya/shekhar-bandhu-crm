@@ -1,4 +1,5 @@
 const express = require('express');
+const { applyProductStockDelta, lowStockProducts } = require('../../services/productStockService');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const mongoose = require('mongoose');
@@ -105,8 +106,8 @@ router.post('/write-off', authorize('inventory:edit'), idempotency, validate(wri
       if (!entry) throw Object.assign(new Error('Insufficient stock in the specified batch/QC slot'), { code: 'INSUFFICIENT_STOCK' });
       entry.qtyBoxes -= qty;
       await entry.save({ session });
-      const aggregate = await Product.updateOne({ _id: { $eq: product._id }, stockLevel: { $gte: qty } }, { $inc: { stockLevel: -qty } }, { session });
-      if (!aggregate.modifiedCount) throw Object.assign(new Error('Aggregate stock does not match warehouse stock. Run reconciliation before write-off.'), { code: 'AGGREGATE_STOCK_MISMATCH' });
+      const aggregate = await applyProductStockDelta({ productId: product._id, boxes: -qty, packing: entry.packing, session });
+      if (aggregate.conflict) throw Object.assign(new Error('Aggregate stock does not match warehouse stock. Run reconciliation before write-off.'), { code: 'AGGREGATE_STOCK_MISMATCH' });
       const [ledger] = await StockLedger.create([{
         productId, warehouseId, warehouseName: warehouse.name, type: 'OUT', qtyBoxes: -qty, balanceBoxes: entry.qtyBoxes,
         reference: 'WRITE-OFF', movementKey: `writeoff:${entry._id}:${Date.now()}`, note: `Damaged Goods Write-off: ${reason || 'Expired/Damaged stock discard'}`,
@@ -140,11 +141,7 @@ router.post('/write-off', authorize('inventory:edit'), idempotency, validate(wri
 // GET /api/inventory/compliance/low-stock — Get products running below minimum reorder levels
 router.get('/low-stock', authorize('inventory:view'), async (req, res) => {
   try {
-    const products = await Product.find({
-      $expr: { $lte: ['$stockLevel', '$minReorder'] }
-    }).select('name sku stockLevel minReorder category').lean();
-
-    res.json(products);
+    res.json(await lowStockProducts({ limit: 500 }));
   } catch (err) {
     sendInternalError(err, req, res);
   }

@@ -17,6 +17,7 @@ import { FormField } from '../../components/FormField'
 import { Gstr1View, Gstr3bView } from '../../features/gst/returns/GstrViews';
 import { messageOf } from '../../utils/errorMessage';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
+import { Screen } from '../../components/Screen';
 
 function GstReturnsPage() {
   const { colors } = useTheme();
@@ -92,7 +93,7 @@ function GstReturnsPage() {
   };
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
         {/* Top Controls: Return Type Tabs & Month Navigation */}
@@ -101,8 +102,8 @@ function GstReturnsPage() {
           <View style={styles.tabsShell}>
             <WorkspaceTabs
               tabs={[
-                { id: 'gstr1', label: 'GSTR-1 (Sales)', icon: 'document-text-outline' },
-                { id: 'gstr3b', label: 'GSTR-3B (Summary)', icon: 'stats-chart-outline' },
+                { id: 'gstr1', label: 'GSTR-1 (sales)', icon: 'document-text-outline' },
+                { id: 'gstr3b', label: 'GSTR-3B (summary)', icon: 'stats-chart-outline' },
               ]}
               value={view}
               onChange={(next) => setView(next as 'gstr1' | 'gstr3b')}
@@ -137,7 +138,7 @@ function GstReturnsPage() {
             }}
           >
             <Ionicons name="code-download-outline" size={15} color={colors.primary} />
-            <Text style={styles.exportBtnTextPrimary}>Download JSON Utility</Text>
+            <Text style={styles.exportBtnTextPrimary}>Download JSON utility</Text>
           </TouchableOpacity>
 
           <TouchableOpacity 
@@ -229,11 +230,11 @@ function GstReturnsPage() {
                 onPress={() => Platform.OS === 'web' ? window.open(filing.supportingDocuments[0].url, '_blank') : Linking.openURL(filing.supportingDocuments[0].url).catch(() => showToast('Unable to open the receipt.', 'error'))}
               >
                 <Ionicons name="document-attach" size={13} color={colors.primary} />
-                <Text style={styles.receiptChipText}>View Receipt</Text>
+                <Text style={styles.receiptChipText}>View receipt</Text>
               </TouchableOpacity>
             ) : (
               <View style={styles.receiptEmpty}>
-                <Text style={styles.receiptEmptyText}>No Receipt Attached</Text>
+                <Text style={styles.receiptEmptyText}>No receipt attached</Text>
               </View>
             )
           ) : (
@@ -270,7 +271,7 @@ function GstReturnsPage() {
       <AppModal
         visible={arnModalVisible}
         onClose={() => setArnModalVisible(false)}
-        title="Record GST Portal ARN Evidence"
+        title="Record GST portal ARN evidence"
         subtitle={months[month - 1] + ' ' + year + ' · ' + view.toUpperCase()}
         size="md"
         scrollable
@@ -311,7 +312,7 @@ function GstReturnsPage() {
       >
         <View style={styles.modalBody}>
           <View style={styles.noticeBox}>
-            <Text style={styles.noticeTitle}>Evidence only — no portal submission or verification</Text>
+            <Text style={styles.bodySmStrong}>Evidence only — no portal submission or verification</Text>
             <Text style={styles.noticeText}>Complete the return on the GST portal first. Then record the ARN and attach the portal acknowledgement. This CRM stores the operator's evidence and cannot confirm that the portal accepted the return.</Text>
           </View>
           <Text style={styles.modalLabel}>Period</Text>
@@ -324,11 +325,11 @@ function GstReturnsPage() {
               onChangeText={setArnInput}
             />
           </FormField>
-          <FormField label="Acknowledgement PDF Receipt (Optional)">
+          <FormField label="Acknowledgement PDF receipt (optional)">
           {acknowledgementUrl ? (
             <View style={styles.receiptRow}>
               <Text style={styles.receiptName} numberOfLines={1}>Filing_Receipt.pdf</Text>
-              <TouchableOpacity onPress={() => setAcknowledgementUrl('')}>
+              <TouchableOpacity onPress={() => setAcknowledgementUrl('')} accessibilityRole="button" accessibilityLabel="Remove receipt">
                 <Ionicons name="trash-outline" size={16} color={colors.danger} />
               </TouchableOpacity>
             </View>
@@ -369,7 +370,7 @@ function GstReturnsPage() {
           </FormField>
         </View>
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 

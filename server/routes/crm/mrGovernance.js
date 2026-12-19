@@ -252,7 +252,7 @@ router.put('/hierarchy/:userId', authorize('mr:manageHierarchy'), idempotency, v
         territories: Array.isArray(territories) ? territories.filter(v => typeof v === 'string').map(v => v.trim()).filter(Boolean).slice(0, 100) : [],
         updatedBy: actorId(req), isActive: true
       } },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument: 'after', runValidators: true }
     );
     res.json(node);
     await logAction({ action: 'MR_HIERARCHY_UPDATED', description: 'Updated sales reporting hierarchy', details: { userId, parentUserId: parentUserId || null, title, levelKey, levelOrder }, req });

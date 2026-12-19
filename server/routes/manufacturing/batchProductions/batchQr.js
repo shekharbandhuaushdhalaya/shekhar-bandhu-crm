@@ -19,7 +19,7 @@ router.patch('/:id/batch-qr/revoke', authorize('manufacturing:release'), idempot
     if (!batch.batchVerification?.tokenHash) return res.status(409).json({ error: 'No batch verification QR has been issued', code: 'BATCH_QR_NOT_ISSUED' });
     if (batch.batchVerification.revokedAt) return res.status(409).json({ error: 'Batch verification QR is already revoked', code: 'BATCH_QR_ALREADY_REVOKED' });
     const revokedAt = new Date();
-    const updated = await BatchProduction.findOneAndUpdate({ _id: batch._id, updatedAt: batch.updatedAt, 'batchVerification.tokenHash': batch.batchVerification.tokenHash, 'batchVerification.revokedAt': null }, { $set: { 'batchVerification.revokedAt': revokedAt, 'batchVerification.revokedBy': req.user.id, 'batchVerification.revocationReason': reason } }, { new: true, runValidators: true });
+    const updated = await BatchProduction.findOneAndUpdate({ _id: batch._id, updatedAt: batch.updatedAt, 'batchVerification.tokenHash': batch.batchVerification.tokenHash, 'batchVerification.revokedAt': null }, { $set: { 'batchVerification.revokedAt': revokedAt, 'batchVerification.revokedBy': req.user.id, 'batchVerification.revocationReason': reason } }, { returnDocument: 'after', runValidators: true });
     if (!updated) return res.status(409).json({ error: 'Batch QR changed concurrently; reload before retrying', code: 'BATCH_QR_REVOCATION_CONFLICT' });
     req.io?.emit('mfg_batch_qr_revoked', { batchNo: updated.batchNo, revokedAt });
     return res.json({ success: true, batchNo: updated.batchNo, revokedAt });

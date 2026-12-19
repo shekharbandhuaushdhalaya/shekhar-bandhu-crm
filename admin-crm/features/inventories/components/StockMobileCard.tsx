@@ -42,7 +42,7 @@ export default function StockMobileCard({ item, styles, canEdit, canViewValue, o
       </View>
       <View style={styles.mobileCardActions}>
         {canEdit && (
-          <WorkspaceButton label="+ Add Stock" onPress={() => onAddStock(item.productId)} variant="secondary" />
+          <WorkspaceButton label="+ Add stock" onPress={() => onAddStock(item.productId)} variant="secondary" />
         )}
         {canViewValue && (
           <WorkspaceButton label="Ledger" onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item) })} variant="secondary" />

@@ -40,7 +40,8 @@ describe('Purchase order independent approval concurrency', () => {
       items: [{ rawMaterialId: materialId, name: 'Ashwagandha' }]
     };
     PurchaseOrder.findById.mockReturnValue({
-      session: jest.fn().mockResolvedValue(po)
+      session: jest.fn().mockResolvedValue(po),
+      lean: jest.fn().mockResolvedValue(po),
     });
     VendorQualification.findOne.mockReturnValue({
       session: jest.fn().mockReturnThis(),
@@ -68,7 +69,7 @@ describe('Purchase order independent approval concurrency', () => {
         approvedBy: 'Independent Approver',
         approvedAt: expect.any(Date)
       }) },
-      { new: true, runValidators: true, session: { id: 'session-1' } }
+      { returnDocument: 'after', runValidators: true, session: { id: 'session-1' } }
     );
   });
 

@@ -29,6 +29,9 @@ const schema = new mongoose.Schema({
   rejectedByName: { type: String, default: '' },
   rejectedAt: { type: Date, default: null },
   rejectionReason: { type: String, default: '' },
+  // Set when the requisition was submitted through the decision engine. The engine owns
+  // who may approve it; this record keeps the outcome, not the authority.
+  decisionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Decision', default: null },
   selectedQuotationId: { type: mongoose.Schema.Types.ObjectId, ref: 'SupplierQuotation', default: null },
   purchaseOrderId: { type: mongoose.Schema.Types.ObjectId, ref: 'PurchaseOrder', default: null },
   createdByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }

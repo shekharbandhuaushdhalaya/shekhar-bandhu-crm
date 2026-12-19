@@ -12,6 +12,7 @@ import { Spacing } from '../../constants/theme';
 import { createPackSerialisationStyles } from '../../features/inventories/packSerialisationStyles';
 import { messageOf } from '../../utils/errorMessage';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
+import { Screen } from '../../components/Screen';
 
 const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"']/g, character => {
   const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -112,10 +113,11 @@ export default function PackSerialisationScreen() {
   if (!batchId) return <View style={styles.screenCentered}><Text style={styles.primaryText}>A batch ID is required.</Text></View>;
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={{ padding: Spacing.lg, maxWidth: 1100, width: '100%', alignSelf: 'center' }}>
+    <Screen>
+      <ScrollView style={styles.flexFill} contentContainerStyle={{ padding: Spacing.lg, maxWidth: 1100, width: '100%', alignSelf: 'center' }}>
       <View style={styles.header}>
         <View style={styles.flexFill}>
-          <Text style={styles.title}>Retail Pack QR Serialisation</Text>
+          <Text style={styles.title}>Retail pack QR serialisation</Text>
           <Text style={styles.subtitle}>Batch {data?.batchNo || '—'} · Unique verification identity for each retail unit.</Text>
         </View>
         <WorkspaceButton label="Back" variant="ghost" onPress={() => router.back()} />
@@ -125,7 +127,7 @@ export default function PackSerialisationScreen() {
         <Text style={styles.cardBody}>
           Serials are created only from QC-approved, market-released inventory linked to this batch. Pack count equals boxes multiplied by units per box. Re-running generation preserves existing serial identities.
         </Text>
-        <WorkspaceButton label="Generate / Reconcile Pack Serials" onPress={generate} loading={generating} disabled={loading} />
+        <WorkspaceButton label="Generate / reconcile pack serials" onPress={generate} loading={generating} disabled={loading} />
       </View>
       {notice ? <Text style={styles.noticeText}>{notice}</Text> : null}
       {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
@@ -159,5 +161,6 @@ export default function PackSerialisationScreen() {
         <WorkspaceButton label="Next" variant="ghost" disabled={loading || !data || page >= data.totalPages} onPress={() => load(page + 1)} />
       </View>
     </ScrollView>
+  </Screen>
   );
 }

@@ -106,7 +106,7 @@ router.post('/:id/job-work/dispatch', authorize('manufacturing:edit'), idempoten
     const dispatched = await BatchProduction.findOneAndUpdate(
       { _id: batch._id, jobWorkStatus: 'pending' },
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!dispatched) {
       return res.status(409).json({ error: 'Batch job-work state changed during dispatch; reload before retrying', code: 'JOB_WORK_DISPATCH_CONCURRENT_UPDATE' });
@@ -171,7 +171,7 @@ router.post('/:id/job-work/receive', authorize('manufacturing:edit'), idempotenc
     const receivedBatch = await BatchProduction.findOneAndUpdate(
       { _id: batch._id, jobWorkStatus: batch.jobWorkStatus, receivedYieldQty: previousReceived },
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!receivedBatch) {
       return res.status(409).json({ error: 'Job-work receipt changed concurrently; reload and reconcile the cumulative received quantity', code: 'JOB_WORK_RECEIPT_CONCURRENT_UPDATE' });

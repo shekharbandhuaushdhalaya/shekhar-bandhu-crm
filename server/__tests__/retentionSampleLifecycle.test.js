@@ -79,7 +79,7 @@ describe('Retention sample disposal lifecycle', () => {
         disposalMethod: 'autoclaving',
         witnessedBy: 'Independent QC Witness'
       }) }),
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   });
 

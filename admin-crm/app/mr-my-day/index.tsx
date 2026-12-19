@@ -108,7 +108,7 @@ export default function MrMyDay() {
     <View style={styles.selectorRow}>
       <View style={styles.selectorLabelWrap}>
         <Ionicons name="person-outline" size={16} color={colors.primary} />
-        <Text style={styles.selectorLabel}>Medical Representative</Text>
+        <Text style={styles.selectorLabel}>Medical representative</Text>
       </View>
       <ResponsiveSelect
         options={representativeOptions}

@@ -22,6 +22,7 @@ import { RegisterUserModal } from './rbac/RegisterUserModal';
 import { CreateRoleModal } from './rbac/CreateRoleModal';
 import { createRbacStyles, getRoleColor, BUILTIN_ROLES } from './rbac/rbacStyles';
 import type { UserItem } from './rbac/types';
+import { Screen } from '../../components/Screen';
 
 type TabType = 'users' | 'permissions' | 'workspaces';
 
@@ -131,7 +132,7 @@ export default function RbacScreen() {
 
   const handleDeleteUser = (userId: string, userName: string) => {
     confirm({
-      title: 'Delete User',
+      title: 'Delete user',
       description: `Are you sure you want to delete user "${userName}"? This cannot be undone.`,
       destructive: true,
       iconName: 'trash',
@@ -250,7 +251,7 @@ export default function RbacScreen() {
 
   const handleResetPermissions = () => {
     confirm({
-      title: 'Reset Permissions',
+      title: 'Reset permissions',
       description: `Reset "${selectedRole}" permissions to defaults?`,
       destructive: true,
       iconName: 'refresh',
@@ -300,7 +301,7 @@ export default function RbacScreen() {
 
   const handleDeleteRole = (role: string) => {
     confirm({
-      title: 'Delete Role',
+      title: 'Delete role',
       description: `Delete role "${role}"? Users with this role will be reassigned to "agent". This cannot be undone.`,
       destructive: true,
       iconName: 'trash',
@@ -338,21 +339,21 @@ export default function RbacScreen() {
     return (
       <View style={styles.loadingContainer}>
         <WorkspaceLoading />
-        <Text style={styles.loadingText}>Loading Access Controls...</Text>
+        <Text style={styles.loadingText}>Loading access controls...</Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <PageHeader
-        title="Role-Based Access Control"
+        title="Role-Based access control"
         subtitle="Manage users, roles, and fine-grained permissions."
       />
       <WorkspaceTabs
         tabs={[
           { id: 'users', label: 'Users', icon: 'people-outline' },
-          { id: 'permissions', label: 'Role Permissions', icon: 'shield-checkmark-outline' },
+          { id: 'permissions', label: 'Role permissions', icon: 'shield-checkmark-outline' },
           { id: 'workspaces', label: 'Workspaces', icon: 'grid-outline' },
         ]}
         value={activeTab}
@@ -384,10 +385,10 @@ export default function RbacScreen() {
           <View>
             <View style={styles.card}>
               <View style={styles.cardHeader}>
-                <Text style={styles.cardTitleText}>Granular Role Permissions</Text>
+                <Text style={styles.cardTitleText}>Granular role permissions</Text>
                 <View style={styles.rowGapSm}>
                   <WorkspaceButton
-                    label={isDesktop ? 'New Role' : undefined}
+                    label={isDesktop ? 'New role' : undefined}
                     accessibilityLabel="New role"
                     icon="add-outline"
                     size={isDesktop ? 'sm' : 'icon'}
@@ -440,6 +441,7 @@ export default function RbacScreen() {
               <TextInput
                 style={styles.permSearchInput}
                 placeholder="Search permissions..."
+                accessibilityLabel="Search permissions"
                 placeholderTextColor={colors.text.muted}
                 value={searchPerm}
                 onChangeText={setSearchPerm}
@@ -461,7 +463,7 @@ export default function RbacScreen() {
 
             <View style={styles.permActions}>
               <WorkspaceButton
-                label="Reset to Defaults"
+                label="Reset to defaults"
                 onPress={handleResetPermissions}
                 variant="tint"
                 color={colors.danger}
@@ -511,6 +513,6 @@ export default function RbacScreen() {
         }}
         onSubmit={handleCreateRole}
       />
-    </View>
+    </Screen>
   );
 }

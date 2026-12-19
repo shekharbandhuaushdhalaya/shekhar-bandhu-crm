@@ -2,10 +2,6 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg.primary,
-  },
   loadingScreen: {
     flex: 1,
     alignItems: 'center',
@@ -140,27 +136,20 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   profileSectionTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
   captionColorMuted: { ...Typography.caption, color: colors.text.muted },
   profileHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg },
-  rowCenterSm: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  h3Strong: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   marginTop0WidthAuto: { marginTop: 0, width: 'auto' },
-  gapCompact: { gap: Spacing.md },
   formCard: { backgroundColor: colors.bg.primary, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   profileRowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
-  bodyStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
   accentPill: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm },
   eyebrowColorPrimary: { ...Typography.eyebrow, color: colors.primary },
   successPill: { borderWidth: 1, borderColor: withAlpha(colors.success, 0.251), backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.sm },
-  eyebrowColorSuccess: { ...Typography.eyebrow, color: colors.success },
   countChip: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   profileChipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.sm },
-  fillMinWidth120: { flex: 1, minWidth: 120 },
   profileCaption: { ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xs },
   dangerNotice: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.sm, marginBottom: Spacing.md },
  dangerNoticeText: { ...Typography.caption, color: colors.danger },
   warningNotice: { borderWidth: 1, borderColor: withAlpha(colors.warning, 0.251), backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.sm, marginBottom: Spacing.xl },
   warningNoticeText: { ...Typography.bodySm, color: colors.warning, ...Semibold },
   rowSnug: { flexDirection: 'row', gap: Spacing.md },
-  gapMd: { gap: Spacing.lg },
   mfaIntroBlock: { alignItems: 'center', marginBottom: Spacing.xl },
   mfaIntroText: { ...Typography.bodySm, color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.lg },
   qrFrame: { padding: Spacing.md, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },

@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Typography, withAlpha, Semibold, Bold, Regular } from '../../constants/theme';
 import { formatDate, formatNumber } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -12,6 +11,12 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { StatusPill } from '../../components/WorkspacePrimitives';
 import { isIntegerQty } from '../reports/isIntegerQty';
 import { useNow } from '../../utils/useNow';
+import { FilterChipGroup } from '../../components/FilterChip';
+
+const RM_VIEW_MODES: { id: 'summary' | 'batches'; label: string; icon: 'list-outline' | 'layers-outline' }[] = [
+  { id: 'summary', label: 'Stock summary', icon: 'list-outline' },
+  { id: 'batches', label: 'Batch register', icon: 'layers-outline' },
+];
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import type { RawMaterial, RawMaterialEntry } from '../../utils/api';
 
@@ -59,8 +64,8 @@ export default function RawMaterialsReportTab({
                     <View style={styles.iconBadge}>
                       <Ionicons name="leaf" size={20} color={colors.success} />
                     </View>
-                    <View style={styles.flexFill2}>
-                      <Text style={styles.sectionCardTitle}>Raw Materials Stock Report</Text>
+                    <View style={styles.flexFill}>
+                      <Text style={styles.sectionCardTitle}>Raw materials stock report</Text>
                       <Text style={styles.sectionCardSubtitle}>Live inventory, batch register & expiry alerts</Text>
                     </View>
                   </View>
@@ -74,15 +79,15 @@ export default function RawMaterialsReportTab({
                 {/* KPI row */}
                 <View style={styles.previewGrid}>
                   <View style={styles.previewCell}>
-                    <Text style={styles.previewCellLabel}>Total Materials</Text>
+                    <Text style={styles.previewCellLabel}>Total materials</Text>
                     <Text style={[styles.previewCellValue, { color: colors.primary }]}>{rawMaterials.length}</Text>
                   </View>
                   <View style={styles.previewCell}>
-                    <Text style={styles.previewCellLabel}>Active Batches</Text>
+                    <Text style={styles.previewCellLabel}>Active batches</Text>
                     <Text style={[styles.previewCellValue, { color: colors.text.primary }]}>{totalActiveBatches}</Text>
                   </View>
                   <View style={styles.previewCell}>
-                    <Text style={styles.previewCellLabel}>Stock Value</Text>
+                    <Text style={styles.previewCellLabel}>Stock value</Text>
                     <Money
                       value={totalStockValue}
                       decimals={{ min: 0, max: 0 }}
@@ -90,13 +95,13 @@ export default function RawMaterialsReportTab({
                     />
                   </View>
                   <View style={[styles.previewCell, lowStockCount > 0 && { borderColor: colors.danger, borderWidth: 1 }]}>
-                    <Text style={styles.previewCellLabel}>Low Stock</Text>
+                    <Text style={styles.previewCellLabel}>Low stock</Text>
                     <Text style={[styles.previewCellValue, { color: lowStockCount > 0 ? colors.danger : colors.success }]}>
                       {lowStockCount} items
                     </Text>
                   </View>
                   <View style={[styles.previewCell, expiryAlerts.length > 0 && { borderColor: colors.warning, borderWidth: 1 }]}>
-                    <Text style={styles.previewCellLabel}>Near Expiry</Text>
+                    <Text style={styles.previewCellLabel}>Near expiry</Text>
                     <Text style={[styles.previewCellValue, { color: expiryAlerts.length > 0 ? colors.warning : colors.success }]}>
                       {expiryAlerts.length} batches
                     </Text>
@@ -111,7 +116,7 @@ export default function RawMaterialsReportTab({
                     <View style={styles.iconBadge}>
                       <Ionicons name="warning" size={20} color={colors.danger} />
                     </View>
-                    <View style={styles.flexFill2}>
+                    <View style={styles.flexFill}>
                       <Text style={[styles.sectionCardTitle, { color: colors.danger }]}>
                         Expiry Alerts — {expiryAlerts.length} Batch{expiryAlerts.length > 1 ? 'es' : ''} Expiring Within 90 Days
                       </Text>
@@ -135,7 +140,7 @@ export default function RawMaterialsReportTab({
                         ]}
                       >
                         <View style={[styles.expiryDot, { backgroundColor: isCritical ? colors.danger : colors.warning }]} />
-                        <View style={styles.flexFill2}>
+                        <View style={styles.flexFill}>
                           <Text style={styles.expiryMaterialName}> {rmName}</Text>
                           <Text style={styles.expiryBatchInfo}>
                             Batch: <Text style={styles.fontWeight600}>{alert.batchNo}</Text>
@@ -162,25 +167,15 @@ export default function RawMaterialsReportTab({
               <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
                 <View style={styles.reportToolbar}>
                   {/* Toggle */}
-                  <View style={styles.toggleGroup}>
-                    {(['summary', 'batches'] as const).map(mode => (
-                      <TouchableOpacity
-                        key={mode}
-                        style={[styles.toggleBtn, rmViewMode === mode && styles.toggleBtnActive]}
-                        onPress={() => setRmViewMode(mode)}
-                        activeOpacity={0.7}
-                      >
-                        <Ionicons
-                          name={mode === 'summary' ? 'list-outline' : 'layers-outline'}
-                          size={14}
-                          color={rmViewMode === mode ? colors.onPrimary : colors.text.secondary}
-                        />
-                        <Text style={[styles.toggleBtnText, rmViewMode === mode && styles.toggleBtnTextActive]}>
-                          {mode === 'summary' ? 'Stock Summary' : 'Batch Register'}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
+                  <FilterChipGroup
+                    options={RM_VIEW_MODES}
+                    selectedIds={[rmViewMode]}
+                    onSelect={setRmViewMode}
+                    tone="solid"
+                    size="sm"
+                    wrap={false}
+                    accessibilityLabel="Material view"
+                  />
                   {/* Search */}
                   <View style={styles.rmSearchBox}>
                     <Ionicons name="search-outline" size={14} color={colors.text.muted} />
@@ -188,6 +183,7 @@ export default function RawMaterialsReportTab({
                       value={rmSearchText}
                       onChangeText={setRmSearchText}
                       placeholder="Search materials..."
+                      accessibilityLabel="Search materials"
                       placeholderTextColor={colors.text.muted}
                       style={styles.reportCellText}
                     />
@@ -264,8 +260,8 @@ export default function RawMaterialsReportTab({
                     {filteredMaterials.length > 0 && (
                       <View style={[styles.rmSummaryRow, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), borderTopWidth: 2, borderTopColor: colors.primary }]}>
                         <Text style={styles.reportCellEmphasis}>TOTAL</Text>
-                        <Text style={styles.flexFill2} />
-                        <Text style={styles.flexFill2} />
+                        <Text style={styles.flexFill} />
+                        <Text style={styles.flexFill} />
                         <Money
                           value={totalStockValue}
                           decimals={{ min: 0, max: 0 }}
@@ -344,7 +340,7 @@ export default function RawMaterialsReportTab({
                                 decimals={{ min: 0, max: 0 }}
                                 style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]}
                               />
-                              <View style={styles.flexFill2}>
+                              <View style={styles.flexFill}>
                                 {expDate ? (
                                   <>
                                     <Text style={[styles.rmTd, { color: isCritical ? colors.danger : isNearExpiry ? colors.warning : colors.text.muted, ...(isNearExpiry ? Bold : Regular) }]}>

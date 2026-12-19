@@ -314,20 +314,23 @@ router.get('/alerts/expiry', authorize('inventory:view'), async (req, res) => {
 router.get('/alerts/reorder', authorize('inventory:view'), async (req, res) => {
   try {
     const RawMaterial = require('../../models/RawMaterial');
-    const RawMaterialEntry = require('../../models/RawMaterialEntry');
-    const [rawMaterials, products, rawStock] = await Promise.all([
-      RawMaterial.find({ minReorder: { $gt: 0 } }).lean(),
-      Product.find({ minReorderLevel: { $gt: 0 } }).lean(),
-      RawMaterialEntry.aggregate([
-        { $match: { qcStatus: 'approved', qty: { $gt: 0 } } },
-        { $group: { _id: '$rawMaterialId', stockLevel: { $sum: '$qty' } } }
-      ])
+    // Product carries minReorder, not minReorderLevel, and its stockLevel is a legacy aggregate.
+    // Both the reorder point and the stock figure come from the same place the reorder rule uses.
+    const { rawMaterialStock, productStock } = require('../../services/rules/reorder');
+    const [rawMaterials, products] = await Promise.all([
+      RawMaterial.find({ minReorder: { $gt: 0 } }).limit(500).lean(),
+      Product.find({ minReorder: { $gt: 0 } }).limit(500).lean(),
     ]);
-    const rawStockMap = new Map(rawStock.map((row) => [String(row._id), Number(row.stockLevel || 0)]));
+    const [rawStockMap, productStockMap] = await Promise.all([
+      rawMaterialStock(rawMaterials.map((row) => row._id)),
+      productStock(products.map((row) => row._id)),
+    ]);
     const lowStockRawMaterials = rawMaterials
       .map((rm) => ({ ...rm, stockLevel: rawStockMap.get(String(rm._id)) || 0 }))
       .filter((rm) => rm.stockLevel <= Number(rm.minReorder || 0));
-    const lowStockProducts = products.filter(p => (p.stockLevel || 0) <= (p.minReorderLevel || 0));
+    const lowStockProducts = products
+      .map((p) => ({ ...p, stockLevel: productStockMap.get(String(p._id)) || 0 }))
+      .filter((p) => p.stockLevel <= Number(p.minReorder || 0));
 
     res.json({
       rawMaterials: lowStockRawMaterials,

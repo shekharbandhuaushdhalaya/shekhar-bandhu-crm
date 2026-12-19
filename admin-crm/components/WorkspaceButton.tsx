@@ -28,7 +28,7 @@ export function WorkspaceButton({ label, icon, onPress, variant = 'primary', siz
   const filled = variant === 'primary' || variant === 'danger';
   const background = variant === 'primary' || variant === 'danger' ? accent
     : variant === 'tint' ? withAlpha(accent, 0.063)
-    : variant === 'secondary' ? colors.bg.cardHover
+    : variant === 'secondary' ? colors.bg.card
     : 'transparent';
   const foreground = filled ? colors.onPrimary : variant === 'tint' ? accent : color || colors.text.secondary;
   const scale = SIZES[size];

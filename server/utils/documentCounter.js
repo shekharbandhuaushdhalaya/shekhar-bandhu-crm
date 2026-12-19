@@ -10,7 +10,7 @@ const Counter = require('../models/Counter');
  */
 async function getNextSequenceValue(counterId, session = null) {
   if (!counterId || typeof counterId !== 'string') throw new Error('counterId is required');
-  const options = { new: true, upsert: true, setDefaultsOnInsert: true };
+  const options = { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true };
   if (session) options.session = session;
   const counter = await Counter.findOneAndUpdate(
     { counterKey: counterId },

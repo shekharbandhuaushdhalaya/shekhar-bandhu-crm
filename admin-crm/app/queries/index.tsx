@@ -15,6 +15,7 @@ import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { useRetainedList } from '../../utils/useRetainedList';
 import { useToast } from '../../utils/ToastContext';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 type QueryTab = 'all' | 'pending' | 'contacted' | 'converted' | 'closed';
 
@@ -115,7 +116,7 @@ export default function QueriesScreen() {
   };
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       {/* Search Bar Container with Status Dropdown Inside */}
       <ListToolbar
         searchValue={search}
@@ -129,7 +130,7 @@ export default function QueriesScreen() {
               options={QUERY_TABS.map(tab => ({ label: queryTabLabel(tab, statusCounts[tab] || 0), value: tab }))}
               value={activeTab}
               onChange={(val) => { if (isQueryTab(val)) setActiveTab(val); }}
-              placeholder="Filter Status"
+              placeholder="Filter status"
             />
           </View>
         )}
@@ -208,7 +209,7 @@ export default function QueriesScreen() {
                   />
                   <View style={styles.zoomOverlay}>
                     <Ionicons name="search-outline" size={20} color={colors.onPrimary} />
-                    <Text style={styles.zoomText}>View Photo</Text>
+                    <Text style={styles.zoomText}>View photo</Text>
                   </View>
                 </TouchableOpacity>
               </View>
@@ -221,13 +222,13 @@ export default function QueriesScreen() {
               ) : (
                 <>
                   {q.status === 'pending' && (
-                    <WorkspaceButton label="Mark Contacted" icon="chatbubble-ellipses-outline" variant="secondary" color={colors.warning} onPress={() => handleUpdateStatus(q._id, 'contacted')} />
+                    <WorkspaceButton label="Mark contacted" icon="chatbubble-ellipses-outline" variant="secondary" color={colors.warning} onPress={() => handleUpdateStatus(q._id, 'contacted')} />
                   )}
                   {q.status !== 'converted' && q.status !== 'closed' && (
-                    <WorkspaceButton label="Close Query" icon="close-circle-outline" variant="secondary" color={colors.text.muted} onPress={() => handleUpdateStatus(q._id, 'closed')} />
+                    <WorkspaceButton label="Close query" icon="close-circle-outline" variant="secondary" color={colors.text.muted} onPress={() => handleUpdateStatus(q._id, 'closed')} />
                   )}
                   {q.status !== 'converted' && (
-                    <WorkspaceButton label="Convert to Lead" icon="person-add-outline" onPress={() => handleConvertToLead(q._id)} />
+                    <WorkspaceButton label="Convert to lead" icon="person-add-outline" onPress={() => handleConvertToLead(q._id)} />
                   )}
                   {q.status === 'converted' && (
                     <View style={styles.successLabel}>
@@ -252,7 +253,7 @@ export default function QueriesScreen() {
               <TableSkeleton rows={5} columns={3} />
             </View>
           ) : (
-  <EmptyState title={<>No Queries Found</>} message={<>
+  <EmptyState title={<>No queries found</>} message={<>
               {activeTab === 'all' 
                 ? 'No inquiries have been submitted yet.' 
                 : `No queries with status "${activeTab}" found.`}
@@ -277,7 +278,7 @@ export default function QueriesScreen() {
           )}
         </View>
       </Modal>
-    </View>
+    </Screen>
   );
 }
 

@@ -147,7 +147,7 @@ router.patch('/:id/follow-up', authorize('manufacturing:edit'), idempotency, val
         ...(reportRef !== undefined ? { reportRef: reportRef.trim() } : {}),
         status: 'closed'
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) return res.status(409).json({ error: 'Stability study changed concurrently; reload before retrying' });
     res.json(updated);

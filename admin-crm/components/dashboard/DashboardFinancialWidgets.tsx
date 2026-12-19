@@ -7,8 +7,8 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { Spacing, Radius, Shadows, Typography, LightColors, Semibold, Bold } from '../../constants/theme';
 import { getMonthlySalesByFinancialYear } from '../../utils/dashboardFinancials';
 import type { Invoice } from '../../utils/api';
-import { formatMoneyCompact } from '../../utils/format';
 import { rowKey } from '../../utils/listKey';
+import { Money } from '../Money';
 
 const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleSheet.create({
     chartTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
@@ -95,7 +95,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
   return (
     <View style={[styles.chartCard, { zIndex: 10 }]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg, flexWrap: 'wrap', gap: Spacing.sm, zIndex: 100 }}>
-        <Text style={styles.chartTitle}>Monthly Sales Breakdown</Text>
+        <Text style={styles.chartTitle}>Monthly sales breakdown</Text>
         
         {/* Dropdown Selector for Financial Year */}
         <View style={{ position: 'relative', zIndex: 200 }}>
@@ -175,7 +175,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
           return (
             <G key={rowKey(ratio, i)}>
               <SvgText x={padX - 8} y={y + 4} fill={colors.text.muted} fontSize={9} textAnchor="end">
-                {formatMoneyCompact(ratio * maxVal)}
+                <Money value={ratio * maxVal} abbreviate />
               </SvgText>
               <Line x1={padX} y1={y} x2={chartWidth - 20} y2={y} stroke={colors.border} strokeWidth={1} strokeDasharray="4 4" />
             </G>
@@ -220,7 +220,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: Spacing.xs }}>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
-          <Text style={styles.legendText}>Sales Revenue</Text>
+          <Text style={styles.captionSecondary}>Sales revenue</Text>
         </View>
       </View>
     </View>

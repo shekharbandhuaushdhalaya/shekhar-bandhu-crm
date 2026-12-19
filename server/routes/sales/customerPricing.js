@@ -283,7 +283,7 @@ router.put('/:customerId', authorize('pricing:edit'), validate(schemas.customerP
     const pricing = await CustomerPricing.findOneAndUpdate(
       query,
       { $set: update },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument: 'after', runValidators: true }
     ).populate('productId', 'name sku price').populate('rawMaterialId', 'name sku');
 
     if (req.io) {

@@ -1,6 +1,7 @@
 import { formatDate } from '../../utils/format';
 import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
+import { FilterChipGroup, type FilterChipOption } from '../../components/FilterChip';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
@@ -19,8 +20,14 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 import { messageOf } from '../../utils/errorMessage';
 import { populated, refId } from '../../utils/api/refs';
+import { Screen } from '../../components/Screen';
 
 type InspectionValue = { result: string; outcome: 'pass' | 'fail'; evidenceRef: string };
+
+const PASS_FAIL_OPTIONS: FilterChipOption<'pass' | 'fail'>[] = [
+  { id: 'pass', label: 'Pass', tone: 'success' },
+  { id: 'fail', label: 'Fail', tone: 'danger' },
+];
 
 export default function IncomingQcScreen() {
   const { colors } = useTheme();
@@ -270,11 +277,11 @@ export default function IncomingQcScreen() {
   };
 
   if (!canView && permission.permissions !== null) {
-    return <View style={styles.screen}><Text style={styles.muted}>Access requires inventory view permission.</Text></View>;
+    return <Screen><Text style={styles.muted}>Access requires inventory view permission.</Text></Screen>;
   }
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <ScrollView contentContainerStyle={styles.content} scrollEventThrottle={300} onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) { handleLoadMoreEntries(); handleLoadMoreLots(); } }}>
         {error ? <WorkspaceError message={error} onRetry={load} /> : null}
         <View style={styles.sectionHeader}>
@@ -291,7 +298,7 @@ export default function IncomingQcScreen() {
           return <View key={spec._id} style={styles.card}>
             <View style={styles.row}>
               <View style={styles.flexFill}>
-                <Text style={styles.cardTitle}>{spec.materialName} · v{spec.specificationVersion}</Text>
+                <Text style={styles.bodyStrong}>{spec.materialName} · v{spec.specificationVersion}</Text>
                 <Text style={styles.muted}>{spec.pharmacopoeialStandard} · {spec.tests?.length || 0} configured tests · Effective {spec.effectiveDate ? formatDate(spec.effectiveDate) : '—'}</Text>
                 <Text style={styles.muted}>Author: {spec.createdByName || '—'}{spec.approvedByName ? ' · Approved by ' + spec.approvedByName : ''}</Text>
                 <View style={styles.marginTopTight}>
@@ -316,7 +323,7 @@ export default function IncomingQcScreen() {
             <View key={entry._id} style={styles.card}>
               <View style={styles.row}>
                 <View style={styles.flexFill}>
-                  <Text style={styles.cardTitle}>{material?.name || 'Raw material'}</Text>
+                  <Text style={styles.bodyStrong}>{material?.name || 'Raw material'}</Text>
                   <Text style={styles.muted}>Batch {entry.batchNo} · {entry.vendorName}</Text>
                   <Text style={styles.muted}>{entry.qty} {material?.unit || ''} · Expires {formatDate(entry.expiryDate!)}</Text>
                 </View>
@@ -338,7 +345,7 @@ export default function IncomingQcScreen() {
             <View key={lot._id} style={styles.card}>
               <View style={styles.row}>
                 <View style={styles.flexFill}>
-                  <Text style={styles.cardTitle}>{lot.herbName} · {lot.quarantineLotNo}</Text>
+                  <Text style={styles.bodyStrong}>{lot.herbName} · {lot.quarantineLotNo}</Text>
                   <Text style={styles.muted}>Batch {lot.batchNo} · {lot.supplierName}</Text>
                   <Text style={styles.muted}>{lot.qty} {lot.unit} · Spec {lot.qcSpecificationVersion || '—'}</Text>
                   <Text style={styles.muted}>Expiry {lot.expiryDate ? formatDate(lot.expiryDate) : '—'}</Text>
@@ -376,11 +383,13 @@ export default function IncomingQcScreen() {
         bodyStyle={{ gap: Spacing.lg }}
       >
         <Text style={styles.fieldLabel}>Raw material</Text>
-        <View style={styles.row}>
-          {materials.map((material) => <TouchableOpacity key={material._id} onPress={() => setSpecMaterialId(String(material._id))} style={[styles.choiceButton, specMaterialId === String(material._id) && styles.choiceSelected]}>
-            <Text style={styles.choiceText}>{material.name}</Text>
-          </TouchableOpacity>)}
-        </View>
+        <FilterChipGroup
+          options={materials.map(material => ({ id: String(material._id), label: material.name }))}
+          selectedIds={[String(specMaterialId ?? '')]}
+          onSelect={setSpecMaterialId}
+          size="sm"
+          accessibilityLabel="Raw material"
+        />
         <FormField label="Specification version">
           <TextInput value={specForm.specificationVersion} onChangeText={value => setSpecForm(prev => ({ ...prev, specificationVersion: value }))} placeholder="e.g. 1.0" placeholderTextColor={colors.text.muted} style={styles.input} />
         </FormField>
@@ -398,7 +407,7 @@ export default function IncomingQcScreen() {
         </FormField>
         {specTests.map((test, index) => <View key={rowKey(test, index)} style={styles.testCard}>
           <View style={styles.row}>
-            <Text style={styles.cardTitle}>Test {index + 1}</Text>
+            <Text style={styles.bodyStrong}>Test {index + 1}</Text>
             {specTests.length > 1 ? <TouchableOpacity onPress={() => setSpecTests(prev => prev.filter((_, i) => i !== index))}><Text style={styles.warning}>Remove</Text></TouchableOpacity> : null}
           </View>
           <TextInput value={test.code} onChangeText={value => updateSpecTest(index, 'code', value)} placeholder="Unique test code" placeholderTextColor={colors.text.muted} style={styles.input} />
@@ -429,14 +438,17 @@ export default function IncomingQcScreen() {
         {(inspectionLot?.qcSpecificationTests || []).map(test => {
           const value = inspection[test.code] || { result: '', outcome: 'pass' as const, evidenceRef: '' };
           return <View key={test.code} style={styles.testCard}>
-            <Text style={styles.cardTitle}>{test.name} ({test.code}){test.mandatory === false ? ' · Optional' : ' · Mandatory'}</Text>
+            <Text style={styles.bodyStrong}>{test.name} ({test.code}){test.mandatory === false ? ' · Optional' : ' · Mandatory'}</Text>
             <Text style={styles.muted}>Specification: {test.specification} · Method: {test.methodReference}</Text>
             <FormField label="Observed result"><TextInput value={value.result} onChangeText={next => setInspection(prev => ({ ...prev, [test.code]: { ...value, result: next } }))} placeholder="Actual observed result" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
             <FormField label="Lab report / evidence reference (optional)"><TextInput value={value.evidenceRef} onChangeText={next => setInspection(prev => ({ ...prev, [test.code]: { ...value, evidenceRef: next } }))} placeholder="Lab report / evidence reference (optional)" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
-            <View style={styles.row}>
-            <TouchableOpacity onPress={() => setInspection(prev => ({ ...prev, [test.code]: { ...value, outcome: 'pass' } }))} style={[styles.choiceButton, value.outcome === 'pass' && styles.choiceSelected]}><Text style={styles.choiceText}>Pass</Text></TouchableOpacity>
-            <TouchableOpacity onPress={() => setInspection(prev => ({ ...prev, [test.code]: { ...value, outcome: 'fail' } }))} style={[styles.choiceButton, value.outcome === 'fail' && styles.choiceFailed]}><Text style={styles.choiceText}>Fail</Text></TouchableOpacity>
-            </View>
+            <FilterChipGroup
+              options={PASS_FAIL_OPTIONS}
+              selectedIds={[value.outcome]}
+              onSelect={next => setInspection(prev => ({ ...prev, [test.code]: { ...value, outcome: next } }))}
+              size="sm"
+              accessibilityLabel={`Result for ${test.name}`}
+            />
           </View>;
         })}
       </AppModal>
@@ -456,7 +468,7 @@ export default function IncomingQcScreen() {
         <FormField label="Laboratory test report number *"><TextInput value={reportNo} onChangeText={setReportNo} placeholder="Laboratory test report number" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
         <FormField label="QA review remarks *"><TextInput value={remarks} onChangeText={setRemarks} placeholder="QA review remarks" placeholderTextColor={colors.text.muted} style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline /></FormField>
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 
@@ -473,7 +485,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   buttonText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginVertical: Spacing.sm, gap: Spacing.sm },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
-  choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm },
-  choiceSelected: { borderColor: colors.success },
-  choiceFailed: { borderColor: colors.danger },
       });

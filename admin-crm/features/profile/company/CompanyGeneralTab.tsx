@@ -72,12 +72,12 @@ export function CompanyGeneralTab({
   <View style={[styles.card, !canEdit && styles.cardReadOnly]}>
     <View style={styles.cardHeader}>
       <Ionicons name="business-outline" size={18} color={colors.primary} />
-      <Text style={styles.cardTitle}>Firm Details</Text>
+      <Text style={styles.cardTitle}>Firm details</Text>
     </View>
     <View style={[styles.cardContent, canEdit ? styles.editable : styles.locked]}>
       {/* Row 1: Firm Name, GSTIN, Phone */}
       <View style={isDesktop ? styles.rowDesktop : styles.rowStacked}>
-        <Field label="Firm / Company Name">
+        <Field label="Firm / company name">
           <TextInput
             value={firmName}
             onChangeText={setFirmName}
@@ -85,7 +85,7 @@ export function CompanyGeneralTab({
             placeholderTextColor={colors.text.muted}
           />
         </Field>
-        <Field label="GSTIN / Tax ID">
+        <Field label="GSTIN / tax ID">
           <TextInput
             value={firmGstin}
             onChangeText={setFirmGstin}
@@ -94,7 +94,7 @@ export function CompanyGeneralTab({
             autoCapitalize="characters"
           />
         </Field>
-        <Field label="Phone Number">
+        <Field label="Phone number">
           <TextInput
             value={firmPhone}
             onChangeText={setFirmPhone}
@@ -117,7 +117,7 @@ export function CompanyGeneralTab({
             multiline
           />
         </Field>
-        <Field label="Firm Email Address">
+        <Field label="Firm email address">
           <TextInput
             value={firmEmail}
             onChangeText={setFirmEmail}
@@ -144,7 +144,7 @@ export function CompanyGeneralTab({
       {/* Row 3: All 4 License & GMP Fields in One Row */}
       <View style={isDesktop ? styles.rowDesktop : styles.rowStacked}>
         <Field
-          label="Manufacturing License No."
+          label="Manufacturing license no."
           required
           grow="wide"
           hint={manufacturingLicenseNo.trim() && !/^[A-Z0-9/\-.\s]+$/i.test(manufacturingLicenseNo.trim()) ? (
@@ -164,7 +164,7 @@ export function CompanyGeneralTab({
         </Field>
 
         <View style={styles.field}>
-          <Text style={styles.label}>Valid Till</Text>
+          <Text style={styles.label}>Valid till</Text>
           <CustomDatePicker
             value={licenseValidTill}
             onChange={setLicenseValidTill}
@@ -176,7 +176,7 @@ export function CompanyGeneralTab({
           ) : null}
         </View>
 
-        <Field label="GMP Certificate No." grow="wide">
+        <Field label="GMP certificate no." grow="wide">
           <TextInput
             value={gmpCertificateNo}
             onChangeText={setGmpCertificateNo}
@@ -186,7 +186,7 @@ export function CompanyGeneralTab({
         </Field>
 
         <View style={styles.field}>
-          <Text style={styles.label}>GMP Valid Till</Text>
+          <Text style={styles.label}>GMP valid till</Text>
           <CustomDatePicker
             value={gmpValidTill}
             onChange={setGmpValidTill}
@@ -237,7 +237,7 @@ export function CompanyGeneralTab({
               ) : null}
             </View>
 
-            <Field label="Account Number" required grow="wider">
+            <Field label="Account number" required grow="wider">
               <TextInput
                 value={bankAccountNo}
                 onChangeText={setBankAccountNo}
@@ -251,7 +251,7 @@ export function CompanyGeneralTab({
           <View style={styles.rowDesktop}>
             <View style={styles.field}>
               <View style={styles.autoFillRow}>
-                <Text style={styles.label}>Bank Name</Text>
+                <Text style={styles.label}>Bank name</Text>
                 <Text style={styles.autoFillNote}>(Auto-filled)</Text>
               </View>
               <TextInput
@@ -265,7 +265,7 @@ export function CompanyGeneralTab({
 
             <View style={styles.field}>
               <View style={styles.autoFillRow}>
-                <Text style={styles.label}>Branch Name</Text>
+                <Text style={styles.label}>Branch name</Text>
                 <Text style={styles.autoFillNote}>(Auto-filled)</Text>
               </View>
               <TextInput
@@ -303,7 +303,7 @@ export function CompanyGeneralTab({
                 </FormField>
               </View>
 
-              <Text style={styles.label}>QR Code Image</Text>
+              <Text style={styles.label}>QR code image</Text>
               <TouchableOpacity
                 style={styles.qrUploadBtn}
                 onPress={() => {
@@ -372,9 +372,11 @@ export function CompanyGeneralTab({
                   {/* Delete Button OUTSIDE the QR Image Box */}
                   <TouchableOpacity
                     style={styles.qrDeleteBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear QR code image"
                     onPress={() => {
                       confirm({
-                        title: 'Clear QR Image',
+                        title: 'Clear QR image',
                         description: 'Are you sure you want to clear the QR code image?',
                         destructive: true,
                         iconName: 'trash',
@@ -420,7 +422,7 @@ export function CompanyGeneralTab({
         </Text>
 
         <View style={isDesktop ? styles.rowDesktop : styles.rowStacked}>
-          <Field label="Razorpay Key ID">
+          <Field label="Razorpay key ID">
             <TextInput
               value={razorpayKeyId}
               onChangeText={setRazorpayKeyId}
@@ -430,7 +432,7 @@ export function CompanyGeneralTab({
             />
           </Field>
 
-          <Field label="Razorpay Key Secret">
+          <Field label="Razorpay key secret">
             <TextInput
               value={razorpayKeySecret}
               onChangeText={setRazorpayKeySecret}
@@ -441,7 +443,7 @@ export function CompanyGeneralTab({
             />
           </Field>
 
-          <Field label="Webhook Secret (Optional)">
+          <Field label="Webhook secret (optional)">
             <TextInput
               value={razorpayWebhookSecret}
               onChangeText={setRazorpayWebhookSecret}

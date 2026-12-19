@@ -17,6 +17,7 @@ import { RegisterEquipmentModal, CalibrationModal, DeviationActionModal } from '
 import { createStyles } from '../../features/compliance/complianceStyles';
 import { messageOf } from '../../utils/errorMessage';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
+import { Screen } from '../../components/Screen';
 
 type ModuleKey = 'equipment' | 'deviations' | 'stability' | 'recalls' | 'vendors' | 'specifications';
 
@@ -241,27 +242,27 @@ export default function ComplianceScreen() {
 
     switch (activeCategory) {
       case 'equipment':
-        title = 'Manufacturing Equipment & Machinery Roster';
+        title = 'Manufacturing equipment & machinery roster';
         items = data.eq;
         break;
       case 'deviations':
-        title = 'Deviations & CAPA Records';
+        title = 'Deviations & CAPA records';
         items = data.dev;
         break;
       case 'stability':
-        title = 'Stability Testing Protocols';
+        title = 'Stability testing protocols';
         items = data.st;
         break;
       case 'recalls':
-        title = 'Product Recalls & Tracing Logs';
+        title = 'Product recalls & tracing logs';
         items = data.rec;
         break;
       case 'vendors':
-        title = 'Vendor Audit Qualifications';
+        title = 'Vendor audit qualifications';
         items = data.vq;
         break;
       case 'specifications':
-        title = 'AYUSH Quality Specifications';
+        title = 'AYUSH quality specifications';
         items = data.spec;
         break;
     }
@@ -286,7 +287,7 @@ export default function ComplianceScreen() {
                   <Ionicons name="documents-outline" size={36} color={colors.text.secondary} />
                   <Text style={[styles.emptyText, { color: colors.text.secondary }]}>No records found in this category.</Text>
                   {activeCategory === 'equipment' && (
-                    <WorkspaceButton label="Register First Machine" onPress={() => setAddEquipmentModal(true)} variant="primary" />
+                    <WorkspaceButton label="Register first machine" onPress={() => setAddEquipmentModal(true)} variant="primary" />
                   )}
                 </View>
               ) : (
@@ -331,7 +332,7 @@ export default function ComplianceScreen() {
                             }}
                           >
                             <Ionicons name="checkmark-done-circle-outline" size={14} color={colors.onPrimary} />
-                            <Text style={styles.onPrimaryBodyStrong}>Log Calibration</Text>
+                            <Text style={styles.onPrimaryBodyStrong}>Log calibration</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -389,9 +390,10 @@ export default function ComplianceScreen() {
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+    <Screen>
+      <ScrollView contentContainerStyle={styles.container} style={styles.flexFill}>
       <ScreenHeader
-        title="GMP & AYUSH Compliance"
+        title="GMP & AYUSH compliance"
         subtitle="Connected manufacturing quality controls & machinery mechanisms"
       />
 
@@ -447,7 +449,7 @@ export default function ComplianceScreen() {
       )}
 
       <View style={styles.footerActions}>
-        <WorkspaceButton label="Register Machine" icon="add-circle-outline" onPress={() => setAddEquipmentModal(true)} variant="secondary" style={styles.flexFill} />
+        <WorkspaceButton label="Register machine" icon="add-circle-outline" onPress={() => setAddEquipmentModal(true)} variant="secondary" style={styles.flexFill} />
 
         <TouchableOpacity
           onPress={load}
@@ -455,7 +457,7 @@ export default function ComplianceScreen() {
           activeOpacity={0.8}
         >
           <Ionicons name="refresh-outline" size={18} color={colors.text.primary} style={styles.iconSpacing} />
-          <Text style={styles.strongPrimaryInline}>Refresh Data</Text>
+          <Text style={styles.strongPrimaryInline}>Refresh data</Text>
         </TouchableOpacity>
       </View>
 
@@ -489,6 +491,7 @@ export default function ComplianceScreen() {
       ) : null}
 
       {renderActiveCategoryDetails()}
-    </ScrollView>
+      </ScrollView>
+    </Screen>
   );
 }

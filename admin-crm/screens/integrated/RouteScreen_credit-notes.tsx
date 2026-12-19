@@ -24,6 +24,7 @@ import { CreateCreditNoteModal } from '../../features/finance/creditNotes/Create
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
 import { messageOf } from '../../utils/errorMessage';
 import { Screen } from '../../components/Screen';
+import { Money } from '../../components/Money';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
@@ -121,7 +122,7 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
         <tr style="background:#f3f4f6; border-bottom:1px solid #000;">
           <th style="padding:6px; border-right:1px solid #000; text-align:left;">Description / Particulars</th>
           <th style="padding:6px; border-right:1px solid #000; width:20%; text-align:right;">Taxable Base (₹)</th>
-          <th style="padding:6px; border-right:1px solid #000; width:15%; text-align:right;">GST Rate</th>
+          <th style="padding:6px; border-right:1px solid #000; width:15%; text-align:right;">GST rate</th>
           <th style="padding:6px; width:25%; text-align:right;">Adjustment Value (₹)</th>
         </tr>
       </thead>
@@ -215,7 +216,7 @@ export default function CreditNotesPage() {
 
   const handleFinalize = (id: string) => {
     confirm({
-      title: 'Finalize Note',
+      title: 'Finalize note',
       description: 'Finalize this note? This will update the party balance.',
       destructive: false,
       iconName: 'checkmark-circle',
@@ -232,7 +233,7 @@ export default function CreditNotesPage() {
 
   const handleCancel = (id: string) => {
     confirm({
-      title: 'Cancel Note',
+      title: 'Cancel note',
       description: 'Cancel this note? Party balance adjustment will be reverted.',
       destructive: true,
       iconName: 'close-circle',
@@ -260,7 +261,7 @@ export default function CreditNotesPage() {
             itemCount={notes.length}
             searchPlaceholder="Search by Note #, Party, Invoice..."
             primaryAction={perm.can('invoice:create') ? {
-              label: 'New Note',
+              label: 'New note',
               icon: 'add',
               onPress: () => setShowModal(true)
             } : undefined}
@@ -270,9 +271,9 @@ export default function CreditNotesPage() {
                   value={filterType}
                   onChange={(val) => setFilterType(val)}
                   options={[
-                    { label: 'All Notes', value: 'all' },
-                    { label: 'Credit Notes', value: 'credit_note' },
-                    { label: 'Debit Notes', value: 'debit_note' }
+                    { label: 'All notes', value: 'all' },
+                    { label: 'Credit notes', value: 'credit_note' },
+                    { label: 'Debit notes', value: 'debit_note' }
                   ]}
                   style={styles.dateInput}
                 />
@@ -311,16 +312,16 @@ export default function CreditNotesPage() {
                 </Text>
                 {!!note.invoiceNo && <Text style={styles.metaText}>Linked Invoice: {note.invoiceNo}</Text>}
                 <Text style={[styles.cardAmount, { color: isCredit ? colors.success : colors.danger }]}>
-                  {isCredit ? '- ' : '+ '}{formatMoney((note.totalAmount || 0))}
+                  {isCredit ? '- ' : '+ '}<Money value={(note.totalAmount || 0)} />
                 </Text>
                 {note.reason ? <Text style={styles.cardReason}>Reason: {note.reason}</Text> : null}
                 <View style={styles.cardActions}>
-                  <WorkspaceButton label="Print Document" onPress={() => printCreditNote(note, message => showToast(message, 'info'))} variant="primary" icon="print-outline" />
+                  <WorkspaceButton label="Print document" onPress={() => printCreditNote(note, message => showToast(message, 'info'))} variant="primary" icon="print-outline" />
                   {note.status === 'draft' && (
-                    <WorkspaceButton label="Finalize & Post Balance" onPress={() => handleFinalize(note._id)} variant="primary" color={colors.success} icon="checkmark-done" />
+                    <WorkspaceButton label="Finalize & post balance" onPress={() => handleFinalize(note._id)} variant="primary" color={colors.success} icon="checkmark-done" />
                   )}
                   {note.status === 'finalized' && (
-                    <WorkspaceButton label="Cancel Note" onPress={() => handleCancel(note._id)} variant="primary" color={colors.danger} icon="close-circle-outline" />
+                    <WorkspaceButton label="Cancel note" onPress={() => handleCancel(note._id)} variant="danger" icon="close-circle-outline" />
                   )}
                 </View>
               </View>
@@ -337,7 +338,7 @@ export default function CreditNotesPage() {
               <TableSkeleton rows={6} columns={5} />
             </View>
           ) : (
-            <EmptyState title="No Credit / Debit Notes recorded." />
+            <EmptyState title="No credit / debit notes recorded." />
           )}
         />
 

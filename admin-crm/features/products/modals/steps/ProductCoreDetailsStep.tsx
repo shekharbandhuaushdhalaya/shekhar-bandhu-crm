@@ -32,9 +32,9 @@ export default function ProductCoreDetailsStep({
 }: Props) {
   return (
   <>
-    <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Core Product Specifications</Text></View>
+    <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Core product specifications</Text></View>
 
-    <FormField label="Ayurvedic Formulation Name" required error={showErrors && !name.trim() ? 'Ayurvedic Formulation Name is required' : undefined}>
+    <FormField label="Ayurvedic formulation name" required error={showErrors && !name.trim() ? 'Ayurvedic Formulation Name is required' : undefined}>
       <TextInput
 style={styles.formInputText}
 placeholder="e.g. Ashwagandha Churna"
@@ -45,7 +45,7 @@ autoFocus={true}
       />
     </FormField>
 
-    <FormField label="Product SKU / Code (Auto-Generated)">
+    <FormField label="Product SKU / code (auto-generated)">
       <View style={styles.inputWithAddon}>
 <View style={styles.inputAddon}><Text style={styles.inputAddonText}>SKU</Text></View>
 <TextInput
@@ -57,7 +57,7 @@ autoFocus={true}
     </FormField>
 
     <View style={styles.coreDetailsRow}>
-      <FormField label="Minimum Alert Level" style={FieldLayout.grow}>
+      <FormField label="Minimum alert level" style={FieldLayout.grow}>
 <InputShell icon="alert-circle-outline" placeholder="e.g. 15" placeholderTextColor={colors.text.muted} value={minReorder} onChangeText={setMinReorder} keyboardType="numeric" />
       </FormField>
     </View>

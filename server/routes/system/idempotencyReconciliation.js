@@ -111,7 +111,7 @@ router.post('/:id/resolve', requireFirmAdmin, validate(reconciliationSchemas.res
         resolutionReason: reason.trim(),
         resolutionReference: reference.trim()
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).select('key method path status processingStartedAt needsReviewAt createdAt updatedAt resolvedAt resolvedByName resolvedOutcome resolutionReason resolutionReference').lean();
     if (!record) return res.status(409).json({ error: 'This request is no longer awaiting review; refresh the queue before acting', code: 'IDEMPOTENCY_REVIEW_ALREADY_RESOLVED' });
     res.json({ message: 'Uncertain request reconciled. The original idempotency key remains permanently non-replayable.', record: safeRecord(record) });

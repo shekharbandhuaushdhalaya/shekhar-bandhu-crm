@@ -62,7 +62,7 @@ export const TopHeader = memo(function TopHeader({ user, toggleSidebar }: { user
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="Go to dashboard"
-            style={styles.rowCenterSm}
+            style={styles.rowCenterTight}
           >
             <Image 
               source={require('../../assets/logo.png')} 

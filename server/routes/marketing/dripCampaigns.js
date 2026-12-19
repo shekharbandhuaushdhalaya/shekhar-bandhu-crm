@@ -57,7 +57,7 @@ router.post('/', authorize('contact:create'), idempotency, validate(dripSchemas.
 router.patch('/:id/status', authorize('contact:edit'), idempotency, validate(dripSchemas.status), async (req, res) => {
   try {
     const { status } = req.body;
-    const campaign = await DripCampaign.findOneAndUpdate({ _id: { $eq: req.params.id } }, { $set: { status } }, { new: true, runValidators: true });
+    const campaign = await DripCampaign.findOneAndUpdate({ _id: { $eq: req.params.id } }, { $set: { status } }, { returnDocument: 'after', runValidators: true });
     if (!campaign) return res.status(404).json({ error: 'Campaign not found' });
     res.json(campaign);
   } catch (err) {

@@ -94,7 +94,7 @@ module.exports = async function idempotency(req, res, next) {
           const marked = await IdempotencyKey.findOneAndUpdate(
             { _id: existing._id, status: 'processing' },
             { $set: { status: 'needs_review', needsReviewAt: new Date() } },
-            { new: true }
+            { returnDocument: 'after' }
           ).lean();
           existing = marked || await IdempotencyKey.findOne(lookup).lean();
         }

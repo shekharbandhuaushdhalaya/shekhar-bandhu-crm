@@ -327,7 +327,7 @@ describe('Payment Gateway - Money Critical Paths', () => {
           }),
           $inc: { attempts: 1 }
         },
-        { new: true }
+        { returnDocument: 'after' }
       );
       expect(postGatewayPayment).toHaveBeenCalled();
       expect(WebhookEvent.updateOne).toHaveBeenCalledWith(

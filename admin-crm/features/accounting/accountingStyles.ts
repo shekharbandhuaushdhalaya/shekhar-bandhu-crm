@@ -81,9 +81,7 @@ export const createAccountingStyles = (colors: typeof LightColors) => StyleSheet
   balanceFlagBad: { borderColor: withAlpha(colors.danger, 0.35) },
   balanceFlagText: { ...Typography.caption, color: colors.text.primary },
 
-  flexFill: { flex: 1 },
   flexDouble: { flex: 2 },
-  alignEnd: { alignItems: 'flex-end' },
   gapXxs: { gap: 6 },
   stackSm: { gap: Spacing.sm, marginTop: Spacing.lg },
   stackXs: { gap: Spacing.sm },

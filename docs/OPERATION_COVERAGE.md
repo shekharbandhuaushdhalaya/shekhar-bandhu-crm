@@ -189,8 +189,9 @@ preventive maintenance date, and the maintenance team works from a generated sch
 
 Status: orders, invoices, challans, dispatch, courier tracking, returns, credit/debit notes,
 schemes, targets, pricing, portal, payment gateway, e-way and GST filing exist. Credit
-enforcement, secondary sales, claim settlement, dunning, PDC, transporter and freight are
-absent.
+enforcement is built but **switched off** (`CREDIT_CONTROL_MODE=off`) until the accounting
+questions in `docs/CREDIT_CONTROL_DESIGN.md` are answered; secondary sales, claim
+settlement, dunning, PDC, transporter and freight are absent.
 
 Done means: an order above the credit limit, or for a party with an expired licence, cannot
 be dispatched, and month-end stockist claim reconciliation is a report rather than an Excel

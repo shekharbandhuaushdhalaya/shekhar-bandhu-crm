@@ -33,6 +33,9 @@ const policySchema = new mongoose.Schema({
   escalation: {
     afterHours: { type: Number, default: 24, min: 1, max: 720 },
     role: { type: String, default: '' },
+    // An approval nobody answers cannot chase itself forever. After this many escalations
+    // the request is expired, so the inbox stays a list of live work rather than a museum.
+    maxEscalations: { type: Number, default: 3, min: 1, max: 20 },
   },
   // A person cannot approve the record they raised. Off only for a documented exception.
   fourEyes: { type: Boolean, default: true },

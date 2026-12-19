@@ -16,11 +16,13 @@ import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
 import { rowKey } from '../../utils/listKey';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
+import { FilterChipGroup } from '../../components/FilterChip';
 
 const STATUSES = [
-  { label: 'Pending approval', value: 'pending_approval' }, { label: 'Approved', value: 'approved' },
-  { label: 'Rejected', value: 'rejected' }, { label: 'Converted', value: 'converted' },
-  { label: 'Draft', value: 'draft' }, { label: 'All', value: 'all' },
+  { id: 'pending_approval', label: 'Pending approval' }, { id: 'approved', label: 'Approved' },
+  { id: 'rejected', label: 'Rejected' }, { id: 'converted', label: 'Converted' },
+  { id: 'draft', label: 'Draft' }, { id: 'all', label: 'All' },
 ];
 const dateLabel = (value?: string | null) => value ? formatDate(value) : '—';
 
@@ -106,13 +108,13 @@ export default function PurchaseRequisitionsScreen() {
     finally { setCreateBusy(false); }
   };
   const ownRequest = Boolean(user?.id && selected?.requestedByUserId && String(user.id) === String(selected.requestedByUserId));
-  if (!canView && permission.permissions !== null) return <View style={styles.container}><EmptyState title="Access restricted" message="You do not have permission to view requisitions." /></View>;
+  if (!canView && permission.permissions !== null) return <Screen><View style={styles.container}><EmptyState title="Access restricted" message="You do not have permission to view requisitions." /></View></Screen>;
 
   return <View style={styles.container}>
 
     {canCreate ? <Pressable onPress={openCreate} style={styles.primary}><Text style={styles.primaryText}>+ Create requisition</Text></Pressable> : null}
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-      {STATUSES.map(option => <Pressable key={option.value} onPress={() => setStatus(option.value)} style={[styles.chip, status === option.value && styles.chipActive]}><Text style={[styles.chipText, status === option.value && styles.chipTextActive]}>{option.label}</Text></Pressable>)}
+      <FilterChipGroup options={STATUSES} selectedIds={[status]} onSelect={setStatus} wrap={false} accessibilityLabel="Filter by status" />
     </ScrollView>
     <Text style={styles.count}>{items.length} requisition{items.length === 1 ? '' : 's'} shown</Text>
     {shownError && items.length === 0 && !loading ? <WorkspaceError message={shownError} onRetry={load} /> : shownError ? <Text accessibilityRole="alert" style={styles.error}>{shownError}</Text> : null}
@@ -219,9 +221,6 @@ export default function PurchaseRequisitionsScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary, padding: Spacing.lg },
   filters: { gap: Spacing.sm, paddingVertical: Spacing.sm },
-  chip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
-  chipActive: { backgroundColor: colors.primaryLight, borderColor: colors.primary },
- chipText: { ...Typography.caption, color: colors.text.secondary }, chipTextActive: { color: colors.primary },
   count: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm },
   list: { gap: Spacing.md, paddingBottom: Spacing.xxl }, card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, gap: Spacing.sm },
   cardTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },

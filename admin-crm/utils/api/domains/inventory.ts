@@ -43,6 +43,33 @@ export async function getInventoryReconciliation(this: ApiClient, filters: { war
   return res.json();
 }
 
+export type ReconciliationRunSummary = {
+  _id: string;
+  startedAt: string;
+  finishedAt: string | null;
+  ok: boolean;
+  complete: boolean;
+  truncated: boolean;
+  triggeredBy: 'schedule' | 'manual';
+  counts: { inventory: number; rawMaterials: number; orphanChallans: number | null };
+  checked: { inventorySlots: number; rawMaterialLots: number; ledgerRows: number };
+  error?: string;
+};
+
+export async function getReconciliationRuns(this: ApiClient, limit = 10): Promise<{ runs: ReconciliationRunSummary[]; count: number }> {
+  const res = await this.request(`${API_BASE}/inventory/reconciliation/runs?limit=${limit}`);
+  return res.json();
+}
+
+export async function runReconciliation(this: ApiClient): Promise<{ counts: ReconciliationRunSummary['counts']; decisionId: string | null }> {
+  const res = await this.request(`${API_BASE}/inventory/reconciliation/run`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createMutationKey('inventory-reconciliation-run') },
+    body: JSON.stringify({}),
+  });
+  return res.json();
+}
+
 export async function addStock(this: ApiClient, data: StockReceiptInput, idempotencyKey?: string): Promise<InventoryEntry> {
   const res = await this.request(`${API_BASE}/inventory-entries`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('inventory-receipt') }, body: JSON.stringify(data) });
   return res.json();
@@ -223,6 +250,8 @@ declare module '../client' {
     getConsolidatedInventory(search: string, page: number, limit: number): Promise<{ items: ConsolidatedInventory[]; total: number; page: number; limit: number; totalPages: number }>;
     getConsolidatedInventory(search?: string, page?: number, limit?: number): Promise<ConsolidatedInventory[] | { items: ConsolidatedInventory[]; total: number; page: number; limit: number; totalPages: number }>;
     getInventoryReconciliation(filters?: { warehouseId?: string; productId?: string; limit?: number }): Promise<InventoryReconciliationReport>;
+    getReconciliationRuns(limit?: number): Promise<{ runs: ReconciliationRunSummary[]; count: number }>;
+    runReconciliation(): Promise<{ counts: ReconciliationRunSummary['counts']; decisionId: string | null }>;
     addStock(data: StockReceiptInput, idempotencyKey?: string): Promise<InventoryEntry>;
     updateInventoryEntryMetadata(id: string, data: Pick<InventoryEntry, 'purchaseRate' | 'purchaseRateBasis'>): Promise<InventoryEntry>;
     adjustStock(id: string, data: StockAdjustmentInput, idempotencyKey?: string): Promise<InventoryEntry>;
@@ -258,6 +287,8 @@ export const inventoryMethods = {
   getInventories,
   getConsolidatedInventory,
   getInventoryReconciliation,
+  getReconciliationRuns,
+  runReconciliation,
   addStock,
   updateInventoryEntryMetadata,
   adjustStock,

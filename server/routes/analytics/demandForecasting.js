@@ -1,8 +1,8 @@
 const express = require('express');
 const Product = require('../../models/Product');
-const Invoice = require('../../models/Invoice');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { loadProductMonthSales } = require('../../services/demandForecastService');
 
 const router = express.Router();
 
@@ -14,50 +14,19 @@ async function computeDemandForecast({ now = new Date() } = {}) {
   // current partial month prevents a moving average from understating demand.
   const windowEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const windowStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
-  const [products, invoices] = await Promise.all([
+  const [products, salesRows] = await Promise.all([
     Product.find({})
       .select('name sku stockLevel minReorder')
       .lean(),
-    Invoice.find({
-      type: 'sale',
-      isFinalized: true,
-      status: { $nin: ['Cancelled', 'cancelled'] },
-      date: { $gte: windowStart, $lt: windowEnd }
-    }).select('items date').lean()
+    loadProductMonthSales({ from: windowStart, to: windowEnd })
   ]);
 
-  // Product stockLevel and replenishment recommendations are expressed in boxes.
-  // Prefer the persisted box quantity; derive it from units/packing for legacy lines.
   const productSalesBoxes = new Map();
   const productObservedSalesMonths = new Map();
-  for (const invoice of invoices) {
-    for (const item of invoice.items || []) {
-      const productId = item.productId ? String(item.productId) : null;
-      if (!productId) continue;
-
-      const explicitBoxes = Number(item.boxes);
-      const hasNonZeroExplicitBoxes = item.boxes !== undefined && item.boxes !== null &&
-        item.boxes !== '' && explicitBoxes !== 0;
-      const quantity = Number(item.qty);
-      const packing = Number(item.packing);
-      // A zero/absent box field is a legacy signal to derive from units/packing.
-      // A malformed or negative explicit box value is invalid evidence; do not
-      // silently replace it with a different quantity calculation.
-      const boxes = hasNonZeroExplicitBoxes
-        ? (Number.isFinite(explicitBoxes) && explicitBoxes > 0 ? explicitBoxes : 0)
-        : (Number.isFinite(quantity) && quantity > 0 && Number.isFinite(packing) && packing > 0
-          ? quantity / packing
-          : 0);
-
-      if (!Number.isFinite(boxes) || boxes <= 0) continue;
-      productSalesBoxes.set(productId, (productSalesBoxes.get(productId) || 0) + boxes);
-      const invoiceDate = invoice.date ? new Date(invoice.date) : null;
-      if (invoiceDate && Number.isFinite(invoiceDate.getTime())) {
-        const monthKey = invoiceDate.toISOString().slice(0, 7);
-        if (!productObservedSalesMonths.has(productId)) productObservedSalesMonths.set(productId, new Set());
-        productObservedSalesMonths.get(productId).add(monthKey);
-      }
-    }
+  for (const row of salesRows) {
+    productSalesBoxes.set(row.productId, (productSalesBoxes.get(row.productId) || 0) + row.boxes);
+    if (!productObservedSalesMonths.has(row.productId)) productObservedSalesMonths.set(row.productId, new Set());
+    productObservedSalesMonths.get(row.productId).add(row.month);
   }
 
   return products.map(product => {
@@ -104,39 +73,13 @@ async function computeDemandForecastBacktest({ now = new Date() } = {}) {
   const evaluationStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
   const historyStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 6, 1));
   // Backtest product metadata and historical invoices are independent reads.
-  const [products, invoices] = await Promise.all([
+  const [products, salesRows] = await Promise.all([
     Product.find({}).select('name sku').lean(),
-    Invoice.find({
-      type: 'sale',
-      isFinalized: true,
-      status: { $nin: ['Cancelled', 'cancelled'] },
-      date: { $gte: historyStart, $lt: currentMonthStart }
-    }).select('items date').lean()
+    loadProductMonthSales({ from: historyStart, to: currentMonthStart })
   ]);
 
   const monthlySales = new Map();
-  for (const invoice of invoices) {
-    const date = invoice.date ? new Date(invoice.date) : null;
-    if (!date || !Number.isFinite(date.getTime())) continue;
-    const month = date.toISOString().slice(0, 7);
-    for (const item of invoice.items || []) {
-      const productId = item.productId ? String(item.productId) : null;
-      if (!productId) continue;
-      const explicitBoxes = Number(item.boxes);
-      const hasNonZeroExplicitBoxes = item.boxes !== undefined && item.boxes !== null &&
-        item.boxes !== '' && explicitBoxes !== 0;
-      const quantity = Number(item.qty);
-      const packing = Number(item.packing);
-      const boxes = hasNonZeroExplicitBoxes
-        ? (Number.isFinite(explicitBoxes) && explicitBoxes > 0 ? explicitBoxes : 0)
-        : (Number.isFinite(quantity) && quantity > 0 && Number.isFinite(packing) && packing > 0
-          ? quantity / packing
-          : 0);
-      if (!Number.isFinite(boxes) || boxes <= 0) continue;
-      const key = `${productId}:${month}`;
-      monthlySales.set(key, (monthlySales.get(key) || 0) + boxes);
-    }
-  }
+  for (const row of salesRows) monthlySales.set(`${row.productId}:${row.month}`, row.boxes);
 
   const rows = [];
   for (const product of products) {

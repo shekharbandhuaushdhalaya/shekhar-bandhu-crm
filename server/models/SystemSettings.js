@@ -43,6 +43,8 @@ const systemSettingsSchema = new mongoose.Schema({
     autoApproveBelow: { type: Number, default: 50000 },
     maxAutoDiscountPercent: { type: Number, default: 10 },
     blockCreditLimit: { type: Boolean, default: true },
+    // Days past due after which a dispatch is held. 0 keeps the check off.
+    blockOverdueDays: { type: Number, default: 0, min: 0, max: 365 },
     allowBackorder: { type: Boolean, default: true }
   }
 }, { timestamps: true });

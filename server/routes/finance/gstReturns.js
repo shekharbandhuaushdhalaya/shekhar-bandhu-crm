@@ -7,6 +7,7 @@ const GstFiling = require('../../models/GstFiling');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { summariseGstr1, summariseGstr3b, toPaise, rupees } = require('../../services/gstReturnService');
 
 const gstFilingSchemas = {
   filingStatus: z.object({
@@ -56,16 +57,9 @@ function sumRecordedBaseAmount(records) {
       result.unquantifiedCount += 1;
       return result;
     }
-    result.value += Number(record.baseAmount);
+    result.paise += toPaise(record.baseAmount);
     return result;
-  }, { value: 0, unquantifiedCount: 0 });
-}
-
-function recordedNoteBaseAmount(note) {
-  return note.baseAmount !== undefined && note.baseAmount !== null &&
-    Number.isFinite(Number(note.baseAmount)) && Number(note.baseAmount) >= 0
-    ? Number(note.baseAmount)
-    : 0;
+  }, { paise: 0, unquantifiedCount: 0 });
 }
 
 function configuredFirmGstin(settings) {
@@ -81,129 +75,27 @@ router.get('/gstr1', authorize('report:view'), async (req, res) => {
     if (!period) return;
     const { month: m, year: y, start, end } = period;
 
+    // The reporting period is mandatory - resolveGstPeriod rejects a missing or
+    // invalid month/year before any read - so this is bounded by one month of
+    // invoices rather than by how long the firm has been trading.
+    // unbounded-ok: bounded by the mandatory reporting period.
     const invoices = await Invoice.find({
       type: 'sale',
       isFinalized: true,
       date: { $gte: start, $lt: end },
     }).lean();
 
+    // The reporting period is mandatory - resolveGstPeriod rejects a missing or
+    // invalid month/year before any read - so this is bounded by one month of
+    // invoices rather than by how long the firm has been trading.
+    // unbounded-ok: bounded by the mandatory reporting period.
     const creditNotes = await CreditNote.find({
       partyType: 'Customer',
       status: 'finalized',
       date: { $gte: start, $lt: end },
     }).lean();
 
-    // B2B invoices (with GSTIN)
-    const b2b = invoices.filter(i => i.gstin && i.gstin.trim());
-    // B2C invoices (no GSTIN)
-    const b2c = invoices.filter(i => !i.gstin || !i.gstin.trim());
-
-    // Calculate gross sales taxes
-    const grossBaseResult = sumRecordedBaseAmount(invoices);
-    const grossBase = grossBaseResult.value;
-    const grossCGST = invoices.reduce((s, i) => s + (i.cgst || 0), 0);
-    const grossSGST = invoices.reduce((s, i) => s + (i.sgst || 0), 0);
-    const grossIGST = invoices.reduce((s, i) => s + (i.igst || 0), 0);
-
-    // Calculate Credit/Debit Note adjustments (Table 9B)
-    const cnList = creditNotes.filter(n => n.type === 'credit_note');
-    const dnList = creditNotes.filter(n => n.type === 'debit_note');
-
-    const cnBaseResult = sumRecordedBaseAmount(cnList);
-    const cnBase = cnBaseResult.value;
-    const cnCGST = cnList.reduce((s, n) => s + (n.cgst || 0), 0);
-    const cnSGST = cnList.reduce((s, n) => s + (n.sgst || 0), 0);
-    const cnIGST = cnList.reduce((s, n) => s + (n.igst || 0), 0);
-
-    const dnBaseResult = sumRecordedBaseAmount(dnList);
-    const dnBase = dnBaseResult.value;
-    const dnCGST = dnList.reduce((s, n) => s + (n.cgst || 0), 0);
-    const dnSGST = dnList.reduce((s, n) => s + (n.sgst || 0), 0);
-    const dnIGST = dnList.reduce((s, n) => s + (n.igst || 0), 0);
-
-    // Net Adjusted Values
-    const netBase = grossBase - cnBase + dnBase;
-    const netCGST = grossCGST - cnCGST + dnCGST;
-    const netSGST = grossSGST - cnSGST + dnSGST;
-    const netIGST = grossIGST - cnIGST + dnIGST;
-
-    const b2cBaseResult = sumRecordedBaseAmount(b2c);
-
-    const summary = {
-      month: m,
-      year: y,
-      totalInvoices: invoices.length,
-      unquantifiedInvoiceBaseAmountCount: grossBaseResult.unquantifiedCount,
-      totalTaxableValue: netBase,
-      totalCGST: netCGST,
-      totalSGST: netSGST,
-      totalIGST: netIGST,
-      totalGST: netCGST + netSGST + netIGST,
-      grossTaxableValue: grossBase,
-      grossGST: grossCGST + grossSGST + grossIGST,
-      table9B_CreditNotes: {
-        count: cnList.length,
-        baseAmount: cnBase,
-        unquantifiedBaseAmountCount: cnBaseResult.unquantifiedCount,
-        cgst: cnCGST,
-        sgst: cnSGST,
-        igst: cnIGST,
-        totalAmount: cnList.reduce((s, n) => s + (n.totalAmount || 0), 0),
-        items: cnList.map(n => ({
-          noteNo: n.noteNo,
-          date: n.date,
-          partyName: n.partyName,
-          invoiceNo: n.invoiceNo,
-          reason: n.reason,
-          baseAmount: recordedNoteBaseAmount(n),
-          baseAmountMissing: n.baseAmount === undefined || n.baseAmount === null || !Number.isFinite(Number(n.baseAmount)) || Number(n.baseAmount) < 0,
-          cgst: n.cgst || 0,
-          sgst: n.sgst || 0,
-          igst: n.igst || 0,
-          totalAmount: n.totalAmount || 0
-        }))
-      },
-      table9B_DebitNotes: {
-        count: dnList.length,
-        baseAmount: dnBase,
-        unquantifiedBaseAmountCount: dnBaseResult.unquantifiedCount,
-        cgst: dnCGST,
-        sgst: dnSGST,
-        igst: dnIGST,
-        totalAmount: dnList.reduce((s, n) => s + (n.totalAmount || 0), 0),
-        items: dnList.map(n => ({
-          noteNo: n.noteNo,
-          date: n.date,
-          partyName: n.partyName,
-          invoiceNo: n.invoiceNo,
-          reason: n.reason,
-          baseAmount: recordedNoteBaseAmount(n),
-          baseAmountMissing: n.baseAmount === undefined || n.baseAmount === null || !Number.isFinite(Number(n.baseAmount)) || Number(n.baseAmount) < 0,
-          cgst: n.cgst || 0,
-          sgst: n.sgst || 0,
-          igst: n.igst || 0,
-          totalAmount: n.totalAmount || 0
-        }))
-      },
-      b2b: b2b.map(i => ({
-        invoiceNo: i.invoiceNo,
-        date: i.date,
-        customerName: i.customerName,
-        gstin: i.gstin,
-        taxableValue: i.baseAmount || 0,
-        taxableValueMissing: i.baseAmount === undefined || i.baseAmount === null || !Number.isFinite(Number(i.baseAmount)) || Number(i.baseAmount) < 0,
-        cgst: i.cgst || 0,
-        sgst: i.sgst || 0,
-        igst: i.igst || 0,
-        total: i.amount || 0,
-      })),
-      b2c: {
-        count: b2c.length,
-        totalTaxableValue: b2cBaseResult.value,
-        unquantifiedBaseAmountCount: b2cBaseResult.unquantifiedCount,
-        totalGST: b2c.reduce((s, i) => s + (i.cgst || 0) + (i.sgst || 0) + (i.igst || 0), 0),
-      },
-    };
+    const summary = summariseGstr1({ month: m, year: y, invoices, creditNotes });
 
     if (req.query.format === 'csv') {
       let csv = 'Invoice No,Date,Customer Name,GSTIN,Taxable Value (₹),CGST (₹),SGST (₹),IGST (₹),Total Amount (₹)\n';
@@ -239,134 +131,66 @@ router.get('/gstr3b', authorize('report:view'), async (req, res) => {
     if (!period) return;
     const { month: m, year: y, start, end } = period;
 
+    // The reporting period is mandatory - resolveGstPeriod rejects a missing or
+    // invalid month/year before any read - so this is bounded by one month of
+    // invoices rather than by how long the firm has been trading.
+    // unbounded-ok: bounded by the mandatory reporting period.
     const saleInvoices = await Invoice.find({
       type: 'sale',
       isFinalized: true,
       date: { $gte: start, $lt: end },
     }).lean();
 
+    // The reporting period is mandatory - resolveGstPeriod rejects a missing or
+    // invalid month/year before any read - so this is bounded by one month of
+    // invoices rather than by how long the firm has been trading.
+    // unbounded-ok: bounded by the mandatory reporting period.
     const purchaseInvoices = await Invoice.find({
       type: 'purchase',
       isFinalized: true,
       date: { $gte: start, $lt: end },
     }).lean();
 
+    // The reporting period is mandatory - resolveGstPeriod rejects a missing or
+    // invalid month/year before any read - so this is bounded by one month of
+    // invoices rather than by how long the firm has been trading.
+    // unbounded-ok: bounded by the mandatory reporting period.
     const saleCreditNotes = await CreditNote.find({
       partyType: 'Customer',
       status: 'finalized',
       date: { $gte: start, $lt: end },
     }).lean();
 
+    // The reporting period is mandatory - resolveGstPeriod rejects a missing or
+    // invalid month/year before any read - so this is bounded by one month of
+    // invoices rather than by how long the firm has been trading.
+    // unbounded-ok: bounded by the mandatory reporting period.
     const purchaseCreditNotes = await CreditNote.find({
       partyType: 'Vendor',
       status: 'finalized',
       date: { $gte: start, $lt: end },
     }).lean();
 
-    // Outward supplies (sales)
-    const grossSalesBaseResult = sumRecordedBaseAmount(saleInvoices);
-    const grossSalesTaxable = grossSalesBaseResult.value;
-    const grossSalesCGST = saleInvoices.reduce((s, i) => s + (i.cgst || 0), 0);
-    const grossSalesSGST = saleInvoices.reduce((s, i) => s + (i.sgst || 0), 0);
-    const grossSalesIGST = saleInvoices.reduce((s, i) => s + (i.igst || 0), 0);
-
-    // Credit / Debit Notes adjustments for Sales
-    const cnList = saleCreditNotes.filter(n => n.type === 'credit_note');
-    const dnList = saleCreditNotes.filter(n => n.type === 'debit_note');
-
-    const cnBaseResult = sumRecordedBaseAmount(cnList);
-    const cnBase = cnBaseResult.value;
-    const cnCGST = cnList.reduce((s, n) => s + (n.cgst || 0), 0);
-    const cnSGST = cnList.reduce((s, n) => s + (n.sgst || 0), 0);
-    const cnIGST = cnList.reduce((s, n) => s + (n.igst || 0), 0);
-
-    const dnBaseResult = sumRecordedBaseAmount(dnList);
-    const dnBase = dnBaseResult.value;
-    const dnCGST = dnList.reduce((s, n) => s + (n.cgst || 0), 0);
-    const dnSGST = dnList.reduce((s, n) => s + (n.sgst || 0), 0);
-    const dnIGST = dnList.reduce((s, n) => s + (n.igst || 0), 0);
-
-    // Net Outward Taxable & Output Tax
-    const outwardTaxable = grossSalesTaxable - cnBase + dnBase;
-    const outwardCGST = grossSalesCGST - cnCGST + dnCGST;
-    const outwardSGST = grossSalesSGST - cnSGST + dnSGST;
-    const outwardIGST = grossSalesIGST - cnIGST + dnIGST;
-
-    // Inward supplies (purchases) for ITC
-    const grossPurchaseBaseResult = sumRecordedBaseAmount(purchaseInvoices);
-    const grossInwardTaxable = grossPurchaseBaseResult.value;
-    const grossInwardCGST = purchaseInvoices.reduce((s, i) => s + (i.cgst || 0), 0);
-    const grossInwardSGST = purchaseInvoices.reduce((s, i) => s + (i.sgst || 0), 0);
-    const grossInwardIGST = purchaseInvoices.reduce((s, i) => s + (i.igst || 0), 0);
-
-    const purchCNList = purchaseCreditNotes.filter(n => n.type === 'credit_note');
-    const purchDNList = purchaseCreditNotes.filter(n => n.type === 'debit_note');
-
-    const purchCNBaseResult = sumRecordedBaseAmount(purchCNList);
-    const purchCNBase = purchCNBaseResult.value;
-    const purchCNCGST = purchCNList.reduce((s, n) => s + (n.cgst || 0), 0);
-    const purchCNSGST = purchCNList.reduce((s, n) => s + (n.sgst || 0), 0);
-    const purchCNIGST = purchCNList.reduce((s, n) => s + (n.igst || 0), 0);
-
-    const purchDNBaseResult = sumRecordedBaseAmount(purchDNList);
-    const purchDNBase = purchDNBaseResult.value;
-    const purchDNCGST = purchDNList.reduce((s, n) => s + (n.cgst || 0), 0);
-    const purchDNSGST = purchDNList.reduce((s, n) => s + (n.sgst || 0), 0);
-    const purchDNIGST = purchDNList.reduce((s, n) => s + (n.igst || 0), 0);
-
-    const inwardTaxable = grossInwardTaxable - purchCNBase + purchDNBase;
-    const inwardCGST = grossInwardCGST - purchCNCGST + purchDNCGST;
-    const inwardSGST = grossInwardSGST - purchCNSGST + purchDNSGST;
-    const inwardIGST = grossInwardIGST - purchCNIGST + purchDNIGST;
-
-    const result = {
+    const result = summariseGstr3b({
       month: m,
       year: y,
-      outwardSupplies: {
-        taxableValue: outwardTaxable,
-        cgst: outwardCGST,
-        sgst: outwardSGST,
-        igst: outwardIGST,
-        totalTax: outwardCGST + outwardSGST + outwardIGST,
-        invoiceCount: saleInvoices.length,
-        creditNotesCount: cnList.length,
-        creditNoteDeduction: cnBase,
-        debitNotesCount: dnList.length,
-        debitNoteAddition: dnBase,
-        unquantifiedCreditDebitNoteBaseAmountCount: cnBaseResult.unquantifiedCount + dnBaseResult.unquantifiedCount,
-        unquantifiedInvoiceBaseAmountCount: grossSalesBaseResult.unquantifiedCount,
-      },
-      inwardSupplies: {
-        taxableValue: inwardTaxable,
-        itcCGST: inwardCGST,
-        itcSGST: inwardSGST,
-        itcIGST: inwardIGST,
-        totalITC: inwardCGST + inwardSGST + inwardIGST,
-        totalRecordedPurchaseTax: inwardCGST + inwardSGST + inwardIGST,
-        itcEligibilityVerified: false,
-        invoiceCount: purchaseInvoices.length,
-        unquantifiedCreditDebitNoteBaseAmountCount: purchCNBaseResult.unquantifiedCount + purchDNBaseResult.unquantifiedCount,
-        unquantifiedInvoiceBaseAmountCount: grossPurchaseBaseResult.unquantifiedCount,
-      },
-      netGSTPayable: (outwardCGST + outwardSGST + outwardIGST) - (inwardCGST + inwardSGST + inwardIGST),
-      indicativeTaxDifference: (outwardCGST + outwardSGST + outwardIGST) - (inwardCGST + inwardSGST + inwardIGST),
-      taxPayableVerified: false,
-      limitations: [
-        'This is a CRM preparation summary, not a filed return or portal-validated computation. The net tax difference is indicative only and is not a payment instruction.',
-        'Recorded purchase tax is not verified eligible input tax credit; supplier filing status, invoice matching, blocked-credit rules and other statutory conditions are not evaluated.',
-        'Credit/debit notes without a recorded taxable base are excluded from taxable-value adjustments and counted as unquantified.'
-      ],
-    };
+      saleInvoices,
+      purchaseInvoices,
+      saleCreditNotes,
+      purchaseCreditNotes,
+    });
+
+    const { outwardSupplies: outward, inwardSupplies: inward } = result;
 
     if (req.query.format === 'csv') {
       let csv = 'GST Table Section,Taxable Value (₹),Integrated Tax IGST (₹),Central Tax CGST (₹),State Tax SGST (₹),Total GST (₹)\n';
-      csv += `3.1 (a) Outward Taxable Supplies,${outwardTaxable.toFixed(2)},${outwardIGST.toFixed(2)},${outwardCGST.toFixed(2)},${outwardSGST.toFixed(2)},${(outwardIGST + outwardCGST + outwardSGST).toFixed(2)}\n`;
-      csv += `Recorded purchase GST (not eligibility-verified),${inwardTaxable.toFixed(2)},${inwardIGST.toFixed(2)},${inwardCGST.toFixed(2)},${inwardSGST.toFixed(2)},${(inwardIGST + inwardCGST + inwardSGST).toFixed(2)}\n`;
+      csv += `3.1 (a) Outward Taxable Supplies,${outward.taxableValue.toFixed(2)},${outward.igst.toFixed(2)},${outward.cgst.toFixed(2)},${outward.sgst.toFixed(2)},${outward.totalTax.toFixed(2)}\n`;
+      csv += `Recorded purchase GST (not eligibility-verified),${inward.taxableValue.toFixed(2)},${inward.itcIGST.toFixed(2)},${inward.itcCGST.toFixed(2)},${inward.itcSGST.toFixed(2)},${inward.totalITC.toFixed(2)}\n`;
 
-      const netIGST = outwardIGST - inwardIGST;
-      const netCGST = outwardCGST - inwardCGST;
-      const netSGST = outwardSGST - inwardSGST;
-      csv += `Indicative tax difference (before ITC eligibility review),${(outwardTaxable - inwardTaxable).toFixed(2)},${netIGST.toFixed(2)},${netCGST.toFixed(2)},${netSGST.toFixed(2)},${(netIGST + netCGST + netSGST).toFixed(2)}\n`;
+      const netIGST = outward.igst - inward.itcIGST;
+      const netCGST = outward.cgst - inward.itcCGST;
+      const netSGST = outward.sgst - inward.itcSGST;
+      csv += `Indicative tax difference (before ITC eligibility review),${(outward.taxableValue - inward.taxableValue).toFixed(2)},${netIGST.toFixed(2)},${netCGST.toFixed(2)},${netSGST.toFixed(2)},${(netIGST + netCGST + netSGST).toFixed(2)}\n`;
 
       res.setHeader('Content-Type', 'text/csv');
       res.setHeader('Content-Disposition', `attachment; filename=GSTR3B_${y}_${m}.csv`);
@@ -493,6 +317,10 @@ router.get('/gstr1/export-json', authorize('report:view'), async (req, res) => {
     const gstin = configuredFirmGstin(settings);
     if (!gstin) return res.status(409).json({ error: 'Configure the firm GSTIN before generating GSTR-1 export', code: 'FIRM_GSTIN_REQUIRED' });
 
+    // The reporting period is mandatory - resolveGstPeriod rejects a missing or
+    // invalid month/year before any read - so this is bounded by one month of
+    // invoices rather than by how long the firm has been trading.
+    // unbounded-ok: bounded by the mandatory reporting period.
     const invoices = await Invoice.find({
       type: 'sale',
       isFinalized: true,
@@ -565,7 +393,13 @@ router.get('/gstr3b/export-json', authorize('report:view'), async (req, res) => 
     if (!gstin) return res.status(409).json({ error: 'Configure the firm GSTIN before generating GSTR-3B export', code: 'FIRM_GSTIN_REQUIRED' });
 
     const [sales, purchases] = await Promise.all([
+      // A filing export must contain every row of the period, and the period is
+      // mandatory; a cap here would file a truncated return.
+      // unbounded-ok: a filing export must be complete for its period.
       Invoice.find({ type: 'sale', isFinalized: true, date: { $gte: start, $lt: end } }).lean(),
+      // A filing export must contain every row of the period, and the period is
+      // mandatory; a cap here would file a truncated return.
+      // unbounded-ok: a filing export must be complete for its period.
       Invoice.find({ type: 'purchase', isFinalized: true, date: { $gte: start, $lt: end } }).lean()
     ]);
 
@@ -580,10 +414,11 @@ router.get('/gstr3b/export-json', authorize('report:view'), async (req, res) => 
       });
     }
 
-    const salesBase = salesBaseResult.value;
-    const salesCGST = sales.reduce((s, i) => s + (i.cgst || 0), 0);
-    const salesSGST = sales.reduce((s, i) => s + (i.sgst || 0), 0);
-    const salesIGST = sales.reduce((s, i) => s + (i.igst || 0), 0);
+    const salesBase = rupees(salesBaseResult.paise);
+    const sumTax = field => rupees(sales.reduce((total, invoice) => total + toPaise(invoice[field] || 0), 0));
+    const salesCGST = sumTax('cgst');
+    const salesSGST = sumTax('sgst');
+    const salesIGST = sumTax('igst');
 
     const retPeriod = `${m.toString().padStart(2, '0')}${y}`;
 

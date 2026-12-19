@@ -7,6 +7,7 @@ jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) 
 
 const Decision = require('../models/Decision');
 const DecisionPolicy = require('../models/DecisionPolicy');
+const RolePermission = require('../models/RolePermission');
 const decisionRoutes = require('../routes/system/decisions');
 const { runWithTenant } = require('../utils/tenantContext');
 
@@ -33,7 +34,11 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await Promise.all([Decision.deleteMany({}), DecisionPolicy.deleteMany({})]);
+  await Promise.all([Decision.deleteMany({}), DecisionPolicy.deleteMany({}), RolePermission.deleteMany({})]);
+  await asFirm(() => RolePermission.create([
+    { role: 'manager', permissions: ['*'] },
+    { role: 'owner', permissions: ['*'] },
+  ]));
 });
 
 describe('decision inbox routes', () => {
@@ -54,7 +59,10 @@ describe('decision inbox routes', () => {
     const response = await request(app).post('/api/decisions/policies').send({
       name: 'Expense approval',
       subjectType: 'mr_expense',
-      bands: [{ minAmount: 0, maxAmount: 5000, approverRoles: ['manager'], mode: 'any' }],
+      bands: [
+        { minAmount: 0, maxAmount: 5000, approverRoles: ['manager'], mode: 'any' },
+        { minAmount: 5000, maxAmount: null, approverRoles: ['owner'], mode: 'any' },
+      ],
     });
     expect(response.status).toBe(201);
     expect(response.body.subjectType).toBe('mr_expense');

@@ -23,6 +23,7 @@ import { ResolveComplaintModal } from '../../features/sales-crm/ResolveComplaint
 import { SampleModal } from '../../features/sales-crm/SampleModal';
 import { TargetModal, TargetAgent } from '../../features/sales-crm/TargetModal';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
@@ -111,7 +112,7 @@ export default function SalesCRMScreen() {
 
   const handleDeleteComplaint = async (id: string) => {
     confirm({
-      title: 'Delete Complaint?',
+      title: 'Delete complaint?',
       description: 'Are you sure you want to delete this complaint? This cannot be undone.',
       destructive: true,
       confirmLabel: 'Delete',
@@ -142,13 +143,13 @@ export default function SalesCRMScreen() {
   };
 
   const TABS = [
-    { id: 'complaints', label: 'Complaints & Returns', icon: 'chatbubble-ellipses-outline' },
-    { id: 'samples',    label: 'Sample Management',    icon: 'gift-outline' },
-    { id: 'targets',    label: 'Targets & Commission', icon: 'trophy-outline' },
+    { id: 'complaints', label: 'Complaints & returns', icon: 'chatbubble-ellipses-outline' },
+    { id: 'samples',    label: 'Sample management',    icon: 'gift-outline' },
+    { id: 'targets',    label: 'Targets & commission', icon: 'trophy-outline' },
   ] as const;
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       <View style={styles.tabsContainer}>
         <WorkspaceTabs
@@ -175,7 +176,7 @@ export default function SalesCRMScreen() {
             <View style={styles.statsRow}>
               {[
                 { label: 'Open', val: complaints.filter(c => c.status === 'open').length, color: colors.danger },
-                { label: 'In Progress', val: complaints.filter(c => c.status === 'in_progress').length, color: colors.warning },
+                { label: 'In progress', val: complaints.filter(c => c.status === 'in_progress').length, color: colors.warning },
                 { label: 'Resolved', val: complaints.filter(c => c.status === 'resolved').length, color: colors.success },
                 { label: 'Total', val: complaints.length, color: colors.primary },
               ].map(s => (
@@ -196,7 +197,7 @@ export default function SalesCRMScreen() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <WorkspaceButton label="Log Complaint" icon="add" onPress={() => setShowCmpModal(true)} variant="secondary" />
+                <WorkspaceButton label="Log complaint" icon="add" onPress={() => setShowCmpModal(true)} variant="secondary" />
               </View>
             </View>
 
@@ -208,7 +209,7 @@ export default function SalesCRMScreen() {
                 <View style={styles.cardTopRow}>
                   <View style={styles.fill}>
                     <View style={styles.cardBadgeRow}>
-                      <Text style={styles.cardTitle}>{cmp.complaintNo}</Text>
+                      <Text style={styles.bodyStrong}>{cmp.complaintNo}</Text>
                       <StatusPill  label={<>{cmp.status.replace('_',' ').toUpperCase()}</>} textStyle={[styles.badgeText, { color: statusColors[cmp.status] }]} />
                       <StatusPill  label={<>{cmp.priority.toUpperCase()}</>} textStyle={[styles.badgeText, { color: priorityColors[cmp.priority] }]} />
                       <StatusPill  label={<>{cmp.type.toUpperCase()}</>} textStyle={[styles.badgeText, { color: colors.info }]} />
@@ -218,11 +219,11 @@ export default function SalesCRMScreen() {
                   </View>
                   <View style={styles.cardActions}>
                     {(cmp.status === 'open' || cmp.status === 'in_progress') && (
-                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.success, 0.251) }]} onPress={() => setResolvingCmp(cmp)}>
+                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.success, 0.251) }]} onPress={() => setResolvingCmp(cmp)} accessibilityRole="button" accessibilityLabel="Resolve complaint">
                         <Ionicons name="checkmark-circle-outline" size={16} color={colors.success} />
                       </TouchableOpacity>
                     )}
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteComplaint(cmp._id)}>
+                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteComplaint(cmp._id)} accessibilityRole="button" accessibilityLabel="Delete complaint">
                       <Ionicons name="trash-outline" size={16} color={colors.danger} />
                     </TouchableOpacity>
                   </View>
@@ -248,9 +249,9 @@ export default function SalesCRMScreen() {
             {/* KPI */}
             <View style={styles.statsRow}>
               {[
-                { label: 'Total Samples', val: samples.length, color: colors.primary },
+                { label: 'Total samples', val: samples.length, color: colors.primary },
                 { label: 'Converted', val: samples.filter(s => s.status === 'converted').length, color: colors.success },
-                { label: 'Follow-up Due', val: samples.filter(s => s.status === 'given' && s.followUpDate && new Date(s.followUpDate) < new Date()).length, color: colors.warning },
+                { label: 'Follow-up due', val: samples.filter(s => s.status === 'given' && s.followUpDate && new Date(s.followUpDate) < new Date()).length, color: colors.warning },
                 { label: 'Total MRP', val: `${formatMoneyAuto(samples.reduce((s, x) => s + x.totalMrpValue, 0))}`, color: colors.danger, isText: true },
               ].map(s => (
                 <View key={s.label} style={styles.statCard}>
@@ -262,7 +263,7 @@ export default function SalesCRMScreen() {
 
             <View style={styles.card}>
               <View style={styles.rowEnd}>
-                <WorkspaceButton label="Log Sample" icon="add" onPress={() => setShowSampleModal(true)} variant="secondary" />
+                <WorkspaceButton label="Log sample" icon="add" onPress={() => setShowSampleModal(true)} variant="secondary" />
               </View>
             </View>
 
@@ -273,7 +274,7 @@ export default function SalesCRMScreen() {
                 <View style={styles.rowBetweenStart}>
                   <View style={styles.fill}>
                     <View style={styles.cardBadgeRow}>
-                      <Text style={styles.cardTitle}>{smp.sampleNo}</Text>
+                      <Text style={styles.bodyStrong}>{smp.sampleNo}</Text>
                       <StatusPill  label={<>{smp.status.replace('_',' ').toUpperCase()}</>} textStyle={[styles.badgeText, { color: sampleStatusColors[smp.status] }]} />
                     </View>
                     <Text style={styles.cardSubTitle}> To: {smp.givenTo}{smp.designation ? ` (${smp.designation})` : ''}</Text>
@@ -284,12 +285,14 @@ export default function SalesCRMScreen() {
                     </Text>
                   </View>
                   <View style={styles.amountColumn}>
-                    <Money value={smp.totalMrpValue} compact style={[styles.cardTitle, { color: colors.success }]} />
+                    <Money value={smp.totalMrpValue} compact style={[styles.bodyStrong, { color: colors.success }]} />
                     <TouchableOpacity 
                       style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} 
+                      accessibilityRole="button"
+                      accessibilityLabel="Delete sample record"
                       onPress={() => {
                         confirm({
-                          title: 'Delete Sample Record?',
+                          title: 'Delete sample record?',
                           description: 'Are you sure you want to delete this sample record?',
                           destructive: true,
                           confirmLabel: 'Delete',
@@ -355,7 +358,7 @@ export default function SalesCRMScreen() {
                     <TextInput style={[styles.smallInput, { width: 60 }]} value={commissionRate} onChangeText={setCommissionRate} keyboardType="numeric" placeholder="5" />
                   </View>
                 </View>
-                <WorkspaceButton label="Set Target" icon="add" onPress={() => setShowTargetModal(true)} variant="secondary" />
+                <WorkspaceButton label="Set target" icon="add" onPress={() => setShowTargetModal(true)} variant="secondary" />
               </View>
             </View>
 
@@ -376,28 +379,28 @@ export default function SalesCRMScreen() {
                   const pct = target ? Math.min(100, Math.round((ag.totalSales / target.targetAmount) * 100)) : null;
                   return (
                     <View key={rowKey(ag, i)} style={[styles.tableRow, i % 2 === 1 && { backgroundColor: colors.bg.secondary }]}>
-                      <View style={styles.fillWide}>
-                        <Text style={styles.bodyStrongText}>{ag.agentName}</Text>
+                      <View style={styles.flex2}>
+                        <Text style={styles.bodySmStrong}>{ag.agentName}</Text>
                         {pct !== null && (
                           <View>
-                            <Text style={styles.metaSpaced}>Target: {formatMoneyAuto(target!.targetAmount)} ({pct}%)</Text>
+                            <Text style={styles.metaSpaced}>Target: <Money value={target!.targetAmount} compact /> ({pct}%)</Text>
                             <View style={styles.progressTrack}>
                               <View style={[styles.barFill, pct >= 100 ? styles.barFull : pct >= 75 ? styles.barNear : styles.barLow, { width: `${pct}%` }]} />
                             </View>
                           </View>
                         )}
                       </View>
-                      <Text style={[styles.td, { flex: 1, textAlign: 'right' }]}>{ag.invoiceCount}</Text>
-                      <Money value={ag.totalSales} compact style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.primary, ...Semibold }]} />
-                      <Money value={ag.commission} compact style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]} />
+                      <Text style={[styles.bodySmSecondary, { flex: 1, textAlign: 'right' }]}>{ag.invoiceCount}</Text>
+                      <Money value={ag.totalSales} compact style={[styles.bodySmSecondary, { flex: 1.2, textAlign: 'right', color: colors.primary, ...Semibold }]} />
+                      <Money value={ag.commission} compact style={[styles.bodySmSecondary, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]} />
                     </View>
                   );
                 })}
                 <View style={[styles.tableRow, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), borderTopWidth: 2, borderTopColor: colors.primary }]}>
                   <Text style={styles.totalLabel}>TOTAL</Text>
-                  <Text style={[styles.td, { flex: 1, textAlign: 'right', ...Semibold, color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
-                  <Money value={commission.agents.reduce((s, a) => s + a.totalSales, 0)} compact style={[styles.td, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.primary }]} />
-                  <Money value={commission.agents.reduce((s, a) => s + a.commission, 0)} compact style={[styles.td, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.success }]} />
+                  <Text style={[styles.bodySmSecondary, { flex: 1, textAlign: 'right', ...Semibold, color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
+                  <Money value={commission.agents.reduce((s, a) => s + a.totalSales, 0)} compact style={[styles.bodySmSecondary, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.primary }]} />
+                  <Money value={commission.agents.reduce((s, a) => s + a.commission, 0)} compact style={[styles.bodySmSecondary, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.success }]} />
                 </View>
               </View>
             )}
@@ -411,10 +414,10 @@ export default function SalesCRMScreen() {
                 <Text style={styles.sectionTitle}>Targets Set for {MONTHS_FULL[targetMonth - 1]} {targetYear}</Text>
                 {targets.map((t, i) => (
                   <View key={t._id} style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.md }, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}>
-                    <Text style={styles.bodyStrongText}>{t.agentName}</Text>
+                    <Text style={styles.bodySmStrong}>{t.agentName}</Text>
                     <View style={styles.targetActions}>
                       <Money value={t.targetAmount} compact style={styles.targetAmount} />
-                      <TouchableOpacity onPress={async () => { await api.deleteSalesTarget(t._id); load(); }}>
+                      <TouchableOpacity onPress={async () => { await api.deleteSalesTarget(t._id); load(); }} accessibilityRole="button" accessibilityLabel="Delete target">
                         <Ionicons name="trash-outline" size={14} color={colors.danger} />
                       </TouchableOpacity>
                     </View>
@@ -441,7 +444,7 @@ export default function SalesCRMScreen() {
         onClose={() => setShowTargetModal(false)}
         onSaved={load}
       />
-    </View>
+    </Screen>
   );
 }
 

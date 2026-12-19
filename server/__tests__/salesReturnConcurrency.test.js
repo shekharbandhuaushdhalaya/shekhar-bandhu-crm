@@ -71,7 +71,7 @@ describe('Sales Return posting serialization', () => {
     expect(Challan.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'challan-1', challanType: 'sale', status: 'finalized', inventoryPostingStatus: 'posted' },
       { $inc: { salesReturnRevision: 1 } },
-      { new: true, session: { id: 'session-return' } }
+      { returnDocument: 'after', session: { id: 'session-return' } }
     );
     expect(ret.status).toBe('posted');
     expect(ret.save).toHaveBeenCalledWith({ session: { id: 'session-return' } });

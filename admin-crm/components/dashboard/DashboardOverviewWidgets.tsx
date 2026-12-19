@@ -42,7 +42,7 @@ export function LowStockAlerts({ products }: { products: Product[] }) {
     <View style={styles.chartCard}>
       <View style={styles.cardHeader}>
         <Ionicons name="warning" size={18} color={colors.warning} style={styles.headerIcon} />
-        <Text style={styles.sectionTitle}>Reorder Level Alerts</Text>
+        <Text style={styles.sectionTitle}>Reorder level alerts</Text>
       </View>
       {products.length === 0 ? (
         <EmptyState icon="checkmark-circle-outline" title="Stock levels look good" message="No products are currently below their reorder level." />
@@ -76,7 +76,7 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
       <View style={styles.chartCard}>
         <View style={styles.cardHeader}>
           <Ionicons name="alarm-outline" size={18} color={colors.danger} style={styles.headerIcon} />
-          <Text style={styles.sectionTitle}>Finished Goods Expiry Alerts</Text>
+          <Text style={styles.sectionTitle}>Finished goods expiry alerts</Text>
         </View>
         <ActivityIndicator size="small" color={colors.primary} />
       </View>
@@ -88,7 +88,7 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
       <TouchableOpacity onPress={() => router.push('/inventories')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Open finished goods inventory for expiry alerts" style={styles.cardHeaderTap}>
         <View style={styles.cardHeader}>
           <Ionicons name="alarm-outline" size={18} color={colors.danger} style={styles.headerIcon} />
-          <Text style={styles.sectionTitle}>Finished Goods Expiry Alerts</Text>
+          <Text style={styles.sectionTitle}>Finished goods expiry alerts</Text>
         </View>
       </TouchableOpacity>
       {error ? (

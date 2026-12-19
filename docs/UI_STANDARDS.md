@@ -30,6 +30,27 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 | Success / error message | toast | `useToast` (never `alert()`) |
 | Money, counts, dates | `utils/format` | `formatMoney`, `formatNumber`, `formatDate` |
 
+## Wording
+
+Sentence case for every label, button, column header, metric and page title: "New customer", "Phone
+number", "Sales invoices". Capitals go only to the first word, to proper nouns and to acronyms the
+trade already uses in capitals (GST, MR, HSN, BMR, CoA, UPI, AYUSH). The `title-case-label` rule
+holds this for every `title`, `label`, `placeholder`, `subtitle`, `sectionTitle`, `panelTitle` and
+action label in `app/`, `screens/`, `features/` and `components/`; `action-label-case` holds the
+create-action label to the same shape. It reads one label at a time and
+knows the exceptions: an arrow, a bullet or a list number is not a word ("← Back to login", "01 -
+Sales return"); a word after a real full stop starts a new sentence; `e.g.` examples and product names
+("Sales Intelligence") keep their own capitals. Prose — `message`, `description`, `caption` — is not a
+label and keeps its grammar.
+
+An action label names the thing it creates, in the same words the destination uses: the Sales list
+says "New sale" because the page is Sales, and the sidebar says Sales too. One vocabulary per
+destination, and the sidebar word is the short one.
+
+An action label never changes into its opposite in the same slot. `primaryAction` is the create
+action; a panel that opens gets its own close control (the `action` slot on `Panel`), so the create
+button stays a create button.
+
 ### Message severity
 `window.alert` is gone from the app; every message is a toast with a severity.
 - `error`: the action failed (network, validation server-side, permission).
@@ -43,6 +64,26 @@ Never invent a fifth style, and never show several toasts for one action.
   `header` / `toolbar` / `footer` slots. A screen renders `<Screen header={<PageHeader … />}>` and never
   declares its own `screen` + `innerContainer` pair — that duplication is how two pages stopped lining up.
   `padding="normal"` is for a form; a list manages its own insets and keeps the default `none`.
+  A page that scrolls as a whole puts one `ScrollView` **inside** `Screen` (`style={styles.flexFill}`), so
+  the canvas still centres the content; the element outside the frame is never a `View`, `ScrollView` or
+  `KeyboardAvoidingView` carrying a local `screen` style. `hand-screen-frame` fails the build when one
+  reappears.
+- Danger: a destructive control is `variant="danger"`, not `variant="primary"` with a red `color`. A
+  soft destructive control (`variant="tint"` or `"secondary"`) keeps `color={colors.danger}` because no
+  variant expresses it. `danger-tone` counts the first two spellings and is at **0**.
+- Search: a search box is named by `accessibilityLabel` (`ListToolbar` takes `searchLabel`, default
+  "Search") and the placeholder is the `accessibilityHint`. A placeholder read as a name announces as
+  "Search by batch number, edit text", which tells the user nothing about what the field searches;
+  `search-input-unnamed` fails the build on one. Form fields are named by their `FormField` label, so the
+  rule reads only inputs that carry a `Search…` placeholder and no label of their own.
+- Row actions: one visible verb and `RowActionMenu` for the rest. The trigger is a 44-point `⋯` whose
+  name says which row it belongs to ("Actions for order #1042"), and the menu is an `AppModal` sheet, so
+  it inherits the backdrop, Escape and the focus trap instead of inventing a second overlay. An action
+  that closes over a row and cannot run says so in its `hint` and takes `disabled`, rather than
+  disappearing.
+- Notes: where an action exists but is unavailable, the line is `StatusNote` (icon + muted sentence, no border
+  or fill). A `View` styled as a button is inert — it looks like a control that ignored the tap, and
+  `inert-button` fails the build on one.
 - Dialogs: `AppModal`. It owns the overlay, backdrop dismissal, Escape handling, header, the labelled close
   control and an optional footer (`footer` takes an action array or any node). Sizes: `sm | md | lg | xl | full`.
   The body inset is `bodyPadding`: `normal` (32, matches the footer's horizontal padding so fields and buttons
@@ -63,6 +104,43 @@ Never invent a fifth style, and never show several toasts for one action.
 - Buttons: `WorkspaceButton` (variants: primary, secondary, ghost). Never hand-build a button from `TouchableOpacity` + icon + text;
   toggle/segmented controls that show a selected state are the only exception. A danger style exists only for `AppModal` footer actions.
 - Tabs: `WorkspaceTabs`. Selects: `ResponsiveSelect`. Dates: `CustomDatePicker`.
+- A toolbar filter is `FilterDropdown`: trigger, chevron, panel, selected row, raised anchor and the
+  optional leading icon. A screen that re-declares `dropdownAnchor`/`dropdownTrigger`/`dropdownPanel`
+  /`dropdownItem` has copied the control, and the copy drifts: one panel closes on outside press, the
+  next one does not. `hand-filter-menu` counts them.
+- A picker that filters as you type is `SearchableSelect`: it owns the input, the panel, the row, the
+  selected marker and the empty line. A `TextInput` with a hand-built panel under it re-decides all five,
+  and the copies disagree about when they close. `hand-search-panel` counts them; two per-row table
+  pickers remain and sit in the baseline, because a table cell is not a form field.
+- A selectable chip is `FilterChip`; a row of them is `FilterChipGroup` with `options`, `selectedIds`
+  and `onSelect`. One component decides the selected treatment (`tone="solid"` fills, `tone="tint"`
+  outlines), the 44-point target, the pill shape and the radio/checkbox role. A local
+  `chip`/`chipActive`/`chipTextActive` pair is a copy, and the copies drifted: the same "choose one" row
+  filled on four screens, outlined on three, and announced itself as a button everywhere. `hand-chip`
+  counts them and reads 0.
+  `tone="success"` and `tone="danger"` colour the selected state for a value that carries a verdict, and
+  a single option can override the group's tone (`tone` on `FilterChipOption`), which is how the pass/fail
+  pair stays green-and-red inside one radio group. A selectable *card* — a title line plus a detail line
+  in a bordered box — is not a chip: name it `optionCard`/`optionCardSelected` so the rule does not
+  mistake it for one. `ToggleChip` remains the separate two-state switch.
+- A text style is a *role*, not a per-screen decoration. `constants/commonStyles.ts` holds one name
+  per body (`bodyStrong`, `bodySmStrong`, `captionSecondary`, `captionMuted`, `eyebrowMuted`, …), and
+  `useStyles` merges it under every screen sheet. Two consequences: a sheet must not re-declare a common
+  style verbatim (the local copy only shadows it), and a second name for an existing body is a defect —
+  that is how two screens drift. Two tests fail on either.
+- A pressable whose whole content is a word is an action, and an action is `WorkspaceButton`: it owns
+  the height, the padding, the disabled state and the busy spinner. A pressable whose content is a row of
+  data is a row, and a row stays a `PressableOpacity` — `labelled-action-button` counts the first shape
+  and ignores the second. The variants cover the cases that used to be hand-rolled: `secondary` for a
+  field-level save, `tint` for an inline action beside a `TextInput`, `danger` for a destructive one.
+- An amount is `<Money value={x} />` (`components/Money.tsx`): the symbol, Indian grouping, the sign
+  before the symbol and `tabular-nums`, so a column of figures lines up. `compact` is
+  `formatMoneyAuto`, `abbreviate` is `formatMoneyCompact`, `tone` colours a ledger delta, and
+  `decimals` sets the range. A bare `{formatMoney(x)}` child inherits whatever the parent `Text` uses,
+  which is how two columns of the same list ended up with different digit widths; `money-in-jsx`
+  counts them. A string prop (`value={formatMoney(x)}` on `InfoRow`, `MetricTile`) is allowed and not
+  counted: those components set their own figure style, and `MetricTile` builds its accessibility
+  label from the string.
 - Figures: `MetricTile` is the only stat card. It fixes the tile's minimum width, height, label case, value
   size, tone and helper line, so a row of numbers lines up across screens. A local `statCard` / `metricCard` /
   `kpiCard` style drifts from it on every one of those, and the `bespoke-stat-card` check counts a bordered
@@ -71,6 +149,10 @@ Never invent a fifth style, and never show several toasts for one action.
 - Tables: `DetailRow` / `DetailHeaderCell` / `DetailCell` / `DetailText` for a fixed set of columns, and
   `DataTable` when the list scrolls, pages or needs a mobile card. A summary table of six rows inside a
   `Panel` uses the detail primitives directly; the panel supplies the card, the row supplies the rule.
+  A table that sits inside a page which already scrolls passes `embedded`: it takes its height from its
+  rows and leaves the scrollbar to the page, so one screen never shows two.
+- Amount columns are `align: 'right'`. Figures are read down a column, so their right edges line up and
+  the header ends on the same edge; `Money` already prints tabular figures, so the digits line up too.
 - Empty lists: every list says what is missing. `EmptyState` inside the screen's own card, with the reason
   rather than "No data".
 
@@ -140,7 +222,7 @@ Never invent a fifth style, and never show several toasts for one action.
   (`paddingHorizontalLgPaddingTopMd` → `definitionsSection`, `rowGapTightMarginTopXxs` → `planPriceRow`) and
   seven more were unused and deleted. A single qualifier — `sectionTitleSpaced` — is still a name, so one layout
   token is allowed.
-- No screen may grow past 600 lines; `screen-too-long` is at **0** and the largest file is 599. Split one screen per
+- No screen may grow past 600 lines; `screen-too-long` is at **0** and the largest file is 576. Split one screen per
   change rather than editing a monolith in place; the compiler and `npm test` are the only safety net, so do not
   batch them.
 
@@ -153,6 +235,10 @@ behind it.
 ## Modern visual direction
 
 - Standard interactive controls, standard buttons, inputs, table rows that are actionable, and pagination controls should provide at least a 44px touch target; small utility icon controls must use an equivalent hit area or explicit hitSlop.
+- A control that shows only an icon carries an `accessibilityLabel` and an `accessibilityRole`, because the icon
+  is the whole of what a screen reader has to announce. A toggle or checkbox also carries `accessibilityState`.
+  The `icon-button-unlabelled` rule counts one without a name; a container that only swallows a tap (a
+  backdrop, a popover body) is not a control and is not counted.
 
 - Light mode uses a neutral, low-contrast slate canvas with white content surfaces; dark mode uses layered charcoal/slate surfaces. Brand colour is reserved for primary actions, active navigation and selected states.
 - Use semantic tokens for success, warning, danger and information; do not use status colours as decorative card borders.
@@ -175,3 +261,90 @@ behind it.
   announces the error politely.
 - Dashboard and list workspaces should expose the most actionable information first. Do not remove metrics, data, actions or workflow controls solely to make a page look sparse.
 - Shared visual changes must be checked in both light and dark themes and at desktop, tablet and mobile widths.
+
+## The visual refresh (W18), and what it changed
+
+The direction above was already written down; the tokens did not match it. The canvas was warm
+paper (`#FAF9F7`) with warm borders, which reads as beige next to a white card and makes the brand
+accent the second warmest thing on the page. This pass moved the palette onto the neutral slate the
+standard already asked for, and left the accent as the only warm colour.
+
+What changed, all of it in shared tokens and primitives, so every screen inherits it:
+
+- **Canvas and ink.** Light: canvas `#F6F6F7`, card `#FFFFFF`, hairline `#E3E3E7`, ink `#18181B` /
+  `#52525B` / `#6B6B73`. Dark: `#0F1113` / `#1B1F23` / `rgba(255,255,255,0.10)`. The brand accent is
+  `#9E3B2C` in light and `#E87C6B` in dark; status tones moved to their accessible equivalents
+  (`#1F7A4D`, `#96650F`, `#B42318`, `#2F5D8A`). `tests/themeContrast.test.cjs` holds every text role
+  at WCAG AA against both surfaces and caught `text.muted` at `#71717A` on the first attempt, which
+  is why it is `#6B6B73`.
+- **Radius.** `sm 8`, `md 14`, `pill`. At the sizes this app uses, a 12-point corner on a 124-point
+  tile reads as a rectangle with rounded ends. The `radius-literal` allow-list moved with the tokens.
+- **Type.** Display and heading roles carry slightly tighter tracking (`-0.4` on `display` and `h1`,
+  `-0.2` on `h2`); `metric` is 34/40 with `-0.8`, so a KPI figure is the one focal point in its tile.
+  Body and caption sizes are unchanged — dense tables are where the app is read.
+- **MetricTile** is 124 tall with a 16-point inset and a 28-point icon chip. The label keeps its
+  uppercase treatment at `0.6` tracking.
+- **Panel** insets at 24 (it was 20, which was the only 20 in the app).
+- **StatusPill** is a capsule with a hairline border instead of a 6%-alpha tint of its own tone. The
+  colour still lives in the dot and the label; the border stopped being a second, invisible signal.
+- **Navigation.** An active item is a raised card with a hairline, in both the dashboard slot and the
+  section list. It used to be an accent wash that also shifted the label 3px sideways, which made the
+  column twitch as the cursor moved down it. The accent stays on the icon and on the active tab
+  underline.
+- **Buttons.** `secondary` sits on the card tone with a hairline rather than on a filled grey, so a
+  row of actions reads as one weight instead of two.
+- **Tables.** Column titles are uppercase caption-size labels in `text.muted` with `0.6` tracking, in
+  a slightly taller header row. Data rows carry the ink; the header stops competing with them.
+
+Checked in both themes at desktop width, light and dark, on the dashboard and the inventory list.
+`npm test`, `tsc --noEmit` and `npm run lint` are clean, and the conformance baseline did not move:
+every rule above is still at zero.
+
+## Figures come in two tiers
+
+A dashboard that gives six numbers the same size and the same card has not ranked them; it has asked
+the reader to. `MetricTile` therefore takes `quiet`:
+
+- **Lead tiles** (default) carry a 34-point figure and a 124-point card. Use them for the two or
+  three numbers that answer the question the screen exists for — on the dashboard, what we sold, what
+  we collected, and what we are still owed.
+- **Quiet tiles** (`quiet`) carry a 20-point figure in a 96-point card with a smaller icon chip. Use
+  them for supporting figures that belong on the same surface but not at the same volume — vendor
+  payments, payables, order counts.
+
+The two rows share columns, so the difference reads as rank rather than as two different components.
+Three lead figures is the ceiling: a fourth starts the wall again.
+
+The period selector belongs to the figures it scopes, so it sits in a section header beside them
+("Sales & payments this period"), not as a loose row of chips above them. And a panel subtitle
+describes the data, never the layout — "Secondary signals kept compact so the dashboard stays easy to
+scan" is a note to the designer, not to the reader.
+
+## The brand has a field, not just an accent
+
+`primary` is an accent: it is sized for a button, a link, an icon. Used as a full-bleed panel it
+glares — and in the dark theme the accent is deliberately light so it can be read on near-black, so a
+wall of it is the brightest thing in the product.
+
+The login art panel therefore uses `brandSurface` (a deeper tone in both themes) with `onBrand` as its
+only ink. Both pairs are held to WCAG AA by `tests/themeContrast.test.cjs`, and a second test fails if
+the panel goes back to `colors.primary`. Any future full-bleed brand block uses the same pair.
+
+## A panel is the card
+
+A bordered tile inside a bordered panel is a card in a card: two frames around one number, and the
+inner frame adds nothing. `MetricTile` therefore has three states.
+
+| Where | State | Looks like |
+|---|---|---|
+| Page level, answering the screen's question | default | 34pt figure, tall bordered card |
+| Page level, supporting the answer | `quiet` | 20pt figure, short bordered card |
+| Inside a `Panel` | `quiet flat` | 20pt figure, no border, no fill — the panel is the card |
+
+The figure scale has exactly two sizes, 34 and 20. A third size for "smaller numbers" is how a
+dashboard ends up with three ranks nobody can name.
+
+Two more rules follow from the same idea. A filter belongs to a heading — if a chip row has a label
+like "Performance Window:" in front of it, the label is a section header and the chips go on its right
+(`sectionHeaderRow` + `periodTitle`). And a row of figures inside a panel is a set of facets of one
+thing, so they carry no rank; the panel's title carries it.

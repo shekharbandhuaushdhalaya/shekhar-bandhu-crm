@@ -34,6 +34,7 @@ const purchaseOrderSchema = new mongoose.Schema({
   notes: { type: String, default: '', trim: true },
   createdBy: { type: String, default: 'System' },
   createdByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  decisionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Decision', default: null },
   approvedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   approvedBy: { type: String, default: '' },
   approvedAt: { type: Date, default: null }

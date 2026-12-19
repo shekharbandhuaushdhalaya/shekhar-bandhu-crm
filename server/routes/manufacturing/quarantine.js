@@ -245,7 +245,7 @@ router.patch('/:id/inspection', authorize('quality:approve'), idempotency, valid
         inspectionRecordedByName: actorName,
         inspectionRecordedAt: recordedAt
       }
-    }, { new: true, runValidators: true });
+    }, { returnDocument: 'after', runValidators: true });
     if (!recordedLot) return res.status(409).json({
       error: 'Quarantine lot changed or inspection results were recorded by another analyst; reload the lot before retrying',
       code: 'INCOMING_QC_CONCURRENT_UPDATE'

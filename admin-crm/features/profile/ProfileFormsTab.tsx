@@ -103,7 +103,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
             <View style={[styles.cardContent, { justifyContent: 'space-between', flex: 1 }]}>
               <View style={styles.fieldStack}>
                 <View>
-                  <FormField label="Full Name">
+                  <FormField label="Full name">
                     <TextInput
                       value={name}
                       onChangeText={setName}
@@ -113,7 +113,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                   </FormField>
                 </View>
                 <View>
-                  <FormField label="Email Address (Account Login - Read Only)">
+                  <FormField label="Email address (account login - read only)">
                     <TextInput
                       style={styles.fieldDisabled}                    value={email}
                       editable={false}
@@ -126,7 +126,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                 </View>
               </View>
 
-              <WorkspaceButton label="Save Profile Details" onPress={handleSaveProfile} variant="primary" icon="checkmark-circle-outline" disabled={profileLoading || !isProfileChanged} />
+              <WorkspaceButton label="Save profile details" onPress={handleSaveProfile} variant="primary" icon="checkmark-circle-outline" disabled={profileLoading || !isProfileChanged} />
             </View>
           </View>
 
@@ -134,12 +134,12 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
           <View style={[styles.card, { flex: 1, width: '100%' }]}>
             <View style={styles.cardHeader}>
               <Ionicons name="key-outline" size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>Change Account Password</Text>
+              <Text style={styles.cardTitle}>Change account password</Text>
             </View>
             <View style={[styles.cardContent, { justifyContent: 'space-between', flex: 1 }]}>
               <View style={styles.fieldStack}>
                 <View>
-                  <Text style={styles.label}>Current Password</Text>
+                  <Text style={styles.label}>Current password</Text>
                   <View style={styles.fieldWrap}>
                     <TextInput
                       style={[styles.input, { paddingRight: Spacing.xxxl }]}
@@ -151,6 +151,8 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                     />
                     <TouchableOpacity
                       style={styles.inputAffix}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Show or hide the current password`}
                       onPress={() => setShowCurrentPassword(!showCurrentPassword)}
                     >
                       <Ionicons name={showCurrentPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.text.muted} />
@@ -160,7 +162,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
 
                 <View style={[styles.splitRowTight, isDesktop ? styles.splitRowWide : styles.splitRowNarrow]}>
                   <View style={styles.flexFill}>
-                    <Text style={styles.label}>New Password</Text>
+                    <Text style={styles.label}>New password</Text>
                     <View style={styles.fieldWrap}>
                       <TextInput
                         style={[styles.input, { paddingRight: Spacing.xxxl }]}
@@ -172,6 +174,8 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                       />
                       <TouchableOpacity
                         style={styles.inputAffix}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Show or hide the new password`}
                         onPress={() => setShowNewPassword(!showNewPassword)}
                       >
                         <Ionicons name={showNewPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.text.muted} />
@@ -191,7 +195,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                   </View>
 
                   <View style={styles.flexFill}>
-                    <Text style={styles.label}>Confirm New Password</Text>
+                    <Text style={styles.label}>Confirm new password</Text>
                     <View style={styles.fieldWrap}>
                       <TextInput
                         style={[styles.input, { paddingRight: Spacing.xxxl }]}
@@ -203,6 +207,8 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                       />
                       <TouchableOpacity
                         style={styles.inputAffix}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Show or hide the confirm new password`}
                         onPress={() => setShowConfirmPassword(!showConfirmPassword)}
                       >
                         <Ionicons name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.text.muted} />
@@ -225,7 +231,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                 </View>
               </View>
 
-              <WorkspaceButton label="Update Password" onPress={handleChangePassword} variant="primary" color={colors.warning} icon="lock-closed-outline" disabled={passwordLoading || !isPasswordValid} />
+              <WorkspaceButton label="Update password" onPress={handleChangePassword} variant="primary" color={colors.warning} icon="lock-closed-outline" disabled={passwordLoading || !isPasswordValid} />
             </View>
           </View>
         </View>
@@ -247,7 +253,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
             </View>
             <View>
               {user?.mfaEnabled ? (
-                <WorkspaceButton label="Disable 2FA" onPress={() => setMfaDisableModalVisible(true)} variant="primary" color={colors.danger} icon="shield-half-outline" />
+                <WorkspaceButton label="Disable 2FA" onPress={() => setMfaDisableModalVisible(true)} variant="danger" icon="shield-half-outline" />
               ) : (
                 <WorkspaceButton label="Enable 2FA" onPress={handleSetupMfa} variant="primary" icon="shield-checkmark-outline" disabled={mfaLoading} />
               )}

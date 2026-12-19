@@ -26,10 +26,11 @@ router.get('/:mrId/attendance', authorize('mr:view'), requireMrParamScope(), asy
     const hasPagination = page !== undefined;
     const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
     const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
-    let query = MrDailyLog.find(filter).sort({ date: -1 });
+        const legacyLimit = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 50));
+    // The window sits on the find itself, so no path can read the whole collection.
+    let query = MrDailyLog.find(filter).sort({ date: -1, _id: -1 }).limit(hasPagination ? limitNum : legacyLimit);
     
     if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-    else query = query.limit(Number.parseInt(limit, 10) || 50); // legacy un-paginated behaviour
     const items = await query.lean();
     if (!hasPagination) return res.json(items);
     const total = await MrDailyLog.countDocuments(filter);

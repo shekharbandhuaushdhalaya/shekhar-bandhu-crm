@@ -26,12 +26,17 @@ function validate(schema, target = 'body') {
     if (target === 'body') {
       if (req.method === 'PUT' || req.method === 'PATCH') {
         const suppliedKeys = new Set(Object.keys(data || {}));
-        req.body = Object.fromEntries(
+        req.validatedBody = Object.fromEntries(
           Object.entries(result.data).filter(([key]) => suppliedKeys.has(key))
         );
       } else {
-        req.body = result.data;
+        req.validatedBody = result.data;
       }
+      // req.body stays assigned for the handlers that read fields from it. A
+      // handler that forwards a whole payload into a model reads validatedBody,
+      // so the provenance is visible where it matters and the mass-assignment
+      // ratchet can tell the two apart.
+      req.body = req.validatedBody;
     }
     next();
   };

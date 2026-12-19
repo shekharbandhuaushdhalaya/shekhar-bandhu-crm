@@ -149,8 +149,8 @@ export function QuotationItemsEditor({
   return (
     <View>
             <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>Quotation Items</Text>
-              <WorkspaceButton label="Add Item" icon="add" onPress={addItemRow} variant="secondary" />
+              <Text style={styles.sectionTitle}>Quotation items</Text>
+              <WorkspaceButton label="Add item" icon="add" onPress={addItemRow} variant="secondary" />
             </View>
 
             {items.map((it, idx) => {
@@ -289,12 +289,12 @@ export function QuotationItemsEditor({
                     </View>
 
                     <View style={styles.amountCell}>
-                      <Text style={styles.amountLabel}>Amount</Text>
+                      <Text style={styles.eyebrowMuted}>Amount</Text>
                       <Money value={subtotal} style={styles.amountValue} />
                     </View>
 
                     {items.length > 1 && (
-                      <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.lg }]} onPress={() => removeItemRow(idx)}>
+                      <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.lg }]} onPress={() => removeItemRow(idx)} accessibilityRole="button" accessibilityLabel="Remove item">
                         <Ionicons name="trash-outline" size={16} color={colors.danger} />
                       </TouchableOpacity>
                     )}
@@ -302,7 +302,7 @@ export function QuotationItemsEditor({
 
                   {it.productId ? (
                     <View style={styles.stockRow}>
-                      <Text style={[styles.fieldEyebrow, hasError && styles.fieldEyebrowError]}>
+                      <Text style={[styles.eyebrowMuted, hasError && styles.dangerText]}>
                         {hasError ? ` Exceeds stock: ${maxQty} boxes` : `Stock: ${maxQty} boxes (Pack: ${it.packing || 1})`}
                       </Text>
                       <View style={styles.inlineRow}>

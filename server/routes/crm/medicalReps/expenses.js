@@ -33,9 +33,10 @@ router.get('/:mrId/expenses', authorize('mr:view'), requireMrParamScope(), async
     const hasPagination = page !== undefined;
     const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
     const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
-    let query = MrExpense.find(filter).sort({ date: -1 }).populate('approvedBy', 'name').populate('reversedBy', 'name');
+        const legacyLimit = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 100));
+    // The window sits on the find itself, so no path can read the whole collection.
+    let query = MrExpense.find(filter).sort({ date: -1, _id: -1 }).populate('approvedBy', 'name').populate('reversedBy', 'name').limit(hasPagination ? limitNum : legacyLimit);
     if (hasPagination) query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-    else query = query.limit(Number.parseInt(limit, 10) || 100); // legacy un-paginated behaviour
     const items = await query.lean();
     if (!hasPagination) return res.json(items);
     const total = await MrExpense.countDocuments(filter);
@@ -91,7 +92,7 @@ router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requ
       const updated = await MrExpense.findOneAndUpdate(
         filter,
         { $set: { status, approvedBy: approverId, approvedAt: new Date(), rejectionReason: rejectionReason || '' } },
-        { new: true, runValidators: true, session }
+        { returnDocument: 'after', runValidators: true, session }
       );
       if (!updated) throw Object.assign(new Error('Expense changed during review'), { status: 409, code: 'EXPENSE_REVIEW_CONCURRENT_UPDATE' });
       // Approval is the moment the claim becomes a cost, so it reaches the books now.
@@ -168,7 +169,7 @@ router.delete('/expenses/:expenseId', authorize('mr:delete'), requireMrRecordSco
     const expense = await MrExpense.findOneAndUpdate(
       filter,
       { $set: { status: 'cancelled', cancelledAt: new Date(), cancelledBy: actorId, cancellationReason: reason } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!expense) return res.status(409).json({ error: 'Expense changed before cancellation; reload and retry', code: 'EXPENSE_CANCELLATION_CONCURRENT_UPDATE' });
     if (req.io) req.io.emit('medrep_updated', { type: 'expense_cancelled', expenseId: expense._id });

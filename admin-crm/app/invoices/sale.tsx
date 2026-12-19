@@ -199,7 +199,7 @@ export default function SaleInvoicesScreen() {
   const columns: Column<Invoice>[] = [
     {
       key: 'invoiceNo',
-      title: 'Invoice No',
+      title: 'Invoice no',
       width: 160,
       render: (item) => (
         <Text style={[detail.cellText, { ...Semibold }]} numberOfLines={1}>{item.invoiceNo}</Text>
@@ -207,7 +207,7 @@ export default function SaleInvoicesScreen() {
     },
     {
       key: 'customerName',
-      title: 'Customer Name',
+      title: 'Customer name',
       flex: 2,
       width: 200,
       render: (item) => (
@@ -233,7 +233,7 @@ export default function SaleInvoicesScreen() {
     },
     {
       key: 'status',
-      title: 'Doc Status',
+      title: 'Doc status',
       width: 120,
       hideOnMobile: true,
       render: (item) => (
@@ -243,13 +243,13 @@ export default function SaleInvoicesScreen() {
     {
       key: 'overdue',
       priority: 'secondary',
-      title: 'Overdue Status',
+      title: 'Overdue status',
       width: 130,
       hideOnMobile: true,
       render: (item) => {
         const overdueInfo = getOverdueText(item, customers, colors);
         return (
-          <Text style={[styles.overdueLabel, { color: overdueInfo.color }]}>
+          <Text style={[styles.bodySmSemibold, { color: overdueInfo.color }]}>
             {overdueInfo.text}
           </Text>
         );
@@ -305,7 +305,7 @@ export default function SaleInvoicesScreen() {
             totalCount={listTotal}
             searchPlaceholder="Search sale invoices..."
             primaryAction={perm.can('invoice:create') ? {
-              label: 'From Challan',
+              label: 'From challan',
               icon: 'document-text-outline',
               onPress: () => router.push('/sales-workspace?tab=challans')
             } : undefined}
@@ -325,7 +325,7 @@ export default function SaleInvoicesScreen() {
                 maxHeight={200}
                 options={availableFYs.map(fy => ({
                   id: fy,
-                  label: fy === 'All' ? 'All Financial Years' : `FY ${fy}`,
+                  label: fy === 'All' ? 'All financial years' : `FY ${fy}`,
                 }))}
               />
             )}
@@ -348,7 +348,7 @@ export default function SaleInvoicesScreen() {
               <EmptyState 
                 title={search ? <>No invoices found for "{search}"</> : <>No sales invoices found</>} 
                 message={!search ? <>Record your first sale invoice to start tracking revenue.</> : undefined}
-                actionLabel={!search ? 'New Sale Invoice' : 'Clear Search'}
+                actionLabel={!search ? 'New sale invoice' : 'Clear search'}
                 onAction={!search ? () => setAddVisible(true) : () => setSearch('')}
               />
             }

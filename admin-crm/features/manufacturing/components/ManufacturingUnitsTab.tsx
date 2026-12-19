@@ -29,7 +29,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
           </Text>
         </View>
 
-        <WorkspaceButton label="Define New Unit" icon="add-circle-outline" onPress={onAddUnit} />
+        <WorkspaceButton label="Define new unit" icon="add-circle-outline" onPress={onAddUnit} />
       </View>
 
       {manufacturingUnits.length > 0 ? (
@@ -78,7 +78,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
         <View style={styles.emptyContainer}>
           <Ionicons name="business-outline" size={48} color={colors.text.secondary} />
           <Text style={styles.emptyText}>No manufacturing units defined yet.</Text>
-          <WorkspaceButton label="Define First Unit" icon="add" onPress={onAddUnit} style={styles.marginTopCompact} />
+          <WorkspaceButton label="Define first unit" icon="add" onPress={onAddUnit} style={styles.marginTopCompact} />
         </View>
       )}
     </View>

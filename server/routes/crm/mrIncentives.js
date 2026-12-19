@@ -111,7 +111,7 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrRecordScope(Medica
         mrId: { $eq: req.params.mrId },
         date: { $gte: period.startDate, $lte: period.endDate },
         status: { $ne: 'cancelled' }
-      }).lean(),
+      }).limit(500).lean(),
       getMRInvoicedSalesSummary({
         mrIds: [req.params.mrId],
         startDate: period.startDate,
@@ -281,7 +281,7 @@ router.post('/commission-policies/:id/approve', authorize('commission:approve'),
     const approved = await CommissionRule.findOneAndUpdate(
       { _id: policy._id, approvalStatus: 'pending_approval', createdByUserId: { $ne: actor.id } },
       { $set: { approvalStatus: 'approved', active: true, approvedByUserId: actor.id, approvedByName: actor.name, approvedAt: new Date() } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!approved) return res.status(409).json({ error: 'Commission policy changed while being approved; refresh and retry' });
     res.json({ policy: approved, message: 'Commission policy approved and effective only within its configured dates' });
@@ -297,7 +297,7 @@ router.post('/commission-policies/:id/reject', authorize('commission:approve'), 
     const rejected = await CommissionRule.findOneAndUpdate(
       { _id: req.params.id, approvalStatus: 'pending_approval', createdByUserId: { $ne: actor.id } },
       { $set: { approvalStatus: 'rejected', active: false, rejectedByUserId: actor.id, rejectedByName: actor.name, rejectedAt: new Date(), rejectionReason: reason } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!rejected) return res.status(409).json({ error: 'Pending policy not found or reviewer is not independent of its creator' });
     res.json({ policy: rejected, message: 'Commission policy rejected and kept inactive' });

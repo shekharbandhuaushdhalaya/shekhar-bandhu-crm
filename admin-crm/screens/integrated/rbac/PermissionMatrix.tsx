@@ -40,8 +40,8 @@ export function PermissionMatrix({
   return (
     <View style={styles.tableContainer}>
       <View style={styles.tableHeaderRow}>
-        <Text style={[styles.thText, { flex: 1.2 }]}>Resource Module</Text>
-        <Text style={[styles.thText, { flex: 2.5 }]}>Specific Actions</Text>
+        <Text style={[styles.thText, { flex: 1.2 }]}>Resource module</Text>
+        <Text style={[styles.thText, { flex: 2.5 }]}>Specific actions</Text>
         <Text style={[styles.thText, { width: 60, textAlign: 'center' }]}>All</Text>
       </View>
       {grouped.map(([resource, permissionList]) => {

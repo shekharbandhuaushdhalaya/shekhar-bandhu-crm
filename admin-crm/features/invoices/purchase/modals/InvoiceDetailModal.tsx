@@ -83,7 +83,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
   const handleDeleteInvoiceDoc = (url: string) => {
     confirm({
-      title: 'Delete Document',
+      title: 'Delete document',
       description: 'Are you sure you want to delete this document?',
       destructive: true,
       iconName: 'trash',
@@ -101,7 +101,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
   const handleDelete = () => {
     confirm({
-      title: 'Delete Invoice',
+      title: 'Delete invoice',
       description: 'Are you sure you want to delete this purchase invoice?',
       destructive: true,
       iconName: 'trash',
@@ -125,7 +125,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Purchase Invoice"
+      title="Purchase invoice"
       subtitle={invoice.invoiceNo}
       size="full"
       bodyPadding="normal"
@@ -137,36 +137,36 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         titleAdornment={(
           <TouchableOpacity style={styles.successPill} onPress={handleUploadInvoiceDoc}>
             <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
-            <Text style={styles.eyebrowColorSuccessFontWeight600}>Upload Receipt</Text>
+            <Text style={styles.eyebrowColorSuccessFontWeight600}>Upload receipt</Text>
           </TouchableOpacity>
         )}
       />
 
       <View style={styles.infoGrid}>
-        <DetailItem icon="pricetag" label="Billing Mode">INVOICE</DetailItem>
-        <DetailItem icon="cash" valueTone="warning" label="Outstanding Balance"><Money value={invoice.amount} /></DetailItem>
+        <DetailItem icon="pricetag" label="Billing mode">INVOICE</DetailItem>
+        <DetailItem icon="cash" valueTone="warning" label="Outstanding balance"><Money value={invoice.amount} /></DetailItem>
 
         {((invoice.gstRate || 0) > 0 || invoice.mode === 'regular' || (invoice.mode as string) === 'pakka') && (
           <>
             <DetailItem
               icon="calculator-outline"
-              label="GST Breakdown"
+              label="GST breakdown"
               caption={invoice.igst && invoice.igst > 0
                 ? `IGST: ${formatMoney(invoice.igst)} (Inter-state)`
                 : `CGST: ${formatMoney((invoice.cgst || 0))} | SGST: ${formatMoney((invoice.sgst || 0))} (Intra-state)`}
             >
-              Base: {formatMoney(invoice.baseAmount) || '0.00'} | Rate: {invoice.gstRate || 0}%
+              Base: <Money value={invoice.baseAmount || 0} /> | Rate: {invoice.gstRate || 0}%
             </DetailItem>
-            <DetailItem icon="map-outline" label="State of Supply & Party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
+            <DetailItem icon="map-outline" label="State of supply & party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
           </>
         )}
 
         {invoice.warehouseName ? (
-          <DetailItem icon="business" label="Destination Warehouse">{invoice.warehouseName}</DetailItem>
+          <DetailItem icon="business" label="Destination warehouse">{invoice.warehouseName}</DetailItem>
         ) : null}
 
         {((invoice.freightAmount || 0) > 0 || (invoice.cartageAmount || 0) > 0) && (
-          <DetailItem icon="car-outline" label="Bill Freight & Cartage">
+          <DetailItem icon="car-outline" label="Bill freight & cartage">
             {(invoice.freightAmount || 0) > 0 ? `Freight: ${formatMoney((invoice.freightAmount || 0))}` : ''}
             {(invoice.freightAmount || 0) > 0 && (invoice.cartageAmount || 0) > 0 ? ' | ' : ''}
             {(invoice.cartageAmount || 0) > 0 ? `Cartage: ${formatMoney((invoice.cartageAmount || 0))}` : ''}
@@ -174,11 +174,11 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         )}
 
         {(invoice.internalFreightExpense || 0) > 0 && (
-          <DetailItem icon="bus-outline" label="Internal Freight Expense (Paid by Us)"><Money value={invoice.internalFreightExpense || 0} /></DetailItem>
+          <DetailItem icon="bus-outline" label="Internal freight expense (paid by us)"><Money value={invoice.internalFreightExpense || 0} /></DetailItem>
         )}
 
         {(invoice.transport || invoice.vehicleNo || invoice.ewayBillNo) && (
-          <DetailItem icon="document-text-outline" label="Transport & E-way Bill Details">
+          <DetailItem icon="document-text-outline" label="Transport & e-way bill details">
             {invoice.transport ? `Transporter: ${invoice.transport}` : ''}
             {invoice.transport && (invoice.vehicleNo || invoice.ewayBillNo) ? ' | ' : ''}
             {invoice.vehicleNo ? `Vehicle: ${invoice.vehicleNo}` : ''}
@@ -187,18 +187,18 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           </DetailItem>
         )}
 
-        <DetailItem icon="calendar" label="Invoice Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
-        <DetailItem icon="shield-checkmark" valueTone={isPending ? 'warning' : 'success'} label="Payment Status">{invoice.status.toUpperCase()}</DetailItem>
-        <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
+        <DetailItem icon="calendar" label="Invoice date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
+        <DetailItem icon="shield-checkmark" valueTone={isPending ? 'warning' : 'success'} label="Payment status">{invoice.status.toUpperCase()}</DetailItem>
+        <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
       </View>
 
       {invoice.items && invoice.items.length > 0 && (
         <View style={styles.mtComfortable}>
-          <Text style={[styles.groupLabel, { ...Typography.body, marginBottom: Spacing.sm, color: colors.text.primary }]}>Invoice Items</Text>
+          <Text style={[styles.groupLabel, { ...Typography.body, marginBottom: Spacing.sm, color: colors.text.primary }]}>Invoice items</Text>
           <View style={styles.detailTable}>
             {/* Table Header */}
             <View style={styles.detailTableHeader}>
-              <Text style={[styles.detailTableHeaderCell, { flex: 3.5 }]}>Raw Material</Text>
+              <Text style={[styles.detailTableHeaderCell, { flex: 3.5 }]}>Raw material</Text>
               <Text style={[styles.detailTableHeaderCell, { flex: 1.2, textAlign: 'center' }]}>Qty / Unit</Text>
               <Text style={[styles.detailTableHeaderCell, { flex: 1.0, textAlign: 'right' }]}>Rate (₹)</Text>
               <Text style={[styles.detailTableHeaderCell, { flex: 0.8, textAlign: 'center' }]}>GST</Text>
@@ -250,9 +250,9 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View key={docIdx} style={styles.metaBar}>
                 <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={styles.rowGrowSpaced}>
                   <Ionicons name="document-attach" size={15} color={colors.primary} />
-                  <Text style={styles.bodySmPrimaryStrong} numberOfLines={1}>{doc.name}</Text>
+                  <Text style={styles.bodySmStrong} numberOfLines={1}>{doc.name}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleDeleteInvoiceDoc(doc.url)} style={styles.paddingXs}>
+                <TouchableOpacity onPress={() => handleDeleteInvoiceDoc(doc.url)} style={styles.paddingXs} accessibilityRole="button" accessibilityLabel={`Delete ${doc.name}`}>
                   <Ionicons name="trash-outline" size={14} color={colors.danger} />
                 </TouchableOpacity>
               </View>
@@ -280,13 +280,13 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             }}
           >
             <Ionicons name="checkmark-done-circle" size={18} color={colors.onPrimary} />
-            <Text style={styles.printBtnText}>Finalize Invoice</Text>
+            <Text style={styles.printBtnText}>Finalize invoice</Text>
           </TouchableOpacity>
         )}
 
         {/* Edit Button */}
         {!invoice.isFinalized && (
-          <WorkspaceButton label="Edit Draft" onPress={() => {
+          <WorkspaceButton label="Edit draft" onPress={() => {
               onClose();
               onEdit(invoice);
             }} variant="primary" color={colors.info} icon="create-outline" />
@@ -300,7 +300,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         )}
 
         {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
-          <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
+          <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" icon="trash-outline" />
         )}
       </View>
     </AppModal>

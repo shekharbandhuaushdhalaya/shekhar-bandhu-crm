@@ -10,8 +10,8 @@ import { useStyles, useTheme } from '../../../../utils/themeContext';
 import { createStyles } from '../saleStyles';
 
 const TERM_OPTIONS = [
-  { val: '', label: 'Custom / Select...' },
-  { val: '0', label: 'Due on Receipt' },
+  { val: '', label: 'Custom / select...' },
+  { val: '0', label: 'Due on receipt' },
   { val: '15', label: '15 Days' },
   { val: '30', label: '30 Days' },
   { val: '45', label: '45 Days' },
@@ -45,20 +45,20 @@ export function InvoiceTermsOverride({
 
       {enabled && (
         <View style={styles.overrideTermsFields}>
-          <FormField label="Payment Terms" layer={1015} style={FieldLayout.grow}>
+          <FormField label="Payment terms" layer={1015} style={FieldLayout.grow}>
             <SearchableSelect
               icon="time-outline"
               value={paymentTermsDays}
               onSelect={option => onChangeTerms(option.value)}
               open={dropdownOpen}
               onToggleOpen={next => onToggleDropdown(next)}
-              placeholder="Select Terms..."
+              placeholder="Select terms..."
               accessibilityLabel="Payment terms"
               options={TERM_OPTIONS.map(t => ({ value: t.val, label: t.label }))}
             />
           </FormField>
 
-          <FormField label="Calculated Due Date" style={FieldLayout.grow}>
+          <FormField label="Calculated due date" style={FieldLayout.grow}>
             <InputShell icon="calendar" readOnly value={dueDate} editable={false} placeholder="Select terms..." />
           </FormField>
         </View>

@@ -6,6 +6,7 @@ import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppTextInput } from './AppTextInput';
 import { FormField } from './FormField';
 import { StatusPill } from './WorkspacePrimitives';
+import { FilterChipGroup } from './FilterChip';
 import { api, type RolePermissionConfig } from '../utils/api';
 import { useToast } from '../utils/ToastContext';
 import { useTheme, useStyles } from '../utils/themeContext';
@@ -116,25 +117,15 @@ export default function WorkspaceProfilePanel({ roles, onChanged }: Props) {
             <Text style={styles.roleName}>{role.label || role.role}</Text>
             <Text style={styles.roleMeta}>{role.role}</Text>
           </View>
-          <View style={styles.chips}>
-            {PROFILES.map(profile => {
-              const active = (role.workspaceProfile || 'office') === profile;
-              return (
-                <TouchableOpacity
-                  key={profile}
-                  onPress={() => setProfile(role.role, profile)}
-                  disabled={busy === role.role}
-                  style={[styles.chip, active && styles.chipActive]}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: active }}
-                >
-                  <Text style={[styles.chipLabel, active && { color: colors.onPrimary }]}>
-                    {PROFILE_LABELS[profile]}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          <FilterChipGroup
+            options={PROFILES.map(profile => ({ id: profile, label: PROFILE_LABELS[profile], disabled: busy === role.role }))}
+            selectedIds={[role.workspaceProfile || 'office']}
+            onSelect={profile => setProfile(role.role, profile)}
+            tone="solid"
+            shape="pill"
+            size="sm"
+            accessibilityLabel={`Workspace profile for ${role.label || role.role}`}
+          />
         </View>
       ))}
     </View>
@@ -171,15 +162,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   roleHeading: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.sm },
   roleName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   roleMeta: { ...Typography.caption, color: colors.text.muted },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  chip: {
-    minHeight: 40,
-    paddingHorizontal: Spacing.lg,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    justifyContent: 'center',
-  },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   });

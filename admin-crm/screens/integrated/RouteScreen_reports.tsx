@@ -1,18 +1,26 @@
+import { useMemo } from 'react';
 import GstReturnsPage from '../../app/gst-returns';
 import RawMaterialsReportTab from '../../features/reports/RawMaterialsReportTab';
 import { AppText as Text } from '../../components/AppText';
 import { EmptyState, StatusPill } from '../../components/WorkspacePrimitives';
 import { Ionicons } from '@expo/vector-icons';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Typography, Semibold } from '../../constants/theme';
 import { View, ScrollView, StyleSheet, RefreshControl, Pressable } from 'react-native';
 import { webFixedOverlay } from '../../utils/webOverlay';
-import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useReportsWorkspace } from '../../features/reports/useReportsWorkspace';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
+import { Screen } from '../../components/Screen';
+import { FilterDropdown, type FilterOption } from '../../components/FilterDropdown';
+
+const REPORT_TYPE_OPTIONS: FilterOption<'sale' | 'purchase'>[] = [
+  { id: 'sale', label: 'Sale report' },
+  { id: 'purchase', label: 'Purchase report' },
+];
+const YEAR_OPTIONS: FilterOption[] = [2023, 2024, 2025, 2026, 2027, 2028].map(year => ({ id: String(year), label: String(year) }));
 
 export default function ReportsScreen() {
   const {
@@ -59,10 +67,15 @@ export default function ReportsScreen() {
     renderReportSelector,
   } = useReportsWorkspace();
 
+  const monthOptions: FilterOption[] = useMemo(
+    () => MONTHS_FULL.map((month, idx) => ({ id: String(idx), label: month })),
+    [MONTHS_FULL],
+  );
+
   if (perm.permissions && !perm.can('report:view')) {
     return (
       <UnauthorizedScreen
-        title="Reports & Analytics Chamber Locked"
+        title="Reports & Analytics chamber locked"
         description="Your account role does not hold the required Veda credentials for viewing financial statements, GST filings & operational reports."
         requiredPermission="report:view"
       />
@@ -70,7 +83,7 @@ export default function ReportsScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       {/* Content Area */}
       <ScrollView
@@ -94,7 +107,7 @@ export default function ReportsScreen() {
                     <Ionicons name="document-text" size={20} color={colors.primary} />
                   </View>
                   <View style={styles.flexFill}>
-                    <Text style={styles.sectionCardTitle}>Monthly Accounting Report</Text>
+                    <Text style={styles.sectionCardTitle}>Monthly accounting report</Text>
                     <Text style={styles.sectionCardSubtitle}>Generate printable GST-compliant Sale / Purchase register PDF</Text>
                   </View>
                 </View>
@@ -113,86 +126,42 @@ export default function ReportsScreen() {
                 )}
 
                 <View style={[styles.controlsRow, { zIndex: 3000 }]}>
-                  {/* Report Type */}
-                  <View style={[styles.dropdownAnchor, showReportTypeDropdown && styles.dropdownAnchorTop]}>
-                    <TouchableOpacity
-                      style={[styles.dropdownTrigger, { width: 160 }]}
-                      onPress={() => { setShowReportTypeDropdown(!showReportTypeDropdown); setShowMonthDropdown(false); setShowYearDropdown(false); }}
-                    >
-                      <Text style={styles.dropdownTriggerText}>{reportType === 'sale' ? 'Sale Report' : 'Purchase Report'}</Text>
-                      <Ionicons name={showReportTypeDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                    </TouchableOpacity>
-                    {showReportTypeDropdown && (
-                      <View style={[styles.dropdownPanel, { width: 160 }]}>
-                        {['sale', 'purchase'].map(type => (
-                          <TouchableOpacity
-                            key={type}
-                            style={[styles.dropdownItem, reportType === type && styles.dropdownItemActive]}
-                            onPress={() => { setReportType(type as 'sale' | 'purchase'); setShowReportTypeDropdown(false); }}
-                          >
-                            <Text style={[styles.dropdownItemText, reportType === type && { ...Semibold, color: colors.primary }]}>
-                              {type === 'sale' ? 'Sale Report' : 'Purchase Report'}
-                            </Text>
-                          </TouchableOpacity>
-                        ))}
-                      </View>
-                    )}
-                  </View>
+                  <FilterDropdown
+                    label={reportType === 'sale' ? 'Sale report' : 'Purchase report'}
+                    open={showReportTypeDropdown}
+                    onToggle={() => { setShowReportTypeDropdown(!showReportTypeDropdown); setShowMonthDropdown(false); setShowYearDropdown(false); }}
+                    options={REPORT_TYPE_OPTIONS}
+                    selectedId={reportType}
+                    onSelect={type => { setReportType(type); setShowReportTypeDropdown(false); }}
+                    accessibilityLabel="Report type"
+                    width={160}
+                  />
 
-                  {/* Month */}
-                  <View style={[styles.dropdownAnchor, showMonthDropdown && styles.dropdownAnchorTop]}>
-                    <TouchableOpacity
-                      style={[styles.dropdownTrigger, { width: 130 }]}
-                      onPress={() => { setShowMonthDropdown(!showMonthDropdown); setShowYearDropdown(false); setShowReportTypeDropdown(false); }}
-                    >
-                      <Text style={styles.dropdownTriggerText}>{MONTHS_FULL[reportMonth]}</Text>
-                      <Ionicons name={showMonthDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                    </TouchableOpacity>
-                    {showMonthDropdown && (
-                      <View style={[styles.dropdownPanel, { width: 130 }]}>
-                        <ScrollView nestedScrollEnabled style={styles.scrollCapTall}>
-                          {MONTHS_FULL.map((m, idx) => (
-                            <TouchableOpacity
-                              key={m}
-                              style={[styles.dropdownItem, reportMonth === idx && styles.dropdownItemActive]}
-                              onPress={() => { setReportMonth(idx); setShowMonthDropdown(false); }}
-                            >
-                              <Text style={[styles.dropdownItemText, reportMonth === idx && { ...Semibold, color: colors.primary }]}>{m}</Text>
-                            </TouchableOpacity>
-                          ))}
-                        </ScrollView>
-                      </View>
-                    )}
-                  </View>
+                  <FilterDropdown
+                    label={MONTHS_FULL[reportMonth]}
+                    open={showMonthDropdown}
+                    onToggle={() => { setShowMonthDropdown(!showMonthDropdown); setShowReportTypeDropdown(false); setShowYearDropdown(false); }}
+                    options={monthOptions}
+                    selectedId={String(reportMonth)}
+                    onSelect={id => { setReportMonth(Number(id)); setShowMonthDropdown(false); }}
+                    accessibilityLabel="Report month"
+                    width={130}
+                    maxHeight={320}
+                  />
 
-                  {/* Year */}
-                  <View style={[styles.dropdownAnchor, showYearDropdown && styles.dropdownAnchorTop]}>
-                    <TouchableOpacity
-                      style={[styles.dropdownTrigger, { width: 90 }]}
-                      onPress={() => { setShowYearDropdown(!showYearDropdown); setShowMonthDropdown(false); setShowReportTypeDropdown(false); }}
-                    >
-                      <Text style={styles.dropdownTriggerText}>{reportYear}</Text>
-                      <Ionicons name={showYearDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                    </TouchableOpacity>
-                    {showYearDropdown && (
-                      <View style={[styles.dropdownPanel, { width: 90 }]}>
-                        <ScrollView nestedScrollEnabled style={styles.scrollCap}>
-                          {[2023, 2024, 2025, 2026, 2027, 2028].map(y => (
-                            <TouchableOpacity
-                              key={y}
-                              style={[styles.dropdownItem, reportYear === y && styles.dropdownItemActive]}
-                              onPress={() => { setReportYear(y); setShowYearDropdown(false); }}
-                            >
-                              <Text style={[styles.dropdownItemText, reportYear === y && { ...Semibold, color: colors.primary }]}>{y}</Text>
-                            </TouchableOpacity>
-                          ))}
-                        </ScrollView>
-                      </View>
-                    )}
-                  </View>
+                  <FilterDropdown
+                    label={String(reportYear)}
+                    open={showYearDropdown}
+                    onToggle={() => { setShowYearDropdown(!showYearDropdown); setShowReportTypeDropdown(false); setShowMonthDropdown(false); }}
+                    options={YEAR_OPTIONS}
+                    selectedId={String(reportYear)}
+                    onSelect={id => { setReportYear(Number(id)); setShowYearDropdown(false); }}
+                    accessibilityLabel="Report year"
+                    width={90}
+                  />
 
                   {/* Generate Button */}
-                  <WorkspaceButton label="Generate & Print PDF" onPress={handlePrintReport} variant="secondary" icon="print" />
+                  <WorkspaceButton label="Generate & print PDF" onPress={handlePrintReport} variant="secondary" icon="print" />
                 </View>
               </View>
 
@@ -209,19 +178,19 @@ export default function ReportsScreen() {
                 return (
                   <View style={[styles.previewGrid, { marginTop: Spacing.xl }]}>
                     <View style={styles.previewCell}>
-                      <Text style={styles.previewCellLabel}>Invoices Found</Text>
+                      <Text style={styles.previewCellLabel}>Invoices found</Text>
                       <Text style={[styles.previewCellValue, { color: colors.primary }]}>{filtered.length}</Text>
                     </View>
                     <View style={styles.previewCell}>
-                      <Text style={styles.previewCellLabel}>Total Value</Text>
+                      <Text style={styles.previewCellLabel}>Total value</Text>
                       <Money value={total} compact style={[styles.previewCellValue, { color: colors.text.primary }]} />
                     </View>
                     <View style={styles.previewCell}>
-                      <Text style={styles.previewCellLabel}>GST in Period</Text>
+                      <Text style={styles.previewCellLabel}>GST in period</Text>
                       <Money value={totalTax} compact style={[styles.previewCellValue, { color: colors.warning }]} />
                     </View>
                     <View style={styles.previewCell}>
-                      <Text style={styles.previewCellLabel}>Report Period</Text>
+                      <Text style={styles.previewCellLabel}>Report period</Text>
                       <Text style={[styles.previewCellValue, { ...Typography.body, color: colors.text.secondary }]}>{MONTHS_SHORT[reportMonth]} {reportYear}</Text>
                     </View>
                   </View>
@@ -274,7 +243,7 @@ export default function ReportsScreen() {
                     <View style={[styles.itcBanner, { backgroundColor: colors.bg.secondary, borderColor: colors.warning }]}>
                       <Ionicons name="alert-circle" size={22} color={colors.warning} />
                       <View>
-                        <Text style={[styles.itcBannerTitle, { color: colors.warning }]}>Net GST Payable</Text>
+                        <Text style={[styles.itcBannerTitle, { color: colors.warning }]}>Net GST payable</Text>
                         <Money value={netPayable} compact style={styles.itcBannerValue} />
                         <Text style={styles.itcBannerDesc}>Tax exceeds inward credits.</Text>
                       </View>
@@ -312,7 +281,7 @@ export default function ReportsScreen() {
                     <Ionicons name="time" size={20} color={colors.warning} />
                   </View>
                   <View style={styles.flexFill}>
-                    <Text style={styles.sectionCardTitle}>Receivables Aging Report</Text>
+                    <Text style={styles.sectionCardTitle}>Receivables aging report</Text>
                     <Text style={styles.sectionCardSubtitle}>Outstanding unpaid invoice balances by overdue period</Text>
                   </View>
                 </View>
@@ -330,9 +299,7 @@ export default function ReportsScreen() {
                 ].map(item => (
                   <View key={item.label} style={[styles.agingCard, { borderTopColor: item.color, borderTopWidth: 3 }]}>
                     <Text style={[styles.agingCardLabel, { color: item.color }]}>{item.label}</Text>
-                    <Text style={[styles.agingCardValue, { color: item.color }]}>
-                      {formatMoneyAuto(item.value)}
-                    </Text>
+                    <Money value={item.value} compact style={[styles.agingCardValue, { color: item.color }]} />
                   </View>
                 ))}
               </View>
@@ -340,7 +307,7 @@ export default function ReportsScreen() {
               <View style={[styles.overdueAlert, { borderColor: colors.danger, backgroundColor: colors.bg.secondary }]}>
                 <Ionicons name="alert-circle" size={20} color={colors.danger} />
                 <View style={styles.flexFill}>
-                  <Text style={[styles.overdueAlertTitle, { color: colors.danger }]}>Total Overdue Receivables</Text>
+                  <Text style={[styles.overdueAlertTitle, { color: colors.danger }]}>Total overdue receivables</Text>
                   <Money value={agingData.totalOverdue} compact style={[styles.overdueAlertValue, { color: colors.danger }]} />
                   <Text style={styles.overdueAlertDesc}>Total outstanding cash flow tied up in overdue invoices.</Text>
                 </View>
@@ -349,7 +316,7 @@ export default function ReportsScreen() {
 
             {/* Overdue Invoice Detail */}
             <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
-              <Text style={styles.sectionCardTitle}>Overdue Invoice Breakdown</Text>
+              <Text style={styles.sectionCardTitle}>Overdue invoice breakdown</Text>
               <View style={styles.divider} />
               {saleInvs.filter(inv => {
                 if (!inv.isFinalized || inv.status === 'paid') return false;
@@ -373,7 +340,7 @@ export default function ReportsScreen() {
                     </View>
                     <View style={styles.alignEnd}>
                       <Text style={[styles.overdueRowAmt, { color: isHighRisk ? colors.danger : colors.warning }]}>
-                        {formatMoneyAuto((inv.amount || 0))}
+                        <Money value={(inv.amount || 0)} compact />
                       </Text>
                       <Text style={[styles.overdueRowDays, { color: isHighRisk ? colors.danger : colors.warning }]}>
                         {diffDays}d overdue
@@ -405,7 +372,7 @@ export default function ReportsScreen() {
                     <Ionicons name="analytics" size={20} color={colors.primary} />
                   </View>
                   <View style={styles.flexFill}>
-                    <Text style={styles.sectionCardTitle}>Manufacturing Asset Valuation</Text>
+                    <Text style={styles.sectionCardTitle}>Manufacturing asset valuation</Text>
                     <Text style={styles.sectionCardSubtitle}>Live raw material & finished goods inventory value</Text>
                   </View>
                 </View>
@@ -418,7 +385,7 @@ export default function ReportsScreen() {
                   <View style={styles.mfgValIcon}>
                     <Ionicons name="leaf-outline" size={22} color={colors.success} />
                   </View>
-                  <Text style={styles.mfgValLabel}>Raw Stock Valuation</Text>
+                  <Text style={styles.mfgValLabel}>Raw stock valuation</Text>
                   <Text style={[styles.mfgValValue, { color: colors.success }]}>
                     {mfgAnalytics?.valuationHidden ? '—' : `${formatMoney((mfgAnalytics?.netRawMaterialValue || 0))}`}
                   </Text>
@@ -428,7 +395,7 @@ export default function ReportsScreen() {
                   <View style={styles.mfgValIcon}>
                     <Ionicons name="cube-outline" size={22} color={colors.primary} />
                   </View>
-                  <Text style={styles.mfgValLabel}>Finished Goods Value</Text>
+                  <Text style={styles.mfgValLabel}>Finished goods value</Text>
                   <Text style={[styles.mfgValValue, { color: colors.primary }]}>
                     {mfgAnalytics?.valuationHidden ? '—' : `${formatMoney((mfgAnalytics?.netFinishedGoodsValue || 0))}`}
                   </Text>
@@ -438,7 +405,7 @@ export default function ReportsScreen() {
                   <View style={styles.mfgValIcon}>
                     <Ionicons name="wallet-outline" size={22} color={colors.warning} />
                   </View>
-                  <Text style={styles.mfgValLabel}>Total Facility Assets</Text>
+                  <Text style={styles.mfgValLabel}>Total facility assets</Text>
                   <Text style={[styles.mfgValValue, { color: colors.warning }]}>
                     {mfgAnalytics?.valuationHidden ? '—' : `${formatMoney(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)))}`}
                   </Text>
@@ -469,7 +436,7 @@ export default function ReportsScreen() {
                       <View key={rowKey(item, idx)}>
                         <View style={styles.yieldHeaderRow}>
                           <View style={styles.yieldLabelBlock}>
-                            <Text style={styles.bodyStrongText}>
+                            <Text style={styles.bodySmStrong}>
                               Batch {item.batchNo} · {item.productName}
                             </Text>
                             <Text style={styles.captionSpaced}>
@@ -497,7 +464,7 @@ export default function ReportsScreen() {
                   <Ionicons name="calendar" size={20} color={colors.info || colors.primary} />
                 </View>
                 <View style={styles.flexFill}>
-                  <Text style={styles.sectionCardTitle}>Production Run Timeline</Text>
+                  <Text style={styles.sectionCardTitle}>Production run timeline</Text>
                   <Text style={styles.sectionCardSubtitle}>Recent 20 production runs and their status</Text>
                 </View>
               </View>
@@ -519,7 +486,7 @@ export default function ReportsScreen() {
                       <View key={run.id || idx} style={[styles.timelineRow, { borderLeftColor: statusColor }]}>
                         <View style={styles.flexFill}>
                           <View style={styles.batchTitleRow}>
-                            <Text style={styles.bodyStrongText}>
+                            <Text style={styles.bodySmStrong}>
                               {run.batchNo}
                             </Text>
                             <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor }} />
@@ -528,7 +495,7 @@ export default function ReportsScreen() {
                           <Text style={styles.captionMutedSpaced}>{start} → {end}</Text>
                         </View>
                         <View style={styles.alignEnd}>
-                          <Text style={styles.bodyStrongText}>{run.actualYieldQty || run.plannedQty} units</Text>
+                          <Text style={styles.bodySmStrong}>{run.actualYieldQty || run.plannedQty} units</Text>
                           <Text style={styles.mutedEyebrow}>Planned: {run.plannedQty}</Text>
                         </View>
                       </View>
@@ -559,6 +526,6 @@ export default function ReportsScreen() {
         <View style={styles.scrollTail} />
 
       </ScrollView>
-    </View>
+    </Screen>
   );
 }

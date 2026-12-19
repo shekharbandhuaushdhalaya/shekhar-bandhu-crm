@@ -76,16 +76,16 @@ export function SampleModal({
     <AppModal
       visible={visible}
       onClose={close}
-      title="Log Sample Distribution"
+      title="Log sample distribution"
       size="md"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: close },
-        { label: 'Save Sample', variant: 'primary', onPress: save },
+        { label: 'Save sample', variant: 'primary', onPress: save },
       ]}
     >
       {error ? <Text style={styles.modalError}>{error}</Text> : null}
       <View style={styles.modalForm}>
-        <FormField label="Given To" required>
+        <FormField label="Given to" required>
           <TextInput value={givenTo} onChangeText={setGivenTo} placeholder="Doctor/Distributor name" placeholderTextColor={colors.text.muted} />
         </FormField>
         <FormField label="Designation">
@@ -95,18 +95,18 @@ export function SampleModal({
           <TextInput value={phone} onChangeText={setPhone} placeholder="Contact number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
         </FormField>
         <FormField label="Location">
-          <TextInput value={location} onChangeText={setLocation} placeholder="City / Area" placeholderTextColor={colors.text.muted} />
+          <TextInput value={location} onChangeText={setLocation} placeholder="City / area" placeholderTextColor={colors.text.muted} />
         </FormField>
         <FormField label="Purpose">
           <TextInput value={purpose} onChangeText={setPurpose} placeholder="e.g. Demo, Trial, New Launch" placeholderTextColor={colors.text.muted} />
         </FormField>
-        <FormField label="Given By">
+        <FormField label="Given by">
           <TextInput value={givenBy} onChangeText={setGivenBy} placeholder="Your name" placeholderTextColor={colors.text.muted} />
         </FormField>
         <FormField label="Date">
           <TextInput value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
         </FormField>
-        <FormField label="Follow-up Date (optional)">
+        <FormField label="Follow-up date (optional)">
           <TextInput value={followUp} onChangeText={setFollowUp} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
         </FormField>
         <FormField label="Notes">
@@ -116,7 +116,7 @@ export function SampleModal({
         {items.map((item, idx) => (
           <View key={rowKey(item, idx)} style={styles.itemField}>
             <View style={styles.itemRow}>
-              <View style={styles.fillWide}>
+              <View style={styles.flex2}>
                 <TextInput
                   style={[styles.input, { marginBottom: 0 }]}
                   value={item.productName}
@@ -132,6 +132,7 @@ export function SampleModal({
                     }
                   }}
                   placeholder="Search product..."
+                  accessibilityLabel="Search products"
                   placeholderTextColor={colors.text.muted}
                 />
                 {productDropdownIdx === idx && productResults.length > 0 && (
@@ -171,6 +172,8 @@ export function SampleModal({
               />
               {items.length > 1 && (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Remove product"
                   onPress={() => {
                     setItems(prev => prev.filter((_, i) => i !== idx));
                     setProductDropdownIdx(null);
@@ -183,7 +186,7 @@ export function SampleModal({
           </View>
         ))}
         <WorkspaceButton
-          label="Add Product"
+          label="Add product"
           icon="add-circle-outline"
           onPress={() => setItems(prev => [...prev, { productName: '', qty: 1, mrp: 0 }])}
           variant="secondary"

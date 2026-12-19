@@ -49,7 +49,7 @@ describe('Dispatch optimistic state transitions', () => {
     expect(Dispatch.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: dispatchId, status: 'dispatched', updatedAt },
       { $set: expect.objectContaining({ status: 'in_transit', trackingId: 'TRACK-001' }) },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     expect(recomputeOrderLogisticsFromChallan).toHaveBeenCalledWith('challan-1');
     expect(Dispatch.findOneAndUpdate.mock.calls[0][1].$set).toMatchObject({ updatedByUserId: '507f191e810c19729de860ea', updatedByName: 'Dispatch Operator' });
@@ -74,7 +74,7 @@ describe('Dispatch optimistic state transitions', () => {
         updatedByName: 'Dispatch Operator',
         updatedByAt: expect.any(Date)
       }) },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   });
 
@@ -88,8 +88,13 @@ describe('Dispatch optimistic state transitions', () => {
 
   test('escapes regex metacharacters in dispatch search filters', async () => {
     Dispatch.find.mockReturnValue({
-      sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) })
+      sort: jest.fn().mockReturnValue({
+        skip: jest.fn().mockReturnValue({
+          limit: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) })
+        })
+      })
     });
+    Dispatch.countDocuments.mockResolvedValue(0);
     const response = await request(app).get('/api/dispatches?search=(');
     expect(response.status).toBe(200);
     const filter = Dispatch.find.mock.calls[0][0];

@@ -34,7 +34,7 @@ export default function MrLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'My Day',
+          title: 'My day',
           tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'today' : 'today-outline'} size={size} color={color} />,
         }}
       />

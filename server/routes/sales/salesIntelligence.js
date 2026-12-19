@@ -17,6 +17,8 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { createSalesOrder } = require('../../services/salesOrderService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { readListWindow } = require('../../utils/listWindow');
+const { loadCollectionsReport } = require('../../services/collectionsReportService');
 const { respondWithError } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
@@ -60,6 +62,7 @@ const money = n => Number(Number(n || 0).toFixed(2));
 const isObjectIdString = value => typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value);
 
 async function outstanding(customerId) {
+  // unbounded-ok: one customer's own open invoices
   const rows = await Invoice.find({ type:'sale', customerId, isFinalized:true, status:{ $nin:['paid','cancelled','draft'] } }).select('amount nettTotal amountPaid dueDate date invoiceNo status').lean();
   return rows.map(i => ({ ...i, balance: money(Number(i.amount || i.nettTotal || 0) - Number(i.amountPaid || 0)) }));
 }
@@ -132,12 +135,15 @@ router.post('/orders/:id/repeat', authorize('order:create'), idempotency, valida
 
 router.get('/collections', authorize('payment:view'), async(req,res)=>{
   try{
-    const invoices=await Invoice.find({type:'sale',isFinalized:true,status:{$nin:['paid','cancelled','draft']}}).sort({dueDate:1,date:1}).lean();
-    const now=new Date(); const buckets={dueToday:0,days1to30:0,days31to60:0,days60plus:0};
-    const rows=invoices.map(i=>{const balance=money(Number(i.amount||i.nettTotal||0)-Number(i.amountPaid||0)); const due=new Date(i.dueDate||i.date||now); const days=Math.floor((now-due)/(86400000)); if(Math.abs(days)<=0)buckets.dueToday+=balance; else if(days<=30)buckets.days1to30+=balance; else if(days<=60)buckets.days31to60+=balance; else buckets.days60plus+=balance; return {...i,balance,daysOverdue:Math.max(0,days)};});
+    const window = readListWindow(req, res, { defaultLimit: 50, maxLimit: 100 });
+    if (!window) return;
+    const now=new Date();
+    // The buckets cover every open invoice; only the rows are a page.
+    const report=await loadCollectionsReport({now,skip:window.skip,limit:window.limit});
     const promises=await PaymentPromise.find({status:'pending'}).sort({promisedDate:1}).lean();
     const overduePromises=[]; for(const p of promises){ if(new Date(p.promisedDate)<now){ await PaymentPromise.updateOne({_id:p._id,status:'pending'},{$set:{status:'missed'}}); overduePromises.push({...p,status:'missed'}); } }
-    res.json({buckets:Object.fromEntries(Object.entries(buckets).map(([k,v])=>[k,money(v)])),rows,promises:[...promises.filter(p=>new Date(p.promisedDate)>=now),...overduePromises]});
+    res.set('X-Total-Count', String(report.total));
+    res.json({buckets:report.buckets,rows:report.rows,total:report.total,page:window.page,limit:window.limit,totalPages:report.totalPages,promises:[...promises.filter(p=>new Date(p.promisedDate)>=now),...overduePromises]});
   }catch(e){sendInternalError(e, req, res);}
 });
 
@@ -234,7 +240,7 @@ router.patch('/payment-promises/:id', authorize('payment:create'), idempotency, 
     const promise = await PaymentPromise.findOneAndUpdate(
       { _id: promiseId },
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!promise) return res.status(404).json({ error: 'Payment promise not found' });
     res.json(promise);
@@ -292,7 +298,7 @@ router.get('/action-center', authorize('customer:view'), async(req,res)=>{
       PaymentPromise.find({status:{$in:['pending','missed']}}).sort({promisedDate:1}).limit(50).lean(),
       Customer.find({}).select('name company phone').lean()
     ]);
-    const recentOrders=await Order.find({createdAt:{$gte:dormantCutoff}}).select('customerId').lean(); const active=new Set(recentOrders.map(o=>String(o.customerId)).filter(Boolean));
+    const activeCustomerIds=await Order.distinct('customerId',{createdAt:{$gte:dormantCutoff}}); const active=new Set(activeCustomerIds.map(id=>String(id)).filter(Boolean));
     const dormant=customers.filter(c=>!active.has(String(c._id))).slice(0,25);
     const overdueInvoices=(await Invoice.find({type:'sale',isFinalized:true,status:{$nin:['paid','cancelled','draft']}}).sort({dueDate:1}).limit(100).lean()).map(i=>({...i,balance:money(Number(i.amount||i.nettTotal||0)-Number(i.amountPaid||0))})).filter(i=>i.balance>0&&new Date(i.dueDate||i.date)<now).slice(0,30);
     res.json({counts:{partialOrders:partialOrders.length,pendingApprovals:pendingApprovals.length,paymentPromises:promises.length,dormantCustomers:dormant.length,overdueInvoices:overdueInvoices.length},partialOrders,pendingApprovals,promises,dormantCustomers:dormant,overdueInvoices});

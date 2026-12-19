@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { StatusNote } from '../../components/StatusNote';
 import { useRouter } from 'expo-router';
 import { AppModal } from '../../components/AppModal';
 import { AppText as Text } from '../../components/AppText';
@@ -9,7 +10,8 @@ import { StatusPill } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { Spacing } from '../../constants/theme';
 import { Order } from '../../utils/api';
-import { formatDate, formatMoneyAuto } from '../../utils/format';
+import { formatDate } from '../../utils/format';
+import { label } from '../../constants/creditControl';
 import { rowKey } from '../../utils/listKey';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createStyles } from './orderStyles';
@@ -21,6 +23,7 @@ export function OrderDetailDrawer({
   onCreateChallan,
   onUpdateStatus,
   onCreateInvoice,
+  onAskForRelease,
 }: {
   order: Order;
   onClose: () => void;
@@ -28,6 +31,7 @@ export function OrderDetailDrawer({
   onCreateChallan: (order: Order) => void;
   onUpdateStatus: (orderId: string, status: 'pending' | 'processing') => void;
   onCreateInvoice: () => void;
+  onAskForRelease: (order: Order) => void;
 }) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
@@ -47,7 +51,7 @@ export function OrderDetailDrawer({
           <View>
             <Text style={styles.labelSecondary}>Order status</Text>
             <Text style={styles.eyebrowColorPrimaryFontWeight600}>
-              {itemCount} {itemCount === 1 ? 'item' : 'items'} · {formatMoneyAuto(order.totalAmount)}
+              {itemCount} {itemCount === 1 ? 'item' : 'items'} · <Money value={order.totalAmount} compact />
             </Text>
           </View>
           <StatusPill
@@ -58,7 +62,7 @@ export function OrderDetailDrawer({
 
         <View style={styles.customerBox}>
           <View style={styles.orderRowBetween}>
-            <Text style={styles.boxTitle}>Customer Contact Details</Text>
+            <Text style={styles.boxTitle}>Customer contact details</Text>
             <WorkspaceButton label="Edit" onPress={() => onEdit(order)} variant="secondary" icon="pencil-outline" />
           </View>
           <Text style={styles.customerName}>{order.name}</Text>
@@ -77,11 +81,11 @@ export function OrderDetailDrawer({
         ) : null}
 
         <View style={styles.itemsBox}>
-          <Text style={styles.boxTitle}>Ordered Items Breakdown</Text>
+          <Text style={styles.boxTitle}>Ordered items breakdown</Text>
           {order.items.map((item, index) => (
             <View key={rowKey(item, index)} style={styles.itemRow}>
               <Text style={styles.itemNameText}>• {item.name} ({item.size})</Text>
-              <Text style={styles.itemQtyPriceText}>x{item.qty}  @  {formatMoneyAuto(item.price)}</Text>
+              <Text style={styles.itemQtyPriceText}>x{item.qty}  @  <Money value={item.price} compact /></Text>
             </View>
           ))}
           <View style={styles.totalRow}>
@@ -92,19 +96,13 @@ export function OrderDetailDrawer({
 
         <View style={styles.chipRowTight}>
           {order.hasChallan ? (
-            <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
-              <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
-              <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Challan Created ({order.challanNo})</Text>
-            </View>
+            <StatusNote icon="checkmark-done" text={`Challan created (${order.challanNo})`} style={styles.actionNote} />
           ) : (
-            <WorkspaceButton label="Create Challan" onPress={() => onCreateChallan(order)} variant="primary" color={colors.info} icon="document-attach-outline" />
+            <WorkspaceButton label="Create challan" onPress={() => onCreateChallan(order)} variant="primary" color={colors.info} icon="document-attach-outline" />
           )}
 
           {order.hasInvoice ? (
-            <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
-              <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
-              <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Invoice Created ({order.invoiceNo})</Text>
-            </View>
+            <StatusNote icon="checkmark-done" text={`Invoice created (${order.invoiceNo})`} style={styles.actionNote} />
           ) : (
             <TouchableOpacity
               style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
@@ -115,20 +113,22 @@ export function OrderDetailDrawer({
             </TouchableOpacity>
           )}
 
+          {!['fulfilled', 'cancelled', 'delivered'].includes(order.status) && (
+            <WorkspaceButton
+              label={label('askToRelease')}
+              onPress={() => onAskForRelease(order)}
+              variant="secondary"
+              icon="lock-open-outline"
+            />
+          )}
           {order.status === 'pending' && (
-            <WorkspaceButton label="Start Processing" onPress={() => onUpdateStatus(order._id, 'processing')} variant="primary" color={colors.warning} icon="cog-outline" />
+            <WorkspaceButton label="Start processing" onPress={() => onUpdateStatus(order._id, 'processing')} variant="primary" color={colors.warning} icon="cog-outline" />
           )}
           {order.status === 'processing' && (
-            <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
-              <Ionicons name="airplane-outline" size={14} color={colors.text.muted} />
-              <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Shipment status is controlled by Dispatch</Text>
-            </View>
+            <StatusNote icon="airplane-outline" text="Shipment status is controlled by Dispatch" style={styles.actionNote} />
           )}
           {order.status === 'shipped' && (
-            <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
-              <Ionicons name="checkmark-done-circle-outline" size={14} color={colors.text.muted} />
-              <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Delivery status is controlled by Dispatch</Text>
-            </View>
+            <StatusNote icon="checkmark-done-circle-outline" text="Delivery status is controlled by Dispatch" style={styles.actionNote} />
           )}
         </View>
       </View>

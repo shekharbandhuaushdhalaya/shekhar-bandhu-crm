@@ -1,12 +1,8 @@
 import { ModalFormDialog } from '../../../components/ModalForm';
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { AppText as Text } from '../../../components/AppText';
+import { FilterChipGroup, type FilterChipOption } from '../../../components/FilterChip';
 import { useState } from 'react';
-import { View } from 'react-native';
 import { api } from '../../../utils/api';
 import type { StockEntryRef } from '../groupInventoryItems';
-import { useStyles } from '../../../utils/themeContext';
-import { createStyles } from '../inventoryStyles';
 import { InputShell } from '../../../components/InputShell';
 import { messageOf } from '../../../utils/errorMessage';
 
@@ -14,13 +10,20 @@ type Props = { visible: boolean; entry: StockEntryRef | null; onClose: () => voi
 
 // The keyed body means switching to a different stock entry starts from that entry's
 // numbers instead of the previous edit.
+type RateBasis = 'per_box' | 'per_piece' | 'unknown';
+
+const BASIS_OPTIONS: FilterChipOption<RateBasis>[] = [
+  { id: 'per_box', label: 'Per box' },
+  { id: 'per_piece', label: 'Per piece' },
+  { id: 'unknown', label: 'Unknown' },
+];
+
 export default function EditInventoryCostModal(props: Props) {
   if (!props.visible || !props.entry) return null;
   return <Body key={props.entry._id} {...props} entry={props.entry} />;
 }
 
 const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryRef }) => {
-  const styles = useStyles(createStyles);
   const [purchaseRate, setPurchaseRate] = useState(String(entry.purchaseRate ?? 0));
   const [basis, setBasis] = useState<'unknown' | 'per_box' | 'per_piece'>(entry.purchaseRateBasis || 'unknown');
   const [saving, setSaving] = useState(false);
@@ -49,17 +52,12 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
     }
   };
 
-  const basisOptions: { value: 'per_box' | 'per_piece' | 'unknown'; label: string }[] = [
-    { value: 'per_box', label: 'Per box' },
-    { value: 'per_piece', label: 'Per piece' },
-    { value: 'unknown', label: 'Unknown' }
-  ];
 
   return (
     <ModalFormDialog
       visible={visible}
       onClose={onClose}
-      title="Purchase Cost Basis"
+      title="Purchase cost basis"
       subtitle={`${entry.warehouseName} · ${entry.batchNo || 'Batch not recorded'} · Packing ${entry.packing || 1} pcs/box`}
       size="md"
       busy={saving}
@@ -77,19 +75,13 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
           label: 'Rate basis',
           required: true,
           control: (
-            <View style={styles.rowGapSm}>
-              {basisOptions.map(option => (
-                <TouchableOpacity
-                  key={option.value}
-                  onPress={() => setBasis(option.value)}
-                  style={[styles.basisChip, basis === option.value && styles.basisChipActive]}
-                >
-                  <Text style={[styles.basisChipLabel, basis === option.value && styles.basisChipLabelActive]}>
-                    {option.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <FilterChipGroup
+              options={BASIS_OPTIONS}
+              selectedIds={[basis]}
+              onSelect={setBasis}
+              size="sm"
+              accessibilityLabel="Rate basis"
+            />
           ),
         },
       ]}

@@ -6,7 +6,13 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { Spacing, withAlpha } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
+const TRANSFER_ACTIONS: { id: 'retain' | 'assign' | 'unassign'; label: string }[] = [
+  { id: 'retain', label: 'Keep here' },
+  { id: 'assign', label: 'Move to selected MR' },
+  { id: 'unassign', label: 'Unassign' },
+];
 import { AppModal } from '../../../components/AppModal';
+import { FilterChipGroup } from '../../../components/FilterChip';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { FormField } from '../../../components/FormField';
 import { ListToolbar } from '../../../components/ListToolbar';
@@ -21,11 +27,11 @@ import { Money } from '../../../components/Money';
 type MrTextField = Extract<keyof MrMasterForm, 'name' | 'phone' | 'email' | 'code' | 'territory'>;
 
 const MR_TEXT_FIELDS: Array<{ key: MrTextField; label: string; placeholder: string; required: boolean }> = [
-  { key: 'name', label: 'Full Name', placeholder: 'Enter name...', required: true },
-  { key: 'phone', label: 'Phone Number', placeholder: 'Enter phone...', required: true },
-  { key: 'email', label: 'Email Address', placeholder: 'Enter email...', required: false },
-  { key: 'code', label: 'MR Code / Badge ID', placeholder: 'e.g. MR-001', required: false },
-  { key: 'territory', label: 'Territory / Area Headquarters', placeholder: 'e.g. Varanasi North', required: false },
+  { key: 'name', label: 'Full name', placeholder: 'Enter name...', required: true },
+  { key: 'phone', label: 'Phone number', placeholder: 'Enter phone...', required: true },
+  { key: 'email', label: 'Email address', placeholder: 'Enter email...', required: false },
+  { key: 'code', label: 'MR code / badge ID', placeholder: 'e.g. MR-001', required: false },
+  { key: 'territory', label: 'Territory / area headquarters', placeholder: 'e.g. Varanasi North', required: false },
 ];
 
 interface Props {
@@ -90,7 +96,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
           searchValue={mrSearch}
           onSearchChange={setMrSearch}
           primaryAction={perm.can('mr:create') ? {
-            label: 'Add Representative',
+            label: 'Add representative',
             icon: 'add',
             onPress: handleOpenNewMrModal,
           } : undefined}
@@ -129,17 +135,17 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
 
                 <View style={styles.rowGapTight2}>
                   {perm.can('mr:transferTerritory') && (
-                    <TouchableOpacity style={styles.circleActionBtn} onPress={() => openTransferModal(m)}>
+                    <TouchableOpacity style={styles.circleActionBtn} onPress={() => openTransferModal(m)} accessibilityRole="button" accessibilityLabel={`Transfer ${m.name}`}>
                       <Ionicons name="git-branch-outline" size={15} color={colors.warning} />
                     </TouchableOpacity>
                   )}
                   {perm.can('mr:edit') && (
-                    <TouchableOpacity style={styles.circleActionBtn} onPress={() => { setEditMr(m); setMrForm({ name: m.name, phone: m.phone, email: m.email || '', code: m.code || '', territory: m.territory || '', monthlyTarget: m.monthlyTarget || 0, address: m.address || '', notes: m.notes || '' }); setMrModal(true); }}>
+                    <TouchableOpacity style={styles.circleActionBtn} accessibilityRole="button" accessibilityLabel={`Edit ${m.name}`} onPress={() => { setEditMr(m); setMrForm({ name: m.name, phone: m.phone, email: m.email || '', code: m.code || '', territory: m.territory || '', monthlyTarget: m.monthlyTarget || 0, address: m.address || '', notes: m.notes || '' }); setMrModal(true); }}>
                       <Ionicons name="pencil-outline" size={15} color={colors.primary} />
                     </TouchableOpacity>
                   )}
                   {perm.can('mr:delete') && (
-                    <TouchableOpacity style={[styles.circleActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteMr(m._id)}>
+                    <TouchableOpacity style={[styles.circleActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteMr(m._id)} accessibilityRole="button" accessibilityLabel={`Delete ${m.name}`}>
                       <Ionicons name="trash-outline" size={15} color={colors.danger} />
                     </TouchableOpacity>
                   )}
@@ -180,7 +186,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
             <WorkspaceButton label="Retry" variant="secondary" onPress={loadMrs} />
           </View>
         ) : null}
-        ListEmptyComponent={loading ? <WorkspaceLoading /> : <EmptyState title={mrSearch.trim() ? "No matching representatives" : "No Medical Representatives Found"} message={mrSearch.trim() ? "Try another search or clear the current query." : "Add your first representative to start tracking visits, targets and field activity."} actionLabel={mrSearch.trim() ? "Clear Search" : perm.can('mr:create') ? "Add Representative" : undefined} onAction={mrSearch.trim() ? () => setMrSearch('') : perm.can('mr:create') ? handleOpenNewMrModal : undefined} />}
+        ListEmptyComponent={loading ? <WorkspaceLoading /> : <EmptyState title={mrSearch.trim() ? "No matching representatives" : "No medical representatives found"} message={mrSearch.trim() ? "Try another search or clear the current query." : "Add your first representative to start tracking visits, targets and field activity."} actionLabel={mrSearch.trim() ? "Clear search" : perm.can('mr:create') ? "Add representative" : undefined} onAction={mrSearch.trim() ? () => setMrSearch('') : perm.can('mr:create') ? handleOpenNewMrModal : undefined} />}
       />
       )}
 
@@ -222,28 +228,26 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
           {transferDoctors.length === 0 ? <EmptyState title="No approved doctors currently assigned to this MR" /> : (
             <>
               <Text style={styles.sectionSubtitle}>Move selected doctors to:</Text>
-              <View style={styles.chipWrapTight}>
-                {mrs.filter(item => item.isActive && item._id !== transferMr?._id).map(item => (
-                  <TouchableOpacity key={item._id} onPress={() => setTransferTargetMrId(item._id)} style={[styles.chipPill, transferTargetMrId === item._id && styles.chipPillActive]}>
-                    <Text style={[styles.chipPillText, transferTargetMrId === item._id && styles.chipPillTextActive]}>{item.name}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <FilterChipGroup
+                options={mrs.filter(item => item.isActive && item._id !== transferMr?._id).map(item => ({ id: item._id, label: item.name }))}
+                selectedIds={transferTargetMrId ? [transferTargetMrId] : []}
+                onSelect={setTransferTargetMrId}
+                tone="solid"
+                accessibilityLabel="Move selected doctors to"
+              />
               {transferDoctors.map(doctor => {
                 const action = transferAssignments[doctor._id] || 'retain';
                 return (
                   <View key={doctor._id} style={styles.listRowHeader}>
                     <Text style={styles.mrDirectoryName}>{doctor.name}</Text>
                     <Text style={styles.sectionSubtitle}>{doctor.clinicName || 'Clinic not recorded'} · {doctor.specialization || 'Specialty not recorded'}</Text>
-                    <View style={styles.mrCardTagRow}>
-                      {([
-                        ['retain', 'Keep here'], ['assign', 'Move to selected MR'], ['unassign', 'Unassign']
-                      ] as const).map(([value, label]) => (
-                        <TouchableOpacity key={value} onPress={() => setTransferAssignments(prev => ({ ...prev, [doctor._id]: value }))} style={[styles.chipPill, action === value && styles.chipPillActive]}>
-                          <Text style={[styles.chipPillText, action === value && styles.chipPillTextActive]}>{label}</Text>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
+                    <FilterChipGroup
+                      options={TRANSFER_ACTIONS}
+                      selectedIds={[action]}
+                      onSelect={value => setTransferAssignments(prev => ({ ...prev, [doctor._id]: value }))}
+                      tone="solid"
+                      accessibilityLabel={`Transfer action for ${doctor.name}`}
+                    />
                   </View>
                 );
               })}
@@ -282,7 +286,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
               </FormField>
              );
           })}
-          <FormField label="Monthly Sales Target (₹)" error={showErrors && (mrForm.monthlyTarget < 0 || !Number.isFinite(mrForm.monthlyTarget)) ? 'Monthly target must be 0 or more' : undefined}>
+          <FormField label="Monthly sales target (₹)" error={showErrors && (mrForm.monthlyTarget < 0 || !Number.isFinite(mrForm.monthlyTarget)) ? 'Monthly target must be 0 or more' : undefined}>
             <TextInput
               style={styles.fieldInput}
               value={mrForm.monthlyTarget.toString()}

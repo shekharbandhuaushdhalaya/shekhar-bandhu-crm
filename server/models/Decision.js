@@ -3,7 +3,9 @@ const tenantPlugin = require('../utils/tenantPlugin');
 
 const stepSchema = new mongoose.Schema({
   order: { type: Number, required: true },
-  role: { type: String, required: true },
+  // Empty when the decision was raised without a policy: no band named a role, so the
+  // caller's route permission is the gate. Four eyes still applies.
+  role: { type: String, default: '' },
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   status: { type: String, enum: ['pending', 'approved', 'rejected', 'skipped'], default: 'pending' },
   decidedAt: { type: Date, default: null },
@@ -43,6 +45,17 @@ const decisionSchema = new mongoose.Schema({
     meaning: { type: String, default: '' },
     at: { type: Date, default: null },
     hash: { type: String, default: '' },
+  },
+  // Approval says the stock may go. This records that it went: which movement carried it out,
+  // how much, by whom. Without it an approved write-off and a completed one look the same.
+  execution: {
+    at: { type: Date, default: null },
+    byUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    byName: { type: String, default: '' },
+    qtyBoxes: { type: Number, default: null },
+    movementReference: { type: String, default: '' },
+    reason: { type: String, default: '' },
+    witnessName: { type: String, default: '' },
   },
 }, { timestamps: true });
 

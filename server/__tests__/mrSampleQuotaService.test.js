@@ -264,7 +264,7 @@ describe('MR monthly sample quota reservation', () => {
         ]
       },
       { $inc: { 'sampleQuotaUsage.y202612': 3 } },
-      { new: true, session, runValidators: true }
+      { returnDocument: 'after', session, runValidators: true }
     );
     expect(result).toEqual({
       doctorId: DOCTOR_ID,
@@ -331,7 +331,7 @@ describe('MR monthly sample quota reservation', () => {
         ]
       },
       { $inc: { 'sampleQuotaUsage.y202612': 2 } },
-      { new: true, session: expect.any(Object), runValidators: true }
+      { returnDocument: 'after', session: expect.any(Object), runValidators: true }
     );
   });
 

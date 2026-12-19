@@ -1,4 +1,6 @@
 const mongoose = require('mongoose');
+const { baseFromBoxes } = require('../utils/boxQuantity');
+const { applyProductStockDelta } = require('./productStockService');
 const Product = require('../models/Product');
 const InventoryEntry = require('../models/InventoryEntry');
 const Warehouse = require('../models/Warehouse');
@@ -222,7 +224,7 @@ async function postChallanInventory(challan, options = {}) {
       const sourceEntry = await InventoryEntry.findOneAndUpdate(
         sourceStockFilter,
         { $inc: { qtyBoxes: -qty } },
-        { new: true, session }
+        { returnDocument: 'after', session }
       );
 
       if (fresh.challanType === 'production_transfer' && sourceEntry &&
@@ -276,7 +278,9 @@ async function postChallanInventory(challan, options = {}) {
       // not change the aggregate because stock moves between warehouses. Only sale
       // dispatches reduce it here.
       if (!isTransfer) {
-        productStockDelta.set(product._id.toString(), (productStockDelta.get(product._id.toString()) || 0) - qty);
+        const key = product._id.toString();
+        const base = baseFromBoxes(qty, item.packing || 1);
+        if (base !== null) productStockDelta.set(key, (productStockDelta.get(key) || 0) - base);
       }
 
       if (isTransfer) {
@@ -305,12 +309,13 @@ async function postChallanInventory(challan, options = {}) {
       }
     }
 
-    // Keep legacy aggregate Product.stockLevel synchronized, but never allow it to hide a failed transaction.
+    // Keep the aggregate Product.stockLevel synchronized, but never allow it to hide a failed
+    // transaction. The delta is in pieces; the cache holds pieces.
     for (const [productId, delta] of productStockDelta.entries()) {
       const updated = await Product.findOneAndUpdate(
         { _id: productId, stockLevel: { $gte: -delta } },
         { $inc: { stockLevel: delta } },
-        { new: true, session }
+        { returnDocument: 'after', session }
       );
       if (!updated) throw inventoryError('PRODUCT_STOCK_CONFLICT', 'Product aggregate stock changed concurrently. Please retry the Challan.');
     }
@@ -397,8 +402,12 @@ async function reverseChallanInventory(challan, options = {}) {
     // Sale reversal restores the aggregate product stock; internal transfers remain aggregate-neutral.
     if (!isTransfer) {
       const byProduct = new Map();
-      for (const item of fresh.items) byProduct.set(String(item.productId), (byProduct.get(String(item.productId)) || 0) + Number(item.qty || 0));
-      for (const [productId, qty] of byProduct) await Product.updateOne({ _id: productId }, { $inc: { stockLevel: qty } }, { session });
+      for (const item of fresh.items) {
+        const base = baseFromBoxes(Number(item.qty || 0), item.packing || 1);
+        if (base === null) continue;
+        byProduct.set(String(item.productId), (byProduct.get(String(item.productId)) || 0) + base);
+      }
+      for (const [productId, base] of byProduct) await Product.updateOne({ _id: productId }, { $inc: { stockLevel: base } }, { session });
     }
 
     const ledgerWrites = [];
@@ -517,7 +526,7 @@ async function completeProductionReceiptAndCreateTransfer({ batch, challanItems,
       await StockLedger.create([{
         productId: product._id, warehouseId: production._id, warehouseName: production.name, type: 'IN', qtyBoxes: Number(item.qty), balanceBoxes: entry.qtyBoxes, reference: batch.batchNo, note: `Production completed — Batch ${batch.batchNo} received at production house`, createdBy: createdBy || 'System', packing: item.packing || 1, batchNo: item.batchNo || '', mfgDate: item.mfgDate || now, expiryDate: item.expiryDate || undefined, manufacturingUnitId: item.manufacturingUnitId, manufacturingUnitName: item.manufacturingUnitName || '', movementKey: `BATCH_PRODUCTION_IN:${batch._id}:${item.productId}:${item.batchNo || ''}:${item.packing || 1}`
       }], { session });
-      await Product.updateOne({ _id: product._id }, { $inc: { stockLevel: Number(item.qty) } }, { session });
+      await applyProductStockDelta({ productId: product._id, boxes: Number(item.qty), packing: item.packing || 1, session });
     }
 
     // The batch's material cost leaves work in progress and becomes finished goods.

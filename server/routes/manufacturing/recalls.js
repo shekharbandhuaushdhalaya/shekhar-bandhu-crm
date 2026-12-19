@@ -106,6 +106,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, validate(recallSc
     const recallNo = await generateAtomicDocumentNumber(`recallNo_${fy}`, `RCL/${fy}/`, 4);
 
     // Auto-trace sale invoices containing this batch number
+    // unbounded-ok: a recall must find every invoice carrying the batch
     const saleInvoices = await Invoice.find({
       type: 'sale',
       isFinalized: true,
@@ -138,6 +139,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, validate(recallSc
 
     // Posted sale Challans are the physical-dispatch source of truth. Keep one
     // record per Challan and do not count a linked finalized invoice twice.
+    // unbounded-ok: a recall must find every challan carrying the batch
     const saleChallans = await Challan.find({
       challanType: 'sale',
       status: 'finalized',
@@ -286,7 +288,7 @@ router.patch('/:id/notify-customer', authorize('manufacturing:edit'), idempotenc
         'affectedCustomers.$.notificationReference': reference.slice(0, 500),
         'affectedCustomers.$.notificationNotes': String(req.body.notificationNotes || '').trim().slice(0, 1000)
       }
-    }, { new: true, runValidators: true });
+    }, { returnDocument: 'after', runValidators: true });
     if (!updated) return res.status(409).json({ error: 'Recall changed concurrently or notification was already recorded', code: 'RECALL_UPDATE_CONFLICT' });
     res.json(updated);
   } catch (err) {
@@ -338,7 +340,7 @@ router.patch('/:id/record-invoice-recovery', authorize('manufacturing:edit'), id
       'affectedCustomers.$.recoveryReference': recoveryReference.slice(0, 500),
       'affectedCustomers.$.recoveryNotes': recoveryNotes.slice(0, 1000),
       recalledQty: totalRecoveredQty
-    } }, { new: true, runValidators: true });
+    } }, { returnDocument: 'after', runValidators: true });
     if (!updated) return res.status(409).json({ error: 'Recall changed during invoice recovery recording; reload and retry', code: 'RECALL_UPDATE_CONFLICT' });
     res.json(updated);
   } catch (err) { sendInternalError(err, req, res); }
@@ -372,7 +374,7 @@ router.patch('/:id/notify-dispatch', authorize('manufacturing:edit'), idempotenc
       [`affectedDispatches.${index}.notificationMethod`]: method,
       [`affectedDispatches.${index}.notificationReference`]: reference.slice(0, 500),
       [`affectedDispatches.${index}.notificationNotes`]: String(req.body.notificationNotes || '').trim().slice(0, 1000)
-    } }, { new: true, runValidators: true });
+    } }, { returnDocument: 'after', runValidators: true });
     if (!updated) return res.status(409).json({ error: 'Recall changed concurrently or notification was already recorded', code: 'RECALL_UPDATE_CONFLICT' });
     res.json(updated);
   } catch (err) { sendInternalError(err, req, res); }
@@ -386,6 +388,7 @@ router.patch('/:id/reconcile-recovery', authorize('manufacturing:edit'), idempot
     const dispatches = recall.affectedDispatches || [];
     if (!dispatches.length) return res.status(409).json({ error: 'No posted sale Challans are linked to this recall', code: 'RECALL_DISPATCHES_NOT_FOUND' });
     const returns = await SalesReturn.find({
+      // unbounded-ok: the returns against this recall's own dispatches
       challanId: { $in: dispatches.map(row => row.challanId) },
       status: 'posted',
       'items.batchNo': recall.batchNo
@@ -424,7 +427,7 @@ router.patch('/:id/reconcile-recovery', authorize('manufacturing:edit'), idempot
     const updated = await Recall.findOneAndUpdate(
       { _id: recall._id, updatedAt: recall.updatedAt },
       { $set: { affectedDispatches: updatedDispatches, recalledQty: recoveredQty } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) return res.status(409).json({ error: 'Recall changed during recovery reconciliation; reload and retry', code: 'RECALL_UPDATE_CONFLICT' });
     res.json(updated);
@@ -506,7 +509,7 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, valida
         statusUpdatedByName: actorName,
         statusUpdatedAt: new Date()
       }
-    }, { new: true, runValidators: true });
+    }, { returnDocument: 'after', runValidators: true });
     if (!updated) return res.status(409).json({ error: 'Recall status or evidence changed concurrently; reload before retrying', code: 'RECALL_UPDATE_CONFLICT' });
     res.json(updated);
   } catch (err) {

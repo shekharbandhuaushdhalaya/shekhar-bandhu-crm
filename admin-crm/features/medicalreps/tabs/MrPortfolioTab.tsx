@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { Spacing } from '../../../constants/theme';
+import { FilterChipGroup } from '../../../components/FilterChip';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
@@ -34,6 +35,28 @@ interface Props {
   showToast: ShowToast;
 }
 
+const ENTITY_TYPE_OPTIONS = [
+  { id: 'doctor', label: 'Doctor' },
+  { id: 'chemist', label: 'Chemist' },
+  { id: 'stockist', label: 'Stockist' },
+  { id: 'institution', label: 'Institution' },
+  { id: 'distributor', label: 'Distributor' },
+  { id: 'other', label: 'Other' },
+] as const;
+
+const ASSIGNMENT_ROLE_OPTIONS = [
+  { id: 'primary', label: 'Primary' },
+  { id: 'secondary', label: 'Secondary' },
+  { id: 'temporary', label: 'Temporary' },
+] as const;
+
+const PRIORITY_OPTIONS = [
+  { id: 'A', label: 'A' },
+  { id: 'B', label: 'B' },
+  { id: 'C', label: 'C' },
+  { id: 'normal', label: 'Normal' },
+] as const;
+
 export default function MrPortfolioTab({
 activityErrors, activityLoadingMore, assignmentForm, assignmentModal, assignments, loadAssignments, loadMoreMrActivity, mrSelector, mrs, perm, saveAssignment, selectedMrId, setAssignmentForm, setAssignmentModal, setSelectedMrId, showToast
 }: Props) {
@@ -42,7 +65,7 @@ activityErrors, activityLoadingMore, assignmentForm, assignmentModal, assignment
 
 
     const selectedMr = mrs.find(m => m._id === selectedMrId);
-    if (!selectedMrId || !selectedMr) return <EmptyState title="No MR Selected" />;
+    if (!selectedMrId || !selectedMr) return <EmptyState title="No MR selected" />;
     const grouped = assignments.reduce<Record<string, MrAssignment[]>>((acc, a) => { (acc[a.entityType] ||= []).push(a); return acc; }, {});
     return (
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Spacing.xxl }}
@@ -56,7 +79,7 @@ activityErrors, activityLoadingMore, assignmentForm, assignmentModal, assignment
             <Text style={styles.pageSectionTitle}>MR Portfolio & Assignments</Text>
             <Text style={styles.pageSectionSubtitle}>Assign people, accounts and territories with primary, backup or temporary ownership.</Text>
           </View>
-          {perm.can('mr:edit') && selectedMrId ? <WorkspaceButton label="Add Assignment" icon="add" onPress={() => { setAssignmentForm({ entityType: 'doctor', entityName: '', area: '', territory: selectedMr?.territory || '', role: 'primary', priority: 'normal', preferredVisitDays: [], notes: '' }); setAssignmentModal(true); }} /> : null}
+          {perm.can('mr:edit') && selectedMrId ? <WorkspaceButton label="Add assignment" icon="add" onPress={() => { setAssignmentForm({ entityType: 'doctor', entityName: '', area: '', territory: selectedMr?.territory || '', role: 'primary', priority: 'normal', preferredVisitDays: [], notes: '' }); setAssignmentModal(true); }} /> : null}
         </View>
         {mrSelector(setSelectedMrId, selectedMrId)}
         {selectedMrId ? <>
@@ -71,7 +94,7 @@ activityErrors, activityLoadingMore, assignmentForm, assignmentModal, assignment
               {list.map(a => <View key={a._id} style={styles.assignmentRow}>
                 <View style={styles.assignmentIcon}><Ionicons name={type === 'doctor' ? 'medkit-outline' : 'business-outline'} size={18} color={colors.primary} /></View>
                 <View style={styles.flexFill6}><Text style={styles.assignmentName}>{a.entityName}</Text><Text style={styles.assignmentMeta}>{[a.area, a.territory, a.role, `Priority ${a.priority}`].filter(Boolean).join(' • ')}</Text>{a.preferredVisitDays?.length ? <Text style={styles.assignmentMeta}>Visits: {a.preferredVisitDays.join(', ')}</Text> : null}</View>
-                {perm.can('mr:edit') ? <TouchableOpacity style={styles.circleActionBtn} onPress={async () => { try { await api.endMrAssignment(a._id); showToast('Assignment ended', 'success'); loadAssignments(selectedMrId); } catch (e) { showToast(messageOf(e, 'Could not end assignment'), 'error'); } }}><Ionicons name="close-circle-outline" size={18} color={colors.danger} /></TouchableOpacity> : null}
+                {perm.can('mr:edit') ? <TouchableOpacity style={styles.circleActionBtn} accessibilityRole="button" accessibilityLabel={`End assignment for ${a.entityName}`} onPress={async () => { try { await api.endMrAssignment(a._id); showToast('Assignment ended', 'success'); loadAssignments(selectedMrId); } catch (e) { showToast(messageOf(e, 'Could not end assignment'), 'error'); } }}><Ionicons name="close-circle-outline" size={18} color={colors.danger} /></TouchableOpacity> : null}
               </View>)}
             </View>
           )) : null}
@@ -88,10 +111,10 @@ activityErrors, activityLoadingMore, assignmentForm, assignmentModal, assignment
             { label: 'Save assignment', primary: true, onPress: saveAssignment },
           ]}
         >
-          <Text style={styles.fieldLabelText}>Type</Text><View style={styles.choiceRow}>{(['doctor','chemist','stockist','institution','distributor','other'] as const).map(t => <TouchableOpacity key={t} style={[styles.choicePill, assignmentForm.entityType===t && styles.choicePillActive]} onPress={()=>setAssignmentForm({...assignmentForm, entityType:t})}><Text style={[styles.choicePillText, assignmentForm.entityType===t && styles.choicePillTextActive]}>{t}</Text></TouchableOpacity>)}</View>
+          <Text style={styles.fieldLabelText}>Type</Text><FilterChipGroup options={ENTITY_TYPE_OPTIONS} selectedIds={assignmentForm.entityType ? [assignmentForm.entityType] : []} onSelect={t => setAssignmentForm({...assignmentForm, entityType: t})} shape="pill" size="sm" accessibilityLabel="Entity type" />
           {([['entityName','Name *','Doctor / chemist / institution name'],['entityId','Linked ID','Optional record ID'],['area','Area','e.g. Civil Lines'],['territory','Territory','e.g. Prayagraj North'],['preferredVisitTime','Preferred time','e.g. 11:00 AM'],['notes','Notes','Optional notes']] as const).map(([k,label,ph]) => <View key={k} style={styles.formField}><Text style={styles.fieldLabelText}>{label}</Text><TextInput style={styles.fieldInput} value={assignmentForm[k] || ''} onChangeText={v=>setAssignmentForm({...assignmentForm,[k]:v})} placeholder={ph} placeholderTextColor={colors.text.muted}/></View>)}
-          <Text style={styles.fieldLabelText}>Assignment role</Text><View style={styles.choiceRow}>{(['primary','secondary','temporary'] as const).map(t=><TouchableOpacity key={t} style={[styles.choicePill,assignmentForm.role===t&&styles.choicePillActive]} onPress={()=>setAssignmentForm({...assignmentForm,role:t})}><Text style={[styles.choicePillText,assignmentForm.role===t&&styles.choicePillTextActive]}>{t}</Text></TouchableOpacity>)}</View>
-          <Text style={styles.fieldLabelText}>Priority</Text><View style={styles.choiceRow}>{(['A','B','C','normal'] as const).map(t=><TouchableOpacity key={t} style={[styles.choicePill,assignmentForm.priority===t&&styles.choicePillActive]} onPress={()=>setAssignmentForm({...assignmentForm,priority:t})}><Text style={[styles.choicePillText,assignmentForm.priority===t&&styles.choicePillTextActive]}>{t}</Text></TouchableOpacity>)}</View>
+          <Text style={styles.fieldLabelText}>Assignment role</Text><FilterChipGroup options={ASSIGNMENT_ROLE_OPTIONS} selectedIds={assignmentForm.role ? [assignmentForm.role] : []} onSelect={t => setAssignmentForm({...assignmentForm, role: t})} shape="pill" size="sm" accessibilityLabel="Assignment role" />
+          <Text style={styles.fieldLabelText}>Priority</Text><FilterChipGroup options={PRIORITY_OPTIONS} selectedIds={assignmentForm.priority ? [assignmentForm.priority] : []} onSelect={t => setAssignmentForm({...assignmentForm, priority: t})} shape="pill" size="sm" accessibilityLabel="Priority" />
         </AppModal>
         {activityLoadingMore ? <WorkspaceLoading title="Loading more assignments…" /> : null}
       </ScrollView>

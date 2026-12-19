@@ -2,7 +2,6 @@ import { StyleSheet } from 'react-native';
 import { LightColors, Layout, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, minHeight: 46 },
   inlinePanelWrap: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.lg },
  searchButtonText: { ...Typography.caption, color: colors.primary },
   searchResults: { gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm },
@@ -45,9 +44,5 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   totalLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   totalValue: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   fillMinWidth220: { flex: 1, minWidth: 220 },
-  tabBarEnd: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, alignItems: 'flex-end' },
-  gapSm: { gap: Spacing.sm },
-  fullWidth: { width: '100%' },
-  noShrink: { flexGrow: 0, flexShrink: 0 },
   panelBody: { width: '100%', marginBottom: Spacing.sm }
 });

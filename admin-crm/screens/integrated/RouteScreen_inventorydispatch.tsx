@@ -25,6 +25,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 const DISPATCH_STATUSES: ReadonlyArray<Dispatch['status']> = ['pending', 'dispatched', 'in_transit', 'out_for_delivery', 'delivered', 'returned'];
 
@@ -175,7 +176,7 @@ export default function InventoryDispatchScreen() {
 
   const handleDeleteDispatch = (id: string) => {
     confirm({
-      title: 'Delete Dispatch',
+      title: 'Delete dispatch',
       description: 'Delete this dispatch record?',
       destructive: true,
       iconName: 'trash',
@@ -201,9 +202,9 @@ export default function InventoryDispatchScreen() {
   };
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
-      {loading ? <WorkspaceLoading title="Loading Dispatch…" message="Fetching posted Challans and logistics records." /> : null}
+      {loading ? <WorkspaceLoading title="Loading dispatch…" message="Fetching posted Challans and logistics records." /> : null}
       {!loading && loadError && dispatches.length === 0 ? <WorkspaceError message={loadError} onRetry={load} /> : null}
       {!loading && (dispatches.length > 0 || !loadError) ? <ScrollView style={styles.flexFill} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
@@ -219,7 +220,7 @@ export default function InventoryDispatchScreen() {
             <View style={styles.statsRow}>
               {[
                 { label: 'Dispatched', val: dispatchStatusCounts.dispatched || 0, color: colors.primary },
-                { label: 'In Transit', val: dispatchStatusCounts.in_transit || 0, color: colors.info },
+                { label: 'In transit', val: dispatchStatusCounts.in_transit || 0, color: colors.info },
                 { label: 'Delivered', val: dispatchStatusCounts.delivered || 0, color: colors.success },
                 { label: 'Returned', val: dispatchStatusCounts.returned || 0, color: colors.danger },
               ].map(s => (
@@ -247,9 +248,9 @@ export default function InventoryDispatchScreen() {
                   </View>
                   <View style={styles.filterChips} accessibilityLabel="Dispatch event date range">
                     {([
-                      { id: 'thisMonth', label: 'This Month' },
-                      { id: 'lastMonth', label: 'Last Month' },
-                      { id: 'thisQuarter', label: 'This Quarter' },
+                      { id: 'thisMonth', label: 'This month' },
+                      { id: 'lastMonth', label: 'Last month' },
+                      { id: 'thisQuarter', label: 'This quarter' },
                     ] as { id: DashboardDateRange; label: string }[]).map(option => (
                       <TouchableOpacity key={option.id} accessibilityRole="button" accessibilityLabel={`Dispatch period: ${option.label}`} accessibilityState={{ selected: dispatchDateRange === option.id }} style={[styles.filterChip, { minHeight: 44, justifyContent: 'center' }, dispatchDateRange === option.id && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setDispatchDateRange(option.id)}>
                         <Text style={[styles.filterChipText, dispatchDateRange === option.id && { color: colors.onPrimary }]}>{option.label}</Text>
@@ -270,7 +271,7 @@ export default function InventoryDispatchScreen() {
                 </View>
               )}
               primaryAction={{
-                label: 'Create Dispatch',
+                label: 'Create dispatch',
                 icon: 'add',
                 onPress: () => { setSelectedChallan(null); setShowDispModal(true); },
               }}
@@ -285,7 +286,7 @@ export default function InventoryDispatchScreen() {
                 <View style={styles.cardHeader}>
                   <View style={styles.flexFill}>
                     <View style={styles.cardMetaRow}>
-                      <Text style={styles.cardTitle}>{disp.dispatchNo}</Text>
+                      <Text style={styles.bodyStrong}>{disp.dispatchNo}</Text>
                       <StatusPill  label={<>{disp.status.toUpperCase()}</>} textStyle={[styles.badgeText, { color: dispatchStatusColors[disp.status] }]} />
                       <Text style={styles.documentRef}>
                         {disp.invoiceNo ? `Invoice: ${disp.invoiceNo}` : `Challan: ${disp.challanNo}`}
@@ -311,10 +312,10 @@ export default function InventoryDispatchScreen() {
 
                   {/* Actions */}
                   <View style={styles.actionRow}>
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251) }]} onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }}>
+                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251) }]} onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }} accessibilityRole="button" accessibilityLabel="Update dispatch status">
                       <Ionicons name="create-outline" size={16} color={colors.primary} />
                     </TouchableOpacity>
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteDispatch(disp._id)}>
+                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteDispatch(disp._id)} accessibilityRole="button" accessibilityLabel="Delete dispatch">
                       <Ionicons name="trash-outline" size={16} color={colors.danger} />
                     </TouchableOpacity>
                   </View>
@@ -332,12 +333,12 @@ export default function InventoryDispatchScreen() {
       <AppModal
         visible={showDispModal}
         onClose={() => setShowDispModal(false)}
-        title="Create Dispatch Record"
+        title="Create dispatch record"
         size="md"
         loading={submitting}
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setShowDispModal(false) },
-          { label: 'Dispatch Out', variant: 'primary', onPress: handleCreateDispatch, loading: submitting },
+          { label: 'Dispatch out', variant: 'primary', onPress: handleCreateDispatch, loading: submitting },
         ]}
       >
         {dispError ? <Text style={styles.modalError}>{dispError}</Text> : null}
@@ -349,6 +350,7 @@ export default function InventoryDispatchScreen() {
             value={challanSearch}
             onChangeText={setChallanSearch}
             placeholder="Search challan number or customer"
+            accessibilityLabel="Search challan number or customer"
             placeholderTextColor={colors.text.muted}
           />
           {selectedChallan ? (
@@ -376,7 +378,7 @@ export default function InventoryDispatchScreen() {
                   onPress={() => setSelectedChallan(challan)}
                   style={[styles.challanRow, selectedChallan?._id === challan._id && styles.challanRowSelected]}
                 >
-                  <Text style={styles.bodyStrongText}>{challan.challanNo}</Text>
+                  <Text style={styles.bodySmStrong}>{challan.challanNo}</Text>
                   <Text style={styles.mutedCaption}>{challan.partyName}</Text>
                 </TouchableOpacity>
               ))}
@@ -389,51 +391,51 @@ export default function InventoryDispatchScreen() {
           </View>
           {challanLoading ? <Text style={styles.challanFooterNote}>Loading Challans…</Text> : null}
           {challanHasMore ? (
-            <WorkspaceButton label="Load more Challans" onPress={challansList.loadMore} variant="secondary" disabled={challanLoading} />
+            <WorkspaceButton label="Load more challans" onPress={challansList.loadMore} variant="secondary" disabled={challanLoading} />
           ) : null}
 
-          <FormField label="Transporter Name">
+          <FormField label="Transporter name">
             <TextInput value={transporter} onChangeText={setTransporter} placeholder="e.g. VRL Logistics, TCI" placeholderTextColor={colors.text.muted} />
           </FormField>
 
-          <FormField label="LR / GR Number (Lorry Receipt)">
+          <FormField label="LR / GR number (lorry receipt)">
             <TextInput value={lrNo} onChangeText={setLrNo} placeholder="e.g. LR-98765" placeholderTextColor={colors.text.muted} />
           </FormField>
 
-          <FormField label="Vehicle Number">
+          <FormField label="Vehicle number">
             <TextInput value={vehicleNo} onChangeText={setVehicleNo} placeholder="e.g. MH-12-PQ-4567" placeholderTextColor={colors.text.muted} />
           </FormField>
 
-          <FormField label="Courier Service Name">
+          <FormField label="Courier service name">
             <TextInput value={courierName} onChangeText={setCourierName} placeholder="e.g. Delhivery, BlueDart" placeholderTextColor={colors.text.muted} />
           </FormField>
 
-          <FormField label="Courier Tracking ID">
-            <TextInput value={trackingId} onChangeText={setTrackingId} placeholder="Tracking Number" placeholderTextColor={colors.text.muted} />
+          <FormField label="Courier tracking ID">
+            <TextInput value={trackingId} onChangeText={setTrackingId} placeholder="Tracking number" placeholderTextColor={colors.text.muted} />
           </FormField>
 
-          <FormField label="Courier Tracking Link">
+          <FormField label="Courier tracking link">
             <TextInput value={trackingUrl} onChangeText={setTrackingUrl} placeholder="https://..." placeholderTextColor={colors.text.muted} />
           </FormField>
 
           <View style={styles.modalFooter}>
             <View style={styles.flexFill}>
-              <FormField label="Total Boxes">
+              <FormField label="Total boxes">
                 <TextInput value={totalBoxes} onChangeText={setTotalBoxes} keyboardType="numeric" placeholder="1" placeholderTextColor={colors.text.muted} />
               </FormField>
             </View>
             <View style={styles.flexFill}>
-              <FormField label="Total Weight">
+              <FormField label="Total weight">
                 <TextInput value={totalWeight} onChangeText={setTotalWeight} placeholder="e.g. 15 kg" placeholderTextColor={colors.text.muted} />
               </FormField>
             </View>
           </View>
 
-          <FormField label="Freight Charge (₹)">
+          <FormField label="Freight charge (₹)">
             <TextInput value={freightCharge} onChangeText={setFreightCharge} keyboardType="numeric" placeholder="0" placeholderTextColor={colors.text.muted} />
           </FormField>
 
-          <FormField label="Dispatch Notes">
+          <FormField label="Dispatch notes">
             <TextInput style={styles.notesInput}value={dispNotes} onChangeText={setDispNotes} placeholder="Any delivery instructions..." placeholderTextColor={colors.text.muted} multiline />
           </FormField>
         </View>
@@ -461,7 +463,7 @@ export default function InventoryDispatchScreen() {
           />
         </View>
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 

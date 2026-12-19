@@ -8,6 +8,7 @@ import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
 import { InlineAlert } from '../../components/InlineAlert';
 import { Money } from '../../components/Money';
 import { useContactPipeline } from '../../features/leads/useContactPipeline';
+import { Screen } from '../../components/Screen';
 
 export default function PipelineScreen() {
   const { width: winWidth } = useWindowDimensions();
@@ -29,22 +30,22 @@ export default function PipelineScreen() {
   const wonTotal = summary.wonTotal ?? contacts.filter(c => c.stage === 'won').reduce((s, c) => s + c.dealValue, 0);
 
   return (
-    <View style={styles.screen}>
+    <Screen>
 
       {/* Summary Bar */}
       <View style={styles.summaryBar}>
         <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Active Pipeline</Text>
+          <Text style={styles.summaryLabel}>Active pipeline</Text>
           <Money value={totalPipeline} abbreviate style={styles.summaryValue} />
         </View>
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Won Revenue</Text>
+          <Text style={styles.summaryLabel}>Won revenue</Text>
           <Money value={wonTotal} abbreviate style={[styles.summaryValue, { color: colors.success }]} />
         </View>
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Total Deals</Text>
+          <Text style={styles.summaryLabel}>Total deals</Text>
           <Text style={styles.summaryValue}>{summary.totalLeads || contacts.length}</Text>
         </View>
       </View>
@@ -57,7 +58,7 @@ export default function PipelineScreen() {
           <LeadPipelineColumn key={stage} stage={stage} contacts={contacts.filter(c => c.stage === stage)} onMoveContact={handleMove} width={columnWidth} totalCount={summary.byStage?.[stage]?.count} totalValue={summary.byStage?.[stage]?.dealValue} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={loadMoreOnScroll} />
         ))}
       </ScrollView>
-    </View>
+    </Screen>
   );
 }
 

@@ -56,7 +56,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Product Specifications"
+      title="Product specifications"
       size="lg"
       scrollable={false}
       dismissOnBackdrop={false}
@@ -82,9 +82,9 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
           <EntityHeader title={product.name} />
 
           <View style={styles.infoGrid}>
-            <DetailItem icon="finger-print" label="HSN Code">{product.hsnCode || 'N/A'}</DetailItem>
+            <DetailItem icon="finger-print" label="HSN code">{product.hsnCode || 'N/A'}</DetailItem>
 
-            <DetailItem icon="cash" label="GST Rate (Tax Slab)">{product.gstRate !== undefined ? `${product.gstRate}%` : '18%'}</DetailItem>
+            <DetailItem icon="cash" label="GST rate (tax slab)">{product.gstRate !== undefined ? `${product.gstRate}%` : '18%'}</DetailItem>
 
             {product.ingredients ? (
               <View style={styles.infoItem}>
@@ -92,7 +92,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                   <Ionicons name="flask" size={16} color={colors.info} />
                 </View>
                 <View style={styles.flexFill}>
-                  <Text style={styles.infoLabel}>Key Ingredients</Text>
+                  <Text style={styles.infoLabel}>Key ingredients</Text>
                   <Text style={[styles.infoValue, { fontStyle: 'italic' }]}>
                     {product.ingredients}
                   </Text>
@@ -101,7 +101,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             ) : null}
 
             {product.productType ? (
-              <DetailItem icon="options" label="Product Type">{product.productType}</DetailItem>
+              <DetailItem icon="options" label="Product type">{product.productType}</DetailItem>
             ) : null}
 
             {product.colour ? (
@@ -144,7 +144,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                   <Ionicons name="sparkles" size={16} color={colors.success} />
                 </View>
                 <View style={styles.flexFill}>
-                  <Text style={styles.infoLabel}>Health Benefits</Text>
+                  <Text style={styles.infoLabel}>Health benefits</Text>
                   <Text style={styles.infoValue}>{product.benefits}</Text>
                 </View>
               </View>
@@ -156,14 +156,14 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                   <Ionicons name="restaurant" size={16} color={colors.primary} />
                 </View>
                 <View style={styles.flexFill}>
-                  <Text style={styles.infoLabel}>Suggested Dosage</Text>
+                  <Text style={styles.infoLabel}>Suggested dosage</Text>
                   <Text style={styles.infoValue}>{product.suggestedDosage}</Text>
                 </View>
               </View>
             ) : null}
 
             {product.vendorName ? (
-              <DetailItem icon="business" label="Preferred Vendor">{product.vendorName}</DetailItem>
+              <DetailItem icon="business" label="Preferred vendor">{product.vendorName}</DetailItem>
             ) : null}
           </View>
 
@@ -172,7 +172,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             <View style={styles.variantTable}>
               <View style={styles.variantHeaderRow}>
                 <Text style={styles.colValueWide}>Size</Text>
-                <Text style={styles.colValueMedium}>B2B Price</Text>
+                <Text style={styles.colValueMedium}>B2B price</Text>
                 <Text style={styles.colValueMedium}>MRP</Text>
                 <Text style={styles.colValueNarrow}>Stock</Text>
               </View>
@@ -191,13 +191,13 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
 
           <View style={styles.footerActions}>
             {!product.parentId && perm.can('product:editPricing') && (
-              <WorkspaceButton label="Add Size" onPress={() => onAddSizeVariant(product._id)} variant="primary" color={colors.info} icon="git-branch-outline" />
+              <WorkspaceButton label="Add size" onPress={() => onAddSizeVariant(product._id)} variant="primary" color={colors.info} icon="git-branch-outline" />
             )}
             {perm.can('product:editPricing') && (
-              <WorkspaceButton label="Edit Details" onPress={onEdit} variant="primary" icon="create-outline" />
+              <WorkspaceButton label="Edit details" onPress={onEdit} variant="primary" icon="create-outline" />
             )}
             {perm.can('product:delete') && (
-              <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
+              <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" icon="trash-outline" />
             )}
           </View>
       </ScrollView>

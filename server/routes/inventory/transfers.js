@@ -130,7 +130,7 @@ router.patch('/:id/approve', authorize('inventory:edit'), idempotency, async (re
     const approved = await StockTransfer.findOneAndUpdate(
       { _id: transfer._id, status: 'pending' },
       { $set: { approvedBy: req.user ? req.user.name : 'Warehouse Manager', approvedAt: new Date() } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!approved) return res.status(409).json({ error: 'Transfer changed while approval was being prepared; reload and review it again', code: 'TRANSFER_APPROVAL_CONCURRENT_UPDATE' });
 
@@ -156,7 +156,7 @@ router.patch('/:id/reject', authorize('inventory:edit'), idempotency, validate(t
         notes: (transfer.notes ? transfer.notes + '\n' : '') + `Rejected: ${rejectionReason || 'No reason provided'}`,
         cancelledAt: new Date()
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!rejected) return res.status(409).json({ error: 'Transfer changed while rejection was being prepared; reload and review it again', code: 'TRANSFER_REJECTION_CONCURRENT_UPDATE' });
 
@@ -182,7 +182,7 @@ router.patch('/:id/ship', authorize('inventory:edit'), idempotency, async (req, 
     const claimed = await StockTransfer.findOneAndUpdate(
       { _id: transfer._id, status: 'pending' },
       { $set: { status: 'shipping' } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!claimed) return res.status(409).json({ error: 'Transfer is already being shipped or its state changed; reload before retrying', code: 'TRANSFER_SHIP_CONCURRENT_UPDATE' });
 
@@ -217,7 +217,7 @@ router.patch('/:id/ship', authorize('inventory:edit'), idempotency, async (req, 
         approvedBy: req.user?.name || 'System',
         shippedAt: claimed.shippedAt || new Date()
       } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!shipped) return res.status(409).json({ error: 'Transfer inventory was posted but its lifecycle state could not be finalized. Reconcile this transfer against its authoritative Challan.', code: 'TRANSFER_SHIP_FINALIZATION_REQUIRED', challanId: posted._id });
 
@@ -264,7 +264,7 @@ router.patch('/:id/receive', authorize('inventory:edit'), idempotency, async (re
     const received = await StockTransfer.findOneAndUpdate(
       { _id: transfer._id, status: 'in_transit' },
       { $set: { status: 'completed', approvedBy: req.user?.name || 'System', receivedAt: new Date() } },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!received) return res.status(409).json({ error: 'Transfer is no longer in transit; reload before retrying', code: 'TRANSFER_RECEIVE_CONCURRENT_UPDATE' });
     if (req.io) req.io.emit('transfer_updated', { type: 'received', id: received._id, challanId: received.challanId });
@@ -285,7 +285,7 @@ router.patch('/:id/cancel', authorize('inventory:edit'), idempotency, async (req
       const cancelled = await StockTransfer.findOneAndUpdate(
         { _id: transfer._id, status: 'pending' },
         { $set: { status: 'cancelled', cancelledAt: new Date() } },
-        { new: true }
+        { returnDocument: 'after' }
       );
       if (!cancelled) return res.status(409).json({ error: 'Transfer changed while cancellation was being prepared', code: 'TRANSFER_CANCEL_CONCURRENT_UPDATE' });
       if (req.io) req.io.emit('transfer_updated', { type: 'cancelled', id: cancelled._id });
@@ -297,7 +297,7 @@ router.patch('/:id/cancel', authorize('inventory:edit'), idempotency, async (req
     const claimed = await StockTransfer.findOneAndUpdate(
       { _id: transfer._id, status: 'in_transit' },
       { $set: { status: 'cancelling' } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!claimed) return res.status(409).json({ error: 'Transfer changed while cancellation was being prepared', code: 'TRANSFER_CANCEL_CONCURRENT_UPDATE' });
 
@@ -315,7 +315,7 @@ router.patch('/:id/cancel', authorize('inventory:edit'), idempotency, async (req
       const cancelled = await StockTransfer.findOneAndUpdate(
         { _id: claimed._id, status: 'cancelling' },
         { $set: { status: 'cancelled', cancelledAt: new Date() } },
-        { new: true }
+        { returnDocument: 'after' }
       );
       if (!cancelled) return res.status(409).json({ error: 'Challan was reversed but transfer state needs reconciliation', code: 'TRANSFER_CANCEL_FINALIZATION_REQUIRED', challanId: claimed.challanId });
       if (req.io) req.io.emit('transfer_updated', { type: 'cancelled', id: cancelled._id, challanId: cancelled.challanId });

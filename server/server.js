@@ -31,6 +31,8 @@ setIo(io);
 // traffic while the database is unavailable and makes readiness meaningful.
 const { startWorker, stopWorker } = require('./services/jobQueue');
 require('./services/notificationJobs');
+require('./services/automationJobs');
+require('./services/reconciliationJob');
 let serverStarted = false;
 function startApplication() {
   if (serverStarted) return;
@@ -145,6 +147,36 @@ mongoose
         await sendDailyDigest().catch(err => logger.error('❌ Daily Executive Digest Cron Error:', err.message));
         await sendDoctorGreetings().catch(err => logger.error('❌ Daily Doctor Greetings Cron Error:', err.message));
       }).catch(err => logger.error('❌ Daily Digest Cron Error:', err.message));
+    });
+    // Rules automation: one daily pass per firm, each enabled rule enqueued so a slow rule
+    // cannot hold the scheduler and a failing one is retried by the queue.
+    cron.schedule('30 2 * * *', () => {
+      withSchedulerLock('automation-daily', 30 * 60 * 1000, async () => {
+        const Firm = require('./models/Firm');
+        const AutomationRule = require('./models/AutomationRule');
+        const { enqueue } = require('./services/jobQueue');
+        const { runWithTenant } = require('./utils/tenantContext');
+        const firms = await Firm.find({}).select('_id').limit(500).lean();
+        for (const firm of firms) {
+          await runWithTenant({ firmId: firm._id }, async () => {
+            const rules = await AutomationRule.find({ enabled: true }).limit(50).lean();
+            for (const rule of rules) {
+              await enqueue('automation.run', { type: rule.type }, { firmId: firm._id });
+            }
+          });
+        }
+      }).catch(err => logger.error('❌ Automation rule scheduler failed:', err.message));
+    });
+    // Stock drift check. Read-only, per firm, and recorded, so a discrepancy has a date.
+    cron.schedule('15 3 * * *', () => {
+      withSchedulerLock('inventory-reconcile-daily', 60 * 60 * 1000, async () => {
+        const Firm = require('./models/Firm');
+        const { enqueue } = require('./services/jobQueue');
+        const firms = await Firm.find({}).select('_id').limit(500).lean();
+        for (const firm of firms) {
+          await enqueue('inventory.reconcile', {}, { firmId: firm._id });
+        }
+      }).catch(err => logger.error('❌ Inventory reconciliation scheduler failed:', err.message));
     });
     if (process.env.RUN_STARTUP_MIGRATIONS === 'true') {
       if (config.isProduction) {

@@ -102,7 +102,7 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
     <ModalFormDialog
       visible={visible}
       onClose={onClose}
-      title="Adjust Stock Level"
+      title="Adjust stock level"
       subtitle={entry ? `${entry.productType}${entry.size ? ` · ${entry.size}` : ''} · ${entry.warehouseName}${entry.batchNo ? ` · Batch ${entry.batchNo}` : ''}` : undefined}
       size="md"
       busy={loading}
@@ -110,7 +110,7 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
       fields={[
         {
           key: 'type',
-          label: 'Adjustment Type',
+          label: 'Adjustment type',
           wide: true,
           control: (
             <View style={styles.adjustmentTypeContainer}>
@@ -137,7 +137,7 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
                 }}
               >
                 <Ionicons name="options" size={16} color={type === 'ADJUSTMENT' ? colors.primary : colors.text.muted} />
-                <Text style={[styles.adjustmentTypeBtnText, type === 'ADJUSTMENT' && { color: colors.primary }]}>Set Total</Text>
+                <Text style={[styles.adjustmentTypeBtnText, type === 'ADJUSTMENT' && { color: colors.primary }]}>Set total</Text>
               </TouchableOpacity>
             </View>
           ),
@@ -150,7 +150,7 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
         },
         {
           key: 'date',
-          label: 'Date (Optional backdating)',
+          label: 'Date (optional backdating)',
           control: Platform.OS === 'web' ? React.createElement('input', {
             type: 'date',
             value: date,
@@ -165,7 +165,7 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
         },
         {
           key: 'note',
-          label: 'Reason / Note',
+          label: 'Reason / note',
           wide: true,
           control: <InputShell placeholder="Explanation for stock level change" placeholderTextColor={colors.text.muted} value={note} onChangeText={setNote} />,
         },

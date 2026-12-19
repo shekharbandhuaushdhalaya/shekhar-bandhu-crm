@@ -68,7 +68,7 @@ export function ComplaintModal({
     <AppModal
       visible={visible}
       onClose={close}
-      title="Log Complaint / Return"
+      title="Log complaint / return"
       size="md"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: close },
@@ -89,13 +89,13 @@ export function ComplaintModal({
             </TouchableOpacity>
           ))}
         </View>
-        <FormField label="Customer Name" required>
+        <FormField label="Customer name" required>
           <TextInput value={customerName} onChangeText={setCustomerName} placeholder="Customer name" placeholderTextColor={colors.text.muted} />
         </FormField>
         <FormField label="Phone">
           <TextInput value={customerPhone} onChangeText={setCustomerPhone} placeholder="Phone number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
         </FormField>
-        <FormField label="Invoice No.">
+        <FormField label="Invoice no.">
           <TextInput value={invoiceNo} onChangeText={setInvoiceNo} placeholder="e.g. INV-001" placeholderTextColor={colors.text.muted} />
         </FormField>
         <FormField label="Product">

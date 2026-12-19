@@ -10,7 +10,7 @@ import React, { ReactNode, useCallback, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, ViewStyle, StyleProp, TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Spacing, withAlpha, Typography, Medium, Semibold } from '../constants/theme';
+import { Layout, LightColors, Radius, Spacing, withAlpha, Typography, Medium, Semibold } from '../constants/theme';
 import { getStatusTone, StatusTone } from '../utils/status';
 import { rowKey } from '../utils/listKey';
 
@@ -113,28 +113,40 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
   );
 }
 
+/** Keeps a workspace's tabs in the same content column as the panels below them,
+ *  on the page background, the way every other workspace presents its tabs. */
+export function WorkspaceTabBar({ children }: { children: ReactNode }) {
+  const styles = useStyles(createStyles);
+  return (
+    <View style={styles.tabBar}>{children}</View>
+  );
+}
+
 export { FilterChip } from './FilterChip';
 
-export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string; onPress?: () => void }) {
+export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress, quiet = false, flat = false, accessibilityLabel }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string; onPress?: () => void; quiet?: boolean; flat?: boolean; accessibilityLabel?: string }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const topStyle = [styles.metricTop, flat && styles.metricTopFlat];
   const toneColor = tone === 'success' ? colors.success : tone === 'warning' ? colors.warning : tone === 'info' ? colors.info : tone === 'purple' ? colors.purple : tone === 'danger' ? colors.danger : colors.primary;
   const content = (
     <>
-      <View style={styles.metricTop}>
+      <View style={topStyle}>
         <Text style={styles.metricLabel}>{label}</Text>
-        {icon ? <View style={[styles.metricIcon, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(toneColor, 0.09) }]}><Ionicons name={icon} size={15} color={toneColor} /></View> : null}
+        {icon ? <View style={[styles.metricIcon, quiet && styles.metricIconQuiet, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(toneColor, 0.09) }]}><Ionicons name={icon} size={quiet ? 13 : 15} color={toneColor} /></View> : null}
       </View>
-      <View style={styles.mtSm}>{loading ? <Skeleton width="65%" height={32} /> : <Text style={styles.metricValue} numberOfLines={1}>{value}</Text>}</View>
-      {helper ? <Text style={styles.metricHelper}>{helper}</Text> : null}
+      <View style={styles.mtSm}>{loading ? <Skeleton width="65%" height={quiet ? 20 : 32} /> : <Text style={[styles.metricValue, quiet && styles.metricValueQuiet]} numberOfLines={1}>{value}</Text>}</View>
+      {helper ? <Text style={[styles.metricHelper, quiet && styles.metricHelperQuiet]}>{helper}</Text> : null}
     </>
   );
+  const tileStyle = [styles.metric, quiet && styles.metricQuiet, flat && styles.metricFlat];
+  const labelText = accessibilityLabel ?? `${label}: ${value}`;
   return onPress ? (
-    <TouchableOpacity style={styles.metric} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} accessibilityState={{ busy: loading }}>
+    <TouchableOpacity style={tileStyle} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={labelText} accessibilityState={{ busy: loading }}>
       {content}
     </TouchableOpacity>
   ) : (
-    <View style={styles.metric}>{content}</View>
+    <View style={tileStyle} accessibilityRole="text" accessibilityLabel={labelText}>{content}</View>
   );
 }
 
@@ -237,7 +249,7 @@ export function StatusPill({ label, status, tone, color, style, textStyle, acces
   const styles = useStyles(createStyles);
   const resolvedTone = tone ?? (status ? getStatusTone(status) : 'neutral');
   const fg = color || StyleSheet.flatten(textStyle)?.color || (resolvedTone === 'neutral' ? colors.text.secondary : colors[resolvedTone]);
-  return <View accessible={!!accessibilityLabel} accessibilityRole="text" accessibilityLabel={accessibilityLabel} style={[styles.statusPill, style, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(String(fg), 0.06), flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
+  return <View accessible={!!accessibilityLabel} accessibilityRole="text" accessibilityLabel={accessibilityLabel} style={[styles.statusPill, style, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
     <View style={{ width: 6, height: 6, borderRadius: Radius.sm, backgroundColor: fg }} />
     <Text style={[styles.statusText, { color: fg }]}>{label}</Text>
   </View>;
@@ -271,32 +283,40 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabBadgeActive: { backgroundColor: colors.primaryLight },
   tabBadgeText: { ...Typography.caption, color: colors.text.muted },
   tabBadgeTextActive: { color: colors.primary },
-  metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, minHeight: 132, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: 18, paddingHorizontal: 18 },
-  metricTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, minHeight: 32 },
-  metricLabel: { ...Typography.eyebrow, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.7 },
-  metricIcon: { width: 26, height: 26, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
+  metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, minHeight: 124, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: Spacing.lg, paddingHorizontal: Spacing.lg },
+  metricTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Spacing.sm, minHeight: 28 },
+  metricLabel: { ...Typography.eyebrow, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
+  metricIcon: { width: 28, height: 28, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
+  metricIconQuiet: { width: 24, height: 24 },
   metricValue: { ...Typography.metric, color: colors.text.primary, fontVariant: ['tabular-nums'] },
+  metricValueQuiet: { ...Typography.h1, color: colors.text.primary, fontVariant: ['tabular-nums'] },
   metricHelper: { ...Typography.caption, color: colors.text.muted, marginTop: 6, ...Medium },
-  panel: { padding: 20 },
-  panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: Spacing.lg },
+  metricHelperQuiet: { marginTop: 2 },
+  metricQuiet: { minHeight: 96, maxWidth: 520, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg },
+  // Inside a Panel the panel is already the card, so the tile drops its own chrome.
+  metricFlat: { backgroundColor: 'transparent', borderWidth: 0, minHeight: 0, flexBasis: 200, alignSelf: 'flex-start', paddingVertical: Spacing.xs, paddingHorizontal: 0 },
+  metricTopFlat: { justifyContent: 'flex-start', minHeight: 0 },
+  panel: { padding: Spacing.xl },
+  panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: Spacing.md, marginBottom: Spacing.lg },
   panelTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   panelSubtitle: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
-  empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: 36, paddingHorizontal: 20, minHeight: 180 },
+  empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: Spacing.xxl, paddingHorizontal: Spacing.xl, minHeight: 180 },
   emptyCompact: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.lg, paddingHorizontal: Spacing.lg },
   emptyCompactText: { ...Typography.caption, color: colors.text.muted, flex: 1 },
-  emptyIcon: { width: 38, height: 38, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary, marginBottom: 10 },
+  emptyIcon: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary, marginBottom: Spacing.md },
   emptyTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, textAlign: 'center' },
   emptyMessage: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', maxWidth: 360, marginTop: Spacing.xs },
-  stateCard: { margin: Spacing.xxl, backgroundColor: colors.bg.card, borderWidth: 0, borderRadius: Radius.md, padding: Spacing.xxl, alignItems: 'center', justifyContent: 'center', minHeight: 180 },
+  stateCard: { margin: Spacing.xxl, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.xxl, alignItems: 'center', justifyContent: 'center', minHeight: 180 },
   stateTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginTop: 10, textAlign: 'center' },
   stateMessage: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center', maxWidth: 420 },
   retryButton: { marginTop: 14, minHeight: 44, paddingHorizontal: 14, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   retryText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
-  statusPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: Radius.md, alignSelf: 'flex-start' },
+  statusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.pill, alignSelf: 'flex-start' },
   statusText: { ...Typography.caption },
   breadcrumbTrail: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.lg },
   marginHorizontal6: { marginHorizontal: 6 },
-    rowCenterWidth100: { flexDirection: 'row', alignItems: 'center', width: '100%' },
+    tabBar: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center', paddingHorizontal: Spacing.xxl, paddingTop: Spacing.md },
+  rowCenterWidth100: { flexDirection: 'row', alignItems: 'center', width: '100%' },
   scrollButtonRight: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.bg.secondary },
   scrollButtonLeft: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: colors.bg.secondary },
   mtSm: { marginTop: Spacing.sm },

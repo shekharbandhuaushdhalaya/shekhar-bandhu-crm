@@ -156,7 +156,7 @@ describe('Features 10, 12, 13: Advanced AYUSH Manufacturing & Audit Suite', () =
           expectedYieldQty: 500,
           jobWorkCharges: 25000
         }) },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
     });
 
@@ -195,7 +195,7 @@ describe('Features 10, 12, 13: Advanced AYUSH Manufacturing & Audit Suite', () =
           jobWorkStatus: 'received_partially',
           jobWorkerCertificateRef: 'COA-JW-9988'
         }) },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       );
     });
 

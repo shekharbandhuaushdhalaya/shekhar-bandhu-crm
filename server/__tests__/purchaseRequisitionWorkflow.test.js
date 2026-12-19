@@ -144,7 +144,7 @@ describe('Purchase requisition maker-checker workflow', () => {
     expect(PurchaseRequisition.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'req-1', status: 'pending_approval', requestedByUserId: { $ne: 'approver-2' } },
       { $set: expect.objectContaining({ status: 'approved', approvedByUserId: 'approver-2' }) },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   });
 

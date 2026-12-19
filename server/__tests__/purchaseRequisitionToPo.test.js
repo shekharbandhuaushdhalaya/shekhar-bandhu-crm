@@ -14,6 +14,12 @@ const PurchaseRequisition = require('../models/PurchaseRequisition');
 const Vendor = require('../models/Vendor');
 const SupplierQuotation = require('../models/SupplierQuotation');
 const RolePermission = require('../models/RolePermission');
+jest.mock('../services/purchaseOrderApproval', () => ({
+  openDecision: jest.fn().mockResolvedValue(null),
+  mirrorOutcome: jest.fn(),
+  activePolicy: jest.fn().mockResolvedValue(null),
+  SUBJECT_TYPE: 'purchase_order',
+}));
 const router = require('../routes/procurement/purchaseOrders');
 
 describe('Purchase requisition to purchase order conversion', () => {

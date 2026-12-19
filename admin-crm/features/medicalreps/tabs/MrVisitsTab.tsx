@@ -6,7 +6,10 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { Spacing, Radius, Typography } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
+const VISIT_PURPOSES = ['promotion', 'sampling', 'collection', 'followup', 'meeting']
+  .map(id => ({ id, label: id.toUpperCase() }));
 import { AppModal } from '../../../components/AppModal';
+import { FilterChipGroup } from '../../../components/FilterChip';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
@@ -60,7 +63,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                     <Ionicons name="person-outline" size={18} color={colors.success} />
                   </View>
                   <View style={styles.fill}>
-                    <Text style={styles.doctorName}>{v.doctorName}</Text>
+                    <Text style={styles.bodyStrong}>{v.doctorName}</Text>
                     <Text style={styles.doctorMeta}>
                       {v.clinicName} {v.specialization ? `(${v.specialization})` : ''} {v.city ? `• ${v.city}` : ''}
                     </Text>
@@ -89,7 +92,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                   {v.orderTaken ? (
                     <StatusPill tone="success" label={`Order: ${formatMoneyAuto((v.orderAmount || 0))}`} />
                   ) : (
-                    <StatusPill  label={<>No Order Taken</>} textStyle={{ ...Typography.caption, color: colors.text.muted }} />
+                    <StatusPill  label={<>No order taken</>} textStyle={{ ...Typography.caption, color: colors.text.muted }} />
                   )}
                 </View>
 
@@ -120,24 +123,24 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             ))}
 
             {visits.length === 0 && !activityErrors.visits && (
-              <EmptyState title={<>No Doctor Visits Recorded</>} message={<>No doctor calls or clinic visits logged for this Medical Representative.</>} />
+              <EmptyState title={<>No doctor visits recorded</>} message={<>No doctor calls or clinic visits logged for this Medical representative.</>} />
             )}
           </View>
           {activityLoadingMore ? <WorkspaceLoading title="Loading more visits…" /> : null}
         </ScrollView>
       ) : (
-        <EmptyState title={<>Select a Medical Representative</>} message={<>Choose an MR from above to view their recorded clinic visits.</>} />
+        <EmptyState title={<>Select a Medical representative</>} message={<>Choose an MR from above to view their recorded clinic visits.</>} />
       )}
 
       {/* Modal: Add Visit */}
       <AppModal
         visible={visitModal}
         onClose={() => setVisitModal(false)}
-        title="Record Doctor Visit"
+        title="Record doctor visit"
         size="md"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setVisitModal(false) },
-          { label: 'Save Visit', variant: 'primary', onPress: handleSaveVisit },
+          { label: 'Save visit', variant: 'primary', onPress: handleSaveVisit },
         ]}
       >
         <View style={styles.formBody}>
@@ -187,7 +190,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                       style={styles.suggestionRow}
                       onPress={() => handleSelectDoctorSuggestion(doc)}
                     >
-                      <Text style={styles.bodyStrongText}>{doc.name}</Text>
+                      <Text style={styles.bodySmStrong}>{doc.name}</Text>
                       <Text style={styles.mutedCaption}>
                         {[doc.clinicName, doc.specialization, doc.city].filter(Boolean).join(' • ')}
                       </Text>
@@ -214,14 +217,14 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
           </View>
 
           <View style={styles.formField}>
-            <Text style={styles.fieldLabelText}>Visit Purpose</Text>
-            <View style={styles.purposeChips}>
-              {['promotion', 'sampling', 'collection', 'followup', 'meeting'].map(p => (
-                <TouchableOpacity key={p} style={[styles.chipPill, visitForm.purpose === p && styles.chipPillActive]} onPress={() => setVisitForm({ ...visitForm, purpose: p })}>
-                  <Text style={[styles.chipPillText, visitForm.purpose === p && styles.chipPillTextActive]}>{p.toUpperCase()}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <Text style={styles.fieldLabelText}>Visit purpose</Text>
+            <FilterChipGroup
+              options={VISIT_PURPOSES}
+              selectedIds={[visitForm.purpose]}
+              onSelect={purpose => setVisitForm({ ...visitForm, purpose })}
+              tone="solid"
+              accessibilityLabel="Visit purpose"
+            />
           </View>
 
           {/* Free Samples Distribution Dropdown Selector */}
@@ -246,7 +249,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                 keyboardType="numeric"
                 placeholder="Qty"
               />
-              <WorkspaceButton label="Add Sample" icon="add-circle-outline" onPress={handleAddSampleProduct} />
+              <WorkspaceButton label="Add sample" icon="add-circle-outline" onPress={handleAddSampleProduct} />
             </View>
 
             {visitForm.sampleDetails.length > 0 && (
@@ -256,7 +259,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                   <View key={rowKey(s, idx)} style={styles.addedSampleRow}>
                     <Text style={styles.addedSampleName}>{s.name}</Text>
                     <View style={styles.qtyControls}>
-                      <TouchableOpacity style={styles.qtyButton} onPress={() => handleUpdateSampleQty(s.productId, -1)}>
+                      <TouchableOpacity style={styles.qtyButton} onPress={() => handleUpdateSampleQty(s.productId, -1)} accessibilityRole="button" accessibilityLabel={`Reduce sample quantity for ${s.name}`}>
                         <Ionicons name="remove" size={14} color={colors.text.primary} />
                       </TouchableOpacity>
                       <Text style={styles.qtyValue}>{s.qty}</Text>
@@ -267,9 +270,9 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                         accessibilityLabel={`Increase sample quantity for ${s.name}`}
                         accessibilityHint="Adds one sample unit"
                       >
-                        <Text style={styles.bodyStrongText}>+</Text>
+                        <Text style={styles.bodySmStrong}>+</Text>
                       </TouchableOpacity>
-                      <TouchableOpacity onPress={() => handleRemoveSampleProduct(s.productId)} style={styles.removeButton}>
+                      <TouchableOpacity onPress={() => handleRemoveSampleProduct(s.productId)} style={styles.removeButton} accessibilityRole="button" accessibilityLabel={`Remove ${s.name} from samples`}>
                         <Ionicons name="trash-outline" size={16} color={colors.danger} />
                       </TouchableOpacity>
                     </View>
@@ -280,7 +283,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
           </View>
 
           <View style={[styles.formField, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md }]}>
-            <Text style={styles.bodyStrongText}>Was an order booked during this call?</Text>
+            <Text style={styles.bodySmStrong}>Was an order booked during this call?</Text>
             <TouchableOpacity style={[styles.chipPill, visitForm.orderTaken && { backgroundColor: colors.success }]} onPress={() => setVisitForm({ ...visitForm, orderTaken: !visitForm.orderTaken })}>
               <Text style={[styles.orderTakenLabel, visitForm.orderTaken && styles.orderTakenLabelOn]}>
                 {visitForm.orderTaken ? ' YES, ORDER BOOKED' : 'NO ORDER'}
@@ -296,7 +299,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
           )}
 
           <View style={styles.formField}>
-            <Text style={styles.fieldLabelText}>Doctor Feedback</Text>
+            <Text style={styles.fieldLabelText}>Doctor feedback</Text>
             <TextInput style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }]} value={visitForm.feedback} onChangeText={v => setVisitForm({ ...visitForm, feedback: v })} placeholder="Doctor response / product feedback..." placeholderTextColor={colors.text.muted} multiline />
           </View>
         </View>

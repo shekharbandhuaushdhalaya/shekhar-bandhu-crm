@@ -118,12 +118,12 @@ export default function LaunchBatchModal({
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Launch Production Batch"
+      title="Launch production batch"
       size="md"
       bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
-        { label: 'Launch Batch', onPress: onLaunch, primary: true, disabled: Boolean(formulaConversionError) },
+        { label: 'Launch batch', onPress: onLaunch, primary: true, disabled: Boolean(formulaConversionError) },
       ]}
     >
           {prodError ? <Text style={styles.modalError}>{prodError}</Text> : null}
@@ -177,7 +177,7 @@ export default function LaunchBatchModal({
                   style={styles.pickerWrapper}
                   options={productRecipes.map(b => ({
                     value: b._id,
-                    label: `${b.recipeName || 'Standard Recipe'}${b.isDefault ? ' · Default' : ''}${b.isActive === false ? ' · Inactive' : ''}`
+                    label: `${b.recipeName || 'Standard recipe'}${b.isDefault ? ' · Default' : ''}${b.isActive === false ? ' · Inactive' : ''}`
                   }))}
                   onChange={setProdBomId}
                 />
@@ -204,6 +204,9 @@ export default function LaunchBatchModal({
                   return (
                     <View key={yieldItem.productId} style={styles.optionRow}>
                       <TouchableOpacity
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: yieldItem.enabled }}
+                        accessibilityLabel={`Produce ${childProduct?.size || yieldItem.size || 'this size'}`}
                         onPress={() => {
                           const updated = [...prodPlannedYields];
                           updated[idx] = { ...updated[idx], enabled: !updated[idx].enabled };
@@ -263,8 +266,8 @@ export default function LaunchBatchModal({
                   setProdJobWorkMode(next === 'in_house' ? 'none' : 'raw_materials_supplied');
                 }}
                 options={[
-                  { value: 'in_house', label: 'In-House Manufacturing' },
-                  { value: 'job_work', label: 'Third-Party Job Work (Outsourced)' },
+                  { value: 'in_house', label: 'In-House manufacturing' },
+                  { value: 'job_work', label: 'Third-Party job work (outsourced)' },
                 ]}
               />
             </View>
@@ -295,15 +298,15 @@ export default function LaunchBatchModal({
                     value={prodJobWorkMode}
                     onChange={(val) => setProdJobWorkMode(val as 'raw_materials_supplied' | 'direct_purchase' | 'none')}
                     options={[
-                      { value: 'raw_materials_supplied', label: 'Raw Materials Supplied (we provide ingredients)' },
-                      { value: 'direct_purchase', label: 'Direct Purchase of Finished Bulk (vendor raw materials)' },
+                      { value: 'raw_materials_supplied', label: 'Raw materials supplied (we provide ingredients)' },
+                      { value: 'direct_purchase', label: 'Direct purchase of finished bulk (vendor raw materials)' },
                     ]}
                   />
                 </View>
 
                 {prodJobWorkMode === 'raw_materials_supplied' && (
                   <>
-                    <FormField label="Outward Delivery Challan Reference No. (Form 15/Rule 55)">
+                    <FormField label="Outward delivery challan reference No. (form 15/Rule 55)">
                       <TextInput
                         style={styles.input}
                         placeholder="e.g. CH-2026-045 / Outward Jobwork reference"
@@ -322,7 +325,7 @@ export default function LaunchBatchModal({
                     onChange={(val) => setProdPackagingMode(val as 'packed_by_vendor' | 'self_packed')}
                     options={[
                       { value: 'self_packed', label: 'Self-Packed (deduct bottles/labels/caps from our stock)' },
-                      { value: 'packed_by_vendor', label: 'Packed by Vendor (finished goods received fully boxed)' },
+                      { value: 'packed_by_vendor', label: 'Packed by vendor (finished goods received fully boxed)' },
                     ]}
                   />
                 </View>
@@ -344,7 +347,7 @@ export default function LaunchBatchModal({
               </>
             )}
 
-            <FormField label="Finished Goods Production Batch No." required>
+            <FormField label="Finished goods production batch no." required>
               <TextInput style={styles.input} placeholder="e.g. ABH-JUL26-01" placeholderTextColor={colors.text.muted} value={prodBatchNo} onChangeText={setProdBatchNo} />
             </FormField>
 
@@ -404,7 +407,7 @@ export default function LaunchBatchModal({
                   return (
                     <View key={rowKey(item, idx)} style={[styles.previewRow, idx === previewIngredients.length - 1 && styles.previewRowLast]}>
                       <View style={styles.previewName}>
-                        <Text style={styles.bodyText}>
+                        <Text style={styles.bodySmPrimary}>
                           {item.itemType === 'packaging' ? '' : ''} {item.name}{' '}
                           <Text style={styles.mutedEyebrow}>
                             ({item.ratioLabel})
@@ -415,7 +418,7 @@ export default function LaunchBatchModal({
                         </Text>
                       </View>
                       <View style={styles.amountCell}>
-                        <Text style={[styles.previewValue, isShortage && styles.previewValueShort]}>
+                        <Text style={[styles.bodySmStrong, isShortage && styles.previewValueShort]}>
                           {formatNumber(item.qtyNeeded, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
                         </Text>
                         {isShortage && (

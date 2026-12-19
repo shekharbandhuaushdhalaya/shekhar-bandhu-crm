@@ -1,4 +1,5 @@
 const express = require('express');
+const { applyProductStockDelta } = require('../../services/productStockService');
 const { z } = require('zod');
 const mongoose = require('mongoose');
 const { authorize } = require('../../middleware/authorize');
@@ -239,7 +240,7 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
       if (mfgDate) entry.mfgDate = new Date(mfgDate);
       if (expiryDate) entry.expiryDate = new Date(expiryDate);
       await entry.save({ session });
-      await Product.updateOne({ _id: { $eq: productObjectId } }, { $inc: { stockLevel: qtyBoxes } }, { session });
+      await applyProductStockDelta({ productId: productObjectId, boxes: qtyBoxes, packing, session });
       await StockLedger.create([{
         productId, warehouseId, warehouseName: warehouse.name, type: 'IN', qtyBoxes, balanceBoxes: entry.qtyBoxes,
         reference: reference || '', note: note || 'Manual stock receipt', createdBy: createdBy || req.user?.name || '', packing,
@@ -275,10 +276,8 @@ router.put('/:id', authorize('inventory:edit'), validate(schemas.inventoryEntryS
       const delta = newBalance - oldBalance;
       entry.qtyBoxes = newBalance;
       await entry.save({ session });
-      if (delta < 0) {
-        const update = await Product.updateOne({ _id: entry.productId, stockLevel: { $gte: -delta } }, { $inc: { stockLevel: delta } }, { session });
-        if (!update.modifiedCount) throw Object.assign(new Error('Aggregate product stock is lower than this adjustment. Run inventory reconciliation before retrying.'), { code: 'AGGREGATE_STOCK_MISMATCH' });
-      } else if (delta > 0) await Product.updateOne({ _id: entry.productId }, { $inc: { stockLevel: delta } }, { session });
+      const aggregate = await applyProductStockDelta({ productId: entry.productId, boxes: delta, packing: entry.packing, session });
+      if (aggregate.conflict) throw Object.assign(new Error('Aggregate product stock is lower than this adjustment. Run inventory reconciliation before retrying.'), { code: 'AGGREGATE_STOCK_MISMATCH' });
       await StockLedger.create([{
         productId: entry.productId, warehouseId: entry.warehouseId, warehouseName: entry.warehouseName, type: movementType,
         qtyBoxes: delta, balanceBoxes: newBalance, reference: reference || '', note: note || 'Manual stock adjustment',
@@ -313,7 +312,7 @@ router.patch('/:id', authorize('inventory:edit'), idempotency, validate(entryUpd
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({ error: 'No valid fields to update' });
     }
-    const entry = await InventoryEntry.findByIdAndUpdate(req.params.id, { $set: updates }, { new: true, runValidators: true });
+    const entry = await InventoryEntry.findByIdAndUpdate(req.params.id, { $set: updates }, { returnDocument: 'after', runValidators: true });
     if (!entry) return res.status(404).json({ error: 'Inventory entry not found' });
     await logAction({ action: 'INVENTORY_METADATA_UPDATED', description: `Updated inventory metadata for ${entry._id}`, details: { id: entry._id, fields: Object.keys(updates) }, req });
     res.json(entry);
