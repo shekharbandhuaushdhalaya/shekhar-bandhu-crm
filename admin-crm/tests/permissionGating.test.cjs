@@ -81,6 +81,26 @@ test('editing a draft challan is gated on challan:edit and only offered while it
   );
 });
 
+test('a customer special price is gated on pricing:delete and deletes through the item route', () => {
+  const modal = read('features/parties/customers/modals/CustomerDetailModal.tsx');
+  assert.match(modal, /perm\.can\('pricing:delete'\)/, 'the pricing list must check pricing:delete');
+  assert.match(modal, /handleDeletePricing/, 'the gated control must be wired to the handler');
+  assert.match(modal, /destructive: true/, 'removing a price is destructive and must say so');
+  assert.match(modal, /pays the list price/, 'the confirm must name what returns');
+
+  const editor = read('features/parties/customers/modals/CustomerPricingModal.tsx');
+  assert.match(editor, /api\.saveCustomerPricing\(/, 'the editor must upsert through the pricing route');
+
+  const domain = read('utils/api/domains/sales.ts');
+  assert.match(domain, /customer-pricing\/\$\{encodeURIComponent\(customerId\)\}\/\$\{itemType\}\/\$\{encodeURIComponent\(itemId\)\}/, 'the client must call DELETE /customer-pricing/:customerId/:itemType/:itemId');
+  assert.match(domain, /customer-pricing\/\$\{encodeURIComponent\(customerId\)\}`/, 'the client must call PUT /customer-pricing/:customerId');
+
+  const route = read('../server/routes/sales/customerPricing.js');
+  assert.match(route, /router\.delete\('\/:customerId\/:itemType\/:itemId', authorize\('pricing:delete'\)/, 'the route the control calls must require pricing:delete');
+  assert.match(route, /router\.put\('\/:customerId', authorize\('pricing:edit'\)/, 'the upsert the editor calls must require pricing:edit');
+  assert.match(route, /\.\.\.\(productId \? \{ productId \} : \{ rawMaterialId \}\)/, 'the upsert must write the item, or the inserted rule prices nothing');
+});
+
 test('a cancelled order cannot be reached through the status endpoint', () => {
   const orders = read('../server/routes/sales/orders.js');
   assert.match(orders, /USE_CANCEL_ENDPOINT/, 'the status route must keep refusing cancellation');

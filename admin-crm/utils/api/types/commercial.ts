@@ -1,3 +1,5 @@
+import type { RawMaterial } from './manufacturing/core';
+
 /** Ageing brackets the receivables report is grouped into. */
 export type Paginated<T> = {
   data: T[];
@@ -725,4 +727,33 @@ export interface SocialPublishError {
 export interface DocumentAttachment {
   name: string;
   url: string;
+}
+
+/** A quantity break on a customer's special price; the server applies the best match. */
+export interface CustomerPricingTier {
+  minQty: number;
+  discountPercent?: number;
+  fixedRate?: number | null;
+}
+
+/** A customer's standing price for one product or raw material. */
+export interface CustomerPricingRule {
+  _id: string;
+  customerId: string;
+  productId?: Pick<Product, '_id' | 'name' | 'sku'> & { price?: number; mrp?: number } | null;
+  rawMaterialId?: Pick<RawMaterial, '_id' | 'name' | 'sku'> | null;
+  customRate?: number | null;
+  discountPercent?: number;
+  volumeTiers?: CustomerPricingTier[];
+  validUntil?: string | null;
+}
+
+/** The upsert body for `PUT /api/customer-pricing/:customerId`. */
+export interface CustomerPricingInput {
+  productId?: string | null;
+  rawMaterialId?: string | null;
+  customRate?: number | null;
+  discountPercent?: number;
+  volumeTiers?: CustomerPricingTier[];
+  validUntil?: string | null;
 }

@@ -273,7 +273,12 @@ router.put('/:customerId', authorize('pricing:edit'), validate(schemas.customerP
     if (productId) query.productId = { $eq: productId };
     if (rawMaterialId) query.rawMaterialId = { $eq: rawMaterialId };
 
+    // The item has to be in $set, not only in the filter: the schema defaults productId and
+    // rawMaterialId to null, and Mongoose's setDefaultsOnInsert writes those defaults into the
+    // upsert, overriding the copy MongoDB takes from the filter. Without this an inserted rule
+    // carries no item at all and prices nothing.
     const update = {
+      ...(productId ? { productId } : { rawMaterialId }),
       customRate: customRate !== undefined && customRate !== null ? Number(customRate) : null,
       discountPercent: discountPercent !== undefined ? Number(discountPercent) : 0,
       volumeTiers: volumeTiers || [],

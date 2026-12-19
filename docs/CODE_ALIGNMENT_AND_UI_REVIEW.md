@@ -3086,10 +3086,11 @@ exercise `buildPrintDocument` directly.
 
 These are recorded so the next pass starts from the truth rather than from a fresh audit.
 
-1. **Nine permissions are endpoint-only, down from thirteen.** Four were not endpoint-only at all — they
+1. **Eight permissions are endpoint-only, down from thirteen.** Five were not endpoint-only at all — they
    guarded actions the product needed and the screens simply could not reach, so a user who wanted to
-   cancel an order, sign off a stage, delete a task, or fix a wrong address on a draft Challan had no path
-   to it, and `PATCH /orders/:id/status` answered `USE_CANCEL_ENDPOINT` to anyone who tried:
+   cancel an order, sign off a stage, delete a task, fix a wrong address on a draft Challan, or price one
+   customer differently had no path to it, and `PATCH /orders/:id/status` answered `USE_CANCEL_ENDPOINT` to
+   anyone who tried:
 
    | Permission | Where the control now lives |
    |---|---|
@@ -3097,20 +3098,31 @@ These are recorded so the next pass starts from the truth rather than from a fre
    | `task:delete` | Task row → trash, with a confirm that says an automation task returns |
    | `manufacturing:verify` | Batch → Operator Audit Log → Verify on each completed stage, hidden from the performer and replaced by "4-eye ✓ name" once signed |
    | `challan:edit` | Challan row → Edit on an unposted draft: consignee addresses, GSTIN, state of supply, and the source/destination warehouses |
+   | `pricing:delete` | Customer record → Special pricing: the rule list, Add/Edit through `pricing:edit`, and Remove behind a confirm that names the list price it restores |
 
-   The draft editor deliberately leaves items, rates and totals alone. `PUT /api/challans/:id` accepts
-   them, but neither the route nor the client recomputes money on a draft — the amounts were copied from
-   the Sales Order at creation — so an items editor would need the pricing chain to move server-side
-   first. Until then the dialog says so rather than letting an operator half-edit a document that will be
-   posted to stock.
+   The draft editor deliberately leaves items and rates alone. `PUT /api/challans/:id` accepts them, but
+   neither the route nor the client recomputes money on a draft — the amounts were copied from the Sales
+   Order at creation — so an items editor would need the pricing chain to move server-side first. Until
+   then the dialog says so rather than letting an operator half-edit a document that will be posted to
+   stock. The one amount it does move is the CGST/SGST against IGST split, when the place of supply
+   changes: the same tax re-split through `invoiceTotals`, so the total holds.
 
    `tests/permissionGating.test.cjs` pins each control to its permission, to the client call, and to the
    `authorize(...)` on the server route, so a control cannot drift onto an endpoint that wants a different
    permission.
 
-   The remaining nine are genuinely endpoint-only. `pricing:delete` and the three `commission:*` keys
-   guard workflows with no screen at all: deleting a customer price row and managing commission policies
-   each need a form or a module, not a gate on an existing control. `manufacturing:correctReleased` and
+   Wiring the pricing screen turned up a bug that only a caller could expose. `PUT
+   /api/customer-pricing/:customerId` upserted on `(customerId, productId)`, but the item lived only in the
+   query filter, and the schema defaults `productId` and `rawMaterialId` to `null`. Mongoose's
+   `setDefaultsOnInsert` writes those defaults into the upserted document, so MongoDB's copy of the filter
+   equality was overwritten: every inserted rule was created with no item, invisible to `GET
+   /:customerId` and pricing nothing, while the route answered 200. No client had ever called it, so nobody
+   had noticed. The item is now written in `$set` as well, and `__tests__/customerPricingRules.test.js`
+   fails without it.
+
+   The remaining eight are genuinely endpoint-only. The three `commission:*` keys guard a workflow with no
+   screen at all: managing commission policies needs a module, not a gate on an existing control.
+   `manufacturing:correctReleased` and
    `manufacturing:audit` (internal audits, training records) are compliance modules of the same size.
    `stockmovement:create|edit|delete` guard routes that answer `410 LEGACY_STOCK_MOVEMENT_RETIRED` — the
    permissions should be deleted with the routes, not gated. The ratchet in
@@ -3118,7 +3130,7 @@ These are recorded so the next pass starts from the truth rather than from a fre
 
 2. **The cross-repo route contract is checked, but only for the paths it can read.** `scripts/api-contract.cjs`
    parses the routers and the client's domain modules and compares method plus path: 650 server routes
-   against 345 client calls, 3 of which are built from a variable and cannot be checked statically. It
+   against 348 client calls, 3 of which are built from a variable and cannot be checked statically. It
    normalises `:id` and `${id}` to one placeholder and requires a client placeholder to meet a server
    placeholder, so `/customers/${id}` cannot pass for `/customers/export-csv`. It does not check the shape
    of a request or a response, and it cannot see a route mounted behind a dynamic prefix. A renamed field
@@ -3194,7 +3206,7 @@ drift, and are fixed.
 | Server tests | 400 suites, all pass |
 | `tsc --noEmit` | clean |
 | `eslint --max-warnings 0` | clean |
-| `node scripts/api-contract.cjs` | 650 server routes, 345 client calls, 0 unmatched |
+| `node scripts/api-contract.cjs` | 650 server routes, 348 client calls, 0 unmatched |
 
 `tests/printTheme.test.cjs` gained one invariant: no print surface may call `document.write`
 itself, because a surface that writes its own HTML into a pre-opened window skips the image wait

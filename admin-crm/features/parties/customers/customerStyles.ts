@@ -101,6 +101,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cdReturnDate: { ...Typography.caption, color: colors.text.muted },
  cdReturnStatus: { ...Typography.caption, color: colors.text.secondary },
 
+  cdPricingRow: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  cdPricingBody: { flex: 1 },
+  cdPricingItem: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cdPricingMeta: { ...Typography.caption, color: colors.text.muted },
+  cdPricingActions: { flexDirection: 'row', gap: Spacing.xs },
+  cdPricingAdd: { alignSelf: 'flex-start', marginTop: Spacing.sm },
+
   cdFooterRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
   customerListRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
  bodyMedium: { ...Typography.body, color: colors.text.primary },
