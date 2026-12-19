@@ -1,3 +1,8 @@
+# Dependency version updates are switched off on purpose. Every ecosystem below
+# carries open-pull-requests-limit: 0, which is how Dependabot is told to stop
+# opening version-update PRs. Nothing else was removed: the ignore rules and the
+# groups are kept so that turning updates back on does not reintroduce the majors
+# that need a manual migration. To resume, set the limits back to 5.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -5,7 +10,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     groups:
       server-minor:
         patterns: ["*"]
@@ -23,7 +28,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     groups:
       client-minor:
         patterns: ["*"]
@@ -48,3 +53,4 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    open-pull-requests-limit: 0
