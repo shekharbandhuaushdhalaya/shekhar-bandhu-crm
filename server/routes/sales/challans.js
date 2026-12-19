@@ -206,8 +206,6 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), i
     if (req.io) {
       req.io.emit('challan_updated', { type: 'created', id: challan._id });
     }
-    res.status(201).json(challan);
-
     const { logAction } = require('../../utils/auditLogger');
     await logAction({
       action: 'CREATE_CHALLAN_DRAFT',
@@ -215,6 +213,7 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), i
       details: { id: challan._id },
       req
     });
+    res.status(201).json(challan);
   } catch (err) {
     respondWithError(res, err, req, { message: 'Unable to complete the challan request' });
   }
@@ -292,8 +291,6 @@ router.put('/:id', authorize('challan:edit'), validate(schemas.challanSchema.par
     if (req.io) {
       req.io.emit('challan_updated', { type: 'updated', id: updated._id });
     }
-    res.json(updated);
-
     const { logAction } = require('../../utils/auditLogger');
     await logAction({
       action: 'UPDATE_CHALLAN',
@@ -301,6 +298,7 @@ router.put('/:id', authorize('challan:edit'), validate(schemas.challanSchema.par
       details: { id: challan._id },
       req
     });
+    res.json(updated);
   } catch (err) {
     respondWithError(res, err, req, { message: 'Unable to complete the challan request' });
   }

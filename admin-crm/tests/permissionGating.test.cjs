@@ -62,6 +62,25 @@ test('a stage is verified only by someone who did not perform it, gated on manuf
   );
 });
 
+test('editing a draft challan is gated on challan:edit and only offered while it is a draft', () => {
+  const screen = read('screens/integrated/RouteScreen_sales-workspace.tsx');
+  assert.match(screen, /perm\.can\('challan:edit'\)/, 'the challan row must check challan:edit');
+  assert.match(screen, /setEditingChallan\(ch\)/, 'the gated control must open the editor');
+  assert.match(screen, /EditDraftChallanModal/, 'the editor must be mounted');
+
+  const modal = read('features/sales-workspace/EditDraftChallanModal.tsx');
+  assert.match(modal, /api\.updateChallan\(/, 'saving must call the update endpoint');
+  assert.match(modal, /destinationWarehouseId/, 'a transfer must be able to move its destination');
+
+  const domain = read('utils/api/domains/sales.ts');
+  assert.match(domain, /challans\/\$\{id\}`[\s\S]{0,120}method: 'PUT'/, 'the client must call PUT /challans/:id');
+  assert.match(
+    read('../server/routes/sales/challans.js'),
+    /router\.put\('\/:id', authorize\('challan:edit'\)/,
+    'the route the control calls must require challan:edit',
+  );
+});
+
 test('a cancelled order cannot be reached through the status endpoint', () => {
   const orders = read('../server/routes/sales/orders.js');
   assert.match(orders, /USE_CANCEL_ENDPOINT/, 'the status route must keep refusing cancellation');

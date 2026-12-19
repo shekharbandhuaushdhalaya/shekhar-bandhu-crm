@@ -2918,8 +2918,8 @@ client-side list into a ratchet that separates two different things.
 `tests/permissionUsage.test.cjs` used to hold one list of permissions the client never mentions. That mixed
 two cases with opposite meanings:
 
-- **No client control at all.** `task:delete`, `challan:edit`, `commission:approve` and friends are reached by
-  no screen. Nothing is missing; the control lives in another workflow or in an admin path.
+- **No client control at all.** `commission:approve` and its neighbours are reached by no screen. Nothing is
+  missing; the control lives in another workflow or in an admin path.
 - **A control that is rendered but ungated.** This is the actual defect, and it was invisible inside the
   first bucket.
 
@@ -3086,32 +3086,39 @@ exercise `buildPrintDocument` directly.
 
 These are recorded so the next pass starts from the truth rather than from a fresh audit.
 
-1. **Ten permissions are endpoint-only, down from thirteen.** Three were not endpoint-only at all — they
+1. **Nine permissions are endpoint-only, down from thirteen.** Four were not endpoint-only at all — they
    guarded actions the product needed and the screens simply could not reach, so a user who wanted to
-   cancel an order or sign off a stage had no path to it, and `PATCH /orders/:id/status` answered
-   `USE_CANCEL_ENDPOINT` to anyone who tried:
+   cancel an order, sign off a stage, delete a task, or fix a wrong address on a draft Challan had no path
+   to it, and `PATCH /orders/:id/status` answered `USE_CANCEL_ENDPOINT` to anyone who tried:
 
    | Permission | Where the control now lives |
    |---|---|
    | `order:cancel` | Order drawer → Cancel order, with a confirm that names the posted-Challan blocker |
    | `task:delete` | Task row → trash, with a confirm that says an automation task returns |
    | `manufacturing:verify` | Batch → Operator Audit Log → Verify on each completed stage, hidden from the performer and replaced by "4-eye ✓ name" once signed |
+   | `challan:edit` | Challan row → Edit on an unposted draft: consignee addresses, GSTIN, state of supply, and the source/destination warehouses |
+
+   The draft editor deliberately leaves items, rates and totals alone. `PUT /api/challans/:id` accepts
+   them, but neither the route nor the client recomputes money on a draft — the amounts were copied from
+   the Sales Order at creation — so an items editor would need the pricing chain to move server-side
+   first. Until then the dialog says so rather than letting an operator half-edit a document that will be
+   posted to stock.
 
    `tests/permissionGating.test.cjs` pins each control to its permission, to the client call, and to the
    `authorize(...)` on the server route, so a control cannot drift onto an endpoint that wants a different
    permission.
 
-   The remaining ten are genuinely endpoint-only. `challan:edit`, `pricing:delete` and the three
-   `commission:*` keys guard workflows with no screen at all: editing a draft Challan, deleting a customer
-   price row, and managing commission policies each need a form or a module, not a gate on an existing
-   control. `manufacturing:correctReleased` and `manufacturing:audit` (internal audits, training records)
-   are compliance modules of the same size. `stockmovement:create|edit|delete` guard routes that answer
-   `410 LEGACY_STOCK_MOVEMENT_RETIRED` — the permissions should be deleted with the routes, not gated. The
-   ratchet in `tests/permissionUsage.test.cjs` keeps the list from growing.
+   The remaining nine are genuinely endpoint-only. `pricing:delete` and the three `commission:*` keys
+   guard workflows with no screen at all: deleting a customer price row and managing commission policies
+   each need a form or a module, not a gate on an existing control. `manufacturing:correctReleased` and
+   `manufacturing:audit` (internal audits, training records) are compliance modules of the same size.
+   `stockmovement:create|edit|delete` guard routes that answer `410 LEGACY_STOCK_MOVEMENT_RETIRED` — the
+   permissions should be deleted with the routes, not gated. The ratchet in
+   `tests/permissionUsage.test.cjs` keeps the list from growing.
 
 2. **The cross-repo route contract is checked, but only for the paths it can read.** `scripts/api-contract.cjs`
    parses the routers and the client's domain modules and compares method plus path: 650 server routes
-   against 343 client calls, 3 of which are built from a variable and cannot be checked statically. It
+   against 345 client calls, 3 of which are built from a variable and cannot be checked statically. It
    normalises `:id` and `${id}` to one placeholder and requires a client placeholder to meet a server
    placeholder, so `/customers/${id}` cannot pass for `/customers/export-csv`. It does not check the shape
    of a request or a response, and it cannot see a route mounted behind a dynamic prefix. A renamed field
@@ -3187,7 +3194,7 @@ drift, and are fixed.
 | Server tests | 400 suites, all pass |
 | `tsc --noEmit` | clean |
 | `eslint --max-warnings 0` | clean |
-| `node scripts/api-contract.cjs` | 650 server routes, 343 client calls, 0 unmatched |
+| `node scripts/api-contract.cjs` | 650 server routes, 345 client calls, 0 unmatched |
 
 `tests/printTheme.test.cjs` gained one invariant: no print surface may call `document.write`
 itself, because a surface that writes its own HTML into a pre-opened window skips the image wait

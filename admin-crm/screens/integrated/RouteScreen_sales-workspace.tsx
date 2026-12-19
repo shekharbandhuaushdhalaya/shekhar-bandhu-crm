@@ -20,6 +20,7 @@ import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { useToast } from '../../utils/ToastContext';
 import { Money } from '../../components/Money';
 import { QuickSalePanel, SchemesPanel, ReturnsPanel, CommissionsPanel, SchemeDraft } from '../../features/sales-workspace/SalesWorkspacePanels';
+import { EditDraftChallanModal } from '../../features/sales-workspace/EditDraftChallanModal';
 import { createStyles } from '../../features/sales-workspace/salesWorkspaceStyles';
 import type { Challan, ChallanPage, Customer, Order, Paginated, Product, SalesCommissionReport, SalesDashboard, SalesReturn, SalesReturnPage, SalesScheme, SalesWorkspaceSearch, Warehouse } from '../../utils/api';
 import { useLatestRef } from '../../utils/useLatestRef';
@@ -54,6 +55,7 @@ export default function SalesWorkspace() {
   const [searchResults, setSearchResults] = useState<SalesWorkspaceSearch | null>(null);
   const [showQuickSale, setShowQuickSale] = useState(false);
   const [busyAction, setBusyAction] = useState('');
+  const [editingChallan, setEditingChallan] = useState<Challan | null>(null);
   const autoFulfillOrderRef = useRef<string | null>(null);
   const viewChallanRequestRef = useRef<string | null>(null);
   const searchRequestRef = useRef(0);
@@ -512,6 +514,7 @@ export default function SalesWorkspace() {
                   <View style={styles.orderFooter}>
                     <Text style={styles.fulfillmentText}>{ch.invoiceNo ? `Invoice ${ch.invoiceNo}` : posted && sale ? 'Ready for invoice' : posted ? 'Inventory posted' : 'No stock moved yet'}</Text>
                     <View style={styles.rowActions}>
+                      {ch.status === 'draft' && perm.can('challan:edit') ? <WorkspaceButton label="Edit" onPress={() => setEditingChallan(ch)} variant="secondary" disabled={!!busyAction} /> : null}
                       {ch.status === 'draft' && perm.can('challan:finalize') ? <TouchableOpacity disabled={!!busyAction} style={styles.primarySmallButton} onPress={() => actOnChallan(ch, 'finalize')}><Text style={styles.primarySmallButtonText}>{busyAction === `finalize:${ch._id}` ? 'Finalizing…' : 'Finalize'}</Text></TouchableOpacity> : null}
                       {posted && sale && !ch.invoiceId && !ch.convertedToInvoice && perm.can('invoice:create') ? <TouchableOpacity disabled={!!busyAction} style={styles.primarySmallButton} onPress={() => actOnChallan(ch, 'convert')}><Text style={styles.primarySmallButtonText}>{busyAction === `convert:${ch._id}` ? 'Creating…' : 'Create Invoice'}</Text></TouchableOpacity> : null}
                       {posted && !ch.invoiceId && perm.can('challan:delete') ? <WorkspaceButton label="Reverse" onPress={() => actOnChallan(ch, 'reverse')} variant="secondary" disabled={!!busyAction} /> : null}
@@ -523,6 +526,17 @@ export default function SalesWorkspace() {
             {loadingMore ? <WorkspaceLoading title="Loading more challans…" /> : null}
           </Panel>
         ) : null}
+
+        <EditDraftChallanModal
+          challan={editingChallan}
+          warehouses={warehouses}
+          onClose={() => setEditingChallan(null)}
+          onSaved={(updated) => {
+            setChallans(rows => rows.map(row => (row._id === updated._id ? updated : row)));
+            setEditingChallan(null);
+            showToast(`Challan ${updated.challanNo} saved.`, 'success');
+          }}
+        />
 
         {tab === 'schemes' ? (
           <SchemesPanel products={products} schemes={schemes} onCreate={createScheme} busy={busyAction === 'scheme'} canEdit={perm.can('pricing:edit')} />

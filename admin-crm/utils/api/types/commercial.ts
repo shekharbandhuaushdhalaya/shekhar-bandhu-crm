@@ -221,6 +221,7 @@ export type Challan = {
   date: string;
   warehouseId?: string;
   warehouseName?: string;
+  destinationWarehouseId?: string;
   destinationWarehouseName?: string;
   items: ChallanItem[];
   status: string;
