@@ -1632,3 +1632,11 @@ Nothing in this repo called it; the tombstone exists for callers I cannot see.
 5 -> 4 reasoned totals; older counter 156 -> 155. The portal's own ageing copy still lacks a "not due" bracket
 and is a later correctness fix.
 
+## W60 — portal ageing gets a "not due" bracket
+
+The portal reused neither of the other two reports and had no not-due bucket, so a bill due next week was shown
+as current, beside genuinely overdue ones. It now uses getInvoiceAgeMetrics, the same helper as the finance
+report, and returns brackets.notDue plus per-row bracket/daysOverdue. ageDays keeps its old meaning.
+
+Bracket edges are now defined once; the portal keeps its own names and its own scoped read.
+

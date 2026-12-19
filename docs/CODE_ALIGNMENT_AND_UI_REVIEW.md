@@ -2778,3 +2778,37 @@ The portal has a third copy of the bracket logic (`/api/portal/receivables-agein
 scoped to one customer's own invoices — but it has no *not due* bracket either, so a customer is told a
 not-yet-due invoice is current. A correctness fix for later, not a consolidation.
 
+## W60 — the customer's ageing page stops calling a bill late
+
+The portal's own ageing report was a third copy of the bracket logic, and it had the same defect the retired
+analytics report had: no *not due* bracket. An invoice due next week was counted under `current` — the same
+heading as one that was thirty days late. A customer reading that page was told a bill they had a week to pay
+was already overdue.
+
+### The fix
+
+The portal now asks `getInvoiceAgeMetrics` from `services/invoiceAgingService.js` for each invoice, which is the
+same helper the finance report's JS path uses. The bracket edges are therefore defined once, and the customer and
+the collections desk read the same invoice the same way.
+
+Two additions to the response, both additive:
+
+- `brackets.notDue` — money not yet due. `current` now means *overdue by 0-30 days*, which is what the word was
+  always taken to mean.
+- `invoices[].bracket` and `invoices[].daysOverdue` — so the row can be labelled without recomputing the date
+  arithmetic on the client.
+
+`ageDays` keeps its old meaning (days since the due date, floored at zero) so nothing that reads it changes.
+
+### What this is not
+
+It is not a consolidation. The portal legitimately answers a different question — one customer's own open
+invoices, not a firm-wide party table — so it keeps its own read and its own bracket *names*. What it no longer
+keeps is its own *definition* of when an invoice is late.
+
+### Tests
+
+`portalAgeingBrackets.test.js` pins the three cases that were wrong or ambiguous: a future due date is `notDue`,
+each bracket holds the invoice whose due date puts it there, and the total still equals the sum of the brackets
+with part payments deducted.
+
