@@ -3505,3 +3505,78 @@ screen refreshes the batch list afterwards so the corrected text is what the ope
   `stockmovement:*` keys.
 
 `tsc` clean · ESLint clean · every conformance rule at zero · client and server suites green.
+
+## W65 — one row, one action, one surface, and a register that keeps its height
+
+W64 added three registers in one pass, and they were written the way every other list in the app was
+written: a local row style, two or three inline buttons of equal weight, a spinner where the rows would
+land, and a panel stacked under five more. This pass made those four decisions once, in the primitives,
+and moved the screens onto them.
+
+### One row primitive
+
+`components/ListRow.tsx` owns the list row: title, one meta line, an optional second meta line, an optional
+leading icon, trailing status or amount, an optional expanded body, and one hairline divider that the last
+row of a group does not draw. It reads Typography `body` and `caption` and nothing else, so the two text
+roles of a list are decided in one place and a screen cannot drift one of them.
+
+Four local rows existed before this pass and all four are gone:
+
+| Sheet | Key | Now |
+|---|---|---|
+| `features/compliance/complianceStyles.ts` | `registerRow` | `ListRow` |
+| `features/sales-workspace/salesWorkspaceStyles.ts` | `dataRow` | `ListRow` |
+| `features/sales-workspace/salesWorkspaceStyles.ts` | `policyActions` | `RowActionMenu` in `trailing` |
+| `features/sales-workspace/salesWorkspaceStyles.ts` | `rowLabelWrap`, `dot` | `ListRow` (the bullet was decoration) |
+
+The three bodies differed by key order and a pixel of gap, which is exactly the drift a shared row
+prevents; the dead-key rule forced the sheets to shed the keys once nothing read them.
+
+`hand-row-divider` now fails the build on a style that draws its own `StyleSheet.hairlineWidth` bottom
+border under a name like a row. Rows that declare a `minHeight` (the fulfillment-health definition list) and
+rows whose name says they are something else (a card, a header, a chip) are out of scope, because they are
+not list rows and a divider there is the correct treatment.
+
+### One visible action per row
+
+`docs/UI_STANDARDS.md` already said "one visible verb and `RowActionMenu` for the rest", and `RowActionMenu`
+had exactly one caller. The audit register now offers only the verb its status allows — Start while
+scheduled, Complete while in progress, nothing once locked — so there is no second button to demote. The
+commission policy row offers the status and a `⋯` whose sheet holds Approve and Reject, with the approval
+in progress marked in the action's `hint` and `disabled` rather than in a spinner next to it. Training rows
+keep their single Review verb, withheld from the person who recorded the training.
+
+### One surface, and one register group at a time
+
+The compliance screen was a banner, six bordered cards, two registers and a footer in a single scroll. It is
+now three `WorkspaceTabs` — Registers, Audits, Training — with the audit tabs present only for a caller who
+holds `manufacturing:audit`. The six registers are rows inside one panel rather than six cards, so the group
+supplies the surface and each row supplies only its rule. The tinted banner is gone: its sentence is the
+panel's subtitle, and the icon that carried it is the row's leading glyph. The footer's two ghost buttons
+are gone as well: "Register machine" is the panel header's single action, and refresh is a pull on the
+list, which is how every other workspace refreshes. The green "Connected" pill on each of the six rows said
+the same thing six times; the record count and the chevron carry what a reader needs.
+
+Findings were a count. The audit row now expands in place to the findings it recorded, each with its area,
+observation and severity, which is the detail an auditor came for and the reason the row is worth tapping.
+
+### Loading keeps the height
+
+`ListSkeleton` is the loading state of a list: the same rows, the same divider, the text boxed out.
+`RegisterSkeleton` in the compliance panel was three private boxes; both registers and the mechanisms list
+now draw placeholder rows, so the panel does not collapse to a spinner and then jump back to full height.
+
+### Type: three roles to a screen
+
+The touched screens read `h3` for a record name inside a dialog, `body` for a row title and `caption` for
+its meta; the panel and dialog titles come from their primitives. No new type size was introduced, and
+`raw-font-size` still holds the eleven literals it held before.
+
+### Checks
+
+- `scripts/ui-conformance.cjs` — new rule `hand-row-divider`; every rule at zero, 60 in total.
+- `tests/uiConformance.test.cjs` — the baseline is empty, so the new rule starts with nothing to allow.
+- `npx expo export --platform web` bundles the client, which is the one check that would catch an import
+  that resolves under `tsc` but not under Metro.
+- `tsc` clean · ESLint clean · client suite green (423) · `api-contract` 360 calls, 0 unmatched ·
+  `openapi:check` current.

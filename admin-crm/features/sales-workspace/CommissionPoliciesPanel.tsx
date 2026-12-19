@@ -5,6 +5,8 @@ import { AppTextInput } from '../../components/AppTextInput';
 import { CustomDatePicker } from '../../components/CustomDatePicker';
 import { ModalFormDialog, type ModalFormField } from '../../components/ModalForm';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
+import { RowActionMenu } from '../../components/RowActionMenu';
+import { ListRow } from '../../components/ListRow';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { EmptyState, Panel, StatusPill, WorkspaceLoading } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -16,7 +18,7 @@ import { formatDate } from '../../utils/format';
 import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
-import { useTheme, useStyles } from '../../utils/themeContext';
+import { useStyles } from '../../utils/themeContext';
 import { createStyles } from './salesWorkspaceStyles';
 
 const STATUS_LABEL: Record<CommissionPolicy['approvalStatus'], string> = {
@@ -49,7 +51,6 @@ const today = () => new Date().toISOString().slice(0, 10);
  */
 export function CommissionPoliciesPanel({ currentUserId }: { currentUserId?: string }) {
   const styles = useStyles(createStyles);
-  const { colors } = useTheme();
   const perm = usePermission();
   const { showToast } = useToast();
   const { confirm } = useConfirm();
@@ -258,36 +259,39 @@ export function CommissionPoliciesPanel({ currentUserId }: { currentUserId?: str
         <EmptyState icon="document-text-outline" title="No commission policy yet" message="Commission stays at zero until an approved policy exists." />
       ) : null}
 
-      {policies.map(policy => {
+      {policies.map((policy, index) => {
         const mine = Boolean(currentUserId) && String(policy.createdByUserId || '') === String(currentUserId);
         const pending = policy.approvalStatus === 'pending_approval';
+        const decision = pending && canApprove && !mine;
         return (
-          <View key={policy._id} style={styles.dataRow}>
-            <View style={styles.flexFill}>
-              <Text style={styles.rowMain}>{policy.name}</Text>
-              <Text style={styles.rowSub}>
-                {scopeOf(policy)} · {rateOf(policy)} of {basisOf(policy)} · from {formatDate(policy.validFrom)}
-                {policy.validUntil ? ` to ${formatDate(policy.validUntil)}` : ' with no end date'}
-              </Text>
-              <Text style={styles.rowSub}>
-                {pending ? `Proposed by ${policy.createdByName || 'an operator'}` : policy.approvalStatus === 'approved'
-                  ? `Approved by ${policy.approvedByName || 'an operator'}`
-                  : policy.approvalStatus === 'rejected'
-                    ? `Rejected by ${policy.rejectedByName || 'an operator'}${policy.rejectionReason ? `: ${policy.rejectionReason}` : ''}`
-                    : `Created by ${policy.createdByName || 'an operator'}`}
-              </Text>
-            </View>
-            <View style={styles.policyActions}>
-              <StatusPill label={STATUS_LABEL[policy.approvalStatus]} tone={statusTone(policy)} />
-              {pending && canApprove && !mine ? (
-                <>
-                  <WorkspaceButton label="Approve" size="sm" variant="secondary" icon="shield-checkmark-outline" loading={busyId === policy._id} onPress={() => approve(policy)} accessibilityLabel={`Approve the policy ${policy.name}`} />
-                  <WorkspaceButton label="Reject" size="sm" variant="tint" color={colors.danger} onPress={() => { setRejecting(policy); setRejectReason(''); setRejectError(''); }} accessibilityLabel={`Reject the policy ${policy.name}`} />
-                </>
-              ) : null}
-              {pending && canApprove && mine ? <Text style={styles.rowSub}>Your own proposal</Text> : null}
-            </View>
-          </View>
+          <ListRow
+            key={policy._id}
+            last={index === policies.length - 1}
+            title={policy.name}
+            meta={`${scopeOf(policy)} · ${rateOf(policy)} of ${basisOf(policy)} · from ${formatDate(policy.validFrom)}${policy.validUntil ? ` to ${formatDate(policy.validUntil)}` : ' with no end date'}`}
+            detail={pending ? `Proposed by ${policy.createdByName || 'an operator'}` : policy.approvalStatus === 'approved'
+              ? `Approved by ${policy.approvedByName || 'an operator'}`
+              : policy.approvalStatus === 'rejected'
+                ? `Rejected by ${policy.rejectedByName || 'an operator'}${policy.rejectionReason ? `: ${policy.rejectionReason}` : ''}`
+                : `Created by ${policy.createdByName || 'an operator'}`}
+            trailing={(
+              <>
+                <StatusPill label={STATUS_LABEL[policy.approvalStatus]} tone={statusTone(policy)} />
+                {pending && canApprove && mine ? <Text style={styles.rowSub}>Your own proposal</Text> : null}
+                {decision ? (
+                  <RowActionMenu
+                    title={policy.name}
+                    subtitle="Approving makes the policy payable from its start date."
+                    accessibilityLabel={`Actions for the commission policy ${policy.name}`}
+                    actions={[
+                      { key: 'approve', label: 'Approve policy', icon: 'shield-checkmark-outline', onPress: () => approve(policy), hint: busyId === policy._id ? 'Approval in progress' : undefined, disabled: busyId === policy._id },
+                      { key: 'reject', label: 'Reject policy', icon: 'close-circle-outline', danger: true, onPress: () => { setRejecting(policy); setRejectReason(''); setRejectError(''); } },
+                    ]}
+                  />
+                ) : null}
+              </>
+            )}
+          />
         );
       })}
 

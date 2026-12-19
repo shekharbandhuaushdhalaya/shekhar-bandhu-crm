@@ -591,6 +591,20 @@ const RULES = {
     extensions: ['.ts', '.tsx'],
     count: t => (t.match(/(?:^|\n)[ \t]*[A-Za-z]*(?:[Ss]tat|[Mm]etric|[Kk]pi)(?:Card|Tile)[ \t]*:[ \t]*\{[^}]*?(?:backgroundColor:[ \t]*colors\.bg\.card|borderWidth:[ \t]*1)/g) || []).length,
   },
+  // A list row's divider belongs to ListRow. Re-declaring the hairline on a local row style is
+  // how complianceStyles and salesWorkspaceStyles ended up with two rows that differed by a
+  // pixel of padding and a key order; both are gone, so this keeps the third copy from landing.
+  'hand-row-divider': {
+    message: 'Render the row through <ListRow> from components/ListRow.tsx instead of a local style that draws its own hairline divider.',
+    extensions: ['.ts'],
+    count: t => sheetEntries(t).filter(({ key, body }) => {
+      if (!/row|item|line/i.test(key)) return false;
+      if (/compact|dense|grid|matrix|chip|pill|badge|banner|control|button|empty|meta|info|summary|stats|footer|cell|preview|error|card|header/i.test(key)) return false;
+      // A row that declares its own height is a definition line, not a list row.
+      if (/minHeight/.test(body)) return false;
+      return /borderBottomWidth:\s*StyleSheet\.hairlineWidth/.test(body) && /borderBottomColor/.test(body);
+    }).length,
+  },
   'dead-style-key': {
     message: 'Delete the style key: no importer of this sheet reads it. Attribution follows imports, so a key another module uses by the same name still counts as dead here.',
     extensions: ['.ts'],

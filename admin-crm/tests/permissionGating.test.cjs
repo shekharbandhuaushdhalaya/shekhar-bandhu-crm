@@ -135,7 +135,10 @@ test('internal audits and training records are gated on manufacturing:audit', ()
 
   const screen = read('screens/integrated/RouteScreen_compliance.tsx');
   assert.match(screen, /perm\.can\('manufacturing:audit'\)/, 'the registers must be behind manufacturing:audit');
-  assert.match(screen, /QualityAuditsPanel/, 'the gated section must be mounted');
+  assert.match(screen, /<AuditRegisterPanel units=\{warehouses\} \/>/, 'the audit register must be mounted behind the gate');
+  assert.match(screen, /<TrainingRegisterPanel currentUserId=\{user\?\.id\} \/>/, 'the training register must be mounted behind the gate');
+  assert.match(screen, /tab === 'audits' && canAudit/, 'the audit tab must render only for a caller holding manufacturing:audit');
+  assert.match(screen, /tab === 'training' && canAudit/, 'the training tab must render only for a caller holding manufacturing:audit');
 
   const domain = read('utils/api/domains/manufacturing.ts');
   assert.match(domain, /quality-audits\/internal-audits/, 'the client must call the internal audit route');

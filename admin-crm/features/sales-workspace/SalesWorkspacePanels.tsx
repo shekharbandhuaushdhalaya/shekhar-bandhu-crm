@@ -4,6 +4,7 @@ import { AppText as Text } from '../../components/AppText';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { Money } from '../../components/Money';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
+import { ListRow } from '../../components/ListRow';
 import { EmptyState, Panel, StatusPill, WorkspaceLoading } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useStyles, useTheme } from '../../utils/themeContext';
@@ -232,16 +233,14 @@ export function SchemesPanel({
       )}
 
       <Panel title="Active schemes" subtitle="Current promotional rules." style={styles.columnPanel}>
-        {!schemes.length ? <EmptyState icon="pricetags-outline" title="No schemes configured" /> : schemes.map(scheme => (
-          <View style={styles.dataRow} key={scheme._id}>
-            <View style={styles.flexFill}>
-              <Text style={styles.rowMain}>{scheme.name}</Text>
-              <Text style={styles.rowSub}>
-                {scheme.code} • Buy {scheme.minQty ?? 0}, free {scheme.freeQty ?? 0} • {scheme.discountPercent ?? 0}% off
-              </Text>
-            </View>
-            <StatusPill label={scheme.active === false ? 'Inactive' : 'Active'} tone={scheme.active === false ? 'neutral' : 'success'} />
-          </View>
+        {!schemes.length ? <EmptyState icon="pricetags-outline" title="No schemes configured" /> : schemes.map((scheme, index) => (
+          <ListRow
+            key={scheme._id}
+            last={index === schemes.length - 1}
+            title={scheme.name}
+            meta={`${scheme.code} • Buy ${scheme.minQty ?? 0}, free ${scheme.freeQty ?? 0} • ${scheme.discountPercent ?? 0}% off`}
+            trailing={<StatusPill label={scheme.active === false ? 'Inactive' : 'Active'} tone={scheme.active === false ? 'neutral' : 'success'} />}
+          />
         ))}
       </Panel>
     </View>
@@ -255,17 +254,19 @@ export function ReturnsPanel({ returns, loadingMore }: { returns: ReturnRow[]; l
     <Panel title="Sales returns" subtitle="Controlled incoming stock transaction linked to the original challan.">
       {!returns.length ? (
         <EmptyState icon="return-down-back-outline" title="No sales returns" message="Posted returns and credit-note resolutions will appear here." />
-      ) : returns.map(r => (
-        <View style={styles.dataRow} key={r._id}>
-          <View style={styles.flexFill}>
-            <View style={styles.orderTitleRow}>
-              <Text style={styles.rowMain}>{r.returnNo}</Text>
+      ) : returns.map((r, index) => (
+        <ListRow
+          key={r._id}
+          last={index === returns.length - 1}
+          title={r.returnNo}
+          meta={`${r.customerName} • ${r.resolution} • ${r.items?.length || 0} items`}
+          trailing={(
+            <>
               <StatusPill label={r.status || 'draft'} status={r.status || 'draft'} />
-            </View>
-            <Text style={styles.rowSub}>{r.customerName} • {r.resolution} • {r.items?.length || 0} items</Text>
-          </View>
-          <Money value={r.totalAmount} compact style={styles.money} />
-        </View>
+              <Money value={r.totalAmount} compact style={styles.money} />
+            </>
+          )}
+        />
       ))}
       {loadingMore ? <WorkspaceLoading title="Loading more returns…" /> : null}
     </Panel>
@@ -277,14 +278,14 @@ export function CommissionsPanel({ report, loadingMore }: { report: CommissionRe
 
   return (
     <Panel title="MR / salesperson commissions" subtitle="Calculated from attributed business, not the operator who entered the order.">
-      {!report?.rows?.length ? <EmptyState icon="cash-outline" title="No commission rows yet" /> : report.rows.map(row => (
-        <View style={styles.dataRow} key={row.orderId}>
-          <View style={styles.flexFill}>
-            <Text style={styles.rowMain}>{row.personName || 'Unassigned'}</Text>
-            <Text style={styles.rowSub}>{row.orderNo} • <Money value={row.netSales} compact /> × {row.rate}%</Text>
-          </View>
-          <Money value={row.commission} compact style={styles.money} />
-        </View>
+      {!report?.rows?.length ? <EmptyState icon="cash-outline" title="No commission rows yet" /> : report.rows.map((row, index) => (
+        <ListRow
+          key={row.orderId}
+          last={index === (report.rows?.length ?? 0) - 1}
+          title={row.personName || 'Unassigned'}
+          meta={<>{row.orderNo} • <Money value={row.netSales} compact /> × {row.rate}%</>}
+          trailing={<Money value={row.commission} compact style={styles.money} />}
+        />
       ))}
       <View style={styles.totalRow}>
         <Text style={styles.totalLabel}>Total commission</Text>

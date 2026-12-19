@@ -21,6 +21,7 @@ import { useToast } from '../../utils/ToastContext';
 import { Money } from '../../components/Money';
 import { QuickSalePanel, SchemesPanel, ReturnsPanel, CommissionsPanel, SchemeDraft } from '../../features/sales-workspace/SalesWorkspacePanels';
 import { CommissionPoliciesPanel } from '../../features/sales-workspace/CommissionPoliciesPanel';
+import { ListRow } from '../../components/ListRow';
 import { useAuth } from '../../utils/auth';
 import { EditDraftChallanModal } from '../../features/sales-workspace/EditDraftChallanModal';
 import { createStyles } from '../../features/sales-workspace/salesWorkspaceStyles';
@@ -468,14 +469,13 @@ export default function SalesWorkspace() {
 
             <View style={styles.twoColumn}>
               <Panel title="Sales attribution" subtitle="Business credited to the person or channel that generated it." style={styles.columnPanel}>
-                {Object.entries(dashboard?.bySource || {}).length ? Object.entries(dashboard?.bySource || {}).map(([name, val]) => (
-                  <View style={styles.dataRow} key={name}>
-                    <View style={styles.rowLabelWrap}>
-                      <View style={styles.dot} />
-                      <Text style={styles.rowMain}>{name}</Text>
-                    </View>
-                    <Money value={Number(val)} compact style={styles.money} />
-                  </View>
+                {Object.entries(dashboard?.bySource || {}).length ? Object.entries(dashboard?.bySource || {}).map(([name, val], index, all) => (
+                  <ListRow
+                    key={name}
+                    last={index === all.length - 1}
+                    title={name}
+                    trailing={<Money value={Number(val)} compact style={styles.money} />}
+                  />
                 )) : <EmptyState icon="git-branch-outline" title="No attribution data yet" message="Attributed sales will appear here as orders are created." />}
               </Panel>
 

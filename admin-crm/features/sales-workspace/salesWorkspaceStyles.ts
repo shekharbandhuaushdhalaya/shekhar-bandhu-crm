@@ -15,12 +15,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
   twoColumn: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, alignItems: 'flex-start' },
   columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 420, minWidth: 290 },
-  dataRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  rowLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
-  dot: { width: 7, height: 7, borderRadius: Radius.sm, backgroundColor: colors.primary },
   rowMain: { ...Typography.body, ...Semibold, color: colors.text.primary },
   rowSub: { ...Typography.caption, color: colors.text.muted, marginTop: 3 },
-  policyActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, flexShrink: 0, flexWrap: 'wrap', justifyContent: 'flex-end' },
   alignStart: { alignSelf: 'flex-start', marginTop: Spacing.md },
   errorText: { ...Typography.body, color: colors.danger, marginBottom: Spacing.sm },
 

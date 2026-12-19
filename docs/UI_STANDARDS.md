@@ -152,6 +152,14 @@ Never invent a fifth style, and never show several toasts for one action.
   `kpiCard` style drifts from it on every one of those, and the `bespoke-stat-card` check counts a bordered
   card by those names. A flat strip of label-and-value with no card (`borderWidth: 0`) is not a stat card and
   does not count: that is a deliberate lighter treatment, not a copy of the tile.
+- List rows: `ListRow` from `components/ListRow.tsx` — title, one meta line, optional second meta line,
+  leading glyph, trailing status or amount, and one hairline divider that the last row of a group does not
+  draw. It fixes the row's height, the divider and the two text roles (`body`, `caption`), so a register
+  cannot drift from the row next to it. A row that carries two or three secondary verbs puts them in a
+  `RowActionMenu` and keeps one visible action. `hand-row-divider` fails the build on a local style that
+  draws its own hairline under a row-shaped name; a definition list that declares `minHeight`, or a card,
+  header or chip, is not a list row and keeps its own divider. `ListSkeleton` is the matching loading
+  state, so a list keeps its height while it loads.
 - Tables: `DetailRow` / `DetailHeaderCell` / `DetailCell` / `DetailText` for a fixed set of columns, and
   `DataTable` when the list scrolls, pages or needs a mobile card. A summary table of six rows inside a
   `Panel` uses the detail primitives directly; the panel supplies the card, the row supplies the rule.
