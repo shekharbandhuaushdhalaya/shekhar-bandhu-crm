@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   },
   badgeText: { ...Typography.caption },
   title: { ...Typography.h1, ...Semibold, textAlign: 'center', marginBottom: Spacing.sm },
-  description: { ...Typography.bodySm, textAlign: 'center', maxWidth: 420, marginBottom: Spacing.lg },
+  description: { ...Typography.body, textAlign: 'center', maxWidth: 420, marginBottom: Spacing.lg },
   permPill: {
     flexDirection: 'row',
     alignItems: 'center',

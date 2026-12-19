@@ -190,7 +190,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       backgroundColor: colors.bg.card,
       borderColor: colors.border,
     },
-    dashboardText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginLeft: Spacing.sm },
+    dashboardText: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginLeft: Spacing.sm },
     dashboardTextActive: {
       color: colors.text.primary,
       ...Semibold,
@@ -219,7 +219,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       backgroundColor: colors.bg.card,
       borderColor: colors.border,
     },
- navItemText: { ...Typography.bodySm, color: colors.text.secondary, marginLeft: Spacing.sm, flex: 1, flexShrink: 1 },
+ navItemText: { ...Typography.body, color: colors.text.secondary, marginLeft: Spacing.sm, flex: 1, flexShrink: 1 },
     navItemTextActive: {
       color: colors.text.primary,
       ...Semibold,
@@ -279,7 +279,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       marginHorizontal: Spacing.xs,
       borderRadius: Radius.md,
     },
- quickRowText: { ...Typography.bodySm, color: colors.text.secondary, marginLeft: Spacing.sm },
+ quickRowText: { ...Typography.body, color: colors.text.secondary, marginLeft: Spacing.sm },
     userRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -301,7 +301,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       borderColor: colors.border,
     },
     userInitials: { ...Typography.caption, color: colors.primary },
-    userName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+    userName: { ...Typography.body, ...Semibold, color: colors.text.primary },
     userRole: { ...Typography.caption, ...Medium, color: colors.text.muted, letterSpacing: 0.6, marginTop: 1 },
   });
 

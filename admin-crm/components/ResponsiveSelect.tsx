@@ -10,7 +10,7 @@ import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors, withA
 // assembled here rather than written as a JSX literal.
 function webSelectStyle(accent: string, disabled: boolean, focused: boolean): React.CSSProperties {
   return {
-    ...Typography.bodySm,
+    ...Typography.body,
     width: '100%',
     height: ControlHeight.input,
     border: 'none',
@@ -306,7 +306,7 @@ const baseStyles = StyleSheet.create({
     paddingRight: Spacing.xxxl,
   },
   webValue: {
-    ...Typography.bodySm,
+    ...Typography.body,
   },
   webIcon: {
     position: 'absolute',
@@ -323,7 +323,7 @@ const baseStyles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
   triggerText: {
-    ...Typography.bodySm,
+    ...Typography.body,
     flex: 1,
   },
   modalOverlay: {

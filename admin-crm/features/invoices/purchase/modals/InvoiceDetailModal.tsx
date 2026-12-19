@@ -152,7 +152,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
       {/* Supporting Documents Vault */}
       <View style={styles.sectionDivider}>
-        <Text style={styles.bodySmStrong2}> Supporting Documents & Scanned Receipts:</Text>
+        <Text style={styles.bodyStrong2}> Supporting Documents & Scanned Receipts:</Text>
 
         {invoice.supportingDocuments && invoice.supportingDocuments.length > 0 ? (
           <View style={styles.detailActions}>
@@ -160,7 +160,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View key={docIdx} style={styles.metaBar}>
                 <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={styles.rowGrowSpaced}>
                   <Ionicons name="document-attach" size={15} color={colors.primary} />
-                  <Text style={styles.bodySmStrong} numberOfLines={1}>{doc.name}</Text>
+                  <Text style={styles.bodyStrong} numberOfLines={1}>{doc.name}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => deleteDocument(doc.url)} style={styles.paddingXs} accessibilityRole="button" accessibilityLabel={`Delete ${doc.name}`}>
                   <Ionicons name="trash-outline" size={14} color={colors.danger} />

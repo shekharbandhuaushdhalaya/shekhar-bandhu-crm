@@ -209,7 +209,7 @@ export function PurchaseInvoiceItemsCard({ form }: { form: PurchaseInvoiceFormSt
                      <Money
                        value={totals.total}
                        numberOfLines={1}
-                       style={[styles.tableRowSubtotal, { ...Typography.bodySm, ...Semibold, color: colors.text.primary }]}
+                       style={[styles.tableRowSubtotal, { ...Typography.body, ...Semibold, color: colors.text.primary }]}
                      />
                   </View>
 

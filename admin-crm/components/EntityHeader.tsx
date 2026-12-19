@@ -72,6 +72,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   initial: { ...Typography.display, ...Semibold, color: colors.text.secondary },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   title: { ...Typography.h1, ...Semibold, color: colors.text.primary, textAlign: 'center' },
-  subtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
+  subtitle: { ...Typography.body, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   badges: { alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.md },
 });

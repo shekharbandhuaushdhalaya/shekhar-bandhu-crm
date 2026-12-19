@@ -78,7 +78,7 @@ const createThemedStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.card,
     borderColor: colors.border,
   },
-  message: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, textAlign: 'center' },
+  message: { ...Typography.body, ...Semibold, color: colors.text.secondary, textAlign: 'center' },
   track: {
     width: TRACK_WIDTH,
     height: 2,

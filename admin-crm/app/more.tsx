@@ -38,5 +38,5 @@ export default function MoreScreen() {
 
 const createStyles = (colors: typeof import('../constants/theme').LightColors) => StyleSheet.create({
   content: { padding: Spacing.lg, gap: Spacing.lg },
-  hint: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.lg },
+  hint: { ...Typography.body, color: colors.text.secondary, marginTop: Spacing.lg },
 });

@@ -39,7 +39,7 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
   alignRight: { textAlign: 'right' },
   empty: { padding: Spacing.lg, textAlign: 'center', color: colors.text.secondary },
 
-  bannerTitle: { ...Typography.bodySm, ...Semibold },
+  bannerTitle: { ...Typography.body, ...Semibold },
 });
 
 const createTraceCellStyles = (colors: typeof LightColors) => StyleSheet.create({

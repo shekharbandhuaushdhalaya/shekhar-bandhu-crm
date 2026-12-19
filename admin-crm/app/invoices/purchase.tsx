@@ -200,7 +200,7 @@ export default function PurchaseInvoicesScreen() {
       render: (item) => {
         const overdueInfo = getOverdueText(item, vendors, colors);
         return (
-          <Text style={[styles.bodySmSemibold, { color: overdueInfo.color }]}>
+          <Text style={[styles.bodySemibold, { color: overdueInfo.color }]}>
             {overdueInfo.text}
           </Text>
         );

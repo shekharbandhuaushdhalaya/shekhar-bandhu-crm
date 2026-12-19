@@ -219,12 +219,12 @@ export default function DecisionInboxScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.lg, gap: Spacing.lg },
   tabs: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
-  notice: { ...Typography.bodySm, color: colors.success, ...Semibold },
-  error: { ...Typography.bodySm, color: colors.danger },
+  notice: { ...Typography.body, color: colors.success, ...Semibold },
+  error: { ...Typography.body, color: colors.danger },
   card: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.xs, marginBottom: Spacing.sm },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
   flexFill: { flex: 1 },
   cardTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
-  cardMeta: { ...Typography.bodySm, color: colors.text.secondary },
+  cardMeta: { ...Typography.body, color: colors.text.secondary },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm, flexWrap: 'wrap' },
 });

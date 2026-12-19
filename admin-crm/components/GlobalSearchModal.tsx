@@ -380,6 +380,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginRight: Spacing.sm,
   },
   resultText: { flex: 1 },
-  resultTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  resultTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   resultLabel: { ...Typography.caption, color: colors.text.muted },
 });

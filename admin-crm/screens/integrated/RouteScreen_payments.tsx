@@ -168,7 +168,7 @@ export default function PaymentsScreen() {
       title: 'Date',
       width: 130,
       hideOnMobile: true,
-      render: (p) => <Text style={styles.bodySmPrimary}>{formatDate(p.date)}</Text>
+      render: (p) => <Text style={styles.bodyPrimary}>{formatDate(p.date)}</Text>
     },
     {
       key: 'partyName',
@@ -177,7 +177,7 @@ export default function PaymentsScreen() {
       width: 200,
       render: (p) => (
         <View>
-          <Text style={styles.bodySmStrong} numberOfLines={1}>{p.partyName}</Text>
+          <Text style={styles.bodyStrong} numberOfLines={1}>{p.partyName}</Text>
           <Text style={styles.mutedEyebrow}>{p.partyType}</Text>
         </View>
       )

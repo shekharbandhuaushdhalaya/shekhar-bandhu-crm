@@ -112,7 +112,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   searchInput: {
-    ...Typography.bodySm,
+    ...Typography.body,
     flex: 1,
     minWidth: 120,
     height: 34,

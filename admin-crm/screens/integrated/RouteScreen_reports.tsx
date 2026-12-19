@@ -436,14 +436,14 @@ export default function ReportsScreen() {
                       <View key={rowKey(item, idx)}>
                         <View style={styles.yieldHeaderRow}>
                           <View style={styles.yieldLabelBlock}>
-                            <Text style={styles.bodySmStrong}>
+                            <Text style={styles.bodyStrong}>
                               Batch {item.batchNo} · {item.productName}
                             </Text>
                             <Text style={styles.captionSpaced}>
                               Yielded {item.actualYieldQty} / {item.plannedQty} planned units
                             </Text>
                           </View>
-                          <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.bodySm, ...Semibold, color: barColor }} />
+                          <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.body, ...Semibold, color: barColor }} />
                         </View>
                         <View style={styles.progressTrack}>
                           <View style={[styles.barFill, { width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor }]} />
@@ -486,7 +486,7 @@ export default function ReportsScreen() {
                       <View key={run.id || idx} style={[styles.timelineRow, { borderLeftColor: statusColor }]}>
                         <View style={styles.flexFill}>
                           <View style={styles.batchTitleRow}>
-                            <Text style={styles.bodySmStrong}>
+                            <Text style={styles.bodyStrong}>
                               {run.batchNo}
                             </Text>
                             <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor }} />
@@ -495,7 +495,7 @@ export default function ReportsScreen() {
                           <Text style={styles.captionMutedSpaced}>{start} → {end}</Text>
                         </View>
                         <View style={styles.alignEnd}>
-                          <Text style={styles.bodySmStrong}>{run.actualYieldQty || run.plannedQty} units</Text>
+                          <Text style={styles.bodyStrong}>{run.actualYieldQty || run.plannedQty} units</Text>
                           <Text style={styles.mutedEyebrow}>Planned: {run.plannedQty}</Text>
                         </View>
                       </View>

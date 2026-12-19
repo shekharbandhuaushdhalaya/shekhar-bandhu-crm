@@ -130,7 +130,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     ...Typography.caption,
   },
   cellText: {
-    ...Typography.bodySm,
+    ...Typography.body,
     color: colors.text.primary,
   },
   strong: {

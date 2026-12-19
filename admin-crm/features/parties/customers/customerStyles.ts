@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  ledgerDateInput: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, color: colors.text.primary },
+  ledgerDateInput: { ...Typography.body, flex: 1, padding: Spacing.sm, color: colors.text.primary },
 
   // Avatar styles
   avatarCircle: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
@@ -21,11 +21,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Modals
   infoIcon: { width: 22, textAlign: 'center' },
  infoLabel: { ...Typography.eyebrow, color: colors.text.muted },
-  infoValue: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  infoValue: { ...Typography.body, color: colors.text.primary, ...Semibold },
 
 
   formGroup: { marginBottom: Spacing.lg },
-  groupLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
+  groupLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
 
   // Cash selector additions
   typeSelectorBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
@@ -44,7 +44,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Customer detail: one section wrapper, one ledger line, one status pill.
   cdSection: { marginTop: Spacing.xl },
   cdSpinner: { marginVertical: Spacing.md },
-  cdEmptyText: { ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm },
+  cdEmptyText: { ...Typography.body, color: colors.text.muted, marginVertical: Spacing.sm },
   cdEmptyTextItalic: { fontStyle: 'italic' },
   cdStack: { gap: Spacing.sm, marginTop: Spacing.sm },
 
@@ -63,26 +63,26 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   cdOrderCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm },
   cdOrderBody: { flex: 1 },
-  cdOrderRef: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  cdOrderRef: { ...Typography.body, ...Semibold, color: colors.text.primary },
   cdOrderMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   cdStatusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1 },
   cdStatusText: { ...Typography.eyebrow },
 
   cdErrorBlock: { marginTop: Spacing.md, gap: Spacing.sm },
-  cdErrorText: { ...Typography.bodySm, color: colors.danger },
+  cdErrorText: { ...Typography.body, color: colors.danger },
 
   cdLedgerCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.lg, marginTop: Spacing.sm, gap: Spacing.sm },
   cdLedgerRow: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.md },
   cdLedgerRowDivider: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm },
-  cdLedgerLabel: { ...Typography.bodySm, color: colors.text.secondary },
-  cdLedgerLabelStrong: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-  cdLedgerValue: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-  cdLedgerValueSuccess: { ...Typography.bodySm, color: colors.success, ...Semibold },
-  cdLedgerValuePlain: { ...Typography.bodySm, color: colors.text.primary },
+  cdLedgerLabel: { ...Typography.body, color: colors.text.secondary },
+  cdLedgerLabelStrong: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cdLedgerValue: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cdLedgerValueSuccess: { ...Typography.body, color: colors.success, ...Semibold },
+  cdLedgerValuePlain: { ...Typography.body, color: colors.text.primary },
   cdLedgerNote: { ...Typography.caption, color: colors.text.muted },
   cdLedgerEntry: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.md },
   cdLedgerEntryBody: { flex: 1 },
-  cdLedgerEntryTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  cdLedgerEntryTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
   cdLedgerEntryDate: { ...Typography.caption, color: colors.text.muted },
 
   cdTimelineRow: { flexDirection: 'row', gap: Spacing.md, alignItems: 'flex-start' },
@@ -90,31 +90,31 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cdTimelineDot: { width: 8, height: 8, borderRadius: Radius.sm, marginTop: Spacing.sm, backgroundColor: colors.primary },
   cdTimelineBody: { flex: 1, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   cdTimelineTop: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm },
-  cdTimelineTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  cdTimelineTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
   cdTimelineDate: { ...Typography.caption, color: colors.text.muted },
   cdTimelineDetail: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
   cdTimelineLink: { ...Typography.caption, color: colors.primary, marginTop: 3 },
 
   cdReturnRow: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.md },
   cdReturnBody: { flex: 1 },
-  cdReturnRef: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  cdReturnRef: { ...Typography.body, color: colors.text.primary, ...Semibold },
   cdReturnDate: { ...Typography.caption, color: colors.text.muted },
  cdReturnStatus: { ...Typography.eyebrow, color: colors.text.secondary },
 
   cdFooterRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
   customerListRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
- bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
+ bodyMedium: { ...Typography.body, color: colors.text.primary },
   customerTabRow: { flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm },
   customerRowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
-  customerHint: { ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.md },
+  customerHint: { ...Typography.body, color: colors.text.muted, marginBottom: Spacing.md },
   formActionRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
   formFieldRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs },
   customerRowSpaced: { flexDirection: 'row', alignItems: 'center', marginVertical: Spacing.md, gap: Spacing.sm },
   marginLeftSm: { marginLeft: Spacing.sm },
   countBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginLeft: Spacing.sm },
   tableHead: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.xxl },
-  customerRowLabel: { ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm },
-  ledgerLoading: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
+  customerRowLabel: { ...Typography.body, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm },
+  ledgerLoading: { ...Typography.body, color: colors.text.muted, marginTop: Spacing.sm },
   ledgerDateColumn: { width: 80, paddingRight: Spacing.sm, justifyContent: 'center' },
 
 });

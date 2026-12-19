@@ -130,7 +130,7 @@ Never invent a fifth style, and never show several toasts for one action.
   in a bordered box — is not a chip: name it `optionCard`/`optionCardSelected` so the rule does not
   mistake it for one. `ToggleChip` remains the separate two-state switch.
 - A text style is a *role*, not a per-screen decoration. `constants/commonStyles.ts` holds one name
-  per body (`bodyStrong`, `bodySmStrong`, `captionSecondary`, `captionMuted`, `eyebrowMuted`, …), and
+  per body (`bodyStrong`, `bodySemibold`, `captionSecondary`, `captionMuted`, `eyebrowMuted`, …), and
   `useStyles` merges it under every screen sheet. Two consequences: a sheet must not re-declare a common
   style verbatim (the local copy only shadows it), and a second name for an existing body is a defect —
   that is how two screens drift. Two tests fail on either.

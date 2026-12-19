@@ -182,7 +182,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
         )}
         ListHeaderComponent={mrLoadError && mrs.length > 0 ? (
           <View style={styles.mrCardFooterRow}>
-            <Text style={styles.bodySmColorDangerFill}>{mrLoadError}</Text>
+            <Text style={styles.bodyColorDangerFill}>{mrLoadError}</Text>
             <WorkspaceButton label="Retry" variant="secondary" onPress={loadMrs} />
           </View>
         ) : null}

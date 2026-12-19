@@ -127,7 +127,7 @@ export default function QCSignoffModal({
 
                 {qcEnableSplit && (
                   <View style={styles.mbMd}>
-                    <Text style={[styles.formIngredientsTitle, { ...Typography.bodySm, marginBottom: Spacing.sm }]}>Split Quantities across Products:</Text>
+                    <Text style={[styles.formIngredientsTitle, { ...Typography.body, marginBottom: Spacing.sm }]}>Split Quantities across Products:</Text>
                     {qcYields.map((item, idx) => (
                       <View key={rowKey(item, idx)} style={[styles.bomIngredientInputRow, { gap: Spacing.sm }]}>
                         <View style={[styles.pickerWrapper, { flex: 2, marginBottom: 0 }]}>

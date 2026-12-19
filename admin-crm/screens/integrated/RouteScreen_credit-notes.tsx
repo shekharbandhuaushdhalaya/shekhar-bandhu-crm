@@ -345,8 +345,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   cardAmount: { ...Typography.h2, ...Semibold, marginBottom: Spacing.xs },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
-  cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.sm },
-  cardSub: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.xs },
+  cardReason: { ...Typography.body, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.sm },
+  cardSub: { ...Typography.body, color: colors.text.secondary, marginBottom: Spacing.xs },
   cardTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   dateField: { width: 140 },
   dateInput: {

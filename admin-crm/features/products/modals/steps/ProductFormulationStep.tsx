@@ -182,7 +182,7 @@ Enter ingredient quantities for this batch size. The system scales automatically
     </View>
 
     <View style={styles.rowHeader}>
-      <Text style={styles.bodySmStrong}> Step 2: Formulation Ingredients:</Text>
+      <Text style={styles.bodyStrong}> Step 2: Formulation Ingredients:</Text>
       <View style={styles.totalChip}>
 <Text style={styles.captionPrimary}>
   Total: {formatNumber(totalFormulaQty, { minDecimals: 3, maxDecimals: 3 })} {formulaStd.unit}

@@ -21,7 +21,7 @@ export const createAccountingStyles = (colors: typeof LightColors) => StyleSheet
   cardHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, marginBottom: Spacing.lg },
 
   cellWrap: { flex: 1, paddingVertical: Spacing.md, justifyContent: 'center' },
-  cellStrong: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  cellStrong: { ...Typography.body, color: colors.text.primary, ...Semibold },
   cellCode: { ...Typography.caption, color: colors.text.muted },
 
   totalRow: {
@@ -33,8 +33,8 @@ export const createAccountingStyles = (colors: typeof LightColors) => StyleSheet
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
-  totalLabel: { flex: 1, ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  totalValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  totalLabel: { flex: 1, ...Typography.body, ...Semibold, color: colors.text.primary },
+  totalValue: { ...Typography.body, ...Semibold, color: colors.text.primary },
 
   lineRow: {
     flexDirection: 'row',
@@ -45,9 +45,9 @@ export const createAccountingStyles = (colors: typeof LightColors) => StyleSheet
     borderBottomColor: colors.border,
   },
   lineRowLast: { borderBottomWidth: 0 },
-  lineName: { flex: 1, ...Typography.bodySm, color: colors.text.primary },
+  lineName: { flex: 1, ...Typography.body, color: colors.text.primary },
   lineCode: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
-  lineAmount: { ...Typography.bodySm, color: colors.text.primary },
+  lineAmount: { ...Typography.body, color: colors.text.primary },
 
   tableHead: {
     flexDirection: 'row',

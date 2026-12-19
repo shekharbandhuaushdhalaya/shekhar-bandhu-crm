@@ -187,7 +187,7 @@ export default function MrDoctorDetail() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  detailText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
+  detailText: { ...Typography.body, color: colors.text.secondary, flex: 1 },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
     summaryValue: { ...Typography.h3, color: colors.text.primary },
   summaryLabel: { ...Typography.caption, color: colors.text.secondary },
@@ -201,7 +201,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.xs,
   },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
-    callDate: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+    callDate: { ...Typography.body, ...Semibold, color: colors.text.primary },
   meta: { ...Typography.caption, color: colors.text.secondary },
   notes: { ...Typography.caption, color: colors.text.secondary },
  orderTag: { ...NumericText, ...Typography.caption, color: colors.success },

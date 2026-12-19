@@ -306,7 +306,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
                     accessibilityLabel="Retry supplier procurement history"
                     style={styles.outlineChip}
                   >
-                    <Text style={styles.bodySmPrimaryAccent}>Retry procurement history</Text>
+                    <Text style={styles.bodyPrimaryAccent}>Retry procurement history</Text>
                   </TouchableOpacity>
                 </View>
               ) : supplierActivity.length === 0 ? (

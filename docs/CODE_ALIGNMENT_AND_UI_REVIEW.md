@@ -3184,18 +3184,24 @@ reached from the other direction.
 
 ### What this pass did not do
 
-The type scale still offers nine sizes. `body` was 14/21 against `bodySm` at 13/19 — a one-pixel
-distinction that costs a decision per screen. It has since been collapsed; see the next section for
-what that took and what it broke.
+The type scale still offered nine sizes. `body` was 14/21 against `bodySm` at 13/19 — a one-pixel
+distinction that costs a decision per screen. Both have since been collapsed into one `body` role; see
+the next section for what that took and what it broke.
 
-## 2026-12-10 (type pass) — `bodySm` now carries `body`'s metrics
+## 2026-12-10 (type pass) — one `body` role, and the columns that outgrew it
 
-`Typography.bodySm` was `13/19`; it is now `14/21`, identical to `body`. The name stays only until its
-call sites move, and the comment in `constants/theme.ts` says so. Nothing else in the scale moved.
+`Typography.bodySm` was `13/19` against `body` at `14/21`. It now has `body`'s metrics and then the name
+itself is gone: 576 references moved to `Typography.body`, and the scale is eight roles. The same
+treatment went through `commonStyles`: `bodySmSemibold`, `bodySmStrongSpaced`, `bodySmColorDangerFill`,
+`bodySmPrimary`, `bodySmSecondary` and `bodySmStrong` lost the `Sm`, and three of them turned out to be
+byte-identical to a neighbour (`bodySmStrong` was `bodyStrong`, `bodySmSemibold` was `balanceText`,
+`bodySmSecondary` was an unreferenced `profileCompany`), so the duplicates were deleted rather than
+renamed. Screen-local keys named `bodySm*` moved with them, which is what keeps `useStyles` from
+carrying two names for one body.
 
 The reason is the one in the section above: a size one point below another is not a choice a screen
-author can make correctly, and 575 references were making it. `DataTable.cellText`, `DetailTable.cellText`
-and `commonStyles.ledgerCell` all read `bodySm`, so this is the table body text across the whole app.
+author can make correctly, and 576 references were making it. `DataTable.cellText`, `DetailTable.cellText`
+and `commonStyles.ledgerCell` all read that role, so this is the table body text across the whole app.
 
 **Verified in a browser, not by reading the token.** `npm run build` produces a static export; serving
 it locally renders the login screen and the two public verification screens at the real fonts. For the
@@ -3228,6 +3234,6 @@ where the extra point redistributes instead of clipping. 133 fixed-width columns
 carry money and dates are at the floor now, and the ones that carry names were always truncating.
 
 **Guarded.** `tests/typographyScale.test.cjs` parses the scale and fails if any two roles sit one point
-apart, if `bodySm` ever drifts from `body`, or if a role's line height drops below its size. The next
+apart, if a second role starts with `body`, or if a role's line height drops below its size. The next
 size that wants to be one point below another has to argue for it.
 

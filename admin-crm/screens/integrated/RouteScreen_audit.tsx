@@ -143,13 +143,13 @@ export default function AuditLogsScreen() {
       title: 'Timestamp',
       flex: 1.5,
       render: (item) => {
-        if (!item.createdAt) return <View style={styles.cellCenterTight}><Text style={styles.bodySmSecondary}>—</Text></View>;
+        if (!item.createdAt) return <View style={styles.cellCenterTight}><Text style={styles.bodySecondary}>—</Text></View>;
         const dateObj = new Date(item.createdAt);
         const dateStr = formatDate(dateObj, 'dayNumeric');
         const timeStr = formatDate(dateObj, 'time');
         return (
           <View style={styles.cellCenterTight}>
-            <Text style={styles.bodySmSecondary}>{dateStr} {timeStr}</Text>
+            <Text style={styles.bodySecondary}>{dateStr} {timeStr}</Text>
           </View>
         );
       }
@@ -190,7 +190,7 @@ export default function AuditLogsScreen() {
       flex: 4,
       render: (item) => (
         <View style={styles.cellCenterTight}>
-          <Text style={styles.bodySmPrimary}>{item.description}</Text>
+          <Text style={styles.bodyPrimary}>{item.description}</Text>
         </View>
       )
     },
@@ -345,7 +345,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border,
   },
   title: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
+  subtitle: { ...Typography.body, color: colors.text.secondary, marginTop: Spacing.xs },
   deniedContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -367,7 +367,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     })
   },
   deniedTitle: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  deniedText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
+  deniedText: { ...Typography.body, color: colors.text.secondary, textAlign: 'center' },
   searchBar: {
     flexDirection: 'row',
     padding: Spacing.xxl,
@@ -383,7 +383,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
   },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, height: 40, color: colors.text.primary },
+  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 40, color: colors.text.primary },
   searchBtn: {
     backgroundColor: colors.primary,
     borderRadius: Radius.md,
@@ -391,8 +391,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  searchBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
-  dateInput: { ...Typography.bodySm, width: 110, height: 40, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md },
+  searchBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
+  dateInput: { ...Typography.body, width: 110, height: 40, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -434,10 +434,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     alignItems: 'center',
   },
-  cell: { ...Typography.bodySm, color: colors.text.primary },
-  logUser: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  cell: { ...Typography.body, color: colors.text.primary },
+  logUser: { ...Typography.body, ...Semibold, color: colors.text.primary },
   logEmail: { ...Typography.caption, color: colors.text.secondary },
- logIp: { ...Typography.bodySm, color: colors.text.secondary },
+ logIp: { ...Typography.body, color: colors.text.secondary },
   actionBadge: {
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.sm,
@@ -459,7 +459,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
   },
   logCardTime: { ...Typography.caption, color: colors.text.secondary },
-  logCardDesc: { ...Typography.bodySm, color: colors.text.primary },
+  logCardDesc: { ...Typography.body, color: colors.text.primary },
   logCardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -491,8 +491,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
     opacity: 0.5,
   },
-  pagerText: { ...Typography.bodySm, ...Semibold, color: colors.primary },
-  pageLabel: { ...Typography.bodySm, color: colors.text.secondary },
+  pagerText: { ...Typography.body, ...Semibold, color: colors.primary },
+  pageLabel: { ...Typography.body, color: colors.text.secondary },
   modalScroll: {
     padding: Spacing.xxl,
   },
@@ -504,8 +504,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.xl,
   },
-  detailLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, width: 120 },
-  detailVal: { ...Typography.bodySm, flex: 1, color: colors.text.primary, textAlign: 'right' },
+  detailLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary, width: 120 },
+  detailVal: { ...Typography.body, flex: 1, color: colors.text.primary, textAlign: 'right' },
   jsonContainer: {
     marginTop: Spacing.xl,
   },
@@ -517,7 +517,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
     padding: Spacing.lg,
   },
-  jsonText: { ...Typography.bodySm, color: colors.text.primary },
+  jsonText: { ...Typography.body, color: colors.text.primary },
           ipCell: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-end' },
  detailLink: { ...Typography.eyebrow, color: colors.primary, marginTop: Spacing.xs },
     paddingMd: { padding: Spacing.lg },

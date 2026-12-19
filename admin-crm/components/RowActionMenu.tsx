@@ -91,6 +91,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, minHeight: 48, paddingHorizontal: Spacing.xl },
   rowDivided: { borderTopWidth: 1, borderTopColor: colors.border },
   labels: { flex: 1, gap: 2 },
-  label: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  label: { ...Typography.body, ...Semibold, color: colors.text.primary },
   hint: { ...Typography.caption, color: colors.text.muted },
 });

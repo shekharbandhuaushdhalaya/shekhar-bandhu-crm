@@ -42,7 +42,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
   const prodMatch = products.find(p => p._id === item.productId);
   const minReorderVal = prodMatch ? (prodMatch.minReorder || 0) : 0;
   const isLowStock = minReorderVal > 0 ? item.totalBoxes <= minReorderVal : item.totalBoxes <= 0;
-  const stockQtyText = { ...Typography.bodySm, ...Semibold };
+  const stockQtyText = { ...Typography.body, ...Semibold };
   const warehouseQtyText = { ...Typography.eyebrow, color: colors.text.primary };
 
   if (width < 768) {
@@ -57,7 +57,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
         >
           <View style={styles.rowMobileTop}>
             <View style={styles.rowMobileName}>
-              <Text style={styles.bodySmStrong}>{getDisplayName(item)}</Text>
+              <Text style={styles.bodyStrong}>{getDisplayName(item)}</Text>
               <Text style={styles.rowHsn}>HSN: {item.hsnCode}</Text>
             </View>
             <Ionicons
@@ -147,7 +147,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
         </DetailCell>
 
         <DetailCell style={styles.cellProduct}>
-          <Text style={styles.bodySmStrong}>{getDisplayName(item)}</Text>
+          <Text style={styles.bodyStrong}>{getDisplayName(item)}</Text>
           <View style={styles.productMetaRow}>
             <Text style={styles.rowHsnInline}>HSN: {item.hsnCode}</Text>
             {isLowStock && (

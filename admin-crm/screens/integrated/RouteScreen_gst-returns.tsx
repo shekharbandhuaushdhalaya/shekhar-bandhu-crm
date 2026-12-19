@@ -318,7 +318,7 @@ function GstReturnsPage() {
       >
         <View style={styles.modalBody}>
           <View style={styles.noticeBox}>
-            <Text style={styles.bodySmStrong}>Evidence only — no portal submission or verification</Text>
+            <Text style={styles.bodyStrong}>Evidence only — no portal submission or verification</Text>
             <Text style={styles.noticeText}>Complete the return on the GST portal first. Then record the ARN and attach the portal acknowledgement. This CRM stores the operator's evidence and cannot confirm that the portal accepted the return.</Text>
           </View>
           <Text style={styles.modalLabel}>Period</Text>
@@ -391,11 +391,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.xs,
   },
   queueHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: Spacing.sm, marginBottom: Spacing.xs },
-  queueTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  queueTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   queueMeta: { ...Typography.caption, color: colors.text.muted },
   queueRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 44 },
   queueDot: { width: 8, height: 8, borderRadius: Radius.sm },
-  queuePeriod: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, width: 110 },
+  queuePeriod: { ...Typography.body, color: colors.text.primary, ...Semibold, width: 110 },
   queueReturn: { ...Typography.caption, color: colors.text.secondary, width: 64 },
  queueStatus: { ...Typography.caption, flex: 1 },
   queueFootnote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
@@ -406,7 +406,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
-  tableCell: { ...Typography.bodySm, color: colors.text.primary },
+  tableCell: { ...Typography.body, color: colors.text.primary },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
   scroll: { flex: 1 },
   scrollContent: { padding: Spacing.xxl },
@@ -418,14 +418,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   exportRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.xxl, flexWrap: 'wrap' },
   exportBtnPrimary: { borderColor: colors.primary },
   exportBtnSuccess: { borderColor: colors.success },
-  exportBtnTextPrimary: { ...Typography.bodySm, ...Semibold, color: colors.primary },
-  exportBtnTextSuccess: { ...Typography.bodySm, ...Semibold, color: colors.success },
+  exportBtnTextPrimary: { ...Typography.body, ...Semibold, color: colors.primary },
+  exportBtnTextSuccess: { ...Typography.body, ...Semibold, color: colors.success },
   statusCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, marginBottom: Spacing.xxl, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.md },
   statusMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   statusIcon: { width: 36, height: 36, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' },
   statusIconMuted: { backgroundColor: colors.border },
   statusBody: { flex: 1 },
-  statusTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  statusTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   statusMeta: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
  statusWarning: { ...Typography.caption, color: colors.warning, marginTop: 3 },
   receiptChip: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
@@ -438,12 +438,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     noticeText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
  modalLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   modalPeriod: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
-  fieldLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
-  modalInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.md, color: colors.text.primary },
+  fieldLabel: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
+  modalInput: { ...Typography.body, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.md, color: colors.text.primary },
   receiptRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
-  receiptName: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, flex: 1 },
+  receiptName: { ...Typography.body, color: colors.text.primary, ...Semibold, flex: 1 },
   attachBtn: { height: 45, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.lg },
-  attachBtnText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
+  attachBtnText: { ...Typography.body, color: colors.primary, ...Semibold },
   exportBtn: {
     flexDirection: 'row',
     alignItems: 'center',

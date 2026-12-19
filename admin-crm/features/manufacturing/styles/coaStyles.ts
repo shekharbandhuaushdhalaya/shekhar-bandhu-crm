@@ -19,7 +19,7 @@ export const createCoaStyles = (colors: typeof LightColors) => StyleSheet.create
    coaBadgeTextPrimary: { color: colors.primary },
    coaBadgeTextSuccess: { color: colors.success },
    coaBadgeTextNeutral: { color: colors.text.secondary },
-   coaDocTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginTop: Spacing.md, textAlign: 'center' },
+   coaDocTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginTop: Spacing.md, textAlign: 'center' },
    coaReportNo: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
 
    coaSection: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' },
@@ -33,8 +33,8 @@ export const createCoaStyles = (colors: typeof LightColors) => StyleSheet.create
    coaPillText: { ...Typography.eyebrow, color: colors.onPrimary },
 
    coaMetaRow: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm },
-   coaMetaLabel: { ...Typography.bodySm, color: colors.text.secondary, flexShrink: 1 },
-   coaMetaValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, textAlign: 'right', flexShrink: 1 },
+   coaMetaLabel: { ...Typography.body, color: colors.text.secondary, flexShrink: 1 },
+   coaMetaValue: { ...Typography.body, ...Semibold, color: colors.text.primary, textAlign: 'right', flexShrink: 1 },
 
    coaTestRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border, gap: Spacing.md },
    coaTestRowLast: { borderBottomWidth: 0 },
@@ -43,7 +43,7 @@ export const createCoaStyles = (colors: typeof LightColors) => StyleSheet.create
   coaTestResult: { ...Typography.caption, flex: 1, color: colors.success, textAlign: 'right' },
 
    coaVerdict: { padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.success, alignItems: 'center', gap: 3 },
-   coaVerdictText: { ...Typography.bodySm, ...Semibold, color: colors.success, textAlign: 'center' },
+   coaVerdictText: { ...Typography.body, ...Semibold, color: colors.success, textAlign: 'center' },
    coaVerdictNote: { ...Typography.eyebrow, color: colors.text.secondary, textAlign: 'center' },
 
    coaSigLabel: { ...Typography.caption, color: colors.text.secondary, flexShrink: 1 },

@@ -220,7 +220,7 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodyStackSm: { gap: Spacing.sm },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
-  error: { ...Typography.bodySm, color: colors.danger },
+  error: { ...Typography.body, color: colors.danger },
  fieldLabel: { ...Typography.caption, color: colors.text.secondary },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },

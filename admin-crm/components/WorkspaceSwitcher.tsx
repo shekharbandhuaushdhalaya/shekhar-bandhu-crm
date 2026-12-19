@@ -132,7 +132,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
   },
   panelItemActive: { backgroundColor: colors.primaryLight },
-  panelItemText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
+  panelItemText: { ...Typography.body, color: colors.text.secondary, flex: 1 },
   panelItemTextActive: { color: colors.text.primary, ...Semibold },
   maxHeight420: { maxHeight: 420 }
 });

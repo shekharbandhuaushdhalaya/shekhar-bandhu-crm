@@ -107,11 +107,11 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   label: {
-    ...Typography.bodySm,
+    ...Typography.body,
     ...Semibold,
   },
   asterisk: {
-    ...Typography.bodySm,
+    ...Typography.body,
     ...Semibold,
     marginLeft: 2,
   },

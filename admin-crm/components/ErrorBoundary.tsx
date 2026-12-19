@@ -74,7 +74,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.xxl, backgroundColor: colors.bg.primary, gap: Spacing.md
   },
   title: { ...Typography.h2, ...Semibold, color: colors.text.primary },
-  message: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', maxWidth: 300 },
+  message: { ...Typography.body, color: colors.text.secondary, textAlign: 'center', maxWidth: 300 },
   button: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: colors.primary, paddingHorizontal: Spacing.xl, paddingVertical: Spacing.md,

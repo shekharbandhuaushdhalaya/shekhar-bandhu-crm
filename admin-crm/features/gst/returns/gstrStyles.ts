@@ -4,7 +4,7 @@ import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '.
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cellWrap: { flex: 1, paddingVertical: Spacing.md, justifyContent: 'center' },
   cellEnd: { alignItems: 'flex-end' },
-  tableCellStrong: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  tableCellStrong: { ...Typography.body, color: colors.text.primary, ...Semibold },
   statRow: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', marginBottom: Spacing.xxl },
   summaryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl },
   blockSpacer: { marginBottom: Spacing.xxl },
@@ -25,8 +25,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   netBoxPositive: { backgroundColor: colors.bg.secondary, borderColor: colors.warning },
   netBoxNegative: { backgroundColor: colors.bg.secondary, borderColor: colors.success },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  infoLabel: { ...Typography.bodySm, color: colors.text.secondary },
-  infoValue: { color: colors.text.primary, ...Semibold, fontSize: Typography.bodySm.fontSize },
+  infoLabel: { ...Typography.body, color: colors.text.secondary },
+  infoValue: { color: colors.text.primary, ...Semibold, fontSize: Typography.body.fontSize },
   infoValueBold: { color: colors.text.primary, ...Semibold, fontSize: Typography.body.fontSize },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
 });

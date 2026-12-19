@@ -548,7 +548,7 @@ const RULES = {
   // roles; writing 13 or 15 because a role was nearly right is how six sizes became
   // eleven. `ad-hoc-metric-size` already covers 24 and above.
   'raw-font-size': {
-    message: 'Spread a role from Typography (display, h1, h2, h3, body, bodySm, caption, eyebrow) instead of writing fontSize.',
+    message: 'Spread a role from Typography (display, metric, h1, h2, h3, body, caption, eyebrow) instead of writing fontSize.',
     count: (t, file) => (file.endsWith('constants/theme.ts') ? 0 : (t.match(/fontSize:\s*\d+/g) || []).length),
     skip: f => f.endsWith('constants/theme.ts'),
   },

@@ -47,7 +47,7 @@ export const createRbacStyles = (colors: typeof LightColors) =>
     userName: { ...Typography.body, ...Semibold, color: colors.text.primary },
     roleBadge: { borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: 1.5 },
     roleBadgeText: { ...Typography.eyebrow },
-    userEmail: { ...Typography.bodySm, color: colors.text.secondary },
+    userEmail: { ...Typography.body, color: colors.text.secondary },
     actionsCol: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.xl },
     roleGroup: { flexDirection: 'row', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', flexWrap: 'wrap' },
     roleOptionBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: 'rgba(0,0,0,0.01)' },
@@ -56,7 +56,7 @@ export const createRbacStyles = (colors: typeof LightColors) =>
     cashToggleLabel: { ...Typography.caption, color: colors.text.secondary },
     deleteBtn: { padding: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.125) },
     rowOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.6)', justifyContent: 'center', alignItems: 'center', borderRadius: Radius.md },
-    emptyText: { ...Typography.bodySm, color: colors.text.muted, ...Semibold },
+    emptyText: { ...Typography.body, color: colors.text.muted, ...Semibold },
     helpText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: -12, marginBottom: Spacing.lg },
 
     // --- Permission Styles ---
@@ -65,7 +65,7 @@ export const createRbacStyles = (colors: typeof LightColors) =>
       flexDirection: 'column', alignItems: 'flex-start', paddingVertical: Spacing.lg, paddingHorizontal: Spacing.lg, 
       borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, 
       minWidth: 140, ...Shadows.card, },
-    roleSelectorText: { ...Typography.bodySm, ...Semibold, marginBottom: Spacing.xs },
+    roleSelectorText: { ...Typography.body, ...Semibold, marginBottom: Spacing.xs },
     roleSelectorCount: { ...Typography.caption },
     
     // --- Table Permission Styles ---
@@ -73,25 +73,25 @@ export const createRbacStyles = (colors: typeof LightColors) =>
     tableHeaderRow: { flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
     thText: { ...Typography.caption, color: colors.text.secondary },
     tableRow: { flexDirection: 'row', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.primary },
-    tdResourceLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, textTransform: 'capitalize', marginBottom: Spacing.xs },
+    tdResourceLabel: { ...Typography.body, ...Semibold, color: colors.text.primary, textTransform: 'capitalize', marginBottom: Spacing.xs },
  tdCount: { ...Typography.eyebrow, color: colors.text.muted },
     tdCheckboxBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minWidth: 70, paddingVertical: Spacing.xs },
-    tdActionText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, textTransform: 'capitalize' },
+    tdActionText: { ...Typography.body, ...Semibold, color: colors.text.secondary, textTransform: 'capitalize' },
     
 
     // --- Modal Styles ---
     modalForm: { padding: Spacing.xxl },
     inputLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
-    input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.lg },
+    input: { ...Typography.body, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.lg },
     modalRoleGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginBottom: Spacing.xl },
     modalRoleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, borderWidth: 1.5, borderColor: colors.border, borderRadius: Radius.md, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg },
     modalRoleText: { ...Typography.eyebrow, color: colors.text.secondary },
     radioDot: { width: 8, height: 8, borderRadius: Radius.sm, backgroundColor: 'rgba(0,0,0,0.1)' },
     modalCashAccessRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
-    modalCashLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
+    modalCashLabel: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
     modalCashDesc: { ...Typography.caption, color: colors.text.muted },
     errorAlert: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), borderRadius: Radius.md, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, padding: Spacing.md },
-    errorAlertText: { ...Typography.bodySm, color: colors.danger, ...Semibold, flex: 1 },
+    errorAlertText: { ...Typography.body, color: colors.danger, ...Semibold, flex: 1 },
   directoryCardHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
   permHint: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.md },
   roleActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },

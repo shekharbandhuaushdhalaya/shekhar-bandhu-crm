@@ -4,7 +4,7 @@ import { Spacing, Typography, Radius, LightColors, ControlHeight, withAlpha, Sem
 export const createStockTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodyStack: { gap: Spacing.lg },
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingLabel: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.md, ...Semibold },
+  loadingLabel: { ...Typography.body, color: colors.text.secondary, marginTop: Spacing.md, ...Semibold },
 
   frameBanner: {
     backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.063),
@@ -39,8 +39,8 @@ export const createStockTraceStyles = (colors: typeof LightColors) => StyleSheet
     gap: Spacing.sm,
     height: ControlHeight.buttonSm,
   },
-  searchInput: { ...Typography.bodySm, flex: 1, color: colors.text.primary, padding: 0 },
+  searchInput: { ...Typography.body, flex: 1, color: colors.text.primary, padding: 0 },
 
   noRecords: { alignItems: 'center', padding: Spacing.xl },
-  noRecordsText: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
+  noRecordsText: { ...Typography.body, color: colors.text.muted, marginTop: Spacing.sm },
 });

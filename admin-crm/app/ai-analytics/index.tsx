@@ -161,7 +161,7 @@ export default function AiAnalyticsPage() {
 
       {canViewForecastBacktest ? (
         <View style={styles.summaryCard}>
-          <Text style={styles.bodySmStrong}>Demand forecast backtest</Text>
+          <Text style={styles.bodyStrong}>Demand forecast backtest</Text>
           <Text style={styles.captionColorMutedMarginTop3}>Three rolling, held-out completed months; historical forecasts are compared with actual sales in boxes.</Text>
           {forecastBacktestLoading ? (
             <ActivityIndicator style={styles.inlineSpinner} color={colors.primary} />
@@ -169,10 +169,10 @@ export default function AiAnalyticsPage() {
             <Text style={styles.backtestErrorText}>{forecastBacktestError}</Text>
           ) : forecastBacktest?.metrics ? (
             <View style={styles.backtestMetricsRow}>
-              <View><Text style={styles.eyebrowMuted}>MAE</Text><Text style={styles.bodySmStrong}>{forecastBacktest.metrics.maeBoxes ?? '—'} boxes</Text></View>
-              <View><Text style={styles.eyebrowMuted}>WAPE</Text><Text style={styles.bodySmStrong}>{forecastBacktest.metrics.wapePercent == null ? '—' : `${forecastBacktest.metrics.wapePercent}%`}</Text></View>
-              <View><Text style={styles.eyebrowMuted}>MAPE</Text><Text style={styles.bodySmStrong}>{forecastBacktest.metrics.mapePercent == null ? '—' : `${forecastBacktest.metrics.mapePercent}%`}</Text></View>
-              <View><Text style={styles.eyebrowMuted}>Samples</Text><Text style={styles.bodySmStrong}>{forecastBacktest.metrics.evaluatedProductMonths}</Text></View>
+              <View><Text style={styles.eyebrowMuted}>MAE</Text><Text style={styles.bodyStrong}>{forecastBacktest.metrics.maeBoxes ?? '—'} boxes</Text></View>
+              <View><Text style={styles.eyebrowMuted}>WAPE</Text><Text style={styles.bodyStrong}>{forecastBacktest.metrics.wapePercent == null ? '—' : `${forecastBacktest.metrics.wapePercent}%`}</Text></View>
+              <View><Text style={styles.eyebrowMuted}>MAPE</Text><Text style={styles.bodyStrong}>{forecastBacktest.metrics.mapePercent == null ? '—' : `${forecastBacktest.metrics.mapePercent}%`}</Text></View>
+              <View><Text style={styles.eyebrowMuted}>Samples</Text><Text style={styles.bodyStrong}>{forecastBacktest.metrics.evaluatedProductMonths}</Text></View>
             </View>
           ) : (
             <Text style={styles.backtestEmptyText}>No eligible historical product-months are available yet.</Text>
@@ -233,7 +233,7 @@ export default function AiAnalyticsPage() {
         {loading && (
           <View style={[styles.msgBubble, styles.aiBubble, { flexDirection: 'row', alignItems: 'center', gap: Spacing.md }]}>
             <ActivityIndicator size="small" color={colors.primary} />
-            <Text style={styles.bodySmColorMutedFontStyleItalic}>
+            <Text style={styles.bodyColorMutedFontStyleItalic}>
               बिक्री, जीएसटी एवं डेटाबेस का विश्लेषण किया जा रहा है...
             </Text>
           </View>
@@ -286,31 +286,31 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   headerSubtitle: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   keyConfigBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
-  keyConfigBtnText: { ...Typography.bodySm, ...Semibold, color: colors.primary },
+  keyConfigBtnText: { ...Typography.body, ...Semibold, color: colors.primary },
 
   keyCard: { margin: Spacing.xxl, padding: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   keyCardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  keyCardSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
-  keyInput: { ...Typography.bodySm, flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
+  keyCardSubtitle: { ...Typography.body, color: colors.text.muted, marginTop: Spacing.xs },
+  keyInput: { ...Typography.body, flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
   keySaveBtn: { paddingHorizontal: Spacing.lg, minHeight: 44, backgroundColor: colors.primary, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center' },
-  keySaveBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
+  keySaveBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
 
   metricDictionaryToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
  metricDictionaryToggleText: { ...Typography.caption, color: colors.primary },
   metricDictionaryCard: { marginTop: Spacing.sm, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: Spacing.md },
  metricDictionaryVersion: { ...Typography.caption, color: colors.text.muted },
   metricDefinition: { paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, gap: Spacing.xs },
-  metricDefinitionTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  metricDefinitionTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
   metricDefinitionText: { ...Typography.caption, color: colors.text.secondary },
   metricDefinitionNote: { ...Typography.caption, color: colors.text.muted },
   promptChip: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
-  promptChipText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
+  promptChipText: { ...Typography.body, ...Semibold, color: colors.text.secondary },
 
   msgBubble: { maxWidth: '85%', padding: Spacing.lg, borderRadius: Radius.md },
   userBubble: { alignSelf: 'flex-end', backgroundColor: colors.primary, borderBottomRightRadius: 2 },
   aiBubble: { alignSelf: 'flex-start', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderBottomLeftRadius: 2 },
   msgSender: { ...Typography.caption },
-  msgText: { ...Typography.bodySm },
+  msgText: { ...Typography.body },
   
   dataContainer: { marginTop: Spacing.md, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: withAlpha(colors.border, 0.376) },
   dataTitle: { ...Typography.caption, color: colors.primary, marginBottom: Spacing.xs },
@@ -329,5 +329,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   evaluationMonthsText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   quickPromptsSection: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, marginBottom: Spacing.xs },
     quickPromptRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
-  bodySmColorMutedFontStyleItalic: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic' }
+  bodyColorMutedFontStyleItalic: { ...Typography.body, color: colors.text.muted, fontStyle: 'italic' }
 });

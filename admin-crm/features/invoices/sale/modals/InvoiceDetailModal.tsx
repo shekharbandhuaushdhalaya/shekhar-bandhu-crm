@@ -169,23 +169,23 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           <View style={styles.totalsBlock}>
             {(invoice.totalMrp || 0) > 0 && (
               <View style={styles.totalRow}>
-                <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.muted }]}>Total item MRP</Text>
-                <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.muted }]}>
+                <Text style={[styles.itemNameText, { ...Typography.body, color: colors.text.muted }]}>Total item MRP</Text>
+                <Text style={[styles.itemQtyText, { ...Typography.body, color: colors.text.muted }]}>
                   <Money value={(invoice.totalMrp || 0)} />
                 </Text>
               </View>
             )}
             {(invoice.totalDiscount || 0) > 0 && (
               <View style={styles.totalRowCentered}>
-                <Text style={[styles.itemNameText, { ...Typography.bodySm, ...Semibold, color: colors.success }]}>Total discount saved</Text>
-                <Text style={[styles.itemQtyText, { ...Typography.bodySm, ...Semibold, color: colors.success }]}>
+                <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold, color: colors.success }]}>Total discount saved</Text>
+                <Text style={[styles.itemQtyText, { ...Typography.body, ...Semibold, color: colors.success }]}>
                   - <Money value={(invoice.totalDiscount || 0)} />
                 </Text>
               </View>
             )}
             <View style={styles.totalRow}>
-              <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Taxable base amount</Text>
-              <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
+              <Text style={[styles.itemNameText, { ...Typography.body, color: colors.text.secondary }]}>Taxable base amount</Text>
+              <Text style={[styles.itemQtyText, { ...Typography.body, color: colors.text.secondary }]}>
                 <Money value={(invoice.baseAmount || 0)} />
               </Text>
             </View>

@@ -79,7 +79,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexWrap: 'wrap',
   },
   breadcrumbText: {
-    ...Typography.bodySm,
+    ...Typography.body,
     color: colors.text.muted,
   },
   breadcrumbActive: {
@@ -93,7 +93,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     letterSpacing: -0.5,
   },
   subtitle: {
-    ...Typography.bodySm,
+    ...Typography.body,
     color: colors.text.secondary,
     marginTop: Spacing.xs,
   },

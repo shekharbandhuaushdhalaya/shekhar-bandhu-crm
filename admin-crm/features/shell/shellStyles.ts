@@ -19,7 +19,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.warning,
   },
   offlineBannerText: {
-    ...Typography.bodySm,
+    ...Typography.body,
     color: colors.text.primary,
     ...Semibold,
     flex: 1,
@@ -107,7 +107,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerUserInfo: {
     justifyContent: 'center',
   },
-  headerUserName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
+  headerUserName: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
   roleText: { ...Typography.caption },
   // A labelled trigger rather than a bare glyph: the palette is the fastest way through
   // 52 pages, so it has to look like the front door it is.
@@ -125,7 +125,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   searchTriggerText: {
     flex: 1,
-    ...Typography.bodySm,
+    ...Typography.body,
     color: colors.text.muted,
   },
   searchKeycap: {

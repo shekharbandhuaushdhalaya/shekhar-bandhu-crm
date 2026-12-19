@@ -308,7 +308,7 @@ function MainLayout() {
           >
             <Image source={require('../assets/logo.png')} style={styles.brandLogo} resizeMode="contain" />
             <View style={styles.colCenter}>
-              <Text style={styles.bodySmStrong}>SHEKHAR BANDHU</Text>
+              <Text style={styles.bodyStrong}>SHEKHAR BANDHU</Text>
               <Text style={styles.brandWordmark}>AUSHADHALAYA</Text>
             </View>
           </TouchableOpacity>

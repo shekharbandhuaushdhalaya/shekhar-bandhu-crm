@@ -321,7 +321,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
       {/* Totals Summary */}
       {totalBase > 0 && (
         <View style={styles.gstCalculationPreview}>
-          <Text style={styles.bodySmStrongSpaced}>Invoice Summary:</Text>
+          <Text style={styles.bodyStrongSpaced}>Invoice Summary:</Text>
           <InvoiceTotals
             rows={[
               { label: 'Items base total', value: itemsBaseTotal },

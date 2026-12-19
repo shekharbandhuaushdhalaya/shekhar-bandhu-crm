@@ -52,6 +52,6 @@ export function WorkspaceButton({ label, icon, onPress, variant = 'primary', siz
       opacity: disabled ? 0.5 : 1,
     }, style]}>
     {loading ? <ActivityIndicator color={foreground} size="small" /> : icon ? <Ionicons name={icon} size={scale.icon} color={foreground} /> : null}
-    {label ? <AppText style={[Typography.bodySm, { color: foreground, ...Semibold }, labelStyle]}>{label}</AppText> : null}
+    {label ? <AppText style={[Typography.body, { color: foreground, ...Semibold }, labelStyle]}>{label}</AppText> : null}
   </PressableOpacity>;
 }

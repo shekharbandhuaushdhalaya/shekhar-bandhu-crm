@@ -44,7 +44,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
         <View style={styles.heroFilterBar}>
           <View style={styles.rowCenterTight}>
             <Ionicons name="calendar-outline" size={16} color={colors.primary} />
-            <Text style={styles.bodySmStrong}>Performance Window:</Text>
+            <Text style={styles.bodyStrong}>Performance Window:</Text>
           </View>
           <FilterChipGroup
             options={DATE_RANGE_OPTIONS}

@@ -128,7 +128,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  countText: { ...Typography.bodySm, ...Semibold },
+  countText: { ...Typography.body, ...Semibold },
   fill: { flex: 1 },
   card: {
     padding: Spacing.lg,
@@ -149,7 +149,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   avatarText: { ...Typography.body, ...Semibold, color: colors.text.primary },
   cardText: { flex: 1, minWidth: 0 },
-  cardName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  cardName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   cardCompany: { ...Typography.caption, color: colors.text.secondary },
   dealRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm },
     cardActions: { flexDirection: 'row', justifyContent: 'space-between' },

@@ -254,7 +254,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
     marginBottom: Spacing.lg,
   },
-  filterChipText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  filterChipText: { ...Typography.body, color: colors.text.primary, ...Semibold },
   filterChipClear: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, minHeight: 44, paddingHorizontal: Spacing.sm },
  filterChipClearText: { ...Typography.caption, color: colors.text.secondary },
   container: {
@@ -332,8 +332,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: withAlpha(colors.border, 0.251)
   },
-  invoiceNo: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  invoiceOut: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  invoiceNo: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  invoiceOut: { ...Typography.body, ...Semibold, color: colors.text.primary },
   badge: {
     borderWidth: 1,
     borderRadius: Radius.sm,

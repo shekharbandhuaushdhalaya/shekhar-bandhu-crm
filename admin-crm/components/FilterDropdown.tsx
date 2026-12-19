@@ -98,7 +98,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
   },
-  triggerText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
+  triggerText: { ...Typography.body, ...Semibold, color: colors.text.secondary },
   panelScroll: { flexGrow: 0 },
   panel: {
     position: 'absolute',
@@ -122,6 +122,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border,
   },
   itemActive: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.031) },
-  itemText: { ...Typography.bodySm, color: colors.text.primary },
+  itemText: { ...Typography.body, color: colors.text.primary },
     itemMeta: { ...Typography.eyebrow, color: colors.text.muted },
 });

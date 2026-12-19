@@ -65,6 +65,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: Spacing.sm,
   },
-  message: { ...Typography.bodySm, flex: 1 },
-  action: { ...Typography.bodySm, ...Semibold },
+  message: { ...Typography.body, flex: 1 },
+  action: { ...Typography.body, ...Semibold },
 });

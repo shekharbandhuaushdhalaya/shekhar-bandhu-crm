@@ -114,7 +114,7 @@ export default function MRPPlanTab({
                     <View style={[styles.tableRow, idx % 2 === 1 && { backgroundColor: colors.bg.primary }]}>
                       {/* Raw Material Name & Details */}
                       <View style={styles.colWide}>
-                        <Text style={styles.bodySmStrong}>{item.rawMaterialName}</Text>
+                        <Text style={styles.bodyStrong}>{item.rawMaterialName}</Text>
                         <Text style={styles.mutedCaptionSpaced}>
                           Unit: {item.unit} • Category: {item.category || 'General'}
                         </Text>
@@ -145,7 +145,7 @@ export default function MRPPlanTab({
                       <View style={styles.colMediumRight}>
                         <StatusPill  label={<>
                             {formatNumber(item.suggestedPurchaseQty, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
-                          </>} textStyle={{ ...Typography.bodySm, ...Semibold, color: item.suggestedPurchaseQty > 0 ? colors.success : colors.text.muted }} />
+                          </>} textStyle={{ ...Typography.body, ...Semibold, color: item.suggestedPurchaseQty > 0 ? colors.success : colors.text.muted }} />
                       </View>
 
                       {/* Preferred Vendor */}
@@ -186,7 +186,7 @@ export default function MRPPlanTab({
                           <View key={pIdx} style={styles.drivenRow}>
                             <View style={styles.inlineRow}>
                               <Ionicons name="cube-outline" size={14} color={colors.primary} />
-                              <Text style={styles.bodySmStrong}>{p.productName}</Text>
+                              <Text style={styles.bodyStrong}>{p.productName}</Text>
                             </View>
                             <View style={styles.actionRow}>
                               <Text style={styles.captionSecondary}>

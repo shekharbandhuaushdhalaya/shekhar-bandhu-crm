@@ -381,7 +381,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     ...Shadows.header,
   },
-  saveAllBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
+  saveAllBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
 
   statsStrip: {
     flexDirection: 'row',
@@ -442,7 +442,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     minHeight: 64,
     gap: Spacing.sm,
   },
-  productName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  productName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   skuText: { ...Typography.eyebrow, color: colors.text.muted },
   catBadge: {
     borderRadius: Radius.sm,
@@ -450,12 +450,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: 1,
   },
   
-  numInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, ...Semibold, color: colors.text.primary, textAlign: 'center' },
+  numInput: { ...Typography.body, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, ...Semibold, color: colors.text.primary, textAlign: 'center' },
   discountActive: {
     borderColor: colors.warning,
     color: colors.warning,
   },
-  labelInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, color: colors.text.primary },
+  labelInput: { ...Typography.body, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, color: colors.text.primary },
   inputDisabled: {
     opacity: 0.5,
   },
@@ -480,7 +480,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: withAlpha(colors.warning, 0.251),
   },
-  readOnlyText: { ...Typography.bodySm, color: colors.warning, ...Semibold },
+  readOnlyText: { ...Typography.body, color: colors.warning, ...Semibold },
   planPriceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xs },
   stickyHeader: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs, marginHorizontal: Spacing.xxl },
   });

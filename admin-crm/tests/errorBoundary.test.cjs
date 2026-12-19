@@ -15,7 +15,7 @@ Module._load = function(request, parent, isMain) {
   if (request === './AppText') return { AppText: passthrough('AppText') };
   if (request === './../constants/theme' || request === '../constants/theme') {
     return {
-      Typography: { h2: {}, bodySm: {}, body: {} },
+      Typography: { h2: {}, body: {} },
       Radius: { sm: 6, md: 12, pill: 999 },
       Spacing: { xs: 4, sm: 8, md: 16, lg: 28, xl: 40 },
       LightColors: { bg: { primary: '#FAF9F7' }, text: { primary: '#1C1A18', secondary: '#5A544D' }, primary: '#A33D2E', danger: '#B3402F' },

@@ -74,7 +74,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               />
             ) : (
               <TextInput
-                style={styles.bodySmColorPrimaryMinWidth90}
+                style={styles.bodyColorPrimaryMinWidth90}
                 placeholder="YYYY-MM-DD"
                 value={startDate}
                 onChangeText={setStartDate}
@@ -92,7 +92,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               />
             ) : (
               <TextInput
-                style={styles.bodySmColorPrimaryMinWidth90}
+                style={styles.bodyColorPrimaryMinWidth90}
                 placeholder="YYYY-MM-DD"
                 value={endDate}
                 onChangeText={setEndDate}
@@ -101,7 +101,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
           </View>
           {(startDate || endDate) && (
             <TouchableOpacity onPress={() => { setStartDate(''); setEndDate(''); }} style={styles.metricChip}>
-              <Text style={styles.bodySmSecondary}>Clear</Text>
+              <Text style={styles.bodySecondary}>Clear</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -178,7 +178,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
                   accessibilityRole="button"
                   accessibilityLabel={`Show all ${ledger.length} ledger entries`}
                 >
-                  <Text style={styles.bodySmSecondary}>
+                  <Text style={styles.bodySecondary}>
                     Showing the newest {LEDGER_PAGE_SIZE} of {ledger.length} entries. Show all
                   </Text>
                 </TouchableOpacity>

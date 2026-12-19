@@ -54,10 +54,10 @@ export function InvoiceTotals({ rows, totalLabel, totalValue }: Props) {
 const styles = StyleSheet.create({
   container: { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.xs },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
- label: { ...Typography.bodySm },
- value: { ...Typography.bodySm },
+ label: { ...Typography.body },
+ value: { ...Typography.body },
   pill: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.sm },
   total: { borderTopWidth: 1, paddingTop: Spacing.xs, marginTop: Spacing.xs },
-  totalLabel: { ...Typography.bodySm, ...Semibold },
-  totalValue: { ...Typography.bodySm, ...Semibold },
+  totalLabel: { ...Typography.body, ...Semibold },
+  totalValue: { ...Typography.body, ...Semibold },
 });

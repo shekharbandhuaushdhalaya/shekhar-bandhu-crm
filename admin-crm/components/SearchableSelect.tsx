@@ -212,7 +212,7 @@ const createStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleShe
   badgeSuccessText: { color: colors.success },
   itemSubtext: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   emptyBox: { padding: Spacing.md },
-  emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' },
+  emptyText: { ...Typography.body, color: colors.text.muted, textAlign: 'center' },
   footer: { borderBottomWidth: 0, backgroundColor: colors.bg.secondary, borderTopWidth: 1, borderTopColor: colors.border },
   footerText: { ...Typography.body, ...Semibold, color: colors.primary, textAlign: 'center' },
 });

@@ -196,9 +196,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-    rowTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+    rowTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   rowMeta: { ...NumericText, ...Typography.caption, color: colors.text.secondary },
-  rowValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, fontVariant: ['tabular-nums'] },
+  rowValue: { ...Typography.body, ...Semibold, color: colors.text.primary, fontVariant: ['tabular-nums'] },
   action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.lg, minHeight: TOUCH_TARGET },
   actionDot: { width: 8, height: 8, borderRadius: Radius.sm },
 });
