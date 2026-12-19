@@ -125,6 +125,7 @@ export const createFormStyles = (colors: typeof LightColors) => StyleSheet.creat
      outlineBtnPrimary: { borderColor: colors.primary },
      outlineBtnSuccess: { borderColor: colors.success },
   outlineBtnTextSuccess: { ...Typography.caption, color: colors.success },
+     outlineBtnTextPrimary: { ...Typography.caption, color: colors.primary },
      warningDisclaimer: { ...Typography.caption, color: colors.text.muted, backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 0, marginBottom: Spacing.lg },
      hintText: { ...Typography.body, color: colors.text.secondary, marginBottom: Spacing.md, marginTop: -4 },
      strongPrimaryInline: { ...Semibold, color: colors.text.primary },

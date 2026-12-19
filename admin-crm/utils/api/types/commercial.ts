@@ -757,3 +757,38 @@ export interface CustomerPricingInput {
   volumeTiers?: CustomerPricingTier[];
   validUntil?: string | null;
 }
+
+/** A commission policy version. Creation is a proposal; a different reviewer must approve it. */
+export interface CommissionPolicy {
+  _id: string;
+  name: string;
+  active: boolean;
+  approvalStatus: 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'superseded';
+  createdByUserId?: string | null;
+  createdByName?: string;
+  submittedAt?: string | null;
+  approvedByUserId?: string | null;
+  approvedByName?: string;
+  approvedAt?: string | null;
+  rejectedByName?: string;
+  rejectedAt?: string | null;
+  rejectionReason?: string;
+  appliesTo: 'mr' | 'salesperson' | 'all';
+  personId?: string | null;
+  basis: 'net_sales' | 'collections';
+  percent: number;
+  slabs?: { min: number; max?: number | null; percent: number }[];
+  validFrom: string;
+  validUntil?: string | null;
+}
+
+/** The proposal body for `POST /api/mr-incentives/commission-policies`. */
+export interface CommissionPolicyInput {
+  name: string;
+  appliesTo: 'mr' | 'all';
+  personId?: string | null;
+  basis: 'net_sales' | 'collections';
+  percent: number;
+  validFrom: string;
+  validUntil?: string | null;
+}

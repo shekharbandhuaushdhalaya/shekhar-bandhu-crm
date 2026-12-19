@@ -13,8 +13,6 @@ const { getAllPermissions } = require(path.join(ROOT, '../server/utils/permissio
 // ENDPOINT_ONLY: enforced by a route no screen reaches (read-only archives,
 // workflows owned by another client, admin-only maintenance endpoints).
 const ENDPOINT_ONLY = [
-  'commission:approve', 'commission:manage', 'commission:view',
-  'manufacturing:audit', 'manufacturing:correctReleased',
   // Retired: these three guard routes that answer 410, so there is no control to gate.
   'stockmovement:create', 'stockmovement:delete', 'stockmovement:edit',
 ];

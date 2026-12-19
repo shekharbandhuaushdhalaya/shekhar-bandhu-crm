@@ -29,7 +29,9 @@ interface Props {
   onSkipStage: (batchId: string, idx: number) => void;
   onFailStage: (batchId: string, idx: number) => void;
   onVerifyStage: (batchId: string, idx: number) => void;
+  onCorrectReleased: (batch: BatchProduction) => void;
   canVerifyStage: boolean;
+  canCorrectReleased: boolean;
   currentUserId?: string;
   onDeleteBatchDoc: (batchId: string, docUrl: string) => void;
   onUploadBatchDoc: (batchId: string) => void;
@@ -55,7 +57,7 @@ function QcParam({ label, value, tone = 'plain' }: { label: string; value: strin
 
 const BatchProductionsTab = React.memo(function BatchProductionsTab({
   batches, products, expandedBatchIds, toggleBatchExpanded,
-  onStartProductionBatch, onTraceBatch, onAdvanceStage, onSkipStage, onFailStage, onVerifyStage, canVerifyStage, currentUserId,
+  onStartProductionBatch, onTraceBatch, onAdvanceStage, onSkipStage, onFailStage, onVerifyStage, canVerifyStage, canCorrectReleased, onCorrectReleased, currentUserId,
   onDeleteBatchDoc, onUploadBatchDoc, onOpenBMR, onOpenCockpit, onOpenCoA, onCancelProduction, onQcSignOff, onOpenQcWorkflow,
   isIntegerQty, getStatusColor
 }: Props) {
@@ -426,6 +428,16 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                     <Ionicons name="qr-code-outline" size={15} color={colors.success} />
                     <Text style={styles.outlineBtnTextSuccess}>Pack QR labels</Text>
                   </TouchableOpacity>
+                  {canCorrectReleased ? (
+                    <TouchableOpacity
+                      style={[styles.outlineBtn, styles.outlineBtnPrimary]}
+                      onPress={() => onCorrectReleased(batch)}
+                      accessibilityLabel={`Correct the record of released batch ${batch.batchNo}`}
+                    >
+                      <Ionicons name="create-outline" size={15} color={colors.primary} />
+                      <Text style={styles.outlineBtnTextPrimary}>Correct record</Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </>}
               </View>
             </View>

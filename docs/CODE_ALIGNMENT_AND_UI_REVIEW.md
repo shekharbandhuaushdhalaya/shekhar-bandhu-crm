@@ -3086,7 +3086,7 @@ exercise `buildPrintDocument` directly.
 
 These are recorded so the next pass starts from the truth rather than from a fresh audit.
 
-1. **Eight permissions are endpoint-only, down from thirteen.** Five were not endpoint-only at all — they
+1. **Three permissions are endpoint-only, down from thirteen.** Ten were not endpoint-only at all — they
    guarded actions the product needed and the screens simply could not reach, so a user who wanted to
    cancel an order, sign off a stage, delete a task, fix a wrong address on a draft Challan, or price one
    customer differently had no path to it, and `PATCH /orders/:id/status` answered `USE_CANCEL_ENDPOINT` to
@@ -3099,6 +3099,9 @@ These are recorded so the next pass starts from the truth rather than from a fre
    | `manufacturing:verify` | Batch → Operator Audit Log → Verify on each completed stage, hidden from the performer and replaced by "4-eye ✓ name" once signed |
    | `challan:edit` | Challan row → Edit on an unposted draft: consignee addresses, GSTIN, state of supply, and the source/destination warehouses |
    | `pricing:delete` | Customer record → Special pricing: the rule list, Add/Edit through `pricing:edit`, and Remove behind a confirm that names the list price it restores |
+   | `commission:view` / `manage` / `approve` | Sales workspace → Commissions → Commission policies: the version list with its status, Propose through `commission:manage`, and Approve/Reject through `commission:approve`, with both withheld from the person who proposed the version |
+   | `manufacturing:audit` | GMP & AYUSH compliance → Internal audits and Training records: schedule/start/complete an audit with its findings, and record operator training with its certificate |
+   | `manufacturing:correctReleased` | Batch → Correct record on a market-released batch: the reason, the QC notes and the batch notes, written to the audit log before the change |
 
    The draft editor deliberately leaves items and rates alone. `PUT /api/challans/:id` accepts them, but
    neither the route nor the client recomputes money on a draft — the amounts were copied from the Sales
@@ -3120,17 +3123,13 @@ These are recorded so the next pass starts from the truth rather than from a fre
    had noticed. The item is now written in `$set` as well, and `__tests__/customerPricingRules.test.js`
    fails without it.
 
-   The remaining eight are genuinely endpoint-only. The three `commission:*` keys guard a workflow with no
-   screen at all: managing commission policies needs a module, not a gate on an existing control.
-   `manufacturing:correctReleased` and
-   `manufacturing:audit` (internal audits, training records) are compliance modules of the same size.
-   `stockmovement:create|edit|delete` guard routes that answer `410 LEGACY_STOCK_MOVEMENT_RETIRED` — the
-   permissions should be deleted with the routes, not gated. The ratchet in
-   `tests/permissionUsage.test.cjs` keeps the list from growing.
+   The remaining three are genuinely endpoint-only. `stockmovement:create|edit|delete` guard routes that
+   answer `410 LEGACY_STOCK_MOVEMENT_RETIRED` — the permissions should be deleted with the routes, not
+   gated. The ratchet in `tests/permissionUsage.test.cjs` keeps the list from growing.
 
 2. **The cross-repo route contract is checked, but only for the paths it can read.** `scripts/api-contract.cjs`
-   parses the routers and the client's domain modules and compares method plus path: 650 server routes
-   against 348 client calls, 3 of which are built from a variable and cannot be checked statically. It
+   parses the routers and the client's domain modules and compares method plus path: 651 server routes
+   against 359 client calls, 3 of which are built from a variable and cannot be checked statically. It
    normalises `:id` and `${id}` to one placeholder and requires a client placeholder to meet a server
    placeholder, so `/customers/${id}` cannot pass for `/customers/export-csv`. It does not check the shape
    of a request or a response, and it cannot see a route mounted behind a dynamic prefix. A renamed field
@@ -3418,3 +3417,81 @@ once, before `count`, so a rule that names an exempt file honours it.
 were extended · web export `EXIT=0`. The row padding changes are visible on every list screen and were
 verified by build and by the rule rather than screen by screen: the app has no login fixture, so the
 honest claim is "consistent and compiles", not "seen on each screen".
+
+## W64 — the commission register, the audit register, and a released batch that can be corrected
+
+Three permissions were the last ones the product needed and no screen could reach. Each one guarded a
+workflow, not a button, so each got the module it was waiting for rather than a gate bolted onto an
+existing control.
+
+### Commission policies: a version list with a maker-checker
+
+`commission:view` opened a report the sales workspace already showed. The other two guarded a workflow with
+no screen at all: `commission:manage` creates a policy version and `commission:approve` decides it. The
+Commissions tab now carries a **Commission policies** section under the existing report.
+
+A policy version is proposed, not created: `POST /api/mr-incentives/commission-policies` writes
+`approvalStatus: 'pending_approval'` and `active: false`, and the server refuses an approval by the person
+who proposed it. The screen therefore shows the proposer on every row and withholds Approve and Reject from
+that same operator, replacing them with "Your own proposal". Rejecting asks for a reason of at least ten
+characters, which the route also enforces and keeps on the policy.
+
+The propose dialog offers what the route accepts: a name, a scope (everyone, or one medical representative
+picked from the MR register), a basis (net sales or collections), a percentage, and a date window with an
+optional end. Slab-authored policies are shown with their slab count and can be approved or rejected; the
+dialog does not author them, because a slab editor is a policy-design surface of its own.
+
+`commission:reject` does not exist. `POST /commission-policies/:id/reject` is guarded by
+`commission:approve`, which is right — rejecting is the negative half of the same decision — and the
+permission catalogue confirms it: there is no `commission:reject` key to gate.
+
+### Internal audits and training records: the register behind `manufacturing:audit`
+
+`manufacturing:audit` guarded six routes and no screen. The GMP & AYUSH compliance screen now carries two
+registers below the mechanism cards.
+
+**Internal audits** list every audit with its unit, date, scope and finding count. Schedule writes the
+planned audit, Start moves it to `in_progress`, and Complete asks for the completion date and, optionally,
+one finding with its area, observation and severity. The route already refuses a completion date before the
+scheduled date or in the future, refuses to reopen a completed audit, and refuses any edit once completed —
+the dialog mirrors the date rules so the operator learns them before the request, and says that a completed
+audit is locked.
+
+**Training records** list the operator, topic, training date, expiry and certificate reference. Recording
+one writes the evidence a batch stage is checked against at release. Verification stays where it belongs:
+`PATCH /api/training-records/:id/verify` needs `manufacturing:edit` and an identity other than the trainer,
+so the register shows the status rather than offering a second, weaker path to the same decision.
+
+### A route the register needed: `GET /operators`
+
+Naming the person an audit or a training record is about requires the operator list, and the only client
+method for that is `GET /api/auth/users`, which needs `user:view`. A QA lead with `manufacturing:audit`
+would have had to be granted the whole staff directory, including user management, to record training —
+the same defect class in a different shape. `GET
+/api/manufacturing/quality-audits/operators` answers with the active members of the caller's firm
+(`_id`, `name`, `role`) and needs nothing beyond the audit permission. It reads memberships through
+`UserFirm`, so a cross-firm identity cannot appear in the picker, and caps the response at 500.
+
+### Correcting a released batch
+
+`manufacturing:correctReleased` guarded `PATCH /batch-productions/:id/correct` and nothing called it, so a
+transposed QC note on a released batch had no correction path at all. A released batch now carries a
+**Correct record** action beside its release pill. The dialog shows what it will rewrite — the QC notes and
+the batch notes, pre-filled with the current values — and requires a reason of at least ten characters.
+It also refuses a correction that changes nothing, because a no-op would still write an audit entry. The
+server keeps the batch released, writes the reason and the previous values to the audit log first, and the
+screen refreshes the batch list afterwards so the corrected text is what the operator sees.
+
+### Tests and gates
+
+- `server/__tests__/qualityAuditOperatorDirectory.test.js` — 6 tests: the operator directory is firm-scoped,
+  refuses a caller without `manufacturing:audit`, refuses a missing firm context, and accepts the audit,
+  completion and training payloads the compliance screen actually sends.
+- `server/__tests__/mrIncentivesLeaderboard.test.js` — 3 more tests: the per-representative proposal, a
+  rejection with its reason, and a rejection reason too short to explain the decision.
+- `tests/permissionGating.test.cjs` — three more tests pinning each new control to its permission, to the
+  client call, and to the `authorize(...)` on the route it reaches.
+- `tests/permissionUsage.test.cjs` — `ENDPOINT_ONLY` drops from eight entries to the three retired
+  `stockmovement:*` keys.
+
+`tsc` clean · ESLint clean · every conformance rule at zero · client and server suites green.

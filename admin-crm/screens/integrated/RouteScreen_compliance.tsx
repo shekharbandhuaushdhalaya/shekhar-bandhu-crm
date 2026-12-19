@@ -15,6 +15,7 @@ import { useToast } from '../../utils/ToastContext';
 import { AppModal } from '../../components/AppModal';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { RegisterEquipmentModal, CalibrationModal, DeviationActionModal } from '../../features/compliance/ComplianceModals';
+import { QualityAuditsPanel } from '../../features/compliance/QualityAuditsPanel';
 import { createStyles } from '../../features/compliance/complianceStyles';
 import { messageOf } from '../../utils/errorMessage';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
@@ -451,6 +452,8 @@ export default function ComplianceScreen() {
           </TouchableOpacity>
         ))
       )}
+
+      {perm.can('manufacturing:audit') ? <QualityAuditsPanel units={warehouses} /> : null}
 
       <View style={styles.footerActions}>
         <WorkspaceButton label="Register machine" icon="add-circle-outline" onPress={() => setAddEquipmentModal(true)} variant="secondary" style={styles.flexFill} />

@@ -20,6 +20,8 @@ import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { useToast } from '../../utils/ToastContext';
 import { Money } from '../../components/Money';
 import { QuickSalePanel, SchemesPanel, ReturnsPanel, CommissionsPanel, SchemeDraft } from '../../features/sales-workspace/SalesWorkspacePanels';
+import { CommissionPoliciesPanel } from '../../features/sales-workspace/CommissionPoliciesPanel';
+import { useAuth } from '../../utils/auth';
 import { EditDraftChallanModal } from '../../features/sales-workspace/EditDraftChallanModal';
 import { createStyles } from '../../features/sales-workspace/salesWorkspaceStyles';
 import type { Challan, ChallanPage, Customer, Order, Paginated, Product, SalesCommissionReport, SalesDashboard, SalesReturn, SalesReturnPage, SalesScheme, SalesWorkspaceSearch, Warehouse } from '../../utils/api';
@@ -47,6 +49,7 @@ export default function SalesWorkspace() {
   const { colors } = useTheme();
   const { confirm } = useConfirm();
   const perm = usePermission();
+  const { user } = useAuth();
   const params = useLocalSearchParams<{ tab?: string; orderId?: string; viewOrderId?: string; viewChallanId?: string }>();
   const styles = useStyles(createStyles);
   const [tab, setTab] = useState<Tab>('dashboard');
@@ -545,6 +548,8 @@ export default function SalesWorkspace() {
         {tab === 'returns' ? <ReturnsPanel returns={returns} loadingMore={loadingMore} /> : null}
 
         {tab === 'commissions' ? <CommissionsPanel report={commissions} loadingMore={loadingMore} /> : null}
+
+        {tab === 'commissions' && perm.can('commission:view') ? <CommissionPoliciesPanel currentUserId={user?.id} /> : null}
       </WorkspaceTransition></ScrollView>
       )) : null}
     </Screen>

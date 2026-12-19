@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { AppText as Text } from '../../../components/AppText';
 import { WorkspaceError } from '../../../components/WorkspacePrimitives';
-import type { RawMaterial } from '../../../utils/api';
+import type { BatchProduction, RawMaterial } from '../../../utils/api';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { usePermission } from '../../../utils/permissions';
 import { useAuth } from '../../../utils/auth';
@@ -11,6 +12,7 @@ import BatchProductionsTab from '../components/BatchProductionsTab';
 import ProductionSchedulerTab from '../components/ProductionSchedulerTab';
 import ManufacturingUnitsTab from '../components/ManufacturingUnitsTab';
 import MRPPlanTab from '../components/MRPPlanTab';
+import { CorrectReleasedBatchModal } from '../modals/CorrectReleasedBatchModal';
 import type { useBatchStageActions } from '../hooks/useBatchStageActions';
 import type { useManufacturingData } from '../hooks/useManufacturingData';
 import type { useManufacturingDerived } from '../hooks/useManufacturingDerived';
@@ -42,6 +44,7 @@ export default function ManufacturingTabContent(props: Props) {
   const { colors } = useTheme();
   const { can } = usePermission();
   const { user } = useAuth();
+  const [correctingBatch, setCorrectingBatch] = useState<BatchProduction | null>(null);
   const {
     activeTab,
     refreshing,
@@ -160,6 +163,8 @@ export default function ManufacturingTabContent(props: Props) {
             onFailStage={handleFailStage}
             onVerifyStage={handleVerifyStage}
             canVerifyStage={can('manufacturing:verify')}
+            canCorrectReleased={can('manufacturing:correctReleased')}
+            onCorrectReleased={setCorrectingBatch}
             currentUserId={user?.id}
             onDeleteBatchDoc={handleDeleteBatchDoc}
             onUploadBatchDoc={handleUploadBatchDoc}
@@ -183,6 +188,15 @@ export default function ManufacturingTabContent(props: Props) {
             getStatusColor={getStatusColor}
           />
         )}
+
+        {correctingBatch ? (
+          <CorrectReleasedBatchModal
+            key={correctingBatch._id}
+            batch={correctingBatch}
+            onClose={() => setCorrectingBatch(null)}
+            onSaved={handleRefresh}
+          />
+        ) : null}
 
         {activeTab === 'batches' && batchPageError ? <WorkspaceError message={batchPageError} onRetry={loadMoreBatches} /> : null}
         {activeTab === 'batches' && batchesPage < batchesTotalPages && (

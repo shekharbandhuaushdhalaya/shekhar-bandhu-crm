@@ -54,8 +54,11 @@ import type {
   RawMaterialEntry,
   RawMaterialGenealogy,
   GenealogySearchResult,
+  FirmOperator,
+  InternalAudit,
   Sample,
   StabilityStudy,
+  TrainingRecord,
   TraceResult,
   VendorQualification,
 } from '../types';
@@ -582,6 +585,72 @@ export async function getBatchComplaintClusters(this: ApiClient): Promise<BatchC
   return res.json();
 }
 
+// --- Internal audits and training records (manufacturing:audit) ---
+export async function getFirmOperators(this: ApiClient): Promise<FirmOperator[]> {
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/operators`);
+  return res.json();
+}
+
+export async function getInternalAudits(this: ApiClient, status?: string): Promise<InternalAudit[]> {
+  const params = new URLSearchParams();
+  if (status && status !== 'all') params.set('status', status);
+  const qs = params.toString();
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/internal-audits${qs ? `?${qs}` : ''}`);
+  return res.json();
+}
+
+export async function createInternalAudit(this: ApiClient, data: { manufacturingUnitId: string; scheduledDate: string; scope?: string }): Promise<InternalAudit> {
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/internal-audits`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createMutationKey('internal-audit-create') },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+export async function updateInternalAudit(
+  this: ApiClient,
+  id: string,
+  data: { status?: 'in_progress' | 'completed'; completedDate?: string; findings?: InternalAudit['findings'] },
+): Promise<InternalAudit> {
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/internal-audits/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey(`internal-audit-update-${id}`) },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+export async function getTrainingRecords(this: ApiClient): Promise<TrainingRecord[]> {
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/training-records`);
+  return res.json();
+}
+
+export async function createTrainingRecord(this: ApiClient, data: {
+  userId: string; topic: string; trainedOn: string; validUntil: string; certificateRef: string;
+}): Promise<TrainingRecord> {
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/training-records`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createMutationKey('training-record-create') },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+// --- Controlled correction of a released batch (manufacturing:correctReleased) ---
+export async function correctReleasedBatch(
+  this: ApiClient,
+  id: string,
+  data: { reason: string; updates: { qcNotes?: string; notes?: string } },
+): Promise<{ message: string; batch: Record<string, unknown> }> {
+  const res = await this.request(`${API_BASE}/batch-productions/${encodeURIComponent(id)}/correct`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey(`batch-correct-${id}`) },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
 declare module '../client' {
   interface ApiClient {
     getManufacturingUnits(): Promise<ManufacturingUnit[]>;
@@ -668,6 +737,13 @@ declare module '../client' {
     receiveJobWork(batchId: string, payload: JobWorkReceiveInput): Promise<JobWorkReceiveResult>;
     submitBmrDualEsign(batchId: string, stageIndex: number, payload: BmrDualEsignInput): Promise<BmrDualEsignResult>;
     getBatchComplaintClusters(): Promise<BatchComplaintCluster[]>;
+    getFirmOperators(): Promise<FirmOperator[]>;
+    getInternalAudits(status?: string): Promise<InternalAudit[]>;
+    createInternalAudit(data: { manufacturingUnitId: string; scheduledDate: string; scope?: string }): Promise<InternalAudit>;
+    updateInternalAudit(id: string, data: { status?: 'in_progress' | 'completed'; completedDate?: string; findings?: InternalAudit['findings'] }): Promise<InternalAudit>;
+    getTrainingRecords(): Promise<TrainingRecord[]>;
+    createTrainingRecord(data: { userId: string; topic: string; trainedOn: string; validUntil: string; certificateRef: string }): Promise<TrainingRecord>;
+    correctReleasedBatch(id: string, data: { reason: string; updates: { qcNotes?: string; notes?: string } }): Promise<{ message: string; batch: Record<string, unknown> }>;
   }
 }
 
@@ -751,6 +827,13 @@ export const manufacturingMethods = {
   receiveJobWork,
   submitBmrDualEsign,
   getBatchComplaintClusters,
+  getFirmOperators,
+  getInternalAudits,
+  createInternalAudit,
+  updateInternalAudit,
+  getTrainingRecords,
+  createTrainingRecord,
+  correctReleasedBatch,
   getPackSerialisation,
   generatePackSerialisation,
   revokePackSerial,

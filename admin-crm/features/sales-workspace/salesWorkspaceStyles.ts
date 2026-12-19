@@ -20,6 +20,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dot: { width: 7, height: 7, borderRadius: Radius.sm, backgroundColor: colors.primary },
   rowMain: { ...Typography.body, ...Semibold, color: colors.text.primary },
   rowSub: { ...Typography.caption, color: colors.text.muted, marginTop: 3 },
+  policyActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, flexShrink: 0, flexWrap: 'wrap', justifyContent: 'flex-end' },
+  alignStart: { alignSelf: 'flex-start', marginTop: Spacing.md },
+  errorText: { ...Typography.body, color: colors.danger, marginBottom: Spacing.sm },
+
   customerName: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginTop: 3 },
   money: { ...Typography.body, ...Semibold, color: colors.text.primary },
   healthRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },

@@ -3484,6 +3484,20 @@
         "x-permission": "manufacturing:audit"
       }
     },
+    "/manufacturing/quality-audits/operators": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "user:view, so a QA lead can record training without being granted the whole staff directory.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:audit"
+      }
+    },
     "/manufacturing/quality-audits/training-records": {
       "get": {
         "tags": [

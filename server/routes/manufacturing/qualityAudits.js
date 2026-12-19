@@ -3,6 +3,8 @@ const { z } = require('zod');
 const mongoose = require('mongoose');
 const InternalAudit = require('../../models/InternalAudit');
 const TrainingRecord = require('../../models/TrainingRecord');
+const User = require('../../models/User');
+const UserFirm = require('../../models/UserFirm');
 const { authorize } = require('../../middleware/authorize');
 const { assertFirmMembers, findFirmMemberUser, assertFirmWarehouse } = require('../../utils/qualityAuditScope');
 const idempotency = require('../../middleware/idempotency');
@@ -30,6 +32,7 @@ const router = express.Router();
 const AUDIT_STATUSES = ['scheduled', 'in_progress', 'completed'];
 const FINDING_SEVERITIES = ['minor', 'major', 'critical'];
 const MAX_AUDITORS = 20;
+const MAX_OPERATORS = 500;
 const MAX_FINDINGS = 100;
 const MAX_SCOPE = 2000;
 
@@ -41,6 +44,18 @@ function validFindings(findings) {
     (finding.correctiveAction === undefined || (typeof finding.correctiveAction === 'string' && finding.correctiveAction.length <= 2000))
   );
 }
+
+// The people an audit or a training record may name. Guarded by the audit permission rather than
+// user:view, so a QA lead can record training without being granted the whole staff directory.
+router.get('/operators', authorize('manufacturing:audit'), async (req, res) => {
+  try {
+    if (!req.user?.firmId) return res.status(403).json({ error: 'An active firm context is required' });
+    const memberships = await UserFirm.find({ firmId: req.user.firmId, active: true }).select('userId').limit(MAX_OPERATORS).lean();
+    const users = await User.find({ _id: { $in: memberships.map((membership) => membership.userId) } })
+      .limit(MAX_OPERATORS).select('name role').sort({ name: 1 }).lean();
+    res.json(users.map((user) => ({ _id: String(user._id), name: user.name || '', role: user.role || '' })));
+  } catch (err) { sendInternalError(err, req, res); }
+});
 
 // --- Internal Audits ---
 router.get('/internal-audits', authorize('manufacturing:audit'), async (req, res) => {

@@ -40,4 +40,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   footerActions: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.sm, marginBottom: Spacing.xl },
   iconSpacing: { marginRight: Spacing.sm },
   strongPrimaryInline: { color: colors.text.primary, ...Semibold },
+  registerRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  registerBody: { flex: 1 },
+  registerMain: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  registerMeta: { ...Typography.caption, color: colors.text.muted, marginTop: 3 },
+  registerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, flexWrap: 'wrap', justifyContent: 'flex-end' },
+  sectionHeader: { ...Typography.caption, color: colors.text.muted, letterSpacing: 0.8, textTransform: 'uppercase', marginTop: Spacing.lg },
+  dangerText: { ...Typography.body, color: colors.danger },
+  alignStart: { alignSelf: 'flex-start', marginTop: Spacing.md },
+
 });

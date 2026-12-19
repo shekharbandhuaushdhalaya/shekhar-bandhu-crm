@@ -188,6 +188,7 @@ export type BatchProduction = {
   startDate?: string;
   endDate?: string;
   qcNotes?: string;
+  notes?: string;
   qcPassedBy?: string;
   rawMaterialCost?: number;
   unitProductionCost?: number;
@@ -720,3 +721,35 @@ export type TraceChallan = {
   status: string; date: string; warehouseName: string;
   items: { name: string; qty: number; packing: number }[];
 };
+
+/** An internal GMP audit; findings carry the CAPA a reviewer has to close. */
+export type InternalAudit = {
+  _id: string;
+  manufacturingUnitId: string;
+  scheduledDate: string;
+  completedDate?: string | null;
+  auditors?: string[];
+  auditorNames?: string[];
+  scope?: string;
+  findings?: { area: string; observation: string; severity?: 'minor' | 'major' | 'critical'; correctiveAction?: string; closedAt?: string | null }[];
+  status: 'scheduled' | 'in_progress' | 'completed';
+};
+
+/** One operator's GMP training, held pending an independent verification. */
+export type TrainingRecord = {
+  _id: string;
+  userId: string;
+  userName?: string;
+  topic: string;
+  trainedOn: string;
+  trainedBy: string;
+  validUntil: string;
+  certificateRef: string;
+  status: 'pending_verification' | 'verified' | 'rejected';
+  verifiedByName?: string;
+  verifiedAt?: string | null;
+  verificationNotes?: string;
+};
+
+/** A colleague an audit or a training record can name, resolved inside the caller's firm. */
+export type FirmOperator = { _id: string; name: string; role?: string };
