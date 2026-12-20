@@ -14,6 +14,7 @@ import { ResponsiveSelect } from '../../../../components/ResponsiveSelect';
 import { FieldLayout } from '../../../../constants/layout';
 import type { BomIngredientRow, BomStageRow, FormulaStandard, ProductVariantRow } from '../../productFormPayload';
 import type { ProductStyles } from '../../productsStyles';
+import { ListRow } from '../../../../components/ListRow';
 
 interface Props {
   bomDefaultJobWorkMode: 'raw_materials_supplied' | 'direct_purchase' | 'none';
@@ -240,21 +241,19 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
     {openIngredientRow === idx && (
       <View style={styles.suggestionPanel}>
         <ScrollView keyboardShouldPersistTaps="always" nestedScrollEnabled>
-          {matchingMaterials.length > 0 ? matchingMaterials.map(rm => (
-            <TouchableOpacity
+          {matchingMaterials.length > 0 ? matchingMaterials.map((rm, optionIndex) => (
+            <ListRow
               key={rm._id}
-              style={styles.suggestionRow}
+              last={optionIndex === matchingMaterials.length - 1}
+              title={rm.name}
+              meta={[rm.sku, rm.category, rm.unit].filter(Boolean).join(' • ')}
               onPress={() => {
                 handleIngredientChange(idx, 'rawMaterialId', rm._id);
                 setIngredientSearch(prev => ({ ...prev, [idx]: rm.name }));
                 setOpenIngredientRow(null);
               }}
-              accessibilityRole="button"
               accessibilityLabel={`Select ${rm.name}`}
-            >
-              <Text style={styles.suggestionName} numberOfLines={1}>{rm.name}</Text>
-              <Text style={styles.mutedCaption} numberOfLines={1}>{[rm.sku, rm.category, rm.unit].filter(Boolean).join(' • ')}</Text>
-            </TouchableOpacity>
+            />
           )) : (
             <Text style={styles.suggestionEmpty}>No matching ingredients found.</Text>
           )}

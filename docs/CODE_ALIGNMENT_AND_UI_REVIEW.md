@@ -3651,3 +3651,36 @@ on a `<Text>` in a file that never imported `AppText`.
   client suite 423/423 · `api-contract` 360 calls, 0 unmatched · `openapi:check` current.
 - `raw-text` was verified against the pre-change file: it counts 15 on `app/pack-serialisation/index.tsx` at
   the previous commit and 0 now.
+
+## W67 — the last list rows, and what is not a list row
+
+W66 left seventeen hand-built dividers and said each would go as its screen was touched. Four of them were
+list rows after all; the rest turned out not to be.
+
+### Converted
+
+| Where | Was | Now |
+|---|---|---|
+| `RawMaterialsTab.tsx` | `rmExpiryRow` + `rmExpiryName` | `ListRow`; the batch, stock and expiry line is its `meta`, with the date still in danger tone |
+| `ProductFormulationStep.tsx` | `suggestionRow` + `suggestionName` | `ListRow`; the ingredient picker is a list, so it keeps the row's divider and last-row rule |
+| `MrVisitsTab.tsx` | `suggestionRow` | `ListRow`, which also gives the doctor suggestion the label it was missing |
+| `StageActionModal.tsx` | `saPickerRow` + `saPickerName` + `saPickerSize` | `ListRow` with the add glyph as `trailing` |
+| `ProfitAndLossView.tsx` | `lineRow` + `lineRowLast` | `ListRow`; the amount is `trailing` |
+| `OpeningBalancesView.tsx` | `lineRow` for the account lines | `ListRow`; the Dr/Cr figure is `trailing` |
+
+Seven style keys went with them. The P&L and opening-balance lines were the only list rows in a sheet whose
+`lineRow` is also the body of two tables, so the key survives for the reconciliation grid and the
+opening-balance entry row, which align three money columns under a header.
+
+### What the rest are
+
+The thirteen that remain are not list rows, and `docs/UI_STANDARDS.md` now says which is which: eight are
+table bodies that pair with a header and align numeric columns, and five are a label/value pair, a timeline
+entry, a directory card with an avatar column, a tinted allocation card and a picker option. `ListRow` cannot
+replace any of them without losing the alignment that makes them readable, which is the reason they are
+counted rather than converted.
+
+### Checks
+
+- `tsc` clean · ESLint clean · conformance 0 new (61 rules; `hand-row-divider` 13 baselined, `dead-style-key`
+  0 after the seven keys went) · client suite 423/423.

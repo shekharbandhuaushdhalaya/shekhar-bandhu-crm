@@ -18,6 +18,7 @@ import { formatDate, fromMinor } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { messageOf } from '../../utils/errorMessage';
+import { ListRow } from '../../components/ListRow';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -159,17 +160,19 @@ export function OpeningBalancesView() {
               <Ionicons name="calendar-outline" size={16} color={colors.success} />
               <Text style={styles.balanceFlagText}>As at {formatDate(opening.asOf)}</Text>
             </View>
-            {opening.lines.map(line => (
-              <View key={line.accountCode} style={styles.lineRow}>
-                <View style={styles.flexFill}>
-                  <Text style={styles.lineName}>{line.accountName}</Text>
-                  <Text style={styles.lineCode}>{line.accountCode}</Text>
-                </View>
-                <Text style={styles.lineAmount}>
-                  {line.debitMinor ? 'Dr ' : 'Cr '}
-                  {fromMinor(line.debitMinor || line.creditMinor)}
-                </Text>
-              </View>
+            {opening.lines.map((line, index) => (
+              <ListRow
+                key={line.accountCode}
+                last={index === opening.lines.length - 1}
+                title={line.accountName}
+                meta={line.accountCode}
+                trailing={(
+                  <Text style={styles.lineAmount}>
+                    {line.debitMinor ? 'Dr ' : 'Cr '}
+                    {fromMinor(line.debitMinor || line.creditMinor)}
+                  </Text>
+                )}
+              />
             ))}
             <View style={styles.totalRow}>
               <Text style={styles.totalLabel}>Total</Text>

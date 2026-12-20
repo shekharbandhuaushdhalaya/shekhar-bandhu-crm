@@ -53,8 +53,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  colHeaderMedium: { ...Typography.caption, flex: 1.5, color: colors.text.muted },
   rowActions: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm, flexWrap: 'wrap' },
   suggestionPanel: { position: 'absolute', top: 44, left: 0, right: 0, maxHeight: 210, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, zIndex: 30, elevation: 8, overflow: 'hidden' },
-  suggestionRow: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  suggestionName: { ...Typography.body, color: colors.text.primary, ...Semibold },
   mutedCaption: { ...Typography.caption, color: colors.text.muted },
   suggestionEmpty: { ...Typography.caption, color: colors.text.muted, padding: Spacing.md },
  rowIndex: { ...Typography.caption, color: colors.primary, marginRight: Spacing.sm, minWidth: 24, textAlign: 'right' },

@@ -18,8 +18,6 @@ export const createSharedStyles = (colors: typeof LightColors) => StyleSheet.cre
    rmExpiryCard: { borderColor: colors.danger, backgroundColor: colors.bg.card, marginBottom: Spacing.lg },
    rmExpiryHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.sm },
    rmExpiryHeaderText: { ...Typography.body, color: colors.danger, ...Semibold },
-   rmExpiryRow: { paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-   rmExpiryName: { ...Typography.body, ...Semibold, color: colors.text.primary },
    rmExpiryMeta: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
    rmExpiryMetaStrong: { ...Semibold },
    rmExpiryMetaDanger: { color: colors.danger, ...Semibold },

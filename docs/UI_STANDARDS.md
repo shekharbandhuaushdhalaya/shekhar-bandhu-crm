@@ -187,11 +187,17 @@ Never invent a fifth style, and never show several toasts for one action.
   or more outside `constants/theme.ts`.
 
 ## Known exceptions (tracked, not hidden)
-- Seventeen hand-built divider rows remain across twelve style sheets (accounting, ageing, campaigns,
-  inventory ledger, purchase invoice, manufacturing shared and stage modal, medical reps, customer and
-  vendor ledgers, products, RBAC). They predate `ListRow`; `hand-row-divider` counts them, the count sits in
-  `tests/ui-conformance-baseline.json`, and it may only go down. Each conversion is a row plus its consumer,
-  so they are done as the screen above them is touched.
+- Thirteen hand-built dividers remain, and none of them is a list row. They are in
+  `tests/ui-conformance-baseline.json` and the count may only go down:
+  - table body rows, which pair with a header row and align three or more numeric columns, so `ListRow`
+    cannot replace them: `accountingStyles.lineRow` (reconciliation, opening-balance entry),
+    `inventoryStyles.ledgerBodyRow`, `purchaseStyles.detailTableRow` and `.itemRow`, `customerStyles.ledgerRow`,
+    `vendorStyles.ledgerRow`, `rbacStyles.tableRow`, and `sharedStyles.rmRowDivider`, which is the rule under
+    the raw-material grid rather than a row of its own.
+  - rows that are not lists: `campaignStyles.detailRow` (a label/value pair), `customerStyles.cdTimelineBody`
+    (a timeline entry under its own rail), `rbacStyles.userRow` (a directory card with an avatar column that
+    wraps to two columns on desktop), `ageingStyles.allocRow` (a tinted allocation card) and
+    `purchaseStyles.rowGstDropdownItem` (a picker option).
 - Three files still use a raw `Modal`: the customer and vendor full-screen sheets (three each) and the product
   editor. These are page-level surfaces with their own breadcrumb header, not dialogs, so `AppModal` would
   regress them; the seven deviations sit in `tests/ui-conformance-baseline.json` and may only go down.

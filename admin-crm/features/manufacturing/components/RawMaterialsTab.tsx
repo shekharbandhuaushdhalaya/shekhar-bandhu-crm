@@ -6,6 +6,7 @@ import { View, Platform } from 'react-native';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState, MetricTile } from '../../../components/WorkspacePrimitives';
+import { ListRow } from '../../../components/ListRow';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles, webNoOutlineStyle } from '../manufacturingStyles';
 import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
@@ -58,18 +59,20 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
               Near Expiry Warning ({expiryAlerts.length} Batches)
             </Text>
           </View>
-          {expiryAlerts.map(alert => (
-            <View key={alert._id} style={styles.rmExpiryRow}>
-              <Text style={styles.rmExpiryName}>
-                {populated(alert.rawMaterialId)?.name || 'Unknown Material'}
-              </Text>
-              <Text style={styles.rmExpiryMeta}>
-                Batch: <Text style={styles.rmExpiryMetaStrong}>{alert.batchNo}</Text> • Stock: {(() => {
-                  const r = populated(alert.rawMaterialId);
-                  return r && isIntegerQty(r.unit || '', r.category || '') ? formatNumber(alert.qty, { maxDecimals: 0 }) : formatNumber(alert.qty, { minDecimals: 2, maxDecimals: 2 });
-                })()} {populated(alert.rawMaterialId)?.unit || ''} • Expires on: <Text style={styles.rmExpiryMetaDanger}>{formatDate(alert.expiryDate || '')}</Text>
-              </Text>
-            </View>
+          {expiryAlerts.map((alert, index) => (
+            <ListRow
+              key={alert._id}
+              last={index === expiryAlerts.length - 1}
+              title={populated(alert.rawMaterialId)?.name || 'Unknown Material'}
+              meta={(
+                <Text style={styles.rmExpiryMeta}>
+                  Batch: <Text style={styles.rmExpiryMetaStrong}>{alert.batchNo}</Text> • Stock: {(() => {
+                    const r = populated(alert.rawMaterialId);
+                    return r && isIntegerQty(r.unit || '', r.category || '') ? formatNumber(alert.qty, { maxDecimals: 0 }) : formatNumber(alert.qty, { minDecimals: 2, maxDecimals: 2 });
+                  })()} {populated(alert.rawMaterialId)?.unit || ''} • Expires on: <Text style={styles.rmExpiryMetaDanger}>{formatDate(alert.expiryDate || '')}</Text>
+                </Text>
+              )}
+            />
           ))}
         </View>
       )}

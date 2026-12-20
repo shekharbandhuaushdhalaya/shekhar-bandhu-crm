@@ -342,12 +342,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                 maxHeight: 180,
                 ...Shadows.card, 
               },
-  suggestionRow: {
-                        paddingHorizontal: Spacing.md,
-                        paddingVertical: Spacing.md,
-                        borderBottomWidth: 1,
-                        borderBottomColor: colors.border,
-                      },
   mutedCaption: { ...Typography.caption, color: colors.text.secondary },
   formRow: { flexDirection: 'row', gap: Spacing.md },
   samplesLabel: { ...Typography.body, ...Semibold, color: colors.primary, marginBottom: Spacing.sm },

@@ -11,6 +11,7 @@ const VISIT_PURPOSES = ['promotion', 'sampling', 'collection', 'followup', 'meet
 import { AppModal } from '../../../components/AppModal';
 import { FilterChipGroup } from '../../../components/FilterChip';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
+import { ListRow } from '../../../components/ListRow';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
@@ -184,17 +185,15 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             {showDoctorSuggestions && doctorSuggestions.length > 0 && (
               <View style={styles.doctorSuggestions}>
                 <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
-                  {doctorSuggestions.map((doc) => (
-                    <TouchableOpacity
+                  {doctorSuggestions.map((doc, optionIndex) => (
+                    <ListRow
                       key={doc._id}
-                      style={styles.suggestionRow}
+                      last={optionIndex === doctorSuggestions.length - 1}
+                      title={doc.name}
+                      meta={[doc.clinicName, doc.specialization, doc.city].filter(Boolean).join(' • ')}
                       onPress={() => handleSelectDoctorSuggestion(doc)}
-                    >
-                      <Text style={styles.bodyStrong}>{doc.name}</Text>
-                      <Text style={styles.mutedCaption}>
-                        {[doc.clinicName, doc.specialization, doc.city].filter(Boolean).join(' • ')}
-                      </Text>
-                    </TouchableOpacity>
+                      accessibilityLabel={`Select ${doc.name}`}
+                    />
                   ))}
                 </ScrollView>
               </View>

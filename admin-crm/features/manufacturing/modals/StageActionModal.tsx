@@ -11,6 +11,7 @@ import { createStyles } from '../manufacturingStyles';
 import type { BatchProduction, Product } from '../../../utils/api';
 import type { StageIngredient } from '../manufacturingTypes';
 import { formatNumber, formatPercent } from '../../../utils/format';
+import { ListRow } from '../../../components/ListRow';
 
 interface BatchYieldPlan {
   size?: string;
@@ -220,20 +221,16 @@ export default function StageActionModal(props: Props) {
         <View style={styles.saPicker}>
           <Text style={styles.saPickerTitle}>Select Product / Size</Text>
           <ScrollView style={styles.saPickerScroll} nestedScrollEnabled>
-            {availableVariants.map(product => (
-              <TouchableOpacity
+            {availableVariants.map((product, index) => (
+              <ListRow
                 key={product._id}
+                last={index === availableVariants.length - 1}
+                title={product.name}
+                meta={product.size || ''}
+                trailing={<Ionicons name="add" size={18} color={colors.primary} />}
                 onPress={() => selectYieldProduct(product)}
-                style={styles.saPickerRow}
-                accessibilityRole="button"
                 accessibilityLabel={`Add ${product.name}`}
-              >
-                <View>
-                  <Text style={styles.saPickerName}>{product.name}</Text>
-                  <Text style={styles.saPickerSize}>{product.size || ''}</Text>
-                </View>
-                <Ionicons name="add" size={18} color={colors.primary} />
-              </TouchableOpacity>
+              />
             ))}
             {availableVariants.length === 0 && (
               <Text style={styles.saPickerEmpty}>All sizes added</Text>

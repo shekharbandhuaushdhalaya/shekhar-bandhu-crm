@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import { View } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
+import { ListRow } from '../../components/ListRow';
 import { EmptyState, MetricTile, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { api, StatementLine } from '../../utils/api';
 import { formatMoneyAuto, fromMinor } from '../../utils/format';
@@ -21,13 +22,13 @@ function StatementSection({ title, caption, lines, emptyText }: { title: string;
         <EmptyState icon="remove-outline" title={emptyText} compact />
       ) : (
         lines.map((line, index) => (
-          <View key={line.code} style={[styles.lineRow, index === lines.length - 1 && styles.lineRowLast]}>
-            <View style={styles.flexFill}>
-              <Text style={styles.lineName}>{line.name}</Text>
-              <Text style={styles.lineCode}>{line.code}</Text>
-            </View>
-            <Money value={fromMinor(line.amountMinor)} style={styles.lineAmount} />
-          </View>
+          <ListRow
+            key={line.code}
+            last={index === lines.length - 1}
+            title={line.name}
+            meta={line.code}
+            trailing={<Money value={fromMinor(line.amountMinor)} style={styles.lineAmount} />}
+          />
         ))
       )}
     </View>
