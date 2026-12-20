@@ -4,7 +4,7 @@
 const { sendWhatsAppNotification } = require('../utils/whatsappService');
 const logger = require('../utils/logger');
 
-async function sendMultiChannelNotification(phone, messageBody) {
+async function sendMultiChannelNotification(phone, messageBody, context = {}) {
   if (!phone || !messageBody) return { success: false, reason: 'Missing phone or message' };
 
   const cleanPhone = phone.trim().replace(/[^0-9+]/g, '');
@@ -13,14 +13,30 @@ async function sendMultiChannelNotification(phone, messageBody) {
     // 1. Attempt the configured primary channel. In production the provider
     // helper fails closed when credentials are absent; never report a fake
     // WhatsApp/SMS delivery as successful.
-    const delivery = await sendWhatsAppNotification(cleanPhone, messageBody);
+    const delivery = await sendWhatsAppNotification(cleanPhone, messageBody, context);
     if (delivery?.success) return { ...delivery, channel: 'whatsapp', phone: cleanPhone };
+    // A consent refusal is an answer, not a delivery failure to retry on another channel:
+    // the same person refused the same message.
+    if (delivery?.blocked) return { success: false, blocked: true, code: delivery.code, channel: 'whatsapp', phone: cleanPhone, reason: delivery.reason };
     if (process.env.NODE_ENV === 'production') return { success: false, channel: 'whatsapp', phone: cleanPhone, reason: delivery?.error || 'WhatsApp delivery failed' };
   } catch (err) {
     logger.warn(`[WHATSAPP FAILED] ${err.message}. Falling back to SMS gateway...`);
   }
 
-  // 2. A real SMS provider can be added here. Until then, non-production
+  // 2. SMS in India must ride an approved DLT template. When a caller names one, the
+  // template must exist, be approved and match the purpose before anything is attempted.
+  // The provider is not configured yet, so this is the gate a real provider integration
+  // must call; refusing here is what stops a free-text SMS being added later by accident.
+  if (context.templateName) {
+    try {
+      const { approvedTemplateFor } = require('./smsTemplateService');
+      await approvedTemplateFor({ templateName: context.templateName, purpose: context.purpose || 'marketing' });
+    } catch (err) {
+      return { success: false, channel: 'sms_fallback', phone: cleanPhone, code: err.code, reason: err.message };
+    }
+  }
+
+  // A real SMS provider can be added here. Until then, non-production
   // environments may simulate the fallback, but production must fail closed.
   if (process.env.NODE_ENV === 'production') return { success: false, channel: 'sms_fallback', phone: cleanPhone, reason: 'SMS provider is not configured' };
   logger.info(`[SMS FALLBACK SIMULATED to ${cleanPhone}]: ${messageBody.slice(0, 50)}...`);

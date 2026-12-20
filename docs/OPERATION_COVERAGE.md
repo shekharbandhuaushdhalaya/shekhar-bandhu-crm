@@ -208,7 +208,8 @@ confirmation, return and stock, gifts and inputs, commission rules, targets and 
 field intelligence, sample conversion, campaigns, and consent: per-doctor, per-channel
 marketing and service consent recorded on the doctor's own record and enforced inside the
 single outbound message primitive (`server/utils/whatsappService.js`), so no caller can send
-marketing to a person who has not agreed.
+marketing to a person who has not agreed. SMS goes out on a DLT template that must be
+registered, approved and of a matching category (`server/models/SmsTemplate.js`).
 
 Still needed:
 
@@ -216,9 +217,8 @@ Still needed:
   enforced, but access, correction and erasure requests have no workflow or deadline
 - **Consent notice versions** — the wording version is stored with each grant; there is no
   register of past wordings or a re-consent run when the wording changes
-- **SMS/WhatsApp DLT template registration** — mandatory in India, unmodelled
-- **DLT entity and sender-id registration** — nothing checks the ids against the operator's
-  records
+- **DLT entity and sender-id registration** — templates carry the ids but nothing checks
+  them against the operator's records
 - Incentive payout ledger with approval and settlement, not just calculation
 - Expense settlement into accounts payable
 - CME and event spend

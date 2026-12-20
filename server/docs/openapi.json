@@ -42,6 +42,9 @@
       "name": "complaints"
     },
     {
+      "name": "consents"
+    },
+    {
       "name": "contacts"
     },
     {
@@ -196,6 +199,9 @@
     },
     {
       "name": "samples"
+    },
+    {
+      "name": "sms-templates"
     },
     {
       "name": "stability-studies"
@@ -1084,6 +1090,20 @@
         "x-permission": "campaign:publish"
       }
     },
+    "/campaigns/analytics": {
+      "get": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Performance across every campaign the firm has run",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "campaign:analytics"
+      }
+    },
     "/challans": {
       "get": {
         "tags": [
@@ -1268,6 +1288,34 @@
           }
         },
         "x-permission": "quality:view"
+      }
+    },
+    "/consents/:partyType/:partyId": {
+      "get": {
+        "tags": [
+          "consents"
+        ],
+        "summary": "what we hold for this person, one row per channel.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "consent:view"
+      }
+    },
+    "/consents/:partyType/:partyId/:channel": {
+      "put": {
+        "tags": [
+          "consents"
+        ],
+        "summary": "A withdrawal is the same write with a different value, so the two can never disagree.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "consent:manage"
       }
     },
     "/contacts": {
@@ -6533,6 +6581,46 @@
         "x-permission": "inventory:delete"
       }
     },
+    "/sms-templates": {
+      "get": {
+        "tags": [
+          "sms-templates"
+        ],
+        "summary": "the register, so a screen can show what may be sent.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "sms:view"
+      },
+      "post": {
+        "tags": [
+          "sms-templates"
+        ],
+        "summary": "register a draft. Nothing can send until the operator approves it.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "sms:manage"
+      }
+    },
+    "/sms-templates/:name/status": {
+      "patch": {
+        "tags": [
+          "sms-templates"
+        ],
+        "summary": "Approval is the only status that lets a send through, so it is its own permission.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "sms:approve"
+      }
+    },
     "/stability-studies": {
       "get": {
         "tags": [
@@ -6819,13 +6907,12 @@
         "tags": [
           "system"
         ],
-        "summary": "Authenticated endpoint for system settings (excludes raw base64 blobs by default)",
+        "summary": "behind `settings:edit`.",
         "responses": {
           "200": {
             "description": "OK"
           }
-        },
-        "x-permission": "settings:view"
+        }
       },
       "put": {
         "tags": [

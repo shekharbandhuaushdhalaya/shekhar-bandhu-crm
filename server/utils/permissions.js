@@ -18,6 +18,7 @@ const PERMISSIONS = {
   manufacturing: ['view', 'create', 'edit', 'delete', 'complete', 'verify', 'release', 'correctReleased', 'qcApprove', 'approveBmr', 'audit'],
   quality:       ['view', 'create', 'approve'],
   consent:       ['view', 'manage'],
+  sms:   ['view', 'manage', 'approve'],
   task:          ['view', 'create', 'edit', 'delete'],
   contact:       ['view', 'create', 'edit', 'delete'],
   mr:            ['view', 'create', 'edit', 'delete', 'attendance', 'visits', 'expenses', 'approveExpenses', 'approveDoctors', 'manageHierarchy', 'transferTerritory'],
@@ -78,7 +79,7 @@ function getDefaultPermissionsForRole(role) {
         'stockmovement:view', 'stockmovement:create', 'stockmovement:edit',
         'decision:view', 'decision:approve',
         'accounting:view', 'accounting:post', 'accounting:manage',
-        'consent:view', 'consent:manage',
+        'consent:view', 'consent:manage', 'sms:view', 'sms:manage',
       ];
     case 'agent':
       return [

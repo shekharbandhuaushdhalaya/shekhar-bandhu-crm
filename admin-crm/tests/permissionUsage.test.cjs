@@ -30,6 +30,7 @@ const UNREFERENCED = [
   'quality:create',
   'quotation:edit',
   'salesreturn:create', 'salesreturn:post', 'salesreturn:reverse',
+  'sms:approve', 'sms:manage', 'sms:view',
   'stockmovement:create', 'stockmovement:delete', 'stockmovement:edit',
   'task:create', 'task:delete', 'task:edit', 'task:view',
   'user:create', 'user:delete', 'user:edit', 'user:view',

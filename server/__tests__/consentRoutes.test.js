@@ -8,7 +8,9 @@ jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) 
 jest.mock('../middleware/idempotency', () => (req, res, next) => next());
 
 const Consent = require('../models/Consent');
+const SmsTemplate = require('../models/SmsTemplate');
 const consentRoutes = require('../routes/crm/consents');
+const smsTemplateRoutes = require('../routes/marketing/smsTemplates');
 const { runWithTenant } = require('../utils/tenantContext');
 
 jest.setTimeout(60000);
@@ -30,8 +32,9 @@ beforeAll(async () => {
     return runWithTenant({ firmId, userId: req.user.id }, () => next());
   });
   app.use('/api/consents', consentRoutes);
+  app.use('/api/sms-templates', smsTemplateRoutes);
   // Uniqueness is a database index here, so build it before asserting on duplicates.
-  await Consent.init();
+  await Promise.all([Consent.init(), SmsTemplate.init()]);
 });
 
 afterAll(async () => {
@@ -40,7 +43,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await Consent.deleteMany({});
+  await Promise.all([Consent.deleteMany({}), SmsTemplate.deleteMany({})]);
 });
 
 describe('consent routes', () => {
@@ -100,5 +103,67 @@ describe('consent routes', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.map((row) => row.channel)).toEqual(['sms', 'whatsapp']);
+  });
+});
+
+describe('sms template routes', () => {
+  test('registers a draft that cannot send yet', async () => {
+    const response = await request(app)
+      .post('/api/sms-templates')
+      .send({ name: 'order-dispatched', body: 'Order {{#var#}} dispatched', category: 'service' });
+
+    expect(response.status).toBe(201);
+    expect(response.body.status).toBe('draft');
+    expect(response.body.templateId).toBe('');
+  });
+
+  test('refuses a duplicate name within the firm', async () => {
+    await request(app)
+      .post('/api/sms-templates')
+      .send({ name: 'order-dispatched', body: 'first', category: 'service' });
+
+    const response = await request(app)
+      .post('/api/sms-templates')
+      .send({ name: 'order-dispatched', body: 'second', category: 'service' });
+
+    expect(response.status).toBeGreaterThanOrEqual(400);
+    expect(response.status).toBeLessThan(500);
+    expect(await SmsTemplate.countDocuments({})).toBe(1);
+  });
+
+  test('records the operator approval and its template id', async () => {
+    await request(app)
+      .post('/api/sms-templates')
+      .send({ name: 'order-dispatched', body: 'Order {{#var#}} dispatched', category: 'service' });
+
+    const response = await request(app)
+      .patch('/api/sms-templates/order-dispatched/status')
+      .send({ status: 'approved', templateId: '1107160000000000001' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe('approved');
+    expect(response.body.templateId).toBe('1107160000000000001');
+    expect(response.body.approvedAt).toBeTruthy();
+  });
+
+  test('rejects a status change for a template that does not exist', async () => {
+    const response = await request(app)
+      .patch('/api/sms-templates/never-registered/status')
+      .send({ status: 'approved' });
+
+    expect(response.status).toBe(404);
+  });
+
+  test('lists the register and filters it by status', async () => {
+    await request(app).post('/api/sms-templates').send({ name: 'a', body: 'one', category: 'service' });
+    await request(app).post('/api/sms-templates').send({ name: 'b', body: 'two', category: 'promotional' });
+    await request(app).patch('/api/sms-templates/b/status').send({ status: 'approved', templateId: 'T1' });
+
+    const all = await request(app).get('/api/sms-templates');
+    expect(all.status).toBe(200);
+    expect(all.body).toHaveLength(2);
+
+    const approved = await request(app).get('/api/sms-templates?status=approved');
+    expect(approved.body.map((row) => row.name)).toEqual(['b']);
   });
 });
