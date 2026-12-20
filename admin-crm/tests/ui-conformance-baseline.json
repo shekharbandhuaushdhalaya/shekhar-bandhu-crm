@@ -36,10 +36,7 @@
   "ad-hoc-metric-size": {},
   "hand-table-chrome": {},
   "hand-filter-menu": {},
-  "hand-search-panel": {
-    "features/invoices/purchase/modals/PurchaseInvoiceItemsCard.tsx": 1,
-    "features/sales-crm/SampleModal.tsx": 1
-  },
+  "hand-search-panel": {},
   "money-in-jsx": {},
   "hand-chip": {},
   "labelled-action-button": {},
