@@ -1698,3 +1698,110 @@ workstreams plan against reality:
 superseded documents do not count against the living set, and the pilots are one file per
 workstream by design (23 today). Counting them would make the cap and the pilot
 requirement contradict each other.
+
+---
+
+## N0 — housekeeping, delivered as its own PR
+
+**Goal.** Make the repository's own rules true again before any workstream adds to it: the
+flag a deployment reads is documented where it is configured, a screen cannot draw its own
+search panel, and every workstream has a pilot file an owner can sign.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `render.yaml`, `server/.env.example` | `CREDIT_CONTROL_MODE` documented on both services and in the example, with the warn-then-block rollout written next to it |
+| `server/__tests__/envDocumentation.test.js` | the scan now sees a flag passed to a helper, which is how the ledger flags had gone undocumented |
+| `admin-crm/scripts/ui-conformance.cjs` | `hand-search-panel` rule |
+| `admin-crm/features/invoices/purchase/modals/PurchaseInvoiceItemsCard.tsx`, `admin-crm/features/sales-crm/SampleModal.tsx` | both drew their own search box; both now use the toolbar search |
+| `docs/OPERATIONS.md` | two operational notes, each naming the command that checks it |
+| `docs/pilots/*.md` | 22 files, every one `Status: pending` |
+| `docs/ROADMAP.md` | N0..N12 in one place |
+| `scripts/check-pr-size.js`, `.github/workflows/quality.yml` | measures a pull request against the 1,500-line review cap and warns; it never fails the build |
+
+**Switched off.** Nothing in this PR sends, posts or blocks. `CREDIT_CONTROL_MODE` stays
+`off`; the documentation is the change, not the behaviour.
+
+**Tests.** Client: 394 cases in 63 files pass, `tsc` and `eslint` clean, conformance scan 0
+findings. Server: `npm run lint` clean, and the four ratchet suites (`envDocumentation`,
+`massAssignment`, `errorHandler`, `queryBounds`) pass, 9 tests.
+
+**To accept it.** Read the `CREDIT_CONTROL_MODE` paragraph in `render.yaml` and agree the
+warn-then-block order is the one the accountant wants. The pilot files need an owner's
+signature to move off `pending`; that line is the owner's to change, not the branch's.
+
+**UNVERIFIED.** The full server suite was not run for this PR alone; the four ratchet suites
+that this PR touches were. The full suite runs on the last PR of the stack, where the tree
+is complete.
+
+---
+
+## N1 — consent, in three modes (part 1 of 4: the gate)
+
+**Goal.** No message leaves the firm without passing one gate, and the owner can see what
+that gate would refuse before it is allowed to refuse anything.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/consentService.js` | the gate: three purposes, the block-mode answer in `strictVerdict`, the mode applied in one place, `shadowReport` |
+| `server/models/ConsentCheck.js` | New. What the gate would have refused, with a 90-day TTL, no message text and no phone number |
+| `server/utils/featureFlags.js` | `consentEnforcementMode()` — `off`/`warn`/`block`, anything else is `warn` |
+| `server/utils/whatsappService.js`, `server/services/emailService.js` | pass the caller's `source` into the gate |
+| `server/routes/crm/consents.js` | `GET /shadow-report` behind `consent:manage`, bounded to 366 days and 200 groups |
+| `server/routes/auth/auth.js`, `.../medicalReps/{samples,fieldOps,leaves,tourPlans}.js`, `server/utils/digestScheduler.js`, `server/services/notificationJobs.js` | every send names its purpose and its source |
+| `server/utils/permissions.js` | `consent:view`, `consent:manage`, `sms:view`, `sms:manage`; `invoice:markPaid`, `settings:view` and `cash:access` stop being permissions at all |
+| `render.yaml`, `server/.env.example` | `CONSENT_ENFORCEMENT=warn` on both services |
+| `docs/CONSENT_DESIGN.md` | New. The purpose table, the mode table, the report, the rollout |
+
+**Switched off.** `block` is not on. The default is `warn`: the gate decides as `block`
+would, records the decision, and lets the message through. Nothing stops sending, and the
+API response is unchanged.
+
+**Tests.** `consentModes.test.js` (31) walks every cell of the mode table, the flag's
+fallbacks, and a withdrawn doctor still receiving a transactional OTP in all three modes.
+`consentShadowReport.test.js` (8) covers the grouping, the 366-day refusal, the empty
+window and tenant isolation. `consentEnforcement.test.js`, `consentRoutes.test.js`,
+`emailConsentGate.test.js`, `digestScheduler.test.js`, `campaignAnalyticsAccess.test.js`,
+`permissionEnforcement.test.js`, `smsTemplateRegistry.test.js` all pass.
+
+**To accept it.** Set `CONSENT_ENFORCEMENT=warn` on both services (it is already in
+`render.yaml`), run a full campaign cycle, then read `GET /api/consents/shadow-report` with
+an owner token. The number to accept or reject is `people` in the `CONSENT_MISSING`
+marketing groups.
+
+**UNVERIFIED.** The counts in the report on real traffic: the tests use synthetic rows. The
+first real reading is the acceptance step.
+
+---
+
+## N1 — the consent the firm already holds (part 2: import)
+
+**Goal.** Turn the paper consent the firm can prove into records the gate reads, without
+turning anything else into consent.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/consentImportService.js` | New. `parseCsv` (quoted fields, BOM, CRLF), `decide` (what counts as a decision), `importConsents` (dry run, idempotent, withdrawal wins) |
+| `server/scripts/import-consents.js` | New. The CLI: `--file`, `--firm`, `--commit`, `--strict`; dry run by default; tenant-scoped |
+| `docs/CONSENT_DESIGN.md` | The import rules as a table |
+
+**Switched off.** Nothing. The script writes only when `--commit` is passed, and only inside
+the firm named on the command line.
+
+**Tests.** `consentImport.test.js` — 21 tests: CSV quoting and BOM, every word that is not a
+decision, a grant with no wording or no evidence, a withdrawal with neither, dry run writes
+nothing, commit writes wording and evidence, a withdrawal on record is never overwritten, a
+second run changes nothing, and each skip carries its line number.
+
+**To accept it.** Run the dry run against the real register and read the skip list with the
+person who keeps it. The number to accept is `skipped`; the number to trust is `granted`.
+
+**UNVERIFIED.** The shape of the firm's actual spreadsheet. The column names are the contract;
+if the real file names them differently, the dry run will skip every row and say so.
+
+---

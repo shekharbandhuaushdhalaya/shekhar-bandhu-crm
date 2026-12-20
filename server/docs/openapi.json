@@ -1318,6 +1318,20 @@
         "x-permission": "consent:manage"
       }
     },
+    "/consents/shadow-report": {
+      "get": {
+        "tags": [
+          "consents"
+        ],
+        "summary": "ConsentCheck, which never holds message text or a phone number.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "consent:manage"
+      }
+    },
     "/contacts": {
       "get": {
         "tags": [
