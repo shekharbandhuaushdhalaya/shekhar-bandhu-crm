@@ -205,13 +205,20 @@ Present: MR master and hierarchy, territory assignment, doctor and chemist maste
 matrix and coverage targets, daily call report, geo-tagged visits, tour programme and
 permanent journey plan with approval, leaves, expenses, sample bag, issuance, OTP
 confirmation, return and stock, gifts and inputs, commission rules, targets and leaderboard,
-field intelligence, sample conversion, campaigns.
+field intelligence, sample conversion, campaigns, and consent: per-doctor, per-channel
+marketing and service consent recorded on the doctor's own record and enforced inside the
+single outbound message primitive (`server/utils/whatsappService.js`), so no caller can send
+marketing to a person who has not agreed.
 
 Still needed:
 
-- **Doctor consent capture and DPDP data-principal rights** (access, correction, erasure,
-  withdrawal) — no consent field exists anywhere today
+- **DPDP data-principal rights beyond withdrawal** — consent is captured, withdrawn and
+  enforced, but access, correction and erasure requests have no workflow or deadline
+- **Consent notice versions** — the wording version is stored with each grant; there is no
+  register of past wordings or a re-consent run when the wording changes
 - **SMS/WhatsApp DLT template registration** — mandatory in India, unmodelled
+- **DLT entity and sender-id registration** — nothing checks the ids against the operator's
+  records
 - Incentive payout ledger with approval and settlement, not just calculation
 - Expense settlement into accounts payable
 - CME and event spend

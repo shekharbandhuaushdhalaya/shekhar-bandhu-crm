@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Campaign = require('../../models/Campaign');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
@@ -6,6 +7,8 @@ const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { canSeeCampaignAnalytics, stripCampaignAnalytics } = require('../../utils/campaignAnalytics');
+const { getFirmId } = require('../../utils/tenantContext');
 
 const router = express.Router();
 
@@ -21,13 +24,67 @@ router.get('/', authorize('campaign:view'), async (req, res) => {
     const paginated = req.query.page !== undefined || req.query.limit !== undefined;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const canSeeAnalytics = await canSeeCampaignAnalytics(req);
+    const shape = (rows) => (canSeeAnalytics ? rows : stripCampaignAnalytics(rows));
     const query = Campaign.find(filter).populate('createdBy', 'name email').sort({ createdAt: -1 });
-    if (!paginated) return res.json(await query.lean());
+    if (!paginated) return res.json(shape(await query.lean()));
     const [items, total] = await Promise.all([
       query.skip((page - 1) * limit).limit(limit).lean(),
       Campaign.countDocuments(filter),
     ]);
-    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+    res.json({ items: shape(items), total, page, limit, totalPages: Math.ceil(total / limit) });
+  } catch (err) {
+    sendInternalError(err, req, res);
+  }
+});
+
+// GET /api/campaigns/analytics — Performance across every campaign the firm has run
+router.get('/analytics', authorize('campaign:analytics'), async (req, res) => {
+  try {
+    const firmId = req.user?.firmId || getFirmId();
+    const match = firmId ? { firmId: new mongoose.Types.ObjectId(String(firmId)) } : {};
+    const [totals] = await Campaign.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: null,
+          campaigns: { $sum: 1 },
+          budget: { $sum: '$budget' },
+          spent: { $sum: '$spent' },
+          impressions: { $sum: '$analytics.impressions' },
+          clicks: { $sum: '$analytics.clicks' },
+          leads: { $sum: '$analytics.leads' },
+          conversions: { $sum: '$analytics.conversions' },
+          revenue: { $sum: '$analytics.revenue' },
+        },
+      },
+    ]);
+    const byPlatform = await Campaign.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: '$platform',
+          campaigns: { $sum: 1 },
+          spent: { $sum: '$spent' },
+          leads: { $sum: '$analytics.leads' },
+          revenue: { $sum: '$analytics.revenue' },
+        },
+      },
+      { $sort: { revenue: -1, campaigns: -1 } },
+      { $limit: 20 },
+    ]);
+    const base = totals || { campaigns: 0, budget: 0, spent: 0, impressions: 0, clicks: 0, leads: 0, conversions: 0, revenue: 0 };
+    const ratio = (numerator, denominator) => (denominator > 0 ? Number(((numerator / denominator) * 100).toFixed(2)) : 0);
+    res.json({
+      totals: {
+        ...base,
+        ctr: ratio(base.clicks, base.impressions),
+        conversionRate: ratio(base.conversions, base.leads),
+        returnOnSpend: base.spent > 0 ? Number((base.revenue / base.spent).toFixed(2)) : 0,
+      },
+      byPlatform: byPlatform.map(row => ({ platform: row._id || 'other', campaigns: row.campaigns, spent: row.spent, leads: row.leads, revenue: row.revenue })),
+      generatedAt: new Date().toISOString(),
+    });
   } catch (err) {
     sendInternalError(err, req, res);
   }
@@ -43,7 +100,7 @@ router.get('/:id', authorize('campaign:view'), async (req, res) => {
     if (req.io) {
       req.io.emit('campaign_updated', { type: 'updated', id: campaign._id });
     }
-    res.json(campaign);
+    res.json((await canSeeCampaignAnalytics(req)) ? campaign : stripCampaignAnalytics(campaign));
   } catch (err) {
     sendInternalError(err, req, res);
   }

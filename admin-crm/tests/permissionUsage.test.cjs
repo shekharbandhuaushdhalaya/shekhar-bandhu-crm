@@ -12,14 +12,15 @@ const { getAllPermissions } = require(path.join(ROOT, '../server/utils/permissio
 // it may only shrink, and a new entry needs a reason in the review.
 const UNREFERENCED = [
   'campaign:analytics', 'campaign:create', 'campaign:delete', 'campaign:edit', 'campaign:publish',
-  'cash:access',
   'challan:create', 'challan:delete', 'challan:edit', 'challan:finalize',
+  // The consent and SMS screens arrive in the pull requests stacked on this one.
+  'consent:manage', 'consent:view',
   'commission:approve', 'commission:manage', 'commission:view',
   'contact:edit',
   'customer:edit',
   'dispatch:create', 'dispatch:delete', 'dispatch:edit',
   'inventory:create', 'inventory:delete',
-  'invoice:edit', 'invoice:finalize', 'invoice:markPaid',
+  'invoice:edit', 'invoice:finalize',
   'manufacturing:audit', 'manufacturing:correctReleased', 'manufacturing:create',
   'manufacturing:delete', 'manufacturing:release', 'manufacturing:verify',
   'mr:expenses', 'mr:manageHierarchy',
@@ -29,7 +30,6 @@ const UNREFERENCED = [
   'quality:create',
   'quotation:edit',
   'salesreturn:create', 'salesreturn:post', 'salesreturn:reverse',
-  'settings:view',
   'stockmovement:create', 'stockmovement:delete', 'stockmovement:edit',
   'task:create', 'task:delete', 'task:edit', 'task:view',
   'user:create', 'user:delete', 'user:edit', 'user:view',

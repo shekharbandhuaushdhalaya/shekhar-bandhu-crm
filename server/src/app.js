@@ -34,6 +34,7 @@ const publicQueryRoutes = require('../routes/public/queries');
 
 const contactRoutes = require('../routes/crm/contacts');
 const doctorRoutes = require('../routes/crm/doctors');
+const consentRoutes = require('../routes/crm/consents');
 const taskRoutes = require('../routes/crm/tasks');
 const medicalRepRoutes = require('../routes/crm/medicalReps');
 const mrGovernanceRoutes = require('../routes/crm/mrGovernance');
@@ -228,6 +229,7 @@ app.use('/api/system/idempotency-reconciliation', authenticateJWT, idempotencyRe
 
 app.use('/api/contacts', authenticateJWT, contactRoutes);
 app.use('/api/doctors', authenticateJWT, doctorRoutes);
+app.use('/api/consents', authenticateJWT, consentRoutes);
 app.use('/api/tasks', authenticateJWT, taskRoutes);
 app.use('/api/dashboard', authenticateJWT, dashboardRoutes);
 app.use('/api/customers', authenticateJWT, customerRoutes);
