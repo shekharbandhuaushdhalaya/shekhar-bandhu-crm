@@ -1774,3 +1774,32 @@ marketing groups.
 
 **UNVERIFIED.** The counts in the report on real traffic: the tests use synthetic rows. The
 first real reading is the acceptance step.
+
+---
+
+## N1 — the consent the firm already holds (part 2: import)
+
+**Goal.** Turn the paper consent the firm can prove into records the gate reads, without
+turning anything else into consent.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/consentImportService.js` | New. `parseCsv` (quoted fields, BOM, CRLF), `decide` (what counts as a decision), `importConsents` (dry run, idempotent, withdrawal wins) |
+| `server/scripts/import-consents.js` | New. The CLI: `--file`, `--firm`, `--commit`, `--strict`; dry run by default; tenant-scoped |
+| `docs/CONSENT_DESIGN.md` | The import rules as a table |
+
+**Switched off.** Nothing. The script writes only when `--commit` is passed, and only inside
+the firm named on the command line.
+
+**Tests.** `consentImport.test.js` — 21 tests: CSV quoting and BOM, every word that is not a
+decision, a grant with no wording or no evidence, a withdrawal with neither, dry run writes
+nothing, commit writes wording and evidence, a withdrawal on record is never overwritten, a
+second run changes nothing, and each skip carries its line number.
+
+**To accept it.** Run the dry run against the real register and read the skip list with the
+person who keeps it. The number to accept is `skipped`; the number to trust is `granted`.
+
+**UNVERIFIED.** The shape of the firm's actual spreadsheet. The column names are the contract;
+if the real file names them differently, the dry run will skip every row and say so.

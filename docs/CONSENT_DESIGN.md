@@ -107,9 +107,53 @@ which case the import in the next PR is the fix, and `block` would be wrong unti
    a campaign runs for a week or two.
 3. Read the shadow report. Separate the `CONSENT_MISSING` groups into "no evidence" and
    "evidence on paper".
-4. Import the evidence (`scripts/import-consents.js`, next PR). Re-read the report.
+4. Import the evidence with `scripts/import-consents.js` (below). Re-read the report.
 5. When the remaining `CONSENT_MISSING` count is a number the owner accepts as people the
    firm genuinely has no permission to market to, set `block`.
 
 Nothing in this sequence needs a deploy for step 5: it is an environment change on both
 Render services.
+
+## Importing the evidence the firm already holds
+
+Most of the consent a distributor has is on paper: a form filled at the clinic, a line in a
+register, a WhatsApp thread where the doctor said yes. The import turns that into records
+the gate can read, and its whole design is about not turning anything else into consent.
+
+```
+node scripts/import-consents.js --file consent.csv --firm <firmId>          # dry run
+node scripts/import-consents.js --file consent.csv --firm <firmId> --commit
+```
+
+Columns: `partyType,partyId,channel,status,wordingVersion,evidence`.
+
+The rules, in the order they apply:
+
+| Row | Result |
+|---|---|
+| `partyType` not `Doctor` or `Customer` | skipped: unknown party type |
+| `partyId` blank | skipped: no party id |
+| `channel` not `whatsapp`, `sms` or `email` | skipped: unknown channel |
+| `status` blank, `unknown`, `maybe`, `verbal`, `implied`, `assumed`, `pending`, `n/a`, `-` | skipped: not a decision |
+| `status` any other word than `granted` or `withdrawn` | skipped: unrecognised status |
+| `withdrawn` | applied, whatever else the row says |
+| `granted` with no `wordingVersion` | skipped: grant with no wording version |
+| `granted` with no `evidence` | skipped: grant with no evidence reference |
+| `granted` where the record is already withdrawn | skipped: withdrawal on record wins |
+| `granted` where the same wording is already on record | unchanged |
+
+Three consequences worth stating plainly:
+
+- **There is no default grant.** A column that is empty is a skip, not a yes. The dangerous
+  version of this script is the one that grants so the shadow report looks clean, and it is
+  not this one.
+- **A withdrawal needs nothing but itself.** It is the person's instruction, and applying it
+  is always safe. It sets both the marketing and the service status, because "stop" is one
+  instruction.
+- **An import cannot undo a withdrawal.** Only the person can, through the screen or the API,
+  with a wording version. That is a deliberate act and it leaves a `capturedAt`.
+
+The script is a dry run unless `--commit` is passed, and the dry run is the point: it prints
+every row it would skip and why, so the spreadsheet gets fixed rather than the database. It
+runs inside the firm's tenant scope, so a row cannot land in another firm, and it refuses to
+run at all if the firm id does not exist.
