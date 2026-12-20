@@ -6,7 +6,7 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - Frontend typecheck: `cd admin-crm && npx tsc --noEmit`
 - Frontend tests: `cd admin-crm && node scripts/test-frontend.cjs` (compiles the files it needs into `.test-dist/`; do not `require` those files directly without a build)
 - Frontend web bundle: `cd admin-crm && npx expo export --platform web`
-- UI conformance: `cd admin-crm && node scripts/ui-conformance.cjs` (`--update` rewrites `tests/ui-conformance-baseline.json`; the counts are a ratchet and may only go down)
+- UI conformance: `cd admin-crm && node scripts/ui-conformance.cjs` (`--update` rewrites `tests/ui-conformance-baseline.json`; the counts are a ratchet and may only go down). It reads `app/`, `features/`, `screens/` and `components/` — the shared components were outside the scan until 2026-12-10, so an all-zero reading before that said nothing about them.
 - Server tests: `cd server && npx jest <path>` for a single suite, `npx jest --forceExit` for all
 
 ## Gotchas
@@ -15,6 +15,8 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - `utils/tenantPlugin.js` rewrites unique indexes to `firmId + fields`; `__tests__/tenantIndexScope.test.js` fails if a global unique business index reappears.
 - All money/date formatting goes through `admin-crm/utils/format.ts`; a `toLocale*` call in a screen fails the conformance test.
 - UI conventions (page anatomy, dialogs, toasts, tokens) are in `docs/UI_STANDARDS.md`. Read it before touching a screen's chrome.
+- `PRIMITIVE_ALLOWANCE` in `scripts/ui-conformance.cjs` is how a component that *is* the thing a rule forbids stays clean: `AppModal` owns one `<Modal>`, `AppTextInput` owns two `<TextInput>`, `ResponsiveSelect` owns the `<select>`. The allowance is per file and per rule, so a second raw control in the same file still trips. Adding an entry means the file *is* the component the rule points at; parking a deviation there is what the ratchet exists to prevent.
+- Printing has one writer. A surface builds HTML with `buildPrintDocument` and hands it to `openPrintDocument(html)`; a surface that must open its window inside the tap gesture (to beat the pop-up blocker) passes that window to `renderPrintDocument(win, html)` instead. `renderPrintDocument` is the only code that may call `document.write`, because it is also what waits for the images and calls `print()` — a surface that writes its own HTML gets a tab and no dialog. `tests/printTheme.test.cjs` enforces this.
 - `ui-conformance.cjs` fails any screen over 1,200 lines. The one-off extraction scripts that used to automate the split (`extract-step`, `wire-props`, `extract-hook`, `prune-imports`) are gone; split by hand. Two traps they used to absorb: type a setter as `(value: T) => void` only when the JSX never calls it with an updater — otherwise widen to `Dispatch<SetStateAction<T>>` — and check any prop whose name collides with a DOM global (`name`, `title`, `status`), which silently resolves to the global instead of erroring.
 
 ## Known drift (audited 2026-12-10)
