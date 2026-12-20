@@ -18,6 +18,7 @@ import { useStyles, useTheme } from '../../utils/themeContext';
 import { useRetainedList } from '../../utils/useRetainedList';
 import { FormField } from '../../components/FormField';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
 import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
@@ -37,6 +38,7 @@ const DISPOSITION_OPTIONS: { id: QaDisposition; label: string }[] = [
 type ModalMode = 'create' | 'qc' | 'reverse' | null;
 
 export default function SalesReturnsPage() {
+  const perm = usePermission();
   const { showToast } = useToast();
   const params = useLocalSearchParams<{ returnId?: string }>();
   const { colors } = useTheme();
@@ -218,7 +220,7 @@ export default function SalesReturnsPage() {
         searchPlaceholder="Search by return, customer or challan"
         itemCount={visibleReturns.length}
         totalCount={hasMore ? extras.total : undefined}
-        primaryAction={{ label: 'New return', icon: 'add', onPress: startCreate }}
+        primaryAction={perm.can('salesreturn:create') ? { label: 'New return', icon: 'add', onPress: startCreate } : undefined}
         renderActions={() => (
           <WorkspaceButton
             label="Refresh"
@@ -253,15 +255,15 @@ export default function SalesReturnsPage() {
                   <Text style={styles.itemTitle}>{item.name} · {item.batchNo || 'Batch not recorded'}</Text>
                   <Text style={styles.muted}>Qty {item.qty} · {item.condition} · QC {item.qcDisposition || 'pending'}</Text>
                 </View>
-                {row.status === 'posted' && (!item.qcDisposition || item.qcDisposition === 'pending') ? (
+                {row.status === 'posted' && (!item.qcDisposition || item.qcDisposition === 'pending') && perm.can('quality:approve') ? (
                   <WorkspaceButton label="QA review" onPress={() => openQc(row, index)} variant="primary" size="sm" />
                 ) : null}
               </View>
             ))}
-            {row.status === 'draft' ? (
+            {row.status === 'draft' && perm.can('salesreturn:post') ? (
               <WorkspaceButton label="Post return and place stock on QC hold" onPress={() => postDraft(row)} variant="primary" disabled={saving} />
             ) : null}
-            {row.status === 'posted' ? (
+            {row.status === 'posted' && perm.can('salesreturn:reverse') ? (
               <WorkspaceButton label="Reverse posted return" onPress={() => { setReviewReturn(row); setReason(''); setModal('reverse'); }} variant="secondary" disabled={saving} />
             ) : null}
           </View>
@@ -376,7 +378,6 @@ export default function SalesReturnsPage() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-    toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
   content: { padding: Spacing.lg, paddingBottom: Spacing.xxxl, gap: Spacing.lg },
   card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.md },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
@@ -385,19 +386,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   status: { ...Typography.caption, color: colors.text.secondary },
   statusPosted: { color: colors.success || colors.primary },
   itemRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm },
-  itemTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-  primaryButtonText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
-  secondaryButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  secondaryButtonText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-  empty: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.xl },
-  error: { ...Typography.bodySm, color: colors.danger },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: Spacing.lg },
-  modalCard: { maxHeight: '90%', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.xxl, gap: Spacing.md },
-  modalTitle: { ...Typography.h3, color: colors.text.primary, ...Semibold },
-  fieldLabel: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, marginTop: Spacing.md, marginBottom: Spacing.sm },
+  itemTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  empty: { ...Typography.body, color: colors.text.secondary, textAlign: 'center', padding: Spacing.xl },
+  error: { ...Typography.body, color: colors.danger },
+  fieldLabel: { ...Typography.body, color: colors.text.primary, ...Semibold, marginTop: Spacing.md, marginBottom: Spacing.sm },
   optionCard: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.sm },
   optionCardSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
-  optionCardTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-  linkText: { ...Typography.bodySm, color: colors.primary, marginBottom: Spacing.md },
-  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingTop: Spacing.sm },
+  optionCardTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  linkText: { ...Typography.body, color: colors.primary, marginBottom: Spacing.md },
     });

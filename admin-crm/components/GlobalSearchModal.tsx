@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { AppText as Text } from './AppText';
 import { AppTextInput as TextInput } from './AppTextInput';
+import { WorkspaceButton } from './WorkspaceButton';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
 import { Typography, Spacing, Radius, Shadows, LightColors, Semibold } from '../constants/theme';
@@ -237,9 +238,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 <Ionicons name="close-circle" size={20} color={colors.text.muted} />
               </TouchableOpacity>
             )}
-            <TouchableOpacity onPress={onClose} style={styles.escButton} accessibilityRole="button" accessibilityLabel="Close search">
-              <Text style={styles.escText}>ESC</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="ESC" variant="ghost" size="sm" onPress={onClose} accessibilityLabel="Close search" style={styles.escButton} />
           </View>
 
           {searchError ? (
@@ -323,7 +322,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingTop: 60,
+    paddingTop: Spacing.xxxl,
   },
   panel: {
     width: '90%',
@@ -349,8 +348,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     ...Typography.body,
     color: colors.text.primary,
   },
-  escButton: { marginLeft: Spacing.lg, padding: Spacing.xs },
-  escText: { ...Typography.caption, color: colors.text.secondary },
+  escButton: { marginLeft: Spacing.lg, minHeight: 28 },
   errorRow: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
   errorText: { ...Typography.caption, color: colors.warning },
   stateBlock: { padding: Spacing.xxxl, alignItems: 'center' },
@@ -382,6 +380,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginRight: Spacing.sm,
   },
   resultText: { flex: 1 },
-  resultTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  resultTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   resultLabel: { ...Typography.caption, color: colors.text.muted },
 });

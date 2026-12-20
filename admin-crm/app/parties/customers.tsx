@@ -97,12 +97,12 @@ export default function CustomersScreen() {
         return (
           <Pressable style={styles.customerListRow} onPress={() => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
-              <Text style={[styles.bodySmSemibold, { color: avatar.text }]}>
+              <Text style={[styles.bodySemibold, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}
               </Text>
             </View>
             <View style={styles.flexFill}>
-              <Text style={styles.bodySmStrong} numberOfLines={1}>{compName}</Text>
+              <Text style={styles.bodyStrong} numberOfLines={1}>{compName}</Text>
               {c.name && c.company ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(c.name)}</Text> : null}
               <StatusPill
                 tone={c.customerSegment === 'doctor' ? 'primary' : c.customerSegment === 'b2c' ? 'warning' : 'success'}
@@ -149,7 +149,7 @@ export default function CustomersScreen() {
       render: (c) => (
         <View style={styles.rowCenterTight}>
           <Ionicons name="person-outline" size={12} color={colors.text.muted} />
-          <Text style={styles.bodySmPrimary} numberOfLines={1}>
+          <Text style={styles.bodyPrimary} numberOfLines={1}>
             {toTitleCase(c.contactPerson || c.name) || '—'}
           </Text>
         </View>
@@ -163,7 +163,7 @@ export default function CustomersScreen() {
       render: (c) => (
         <View style={styles.rowCenterTight}>
           <Ionicons name="call-outline" size={12} color={colors.success} />
-          <Text style={styles.bodySmSecondary} numberOfLines={1}>{formatPhoneWithCountryCode(c.phone)}</Text>
+          <Text style={styles.bodySecondary} numberOfLines={1}>{formatPhoneWithCountryCode(c.phone)}</Text>
         </View>
       )
     },
@@ -179,7 +179,7 @@ export default function CustomersScreen() {
           <View style={styles.rowCenterTight}>
             <Ionicons name="location-outline" size={13} color={colors.danger} />
             <View style={styles.flexFill}>
-              <Text style={styles.bodySmPrimary} numberOfLines={1}>{toTitleCase(billing.city) || '—'}</Text>
+              <Text style={styles.bodyPrimary} numberOfLines={1}>{toTitleCase(billing.city) || '—'}</Text>
               {c.state || billing.state ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(c.state || billing.state)}</Text> : null}
             </View>
           </View>
@@ -197,7 +197,7 @@ export default function CustomersScreen() {
         const label = amount > 0 ? 'DR.' : amount < 0 ? 'CR.' : '';
         const color = amount > 0 ? (isCash ? colors.warning : colors.success) : amount < 0 ? colors.danger : colors.text.muted;
         return (
-          <Text style={[styles.balanceText, Typography.bodySm, NumericText, Semibold, { color }]}>
+          <Text style={[styles.bodySemibold, Typography.body, NumericText, Semibold, { color }]}>
             {label ? `${label} ${formatNumber(Math.abs(amount))}` : formatNumber(0)}
           </Text>
         );
@@ -270,8 +270,8 @@ export default function CustomersScreen() {
           ) : (
             <>
               {loadError && customers.length > 0 ? (
-                <View style={styles.customerRowBetween}>
-                  <Text style={styles.bodySmColorDangerFill} numberOfLines={2}>{loadError}</Text>
+                <View style={styles.customerSummaryRow}>
+                  <Text style={styles.bodyColorDangerFill} numberOfLines={2}>{loadError}</Text>
                   <WorkspaceButton label="Retry" variant="secondary" onPress={load} />
                 </View>
               ) : null}

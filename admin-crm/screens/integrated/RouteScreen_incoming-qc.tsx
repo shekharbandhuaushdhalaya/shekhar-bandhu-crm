@@ -482,7 +482,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   warning: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
   fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, marginBottom: Spacing.xs },
   primaryButton: { minHeight: 38, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  buttonText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
+  buttonText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
   testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginVertical: Spacing.sm, gap: Spacing.sm },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
       });

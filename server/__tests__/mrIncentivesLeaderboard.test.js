@@ -157,6 +157,41 @@ describe('MR invoice-backed achievement and incentive reporting', () => {
     }));
   });
 
+  test('accepts a per-representative proposal from the commission screen', async () => {
+    CommissionRule.create.mockResolvedValue({ _id: '507f1f77bcf86cd799439066', approvalStatus: 'pending_approval' });
+    const res = await request(app).post('/api/mr-incentives/commission-policies').send({
+      name: 'Asha FY27', appliesTo: 'mr', personId: MR_A, basis: 'collections',
+      percent: 3, validFrom: '2027-04-01', validUntil: null
+    });
+    expect(res.status).toBe(201);
+    expect(CommissionRule.create).toHaveBeenCalledWith(expect.objectContaining({
+      appliesTo: 'mr', personId: MR_A, basis: 'collections', validUntil: null
+    }));
+  });
+
+  test('rejects a pending policy with the reason the reviewer typed', async () => {
+    CommissionRule.findOneAndUpdate.mockResolvedValue({
+      _id: '507f1f77bcf86cd799439066', approvalStatus: 'rejected', active: false,
+      rejectionReason: 'Rate not agreed with finance'
+    });
+    const res = await request(app).post('/api/mr-incentives/commission-policies/507f1f77bcf86cd799439066/reject')
+      .send({ reason: 'Rate not agreed with finance' });
+    expect(res.status).toBe(200);
+    expect(res.body.policy.approvalStatus).toBe('rejected');
+    expect(CommissionRule.findOneAndUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ approvalStatus: 'pending_approval', createdByUserId: { $ne: '507f1f77bcf86cd799439099' } }),
+      expect.objectContaining({ $set: expect.objectContaining({ approvalStatus: 'rejected', active: false, rejectionReason: 'Rate not agreed with finance' }) }),
+      expect.anything()
+    );
+  });
+
+  test('refuses a rejection reason too short to explain the decision', async () => {
+    const res = await request(app).post('/api/mr-incentives/commission-policies/507f1f77bcf86cd799439066/reject')
+      .send({ reason: 'no' });
+    expect(res.status).toBe(400);
+    expect(CommissionRule.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
   test('rejects self-approval of a commission policy', async () => {
     CommissionRule.findById.mockResolvedValue({
       _id: '507f1f77bcf86cd799439055', approvalStatus: 'pending_approval',

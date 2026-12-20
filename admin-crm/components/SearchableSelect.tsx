@@ -123,11 +123,11 @@ export function SearchableSelect({
       {trigger}
 
       {open && !disabled ? (
-        <View style={styles.panel}>
+        <View style={[styles.panel, { maxHeight }]}>
           <ScrollView
             nestedScrollEnabled
             keyboardShouldPersistTaps="handled"
-            style={{ maxHeight }}
+            style={styles.panelScroll}
           >
             {options.map(option => {
               const isSelected = option.value === value;
@@ -186,6 +186,7 @@ export function SearchableSelect({
 const createStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
   triggerText: { ...Typography.body, flex: 1, color: colors.text.primary },
   placeholder: { color: colors.text.muted },
+  panelScroll: { flexGrow: 0 },
   panel: {
     backgroundColor: colors.bg.card,
     borderWidth: 1,
@@ -206,12 +207,12 @@ const createStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleShe
   badge: { paddingHorizontal: Spacing.sm, paddingVertical: 2, borderRadius: Radius.sm, borderWidth: 1 },
   badgeWarning: { backgroundColor: colors.bg.secondary, borderColor: colors.warning },
   badgeSuccess: { backgroundColor: colors.bg.secondary, borderColor: colors.success },
-  badgeText: { ...Typography.eyebrow },
+  badgeText: { ...Typography.caption },
   badgeWarningText: { color: colors.warning },
   badgeSuccessText: { color: colors.success },
-  itemSubtext: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
+  itemSubtext: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   emptyBox: { padding: Spacing.md },
-  emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' },
+  emptyText: { ...Typography.body, color: colors.text.muted, textAlign: 'center' },
   footer: { borderBottomWidth: 0, backgroundColor: colors.bg.secondary, borderTopWidth: 1, borderTopColor: colors.border },
   footerText: { ...Typography.body, ...Semibold, color: colors.primary, textAlign: 'center' },
 });

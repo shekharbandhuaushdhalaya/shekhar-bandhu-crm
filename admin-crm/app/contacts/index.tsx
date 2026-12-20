@@ -91,12 +91,14 @@ function ContactDetailBody({ contact, visible, onClose, onDeleted }: ContactDeta
       bodyPadding="normal"
       toolbar={(
         <View style={styles.rowEnd}>
-          <WorkspaceButton
-            label={logVisible ? 'Hide log form' : 'Log interaction'}
-            icon={logVisible ? 'close-outline' : 'add-circle-outline'}
-            variant="ghost"
-            onPress={() => setLogVisible((prev: boolean) => !prev)}
-          />
+          {perm.can('contact:edit') && (
+            <WorkspaceButton
+              label={logVisible ? 'Hide log form' : 'Log interaction'}
+              icon={logVisible ? 'close-outline' : 'add-circle-outline'}
+              variant="ghost"
+              onPress={() => setLogVisible((prev: boolean) => !prev)}
+            />
+          )}
         </View>
       )}
     >
@@ -368,7 +370,7 @@ export default function ContactsScreen() {
                 flex: 1.5,
                 render: (item) => (
                   <View>
-                    <Text style={styles.bodySmStrong}>{item.name}</Text>
+                    <Text style={styles.bodyStrong}>{item.name}</Text>
                     {item.company ? <Text style={styles.secondaryText}>{item.company}</Text> : null}
                   </View>
                 )
@@ -412,7 +414,7 @@ export default function ContactsScreen() {
                 flex: 1.5,
                 render: (item) => (
                   <View>
-                    <Text style={styles.bodySmPrimary} numberOfLines={1}>{item.phone || 'N/A'}</Text>
+                    <Text style={styles.bodyPrimary} numberOfLines={1}>{item.phone || 'N/A'}</Text>
                     {item.email ? <Text style={styles.secondaryText} numberOfLines={1}>{item.email}</Text> : null}
                   </View>
                 )

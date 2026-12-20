@@ -2,6 +2,7 @@ import { ModalFormDialog } from '../../../components/ModalForm';
 import { useState, useRef } from 'react';
 import { useToast } from '../../../utils/ToastContext';
 import { isCompletePincode, lookupPincode } from '../../../utils/lookup';
+import { usePermission } from '../../../utils/permissions';
 import { useConfirm } from '../../../utils/ConfirmContext';
 import { api, Warehouse } from '../../../utils/api';
 import { useTheme } from '../../../utils/themeContext';
@@ -21,6 +22,7 @@ const Body = ({ visible, onClose, onSaved, warehouse }: Props) => {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const { confirm } = useConfirm();
+  const perm = usePermission();
 
   const [name, setName] = useState(warehouse?.name || '');
   const [addressLine1, setAddressLine1] = useState(warehouse?.addressLine1 || '');
@@ -170,7 +172,7 @@ const Body = ({ visible, onClose, onSaved, warehouse }: Props) => {
         },
       ]}
       footer={[
-        ...(warehouse?._id ? [{ label: 'Delete', variant: 'danger' as const, onPress: handleDelete, disabled: loading }] : []),
+        ...(warehouse?._id && perm.can('inventory:delete') ? [{ label: 'Delete', variant: 'danger' as const, onPress: handleDelete, disabled: loading }] : []),
         { label: 'Cancel', variant: 'secondary' as const, onPress: onClose, disabled: loading },
         { label: loading ? 'Saving...' : 'Save', primary: true, onPress: handleSave, loading, disabled: loading },
       ]}

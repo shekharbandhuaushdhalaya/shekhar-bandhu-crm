@@ -1,6 +1,7 @@
 import React from 'react';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
-import { ActivityIndicator, FlatList, FlatListProps, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, FlatListProps, StyleSheet, View } from 'react-native';
+import { AppText as Text } from './AppText';
 import { Spacing, Typography, LightColors } from '../constants/theme';
 import { useTheme, useStyles } from '../utils/themeContext';
 

@@ -407,7 +407,7 @@ export default function LaunchBatchModal({
                   return (
                     <View key={rowKey(item, idx)} style={[styles.previewRow, idx === previewIngredients.length - 1 && styles.previewRowLast]}>
                       <View style={styles.previewName}>
-                        <Text style={styles.bodySmPrimary}>
+                        <Text style={styles.bodyPrimary}>
                           {item.itemType === 'packaging' ? '' : ''} {item.name}{' '}
                           <Text style={styles.mutedEyebrow}>
                             ({item.ratioLabel})
@@ -418,7 +418,7 @@ export default function LaunchBatchModal({
                         </Text>
                       </View>
                       <View style={styles.amountCell}>
-                        <Text style={[styles.bodySmStrong, isShortage && styles.previewValueShort]}>
+                        <Text style={[styles.bodyStrong, isShortage && styles.previewValueShort]}>
                           {formatNumber(item.qtyNeeded, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
                         </Text>
                         {isShortage && (

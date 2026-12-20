@@ -121,18 +121,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.card,
     ...Shadows.card,
   },
-  panelLabel: { ...Typography.eyebrow, color: colors.text.muted, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: 6 },
+  panelLabel: { ...Typography.caption, color: colors.text.muted, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: 6 },
   panelItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.sm,
     minHeight: 40,
     paddingHorizontal: Spacing.lg,
     marginHorizontal: Spacing.xs,
     borderRadius: Radius.sm,
   },
   panelItemActive: { backgroundColor: colors.primaryLight },
-  panelItemText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
+  panelItemText: { ...Typography.body, color: colors.text.secondary, flex: 1 },
   panelItemTextActive: { color: colors.text.primary, ...Semibold },
   maxHeight420: { maxHeight: 420 }
 });

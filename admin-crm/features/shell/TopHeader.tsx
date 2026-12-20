@@ -14,6 +14,10 @@ import WorkspaceSwitcher from '../../components/WorkspaceSwitcher';
 import { createStyles } from './shellStyles';
 import * as appEvents from '../../utils/appEvents';
 
+// The palette answers to Command-K on a Mac and Control-K everywhere else, and the
+// keycap has to say which one this desk uses.
+const SEARCH_SHORTCUT_LABEL = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || '') ? '⌘K' : 'Ctrl K';
+
 export const TopHeader = memo(function TopHeader({ user, toggleSidebar }: { user: UserProfile; toggleSidebar?: () => void }) {
   const { colors } = useTheme();
   const { width: winWidth } = useWindowDimensions();
@@ -87,9 +91,23 @@ export const TopHeader = memo(function TopHeader({ user, toggleSidebar }: { user
 
       {/* Right Controls */}
       <View style={styles.headerControls}>
-        <TouchableOpacity style={styles.headerBtn} onPress={() => appEvents.emit('open_global_search')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Global search">
-          <Ionicons name="search" size={18} color={colors.text.secondary} />
-        </TouchableOpacity>
+        {isDesktop ? (
+          <TouchableOpacity
+            style={styles.searchTrigger}
+            onPress={() => appEvents.emit('open_global_search')}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Search everything, Command K"
+          >
+            <Ionicons name="search" size={16} color={colors.text.muted} />
+            <Text style={styles.searchTriggerText}>Search</Text>
+            <View style={styles.searchKeycap}><Text style={styles.searchKeycapText}>{SEARCH_SHORTCUT_LABEL}</Text></View>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity style={styles.headerBtn} onPress={() => appEvents.emit('open_global_search')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Global search">
+            <Ionicons name="search" size={18} color={colors.text.secondary} />
+          </TouchableOpacity>
+        )}
 
         {/* User Card */}
         <TouchableOpacity style={styles.headerUser} onPress={() => router.push('/profile')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`Open profile for ${user.name}`}>

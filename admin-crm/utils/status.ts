@@ -1,4 +1,4 @@
-export type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'primary' | 'neutral' | 'purple';
+export type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'primary' | 'neutral';
 
 export function getStatusTone(status: string): StatusTone {
   const normalizedStatus = status.trim().toLowerCase();

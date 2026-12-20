@@ -8,7 +8,8 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { Spacing, withAlpha, Semibold } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
+import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState, Panel } from '../../components/WorkspacePrimitives';
+import { ListRow } from '../../components/ListRow';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
 import { useMemo } from 'react';
 import { FilterChipGroup, type FilterChipOption } from '../../components/FilterChip';
@@ -167,7 +168,7 @@ export default function DoctorsScreen() {
                           <View style={styles.inlineRow}>
                             <Text style={styles.bodyStrong}>{doc.name}</Text>
                             {doc.category ? (
-                              <StatusPill  label={<>Cat {doc.category}</>} textStyle={[styles.catBadgeText, { color: catStyle.text }]} />
+                              <StatusPill  label={<>Cat {doc.category}</>} textStyle={[styles.actionPillText, { color: catStyle.text }]} />
                             ) : null}
                           </View>
                           {doc.specialization || doc.specialty ? (
@@ -266,7 +267,7 @@ export default function DoctorsScreen() {
                 <View style={styles.flexFill}>
                   <View style={styles.inlineRow}>
                     <Text style={styles.bodyStrong}>{item.name}</Text>
-                    <StatusPill  label={<>Cat {item.category}</>} textStyle={[styles.catBadgeText, { color: (categoryBadgeColors[item.category] || categoryBadgeColors['C']).text }]} />
+                    <StatusPill  label={<>Cat {item.category}</>} textStyle={[styles.actionPillText, { color: (categoryBadgeColors[item.category] || categoryBadgeColors['C']).text }]} />
                   </View>
                   <Text style={styles.specText}>{item.clinic ? `${item.clinic} • ` : ''}{item.specialization || item.specialty || 'General Practitioner'}</Text>
                 </View>
@@ -295,7 +296,7 @@ export default function DoctorsScreen() {
               <Text style={styles.mutedNote}>No upcoming events recorded for doctors.</Text>
             ) : (
               eventsList.map((evt, idx) => (
-                <View key={rowKey(evt, idx)} style={styles.eventRow}>
+                <View key={rowKey(evt, idx)} style={styles.compactEventRow}>
                   <View style={[styles.eventBadge, { backgroundColor: evt.eventType === 'Birthday' ? withAlpha(colors.primary, 0.082) : withAlpha(colors.warning, 0.082) }]}>
                     <Ionicons name={evt.eventType === 'Birthday' ? 'gift-outline' : 'heart-outline'} size={18} color={evt.eventType === 'Birthday' ? colors.primary : colors.warning} />
                   </View>
@@ -359,24 +360,31 @@ export default function DoctorsScreen() {
 
       {activeTab === 'my-requests' && (
         <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
-          <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>My doctor nominations</Text>
+          <Panel title="My doctor nominations" subtitle="A nomination waits with one approver at a time; a returned one can be corrected and resubmitted.">
             {tabErrors['my-requests'] ? <WorkspaceError message={tabErrors['my-requests']} onRetry={loadMyDoctorRequests} /> : null}
             {!tabErrors['my-requests'] && myDoctorRequests.length === 0 ? <EmptyState title="No doctor nominations submitted yet" /> : null}
-            {!tabErrors['my-requests'] ? myDoctorRequests.map(request => (
-              <View key={request._id} style={styles.listRow}>
-                <View style={styles.listRowHeader}>
-                  <Text style={styles.bodyStrong}>{request.doctorId?.name || request.doctorSnapshot?.name}</Text>
-                  <StatusPill tone={request.status === 'approved' ? 'success' : request.status === 'rejected' ? 'danger' : 'warning'} label={String(request.status).replace(/_/g, ' ')} />
-                </View>
-                <Text style={styles.specText}>{request.requestNo} · {request.approvalChain?.[request.currentApprovalIndex]?.roleTitle || 'Approval chain complete'}</Text>
-                {request.rejectionReason ? <Text style={styles.specText}>Reason: {request.rejectionReason}</Text> : null}
-                {request.status === 'returned_for_correction' ? (
-                  <WorkspaceButton label="Correct & resubmit" icon="create-outline" onPress={() => handleOpenResubmitModal(request)} />
-                ) : null}
-              </View>
-            )) : null}
-          </View>
+            {!tabErrors['my-requests'] ? myDoctorRequests.map((request, index) => {
+              const returned = request.status === 'returned_for_correction';
+              return (
+                <ListRow
+                  key={request._id}
+                  last={index === myDoctorRequests.length - 1}
+                  title={request.doctorId?.name || request.doctorSnapshot?.name || 'Doctor nomination'}
+                  meta={`${request.requestNo} · ${request.approvalChain?.[request.currentApprovalIndex]?.roleTitle || 'Approval chain complete'}`}
+                  detail={request.rejectionReason ? `Reason: ${request.rejectionReason}` : undefined}
+                  onPress={returned ? () => handleOpenResubmitModal(request) : undefined}
+                  accessibilityLabel={`Nomination ${request.requestNo}, ${String(request.status).replace(/_/g, ' ')}`}
+                  accessibilityHint={returned ? 'Opens the form to correct and resubmit this nomination' : undefined}
+                  trailing={(
+                    <>
+                      <StatusPill tone={request.status === 'approved' ? 'success' : request.status === 'rejected' ? 'danger' : 'warning'} label={String(request.status).replace(/_/g, ' ')} />
+                      {returned ? <Ionicons name="chevron-forward" size={16} color={colors.text.muted} /> : null}
+                    </>
+                  )}
+                />
+              );
+            }) : null}
+          </Panel>
         </ScrollView>
       )}
 

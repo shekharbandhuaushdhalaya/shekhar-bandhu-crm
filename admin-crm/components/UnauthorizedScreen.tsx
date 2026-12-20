@@ -105,11 +105,11 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     marginTop: Spacing.lg,
-    marginBottom: 10,
+    marginBottom: Spacing.sm,
   },
   badgeText: { ...Typography.caption },
   title: { ...Typography.h1, ...Semibold, textAlign: 'center', marginBottom: Spacing.sm },
-  description: { ...Typography.bodySm, textAlign: 'center', maxWidth: 420, marginBottom: Spacing.lg },
+  description: { ...Typography.body, textAlign: 'center', maxWidth: 420, marginBottom: Spacing.lg },
   permPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -118,11 +118,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    marginBottom: 20,
+    marginBottom: Spacing.lg,
   },
   btnRow: {
     width: '100%',
-    gap: 10,
+    gap: Spacing.sm,
   },
 });
 

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
+import { TableHeader } from '../../components/TableHeader';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { CustomDatePicker } from '../../components/CustomDatePicker';
 import { FormField } from '../../components/FormField';
@@ -17,6 +18,7 @@ import { formatDate, fromMinor } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { messageOf } from '../../utils/errorMessage';
+import { ListRow } from '../../components/ListRow';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -158,17 +160,19 @@ export function OpeningBalancesView() {
               <Ionicons name="calendar-outline" size={16} color={colors.success} />
               <Text style={styles.balanceFlagText}>As at {formatDate(opening.asOf)}</Text>
             </View>
-            {opening.lines.map(line => (
-              <View key={line.accountCode} style={styles.lineRow}>
-                <View style={styles.flexFill}>
-                  <Text style={styles.lineName}>{line.accountName}</Text>
-                  <Text style={styles.lineCode}>{line.accountCode}</Text>
-                </View>
-                <Text style={styles.lineAmount}>
-                  {line.debitMinor ? 'Dr ' : 'Cr '}
-                  {fromMinor(line.debitMinor || line.creditMinor)}
-                </Text>
-              </View>
+            {opening.lines.map((line, index) => (
+              <ListRow
+                key={line.accountCode}
+                last={index === opening.lines.length - 1}
+                title={line.accountName}
+                meta={line.accountCode}
+                trailing={(
+                  <Text style={styles.lineAmount}>
+                    {line.debitMinor ? 'Dr ' : 'Cr '}
+                    {fromMinor(line.debitMinor || line.creditMinor)}
+                  </Text>
+                )}
+              />
             ))}
             <View style={styles.totalRow}>
               <Text style={styles.totalLabel}>Total</Text>
@@ -192,11 +196,16 @@ export function OpeningBalancesView() {
             <CustomDatePicker value={asOf} onChange={setAsOf} />
           </FormField>
 
-          <View style={styles.tableHead}>
-            <Text style={[styles.tableHeadCell, styles.flexDouble]}>Account</Text>
-            <Text style={[styles.tableHeadCell, styles.measureCell]}>Debit</Text>
-            <Text style={[styles.tableHeadCell, styles.measureCell]}>Credit</Text>
-          </View>
+          <TableHeader
+            style={styles.tableHead}
+            textStyle={styles.tableHeadCell}
+            cellStyle={{ paddingHorizontal: 0 }}
+            columns={[
+              { key: 'account', title: 'Account', flex: 2 },
+              { key: 'debit', title: 'Debit', width: 120, align: 'right' },
+              { key: 'credit', title: 'Credit', width: 120, align: 'right' },
+            ]}
+          />
           {accounts.map(account => {
             const entry = entries[account.code] || { debit: '', credit: '' };
             return (

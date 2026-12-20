@@ -336,7 +336,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     backgroundColor: colors.warningLight,
   },
-  queueText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
+  queueText: { ...Typography.body, color: colors.text.secondary, flex: 1 },
   summary: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
@@ -376,10 +376,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.lg,
     gap: Spacing.xs,
   },
-  qcTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  qcTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   qcBody: { ...Typography.caption, color: colors.text.secondary },
   sheet: { gap: Spacing.lg },
   sheetRow: { flexDirection: 'row', gap: Spacing.sm },
-  lossLine: { ...Typography.bodySm, ...Semibold, color: colors.warning },
+  lossLine: { ...Typography.body, ...Semibold, color: colors.warning },
   sheetError: { ...Typography.caption, color: colors.danger },
 });

@@ -1,11 +1,14 @@
 import { formatDate } from '../../utils/format';
-import { StatusPill, WorkspaceLoading } from '../../components/WorkspacePrimitives';
+import { usePermission } from '../../utils/permissions';
+import { useAuth } from '../../utils/auth';
+import { Panel, StatusPill, WorkspaceTabs } from '../../components/WorkspacePrimitives';
+import { ListRow, ListSkeleton } from '../../components/ListRow';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { Spacing, withAlpha } from '../../constants/theme';
+import { Spacing } from '../../constants/theme';
 import type { ManufacturingEquipmentInput, Warehouse } from '../../utils/api';
 import React, { useState, useCallback } from 'react';
-import { ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api, ManufacturingDeviation, ManufacturingEquipment, ProductQualitySpecification, ProductRecall, StabilityStudy, VendorQualification } from '../../utils/api';
 import { PageHeader as ScreenHeader } from '../../components/PageHeader';
@@ -14,12 +17,17 @@ import { useToast } from '../../utils/ToastContext';
 import { AppModal } from '../../components/AppModal';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { RegisterEquipmentModal, CalibrationModal, DeviationActionModal } from '../../features/compliance/ComplianceModals';
+import { AuditRegisterPanel, TrainingRegisterPanel } from '../../features/compliance/QualityAuditsPanel';
 import { createStyles } from '../../features/compliance/complianceStyles';
 import { messageOf } from '../../utils/errorMessage';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { Screen } from '../../components/Screen';
 
 type ModuleKey = 'equipment' | 'deviations' | 'stability' | 'recalls' | 'vendors' | 'specifications';
+
+/** The screen shows one register group at a time: the six quality registers, or the two
+ *  audit registers behind manufacturing:audit. */
+type ComplianceTab = 'mechanisms' | 'audits' | 'training';
 
 /** The six compliance registers the screen loads, keyed by the card that opens them. */
 type ComplianceData = {
@@ -51,6 +59,10 @@ const firstText = (row: object, keys: string[]): string => {
 };
 
 export default function ComplianceScreen() {
+  const perm = usePermission();
+  const { user } = useAuth();
+  const [tab, setTab] = useState<ComplianceTab>('mechanisms');
+  const canAudit = perm.can('manufacturing:audit');
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { showToast } = useToast();
@@ -97,6 +109,11 @@ export default function ComplianceScreen() {
     async () => { await Promise.all([reloadCompliance(), reloadUnits()]); },
     [reloadCompliance, reloadUnits],
   );
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    try { await load(); } finally { setRefreshing(false); }
+  }, [load]);
 
   // Selected Category Detail Modal
   const [activeCategory, setActiveCategory] = useState<ModuleKey | null>(null);
@@ -277,7 +294,9 @@ export default function ComplianceScreen() {
         bodyPadding="tight"
         toolbar={activeCategory === 'equipment' ? (
           <View style={styles.headerActions}>
-            <WorkspaceButton label="Machine" icon="add" onPress={() => setAddEquipmentModal(true)} variant="secondary" />
+            {perm.can('manufacturing:create') && (
+              <WorkspaceButton label="Machine" icon="add" onPress={() => setAddEquipmentModal(true)} variant="secondary" />
+            )}
           </View>
         ) : undefined}
         footer={[{ label: 'Close', onPress: () => setActiveCategory(null) }]}
@@ -355,7 +374,7 @@ export default function ComplianceScreen() {
                         {item.rootCause ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Root cause: {item.rootCause}</Text> : null}
                         {item.correctiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Corrective: {item.correctiveAction}</Text> : null}
                         {item.preventiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Preventive: {item.preventiveAction}</Text> : null}
-                        {item.status !== 'closed' && (
+                        {item.status !== 'closed' && perm.can('manufacturing:edit') && (
                           <TouchableOpacity
                             style={[styles.miniActionBtn, { backgroundColor: colors.primary, alignSelf: 'flex-start', marginTop: Spacing.md }]}
                             onPress={() => openDeviationAction(item, item.status === 'resolved' ? 'close' : 'resolve')}
@@ -391,75 +410,62 @@ export default function ComplianceScreen() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.container} style={styles.flexFill}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        style={styles.flexFill}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
+      >
       <ScreenHeader
         title="GMP & AYUSH compliance"
         subtitle="Connected manufacturing quality controls & machinery mechanisms"
       />
 
-      <View style={[styles.headerBanner, { backgroundColor: colors.primaryLight, borderColor: withAlpha(colors.primary, 0.188) }]}>
-        <Ionicons name="shield-checkmark" size={24} color={colors.primary} />
-        <View style={styles.flexFill}>
-          <Text style={[styles.bannerTitle, { color: colors.primary }]}>Manufacturing & Quality Mechanisms</Text>
-          <Text style={[styles.bannerSub, { color: colors.text.secondary }]}>
-            Includes Equipment/Machinery calibration tracking, Line Clearance checks, Deviations (CAPA), Stability Studies, and Vendor Qualification.
-          </Text>
-        </View>
-      </View>
+      <WorkspaceTabs
+        tabs={[
+          { id: 'mechanisms', label: 'Registers', icon: 'layers-outline' },
+          ...(canAudit ? [
+            { id: 'audits' as ComplianceTab, label: 'Audits', icon: 'clipboard-outline' as const },
+            { id: 'training' as ComplianceTab, label: 'Training', icon: 'school-outline' as const },
+          ] : []),
+        ]}
+        value={tab}
+        onChange={setTab}
+        accessibilityLabel="Compliance registers"
+      />
 
-      {loadError ? (
-        <View style={styles.errorBlock}>
-          <Text accessibilityRole="alert" style={styles.dangerText}>{loadError}</Text>
-          <WorkspaceButton label="Retry compliance records" icon="refresh" variant="secondary" onPress={() => void load()} style={styles.alignStart} />
-        </View>
-      ) : null}
-      {loading ? (
-        <View style={styles.loadingBox}>
-          <WorkspaceLoading />
-          <Text style={styles.mutedNote}>Loading compliance modules...</Text>
-        </View>
-      ) : (
-        cards.map(([title, items, key, iconName, desc]) => (
-          <TouchableOpacity
-            key={key}
-            style={[styles.card, { backgroundColor: colors.bg.card, borderColor: colors.border }]}
-            onPress={() => setActiveCategory(key)}
-            activeOpacity={0.7}
-          >
-            <View style={styles.row}>
-              <View style={styles.inlineRowCompact}>
-                <View style={[styles.iconBadge, { backgroundColor: colors.primaryLight }]}>
-                  <Ionicons name={iconName} size={22} color={colors.primary} />
-                </View>
-                <View>
-                  <Text style={[styles.title, { color: colors.text.primary }]}>{title}</Text>
-                  <Text style={[styles.count, { color: colors.text.secondary }]}>
-                    {Array.isArray(items) ? items.length : 0} active records
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.inlineRow}>
-                <StatusPill  label={<>Connected</>} textStyle={[styles.badgeText, { color: colors.success }]} />
-                <Ionicons name="chevron-forward" size={18} color={colors.text.secondary} />
-              </View>
-            </View>
-            <Text style={[styles.note, { color: colors.text.secondary }]}>{desc}</Text>
-          </TouchableOpacity>
-        ))
-      )}
-
-      <View style={styles.footerActions}>
-        <WorkspaceButton label="Register machine" icon="add-circle-outline" onPress={() => setAddEquipmentModal(true)} variant="secondary" style={styles.flexFill} />
-
-        <TouchableOpacity
-          onPress={load}
-          style={[styles.actionBtn, { backgroundColor: colors.bg.card, borderColor: colors.border, borderWidth: 1, flex: 1 }]}
-          activeOpacity={0.8}
+      {tab === 'mechanisms' ? (
+        <Panel
+          title="Quality registers"
+          subtitle="Equipment calibration, deviations with CAPA, stability, recalls, vendor qualification and AYUSH specifications. A register opens its records."
+          action={<WorkspaceButton label="Register machine" icon="add" variant="secondary" size="sm" onPress={() => setAddEquipmentModal(true)} />}
         >
-          <Ionicons name="refresh-outline" size={18} color={colors.text.primary} style={styles.iconSpacing} />
-          <Text style={styles.strongPrimaryInline}>Refresh data</Text>
-        </TouchableOpacity>
-      </View>
+          {loadError ? (
+            <View style={styles.errorBlock}>
+              <Text accessibilityRole="alert" style={styles.dangerText}>{loadError}</Text>
+              <WorkspaceButton label="Retry compliance records" icon="refresh" variant="secondary" onPress={() => void load()} style={styles.alignStart} />
+            </View>
+          ) : null}
+          {loading ? (
+            <ListSkeleton rows={4} />
+          ) : (
+            cards.map(([title, items, key, iconName, desc], index) => (
+              <ListRow
+                key={key}
+                last={index === cards.length - 1}
+                title={title}
+                meta={`${Array.isArray(items) ? items.length : 0} records · ${desc}`}
+                leading={<Ionicons name={iconName} size={18} color={colors.primary} />}
+                onPress={() => setActiveCategory(key)}
+                accessibilityLabel={`Open ${title}`}
+                trailing={<Ionicons name="chevron-forward" size={16} color={colors.text.muted} />}
+              />
+            ))
+          )}
+        </Panel>
+      ) : null}
+
+      {tab === 'audits' && canAudit ? <AuditRegisterPanel units={warehouses} /> : null}
+      {tab === 'training' && canAudit ? <TrainingRegisterPanel currentUserId={user?.id} /> : null}
 
       <RegisterEquipmentModal
         open={addEquipmentModal}

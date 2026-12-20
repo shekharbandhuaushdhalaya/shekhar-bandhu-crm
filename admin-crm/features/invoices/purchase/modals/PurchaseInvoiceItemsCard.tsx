@@ -1,6 +1,7 @@
 import { AppText as Text } from '../../../../components/AppText';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { Money } from '../../../../components/Money';
+import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { Spacing, Typography, withAlpha, Bold, Semibold } from '../../../../constants/theme';
@@ -78,49 +79,28 @@ export function PurchaseInvoiceItemsCard({ form }: { form: PurchaseInvoiceFormSt
                 >
                   {/* Raw Material search */}
                   <View style={[styles.itemNameCell, { zIndex: row.showProductDropdown ? 5005 : 1 }]}>
-                    <TextInput
-                      style={[styles.tableInput, { ...Semibold }]}
-                      placeholder="Search material, packaging, SKU..."
-                      accessibilityLabel={`Search material for ${lineLabel}`}
-                      placeholderTextColor={colors.text.muted}
-                      value={row.productSearch}
-                      onChangeText={(text) => updateRowProductSearch(row.id, text)}
-                      onFocus={() => {
-                        setRows(prev => prev.map(r => r.id === row.id ? { ...r, showProductDropdown: true } : { ...r, showProductDropdown: false }));
+                    <SearchableSelect
+                      options={rowFilteredItems.map(item => ({
+                        value: item.id,
+                        label: `${materialTypeLabel(item.materialType)}  ${item.name}`,
+                        sublabel: `SKU: ${item.sku || 'N/A'} | Unit: ${item.unit || 'units'}${item.rawMaterial?.packagingType ? ` | ${String(item.rawMaterial.packagingType).replace(/_/g, ' ')}` : ''}`,
+                      }))}
+                      query={row.productSearch}
+                      onQueryChange={(text) => updateRowProductSearch(row.id, text)}
+                      onSelect={(option) => {
+                        const chosen = rowFilteredItems.find(item => item.id === option.value);
+                        if (chosen) handleSelectRowItem(row.id, chosen);
                       }}
+                      open={Boolean(row.showProductDropdown)}
+                      onToggleOpen={(open) => {
+                        setRows(prev => prev.map(r => r.id === row.id ? { ...r, showProductDropdown: open } : { ...r, showProductDropdown: false }));
+                      }}
+                      placeholder="Search material, packaging, SKU..."
+                      emptyTitle="No materials or packaging found in Manufacturing Material Master"
+                      maxHeight={240}
+                      footer={{ label: 'Close list', onPress: () => setRows(prev => prev.map(r => r.id === row.id ? { ...r, showProductDropdown: false } : r)) }}
+                      accessibilityLabel={`Search material for ${lineLabel}`}
                     />
-                    {row.showProductDropdown && (
-                      <View style={styles.rowDropdown}>
-                        <ScrollView nestedScrollEnabled style={styles.dropdownScroll} keyboardShouldPersistTaps="handled">
-                          {rowFilteredItems.map(item => (
-                            <TouchableOpacity
-                              key={`rm-${item.id}`}
-                              style={styles.rowDropdownItem}
-                              onPress={() => handleSelectRowItem(row.id, item)}
-                            >
-                              <Text style={styles.rowDropdownItemText}>
-                                {materialTypeLabel(item.materialType)}  {item.name}
-                              </Text>
-                              <Text style={styles.rowDropdownItemSubtext}>
-                                SKU: {item.sku || 'N/A'} | Unit: {item.unit || 'units'}
-                                {item.rawMaterial?.packagingType ? ` | ${String(item.rawMaterial.packagingType).replace(/_/g, ' ')}` : ''}
-                              </Text>
-                            </TouchableOpacity>
-                          ))}
-                          {rowFilteredItems.length === 0 && (
-                            <View style={styles.suggestionEmptyBox}>
-                              <Text style={styles.suggestionEmptyText}>No materials or packaging found in Manufacturing Material Master</Text>
-                            </View>
-                          )}
-                          <TouchableOpacity
-                            style={[styles.rowDropdownItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
-                            onPress={() => setRows(prev => prev.map(r => r.id === row.id ? { ...r, showProductDropdown: false } : r))}
-                          >
-                            <Text style={styles.suggestionAddText}>Close</Text>
-                          </TouchableOpacity>
-                        </ScrollView>
-                      </View>
-                    )}
                   </View>
 
                   {/* Qty (Unit) */}
@@ -148,7 +128,7 @@ export function PurchaseInvoiceItemsCard({ form }: { form: PurchaseInvoiceFormSt
                     />
                     {row.unit ? (
                       <View style={styles.unitBadge}>
-                        <Text style={styles.primaryEyebrow}>{row.unit}</Text>
+                        <Text style={styles.captionPrimary}>{row.unit}</Text>
                       </View>
                     ) : null}
                   </View>
@@ -229,7 +209,7 @@ export function PurchaseInvoiceItemsCard({ form }: { form: PurchaseInvoiceFormSt
                      <Money
                        value={totals.total}
                        numberOfLines={1}
-                       style={[styles.tableRowSubtotal, { ...Typography.bodySm, ...Semibold, color: colors.text.primary }]}
+                       style={[styles.tableRowSubtotal, { ...Typography.body, ...Semibold, color: colors.text.primary }]}
                      />
                   </View>
 

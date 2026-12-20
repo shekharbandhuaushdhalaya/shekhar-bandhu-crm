@@ -8,6 +8,7 @@ import { AppText as Text } from '../../../components/AppText';
 import { api, BatchProduction, ProductQualitySpecification } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
 import { useTheme, useStyles } from '../../../utils/themeContext';
+import { usePermission } from '../../../utils/permissions';
 import { useToast } from '../../../utils/ToastContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 import { rowKey } from '../../../utils/listKey';
@@ -24,6 +25,7 @@ const PASS_FAIL_OPTIONS: FilterChipOption<'pass' | 'fail'>[] = [
 
 export default function FinishedProductQcModal({ visible, batch, onClose, onCompleted }: Props) {
   const { colors } = useTheme();
+  const perm = usePermission();
   const styles = useStyles(createStyles);
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -138,15 +140,19 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
       bodyStyle={styles.bodyStackSm}
       footer={[
         { label: 'Close', variant: 'secondary', onPress: onClose },
-        mode === 'tests'
-          ? {
+        ...(mode === 'tests' && perm.can('manufacturing:complete')
+          ? [{
               label: batch?.qcStatus === 'rejected' ? 'Submit retest results' : 'Submit QC test results',
               primary: true, onPress: submitTests, loading: busy,
               disabled: busy || !specification || availableTests.length === 0,
-            }
-          : mode === 'qa'
-            ? { label: 'Approve QC disposition', primary: true, onPress: approveQc, loading: busy, disabled: busy || sameAnalyst || !qaNotes.trim() }
-            : { label: 'Confirm independent market release', primary: true, onPress: releaseBatch, loading: busy, disabled: busy || sameAnalyst },
+            }]
+          : []),
+        ...(mode === 'qa' && perm.can('manufacturing:qcApprove')
+          ? [{ label: 'Approve QC disposition', primary: true, onPress: approveQc, loading: busy, disabled: busy || sameAnalyst || !qaNotes.trim() }]
+          : []),
+        ...(mode === 'release' && perm.can('manufacturing:release')
+          ? [{ label: 'Confirm independent market release', primary: true, onPress: releaseBatch, loading: busy, disabled: busy || sameAnalyst }]
+          : []),
       ]}
     >
           {loadError ? <Text accessibilityRole="alert" style={styles.error}>{loadError}</Text> : null}
@@ -214,12 +220,9 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodyStackSm: { gap: Spacing.sm },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
-  error: { ...Typography.bodySm, color: colors.danger },
+  error: { ...Typography.body, color: colors.danger },
  fieldLabel: { ...Typography.caption, color: colors.text.secondary },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
-  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
-  passSelected: { borderColor: colors.success },
-  failSelected: { borderColor: colors.danger },
     testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },
   testTitle: { ...Typography.body, color: colors.text.primary, ...Semibold, flex: 1 },
   input: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },

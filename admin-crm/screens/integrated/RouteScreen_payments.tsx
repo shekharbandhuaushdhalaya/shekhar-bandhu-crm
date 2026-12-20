@@ -23,8 +23,11 @@ import { AddPaymentModal, PaymentDetailModal, SettleGatewayModal } from '../../f
 import { messageOf } from '../../utils/errorMessage';
 import { Screen } from '../../components/Screen';
 import { Money } from '../../components/Money';
+import { usePermission } from '../../utils/permissions';
 
 export default function PaymentsScreen() {
+  const perm = usePermission();
+  const canRecordPayment = perm.can('payment:create');
   const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -163,9 +166,9 @@ export default function PaymentsScreen() {
     {
       key: 'date',
       title: 'Date',
-      width: 120,
+      width: 130,
       hideOnMobile: true,
-      render: (p) => <Text style={styles.bodySmPrimary}>{formatDate(p.date)}</Text>
+      render: (p) => <Text style={styles.bodyPrimary}>{formatDate(p.date)}</Text>
     },
     {
       key: 'partyName',
@@ -174,7 +177,7 @@ export default function PaymentsScreen() {
       width: 200,
       render: (p) => (
         <View>
-          <Text style={styles.bodySmStrong} numberOfLines={1}>{p.partyName}</Text>
+          <Text style={styles.bodyStrong} numberOfLines={1}>{p.partyName}</Text>
           <Text style={styles.mutedEyebrow}>{p.partyType}</Text>
         </View>
       )
@@ -202,7 +205,7 @@ export default function PaymentsScreen() {
     {
       key: 'amount',
       title: 'Amount',
-      width: 120,
+      width: 140,
       align: 'right',
       render: (p) => (
         <Text style={[styles.rowAmount, p.type === 'receive' ? styles.rowAmountIn : styles.rowAmountOut]}>
@@ -258,18 +261,22 @@ export default function PaymentsScreen() {
                   variant="ghost"
                   onPress={() => setSettleVisible(true)}
                 />
-                <WorkspaceButton
-                  label="Make payment"
-                  icon="remove"
-                  variant="secondary"
-                  color={colors.danger}
-                  onPress={() => { setAddType('make'); setAddVisible(true); }}
-                />
-                <WorkspaceButton
-                  label="Receive payment"
-                  icon="add"
-                  onPress={() => { setAddType('receive'); setAddVisible(true); }}
-                />
+                {canRecordPayment && (
+                  <>
+                    <WorkspaceButton
+                      label="Make payment"
+                      icon="remove"
+                      variant="secondary"
+                      color={colors.danger}
+                      onPress={() => { setAddType('make'); setAddVisible(true); }}
+                    />
+                    <WorkspaceButton
+                      label="Receive payment"
+                      icon="add"
+                      onPress={() => { setAddType('receive'); setAddVisible(true); }}
+                    />
+                  </>
+                )}
               </View>
             )}
           />

@@ -66,7 +66,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     maxWidth: 800,
   },
   eyebrow: {
-    ...Typography.eyebrow,
+    ...Typography.caption,
     color: colors.text.muted,
     ...Semibold,
     marginBottom: Spacing.xs,
@@ -79,7 +79,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexWrap: 'wrap',
   },
   breadcrumbText: {
-    ...Typography.bodySm,
+    ...Typography.body,
     color: colors.text.muted,
   },
   breadcrumbActive: {
@@ -93,10 +93,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     letterSpacing: -0.5,
   },
   subtitle: {
-    ...Typography.bodySm,
+    ...Typography.body,
     color: colors.text.secondary,
     marginTop: Spacing.xs,
-    lineHeight: 19,
   },
   actions: {
     flexDirection: 'row',

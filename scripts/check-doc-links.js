@@ -96,6 +96,7 @@ const CURRENT_CLAIM_DOCS = [
   'docs/LEDGER_PRODUCTION_DESIGN.md',
   'docs/LEDGER_COSTING_DESIGN.md',
   'docs/UI_STANDARDS.md',
+  'docs/ROADMAP.md',
   'README.md',
 ];
 

@@ -17,7 +17,7 @@ import { AddPaymentModal } from '../../../payments/PaymentModals';
 import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { createStyles } from '../customerStyles';
-import { withPrintContentSecurityPolicy } from '../../../../utils/printHtmlSecurity';
+import { buildPrintDocument, openPrintDocument } from '../../../../utils/printTheme';
 import { messageOf } from '../../../../utils/errorMessage';
 import { WebDateInput } from '../../../../components/WebDateInput';
 
@@ -234,42 +234,37 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
       `;
     }).join('');
 
-    const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Statement - ${customer.company || customer.name}</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: Arial, sans-serif; padding: 20px; font-size: 12px; color: #333; }
-    .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #ccc; padding-bottom: 10px; }
-    .header h1 { font-size: 20px; margin-bottom: 5px; color: #000; }
+    const html = buildPrintDocument({
+      title: `Statement - ${customer.company || customer.name}`,
+      css: `
+    body { padding: 20px; font-size: 12px; color: var(--ink-muted); }
+    .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid var(--rule); padding-bottom: 10px; }
+    .header h1 { font-size: 20px; margin-bottom: 5px; color: var(--ink); }
     .header p { margin-bottom: 2px; }
     .details { display: flex; justify-content: space-between; margin-bottom: 20px; }
     .details div { width: 48%; }
-    h2 { font-size: 16px; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px; color: #000; }
+    h2 { font-size: 16px; margin-bottom: 10px; border-bottom: 1px solid var(--rule); padding-bottom: 5px; color: var(--ink); }
     table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-variant-numeric: tabular-nums; }
-    th { background-color: #f4f4f4; color: #000; }
+    th, td { border: 1px solid var(--rule-soft); padding: 8px; text-align: left; font-variant-numeric: tabular-nums; }
+    th { background-color: var(--fill); color: var(--ink); }
     td:nth-child(4), td:nth-child(5), td:nth-child(6) { text-align: right; }
     th:nth-child(4), th:nth-child(5), th:nth-child(6) { text-align: right; }
-    .summary-row { background-color: #f9f9f9; font-weight: bold; }
+    .summary-row { background-color: var(--fill-soft); font-weight: bold; }
     @media print {
       body { width: 210mm; margin: 0 auto; padding: 0; }
       @page { size: A4; margin: 10mm; }
     }
-  </style>
-</head>
-<body>
+      `,
+      body: `
   <div class="header">
     <h1>${FIRM_DETAILS.name}</h1>
     <p>${FIRM_DETAILS.address}</p>
     <p>Email: ${FIRM_DETAILS.email} | Phone: ${FIRM_DETAILS.phone}</p>
     <p><strong>GSTIN: ${FIRM_DETAILS.gstin}</strong></p>
   </div>
-  
+
   <h2 style="text-align:center; border:none;">Statement of account</h2>
-  
+
   <div class="details">
     <div>
       <strong>To:</strong><br/>
@@ -304,7 +299,7 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
         <td>${bDC(initialBalance)} ${fmt(initialBalance)}</td>
       </tr>
       ${tableRows}
-      <tr class="summary-row" style="border-top: 2px solid #ccc;">
+      <tr class="summary-row" style="border-top: 2px solid var(--rule);">
         <td colspan="3">Closing Balance</td>
         <td></td>
         <td></td>
@@ -312,22 +307,10 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
       </tr>
     </tbody>
   </table>
+      `
+    });
 
-  <script>
-    window.onload = function() {
-      setTimeout(function() {
-        window.print();
-      }, 250);
-    }
-  </script>
-</body>
-</html>`;
-
-    const win = window.open('', '_blank', 'width=800,height=900');
-    if (win) {
-      win.document.write(withPrintContentSecurityPolicy(html));
-      win.document.close();
-    }
+    openPrintDocument(html);
   };
 
   const drCrOf = (n: number) =>
@@ -363,7 +346,7 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
                 ]}
               >
                 <Ionicons name="business" size={16} color={activeLedgerMode === 'regular' ? colors.primary : colors.text.muted} />
-                <Text style={[{ ...Typography.bodySm, ...Semibold, color: colors.text.muted }, activeLedgerMode === 'regular' && { color: colors.primary }]}>Invoice (GST) Ledger</Text>
+                <Text style={[{ ...Typography.body, ...Semibold, color: colors.text.muted }, activeLedgerMode === 'regular' && { color: colors.primary }]}>Invoice (GST) Ledger</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setActiveLedgerMode('cash')}
@@ -373,7 +356,7 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
                 ]}
               >
                 <Ionicons name="cash" size={16} color={activeLedgerMode === 'cash' ? colors.warning : colors.text.muted} />
-                <Text style={[{ ...Typography.bodySm, ...Semibold, color: colors.text.muted }, activeLedgerMode === 'cash' && { color: colors.warning }]}>Cash ledger</Text>
+                <Text style={[{ ...Typography.body, ...Semibold, color: colors.text.muted }, activeLedgerMode === 'cash' && { color: colors.warning }]}>Cash ledger</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -420,8 +403,8 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
                   <Text style={[styles.ledgerHeaderCell, { width: 160 }]}>Invoice / Ref #</Text>
                   <Text style={[styles.ledgerHeaderCell, { width: 80 }]}>Mode</Text>
                   <Text style={[styles.ledgerHeaderCell, { width: 80 }]}>Status</Text>
-                  <Text style={[styles.ledgerHeaderCell, { width: 120, textAlign: 'right' }]}>Amount</Text>
-                  <Text style={[styles.ledgerHeaderCell, { width: 130, textAlign: 'right' }]}>Balance</Text>
+                  <Text style={[styles.ledgerHeaderCell, { width: 140, textAlign: 'right' }]}>Amount</Text>
+                  <Text style={[styles.ledgerHeaderCell, { width: 150, textAlign: 'right' }]}>Balance</Text>
                 </View>
 
                 {rows.length > 0 && (
@@ -430,8 +413,8 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
                     <Text style={[styles.ledgerCell, { width: 160, ...Semibold, color: colors.text.primary }]}>Closing balance</Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
-                    <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
-                    <Text style={[styles.ledgerCell, { ...Typography.body, width: 130, textAlign: 'right', ...Semibold, color: bal.color }]}>
+                    <Text style={[styles.ledgerCell, { width: 140 }]}></Text>
+                    <Text style={[styles.ledgerCell, { ...Typography.body, width: 150, textAlign: 'right', ...Semibold, color: bal.color }]}>
                       {bal.label} <Money value={closingBalance} style={Semibold} />
                     </Text>
                   </View>
@@ -489,9 +472,9 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
                         value={row.amount}
                         signed
                         tone={row.amount > 0 ? 'positive' : 'negative'}
-                        style={[styles.ledgerCell, { width: 120, textAlign: 'right', ...Semibold }]}
+                        style={[styles.ledgerCell, { width: 140, textAlign: 'right', ...Semibold }]}
                       />
-                      <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', ...Semibold, color: bDC.color }]}>
+                      <Text style={[styles.ledgerCell, { width: 150, textAlign: 'right', ...Semibold, color: bDC.color }]}>
                         {bDC.label} <Money value={row.balance} style={Semibold} />
                       </Text>
                     </View>
@@ -503,8 +486,8 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
                   <Text style={[styles.ledgerCell, { width: 160, color: colors.text.muted }]}>Opening balance</Text>
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
-                  <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
-                  <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', ...Semibold, color: startBal.color }]}>
+                  <Text style={[styles.ledgerCell, { width: 140 }]}></Text>
+                  <Text style={[styles.ledgerCell, { width: 150, textAlign: 'right', ...Semibold, color: startBal.color }]}>
                     {startBal.label} <Money value={initialBalance} style={Semibold} />
                   </Text>
                 </View>

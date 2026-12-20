@@ -3,6 +3,8 @@ const { z } = require('zod');
 const mongoose = require('mongoose');
 const InternalAudit = require('../../models/InternalAudit');
 const TrainingRecord = require('../../models/TrainingRecord');
+const User = require('../../models/User');
+const UserFirm = require('../../models/UserFirm');
 const { authorize } = require('../../middleware/authorize');
 const { assertFirmMembers, findFirmMemberUser, assertFirmWarehouse } = require('../../utils/qualityAuditScope');
 const idempotency = require('../../middleware/idempotency');
@@ -30,6 +32,7 @@ const router = express.Router();
 const AUDIT_STATUSES = ['scheduled', 'in_progress', 'completed'];
 const FINDING_SEVERITIES = ['minor', 'major', 'critical'];
 const MAX_AUDITORS = 20;
+const MAX_OPERATORS = 500;
 const MAX_FINDINGS = 100;
 const MAX_SCOPE = 2000;
 
@@ -41,6 +44,18 @@ function validFindings(findings) {
     (finding.correctiveAction === undefined || (typeof finding.correctiveAction === 'string' && finding.correctiveAction.length <= 2000))
   );
 }
+
+// The people an audit or a training record may name. Guarded by the audit permission rather than
+// user:view, so a QA lead can record training without being granted the whole staff directory.
+router.get('/operators', authorize('manufacturing:audit'), async (req, res) => {
+  try {
+    if (!req.user?.firmId) return res.status(403).json({ error: 'An active firm context is required' });
+    const memberships = await UserFirm.find({ firmId: req.user.firmId, active: true }).select('userId').limit(MAX_OPERATORS).lean();
+    const users = await User.find({ _id: { $in: memberships.map((membership) => membership.userId) } })
+      .limit(MAX_OPERATORS).select('name role').sort({ name: 1 }).lean();
+    res.json(users.map((user) => ({ _id: String(user._id), name: user.name || '', role: user.role || '' })));
+  } catch (err) { sendInternalError(err, req, res); }
+});
 
 // --- Internal Audits ---
 router.get('/internal-audits', authorize('manufacturing:audit'), async (req, res) => {
@@ -61,17 +76,14 @@ router.get('/internal-audits', authorize('manufacturing:audit'), async (req, res
       if (!mongoose.isValidObjectId(req.query.manufacturingUnitId)) return res.status(400).json({ error: 'Invalid manufacturing unit ID' });
       filter.manufacturingUnitId = new mongoose.Types.ObjectId(req.query.manufacturingUnitId);
     }
-    const hasPagination = req.query.limit !== undefined || req.query.page !== undefined;
-    let query = InternalAudit.find(filter).sort({ scheduledDate: -1 });
-    if (hasPagination) {
-      const limit = req.query.limit === undefined ? 50 : Number(req.query.limit);
-      const page = req.query.page === undefined ? 1 : Number(req.query.page);
-      if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !Number.isSafeInteger(page) || page < 1) {
-        return res.status(400).json({ error: 'Pagination must use a positive page and a limit from 1 to 100' });
-      }
-      query = query.skip((page - 1) * limit).limit(limit);
+    // The page is always bounded: a caller that omits limit gets the newest 50 rather than the
+    // firm's whole audit history.
+    const limit = req.query.limit === undefined ? 50 : Number(req.query.limit);
+    const page = req.query.page === undefined ? 1 : Number(req.query.page);
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !Number.isSafeInteger(page) || page < 1) {
+      return res.status(400).json({ error: 'Pagination must use a positive page and a limit from 1 to 100' });
     }
-    res.json(await query.lean());
+    res.json(await InternalAudit.find(filter).sort({ scheduledDate: -1 }).skip((page - 1) * limit).limit(limit).lean());
   } catch (err) { sendInternalError(err, req, res); }
 });
 
@@ -155,15 +167,10 @@ router.get('/training-records', authorize('manufacturing:audit'), async (req, re
       const escaped = req.query.topic.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.topic = new RegExp(escaped, 'i');
     }
-    const hasPagination = req.query.limit !== undefined || req.query.page !== undefined;
-    let query = TrainingRecord.find(filter).sort({ trainedOn: -1 });
-    if (hasPagination) {
-      const limit = req.query.limit === undefined ? 50 : Number(req.query.limit);
-      const page = req.query.page === undefined ? 1 : Number(req.query.page);
-      if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !Number.isSafeInteger(page) || page < 1) return res.status(400).json({ error: 'Pagination must use a positive page and a limit from 1 to 100' });
-      query = query.skip((page - 1) * limit).limit(limit);
-    }
-    res.json(await query.lean());
+    const limit = req.query.limit === undefined ? 50 : Number(req.query.limit);
+    const page = req.query.page === undefined ? 1 : Number(req.query.page);
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !Number.isSafeInteger(page) || page < 1) return res.status(400).json({ error: 'Pagination must use a positive page and a limit from 1 to 100' });
+    res.json(await TrainingRecord.find(filter).sort({ trainedOn: -1 }).skip((page - 1) * limit).limit(limit).lean());
   } catch (err) { sendInternalError(err, req, res); }
 });
 

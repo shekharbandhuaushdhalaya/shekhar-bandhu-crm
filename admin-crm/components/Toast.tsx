@@ -5,6 +5,7 @@ import { Animated, StyleSheet, View, Platform, useWindowDimensions, Modal } from
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../utils/themeContext';
 import { useLatestRef } from '../utils/useLatestRef';
+import { useReducedMotionPreference } from '../utils/useReducedMotionPreference';
 import { Radius, Spacing, Shadows, Typography, Motion, withAlpha, Semibold } from '../constants/theme';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
@@ -26,28 +27,34 @@ export function Toast({ message, type = 'info', visible, onDismiss }: ToastProps
   const isDesktop = width >= 768;
 
   const onDismissRef = useLatestRef(onDismiss);
+  const reducedMotion = useReducedMotionPreference();
 
   // Stable, so the auto-dismiss timer below cannot be restarted by a caller that
   // passes a fresh `onDismiss` on each render.
   const handleDismiss = useCallback(() => {
     Animated.parallel([
-      Animated.timing(opacity, { toValue: 0, duration: Motion.fast, useNativeDriver: true }),
-      Animated.timing(translateY, { toValue: -50, duration: Motion.fast, useNativeDriver: true })
+      Animated.timing(opacity, { toValue: 0, duration: reducedMotion ? 0 : Motion.fast, useNativeDriver: true }),
+      Animated.timing(translateY, { toValue: -50, duration: reducedMotion ? 0 : Motion.fast, useNativeDriver: true })
     ]).start(() => {
       onDismissRef.current();
     });
-  }, [opacity, translateY, onDismissRef]);
+  }, [opacity, translateY, onDismissRef, reducedMotion]);
 
   useEffect(() => {
     if (!visible) return;
-    Animated.parallel([
-      Animated.timing(opacity, { toValue: 1, duration: Motion.base, useNativeDriver: true }),
-      Animated.spring(translateY, { toValue: 0, friction: 8, useNativeDriver: true })
-    ]).start();
+    if (reducedMotion) {
+      opacity.setValue(1);
+      translateY.setValue(0);
+    } else {
+      Animated.parallel([
+        Animated.timing(opacity, { toValue: 1, duration: Motion.base, useNativeDriver: true }),
+        Animated.spring(translateY, { toValue: 0, friction: 8, useNativeDriver: true })
+      ]).start();
+    }
 
     const timer = setTimeout(handleDismiss, 4000); // Auto dismiss after 4 seconds
     return () => clearTimeout(timer);
-  }, [visible, opacity, translateY, handleDismiss]);
+  }, [visible, opacity, translateY, handleDismiss, reducedMotion]);
 
   if (!visible) return null;
 
@@ -126,7 +133,7 @@ const styles = StyleSheet.create({
     ...Shadows.modal
   },
   icon: {
-    marginRight: 10,
+    marginRight: Spacing.sm,
   },
   message: { ...Typography.body, flex: 1, ...Semibold },
   closeBtn: {

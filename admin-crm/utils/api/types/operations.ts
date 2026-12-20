@@ -419,7 +419,8 @@ export type Campaign = {
   targetAudience: string;
   content: string;
   notes: string;
-  analytics: CampaignAnalytics;
+  // Omitted by the server for callers without campaign:analytics.
+  analytics?: CampaignAnalytics;
   createdBy: { _id: string; name: string; email: string } | null;
   launchedAt: string | null;
   completedAt: string | null;

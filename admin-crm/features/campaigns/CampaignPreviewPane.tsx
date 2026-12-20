@@ -33,7 +33,7 @@ export function CampaignPreviewPane({
   return (
     <ScrollView style={styles.previewPane} contentContainerStyle={{ gap: Spacing.md }}>
       <View style={styles.previewToggleRow}>
-        <Text style={styles.bodySmStrong}>Live platform preview</Text>
+        <Text style={styles.bodyStrong}>Live platform preview</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.previewPillsStrip} contentContainerStyle={styles.previewPills}>
           <TouchableOpacity 
             style={[styles.previewPill, platform === 'facebook' && styles.previewPillActive]}

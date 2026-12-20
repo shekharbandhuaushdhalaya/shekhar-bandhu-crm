@@ -6,33 +6,20 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const { getAllPermissions } = require(path.join(ROOT, '../server/utils/permissions.js'));
 
-// Permissions the client never checks. Two kinds live here: ones only the server
-// can enforce (a finalize step with no button of its own) and ones a screen
-// should gate but does not yet. The list is therefore a to-do, not a verdict:
-// it may only shrink, and a new entry needs a reason in the review.
-const UNREFERENCED = [
-  'campaign:analytics', 'campaign:create', 'campaign:delete', 'campaign:edit', 'campaign:publish',
-  'cash:access',
-  'challan:create', 'challan:delete', 'challan:edit', 'challan:finalize',
-  'commission:approve', 'commission:manage', 'commission:view',
-  'contact:edit',
-  'customer:edit',
-  'dispatch:create', 'dispatch:delete', 'dispatch:edit',
-  'inventory:create', 'inventory:delete',
-  'invoice:edit', 'invoice:finalize', 'invoice:markPaid',
-  'manufacturing:audit', 'manufacturing:correctReleased', 'manufacturing:create',
-  'manufacturing:delete', 'manufacturing:release', 'manufacturing:verify',
-  'mr:expenses', 'mr:manageHierarchy',
-  'order:approve', 'order:cancel', 'order:edit', 'order:fulfill',
-  'pricing:delete', 'pricing:edit',
-  'product:edit', 'product:viewPricing',
-  'quality:create',
-  'quotation:edit',
-  'salesreturn:create', 'salesreturn:post', 'salesreturn:reverse',
-  'settings:view',
+// Permissions the client never checks fall into two buckets, and mixing them was
+// the source of a bad audit: a permission with no client control at all is not a
+// gap, while a permission whose control is rendered but ungated is.
+//
+// ENDPOINT_ONLY: enforced by a route no screen reaches (read-only archives,
+// workflows owned by another client, admin-only maintenance endpoints).
+const ENDPOINT_ONLY = [
+  // Retired: these three guard routes that answer 410, so there is no control to gate.
   'stockmovement:create', 'stockmovement:delete', 'stockmovement:edit',
-  'task:create', 'task:delete', 'task:edit', 'task:view',
-  'user:create', 'user:delete', 'user:edit', 'user:view',
+];
+
+// NOT_YET_GATED: a screen renders the control but does not check the permission.
+// This is the to-do list. It may only shrink, and a new entry needs a reason.
+const NOT_YET_GATED = [
 ];
 
 function walk(dir, out = []) {
@@ -48,7 +35,7 @@ function walk(dir, out = []) {
 }
 
 function referencedPermissions() {
-  const files = ['app', 'features', 'components', 'utils', 'constants']
+  const files = ['app', 'features', 'screens', 'components', 'utils', 'constants']
     .flatMap(dir => walk(path.join(ROOT, dir)))
     // The generated catalogue names every permission; it is not a usage site.
     .filter(file => !file.endsWith('permissionKeys.ts'));
@@ -60,22 +47,28 @@ function referencedPermissions() {
   return used;
 }
 
-test('a permission the client stops checking is removed from the unreferenced list', () => {
+const LISTED = [...ENDPOINT_ONLY, ...NOT_YET_GATED];
+
+test('a permission the client stops checking is removed from the unenforced lists', () => {
   const used = referencedPermissions();
-  const stale = UNREFERENCED.filter(key => used.has(key));
-  assert.deepEqual(stale, [], `now gated in the client, drop from UNREFERENCED:\n${stale.join('\n')}`);
+  const stale = LISTED.filter(key => used.has(key));
+  assert.deepEqual(stale, [], `now gated in the client, drop from ENDPOINT_ONLY / NOT_YET_GATED:\n${stale.join('\n')}`);
 });
 
-test('the unreferenced permission list only shrinks', () => {
+test('every catalogue permission the client does not check is accounted for', () => {
   const used = referencedPermissions();
-  const catalogue = getAllPermissions();
-  const unreferenced = catalogue.filter(key => !used.has(key));
-  const added = unreferenced.filter(key => !UNREFERENCED.includes(key));
-  assert.deepEqual(added, [], `new permission with no client check - gate it or list it:\n${added.join('\n')}`);
+  const unaccounted = getAllPermissions()
+    .filter(key => !used.has(key) && !LISTED.includes(key));
+  assert.deepEqual(unaccounted, [], `new permission with no client check - gate it or list it:\n${unaccounted.join('\n')}`);
+});
+
+test('a permission is listed in exactly one bucket', () => {
+  const overlap = ENDPOINT_ONLY.filter(key => NOT_YET_GATED.includes(key));
+  assert.deepEqual(overlap, [], `listed twice:\n${overlap.join('\n')}`);
 });
 
 test('every listed permission still exists in the server catalogue', () => {
   const catalogue = new Set(getAllPermissions());
-  const unknown = UNREFERENCED.filter(key => !catalogue.has(key));
+  const unknown = LISTED.filter(key => !catalogue.has(key));
   assert.deepEqual(unknown, [], `not in the catalogue:\n${unknown.join('\n')}`);
 });

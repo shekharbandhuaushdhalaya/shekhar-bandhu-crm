@@ -14,7 +14,7 @@ import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { isTaxableInvoiceMode, money, rawMaterialRef, type ReportTab } from './reportHelpers';
-import { withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
+import { buildPrintDocument, openPrintDocument } from '../../utils/printTheme';
 
 export function useReportsWorkspace() {
   const { showToast } = useToast();
@@ -267,20 +267,18 @@ export function useReportsWorkspace() {
     const hsnFooters = sortedHsns.map(hsn => `<td class="right">${totHsnMap[hsn] || 0}</td>`).join('');
     const totalCols = 12 + sortedHsns.length + (reportType === 'purchase' ? 6 : 0);
 
-    const html = `
-      <html>
-        <head>
-          <style>
-            @page { size: A4 landscape; margin: 10mm; }
-            body { font-family: Arial, sans-serif; font-size: 11px; margin: 0; padding: 0; }
-            .header-container { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px; }
-            table { width: 100%; border-collapse: collapse; }
-            th, td { border: 1px solid #000; padding: 5px; }
-            th { background-color: #f4f4f4; text-align: left; }
-            .right { text-align: right; }
-          </style>
-        </head>
-        <body>
+    const html = buildPrintDocument({
+      title: `${reportLabel} Report ${monthName} ${reportYear}`,
+      css: `
+        @page { size: A4 landscape; margin: 10mm; }
+        body { font-size: 11px; }
+        .header-container { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid var(--ink); padding: 5px; }
+        th { background-color: var(--fill); text-align: left; }
+        .right { text-align: right; }
+      `,
+      body: `
           <div class="header-container">
             <div>
               <div style="font-weight:bold; font-size:24px;">${FIRM_DETAILS.name}</div>
@@ -307,7 +305,7 @@ export function useReportsWorkspace() {
             </thead>
             <tbody>
               ${htmlRows || `<tr><td colspan="${totalCols}" style="text-align:center">No invoices found for this month</td></tr>`}
-              <tr style="font-weight:bold; background:#eee;">
+              <tr style="font-weight:bold; background:var(--table-head);">
                 <td colspan="5">Grand total</td>
                 ${extraFootersHtml}${hsnFooters}
                 <td class="right">${totPcs}</td>
@@ -320,19 +318,12 @@ export function useReportsWorkspace() {
               </tr>
             </tbody>
           </table>
-        </body>
-      </html>
-    `;
+      `
+    });
 
     try {
       if (Platform.OS === 'web') {
-        const w = window.open('', '', 'width=1000,height=800');
-        if (w) {
-          w.document.write(withPrintContentSecurityPolicy(html));
-          w.document.close();
-          w.focus();
-          setTimeout(() => { w.print(); w.close(); }, 250);
-        } else {
+        if (!openPrintDocument(html)) {
           showToast(`Pop-up blocked: Allow pop-ups for this site to print or export the report.`, 'error');
         }
       } else {
@@ -363,7 +354,7 @@ export function useReportsWorkspace() {
       totalValue += value;
       const isLow = stock <= rm.minReorder;
       summaryRows += `
-        <tr style="${isLow ? 'background:#fff3cd;' : ''}">
+        <tr style="${isLow ? 'background:var(--warn-tint);' : ''}">
           <td>${idx + 1}</td>
           <td>${rm.name}</td>
           <td>${rm.sku}</td>
@@ -390,7 +381,7 @@ export function useReportsWorkspace() {
       const isNearExpiry = e.expiryDate && (new Date(e.expiryDate).getTime() - Date.now()) < 90 * 86400000;
       const batchValue = e.qty * (e.purchaseRate || 0);
       batchRows += `
-        <tr style="${isNearExpiry ? 'background:#fff3cd;' : ''}">
+        <tr style="${isNearExpiry ? 'background:var(--warn-tint);' : ''}">
           <td>${idx + 1}</td>
           <td>${rmName}</td>
           <td>${e.batchNo}</td>
@@ -404,24 +395,22 @@ export function useReportsWorkspace() {
       `;
     });
 
-    const html = `
-      <html>
-        <head>
-          <style>
-            @page { size: A4 portrait; margin: 12mm; }
-            body { font-family: Arial, sans-serif; font-size: 11px; margin: 0; }
-            h1 { font-size: 20px; margin: 0 0 4px; }
-            h2 { font-size: 14px; margin: 20px 0 8px; border-bottom: 2px solid #333; padding-bottom: 4px; }
-            .firm-header { display: flex; justify-content: space-between; border-bottom: 2px solid #000; margin-bottom: 16px; padding-bottom: 10px; }
-            table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-            th, td { border: 1px solid #ccc; padding: 5px 7px; }
-            th { background: #f0f0f0; font-weight: 700; text-align: left; }
-            .right { text-align: right; }
-            .total-row { font-weight: bold; background: #e8f4fd; }
-            .note { font-size: 9px; color: #888; margin-top: 4px; }
-          </style>
-        </head>
-        <body>
+    const html = buildPrintDocument({
+      title: `Raw Material Stock Register ${today}`,
+      css: `
+        @page { size: A4 portrait; margin: 12mm; }
+        body { font-size: 11px; }
+        h1 { font-size: 20px; margin: 0 0 4px; }
+        h2 { font-size: 14px; margin: 20px 0 8px; border-bottom: 2px solid var(--ink-muted); padding-bottom: 4px; }
+        .firm-header { display: flex; justify-content: space-between; border-bottom: 2px solid var(--ink); margin-bottom: 16px; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+        th, td { border: 1px solid var(--rule); padding: 5px 7px; }
+        th { background: var(--fill-ghost); font-weight: 700; text-align: left; }
+        .right { text-align: right; }
+        .total-row { font-weight: bold; background: var(--info-tint); }
+        .note { font-size: 9px; color: var(--ink-ghost); margin-top: 4px; }
+      `,
+      body: `
           <div class="firm-header">
             <div>
               <h1>${FIRM_DETAILS.name}</h1>
@@ -469,19 +458,12 @@ export function useReportsWorkspace() {
               ${batchRows || '<tr><td colspan="9" style="text-align:center">No active stock batches.</td></tr>'}
             </tbody>
           </table>
-        </body>
-      </html>
-    `;
+      `
+    });
 
     try {
       if (Platform.OS === 'web') {
-        const w = window.open('', '', 'width=900,height=800');
-        if (w) {
-          w.document.write(withPrintContentSecurityPolicy(html));
-          w.document.close();
-          w.focus();
-          setTimeout(() => { w.print(); w.close(); }, 250);
-        } else {
+        if (!openPrintDocument(html)) {
           showToast(`Pop-up blocked: Allow pop-ups for this site to print or export the report.`, 'error');
         }
       } else {

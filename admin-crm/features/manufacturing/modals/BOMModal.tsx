@@ -158,7 +158,7 @@ export default function BOMModal({
               Define each production stage (e.g. Kwath, Fermentation, Filtration). You can then assign each ingredient to the stage where it is added.
             </Text>
             {/* Column headers for stages */}
-            <View style={styles.tableHeaderRow}>
+            <View style={styles.columnLabelRow}>
               <Text style={styles.colHeaderWide}>STAGE NAME</Text>
               <Text style={styles.colHeaderNarrow}>DAYS</Text>
               <View style={styles.rowNumber} />
@@ -201,7 +201,7 @@ export default function BOMModal({
               </View>
             )}
             {/* Column headers for ingredients */}
-            <View style={styles.tableHeaderRow}>
+            <View style={styles.columnLabelRow}>
               <Text style={styles.colHeaderWide}>INGREDIENT</Text>
               <Text style={styles.colHeaderNarrow}>QTY/100</Text>
               <Text style={styles.colHeaderNarrow}>TYPE</Text>

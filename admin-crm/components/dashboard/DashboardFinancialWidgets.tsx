@@ -1,20 +1,23 @@
 import { useState } from 'react';
-import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, ScrollView, StyleSheet } from 'react-native';
 import Svg, { Text as SvgText, Line, Rect, G } from 'react-native-svg';
 import { AppText as Text } from '../AppText';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { Spacing, Radius, Shadows, Typography, LightColors, Semibold, Bold } from '../../constants/theme';
+import { Spacing, Radius, Typography, LightColors, Semibold } from '../../constants/theme';
 import { getMonthlySalesByFinancialYear } from '../../utils/dashboardFinancials';
 import type { Invoice } from '../../utils/api';
 import { rowKey } from '../../utils/listKey';
 import { Money } from '../Money';
+import { FilterDropdown } from '../FilterDropdown';
 
 const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleSheet.create({
-    chartTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  chartCard: { padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
+  chartHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm, marginBottom: Spacing.lg },
+  chartTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
+  chartScroll: { width: '100%' },
+  legend: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.lg, marginTop: Spacing.xs },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   legendDot: { width: 10, height: 10, borderRadius: Radius.sm },
-   legendVal: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, marginTop: 2 },
 });
 
 export function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] }) {
@@ -94,80 +97,25 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
 
   return (
     <View style={[styles.chartCard, { zIndex: 10 }]}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg, flexWrap: 'wrap', gap: Spacing.sm, zIndex: 100 }}>
+      <View style={styles.chartHeader}>
         <Text style={styles.chartTitle}>Monthly sales breakdown</Text>
-        
-        {/* Dropdown Selector for Financial Year */}
-        <View style={{ position: 'relative', zIndex: 200 }}>
-          <Pressable
-            onPress={() => setIsDropdownOpen(!isDropdownOpen)}
-            accessibilityRole="button"
-            accessibilityLabel={`Financial year: ${activeFY}`}
-            accessibilityHint="Choose the financial year shown in the monthly sales chart"
-            accessibilityState={{ expanded: isDropdownOpen }}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              paddingHorizontal: 12,
-              paddingVertical: 6,
-              borderRadius: Radius.sm,
-              backgroundColor: colors.bg.cardHover,
-              borderWidth: 1,
-              borderColor: colors.border,
-              gap: 6,
-            }}
-          >
-            <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-              {activeFY}
-            </Text>
-            <Ionicons name={isDropdownOpen ? "chevron-up" : "chevron-down"} size={14} color={colors.text.secondary} />
-          </Pressable>
-
-          {isDropdownOpen && (
-            <View style={{
-              position: 'absolute',
-              top: 36,
-              right: 0,
-              backgroundColor: colors.bg.card,
-              borderWidth: 1,
-              borderColor: colors.border,
-              borderRadius: Radius.sm,
-              width: 110,
-              zIndex: 9999,
-              ...Shadows.floating,
-              overflow: 'hidden',
-            }}>
-              {availableYears.map(fy => (
-                <Pressable
-                  key={fy}
-                  onPress={() => {
-                    setSelectedFY(fy);
-                    setIsDropdownOpen(false);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Select ${fy}`}
-                  accessibilityState={{ selected: activeFY === fy }}
-                  style={({ pressed }) => ({
-                    paddingHorizontal: 12,
-                    paddingVertical: Spacing.sm,
-                    backgroundColor: activeFY === fy 
-                      ? colors.primaryLight 
-                      : (pressed ? colors.bg.cardHover : colors.bg.card),
-                    borderBottomWidth: 1,
-                    borderBottomColor: colors.border,
-                  })}
-                >
-                  <Text style={{ ...Typography.caption, ...(activeFY === fy ? Bold : Semibold), color: activeFY === fy ? colors.primary : colors.text.secondary }}>
-                    {fy}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          )}
-        </View>
+        <FilterDropdown
+          label={activeFY}
+          open={isDropdownOpen}
+          onToggle={() => setIsDropdownOpen(!isDropdownOpen)}
+          options={availableYears.map(fy => ({ id: fy, label: fy }))}
+          selectedId={activeFY}
+          onSelect={fy => {
+            setSelectedFY(fy);
+            setIsDropdownOpen(false);
+          }}
+          accessibilityLabel={`Financial year: ${activeFY}`}
+          variant="bordered"
+          width={110}
+        />
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ width: '100%' }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chartScroll}>
         <Svg width={chartWidth} height={height}>
         {/* Y Axis Grid lines */}
         {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
@@ -217,7 +165,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
       </ScrollView>
 
       {/* Legend */}
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: Spacing.xs }}>
+      <View style={styles.legend}>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
           <Text style={styles.captionSecondary}>Sales revenue</Text>

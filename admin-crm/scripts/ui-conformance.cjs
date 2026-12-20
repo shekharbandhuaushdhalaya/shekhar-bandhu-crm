@@ -23,6 +23,50 @@ const EXEMPT_COLOURS = [
 // new raw Modal in these files still trips the rule.
 const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries/index.tsx': 1 };
 
+// A primitive owns the raw control its rule forbids: the only place a <Modal>, a <TextInput> or a
+// <select> may appear is the component that wraps it, and the shared pill/shell is where the
+// pattern is defined rather than copied. The allowance is per file and per rule, so a second raw
+// control in the same file, or the same pattern anywhere else, still trips.
+const PRIMITIVE_ALLOWANCE = {
+  'raw-modal': {
+    'components/AppModal.tsx': 1,
+    'components/CustomDatePicker.tsx': 1,
+    'components/GlobalSearchModal.tsx': 1,
+    'components/HelpTooltip.tsx': 1,
+    'components/ResponsiveSelect.tsx': 1,
+    'components/Toast.tsx': 1,
+    'components/WorkspaceSwitcher.tsx': 1,
+  },
+  'raw-textinput': {
+    'components/AppTextInput.tsx': 2,
+    'components/InputShell.tsx': 1,
+    'components/ResponsiveSelect.tsx': 1,
+  },
+  'inline-web-select': { 'components/ResponsiveSelect.tsx': 1 },
+  'hand-tabs': { 'components/WorkspacePrimitives.tsx': 1 },
+  'hand-screen-frame': { 'components/Screen.tsx': 1 },
+  // StatusPill is the pill the rule points at.
+  'own-status-badge': { 'components/WorkspacePrimitives.tsx': 1 },
+  // An overlay panel is positioned by its own parent, so the shadow sits in a block that has no
+  // `position` of its own even though the layer floats.
+  'shadow-on-card': {
+    'components/AppModal.tsx': 1,
+    'components/GlobalSearchModal.tsx': 1,
+    'components/HelpTooltip.tsx': 1,
+    'components/ResponsiveSelect.tsx': 1,
+    'components/SearchableSelect.tsx': 1,
+    'components/Toast.tsx': 1,
+  },
+  // The selected chip is the pill; its tint is the control's own state, not a wash behind content.
+  'tinted-surface': { 'components/FilterChip.tsx': 1 },
+  // The public verification pages answer an unauthenticated token lookup: utils/api would attach a
+  // session and serve a cached copy to the next visitor, neither of which belongs here.
+  'direct-fetch': {
+    'components/PublicBatchVerificationScreen.tsx': 1,
+    'components/PublicPackVerificationScreen.tsx': 1,
+  },
+};
+
 // The RBAC card headers collapse to an icon-only 32-point control on phones, so
 // they cannot use WorkspaceButton's always-labelled shape.
 
@@ -144,6 +188,11 @@ const RULES = {
   'raw-modal': {
     message: 'Use AppModal (or ConfirmDialog) instead of a raw <Modal>.',
     count: (t, rel) => Math.max(0, (t.match(/<Modal\b/g) || []).length - (RAW_MODAL_SHELL_ALLOWANCE[rel] || 0)),
+  },
+  'raw-text': {
+    message: 'Import `AppText as Text`; a React Native Text skips the weight clamp and the Devanagari fallback that AppText resolves.',
+    extensions: ['.tsx'],
+    count: t => (/AppText as Text/.test(t) ? 0 : (t.match(/<Text\b(?!Input)/g) || []).length),
   },
   'raw-textinput': {
     message: 'Use AppTextInput (wrapped in FormField) instead of the React Native TextInput.',
@@ -348,11 +397,63 @@ const RULES = {
     count: (t, file) => (file.endsWith('constants/theme.ts') ? 0 : (t.match(/fontSize:\s*(?:2[4-9]|[3-9]\d)\b/g) || []).length),
     skip: f => f.endsWith('constants/theme.ts'),
   },
+  // A row in a table or list is one height. The value drifted between 8, 12 and 16 as each
+  // screen decided again, and that unevenness is what a reader sees before they can name it.
+  // The role is Spacing.md; a row that is deliberately tighter says `compact` in its name, so
+  // the exception is visible at the definition rather than inferred from the value.
+  'row-density-drift': {
+    message: 'A row is Spacing.md (12) tall; a row that is tighter says `compact` (or `grid`, `chip`, `banner`) in its name.',
+    extensions: ['.ts', '.tsx'],
+    // A printed form is laid out to fit a page, not to match the app's list rhythm.
+    skip: f => /(bmrReport|coa)Styles\.ts$/.test(f),
+    count: t => sheetEntries(t).filter(({ key, body }) => {
+      if (!/row|item|line|entry|tile/i.test(key)) return false;
+      // The name has to say what the shape is. A label/value pair, a card footer, a form cell
+      // and a stats strip are not rows in a list, and 12 there would loosen a definition list
+      // rather than align it.
+      if (/compact|dense|grid|matrix|chip|pill|badge|banner|control|button|empty|meta|info|summary|stats|footer|cell|preview|error/i.test(key)) return false;
+      // A row that declares its own height is already sized; padding there is decoration.
+      if (/minHeight/.test(body)) return false;
+      const pad = body.match(/paddingVertical:\s*Spacing\.(\w+)/);
+      return !!pad && pad[1] !== 'md';
+    }).length,
+  },
+  // The same gap one level out: `dead-style-key` reads sheets that a screen imports, and a sheet
+  // written inline in the screen itself has no importer to attribute through. Here the file is
+  // its own importer, so a key nothing in the file mentions is dead on the spot.
+  'inline-dead-style-key': {
+    message: 'Delete the style key: nothing in this file reads it.',
+    extensions: ['.ts', '.tsx'],
+    count: (t, rel) => {
+      if (rel.endsWith('Styles.ts') || /styles\[/.test(t)) return 0;
+      const keys = sheetEntries(t).map(e => e.key);
+      if (keys.length === 0) return 0;
+      const range = sheetRange(t);
+      // Strip the sheet itself, not everything after it: a sheet declared above its component
+      // would otherwise delete the very JSX that reads it and report every key dead.
+      const rest = range ? t.slice(0, range[0]) + t.slice(range[1]) : t;
+      return keys.filter(k => !new RegExp(`\\.${k}\\b`).test(rest) && !new RegExp(`\\b${k}\\b`).test(rest.replace(/\/\*[\s\S]*?\*\//g, ''))).length;
+    },
+  },
   // Dense-table chrome belongs to components/DetailTable.tsx. A local
   // tableCellContainer/tableBodyRow copy is how nine sheets drifted apart.
   'hand-table-chrome': {
-    message: 'Use <DetailRow>/<DetailCell>/<DetailHeaderCell> from components/DetailTable.tsx.',
-    count: t => (t.match(/styles\.(tableCellContainer|tableHeaderCellContainer|tableBodyRow|tableHeaderCell)\b/g) || []).length,
+    message: 'Use <TableHeader> for a column-label row, and <DetailRow>/<DetailCell>/<DetailHeaderCell> from components/DetailTable.tsx.',
+    count: t => {
+      const named = (t.match(/styles\.(tableCellContainer|tableHeaderCellContainer|tableBodyRow|tableHeaderCell)\b/g) || []).length;
+      // The four names above only catch a table built from DetailTable's parts. A header row
+      // written as a View wrapping two or more Text labels is the same mistake under a local
+      // name, and it is the one that kept reappearing (rbac, mrp plan, bom, formulation).
+      // Passing row chrome into <TableHeader style={...}> is not a hit: that is a prop, not a wrapper.
+      const lines = t.split('\n');
+      let built = 0;
+      lines.forEach((line, i) => {
+        if (!/<View[^>]*style=\{styles\.(?:tableHead|tableHeader|thCell|thRow|colHeader|headerCell)\w*\}/i.test(line)) return;
+        const window = lines.slice(i + 1, i + 9).join('\n');
+        if ((window.match(/<Text\b/g) || []).length >= 2) built++;
+      });
+      return named + built;
+    },
   },
   // A search box takes its accessible name from accessibilityLabel; the placeholder is a
   // hint, and a hint read as a name is announced as "Search by batch number, edit text".
@@ -495,6 +596,23 @@ const RULES = {
     extensions: ['.ts', '.tsx'],
     count: t => (t.match(/(?:^|\n)[ \t]*[A-Za-z]*(?:[Ss]tat|[Mm]etric|[Kk]pi)(?:Card|Tile)[ \t]*:[ \t]*\{[^}]*?(?:backgroundColor:[ \t]*colors\.bg\.card|borderWidth:[ \t]*1)/g) || []).length,
   },
+  // A list row's divider belongs to ListRow. Re-declaring the hairline on a local row style is
+  // how complianceStyles and salesWorkspaceStyles ended up with two rows that differed by a
+  // pixel of padding and a key order; both are gone, so this keeps the third copy from landing.
+  'hand-row-divider': {
+    message: 'Render the row through <ListRow> from components/ListRow.tsx instead of a local style that draws its own hairline divider.',
+    extensions: ['.ts'],
+    // A printed form is laid out to fit a page, not to match the app's list rhythm.
+    skip: f => /(bmrReport|coa)Styles\.ts$/.test(f),
+    count: t => sheetEntries(t).filter(({ key, body }) => {
+      if (!/row|item|line/i.test(key)) return false;
+      if (/compact|dense|grid|matrix|chip|pill|badge|banner|control|button|empty|meta|info|summary|stats|footer|cell|preview|error|card|header|head|track|bar/i.test(key)) return false;
+      // A row that declares its own height is a definition line, not a list row.
+      if (/minHeight/.test(body)) return false;
+      // A 1px rule is the same divider as a hairline; the two only differ by device rounding.
+      return /borderBottomWidth:\s*(?:StyleSheet\.hairlineWidth|1)\b/.test(body) && /borderBottomColor/.test(body);
+    }).length,
+  },
   'dead-style-key': {
     message: 'Delete the style key: no importer of this sheet reads it. Attribution follows imports, so a key another module uses by the same name still counts as dead here.',
     extensions: ['.ts'],
@@ -504,7 +622,7 @@ const RULES = {
   // roles; writing 13 or 15 because a role was nearly right is how six sizes became
   // eleven. `ad-hoc-metric-size` already covers 24 and above.
   'raw-font-size': {
-    message: 'Spread a role from Typography (display, h1, h2, h3, body, bodySm, caption, eyebrow) instead of writing fontSize.',
+    message: 'Spread a role from Typography (display, metric, h1, h2, h3, body, caption, eyebrow) instead of writing fontSize.',
     count: (t, file) => (file.endsWith('constants/theme.ts') ? 0 : (t.match(/fontSize:\s*\d+/g) || []).length),
     skip: f => f.endsWith('constants/theme.ts'),
   },
@@ -550,6 +668,54 @@ const RULES = {
 // follow imports: every *Styles.ts exports the same `createStyles` name, so a corpus-wide scan
 // marks a key live as soon as any other module happens to use that word.
 const STYLE_KEY_INDEX = new Map();
+
+// The sheet's own keys, at depth 1, whatever the indentation. A `^\s{2}key: {` pattern missed
+// every sheet that nests its body one level deeper (rbacStyles, purchaseStyles, formStyles and
+// three others), so a rule reading it saw a smaller file than the one that ships.
+function sheetRange(text) {
+  const at = text.indexOf('StyleSheet.create(');
+  if (at === -1) return null;
+  const open = text.indexOf('{', at);
+  if (open === -1) return null;
+  let depth = 0;
+  for (let p = open; p < text.length; p++) {
+    if (text[p] === '{') depth++;
+    else if (text[p] === '}') {
+      depth--;
+      if (depth === 0) return [at, p + 1];
+    }
+  }
+  return null;
+}
+
+function sheetEntries(text) {
+  const at = text.indexOf('StyleSheet.create(');
+  if (at === -1) return [];
+  const open = text.indexOf('{', at);
+  if (open === -1) return [];
+  const entries = [];
+  let depth = 0;
+  let key = null;
+  let bodyStart = -1;
+  for (let p = open; p < text.length; p++) {
+    const ch = text[p];
+    if (ch === '{') {
+      depth++;
+      if (depth === 2 && key === null) {
+        const m = text.slice(Math.max(open, p - 96), p).match(/([A-Za-z0-9_]+)\s*:\s*$/);
+        if (m) { key = m[1]; bodyStart = p + 1; }
+      }
+    } else if (ch === '}') {
+      depth--;
+      if (depth === 1 && key !== null) {
+        entries.push({ key, body: text.slice(bodyStart, p) });
+        key = null;
+      }
+      if (depth === 0) break;
+    }
+  }
+  return entries;
+}
 
 function styleSheetKeys(text) {
   const start = text.indexOf('StyleSheet.create(');
@@ -606,7 +772,9 @@ function buildStyleKeyIndex(files, read) {
 
 // Routes live in app/, extracted sections and hooks in features/, and the lazy route
 // targets in screens/, so all three trees are in scope.
-const SOURCE_ROOTS = ['app', 'features', 'screens'].map(dir => path.join(ROOT, dir));
+// The shared components are in scope too: they are the surfaces every screen inherits, so a raw
+// control or an off-scale value there spreads to the whole app instead of staying local.
+const SOURCE_ROOTS = ['app', 'features', 'screens', 'components'].map(dir => path.join(ROOT, dir));
 
 function listScreens(dir = path.join(ROOT, 'app')) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
@@ -626,7 +794,10 @@ function measure() {
     const text = fs.readFileSync(file, 'utf8');
     for (const [rule, def] of Object.entries(RULES)) {
       if (!(def.extensions || ['.tsx']).some(ext => rel.endsWith(ext))) continue;
-      const n = def.count(text, rel);
+      // `skip` was declared by three rules and never consulted, so a rule that named an exempt
+      // file still counted it. Read it here, once, for every rule.
+      if (def.skip && def.skip(rel)) continue;
+      const n = def.count(text, rel) - (PRIMITIVE_ALLOWANCE[rule]?.[rel] ?? 0);
       if (n > 0) result[rule][rel] = n;
     }
   }
@@ -642,4 +813,4 @@ if (require.main === module) {
   for (const rule of Object.keys(RULES)) console.log(rule.padEnd(20), Object.values(current[rule]).reduce((a, b) => a + b, 0), 'in', Object.keys(current[rule]).length, 'files');
 }
 
-module.exports = { RULES, measure, BASELINE, STYLE_KEY_INDEX, sentenceCase, titleCaseLabels, iconButtonsWithoutLabel, CASE_LABEL, CASE_ALLOW };
+module.exports = { RULES, measure, BASELINE, STYLE_KEY_INDEX, SOURCE_ROOTS, PRIMITIVE_ALLOWANCE, sentenceCase, titleCaseLabels, iconButtonsWithoutLabel, CASE_LABEL, CASE_ALLOW };

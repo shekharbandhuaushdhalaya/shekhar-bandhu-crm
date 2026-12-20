@@ -7,6 +7,10 @@ const filterChipSource = fs.readFileSync(
   path.join(__dirname, '..', 'components', 'FilterChip.tsx'),
   'utf8',
 );
+const filterDropdownSource = fs.readFileSync(
+  path.join(__dirname, '..', 'components', 'FilterDropdown.tsx'),
+  'utf8',
+);
 
 const readSection = dir => {
   const abs = path.join(__dirname, dir);
@@ -39,10 +43,11 @@ test('MR analytics date-window controls announce their selected state', () => {
 });
 
 test('monthly sales financial-year selector exposes expanded and selected accessibility state', () => {
+  // The trigger and the option rows are FilterDropdown's, so the widget only supplies the year.
+  assert.match(financialWidgets, /<FilterDropdown[\s\S]{0,400}?label=\{activeFY\}[\s\S]{0,400}?selectedId=\{activeFY\}/);
   assert.match(financialWidgets, /accessibilityLabel=\{\`Financial year: \$\{activeFY\}\`\}/);
-  assert.match(financialWidgets, /accessibilityState=\{\{ expanded: isDropdownOpen \}\}/);
-  assert.match(financialWidgets, /accessibilityLabel=\{\`Select \$\{fy\}\`\}/);
-  assert.match(financialWidgets, /accessibilityState=\{\{ selected: activeFY === fy \}\}/);
+  assert.match(filterDropdownSource, /accessibilityState=\{\{ expanded: open \}\}/);
+  assert.match(filterDropdownSource, /accessibilityState=\{\{ selected: isSelected \}\}/);
 });
 
 test('dashboard COGS uses date-effective finalized purchase rates for each sale', () => {

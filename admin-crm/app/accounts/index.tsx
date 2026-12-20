@@ -187,7 +187,7 @@ export default function AccountsHome() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, minHeight: TOUCH_TARGET },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, minHeight: TOUCH_TARGET },
   rowIcon: {
     width: 32,
     height: 32,
@@ -196,9 +196,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-    rowTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+    rowTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   rowMeta: { ...NumericText, ...Typography.caption, color: colors.text.secondary },
-  rowValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, fontVariant: ['tabular-nums'] },
+  rowValue: { ...Typography.body, ...Semibold, color: colors.text.primary, fontVariant: ['tabular-nums'] },
   action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.lg, minHeight: TOUCH_TARGET },
   actionDot: { width: 8, height: 8, borderRadius: Radius.sm },
 });

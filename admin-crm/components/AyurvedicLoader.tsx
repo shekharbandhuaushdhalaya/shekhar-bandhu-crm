@@ -1,73 +1,58 @@
 import { AppText as Text } from './AppText';
 import { useEffect, useState } from 'react';
-import { View, StyleSheet, Animated } from 'react-native';
-import { useTheme, useStyles } from '../utils/themeContext';
-import { Radius, Shadows, Typography, Motion, Spacing, LightColors, withAlpha, Semibold } from '../constants/theme';
+import { View, StyleSheet, Animated, Easing } from 'react-native';
+import { useStyles } from '../utils/themeContext';
+import { useReducedMotionPreference } from '../utils/useReducedMotionPreference';
+import { Radius, Typography, Motion, Spacing, LightColors, Semibold } from '../constants/theme';
 
-const AYURVEDIC_PHRASES = [
-  { text: 'सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः', subtext: 'सभी जीव स्वस्थ एवं रोगमुक्त रहें...', icon: '•' },
-  { text: 'वात, पित्त एवं कफ का प्राकृतिक संतुलन...', subtext: 'त्रिदोष एवं जीवन ऊर्जा का सुव्यवस्थित सामंजस्य', icon: '•' },
-  { text: 'प्राकृतिक जड़ी-बूटियों एवं शुद्ध औषधियों का संकलन...', subtext: 'पारंपरिक आयुर्वेदिक औषधियों का निर्माण', icon: '•' },
-  { text: 'आयुः कामयमानेन धर्मार्थसुखसाधनम्', subtext: 'उत्कृष्ट स्वास्थ्य, दीर्घायु एवं आरोग्य संवर्धन...', icon: '•' },
-  { text: 'पूर्ण शुद्धता एवं सात्विकता से निर्माण कार्य...', subtext: 'शेखर बंधु औषधालय की प्रामाणिक परंपरा', icon: '•' }
-];
+// A sweep that travels the track and returns reads as "working" without a spinning shape, and the
+// segment never leaves the track, so the card stays still.
+const TRACK_WIDTH = 168;
+const SEGMENT_WIDTH = 56;
+const SWEEP = TRACK_WIDTH - SEGMENT_WIDTH;
 
-export default function AyurvedicLoader({ message, inline = false }: { message?: string; inline?: boolean }) {
-  const { colors } = useTheme();
+export default function AyurvedicLoader({ message }: { message?: string }) {
   const themed = useStyles(createThemedStyles);
-  const [index, setIndex] = useState(0);
-  const [fadeAnim] = useState(new Animated.Value(1));
+  const reducedMotion = useReducedMotionPreference();
+  const [sweep] = useState(() => new Animated.Value(SWEEP / 2));
 
   useEffect(() => {
-    const interval = setInterval(() => {
+    if (reducedMotion) {
+      // A static segment still says "busy" through the progressbar role, with nothing moving.
+      sweep.setValue(SWEEP / 2);
+      return;
+    }
+    const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(fadeAnim, { toValue: 0, duration: Motion.fast, useNativeDriver: true }),
-        Animated.timing(fadeAnim, { toValue: 1, duration: Motion.base, useNativeDriver: true }),
-      ]).start();
-
-      setIndex((prev) => (prev + 1) % AYURVEDIC_PHRASES.length);
-    }, 3200);
-
-    return () => clearInterval(interval);
-  }, [fadeAnim]);
-
-  const activePhrase = AYURVEDIC_PHRASES[index];
-
-  if (inline) {
-    return (
-      <View style={styles.inlineContainer}>
-        <Text style={[styles.inlineText, { color: colors.text.secondary }]}>
-          {activePhrase.icon} {activePhrase.text}
-        </Text>
-      </View>
+        Animated.timing(sweep, { toValue: SWEEP, duration: Motion.shimmer, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(sweep, { toValue: 0, duration: Motion.shimmer, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ])
     );
-  }
+    loop.start();
+    return () => loop.stop();
+  }, [reducedMotion, sweep]);
+
+  const label = message ?? 'Loading';
 
   return (
-    <View style={[styles.fullContainer, { backgroundColor: 'rgba(0, 0, 0, 0.45)' }]}>
-      <View style={[styles.card, { backgroundColor: colors.bg.card, borderColor: withAlpha(colors.primary, 0.251) }]}>
-        {message ? (
-          <Text style={themed.message}>
-            {message}
-          </Text>
-        ) : null}
-
-        <Animated.View style={[{ alignItems: 'center' }, { opacity: fadeAnim }]}>
-          <Text style={themed.phraseIcon}>{activePhrase.icon}</Text>
-          <Text style={[styles.heading, { color: colors.primary }]}>
-            {activePhrase.text}
-          </Text>
-          <Text style={[styles.subheading, { color: colors.text.secondary }]}>
-            {activePhrase.subtext}
-          </Text>
-        </Animated.View>
+    <View
+      style={themed.backdrop}
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityState={{ busy: true }}
+    >
+      <View style={themed.card}>
+        <Text style={themed.message}>{message ?? 'Loading…'}</Text>
+        <View style={themed.track}>
+          <Animated.View style={[themed.segment, { transform: [{ translateX: sweep }] }]} />
+        </View>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  fullContainer: {
+const createThemedStyles = (colors: typeof LightColors) => StyleSheet.create({
+  backdrop: {
     position: 'absolute',
     top: 0,
     left: 0,
@@ -76,33 +61,31 @@ const styles = StyleSheet.create({
     zIndex: 99999,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 20,
+    padding: Spacing.xl,
+    // The scrim is black in both themes: it has to dim the page behind it, and a light wash would not.
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
   card: {
-    paddingVertical: Spacing.xxl,
-    paddingHorizontal: 24,
+    paddingVertical: Spacing.xl,
+    paddingHorizontal: Spacing.xl,
     borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    maxWidth: 380,
+    maxWidth: 320,
     minWidth: 260,
     width: '100%',
     borderWidth: 1,
-    ...Shadows.header,
+    backgroundColor: colors.bg.card,
+    borderColor: colors.border,
   },
-  heading: { ...Typography.body, ...Semibold, textAlign: 'center' },
-  subheading: { ...Typography.caption, textAlign: 'center', marginTop: 6 },
-  inlineContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.sm,
-    padding: 12,
+  message: { ...Typography.body, ...Semibold, color: colors.text.secondary, textAlign: 'center' },
+  track: {
+    width: TRACK_WIDTH,
+    height: 2,
+    borderRadius: Radius.pill,
+    overflow: 'hidden',
+    marginTop: Spacing.md,
+    backgroundColor: colors.border,
   },
-  inlineText: { ...Typography.bodySm, ...Semibold },
-});
-
-const createThemedStyles = (colors: typeof LightColors) => StyleSheet.create({
-  message: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm },
-  phraseIcon: { ...Typography.display, marginBottom: Spacing.md },
+  segment: { width: SEGMENT_WIDTH, height: 2, borderRadius: Radius.pill, backgroundColor: colors.primary },
 });

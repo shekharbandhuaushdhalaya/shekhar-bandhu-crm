@@ -170,7 +170,7 @@ function BillMatchingBody({
         <Text style={styles.fieldLabel}>Customer</Text>
         <Text style={styles.customerHeading}>{customer?.customerName}</Text>
 
-        <Text style={styles.bodySmStrongSpaced}>1. Select Customer Payment Receipt Record</Text>
+        <Text style={styles.bodyStrongSpaced}>1. Select Customer Payment Receipt Record</Text>
         {receipts.length > 0 ? (
           <View style={styles.paymentList}>
             {receipts.map(receipt => (
@@ -180,10 +180,10 @@ function BillMatchingBody({
                 onPress={() => setSelectedReceipt(receipt)}
               >
                 <View style={styles.paymentRow}>
-                  <Text style={styles.bodySmStrong}>Receipt No: {receipt.referenceNo || receipt._id.slice(-6).toUpperCase()}</Text>
+                  <Text style={styles.bodyStrong}>Receipt No: {receipt.referenceNo || receipt._id.slice(-6).toUpperCase()}</Text>
                   <Money value={receipt.amount} compact style={styles.successAmount} />
                 </View>
-                <Text style={styles.paymentMeta}>Received Date: {formatDate(receipt.date)}</Text>
+                <Text style={styles.captionMutedTop}>Received Date: {formatDate(receipt.date)}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -194,10 +194,10 @@ function BillMatchingBody({
         {selectedReceipt && (
           <>
             <View style={styles.stepHeaderRow}>
-              <Text style={styles.bodySmStrong}>2. Distribute Receipt Amount</Text>
+              <Text style={styles.bodyStrong}>2. Distribute Receipt Amount</Text>
               <TouchableOpacity style={styles.autoBtn} onPress={autoDistribute}>
                 <Ionicons name="flash-outline" size={12} color={colors.primary} />
-                <Text style={styles.primaryEyebrow}>Auto-Distribute (FIFO)</Text>
+                <Text style={styles.captionPrimary}>Auto-Distribute (FIFO)</Text>
               </TouchableOpacity>
             </View>
 
@@ -206,7 +206,7 @@ function BillMatchingBody({
               return (
                 <View key={invoice._id} style={styles.allocRow}>
                   <View style={styles.flex2}>
-                    <Text style={styles.bodySmStrong}>{invoice.invoiceNo}</Text>
+                    <Text style={styles.bodyStrong}>{invoice.invoiceNo}</Text>
                     <Text style={styles.mutedEyebrow}>Outstanding: <Money value={Math.round(Number(invoice.outstanding) || 0)} compact /></Text>
                   </View>
                   <View style={styles.flexFill}>

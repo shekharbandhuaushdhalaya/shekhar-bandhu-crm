@@ -4,6 +4,8 @@ import type {
   Challan,
   CommissionReport,
   CreditNote,
+  CustomerPricingInput,
+  CustomerPricingRule,
   Dispatch,
   Invoice,
   Paginated,
@@ -46,11 +48,6 @@ export async function getChallansPage(this: ApiClient,
     data: Array.isArray(body) ? body : (body.data || []),
     pagination: body.pagination || { page, limit, total: Array.isArray(body) ? body.length : (body.data || []).length, pages: 1 },
   };
-}
-
-export async function getChallan(this: ApiClient, id: string): Promise<Challan | null> {
-  const res = await this.request(`${API_BASE}/challans/${id}`);
-  return res.json();
 }
 
 export async function createChallan(this: ApiClient, data: Partial<Challan>): Promise<Challan> {
@@ -118,11 +115,6 @@ export async function getQuotations(this: ApiClient, search = "", filter = "all"
   const rows = payload as Quotation[];
   const filtered = filter && filter !== 'all' ? rows.filter((item) => item.mode === filter) : rows;
   return normalizePaginatedArray<Quotation>(filtered, page, limit || 25);
-}
-
-export async function getQuotation(this: ApiClient, id: string): Promise<Quotation | null> {
-  const res = await this.request(`${API_BASE}/quotations/${id}`);
-  return res.json();
 }
 
 export async function createQuotation(this: ApiClient, data: Partial<Quotation>): Promise<Quotation> {
@@ -281,6 +273,29 @@ export async function deleteDispatch(this: ApiClient, id: string): Promise<boole
   return res.ok;
 }
 
+// --- Customer special pricing (per-customer overrides of the list price) ---
+export async function getCustomerPricing(this: ApiClient, customerId: string): Promise<CustomerPricingRule[]> {
+  const res = await this.request(`${API_BASE}/customer-pricing/${encodeURIComponent(customerId)}`);
+  return res.json();
+}
+
+export async function saveCustomerPricing(this: ApiClient, customerId: string, data: CustomerPricingInput): Promise<CustomerPricingRule> {
+  const res = await this.request(`${API_BASE}/customer-pricing/${encodeURIComponent(customerId)}`, {
+    method: 'PUT',
+    headers: { 'Idempotency-Key': createMutationKey(`customer-pricing-${customerId}`) },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+export async function deleteCustomerPricing(this: ApiClient, customerId: string, itemType: 'product' | 'rawMaterial' | 'rule', itemId: string): Promise<boolean> {
+  const res = await this.request(`${API_BASE}/customer-pricing/${encodeURIComponent(customerId)}/${itemType}/${encodeURIComponent(itemId)}`, {
+    method: 'DELETE',
+    headers: { 'Idempotency-Key': createMutationKey(`customer-pricing-delete-${itemId}`) },
+  });
+  return res.ok;
+}
+
 export async function getTradeDiscountMatrix(this: ApiClient): Promise<Record<string, number>> {
   const res = await this.request(`${API_BASE}/customer-pricing/trade-matrix`);
   return res.json();
@@ -311,7 +326,6 @@ declare module '../client' {
   interface ApiClient {
     getChallans(search?: string, modeFilter?: string, customerId?: string): Promise<Challan[]>;
     getChallansPage(search?: string, modeFilter?: string, page?: number, limit?: number, filters?: { challanType?: string; status?: string; inventoryPostingStatus?: string }): Promise<{ data: Challan[]; pagination: { page: number; limit: number; total: number; pages: number } }>;
-    getChallan(id: string): Promise<Challan | null>;
     createChallan(data: Partial<Challan>): Promise<Challan>;
     updateChallan(id: string, data: Partial<Challan>): Promise<Challan>;
     finalizeChallan(id: string): Promise<Challan>;
@@ -321,7 +335,6 @@ declare module '../client' {
     getSaleInvoices(search?: string, mode?: string, page?: number, limit?: number): Promise<Invoice[] | Paginated<Invoice>>;
     getPurchaseInvoices(search?: string, mode?: string, page?: number, limit?: number): Promise<Invoice[] | Paginated<Invoice>>;
     getQuotations(search?: string, filter?: string, page?: number, limit?: number): Promise<Quotation[] | { items: Quotation[]; total: number; page: number; limit: number; totalPages: number }>;
-    getQuotation(id: string): Promise<Quotation | null>;
     createQuotation(data: Partial<Quotation>): Promise<Quotation>;
     updateQuotation(id: string, data?: Partial<Quotation>): Promise<Quotation>;
     deleteQuotation(id: string): Promise<boolean>;
@@ -345,6 +358,9 @@ declare module '../client' {
     createDispatch(data: Partial<Dispatch>, idempotencyKey?: string): Promise<Dispatch>;
     updateDispatch(id: string, data: Partial<Dispatch>): Promise<Dispatch>;
     deleteDispatch(id: string): Promise<boolean>;
+    getCustomerPricing(customerId: string): Promise<CustomerPricingRule[]>;
+    saveCustomerPricing(customerId: string, data: CustomerPricingInput): Promise<CustomerPricingRule>;
+    deleteCustomerPricing(customerId: string, itemType: 'product' | 'rawMaterial' | 'rule', itemId: string): Promise<boolean>;
     getTradeDiscountMatrix(): Promise<Record<string, number>>;
     updateTradeDiscountMatrix(matrix: Record<string, number>): Promise<TradeDiscountMatrixUpdateResult>;
     getSalesHierarchy(): Promise<SalesHierarchyNode[]>;
@@ -355,7 +371,6 @@ declare module '../client' {
 export const salesMethods = {
   getChallans,
   getChallansPage,
-  getChallan,
   createChallan,
   updateChallan,
   finalizeChallan,
@@ -365,7 +380,6 @@ export const salesMethods = {
   getSaleInvoices,
   getPurchaseInvoices,
   getQuotations,
-  getQuotation,
   createQuotation,
   updateQuotation,
   deleteQuotation,
@@ -387,6 +401,9 @@ export const salesMethods = {
   createDispatch,
   updateDispatch,
   deleteDispatch,
+  getCustomerPricing,
+  saveCustomerPricing,
+  deleteCustomerPricing,
   getTradeDiscountMatrix,
   updateTradeDiscountMatrix,
   getSalesHierarchy,

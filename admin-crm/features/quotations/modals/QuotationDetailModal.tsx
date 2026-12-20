@@ -129,8 +129,8 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
             {invoice.mode === 'pakka' && ((invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 || (invoice.igst || 0) > 0) ? (
               <View style={styles.totalsDivider}>
                 <View style={styles.rowBetween}>
-                  <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Base amount</Text>
-                  <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
+                  <Text style={[styles.itemNameText, { ...Typography.body, color: colors.text.secondary }]}>Base amount</Text>
+                  <Text style={[styles.itemQtyText, { ...Typography.body, color: colors.text.secondary }]}>
                     <Money value={(invoice.baseAmount || 0)} />
                   </Text>
                 </View>
@@ -194,7 +194,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           )}
 
           {/* Edit Button */}
-          {!invoice.isFinalized && (
+          {!invoice.isFinalized && perm.can('quotation:edit') && (
             <WorkspaceButton label="Edit draft details" onPress={() => {
                 onClose();
                 onEdit(invoice);

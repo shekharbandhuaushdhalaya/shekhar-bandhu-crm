@@ -11,7 +11,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emptyTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -61,8 +60,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
   },
-  detailText: { ...Typography.bodySm, color: colors.text.secondary },
-  loadMoreText: { ...Typography.bodySm, ...Semibold, color: colors.primary },
+  detailText: { ...Typography.body, color: colors.text.secondary },
+  loadMoreText: { ...Typography.body, ...Semibold, color: colors.primary },
   sectionCard: {
     backgroundColor: 'transparent',
     borderRadius: Radius.md,
@@ -71,7 +70,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.lg,
   },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  sectionSub: { ...Typography.bodySm, color: colors.text.muted },
+  sectionSub: { ...Typography.body, color: colors.text.muted },
   matrixRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -92,7 +91,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: '100%',
     borderRadius: Radius.sm,
   },
-  eventRow: {
+  compactEventRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
@@ -114,7 +113,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.md,
   },
-  label: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
+  label: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
   catSelectBtn: {
     flex: 1,
     height: 34,
@@ -140,13 +139,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   centeredBox: { padding: Spacing.md, alignItems: 'center' },
   amountColumn: { alignItems: 'flex-end', width: 140 },
   mutedNote: { marginTop: Spacing.sm, color: colors.text.muted },
-  primaryStrong: { ...Typography.bodySm, ...Semibold, color: colors.primary },
+  primaryStrong: { ...Typography.body, ...Semibold, color: colors.primary },
   doctorSummaryCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },
   doctorCardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   warningNote: { borderWidth: 1, borderColor: withAlpha(colors.warning, 0.251), padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
-  warningStrong: { ...Typography.bodySm, color: colors.warning, ...Semibold },
-  listRow: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, gap: 5 },
-  listRowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  warningStrong: { ...Typography.body, color: colors.warning, ...Semibold },
   listBody: { padding: Spacing.xxl },
   footerActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
   notesInput: { height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }

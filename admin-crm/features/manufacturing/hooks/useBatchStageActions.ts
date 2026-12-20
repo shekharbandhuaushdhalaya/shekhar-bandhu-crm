@@ -253,6 +253,16 @@ export function useBatchStageActions({ batches, boms, loadData, materials, parse
     setStageModalVisible(true);
   };
 
+  const handleVerifyStage = async (batchId: string, idx: number) => {
+    try {
+      await api.verifyBatchStage(batchId, idx);
+      showToast('Stage verified. The batch record now carries your name against it.', 'success');
+      loadData();
+    } catch (err) {
+      showToast(messageOf(err, 'The stage could not be verified.'), 'error');
+    }
+  };
+
   const handleSaveStageAction = async () => {
     if (!stageBatchId || stageIndex === null || !stageAction) return;
     if (!stageOperator.trim()) {
@@ -539,5 +549,5 @@ export function useBatchStageActions({ batches, boms, loadData, materials, parse
   const handleOutputYieldChange = (yieldVal: string) => {
     setStageOutputYield(yieldVal);
   };
-  return { handleAdvanceStage, closeStageModal, handleVerifyMaterialDispensing, handleSkipStage, handleFailStage, handleSaveStageAction, handleStageIngredientChange, recalcPkgFromYields, handleYieldQtyChange, addYieldRow, selectYieldProduct, removeYieldRow, handleOutputYieldChange };
+  return { handleAdvanceStage, closeStageModal, handleVerifyMaterialDispensing, handleVerifyStage, handleSkipStage, handleFailStage, handleSaveStageAction, handleStageIngredientChange, recalcPkgFromYields, handleYieldQtyChange, addYieldRow, selectYieldProduct, removeYieldRow, handleOutputYieldChange };
 }

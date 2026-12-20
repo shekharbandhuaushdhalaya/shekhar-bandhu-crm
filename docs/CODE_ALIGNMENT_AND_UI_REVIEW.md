@@ -2812,3 +2812,875 @@ keeps is its own *definition* of when an invoice is late.
 each bracket holds the invoice whose due date puts it there, and the total still equals the sum of the brackets
 with part payments deducted.
 
+
+## W61 — permissions that were only words, and an email that skipped the gate
+
+Two claims from the last measurement were wrong, and one was right but for the wrong reason. This pass
+corrects all three, gives the fourth real work, and leaves a ratchet so the list cannot quietly grow again.
+
+### The count was four; the truth was one
+
+The earlier pass reported four permissions no server code enforced: `invoice:markPaid`, `campaign:analytics`,
+`cash:access`, `inventory:viewValue`. Only one of them was actually unenforced.
+
+| Permission | Verdict |
+| --- | --- |
+| `inventory:viewValue` | **Enforced.** Not by `authorize(...)` but by field stripping in `utils/valueVisibility.js`, which is why a grep for the middleware missed it. |
+| `cash:access` | **Duplicated.** The control exists as `req.user.canAccessCash`, a per-user flag carried in the token and set from the staff screen. The permission string was never read. |
+| `invoice:markPaid` | **Dead.** Payment allocation already settles an invoice; no route wanted a second way in. |
+| `campaign:analytics` | **Dead, but wanted.** Campaigns carry their own performance block and nothing gated it. |
+
+The lesson is not "grep for `authorize`". It is that a permission can be enforced by what a response
+*omits*, and that a control can live on a user flag rather than a role.
+
+### What was removed, and why removing beat implementing
+
+`invoice:markPaid` and `cash:access` are gone from `utils/permissions.js` and from the manager bundle. Both
+had a plausible implementation, and both were the wrong one:
+
+- A `markPaid` route would be a second path into financial state that `POST /api/payments` already owns. Two
+  paths means two sets of invariants, and the invoice ledger only needs one.
+- Granting cash by role would have *widened* a deliberate control. The flag exists so that an accountant
+  bundle can include a person who must not touch cash; a role permission would have handed cash to every
+  holder of the bundle, and `*` would have handed it to every admin regardless of the flag. The five payment
+  tests that broke when the permission was wired in were telling the truth: the flag is the authority.
+
+So `docs/ROLE_WORKSPACES.md` now says cash is not a role permission at all, and
+`scripts/seed-workspace-roles.js` says the same in the place a future reader will look.
+
+### What was implemented: campaign performance
+
+`campaign:analytics` earned its place. `GET /api/campaigns/analytics` aggregates budget, spend, impressions,
+clicks, leads, conversions and revenue, adds CTR, conversion rate and return on spend, and breaks the same
+figures down by platform. It reads through one `$group`, so it does not load campaigns to add them up.
+
+The permission is only real if the number is not also in the list response. `GET /api/campaigns` and
+`GET /api/campaigns/:id` now strip the `analytics` block for a caller without the grant, the same way stock
+value is stripped from an inventory list. The client side followed: the campaigns screen and the dashboard
+marketing tab read `campaign.analytics?` and gate the block on `perm.can('campaign:analytics')`. Without that,
+stripping would have turned a hidden metric into a render crash.
+
+### The ratchet
+
+`server/__tests__/permissionEnforcement.test.js` reads the catalogue and the request path — `routes/`,
+`middleware/`, `services/`, `utils/`, `src/` — and fails if a catalogued permission appears in no file.
+Scripts and seeds are excluded on purpose: a role bundle is a grant, not a check, and counting grants would
+make the test pass for the wrong reason. The allowlist for genuinely client-only permissions is empty today,
+and the second test fails if an entry in it becomes stale.
+
+### The client test was blind, not the client
+
+`tests/permissionUsage.test.cjs` scanned `app/`, `features/`, `components/`, `utils/` and `constants/` — but not
+`screens/`, where the integrated screens live. Adding that directory dropped the unreferenced list from 51 to
+42 with no code change: nine permissions were already gated, and the test simply could not see the file that
+gated them.
+
+### Email was the one channel without a consent gate
+
+`services/emailService.js` sent to any address it was handed. WhatsApp already resolved the recipient through
+`consentService`, so email was the odd one out. It now resolves by address (`resolvePartyByEmail`, the
+counterpart of `resolvePartyByPhone`) and honours the same purposes: transactional mail is never gated,
+marketing is refused on a missing or withdrawn grant, and a refusal writes no `EmailLog` because the message
+never became one. Password reset passes `purpose: 'transactional'` explicitly rather than relying on a default.
+
+Six tests in `__tests__/emailConsentGate.test.js` pin the cases that matter: reset passes, marketing to a
+doctor with no grant is refused, a withdrawal after a grant still refuses, a grant lets it through, a service
+email survives a marketing withdrawal but not a service one, and an address nobody owns is not treated as
+consent-bearing.
+
+### The numbers
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Catalogue permissions | 122 | 120 |
+| Permissions read nowhere in the request path | 4 (claimed) | 0 |
+| Client-unreferenced permissions | 51 | 42 |
+| Documented operations | 522 | 523 |
+| Server suites / tests | 393 (README) | 400 / 2,378 |
+| Client files / tests | 63 / 394 | 63 / 394, unchanged |
+
+### Left standing
+
+- `task:delete` is the one task permission with no client control: the screen offers complete and reopen, not
+  delete. That is honest for now and stays on the unreferenced list.
+- The dashboard marketing tab still computes its totals on the client. The new aggregate endpoint is the
+  natural source once the tab is allowed to ask for one figure instead of loading every campaign.
+
+## W62 — the buttons that offered what the route would refuse
+
+The server has guarded every mutation for a while. The client had not caught up: a screen could render
+"Make payment" for a role the server answers with 403, and the operator learned the rule by being rejected.
+This pass closed the remaining screens where a rendered control had no permission check, and turned the
+client-side list into a ratchet that separates two different things.
+
+### Two buckets, because one list hid the truth
+
+`tests/permissionUsage.test.cjs` used to hold one list of permissions the client never mentions. That mixed
+two cases with opposite meanings:
+
+- **No client control at all.** `commission:approve` and its neighbours are reached by no screen. Nothing is
+  missing; the control lives in another workflow or in an admin path.
+- **A control that is rendered but ungated.** This is the actual defect, and it was invisible inside the
+  first bucket.
+
+The test now keeps them apart as `ENDPOINT_ONLY` and `NOT_YET_GATED`, enforces that each permission appears in
+exactly one of them, and fails when a permission moves from "listed as ungated" to "checked by the client"
+without leaving the list. `NOT_YET_GATED` is empty at the end of this pass.
+
+### What was gated
+
+| Screen | Control | Permission | Route |
+| --- | --- | --- | --- |
+| `RouteScreen_payments` | Make payment / Receive payment | `payment:create` | `POST /api/payments` |
+| `app/queries` | Mark contacted / Close query | `contact:edit` | `PATCH /api/queries/:id/status` |
+| `app/queries` | Convert to lead | `contact:create` | `POST /api/queries/:id/convert` |
+| `RouteScreen_salescrm` | Delete complaint | `quality:approve` | `DELETE /api/complaints/:id` |
+| `RouteScreen_salescrm` | Delete sample record | `inventory:delete` | `DELETE /api/samples/:id` |
+| `RouteScreen_salescrm` | Sample status chips | `inventory:edit` | `PATCH /api/samples/:id` |
+| `RouteScreen_salescrm` | Delete sales target | `settings:edit` | `DELETE /api/sales-targets/:id` |
+| `RouteScreen_gst-returns` | Record ARN | `invoice:finalize` | `POST /api/gst/filing-status` |
+| `RouteScreen_compliance` | Register machine | `manufacturing:create` | `POST /api/manufacturing/equipment` |
+| `RouteScreen_compliance` | Record CAPA / verify closure | `manufacturing:edit` | `PUT …/deviations/:id/signoff`, `PATCH …/verify-closure` |
+| `RawMaterialsTab` | Delete raw material | `manufacturing:delete` | `DELETE /api/manufacturing/raw-materials/:id` |
+
+Earlier in the same effort: contact toolbar actions, the pipeline stage control, warehouse delete, customer
+footer actions, finished-product QC submission and QA disposition, pack serial generate/revoke, and the MR
+hierarchy section.
+
+### Why the raw-material delete was the interesting one
+
+`manufacturing:delete` sat in the "no client control" bucket, and a grep for the permission string agreed.
+The control was still there: `RawMaterialsTab` rendered a Delete button that called a handler prop, and the
+handler prop was destructured as `_deleteMaterial` one level up — the underscore read as "unused" and the
+button read as harmless. The button is real and the route is real, so the permission moved from
+`ENDPOINT_ONLY` to a `perm.can()` check on the button itself.
+
+The rule this reinforces: an underscore-prefixed variable is not evidence that a control is gone. Follow the
+callback to the JSX before deciding a permission has no UI.
+
+### One correction worth recording
+
+An earlier draft dimmed a disabled control instead of removing it, and produced two `style` props on the same
+`TouchableOpacity` — valid JSX for the type checker's purposes only until it is not. The convention here is to
+omit the control, so the sales-CRM delete actions now conditionally render rather than render disabled. A
+disabled-looking control still tells a user the action exists and invites a support ticket; an absent one does
+not.
+
+### The numbers
+
+| Measure | Value |
+| --- | --- |
+| Catalogue permissions | 119 |
+| Referenced somewhere in the client | 106 |
+| Unreferenced — `ENDPOINT_ONLY` | 13 |
+| Unreferenced — `NOT_YET_GATED` | 0 |
+| Client tests | 395, all pass |
+| UI conformance rules at zero | all, including `hard-coded-colour`, `screen-too-long`, `direct-palette` |
+
+### Left standing
+
+- `manufacturing:verify`, `manufacturing:audit` and `manufacturing:correctReleased` remain endpoint-only. The
+  QC screen records the disposition but does not offer an independent re-verification path, which is a
+  workflow decision rather than a missing check.
+- `order:cancel` is endpoint-only because order cancellation runs through the payment and return flows.
+- `commission:*` and `stockmovement:*` are read or written only by scheduled jobs and admin maintenance.
+
+## W63 — ten print templates, one palette, and a print button that never fired
+
+### The bug hiding under the duplication
+
+Every printed document carried its own `<!DOCTYPE html>`, its own `<style>` block, and — in seven of
+them — a closing `<script>window.print()</script>`. Every one of those documents reaches the browser
+through `withPrintContentSecurityPolicy`, which injects `default-src 'none'; img-src https: data: blob:;
+style-src 'unsafe-inline'; font-src data:`. There is no `script-src`, so `default-src 'none'` applies to
+scripts and the inline `window.print()` was **blocked in all seven**. The operator got a document and
+no print dialog, and the only way out was Ctrl+P.
+
+That is what duplication costs. The same six lines were copied into seven files, so the same defect was
+copied into seven files, and each file looked correct on its own.
+
+Printing now happens from the opener, in `openPrintDocument`, which also waits for the logo and the QR
+images to settle before calling `win.print()` — something the inline script could not do either, so
+even a document that did print could print a blank letterhead.
+
+### One palette
+
+`utils/printTheme.ts` holds the printed colours as CSS custom properties and builds the document
+shell. Screens read `constants/theme.ts`; a document on A4 paper cannot, so the same decisions are
+restated once as `--ink`, `--rule`, `--brand`, `--verified`, `--danger-ink` and friends. Templates now
+write `var(--ink)` where they used to write `#000`.
+
+| Template | Literal hex before | After |
+| --- | --- | --- |
+| `utils/printInvoiceTemplate.ts` | 100 | 0 |
+| `features/quotations/printQuotation.ts` | 92 | 0 |
+| `screens/integrated/RouteScreen_credit-notes.tsx` | 22 | 0 |
+| `features/manufacturing/modals/BMRReportModal.tsx` | 14 | 0 |
+| `features/manufacturing/modals/CoAModal.tsx` | 12 | 0 |
+| `features/reports/useReportsWorkspace.tsx` (two documents) | 11 | 0 |
+| `features/parties/*/modals/*LedgerModal.tsx` | 10 each | 0 |
+| `features/inventories/printTransferChallan.ts` | 12 | 0 |
+| `app/pack-serialisation/index.tsx` | 2 | 0 |
+
+`buildPrintDocument({ title, css, body })` is now the only place that writes `<!DOCTYPE`, `<html>`,
+`<head>` or `<meta charset>`. A grep for `<!DOCTYPE` across `app/`, `features/`, `screens/`,
+`components/` and `utils/` returns exactly one file.
+
+Two escapes were also added where the templates interpolated operator-supplied text straight into
+markup: `printTransferChallan.ts` wrote `it.productName`, `t.fromWarehouseName` and `t.notes` into the
+document unescaped. The print CSP blocks scripts, so this was not script injection, but it was markup
+injection — a product name containing `<` broke the challan.
+
+### The two invoice dialogs
+
+The sale and purchase invoice dialogs each carried their own copy of four handlers: upload a document,
+attach one by URL, delete a document, delete the invoice. The copies had already drifted — "Enter
+document or receiving copy URL:" versus "Enter document or receipt URL:", "Attached Receiving Copy"
+versus "Attached Purchase Receipt" — which is the normal end state of duplicated text.
+
+`features/invoices/useInvoiceDocumentActions.ts` now owns all four. The copy differences live in one
+`COPY` record keyed by `'sale' | 'purchase'`.
+
+The markup stays split, deliberately. The two dialogs no longer show the same fields: the sale dialog
+renders boxes, packing, MRP and discount badges with a dispatch panel; the purchase dialog renders a
+raw-material quantity/unit/GST grid with warehouse, freight, cartage and e-way details. Merging them
+would have produced one component that is two components behind an `if`, which is worse than two
+components. The duplication worth removing was the behaviour, not the layout.
+
+### Reduced motion was honoured in three places and ignored in two
+
+`WorkspaceTransition`, `Skeleton` and `PressableOpacity` already read `useReducedMotion`. `Toast` and
+`AyurvedicLoader` did not, so a user who asked the operating system to stop animation still got a
+spring-loaded toast and a fading Sanskrit phrase rotator.
+
+`utils/useReducedMotionPreference.ts` reads the setting through `useSyncExternalStore`, so it needs no
+state-in-effect and works on both platforms: `matchMedia('(prefers-reduced-motion: reduce)')` on web,
+`AccessibilityInfo` on native. Both components now skip their animation and paint the end state.
+
+### A stale spec, found by the suite
+
+`server/docs/openapi.json` had drifted from the routers — the ratchet in `__tests__/openapiSpec.test.js`
+caught it. Regenerating picked up both the un-gated `GET /system/settings` and the new
+`GET /campaigns/analytics` operation from W61.
+
+### The numbers
+
+| Measure | Value |
+| --- | --- |
+| Print templates on the shared builder | 10 |
+| Files that still write their own `<!DOCTYPE` | 1 (`utils/printTheme.ts`) |
+| Literal hex in print templates | 0 |
+| Client tests | 402, all pass |
+| Server tests | 400 suites, 2378 tests, all pass |
+| `tsc --noEmit` | clean |
+| `eslint --max-warnings 0` | clean |
+| `check-hooks-queue` / `dead-exports` | 0 / none |
+| UI conformance rules at zero | all |
+
+`tests/printTheme.test.cjs` locks the two invariants that were violated: no print surface may write its
+own document shell, no print surface may carry an inline script, and every `var(--token)` a template reads
+must exist in the palette. The first two are source checks because the defect was structural; the rest
+exercise `buildPrintDocument` directly.
+
+### What is still misaligned, and why it is left
+
+These are recorded so the next pass starts from the truth rather than from a fresh audit.
+
+1. **Three permissions are endpoint-only, down from thirteen.** Ten were not endpoint-only at all — they
+   guarded actions the product needed and the screens simply could not reach, so a user who wanted to
+   cancel an order, sign off a stage, delete a task, fix a wrong address on a draft Challan, or price one
+   customer differently had no path to it, and `PATCH /orders/:id/status` answered `USE_CANCEL_ENDPOINT` to
+   anyone who tried:
+
+   | Permission | Where the control now lives |
+   |---|---|
+   | `order:cancel` | Order drawer → Cancel order, with a confirm that names the posted-Challan blocker |
+   | `task:delete` | Task row → trash, with a confirm that says an automation task returns |
+   | `manufacturing:verify` | Batch → Operator Audit Log → Verify on each completed stage, hidden from the performer and replaced by "4-eye ✓ name" once signed |
+   | `challan:edit` | Challan row → Edit on an unposted draft: consignee addresses, GSTIN, state of supply, and the source/destination warehouses |
+   | `pricing:delete` | Customer record → Special pricing: the rule list, Add/Edit through `pricing:edit`, and Remove behind a confirm that names the list price it restores |
+   | `commission:view` / `manage` / `approve` | Sales workspace → Commissions → Commission policies: the version list with its status, Propose through `commission:manage`, and Approve/Reject through `commission:approve`, with both withheld from the person who proposed the version |
+   | `manufacturing:audit` | GMP & AYUSH compliance → Internal audits and Training records: schedule/start/complete an audit with its findings, and record operator training with its certificate |
+   | `manufacturing:correctReleased` | Batch → Correct record on a market-released batch: the reason, the QC notes and the batch notes, written to the audit log before the change |
+
+   The draft editor deliberately leaves items and rates alone. `PUT /api/challans/:id` accepts them, but
+   neither the route nor the client recomputes money on a draft — the amounts were copied from the Sales
+   Order at creation — so an items editor would need the pricing chain to move server-side first. Until
+   then the dialog says so rather than letting an operator half-edit a document that will be posted to
+   stock. The one amount it does move is the CGST/SGST against IGST split, when the place of supply
+   changes: the same tax re-split through `invoiceTotals`, so the total holds.
+
+   `tests/permissionGating.test.cjs` pins each control to its permission, to the client call, and to the
+   `authorize(...)` on the server route, so a control cannot drift onto an endpoint that wants a different
+   permission.
+
+   Wiring the pricing screen turned up a bug that only a caller could expose. `PUT
+   /api/customer-pricing/:customerId` upserted on `(customerId, productId)`, but the item lived only in the
+   query filter, and the schema defaults `productId` and `rawMaterialId` to `null`. Mongoose's
+   `setDefaultsOnInsert` writes those defaults into the upserted document, so MongoDB's copy of the filter
+   equality was overwritten: every inserted rule was created with no item, invisible to `GET
+   /:customerId` and pricing nothing, while the route answered 200. No client had ever called it, so nobody
+   had noticed. The item is now written in `$set` as well, and `__tests__/customerPricingRules.test.js`
+   fails without it.
+
+   The remaining three are genuinely endpoint-only. `stockmovement:create|edit|delete` guard routes that
+   answer `410 LEGACY_STOCK_MOVEMENT_RETIRED` — the permissions should be deleted with the routes, not
+   gated. The ratchet in `tests/permissionUsage.test.cjs` keeps the list from growing.
+
+2. **The cross-repo route contract is checked, but only for the paths it can read.** `scripts/api-contract.cjs`
+   parses the routers and the client's domain modules and compares method plus path: 651 server routes
+   against 359 client calls, 3 of which are built from a variable and cannot be checked statically. It
+   normalises `:id` and `${id}` to one placeholder and requires a client placeholder to meet a server
+   placeholder, so `/customers/${id}` cannot pass for `/customers/export-csv`. It does not check the shape
+   of a request or a response, and it cannot see a route mounted behind a dynamic prefix. A renamed field
+   still fails at runtime.
+
+3. **`GET /api/parties/verify-gstin` stays authenticated rather than permission-gated,** and is recorded
+   as such in `__tests__/routeAuthAllowlist.json`. It runs a local regex and reads no tenant data. Gating
+   it on `customer:create` would break the vendor form and gating it on `vendor:create` would break the
+   customer form; both forms call it while typing.
+
+4. **A printed document stays open after the dialog closes.** That is deliberate: it is friendlier for a
+   reprint or a save-as-PDF than a window that vanishes. `renderPrintDocument` is now the only writer, so
+   every surface gets the same behaviour, including the quotation path that opens its window inside the
+   tap gesture to beat the pop-up blocker.
+
+### The UI pass, in the order it pays
+
+The UI is already consistent by measurement — every conformance rule sits at zero, the palette is
+tokenised, `Money`, `WorkspaceButton`, `FilterChip`, `SearchableSelect`, `EntityHeader` and `DetailItem`
+cover the repeated shapes. "More modern and minimalistic" from here is not a repaint. It is four
+changes, in order of visible return per hour spent:
+
+1. ~~**One density scale.**~~ Done, 2026-12-10. A row is 12 and a section gap is 24; `row-density-drift`
+   holds it. See "The rows disagreed before the screens did" below.
+
+2. ~~**One table.**~~ Done, 2026-12-10. `TableHeader` carries the per-column inset and the sorting control,
+   which were the two reasons a screen still built its own header; `DataTable` passes both through, and the
+   audit log dropped its `renderTableHeader`.
+
+3. ~~**Type scale with two weights.**~~ Done. Seven roles, two weights, and a test that fails when two roles
+   render identically.
+
+4. ~~**Delete the ornament.**~~ Done. `AyurvedicLoader` is one message line and a 168-point sweep that
+   parks under reduced motion. The couplets and the spinning ring are gone; the brand voice lives on the
+   login screen, where the reader is not waiting.
+
+What not to do: a redesign of the shells. The workspace, tabs, breadcrumbs and modal frames already share
+one implementation and pass their accessibility checks. The drift is inside screens, not around them.
+
+## 2026-12-10 (component pass) — the conformance net now covers `components/`
+
+`scripts/ui-conformance.cjs` scanned `app/`, `features/` and `screens/`. Every shared component —
+the sidebar, the pills, the tables, the overlays, the dashboards — sat outside every rule, so the
+"all rules at zero" figure described the screens and said nothing about the surfaces the screens
+inherit. Pointing the scan at `components/` surfaced 77 deviations across 14 rules. Fourteen were
+the primitives owning the raw control their rule forbids (`<Modal>` inside `AppModal`,
+`<TextInput>` inside `AppTextInput`, the `<select>` inside `ResponsiveSelect`); those are declared
+per file and per rule in `PRIMITIVE_ALLOWANCE`, with the reason next to each. The other 63 were
+drift, and are fixed.
+
+### Fixed
+
+| Was | Now |
+| --- | --- |
+| 45 off-scale `padding`/`margin`/`gap` literals across 13 components (5, 7, 9, 10, 14, 20, 60) | `Spacing` tokens, nearest step. The rule reports 0 across all four trees |
+| 15 style objects written inline in JSX (8 in the monthly-sales chart alone) | named entries in the file's sheet; only a single dynamic value (`maxHeight`, `width`, `flex`) stays in array form |
+| The monthly-sales financial-year picker: 70 lines of trigger, panel, rows and scrim, written inline | `FilterDropdown`, the component `hand-filter-menu` already points at. The widget supplies the year |
+| The sidebar connection badge: a hand-built tinted tile with its own dot and text | `<StatusPill tone={isOnline ? 'success' : 'warning'} />` inside a layout tile |
+| The dashboard expiry pill: a `withAlpha(danger, 0.125)` wash behind the row | `<StatusPill tone={isExpired ? 'danger' : 'warning'} />` |
+| The global-search ESC chip: a `TouchableOpacity` wrapping one word | `WorkspaceButton size="sm" variant="ghost"` |
+| `tone="purple"` on a metric tile, and `'purple'` in `StatusTone` | Purple is the chart series colour. It is out of the state vocabulary, so a state cannot pick it |
+| `AyurvedicLoader`: five Sanskrit couplets rotating every 3.2 s, a 32-point ring, a timer that swapped state on every tick | One message line and a 168-point sweep. Reduced motion parks the segment; the loader owns the `progressbar` role, so the layout wrapper no longer announces it twice |
+| `printQuotation` wrote into its gesture-opened window and never called `print()`, so the tab appeared and the dialog did not | `renderPrintDocument(win, html)` is the only writer: write, wait for images, print. `openPrintDocument` is a window plus that call |
+
+### The numbers
+
+| Measure | Value |
+| --- | --- |
+| UI conformance rules at zero, `components/` included | all |
+| Deviations found when `components/` was first scanned | 77 across 14 rules |
+| Primitive allowances declared | 14 |
+| Client tests | 410, all pass |
+| Server tests | 400 suites, all pass |
+| `tsc --noEmit` | clean |
+| `eslint --max-warnings 0` | clean |
+| `node scripts/api-contract.cjs` | 650 server routes, 348 client calls, 0 unmatched |
+
+`tests/printTheme.test.cjs` gained one invariant: no print surface may call `document.write`
+itself, because a surface that writes its own HTML into a pre-opened window skips the image wait
+and the `print()` call. That is the same defect the inline `<script>window.print()</script>` caused,
+reached from the other direction.
+
+### What this pass did not do
+
+The type scale still offered nine sizes. `body` was 14/21 against `bodySm` at 13/19 — a one-pixel
+distinction that costs a decision per screen. Both have since been collapsed into one `body` role; see
+the next section for what that took and what it broke.
+
+## 2026-12-10 (type pass) — one `body` role, and the columns that outgrew it
+
+`Typography.bodySm` was `13/19` against `body` at `14/21`. It now has `body`'s metrics and then the name
+itself is gone: 576 references moved to `Typography.body`, and the scale is eight roles. The same
+treatment went through `commonStyles`: `bodySmSemibold`, `bodySmStrongSpaced`, `bodySmColorDangerFill`,
+`bodySmPrimary`, `bodySmSecondary` and `bodySmStrong` lost the `Sm`, and three of them turned out to be
+byte-identical to a neighbour (`bodySmStrong` was `bodyStrong`, `bodySmSemibold` was `balanceText`,
+`bodySmSecondary` was an unreferenced `profileCompany`), so the duplicates were deleted rather than
+renamed. Screen-local keys named `bodySm*` moved with them, which is what keeps `useStyles` from
+carrying two names for one body.
+
+The reason is the one in the section above: a size one point below another is not a choice a screen
+author can make correctly, and 576 references were making it. `DataTable.cellText`, `DetailTable.cellText`
+and `commonStyles.ledgerCell` all read that role, so this is the table body text across the whole app.
+
+**Verified in a browser, not by reading the token.** `npm run build` produces a static export; serving
+it locally renders the login screen and the two public verification screens at the real fonts. For the
+tables, a throwaway harness route rendered a six-column table of realistic content — crore-scale amounts,
+batch numbers, expiry dates, long Indian trade names — at 13/19 and again at 14/21, side by side. The
+harness was deleted before the commit; the finding is what survived.
+
+**What the extra point broke.** Fixed-width columns sized for 13 points lost one to three characters,
+and the losses landed on exactly the content that must not be abbreviated:
+
+| Content | Column before | At 14 points | Now |
+| --- | --- | --- | --- |
+| `₹1,04,00,500.00` | 120 | `₹1,04,00,500.…` | 140 |
+| `12-Dec-2026` | 120 | `12-Dec-20…` | 130 |
+| `₹…` in the party ledgers | 120 / 130 | truncated | 140 / 150 |
+| Long trade name | flex | one character less | unchanged — prose may truncate |
+
+The three amount columns (`app/invoices/purchase.tsx`, `app/invoices/sale.tsx`,
+`screens/integrated/RouteScreen_payments.tsx`) went from 120 to 140. Both ledger modals went from
+120/130 to 140/150 on every row, header and total alike so the columns stay aligned; those tables sit
+inside a horizontal `ScrollView`, so the extra width costs a scroll rather than a clip. The six
+`title: 'Date'` columns went from 120 to 130.
+
+The GST return tables keep their 100-point tax columns: they render `Money compact` (`₹1.2L`), which
+does not grow with the type.
+
+**The rule this leaves behind.** At 14 points, a fixed column needs about 130 for a date, 140 for money
+up to eight digits, and 160 for an identifier such as a batch number. Prose belongs in a `flex` column,
+where the extra point redistributes instead of clipping. 133 fixed-width columns remain; the ones that
+carry money and dates are at the floor now, and the ones that carry names were always truncating.
+
+**Guarded.** `tests/typographyScale.test.cjs` parses the scale and fails if any two roles sit one point
+apart, if a second role starts with `body`, or if a role's line height drops below its size. The next
+size that wants to be one point below another has to argue for it.
+
+
+## 2026-12-10 (caption pass) — the last two names for one body, and one table header
+
+### `eyebrow` was `caption` with 0.1 of tracking
+
+The scale held two 11-point roles:
+
+```ts
+caption: { fontFamily: 'Inter_500', fontSize: 11, lineHeight: 15, fontWeight: '500' },
+eyebrow: { fontFamily: 'Inter_500', fontSize: 11, lineHeight: 15, fontWeight: '500', letterSpacing: 0.1 },
+```
+
+The difference is a tenth of a point per character. At 11 points that is under one percent of the
+advance width: no reader can see it, and every screen author had to choose between the two. It is the
+same defect `bodySm` was, one size down.
+
+The word was not the problem — an eyebrow is a real typographic object. The *token* was. Only two of
+the 256 call sites asked for the uppercase treatment that makes a label read as an eyebrow, and both
+said so in their own style. So the role is gone, its references moved to `Typography.caption`, and a
+surface that wants the treatment writes `textTransform: 'uppercase'` with its own tracking, which is
+where `TableHeader` keeps it.
+
+Four shared styles were then byte-identical to a neighbour and were deleted rather than renamed:
+`eyebrowMuted` ≡ `captionMuted`, `primaryEyebrow` ≡ `captionPrimary`, `catBadgeText` ≡
+`actionPillText`, `paymentMeta` ≡ `captionMutedTop`. The scale is seven roles.
+
+**Guarded.** `tests/typographyScale.test.cjs` gained a test that fails when two roles render
+identically — same family, size, weight and tracking. `bodySm` and `eyebrow` would both have been
+caught by it on the day they were written.
+
+### One header row
+
+`DataTable` and `features/manufacturing/TraceTable.tsx` each built a header row: the same flex row,
+the same per-column width-or-flex rule, the same three-way alignment, written twice. Both now render
+`components/TableHeader.tsx`, which takes the row chrome as `style`, the label treatment as
+`textStyle` and the cell inset as `cellStyle`. `DataTable` keeps its uppercase caption labels;
+`TraceTable` keeps its sentence-case secondary ones, because the ledger and the report legitimately
+differ there. What is shared is the layout, which is what drifted.
+
+The five files that looked like hand-built tables — `app/pricing/index.tsx`, `RouteScreen_audit.tsx`,
+`RouteScreen_inventorydispatch.tsx`, `RouteScreen_salescrm.tsx`, `RouteScreen_gst-returns.tsx` — no
+longer build headers at all. They carry the styles of the tables they used to build: 82 keys, among
+them `tableHeaderRow`, `tableHeaderCell`, `tableHeaderCellContainer`, `tableBodyRow`, `tableCell`,
+`thCell`, `th`, `pagerBtn` and `logCardIp`, none of which any code read. Deleted. `app/leads` and
+`app/pipeline` gave up their dead board styles the same way.
+
+**Why they survived the ratchet.** `dead-style-key` indexes only files named `*Styles.ts`, so an
+inline `StyleSheet.create` in a screen is invisible to it. That is a gap in the instrument, not in the
+screens, and it is left open deliberately: extending the rule to inline sheets needs the same
+import-attribution the `*Styles.ts` pass does, or an exported cell-style hook reports its keys dead.
+Until then, a screen's dead styles are found by hand.
+
+### `embedded` tables were blank on web
+
+Building the harness to check the new header turned up a live bug. `DataTable` in `embedded` mode —
+the mode the ageing screen and the GSTR views use — rendered nothing on the web build:
+
+```ts
+embedded && { flex: 0, minHeight: data.length === 0 ? 240 : undefined }
+```
+
+`flex: 0` is `flex-basis: 0%` in react-native-web, so the container had no height and the horizontal
+scroller inside it had nothing to fill. A table with rows collapsed to a zero-height box; only an
+empty table was visible, and only because its `minHeight` of 240 survived. The container and the
+scroller now both size to their content (`flex-basis: auto`, `flex-grow: 0`), and all three layouts —
+page, embedded, embedded with a `minHeight` — render in the browser.
+
+The harness was a temporary route rendering a `DataTable` and a `TraceTable` with mock rows; it is
+deleted. Its screenshots are the evidence for the header alignment: labels sit over their columns,
+money right-aligns against its own column edge, and a pill column stays centred on its header.
+
+### The 133 columns were not what they looked like
+
+The earlier pass counted `width:` literals in style sheets and reported 133 fixed columns whose prose
+would clip. Classified by what they hold, the number is 59 table columns, and 34 of those are under
+140: icon buttons at 60–100, status pills at 100–130, compact money (`₹1.2L`) at 100–120, and dates at
+130. The rest are avatars, dividers and 1-point rules that are not columns at all. No column under 140
+renders prose: the five prose columns with a fixed width are 170 (`Warehouse`, `Legacy type`), 240
+(`Registered name`) or a count (`Items`, 80).
+
+Nothing to change, so nothing changed. The measurement is the finding: the money floor of 140 exists
+because a full `₹1,04,00,500.00` needs 118 at 14 points, and the harness confirmed it fits with its
+cell padding.
+
+## 2026-12-10 (density pass) — the rows disagreed before the screens did
+
+The three remaining items on the UI list are closed. The interesting part is that two of them were already
+"done" by measurement, and the measurement was wrong.
+
+### The instrument read zero while the defect sat outside it
+
+`row-density-drift` was written, reported zero, and was wrong. Its first version read a sheet with
+`^\s{2}(key): {`, and six sheets indent their body four spaces — `rbacStyles`, `purchaseStyles`,
+`formStyles`, `bmrReportStyles`, `campaignStyles`, `packSerialisationStyles`. The RBAC permission matrix
+was the loudest offender in the app at `paddingVertical: 16` and the rule could not see it. `dead-style-key`
+had the same pattern and the same blind spot, which is the note AGENTS.md has carried since the sheet
+barrel split: "a sheet with 4-space entries is invisible to it".
+
+`sheetEntries()` now walks the braces and reads depth-1 keys at any indentation. Re-run, the rule found 21
+rows at 4, 8 or 16, then 10 more once the indented sheets were visible: ledger lines, purchase item rows,
+MRP driven rows, suggestion rows, the RBAC matrix and user rows, the audit rows, the doc rows, the stage
+picker rows. All are 12 now. Three exemptions, each visible at the definition: a row that is deliberately
+tighter says `compact` in its name (`compactRow` in the trace ledger, `compactEventRow` in the calendar,
+`compactCockpitLine` in the batch cockpit); a row with a `minHeight` is already sized; and a name that says
+it is not a list row (`*MetaRow`, `*SummaryRow`, `*FooterRow`, `*Cell`, `*Banner`, `*Chip`, `*GridItem`) is
+left alone. Seven rows were renamed to say what they are rather than padded into a shape they are not:
+`customerRowBetween` → `customerSummaryRow`, `eventRow` → `compactEventRow`, `cockpitLine` →
+`compactCockpitLine`. The two printed forms are skipped: a page sets its own rhythm.
+
+The skeleton row was the one that mattered beyond taste: `TableSkeleton` padded its rows at 16 while
+`DataTable` pads at 12, so every table shifted under the reader when the data landed.
+
+### The one table was two tables: the header could not sort
+
+`hand-table-chrome` counted four `DetailTable` style names and read zero, so "one table" looked finished.
+It was not. The audit log passed a `renderTableHeader` override because `TableHeader` had no way to express
+a sortable column, and three more tables — the MRP plan, the RBAC matrix, both accounting views — built
+their own header row to get a per-column inset or a fixed width. The rule could not see a `<View>` wrapping
+labels under a local name.
+
+`TableHeader` now takes `columnStyle` (a column whose inset differs from the table's) and `onPress` with
+`sortDirection` (a sortable column renders as a pressable label with the arrow). `DataTable` takes
+`sortField`, `sortDirection` and `onSort` and marks a column `sortable`, so the audit screen's override is
+gone and its sort state drives the shared header. `hand-table-chrome` now also counts the shape — a
+`<View style={styles.*tableHead*}>` wrapping two or more `<Text>` — and passing row chrome into
+`<TableHeader style={…}>` is not a hit, because that is a prop rather than a wrapper.
+
+A label strip over a form's inputs is not a table header. The BOM and formulation steps had one each named
+`tableHeaderRow`/`tableHeaderRow2`; both are `columnLabelRow` now, with no background rule and no widths,
+because the inputs beneath them own the geometry.
+
+### 83 dead style keys in sheets the scan could not read
+
+A sheet written inside a screen has no importer for `dead-style-key` to attribute through, so nothing
+checked it. `inline-dead-style-key` treats the file as its own importer: it strips the sheet's own span —
+not everything after it, which reported every key dead in the files that declare the sheet above the
+component — and counts keys nothing reads. 83 keys in 17 files, deleted: 14 in `WorkspacePrimitives`, 13 in
+`queries`, 12 in `ai-analytics`, 10 in `ageing`, and the rest across `sales-returns`, `stockmovements`,
+`DashboardOverviewWidgets`, `AppModal`, `DataTable` and three route screens. A file with a string-indexed
+access (`styles[tone]` in `Surface`, `styles[GROW_STYLE[grow]]` in `CompanyField`) is skipped whole.
+
+`skip` was also dead in the scanner: three rules declared it and `measure()` never called it. It is read
+once, before `count`, so a rule that names an exempt file honours it.
+
+### Gates
+
+`tsc` clean · ESLint clean · 414 client tests · every conformance rule at zero, including the three that
+were extended · web export `EXIT=0`. The row padding changes are visible on every list screen and were
+verified by build and by the rule rather than screen by screen: the app has no login fixture, so the
+honest claim is "consistent and compiles", not "seen on each screen".
+
+## W64 — the commission register, the audit register, and a released batch that can be corrected
+
+Three permissions were the last ones the product needed and no screen could reach. Each one guarded a
+workflow, not a button, so each got the module it was waiting for rather than a gate bolted onto an
+existing control.
+
+### Commission policies: a version list with a maker-checker
+
+`commission:view` opened a report the sales workspace already showed. The other two guarded a workflow with
+no screen at all: `commission:manage` creates a policy version and `commission:approve` decides it. The
+Commissions tab now carries a **Commission policies** section under the existing report.
+
+A policy version is proposed, not created: `POST /api/mr-incentives/commission-policies` writes
+`approvalStatus: 'pending_approval'` and `active: false`, and the server refuses an approval by the person
+who proposed it. The screen therefore shows the proposer on every row and withholds Approve and Reject from
+that same operator, replacing them with "Your own proposal". Rejecting asks for a reason of at least ten
+characters, which the route also enforces and keeps on the policy.
+
+The propose dialog offers what the route accepts: a name, a scope (everyone, or one medical representative
+picked from the MR register), a basis (net sales or collections), a percentage, and a date window with an
+optional end. Slab-authored policies are shown with their slab count and can be approved or rejected; the
+dialog does not author them, because a slab editor is a policy-design surface of its own.
+
+`commission:reject` does not exist. `POST /commission-policies/:id/reject` is guarded by
+`commission:approve`, which is right — rejecting is the negative half of the same decision — and the
+permission catalogue confirms it: there is no `commission:reject` key to gate.
+
+### Internal audits and training records: the register behind `manufacturing:audit`
+
+`manufacturing:audit` guarded six routes and no screen. The GMP & AYUSH compliance screen now carries two
+registers below the mechanism cards.
+
+**Internal audits** list every audit with its unit, date, scope and finding count. Schedule writes the
+planned audit, Start moves it to `in_progress`, and Complete asks for the completion date and, optionally,
+one finding with its area, observation and severity. The route already refuses a completion date before the
+scheduled date or in the future, refuses to reopen a completed audit, and refuses any edit once completed —
+the dialog mirrors the date rules so the operator learns them before the request, and says that a completed
+audit is locked.
+
+**Training records** list the operator, topic, training date, expiry and certificate reference. Recording
+one writes the evidence a batch stage is checked against at release.
+
+A stage cannot be completed without a training record whose `status` is `verified` and whose verifier is
+someone other than the operator, so a register that could only *write* pending evidence would have left
+every stage blocked. The row therefore carries a **Review** action behind `manufacturing:edit`, hidden
+from the person who recorded the training: it calls `PATCH /api/manufacturing/training-records/:id/verify`,
+which the server accepts once, only for pending evidence, only from a second identity, and only while the
+certificate is still valid. Rejecting requires a note, because the decision is final and the trainer reads
+it.
+
+Both registers now ask for their page explicitly (`limit=100`) and the two list routes bound the page even
+when a caller omits it (newest 50), because an unpaginated register is the one read that grows with the
+firm's history.
+
+### A route the register needed: `GET /operators`
+
+Naming the person an audit or a training record is about requires the operator list, and the only client
+method for that is `GET /api/auth/users`, which needs `user:view`. A QA lead with `manufacturing:audit`
+would have had to be granted the whole staff directory, including user management, to record training —
+the same defect class in a different shape. `GET
+/api/manufacturing/quality-audits/operators` answers with the active members of the caller's firm
+(`_id`, `name`, `role`) and needs nothing beyond the audit permission. It reads memberships through
+`UserFirm`, so a cross-firm identity cannot appear in the picker, and caps the response at 500.
+
+### Correcting a released batch
+
+`manufacturing:correctReleased` guarded `PATCH /batch-productions/:id/correct` and nothing called it, so a
+transposed QC note on a released batch had no correction path at all. A released batch now carries a
+**Correct record** action beside its release pill. The dialog shows what it will rewrite — the QC notes and
+the batch notes, pre-filled with the current values — and requires a reason of at least ten characters.
+It also refuses a correction that changes nothing, because a no-op would still write an audit entry. The
+server keeps the batch released, writes the reason and the previous values to the audit log first, and the
+screen refreshes the batch list afterwards so the corrected text is what the operator sees.
+
+### Tests and gates
+
+- `server/__tests__/qualityAuditOperatorDirectory.test.js` — 6 tests: the operator directory is firm-scoped,
+  refuses a caller without `manufacturing:audit`, refuses a missing firm context, and accepts the audit,
+  completion and training payloads the compliance screen actually sends.
+- `server/__tests__/mrIncentivesLeaderboard.test.js` — 3 more tests: the per-representative proposal, a
+  rejection with its reason, and a rejection reason too short to explain the decision.
+- `tests/permissionGating.test.cjs` — three more tests pinning each new control to its permission, to the
+  client call, and to the `authorize(...)` on the route it reaches.
+- `tests/permissionUsage.test.cjs` — `ENDPOINT_ONLY` drops from eight entries to the three retired
+  `stockmovement:*` keys.
+
+`tsc` clean · ESLint clean · every conformance rule at zero · client and server suites green.
+
+## W65 — one row, one action, one surface, and a register that keeps its height
+
+W64 added three registers in one pass, and they were written the way every other list in the app was
+written: a local row style, two or three inline buttons of equal weight, a spinner where the rows would
+land, and a panel stacked under five more. This pass made those four decisions once, in the primitives,
+and moved the screens onto them.
+
+### One row primitive
+
+`components/ListRow.tsx` owns the list row: title, one meta line, an optional second meta line, an optional
+leading icon, trailing status or amount, an optional expanded body, and one hairline divider that the last
+row of a group does not draw. It reads Typography `body` and `caption` and nothing else, so the two text
+roles of a list are decided in one place and a screen cannot drift one of them.
+
+Four local rows existed before this pass and all four are gone:
+
+| Sheet | Key | Now |
+|---|---|---|
+| `features/compliance/complianceStyles.ts` | `registerRow` | `ListRow` |
+| `features/sales-workspace/salesWorkspaceStyles.ts` | `dataRow` | `ListRow` |
+| `features/sales-workspace/salesWorkspaceStyles.ts` | `policyActions` | `RowActionMenu` in `trailing` |
+| `features/sales-workspace/salesWorkspaceStyles.ts` | `rowLabelWrap`, `dot` | `ListRow` (the bullet was decoration) |
+
+The three bodies differed by key order and a pixel of gap, which is exactly the drift a shared row
+prevents; the dead-key rule forced the sheets to shed the keys once nothing read them.
+
+`hand-row-divider` now fails the build on a style that draws its own `StyleSheet.hairlineWidth` bottom
+border under a name like a row. Rows that declare a `minHeight` (the fulfillment-health definition list) and
+rows whose name says they are something else (a card, a header, a chip) are out of scope, because they are
+not list rows and a divider there is the correct treatment.
+
+### One visible action per row
+
+`docs/UI_STANDARDS.md` already said "one visible verb and `RowActionMenu` for the rest", and `RowActionMenu`
+had exactly one caller. The audit register now offers only the verb its status allows — Start while
+scheduled, Complete while in progress, nothing once locked — so there is no second button to demote. The
+commission policy row offers the status and a `⋯` whose sheet holds Approve and Reject, with the approval
+in progress marked in the action's `hint` and `disabled` rather than in a spinner next to it. Training rows
+keep their single Review verb, withheld from the person who recorded the training.
+
+### One surface, and one register group at a time
+
+The compliance screen was a banner, six bordered cards, two registers and a footer in a single scroll. It is
+now three `WorkspaceTabs` — Registers, Audits, Training — with the audit tabs present only for a caller who
+holds `manufacturing:audit`. The six registers are rows inside one panel rather than six cards, so the group
+supplies the surface and each row supplies only its rule. The tinted banner is gone: its sentence is the
+panel's subtitle, and the icon that carried it is the row's leading glyph. The footer's two ghost buttons
+are gone as well: "Register machine" is the panel header's single action, and refresh is a pull on the
+list, which is how every other workspace refreshes. The green "Connected" pill on each of the six rows said
+the same thing six times; the record count and the chevron carry what a reader needs.
+
+Findings were a count. The audit row now expands in place to the findings it recorded, each with its area,
+observation and severity, which is the detail an auditor came for and the reason the row is worth tapping.
+
+### Loading keeps the height
+
+`ListSkeleton` is the loading state of a list: the same rows, the same divider, the text boxed out.
+`RegisterSkeleton` in the compliance panel was three private boxes; both registers and the mechanisms list
+now draw placeholder rows, so the panel does not collapse to a spinner and then jump back to full height.
+
+### Type: three roles to a screen
+
+The touched screens read `h3` for a record name inside a dialog, `body` for a row title and `caption` for
+its meta; the panel and dialog titles come from their primitives. No new type size was introduced, and
+`raw-font-size` still holds the eleven literals it held before.
+
+### Checks
+
+- `scripts/ui-conformance.cjs` — new rule `hand-row-divider`; every rule at zero, 60 in total.
+- `tests/uiConformance.test.cjs` — the baseline is empty, so the new rule starts with nothing to allow.
+- `npx expo export --platform web` bundles the client, which is the one check that would catch an import
+  that resolves under `tsc` but not under Metro.
+- `tsc` clean · ESLint clean · client suite green (423) · `api-contract` 360 calls, 0 unmatched ·
+  `openapi:check` current.
+
+## W66 — the rest of the list: three more rows, one menu, and a rule for text
+
+W65 ended with a list of what was still misaligned. Two of its items did not survive being measured, three
+were fixed, and one became a rule.
+
+### The list, corrected
+
+The W65 note said "`raw <Text>` 2036 vs `AppText` 185" and "~242 pressables with no `accessibilityLabel`".
+Both counts came from grepping every `<Text` and every pressable. Most files import `AppText as Text`, so
+their `<Text` is already `AppText`, and a pressable that wraps visible text is named by that text — a
+screen reader reads the child. Measured properly, the real population was **29 raw `<Text>` in five files**
+and no systematic accessibility gap: the only unnamed controls are icon-only, which `unlabelled-icon-control`
+already counts at zero.
+
+### Three more rows
+
+| Where | Was | Now |
+|---|---|---|
+| `screens/integrated/RouteScreen_doctors.tsx` | `doctorStyles.listRow` + `listRowHeader`, inside a transparent `sectionCard` | `Panel` + `ListRow` |
+| `features/medicalreps/tabs/MrListTab.tsx` | `medicalRepStyles.listRowHeader`, a stack with its own divider | `ListRow` with the chip group as `children` |
+| `components/dashboard/DashboardOverviewWidgets.tsx` | `listRow` + `rowDivider`, twice | `ListRow` |
+
+The doctors row carried a "Correct & resubmit" button under the text. It is now the row's own press, offered
+only when the nomination was returned, with the chevron and a hint that says what it opens. The transfer row
+in the MR dialog needed the chip group *inside* the row, which is what `children` are for: they render under
+the head, and only an `expandable` row hides them until the chevron is tapped.
+
+`hand-row-divider` was counting `StyleSheet.hairlineWidth` only, and the rows it missed drew `1`. A hairline
+and a one-pixel rule are the same divider to the eye, so the rule counts both now, and the names that mean
+something else — `header`, `head`, `track`, `bar` — joined the exemption list.
+
+### The batch card's five buttons
+
+A released batch card in `features/manufacturing/components/BatchProductionsTab.tsx` showed five outline
+buttons of equal weight — lifecycle cockpit, BMR report, AYUSH CoA, stock trace, upload document — beside the
+one action its state called for. The four reports and documents are now a `RowActionMenu` named for the
+batch, each with the one line that says what it produces. The two `HelpTooltip` paragraphs explaining the
+BMR and the CoA became those lines: the explanation is where the action is, not behind an icon next to it.
+
+### `raw-text`
+
+Every text node now goes through `AppText`, which is not a style wrapper: it resolves the bundled face,
+clamps a weight request to the 500/600/700 faces that ship, and adds the Noto fallback for Devanagari on
+web. A React Native `Text` does none of that, and the five files that still used one were the shared
+primitives — `FormField`, `ResponsiveSelect`, `HelpTooltip`, `InfiniteScrollList` — plus the pack
+serialisation screen, so the drift was inherited by every screen that used them. `raw-text` fails the suite
+on a `<Text>` in a file that never imported `AppText`.
+
+### What measurement dissolved
+
+- **Nested card surfaces.** No file nests a `Panel` in a `Panel`. `mr-my-day`, `inventory-reconciliation` and
+  the manufacturing analytics tab stack sibling panels in one scroll, which is a report, not a card in a
+  card. Nothing to change.
+- **Radius compositions.** One file draws a bordered surface inside a `Panel` (`selectorRow` in
+  `app/mr-my-day/index.tsx`, a select control). The radius scale is used everywhere else.
+
+### What remains
+
+- **Seventeen divider rows** across twelve sheets, recorded in `tests/ui-conformance-baseline.json`. Each is
+  a row plus its consumer, so they go as the screen above them is touched; the count may only fall.
+- **`AppModal` form dialogs.** Eighty-seven `AppModal` call sites against twenty-three `ModalFormDialog`
+  ones. Not all of the former are forms — `RowActionMenu`, detail sheets and print previews legitimately sit
+  on `AppModal` — but the dialogs that hand-build a field stack are per-screen work, not a rule.
+
+### Checks
+
+- `tsc` clean · ESLint clean · conformance 0 new (61 rules; `hand-row-divider` 17 baselined, `raw-text` 0) ·
+  client suite 423/423 · `api-contract` 360 calls, 0 unmatched · `openapi:check` current.
+- `raw-text` was verified against the pre-change file: it counts 15 on `app/pack-serialisation/index.tsx` at
+  the previous commit and 0 now.
+
+## W67 — the last list rows, and what is not a list row
+
+W66 left seventeen hand-built dividers and said each would go as its screen was touched. Four of them were
+list rows after all; the rest turned out not to be.
+
+### Converted
+
+| Where | Was | Now |
+|---|---|---|
+| `RawMaterialsTab.tsx` | `rmExpiryRow` + `rmExpiryName` | `ListRow`; the batch, stock and expiry line is its `meta`, with the date still in danger tone |
+| `ProductFormulationStep.tsx` | `suggestionRow` + `suggestionName` | `ListRow`; the ingredient picker is a list, so it keeps the row's divider and last-row rule |
+| `MrVisitsTab.tsx` | `suggestionRow` | `ListRow`, which also gives the doctor suggestion the label it was missing |
+| `StageActionModal.tsx` | `saPickerRow` + `saPickerName` + `saPickerSize` | `ListRow` with the add glyph as `trailing` |
+| `ProfitAndLossView.tsx` | `lineRow` + `lineRowLast` | `ListRow`; the amount is `trailing` |
+| `OpeningBalancesView.tsx` | `lineRow` for the account lines | `ListRow`; the Dr/Cr figure is `trailing` |
+
+Seven style keys went with them. The P&L and opening-balance lines were the only list rows in a sheet whose
+`lineRow` is also the body of two tables, so the key survives for the reconciliation grid and the
+opening-balance entry row, which align three money columns under a header.
+
+### What the rest are
+
+The thirteen that remain are not list rows, and `docs/UI_STANDARDS.md` now says which is which: eight are
+table bodies that pair with a header and align numeric columns, and five are a label/value pair, a timeline
+entry, a directory card with an avatar column, a tinted allocation card and a picker option. `ListRow` cannot
+replace any of them without losing the alignment that makes them readable, which is the reason they are
+counted rather than converted.
+
+### Checks
+
+- `tsc` clean · ESLint clean · conformance 0 new (61 rules; `hand-row-divider` 13 baselined, `dead-style-key`
+  0 after the seven keys went) · client suite 423/423.

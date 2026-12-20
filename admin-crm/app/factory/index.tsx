@@ -105,7 +105,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.lg },
   title: { ...Typography.h2, color: colors.text.primary },
-  subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
+  subtitle: { ...Typography.body, color: colors.text.secondary, marginTop: Spacing.xs },
   scanButton: {
     width: 56,
     height: 56,
@@ -127,7 +127,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   batchNo: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  product: { ...Typography.bodySm, color: colors.text.secondary },
+  product: { ...Typography.body, color: colors.text.secondary },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xs },
   meta: { ...Typography.caption, color: colors.text.muted },
 });

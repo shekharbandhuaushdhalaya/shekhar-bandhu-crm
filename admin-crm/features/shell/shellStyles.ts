@@ -19,7 +19,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.warning,
   },
   offlineBannerText: {
-    ...Typography.bodySm,
+    ...Typography.body,
     color: colors.text.primary,
     ...Semibold,
     flex: 1,
@@ -107,8 +107,39 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerUserInfo: {
     justifyContent: 'center',
   },
-  headerUserName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
+  headerUserName: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
   roleText: { ...Typography.caption },
+  // A labelled trigger rather than a bare glyph: the palette is the fastest way through
+  // 52 pages, so it has to look like the front door it is.
+  searchTrigger: {
+    height: 36,
+    minWidth: 220,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bg.card,
+  },
+  searchTriggerText: {
+    flex: 1,
+    ...Typography.body,
+    color: colors.text.muted,
+  },
+  searchKeycap: {
+    paddingHorizontal: Spacing.xs + 2,
+    paddingVertical: 2,
+    borderRadius: Radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bg.secondary,
+  },
+  searchKeycapText: {
+    ...Typography.caption,
+    color: colors.text.secondary,
+  },
   headerBtn: {
     width: 44,
     height: 44,
@@ -143,7 +174,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.xs,
   },
-  mobileTabLabel: { ...Typography.eyebrow, textTransform: 'none', letterSpacing: 0.1 },
+  mobileTabLabel: { ...Typography.caption, textTransform: 'none', letterSpacing: 0.1 },
 
   // Submenu Styles
 
@@ -192,6 +223,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   scene: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   sceneFullBleed: { width: '100%' },
   colCenter: { flexDirection: 'column', justifyContent: 'center' },
-  brandWordmark: { ...Typography.eyebrow, color: colors.primary, marginTop: 1 },
+  brandWordmark: { ...Typography.caption, color: colors.primary, marginTop: 1 },
   fillMinHeight0: { flex: 1, minHeight: 0 }
 });

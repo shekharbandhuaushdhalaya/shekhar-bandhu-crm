@@ -4,6 +4,12 @@ One way to build each part of a screen, and one place to put it. These rules des
 app already works at its best; `admin-crm/scripts/ui-conformance.cjs` enforces them so new work
 cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 
+The scan reads `app/`, `features/`, `screens/` and `components/`. A primitive that owns the raw
+control a rule forbids — the `<Modal>` inside `AppModal`, the `<TextInput>` inside `AppTextInput`,
+the `<select>` inside `ResponsiveSelect` — declares it in `PRIMITIVE_ALLOWANCE`, per file and per
+rule, with the reason next to the entry. An allowance is a claim that the file *is* the component
+the rule points at, not a place to park a deviation.
+
 ## Page anatomy (top to bottom)
 1. **Page title** comes from the layout. Do not add a second header that repeats it.
    Use `PageHeader` only when a page needs breadcrumbs, a back button or page-level actions
@@ -124,7 +130,7 @@ Never invent a fifth style, and never show several toasts for one action.
   in a bordered box — is not a chip: name it `optionCard`/`optionCardSelected` so the rule does not
   mistake it for one. `ToggleChip` remains the separate two-state switch.
 - A text style is a *role*, not a per-screen decoration. `constants/commonStyles.ts` holds one name
-  per body (`bodyStrong`, `bodySmStrong`, `captionSecondary`, `captionMuted`, `eyebrowMuted`, …), and
+  per body (`bodyStrong`, `bodySemibold`, `captionSecondary`, `captionMuted`, `captionPrimary`, …), and
   `useStyles` merges it under every screen sheet. Two consequences: a sheet must not re-declare a common
   style verbatim (the local copy only shadows it), and a second name for an existing body is a defect —
   that is how two screens drift. Two tests fail on either.
@@ -146,6 +152,16 @@ Never invent a fifth style, and never show several toasts for one action.
   `kpiCard` style drifts from it on every one of those, and the `bespoke-stat-card` check counts a bordered
   card by those names. A flat strip of label-and-value with no card (`borderWidth: 0`) is not a stat card and
   does not count: that is a deliberate lighter treatment, not a copy of the tile.
+- List rows: `ListRow` from `components/ListRow.tsx` — title, one meta line, optional second meta line,
+  leading glyph, trailing status or amount, and one hairline divider that the last row of a group does not
+  draw. It fixes the row's height, the divider and the two text roles (`body`, `caption`), so a register
+  cannot drift from the row next to it. A row that carries two or three secondary verbs puts them in a
+  `RowActionMenu` and keeps one visible action. `hand-row-divider` fails the build on a local style that
+  draws its own divider under a row-shaped name, hairline or one pixel; a definition list that declares
+  `minHeight`, or a card, header, chip, track or bar, is not a list row and keeps its own divider.
+  `ListSkeleton` is the matching loading state, so a list keeps its height while it loads. `children` are
+  the content under the head: they always show, unless the row is `expandable`, where they wait for the
+  chevron.
 - Tables: `DetailRow` / `DetailHeaderCell` / `DetailCell` / `DetailText` for a fixed set of columns, and
   `DataTable` when the list scrolls, pages or needs a mobile card. A summary table of six rows inside a
   `Panel` uses the detail primitives directly; the panel supplies the card, the row supplies the rule.
@@ -162,12 +178,26 @@ Never invent a fifth style, and never show several toasts for one action.
   never reaches it.
   White text on a primary fill is not a literal: use `colors.onPrimary` (white in the light palette, dark ink
   in the dark palette). Exempt: third-party brand colours and print/PDF HTML templates (these stay black on white).
+- Every text node is `AppText` (imported as `Text`). It resolves the bundled face: it clamps a weight
+  request to the faces that ship and falls back to Noto for Devanagari on web, neither of which a React
+  Native `Text` does. `raw-text` fails the suite on a `<Text>` in a file that never imported `AppText`.
 - Compact type scale only (`Typography.*`); do not set ad-hoc font sizes. `raw-font-size` fails the suite on
   any `fontSize` literal outside `constants/theme.ts`. A figure that is the point of the
   surface (a KPI tile) uses `Typography.metric`; `ad-hoc-metric-size` fails the suite on a `fontSize` of 24
   or more outside `constants/theme.ts`.
 
 ## Known exceptions (tracked, not hidden)
+- Thirteen hand-built dividers remain, and none of them is a list row. They are in
+  `tests/ui-conformance-baseline.json` and the count may only go down:
+  - table body rows, which pair with a header row and align three or more numeric columns, so `ListRow`
+    cannot replace them: `accountingStyles.lineRow` (reconciliation, opening-balance entry),
+    `inventoryStyles.ledgerBodyRow`, `purchaseStyles.detailTableRow` and `.itemRow`, `customerStyles.ledgerRow`,
+    `vendorStyles.ledgerRow`, `rbacStyles.tableRow`, and `sharedStyles.rmRowDivider`, which is the rule under
+    the raw-material grid rather than a row of its own.
+  - rows that are not lists: `campaignStyles.detailRow` (a label/value pair), `customerStyles.cdTimelineBody`
+    (a timeline entry under its own rail), `rbacStyles.userRow` (a directory card with an avatar column that
+    wraps to two columns on desktop), `ageingStyles.allocRow` (a tinted allocation card) and
+    `purchaseStyles.rowGstDropdownItem` (a picker option).
 - Three files still use a raw `Modal`: the customer and vendor full-screen sheets (three each) and the product
   editor. These are page-level surfaces with their own breadcrumb header, not dialogs, so `AppModal` would
   regress them; the seven deviations sit in `tests/ui-conformance-baseline.json` and may only go down.
@@ -194,8 +224,20 @@ Never invent a fifth style, and never show several toasts for one action.
   `Unsaved` pill sits next to the category and size pills in the product cell, and the row wash is gone. A
   coloured left bar would still be forbidden by `accent-bar`. Zebra striping was not a state wash and did not
   disappear with the rest — those rows now use the flat `colors.bg.primary` token.
+- The scale is seven roles. `eyebrow` was `caption` plus 0.1 of tracking — invisible at 11 points, and a
+  second name for one body. It is gone; a surface that wants the uppercase label treatment says so in its
+  own style (`textTransform: 'uppercase'` plus tracking), which is where `TableHeader` keeps it. The
+  scale test now fails on any two roles that render identically.
+- A column-label row is `TableHeader`, and it now carries the two things that kept a screen building its own:
+  a per-column inset (`columnStyle`) and sorting (`onPress` with `sortDirection`, rendered as a pressable label
+  with the arrow). The MRP plan, the RBAC permission matrix and both accounting tables pass row chrome and
+  per-column widths into it; `DataTable` marks a column `sortable` and takes `sortField`, `sortDirection` and
+  `onSort`, which retired the audit log's `renderTableHeader`. `hand-table-chrome` now also catches the shape —
+  a `<View style={styles.*tableHead*}>` wrapping two or more `<Text>` — so the next hand-built header fails on
+  the commit that adds it. A label strip over a form's inputs is not a table header: it is `columnLabelRow`,
+  with no background rule and no column widths, because the inputs beneath it own the geometry.
 - The type scale is two weights. Manrope 700 carries the display roles; Inter 500 carries every text role,
-  including `caption` and `eyebrow`, which used to be 600. Hierarchy comes from size, colour and
+  including `caption`, which used to be 600. Hierarchy comes from size, colour and
   letter-spacing, so an 11-point label no longer outranks the 14-point sentence beneath it.
 - Colour with transparency goes through `withAlpha(colour, alpha)`, never `colour + '20'`. The suffix trick
   works only while every token is six-digit hex; one `rgba()` token turns it into an invalid colour that fails
@@ -206,6 +248,16 @@ Never invent a fifth style, and never show several toasts for one action.
   `off-scale-spacing` counts literals above 6px that fall outside the scale, and it is at zero: pick a step, or
   change the scale, but do not type a number. Print CSS lengths (`gap: 12px`, `margin: 10mm` in a template) are
   not spacing and are not counted.
+- The scale is a ladder, not a licence: two of its steps carry the vertical rhythm. A row in a table or list is
+  `md` (12); the gap between page sections is `xl` (24). `row-density-drift` counts a row whose `paddingVertical`
+  is anything else, and it is at zero across the 30 row styles that carry one — the ledger lines, the purchase
+  item rows, the MRP rows, the RBAC matrix rows and the audit rows all sat at 4, 8 or 16 and now sit at 12.
+  Three exemptions, each stated at the definition rather than inferred from the value: a row that is
+  deliberately tighter says so in its name (`compactRow`, `compactEventRow`, `compactCockpitLine`); a row that
+  declares a `minHeight` is already sized, so its padding is decoration; and a name that says it is not a list
+  row (`*MetaRow`, `*SummaryRow`, `*FooterRow`, `*Cell`, `*Banner`, `*Chip`, `*GridItem`) is left alone, because
+  12 there loosens a definition list rather than aligning it. Printed forms (`bmrReportStyles`, `coaStyles`)
+  are skipped: the page sets their rhythm.
 - `bespoke-stat-card` is at **0**: no module keeps a bordered figure card of its own. The last five families
   went in one pass — the trial balance, the balance sheet and the GST books shared `statCard` in
   `accountingStyles`, the payments screen and the credit-notes screen each had their own, and the raw-materials

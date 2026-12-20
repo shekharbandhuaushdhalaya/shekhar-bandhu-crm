@@ -14,6 +14,7 @@ const TRANSFER_ACTIONS: { id: 'retain' | 'assign' | 'unassign'; label: string }[
 import { AppModal } from '../../../components/AppModal';
 import { FilterChipGroup } from '../../../components/FilterChip';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
+import { ListRow } from '../../../components/ListRow';
 import { FormField } from '../../../components/FormField';
 import { ListToolbar } from '../../../components/ListToolbar';
 import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
@@ -182,7 +183,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
         )}
         ListHeaderComponent={mrLoadError && mrs.length > 0 ? (
           <View style={styles.mrCardFooterRow}>
-            <Text style={styles.bodySmColorDangerFill}>{mrLoadError}</Text>
+            <Text style={styles.bodyColorDangerFill}>{mrLoadError}</Text>
             <WorkspaceButton label="Retry" variant="secondary" onPress={loadMrs} />
           </View>
         ) : null}
@@ -235,12 +236,15 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                 tone="solid"
                 accessibilityLabel="Move selected doctors to"
               />
-              {transferDoctors.map(doctor => {
+              {transferDoctors.map((doctor, index) => {
                 const action = transferAssignments[doctor._id] || 'retain';
                 return (
-                  <View key={doctor._id} style={styles.listRowHeader}>
-                    <Text style={styles.mrDirectoryName}>{doctor.name}</Text>
-                    <Text style={styles.sectionSubtitle}>{doctor.clinicName || 'Clinic not recorded'} · {doctor.specialization || 'Specialty not recorded'}</Text>
+                  <ListRow
+                    key={doctor._id}
+                    last={index === transferDoctors.length - 1}
+                    title={doctor.name}
+                    meta={`${doctor.clinicName || 'Clinic not recorded'} · ${doctor.specialization || 'Specialty not recorded'}`}
+                  >
                     <FilterChipGroup
                       options={TRANSFER_ACTIONS}
                       selectedIds={[action]}
@@ -248,7 +252,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                       tone="solid"
                       accessibilityLabel={`Transfer action for ${doctor.name}`}
                     />
-                  </View>
+                  </ListRow>
                 );
               })}
             </>

@@ -91,12 +91,12 @@ export default function VendorsScreen() {
         return (
           <Pressable style={styles.vendorListRow} onPress={() => { setSelectedVend(v); setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
-              <Text style={[styles.bodySmSemibold, { color: avatar.text }]}>
+              <Text style={[styles.bodySemibold, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}
               </Text>
             </View>
             <View style={styles.flexFill}>
-              <Text style={styles.bodySmStrong} numberOfLines={1}>{compName}</Text>
+              <Text style={styles.bodyStrong} numberOfLines={1}>{compName}</Text>
               {subName ? <Text style={styles.secondaryText} numberOfLines={1}>{subName}</Text> : null}
             </View>
           </Pressable>
@@ -133,7 +133,7 @@ export default function VendorsScreen() {
       render: (v) => (
         <View style={styles.rowCenterTight}>
           <Ionicons name="person-outline" size={12} color={colors.text.muted} />
-          <Text style={styles.bodySmPrimary} numberOfLines={1}>
+          <Text style={styles.bodyPrimary} numberOfLines={1}>
             {toTitleCase(v.contactPerson) || '—'}
           </Text>
         </View>
@@ -147,7 +147,7 @@ export default function VendorsScreen() {
       render: (v) => (
         <View style={styles.rowCenterTight}>
           <Ionicons name="call-outline" size={12} color={colors.success} />
-          <Text style={styles.bodySmSecondary} numberOfLines={1}>{formatPhoneWithCountryCode(v.phone)}</Text>
+          <Text style={styles.bodySecondary} numberOfLines={1}>{formatPhoneWithCountryCode(v.phone)}</Text>
         </View>
       )
     },
@@ -161,7 +161,7 @@ export default function VendorsScreen() {
         <View style={styles.rowCenterTight}>
           <Ionicons name="location-outline" size={13} color={colors.danger} />
           <View style={styles.flexFill}>
-            <Text style={styles.bodySmPrimary} numberOfLines={1}>{toTitleCase(v.addressCity) || '—'}</Text>
+            <Text style={styles.bodyPrimary} numberOfLines={1}>{toTitleCase(v.addressCity) || '—'}</Text>
             {v.state ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(v.state)}</Text> : null}
           </View>
         </View>
@@ -179,7 +179,7 @@ export default function VendorsScreen() {
         const color = amount > 0 ? colors.danger : amount < 0 ? colors.success : colors.text.muted;
 
         return (
-          <Text style={[styles.balanceText, Typography.bodySm, NumericText, Semibold, { color }]}>
+          <Text style={[styles.bodySemibold, Typography.body, NumericText, Semibold, { color }]}>
             {label ? `${label} ${formatNumber(Math.abs(amount))}` : formatNumber(0)}
           </Text>
         );

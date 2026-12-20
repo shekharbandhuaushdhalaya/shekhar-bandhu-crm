@@ -97,7 +97,7 @@ export default function WarehousesTab({
                 renderMobileCard={(item: Warehouse) => (
                   <View style={styles.gapSm2}>
                     <View style={styles.rowBetween}>
-                      <Text style={styles.bodySmStrong}>{item.name}</Text>
+                      <Text style={styles.bodyStrong}>{item.name}</Text>
                       {perm.can('inventory:viewValue') && (
                         <TouchableOpacity onPress={() => { setEditingWarehouse(item); setAddWarehouseVisible(true); }} accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`}>
                           <Ionicons name="pencil" size={16} color={colors.primary} />

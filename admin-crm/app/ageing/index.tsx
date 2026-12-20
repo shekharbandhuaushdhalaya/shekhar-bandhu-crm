@@ -8,7 +8,7 @@ import React, { useState } from 'react';
 import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LightColors, NumericText, Radius, Semibold, Spacing, Typography, withAlpha } from '../../constants/theme';
+import { LightColors, NumericText, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
 import { api, AgeingBucket, Customer, ReceivableAgeingInvoice, ReceivableAgeingParty, ReceivableAgeingResponse } from '../../utils/api';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
@@ -254,7 +254,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
     marginBottom: Spacing.lg,
   },
-  filterChipText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  filterChipText: { ...Typography.body, color: colors.text.primary, ...Semibold },
   filterChipClear: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, minHeight: 44, paddingHorizontal: Spacing.sm },
  filterChipClearText: { ...Typography.caption, color: colors.text.secondary },
   container: {
@@ -266,18 +266,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.bg.primary
-  },
-  title: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  refreshBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    minHeight: 44,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.primary
   },
   grid: {
     flexDirection: 'row',
@@ -320,55 +308,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   customerName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   customerOutstanding: { ...NumericText, ...Typography.body, ...Semibold, color: colors.primary },
-  invoiceTable: {
-    backgroundColor: colors.bg.primary
-  },
-  invoiceRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: withAlpha(colors.border, 0.251)
-  },
-  invoiceNo: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  invoiceOut: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  badge: {
-    borderWidth: 1,
-    borderRadius: Radius.sm,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: Spacing.xs
-  },
-  paymentSelectCard: {
-    backgroundColor: colors.bg.secondary,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: Radius.sm,
-    padding: Spacing.md
-  },
-  autoBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: Spacing.xs,
-    borderRadius: Radius.sm
-  },
-  allocRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.bg.secondary,
-    paddingHorizontal: Spacing.md,
-    borderRadius: Radius.sm,
-    marginBottom: Spacing.sm
-  },
+  invoiceNo: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  invoiceOut: { ...Typography.body, ...Semibold, color: colors.text.primary },
   calculatingNote: { marginTop: Spacing.sm, color: colors.text.muted },
   periodHeader: { gap: Spacing.xs, marginBottom: Spacing.lg },
  periodLabel: { ...Typography.caption, color: colors.text.secondary },
@@ -376,6 +317,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   periodNoteWrap: { marginBottom: Spacing.sm },
   mutedCaption: { ...NumericText, ...Typography.caption, color: colors.text.muted },
   customerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-     fieldLabel: { ...Typography.caption, color: colors.text.muted },
-                      mutedEyebrow: { ...NumericText, ...Typography.eyebrow, color: colors.text.muted },
     });

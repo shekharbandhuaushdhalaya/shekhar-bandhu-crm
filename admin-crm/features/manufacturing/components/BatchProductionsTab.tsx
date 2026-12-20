@@ -9,8 +9,9 @@ import { View, Platform, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
+import { useConfirm } from '../../../utils/ConfirmContext';
 import { createStyles } from '../manufacturingStyles';
-import { HelpTooltip } from '../../../components/HelpTooltip';
+import { RowActionMenu, type RowAction } from '../../../components/RowActionMenu';
 import { Spacing } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { rowKey } from '../../../utils/listKey';
@@ -27,6 +28,11 @@ interface Props {
   onAdvanceStage: (batchId: string, idx: number) => void;
   onSkipStage: (batchId: string, idx: number) => void;
   onFailStage: (batchId: string, idx: number) => void;
+  onVerifyStage: (batchId: string, idx: number) => void;
+  onCorrectReleased: (batch: BatchProduction) => void;
+  canVerifyStage: boolean;
+  canCorrectReleased: boolean;
+  currentUserId?: string;
   onDeleteBatchDoc: (batchId: string, docUrl: string) => void;
   onUploadBatchDoc: (batchId: string) => void;
   onOpenBMR: (batchId: string) => void;
@@ -51,13 +57,14 @@ function QcParam({ label, value, tone = 'plain' }: { label: string; value: strin
 
 const BatchProductionsTab = React.memo(function BatchProductionsTab({
   batches, products, expandedBatchIds, toggleBatchExpanded,
-  onStartProductionBatch, onTraceBatch, onAdvanceStage, onSkipStage, onFailStage,
+  onStartProductionBatch, onTraceBatch, onAdvanceStage, onSkipStage, onFailStage, onVerifyStage, canVerifyStage, canCorrectReleased, onCorrectReleased, currentUserId,
   onDeleteBatchDoc, onUploadBatchDoc, onOpenBMR, onOpenCockpit, onOpenCoA, onCancelProduction, onQcSignOff, onOpenQcWorkflow,
   isIntegerQty, getStatusColor
 }: Props) {
   const router = useRouter();
   const { colors } = useTheme();
   const { showToast } = useToast();
+  const { confirm } = useConfirm();
   const styles = useStyles(createStyles);
 
   return (
@@ -74,6 +81,25 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
         const isQcHold = batch.status === 'qc_hold';
 
         const hasUnitCost = isFinished && batch.unitProductionCost !== undefined && batch.unitProductionCost > 0;
+
+        // The reports and documents a batch can produce are secondary verbs: they leave the card
+        // for a sheet, so the card shows the one action its state calls for.
+        const documentActions: RowAction[] = [
+          ...(isFinished || isQcHold
+            ? [
+              { key: 'bmr', label: 'BMR report', icon: 'document-text-outline' as const, hint: 'Schedule M record of every manufacturing step', onPress: () => onOpenBMR(batch._id) },
+              ...(onOpenCoA
+                ? [{ key: 'coa', label: 'AYUSH CoA', icon: 'ribbon-outline' as const, hint: 'Quality test certificate needed before release', onPress: () => onOpenCoA(batch._id) }]
+                : []),
+            ]
+            : []),
+          ...(isCancelled
+            ? []
+            : [
+              { key: 'trace', label: 'Stock trace & genealogy', icon: 'list-outline' as const, hint: 'Which materials and stages went into this batch', onPress: () => onTraceBatch(batch.batchNo) },
+              { key: 'upload', label: 'Upload document', icon: 'cloud-upload-outline' as const, hint: 'Attach a certificate or test report', onPress: () => onUploadBatchDoc(batch._id) },
+            ]),
+        ];
 
         return (
           <View key={batch._id} style={[styles.card, { marginBottom: Spacing.md }]}>
@@ -252,14 +278,39 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 {batch.stages.some((s) => s.status === 'completed' || s.status === 'skipped') && (
                   <View style={styles.drawerSection}>
                     <Text style={styles.drawerSectionTitle}>Operator Audit Log:</Text>
-                    {batch.stages
-                      .filter((s) => s.status === 'completed' || s.status === 'skipped')
-                      .map((s, idx: number) => (
-                        <Text key={rowKey(s, idx)} style={styles.logLine}>
-                          • <Text style={styles.logStrong}>{s.name}</Text>: {s.status === 'completed' ? 'Completed' : 'Skipped'} by <Text style={styles.logOperator}>{s.completedBy || 'Operator'}</Text>
-                          {s.notes ? ` — "${s.notes}"` : ''}
-                        </Text>
-                      ))}
+                    {batch.stages.map((s, idx: number) => {
+                      if (s.status !== 'completed' && s.status !== 'skipped') return null;
+                      // Released records are locked, and the server refuses a verifier who performed the stage.
+                      const locked = batch.status === 'completed' && batch.qcStatus === 'approved' && Boolean(batch.releasedBy);
+                      const canVerifyHere = canVerifyStage && !locked && !s.verifiedByName
+                        && String(s.performedBy || '') !== String(currentUserId || '');
+                      return (
+                        <View key={rowKey(s, idx)} style={styles.logRow}>
+                          <Text style={styles.logLine}>
+                            • <Text style={styles.logStrong}>{s.name}</Text>: {s.status === 'completed' ? 'Completed' : 'Skipped'} by <Text style={styles.logOperator}>{s.performedByName || s.completedBy || 'Operator'}</Text>
+                            {s.notes ? ` — "${s.notes}"` : ''}
+                          </Text>
+                          {s.verifiedByName ? (
+                            <Text style={styles.logVerified}>4-eye ✓ {s.verifiedByName}</Text>
+                          ) : canVerifyHere ? (
+                            <WorkspaceButton
+                              label="Verify"
+                              variant="tint"
+                              color={colors.success}
+                              size="sm"
+                              icon="shield-checkmark-outline"
+                              onPress={() => confirm({
+                                title: `Verify ${s.name}?`,
+                                description: 'Your name is recorded as the second person against this stage. A batch record cannot be verified by whoever performed it.',
+                                confirmLabel: 'Verify stage',
+                                iconName: 'shield-checkmark-outline',
+                                onConfirm: () => onVerifyStage(batch._id, idx),
+                              })}
+                            />
+                          ) : null}
+                        </View>
+                      );
+                    })}
                   </View>
                 )}
 
@@ -340,30 +391,14 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               {/* Left Side: Report & Genealogy Actions */}
               <View style={styles.actionRowLeft}>
                 <WorkspaceButton label="Lifecycle cockpit" onPress={() => onOpenCockpit(batch._id)} variant="secondary" icon="git-branch-outline" />
-                {(isFinished || isQcHold) && (
-                  <>
-                    <WorkspaceButton label="BMR report" onPress={() => onOpenBMR(batch._id)} variant="secondary" icon="document-text-outline" />
-                    <HelpTooltip
-                      title="Batch manufacturing record (BMR)"
-                      description="A BMR is the official regulatory document that records every step of a production batch — raw materials used, quantities, in-process checks, and personnel sign-offs. It is required by Schedule M of the Drugs & Cosmetics Act for licensed pharma manufacturers."
-                    />
-                    {onOpenCoA && (
-                      <View style={styles.subLineRow}>
-                        <WorkspaceButton label="AYUSH CoA" onPress={() => onOpenCoA(batch._id)} variant="secondary" icon="ribbon-outline" />
-                        <HelpTooltip
-                          title="Certificate of analysis (CoA)"
-                          description="The CoA is the quality assurance document confirming that this batch was tested and meets all specified quality standards — potency, purity, physical attributes, and microbial limits. Required for AYUSH-licensed products before they can be released for sale."
-                        />
-                      </View>
-                    )}
-                  </>
-                )}
-                {!isCancelled && (
-                  <>
-                    <WorkspaceButton label="Stock trace & genealogy" onPress={() => onTraceBatch(batch.batchNo)} variant="secondary" icon="list-outline" />
-                    <WorkspaceButton label="Upload doc" onPress={() => onUploadBatchDoc(batch._id)} variant="secondary" icon="cloud-upload-outline" />
-                  </>
-                )}
+                {documentActions.length ? (
+                  <RowActionMenu
+                    title="Reports and documents"
+                    subtitle={batch.batchNo}
+                    accessibilityLabel={`Reports and documents for batch ${batch.batchNo}`}
+                    actions={documentActions}
+                  />
+                ) : null}
               </View>
 
               {/* Right Side: Active Process State Actions */}
@@ -396,6 +431,16 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                     <Ionicons name="qr-code-outline" size={15} color={colors.success} />
                     <Text style={styles.outlineBtnTextSuccess}>Pack QR labels</Text>
                   </TouchableOpacity>
+                  {canCorrectReleased ? (
+                    <TouchableOpacity
+                      style={[styles.outlineBtn, styles.outlineBtnPrimary]}
+                      onPress={() => onCorrectReleased(batch)}
+                      accessibilityLabel={`Correct the record of released batch ${batch.batchNo}`}
+                    >
+                      <Ionicons name="create-outline" size={15} color={colors.primary} />
+                      <Text style={styles.outlineBtnTextPrimary}>Correct record</Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </>}
               </View>
             </View>

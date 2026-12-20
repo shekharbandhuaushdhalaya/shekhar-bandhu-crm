@@ -143,7 +143,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.lg },
   title: { ...Typography.h2, color: colors.text.primary },
-  subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 2 },
+  subtitle: { ...Typography.body, color: colors.text.secondary, marginTop: 2 },
   toggle: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,6 +1,7 @@
 import { View, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
+import { TableHeader } from '../../../components/TableHeader';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { WorkspaceLoading } from '../../../components/WorkspacePrimitives';
 import { Spacing, Semibold, withAlpha } from '../../../constants/theme';
@@ -39,11 +40,16 @@ export function PermissionMatrix({
 
   return (
     <View style={styles.tableContainer}>
-      <View style={styles.tableHeaderRow}>
-        <Text style={[styles.thText, { flex: 1.2 }]}>Resource module</Text>
-        <Text style={[styles.thText, { flex: 2.5 }]}>Specific actions</Text>
-        <Text style={[styles.thText, { width: 60, textAlign: 'center' }]}>All</Text>
-      </View>
+      <TableHeader
+        style={styles.tableHeaderRow}
+        textStyle={styles.thText}
+        cellStyle={{ paddingHorizontal: 0 }}
+        columns={[
+          { key: 'resource', title: 'Resource module', flex: 1.2 },
+          { key: 'actions', title: 'Specific actions', flex: 2.5 },
+          { key: 'all', title: 'All', width: 60, align: 'center' },
+        ]}
+      />
       {grouped.map(([resource, permissionList]) => {
         const allEnabled = permissionList.every(p => editPermissions.has(p));
         const selectedCount = permissionList.filter(p => editPermissions.has(p)).length;

@@ -175,9 +175,9 @@ export default function PricingScreen() {
         <View>
           <Text style={styles.productName} numberOfLines={1}>{row.name}</Text>
           <View style={styles.planPriceRow}>
-            <StatusPill  label={<>{row.category}</>} textStyle={[styles.catBadgeText, { color: colors.primary }]} />
+            <StatusPill  label={<>{row.category}</>} textStyle={[styles.actionPillText, { color: colors.primary }]} />
             {row.size ? (
-              <StatusPill  label={<>{row.size}</>} textStyle={[styles.catBadgeText, { color: colors.info }]} />
+              <StatusPill  label={<>{row.size}</>} textStyle={[styles.actionPillText, { color: colors.info }]} />
             ) : null}
             {row.dirty ? <StatusPill label={<>Unsaved</>} tone="warning" /> : null}
           </View>
@@ -357,19 +357,7 @@ export default function PricingScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.primary },
-  loadingText: { ...Typography.body, marginTop: Spacing.md, color: colors.text.muted },
 
-  pageHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.xxl,
-    paddingTop: Spacing.lg,
-    paddingBottom: Spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.bg.secondary,
-  },
       saveAllBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -381,7 +369,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     ...Shadows.header,
   },
-  saveAllBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
+  saveAllBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
 
   statsStrip: {
     flexDirection: 'row',
@@ -404,58 +392,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 0,
   },
   statValue: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  statLabel: { ...Typography.eyebrow, color: colors.text.muted, flex: 1 },
+  statLabel: { ...Typography.caption, color: colors.text.muted, flex: 1 },
 
-  searchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: Spacing.xxl,
-    marginVertical: Spacing.lg,
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, color: colors.text.primary, paddingVertical: 0 },
 
-  tableHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.xxl,
-    paddingVertical: Spacing.sm,
-    backgroundColor: colors.bg.primary,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
-  },
-  thCell: { ...Typography.eyebrow, color: colors.text.muted },
 
-  tableRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.xxl,
-    paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    minHeight: 64,
-    gap: Spacing.sm,
-  },
-  productName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  skuText: { ...Typography.eyebrow, color: colors.text.muted },
-  catBadge: {
-    borderRadius: Radius.sm,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-  },
+  productName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   
-  numInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, ...Semibold, color: colors.text.primary, textAlign: 'center' },
+  numInput: { ...Typography.body, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, ...Semibold, color: colors.text.primary, textAlign: 'center' },
   discountActive: {
     borderColor: colors.warning,
     color: colors.warning,
   },
-  labelInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, color: colors.text.primary },
+  labelInput: { ...Typography.body, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, color: colors.text.primary },
   inputDisabled: {
     opacity: 0.5,
   },
@@ -463,13 +411,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   saveRowBtn: { padding: Spacing.xs },
   saveRowBtnDisabled: { opacity: 0.3 },
 
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: Spacing.huge,
-    gap: Spacing.md,
-  },
-  emptyText: { ...Typography.body, color: colors.text.muted },
 
   readOnlyBanner: {
     flexDirection: 'row',
@@ -480,7 +421,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: withAlpha(colors.warning, 0.251),
   },
-  readOnlyText: { ...Typography.bodySm, color: colors.warning, ...Semibold },
+  readOnlyText: { ...Typography.body, color: colors.warning, ...Semibold },
   planPriceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xs },
   stickyHeader: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs, marginHorizontal: Spacing.xxl },
   });

@@ -11,6 +11,7 @@ const VISIT_PURPOSES = ['promotion', 'sampling', 'collection', 'followup', 'meet
 import { AppModal } from '../../../components/AppModal';
 import { FilterChipGroup } from '../../../components/FilterChip';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
+import { ListRow } from '../../../components/ListRow';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
@@ -184,17 +185,15 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             {showDoctorSuggestions && doctorSuggestions.length > 0 && (
               <View style={styles.doctorSuggestions}>
                 <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
-                  {doctorSuggestions.map((doc) => (
-                    <TouchableOpacity
+                  {doctorSuggestions.map((doc, optionIndex) => (
+                    <ListRow
                       key={doc._id}
-                      style={styles.suggestionRow}
+                      last={optionIndex === doctorSuggestions.length - 1}
+                      title={doc.name}
+                      meta={[doc.clinicName, doc.specialization, doc.city].filter(Boolean).join(' • ')}
                       onPress={() => handleSelectDoctorSuggestion(doc)}
-                    >
-                      <Text style={styles.bodySmStrong}>{doc.name}</Text>
-                      <Text style={styles.mutedCaption}>
-                        {[doc.clinicName, doc.specialization, doc.city].filter(Boolean).join(' • ')}
-                      </Text>
-                    </TouchableOpacity>
+                      accessibilityLabel={`Select ${doc.name}`}
+                    />
                   ))}
                 </ScrollView>
               </View>
@@ -270,7 +269,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                         accessibilityLabel={`Increase sample quantity for ${s.name}`}
                         accessibilityHint="Adds one sample unit"
                       >
-                        <Text style={styles.bodySmStrong}>+</Text>
+                        <Text style={styles.bodyStrong}>+</Text>
                       </TouchableOpacity>
                       <TouchableOpacity onPress={() => handleRemoveSampleProduct(s.productId)} style={styles.removeButton} accessibilityRole="button" accessibilityLabel={`Remove ${s.name} from samples`}>
                         <Ionicons name="trash-outline" size={16} color={colors.danger} />
@@ -283,7 +282,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
           </View>
 
           <View style={[styles.formField, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md }]}>
-            <Text style={styles.bodySmStrong}>Was an order booked during this call?</Text>
+            <Text style={styles.bodyStrong}>Was an order booked during this call?</Text>
             <TouchableOpacity style={[styles.chipPill, visitForm.orderTaken && { backgroundColor: colors.success }]} onPress={() => setVisitForm({ ...visitForm, orderTaken: !visitForm.orderTaken })}>
               <Text style={[styles.orderTakenLabel, visitForm.orderTaken && styles.orderTakenLabelOn]}>
                 {visitForm.orderTaken ? ' YES, ORDER BOOKED' : 'NO ORDER'}

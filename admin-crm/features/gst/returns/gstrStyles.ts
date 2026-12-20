@@ -4,7 +4,7 @@ import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '.
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cellWrap: { flex: 1, paddingVertical: Spacing.md, justifyContent: 'center' },
   cellEnd: { alignItems: 'flex-end' },
-  tableCellStrong: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  tableCellStrong: { ...Typography.body, color: colors.text.primary, ...Semibold },
   statRow: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', marginBottom: Spacing.xxl },
   summaryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl },
   blockSpacer: { marginBottom: Spacing.xxl },
@@ -12,7 +12,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   table9bBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.md, backgroundColor: colors.bg.secondary },
   table9bBadgeText: { ...Typography.caption, color: colors.primary },
   noteRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Spacing.lg, marginTop: Spacing.xs },
-  label: { ...Typography.eyebrow, color: colors.text.muted },
+  label: { ...Typography.caption, color: colors.text.muted },
   value: { ...Typography.h2, ...Semibold, color: colors.text.primary, marginTop: Spacing.xs },
   valueDanger: { color: colors.danger },
   valueSuccess: { color: colors.success },
@@ -25,8 +25,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   netBoxPositive: { backgroundColor: colors.bg.secondary, borderColor: colors.warning },
   netBoxNegative: { backgroundColor: colors.bg.secondary, borderColor: colors.success },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  infoLabel: { ...Typography.bodySm, color: colors.text.secondary },
-  infoValue: { color: colors.text.primary, ...Semibold, fontSize: Typography.bodySm.fontSize },
+  infoLabel: { ...Typography.body, color: colors.text.secondary },
+  infoValue: { color: colors.text.primary, ...Semibold, fontSize: Typography.body.fontSize },
   infoValueBold: { color: colors.text.primary, ...Semibold, fontSize: Typography.body.fontSize },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
 });

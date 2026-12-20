@@ -21,7 +21,8 @@ import { InfiniteScrollList } from '../../components/InfiniteScrollList';
 import { useLocalSearchParams } from 'expo-router';
 import { InlineAlert } from '../../components/InlineAlert'
 import { CreateCreditNoteModal } from '../../features/finance/creditNotes/CreateCreditNoteModal';
-import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
+import { escapePrintHtml, getSafePrintImageUrl } from '../../utils/printHtmlSecurity';
+import { buildPrintDocument, openPrintDocument } from '../../utils/printTheme';
 import { messageOf } from '../../utils/errorMessage';
 import { Screen } from '../../components/Screen';
 import { Money } from '../../components/Money';
@@ -61,49 +62,43 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
 
   const signatureBlock = signatureUrl ? `
     <img src="${escapePrintHtml(signatureUrl)}" style="max-height: 38px; width: auto; object-fit: contain; margin-bottom: 2px;" />
-    <div style="font-weight:bold; font-size: 10px; color: #15803d; margin-bottom: 2px;">
+    <div style="font-weight:bold; font-size: 10px; color: var(--verified); margin-bottom: 2px;">
        DIGITALLY SIGNED ${docTitle}
     </div>
-    <div style="border: 1px dashed #16a34a; background-color: #f0fdf4; border-radius: 4px; padding: 5px; font-size: 8px; text-align: left; line-height: 1.3; display: flex; align-items: center; gap: 8px;">
-      <img src="${qrImageUrl}" style="width: 48px; height: 48px; border: 1px solid #16a34a; padding: 2px; background: #fff; border-radius: 3px; flex-shrink: 0;" />
+    <div style="border: 1px dashed var(--verified-rule); background-color: var(--verified-tint); border-radius: 4px; padding: 5px; font-size: 8px; text-align: left; line-height: 1.3; display: flex; align-items: center; gap: 8px;">
+      <img src="${qrImageUrl}" style="width: 48px; height: 48px; border: 1px solid var(--verified-rule); padding: 2px; background: var(--paper); border-radius: 3px; flex-shrink: 0;" />
       <div style="flex: 1;">
         <strong>Signed By:</strong> ${firmName}<br/>
         <strong>GSTIN:</strong> ${firmGstin}<br/>
-        <span style="color: #15803d; font-weight: bold;"> Certified under CGST Rule 53 &amp; Sec 5 IT Act.</span>
+        <span style="color: var(--verified); font-weight: bold;"> Certified under CGST Rule 53 &amp; Sec 5 IT Act.</span>
       </div>
     </div>
   ` : `
     For ${firmName}<br/><br/>Authorised Signatory
   `;
 
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <title>${docTitle} ${noteNo}</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: Arial, sans-serif; color: #000; background: #fff; }
+  const html = buildPrintDocument({
+    title: `${docTitle} ${noteNo}`,
+    css: `
     .page { width: 210mm; padding: 10mm; margin: 0 auto; }
     table { border-collapse: collapse; width: 100%; }
     @media print { @page { size: A4 portrait; margin: 0; } .page { page-break-after: always; padding: 10mm; } }
-  </style>
-</head>
-<body>
+    `,
+    body: `
   <div class="page">
-    <div style="text-align:center; border:2px solid #000; padding:8px; margin-bottom:10px;">
+    <div style="text-align:center; border:2px solid var(--ink); padding:8px; margin-bottom:10px;">
       <div style="font-weight:bold; font-size:18px;">${firmName}</div>
       <div style="font-size:10px;">${firmAddress}</div>
       <div style="font-size:10px;">GSTIN: ${firmGstin} | Phone: ${firmPhone}</div>
-      <div style="font-size:14px; font-weight:bold; margin-top:6px; letter-spacing:1px; color: ${isCredit ? '#15803d' : '#b91c1c'};">
+      <div style="font-size:14px; font-weight:bold; margin-top:6px; letter-spacing:1px; color: ${isCredit ? 'var(--verified)' : 'var(--danger-ink)'};">
         ${docTitle} — GST RULE 53 COMPLIANT
       </div>
-      <div style="font-size:9px; color:#555;">(Issued under Section 34 of CGST Act, 2017)</div>
+      <div style="font-size:9px; color:var(--ink-subtle);">(Issued under Section 34 of CGST Act, 2017)</div>
     </div>
 
-    <table style="margin-bottom:10px; font-size:11px; border:1px solid #000;">
+    <table style="margin-bottom:10px; font-size:11px; border:1px solid var(--ink);">
       <tr>
-        <td style="width:50%; padding:6px; border-right:1px solid #000; vertical-align:top;">
+        <td style="width:50%; padding:6px; border-right:1px solid var(--ink); vertical-align:top;">
           <strong>Note Number:</strong> ${noteNo}<br/>
           <strong>Date of Issue:</strong> ${dateStr}<br/>
           <strong>Linked Original Invoice:</strong> ${invoiceNo}<br/>
@@ -117,33 +112,33 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
       </tr>
     </table>
 
-    <table style="font-size:11px; margin-bottom:12px; border:1px solid #000;">
+    <table style="font-size:11px; margin-bottom:12px; border:1px solid var(--ink);">
       <thead>
-        <tr style="background:#f3f4f6; border-bottom:1px solid #000;">
-          <th style="padding:6px; border-right:1px solid #000; text-align:left;">Description / Particulars</th>
-          <th style="padding:6px; border-right:1px solid #000; width:20%; text-align:right;">Taxable Base (₹)</th>
-          <th style="padding:6px; border-right:1px solid #000; width:15%; text-align:right;">GST rate</th>
+        <tr style="background:var(--chalk); border-bottom:1px solid var(--ink);">
+          <th style="padding:6px; border-right:1px solid var(--ink); text-align:left;">Description / Particulars</th>
+          <th style="padding:6px; border-right:1px solid var(--ink); width:20%; text-align:right;">Taxable Base (₹)</th>
+          <th style="padding:6px; border-right:1px solid var(--ink); width:15%; text-align:right;">GST rate</th>
           <th style="padding:6px; width:25%; text-align:right;">Adjustment Value (₹)</th>
         </tr>
       </thead>
       <tbody>
-        <tr style="border-bottom:1px solid #000;">
-          <td style="padding:8px; border-right:1px solid #000;">
+        <tr style="border-bottom:1px solid var(--ink);">
+          <td style="padding:8px; border-right:1px solid var(--ink);">
             Adjustment towards ${isCredit ? 'Credit (Discount / Return)' : 'Debit (Price Increase)'} for Invoice ${escapePrintHtml(note.invoiceNo || 'Ref')}<br/>
-            <span style="font-size:9px; color:#666;">${reason}</span>
+            <span style="font-size:9px; color:var(--ink-faint);">${reason}</span>
           </td>
-          <td style="padding:8px; border-right:1px solid #000; text-align:right;">${formatMoney(baseAmt)}</td>
-          <td style="padding:8px; border-right:1px solid #000; text-align:right;">${Number(note.gstRate || 0)}%</td>
+          <td style="padding:8px; border-right:1px solid var(--ink); text-align:right;">${formatMoney(baseAmt)}</td>
+          <td style="padding:8px; border-right:1px solid var(--ink); text-align:right;">${Number(note.gstRate || 0)}%</td>
           <td style="padding:8px; text-align:right; font-weight:bold;">${formatMoney(grandTotal)}</td>
         </tr>
       </tbody>
       <tfoot>
-        ${cgst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid #000;">CGST</td><td style="text-align:right; padding:4px;">${formatMoney(cgst)}</td></tr>` : ''}
-        ${sgst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid #000;">SGST</td><td style="text-align:right; padding:4px;">${formatMoney(sgst)}</td></tr>` : ''}
-        ${igst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid #000;">IGST</td><td style="text-align:right; padding:4px;">${formatMoney(igst)}</td></tr>` : ''}
-        <tr style="border-top:1px solid #000; font-weight:bold; background:#f9fafb;">
-          <td colspan="3" style="text-align:right; padding:6px; border-right:1px solid #000;">Net Total Adjustment</td>
-          <td style="text-align:right; padding:6px; font-size:14px; color: ${isCredit ? '#15803d' : '#b91c1c'};">${formatMoney(grandTotal)}</td>
+        ${cgst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid var(--ink);">CGST</td><td style="text-align:right; padding:4px;">${formatMoney(cgst)}</td></tr>` : ''}
+        ${sgst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid var(--ink);">SGST</td><td style="text-align:right; padding:4px;">${formatMoney(sgst)}</td></tr>` : ''}
+        ${igst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid var(--ink);">IGST</td><td style="text-align:right; padding:4px;">${formatMoney(igst)}</td></tr>` : ''}
+        <tr style="border-top:1px solid var(--ink); font-weight:bold; background:var(--fill-soft);">
+          <td colspan="3" style="text-align:right; padding:6px; border-right:1px solid var(--ink);">Net Total Adjustment</td>
+          <td style="text-align:right; padding:6px; font-size:14px; color: ${isCredit ? 'var(--verified)' : 'var(--danger-ink)'};">${formatMoney(grandTotal)}</td>
         </tr>
       </tfoot>
     </table>
@@ -158,12 +153,10 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
       </div>
     </div>
   </div>
-  <script>window.print();</script>
-</body>
-</html>`;
+    `
+  });
 
-  const win = window.open('', '_blank', 'width=800,height=900');
-  if (win) { win.document.write(withPrintContentSecurityPolicy(html)); win.document.close(); }
+  openPrintDocument(html);
 };
 
 export default function CreditNotesPage() {
@@ -352,8 +345,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   cardAmount: { ...Typography.h2, ...Semibold, marginBottom: Spacing.xs },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
-  cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.sm },
-  cardSub: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.xs },
+  cardReason: { ...Typography.body, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.sm },
+  cardSub: { ...Typography.body, color: colors.text.secondary, marginBottom: Spacing.xs },
   cardTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   dateField: { width: 140 },
   dateInput: {

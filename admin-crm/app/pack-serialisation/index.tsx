@@ -1,8 +1,11 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
+import { buildPrintDocument } from '../../utils/printTheme';
+import { ActivityIndicator, Image, ScrollView, View } from 'react-native';
+import { AppText as Text } from '../../components/AppText';
 import { AppTextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { usePermission } from '../../utils/permissions';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Print from 'expo-print';
 import { api } from '../../utils/api';
@@ -24,6 +27,7 @@ const safeQrDataUrl = (value: unknown): string => {
 };
 
 export default function PackSerialisationScreen() {
+  const perm = usePermission();
   const { batchId } = useLocalSearchParams<{ batchId?: string }>();
   const router = useRouter();
   const { colors } = useTheme();
@@ -100,8 +104,14 @@ export default function PackSerialisationScreen() {
           escapeHtml(item.serial) + '</div><div>Batch: ' + escapeHtml(item.batchNo) +
           '</div><div class="hint">Scan to verify this pack</div></article>';
       }).join('');
-      const html = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1" /><style>' +
-        'body{font-family:Arial,sans-serif;margin:12px}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.label{border:1px solid #777;padding:8px;text-align:center;break-inside:avoid}.label img{width:100px;height:100px}.serial{font-weight:700;font-size:12px;margin-top:4px}.hint{font-size:9px;margin-top:4px}@media print{.label{border:1px dashed #777}}</style></head><body><div class="sheet">' + cards + '</div></body></html>';
+      const html = buildPrintDocument({
+        title: `Pack labels ${data?.batchNo || ''}`,
+        css: 'body{margin:12px}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}' +
+          '.label{border:1px solid var(--ink-ghost);padding:8px;text-align:center;break-inside:avoid}' +
+          '.label img{width:100px;height:100px}.serial{font-weight:700;font-size:12px;margin-top:4px}' +
+          '.hint{font-size:9px;margin-top:4px}@media print{.label{border:1px dashed var(--ink-ghost)}}',
+        body: '<div class="sheet">' + cards + '</div>'
+      });
       await Print.printAsync({ html });
     } catch (err) {
       setActionError(messageOf(err, 'Unable to print labels on this device'));
@@ -127,7 +137,9 @@ export default function PackSerialisationScreen() {
         <Text style={styles.cardBody}>
           Serials are created only from QC-approved, market-released inventory linked to this batch. Pack count equals boxes multiplied by units per box. Re-running generation preserves existing serial identities.
         </Text>
-        <WorkspaceButton label="Generate / reconcile pack serials" onPress={generate} loading={generating} disabled={loading} />
+        {perm.can('manufacturing:release') && (
+          <WorkspaceButton label="Generate / reconcile pack serials" onPress={generate} loading={generating} disabled={loading} />
+        )}
       </View>
       {notice ? <Text style={styles.noticeText}>{notice}</Text> : null}
       {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
@@ -152,7 +164,7 @@ export default function PackSerialisationScreen() {
             <Text style={styles.smallMutedText}>Batch {item.batchNo}</Text>
             <Text style={[styles.cardStatus, item.status === 'active' ? styles.cardStatusActive : styles.cardStatusInactive]}>{item.status.toUpperCase()}</Text>
             <Text style={styles.tinyMutedText}>Scans: {item.scanCount}</Text>
-            {item.status === 'active' ? <WorkspaceButton label="Revoke serial" variant="secondary" color={colors.danger} onPress={() => revokePack(item)} loading={revokingId === item.id} style={styles.revokeButton} /> : null}
+            {item.status === 'active' && perm.can('manufacturing:release') ? <WorkspaceButton label="Revoke serial" variant="secondary" color={colors.danger} onPress={() => revokePack(item)} loading={revokingId === item.id} style={styles.revokeButton} /> : null}
           </View>
         ))}
       </View>

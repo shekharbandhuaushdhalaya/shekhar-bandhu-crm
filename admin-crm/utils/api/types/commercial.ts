@@ -1,3 +1,5 @@
+import type { RawMaterial } from './manufacturing/core';
+
 /** Ageing brackets the receivables report is grouped into. */
 export type Paginated<T> = {
   data: T[];
@@ -221,6 +223,7 @@ export type Challan = {
   date: string;
   warehouseId?: string;
   warehouseName?: string;
+  destinationWarehouseId?: string;
   destinationWarehouseName?: string;
   items: ChallanItem[];
   status: string;
@@ -724,4 +727,68 @@ export interface SocialPublishError {
 export interface DocumentAttachment {
   name: string;
   url: string;
+}
+
+/** A quantity break on a customer's special price; the server applies the best match. */
+export interface CustomerPricingTier {
+  minQty: number;
+  discountPercent?: number;
+  fixedRate?: number | null;
+}
+
+/** A customer's standing price for one product or raw material. */
+export interface CustomerPricingRule {
+  _id: string;
+  customerId: string;
+  productId?: Pick<Product, '_id' | 'name' | 'sku'> & { price?: number; mrp?: number } | null;
+  rawMaterialId?: Pick<RawMaterial, '_id' | 'name' | 'sku'> | null;
+  customRate?: number | null;
+  discountPercent?: number;
+  volumeTiers?: CustomerPricingTier[];
+  validUntil?: string | null;
+}
+
+/** The upsert body for `PUT /api/customer-pricing/:customerId`. */
+export interface CustomerPricingInput {
+  productId?: string | null;
+  rawMaterialId?: string | null;
+  customRate?: number | null;
+  discountPercent?: number;
+  volumeTiers?: CustomerPricingTier[];
+  validUntil?: string | null;
+}
+
+/** A commission policy version. Creation is a proposal; a different reviewer must approve it. */
+export interface CommissionPolicy {
+  _id: string;
+  name: string;
+  active: boolean;
+  approvalStatus: 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'superseded';
+  createdByUserId?: string | null;
+  createdByName?: string;
+  submittedAt?: string | null;
+  approvedByUserId?: string | null;
+  approvedByName?: string;
+  approvedAt?: string | null;
+  rejectedByName?: string;
+  rejectedAt?: string | null;
+  rejectionReason?: string;
+  appliesTo: 'mr' | 'salesperson' | 'all';
+  personId?: string | null;
+  basis: 'net_sales' | 'collections';
+  percent: number;
+  slabs?: { min: number; max?: number | null; percent: number }[];
+  validFrom: string;
+  validUntil?: string | null;
+}
+
+/** The proposal body for `POST /api/mr-incentives/commission-policies`. */
+export interface CommissionPolicyInput {
+  name: string;
+  appliesTo: 'mr' | 'all';
+  personId?: string | null;
+  basis: 'net_sales' | 'collections';
+  percent: number;
+  validFrom: string;
+  validUntil?: string | null;
 }

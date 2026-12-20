@@ -65,7 +65,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomLeftRadius: 0, borderBottomRightRadius: 0,
   },
   fullMobilePanel: { height: '100%', maxHeight: '100%', borderRadius: 0 },
-  fullDesktopPanel: { height: '92%', maxHeight: '96%' },
   header: {
     minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: Spacing.lg,
     paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg,
@@ -73,7 +72,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   heading: { flex: 1, gap: 3 },
   title: { ...Typography.h3, color: colors.text.primary, ...Semibold },
-  subtitle: { ...Typography.bodySm, color: colors.text.secondary },
+  subtitle: { ...Typography.body, color: colors.text.secondary },
   closeButton: {
     width: 44, height: 44, minWidth: 44, minHeight: 44,
     alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md,
@@ -100,7 +99,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1,
   },
-  footerButtonText: { ...Typography.bodySm, ...Semibold },
+  footerButtonText: { ...Typography.body, ...Semibold },
 });
 
 // Keyboard users used to stay on the page behind the dialog: Tab walked the

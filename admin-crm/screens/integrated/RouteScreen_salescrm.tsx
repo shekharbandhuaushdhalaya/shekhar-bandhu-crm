@@ -8,6 +8,7 @@ import { View, ScrollView, StyleSheet, RefreshControl, NativeScrollEvent, Native
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold, NumericText } from '../../constants/theme';
 import { api, Complaint, Sample } from '../../utils/api';
+import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
 import { useToast } from '../../utils/ToastContext';
@@ -30,6 +31,7 @@ type CRMTab = 'complaints' | 'samples' | 'targets';
 const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 export default function SalesCRMScreen() {
+  const perm = usePermission();
   const { user } = useAuth();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -223,9 +225,11 @@ export default function SalesCRMScreen() {
                         <Ionicons name="checkmark-circle-outline" size={16} color={colors.success} />
                       </TouchableOpacity>
                     )}
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteComplaint(cmp._id)} accessibilityRole="button" accessibilityLabel="Delete complaint">
-                      <Ionicons name="trash-outline" size={16} color={colors.danger} />
-                    </TouchableOpacity>
+                    {perm.can('quality:approve') && (
+                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteComplaint(cmp._id)} accessibilityRole="button" accessibilityLabel="Delete complaint">
+                        <Ionicons name="trash-outline" size={16} color={colors.danger} />
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
                 <Text style={styles.descriptionText}>{cmp.description}</Text>
@@ -286,6 +290,7 @@ export default function SalesCRMScreen() {
                   </View>
                   <View style={styles.amountColumn}>
                     <Money value={smp.totalMrpValue} compact style={[styles.bodyStrong, { color: colors.success }]} />
+                    {perm.can('inventory:delete') && (
                     <TouchableOpacity 
                       style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} 
                       accessibilityRole="button"
@@ -306,6 +311,7 @@ export default function SalesCRMScreen() {
                     >
                       <Ionicons name="trash-outline" size={14} color={colors.danger} />
                     </TouchableOpacity>
+                    )}
                   </View>
                 </View>
                 <View style={styles.sampleItems}>
@@ -318,7 +324,7 @@ export default function SalesCRMScreen() {
                   ))}
                 </View>
                 <View style={styles.sampleStatusChips}>
-                  {(['given','follow_up_done','converted','no_response'] as const).map(s => (
+                  {perm.can('inventory:edit') && (['given','follow_up_done','converted','no_response'] as const).map(s => (
                     <TouchableOpacity key={s} style={[styles.filterChip, smp.status === s && { backgroundColor: sampleStatusColors[s], borderColor: sampleStatusColors[s] }]}
                       onPress={() => { api.updateSample(smp._id, { status: s }).then(() => load()); }}>
                       <Text style={[styles.filterChipText, smp.status === s && { color: colors.onPrimary }]}>{s.replace('_',' ')}</Text>
@@ -380,7 +386,7 @@ export default function SalesCRMScreen() {
                   return (
                     <View key={rowKey(ag, i)} style={[styles.tableRow, i % 2 === 1 && { backgroundColor: colors.bg.secondary }]}>
                       <View style={styles.flex2}>
-                        <Text style={styles.bodySmStrong}>{ag.agentName}</Text>
+                        <Text style={styles.bodyStrong}>{ag.agentName}</Text>
                         {pct !== null && (
                           <View>
                             <Text style={styles.metaSpaced}>Target: <Money value={target!.targetAmount} compact /> ({pct}%)</Text>
@@ -390,17 +396,17 @@ export default function SalesCRMScreen() {
                           </View>
                         )}
                       </View>
-                      <Text style={[styles.bodySmSecondary, { flex: 1, textAlign: 'right' }]}>{ag.invoiceCount}</Text>
-                      <Money value={ag.totalSales} compact style={[styles.bodySmSecondary, { flex: 1.2, textAlign: 'right', color: colors.primary, ...Semibold }]} />
-                      <Money value={ag.commission} compact style={[styles.bodySmSecondary, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]} />
+                      <Text style={[styles.bodySecondary, { flex: 1, textAlign: 'right' }]}>{ag.invoiceCount}</Text>
+                      <Money value={ag.totalSales} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', color: colors.primary, ...Semibold }]} />
+                      <Money value={ag.commission} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]} />
                     </View>
                   );
                 })}
                 <View style={[styles.tableRow, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), borderTopWidth: 2, borderTopColor: colors.primary }]}>
                   <Text style={styles.totalLabel}>TOTAL</Text>
-                  <Text style={[styles.bodySmSecondary, { flex: 1, textAlign: 'right', ...Semibold, color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
-                  <Money value={commission.agents.reduce((s, a) => s + a.totalSales, 0)} compact style={[styles.bodySmSecondary, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.primary }]} />
-                  <Money value={commission.agents.reduce((s, a) => s + a.commission, 0)} compact style={[styles.bodySmSecondary, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.success }]} />
+                  <Text style={[styles.bodySecondary, { flex: 1, textAlign: 'right', ...Semibold, color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
+                  <Money value={commission.agents.reduce((s, a) => s + a.totalSales, 0)} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.primary }]} />
+                  <Money value={commission.agents.reduce((s, a) => s + a.commission, 0)} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.success }]} />
                 </View>
               </View>
             )}
@@ -414,12 +420,14 @@ export default function SalesCRMScreen() {
                 <Text style={styles.sectionTitle}>Targets Set for {MONTHS_FULL[targetMonth - 1]} {targetYear}</Text>
                 {targets.map((t, i) => (
                   <View key={t._id} style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.md }, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}>
-                    <Text style={styles.bodySmStrong}>{t.agentName}</Text>
+                    <Text style={styles.bodyStrong}>{t.agentName}</Text>
                     <View style={styles.targetActions}>
                       <Money value={t.targetAmount} compact style={styles.targetAmount} />
+                      {perm.can('settings:edit') && (
                       <TouchableOpacity onPress={async () => { await api.deleteSalesTarget(t._id); load(); }} accessibilityRole="button" accessibilityLabel="Delete target">
                         <Ionicons name="trash-outline" size={14} color={colors.danger} />
                       </TouchableOpacity>
+                      )}
                     </View>
                   </View>
                 ))}
@@ -449,35 +457,27 @@ export default function SalesCRMScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  pageHeader: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
       content: { padding: Spacing.xxl, maxWidth: Layout.contentMaxWidth, alignSelf: 'center', width: '100%' },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.xxl, borderWidth: 0, marginBottom: Spacing.md },
   statsRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md, flexWrap: 'wrap' },
   statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: Spacing.md, borderWidth: 0, alignItems: 'center' },
   statValue: { ...Typography.h1, ...Semibold },
-  statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
-  addBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
+  statLabel: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   filterChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, color: colors.text.secondary },
-  cardSubTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
+  cardSubTitle: { ...Typography.body, ...Semibold, color: colors.text.secondary },
   metaText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  descriptionText: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
-  badge: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1 },
-  badgeText: { ...Typography.eyebrow },
-  dateText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.sm },
+  descriptionText: { ...Typography.body, color: colors.text.secondary, marginTop: Spacing.xs },
+  badgeText: { ...Typography.caption },
+  dateText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
   resolutionBox: { padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, marginTop: Spacing.sm },
   iconBtn: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-    emptyText: { ...Typography.bodySm, color: colors.text.muted },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
   tableHeader: { flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.xs },
-  th: { ...Typography.eyebrow, color: colors.text.muted },
+  th: { ...Typography.caption, color: colors.text.muted },
   tableRow: { flexDirection: 'row', paddingVertical: Spacing.md, paddingHorizontal: Spacing.xs, alignItems: 'center', borderRadius: Radius.sm },
-    smallInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, color: colors.text.primary, width: 100 },
+    smallInput: { ...Typography.body, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, color: colors.text.primary, width: 100 },
   // Modal styles
-  modalForm: { padding: Spacing.lg, maxHeight: 420 },
-  modalError: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, color: colors.danger, ...Semibold },
-  inputLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
-  input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.md },
   fill: { flex: 1 },
         inputHeight: { height: 40 },
       tabsContainer: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, minHeight: 46 },
@@ -487,30 +487,25 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardBadgeRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.xs },
   cardActions: { flexDirection: 'row', gap: Spacing.sm },
   resolutionLabel: { ...Typography.caption, color: colors.success },
-  resolutionBody: { ...Typography.bodySm, color: colors.text.primary, marginTop: Spacing.xs },
-  metaSpaced: { ...NumericText, ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
+  resolutionBody: { ...Typography.body, color: colors.text.primary, marginTop: Spacing.xs },
+  metaSpaced: { ...NumericText, ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   amountColumn: { alignItems: 'flex-end', gap: Spacing.sm },
   sampleItems: { marginTop: Spacing.md, gap: Spacing.xs },
-  sampleItemName: { ...Typography.bodySm, color: colors.text.primary, flex: 2 },
-  secondaryText: { ...Typography.bodySm, color: colors.text.secondary },
-  sampleItemAmount: { ...Typography.bodySm, color: colors.success, ...Semibold },
+  sampleItemName: { ...Typography.body, color: colors.text.primary, flex: 2 },
+  secondaryText: { ...Typography.body, color: colors.text.secondary },
+  sampleItemAmount: { ...Typography.body, color: colors.success, ...Semibold },
   sampleStatusChips: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.md, flexWrap: 'wrap' },
   periodBar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, alignItems: 'center', justifyContent: 'space-between' },
   periodControls: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' },
   periodSelect: { minWidth: 120 },
-  periodLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
+  periodLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary },
   commissionField: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   reportCaption: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.md },
-  bodyStrongText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   progressTrack: { height: 4, backgroundColor: colors.border, borderRadius: Radius.sm, marginTop: Spacing.xs, overflow: 'hidden' },
-  totalLabel: { ...Typography.bodySm, flex: 2, ...Semibold, color: colors.primary },
+  totalLabel: { ...Typography.body, flex: 2, ...Semibold, color: colors.primary },
   targetActions: { flexDirection: 'row', gap: Spacing.md, alignItems: 'center' },
   targetAmount: { ...Typography.body, ...Semibold, color: colors.primary },
-  loadingMoreText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.lg },
-  formRow: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.md },
-    itemRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
-      primaryText: { ...Typography.bodySm, color: colors.text.primary },
-  mutedEyebrow: { ...NumericText, ...Typography.eyebrow, color: colors.text.muted },
+  loadingMoreText: { ...Typography.body, color: colors.text.secondary, textAlign: 'center', padding: Spacing.lg },
     
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderTopWidth: 1, borderTopColor: colors.border },
   metaRowFirst: { borderTopWidth: 0 },

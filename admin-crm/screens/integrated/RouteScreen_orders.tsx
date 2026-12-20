@@ -29,6 +29,7 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { OrderDetailDrawer } from '../../features/orders/OrderDetailDrawer';
 import { createStyles } from '../../features/orders/orderStyles';
 import { Screen } from '../../components/Screen';
+import { usePermission } from '../../utils/permissions';
 import { RowActionMenu } from '../../components/RowActionMenu';
 
 const ORDER_FILTERS = ['all', 'pending', 'processing', 'shipped', 'delivered'] as const;
@@ -39,6 +40,7 @@ const FILTER_LABELS: Record<OrderFilter, string> = {
 const isOrderFilter = (value: string): value is OrderFilter => (ORDER_FILTERS as readonly string[]).includes(value);
 
 export default function OrdersScreen() {
+  const perm = usePermission();
   const [search, setSearch] = useListState('orders_search', '');
 
   const params = useLocalSearchParams<{ search?: string }>();
@@ -131,6 +133,26 @@ export default function OrdersScreen() {
           await list.refresh();
         } catch (err) {
           showToast(messageOf(err, label('failed')), 'error');
+        }
+      },
+    });
+  };
+
+  const handleCancelOrder = (order: Order) => {
+    confirm({
+      title: 'Cancel this order?',
+      description: `Order for ${order.name} will be marked cancelled. No stock moves — sales orders never hold inventory. An order with a posted Challan cannot be cancelled until that movement is reversed.`,
+      confirmLabel: 'Cancel order',
+      destructive: true,
+      iconName: 'close-circle-outline',
+      onConfirm: async () => {
+        try {
+          await api.cancelOrder(order._id);
+          setSelectedOrder(null);
+          await list.refresh();
+          showToast('Order cancelled.', 'success');
+        } catch (err) {
+          showToast(messageOf(err, 'The order could not be cancelled.'), 'error');
         }
       },
     });
@@ -245,7 +267,7 @@ export default function OrdersScreen() {
       flex: 2,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Text style={styles.bodySmStrong} numberOfLines={1}>{o.name}</Text>
+          <Text style={styles.bodyStrong} numberOfLines={1}>{o.name}</Text>
           <Text style={styles.subText} numberOfLines={1}>Phone: {o.phone}</Text>
         </View>
       )
@@ -258,7 +280,7 @@ export default function OrdersScreen() {
       hideOnMobile: true,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Text style={styles.bodySmStrong}>{o.items.length} {o.items.length === 1 ? 'Item' : 'Items'}</Text>
+          <Text style={styles.bodyStrong}>{o.items.length} {o.items.length === 1 ? 'Item' : 'Items'}</Text>
           <Text style={styles.subText} numberOfLines={1}>{o.items.map(i => i.name).join(', ')}</Text>
         </View>
       )
@@ -269,7 +291,7 @@ export default function OrdersScreen() {
       width: 120,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Money value={(o.totalAmount || 0)} compact style={[styles.bodySmStrong, { color: colors.success, ...Semibold }]} />
+          <Money value={(o.totalAmount || 0)} compact style={[styles.bodyStrong, { color: colors.success, ...Semibold }]} />
         </View>
       )
     },
@@ -302,12 +324,14 @@ export default function OrdersScreen() {
             subtitle={o.name}
             accessibilityLabel={`Actions for order #${o._id.slice(-6)}`}
             actions={[
-              ...(o.status === 'pending'
+              ...(o.status === 'pending' && perm.can('order:edit')
                 ? [{ key: 'process', label: 'Start processing', icon: 'cog-outline' as const, onPress: () => handleUpdateStatus(o._id, 'processing') }]
                 : []),
-              o.hasChallan
-                ? { key: 'challan', label: 'Challan created', hint: o.challanNo || undefined, icon: 'checkmark-done' as const, disabled: true, onPress: () => {} }
-                : { key: 'challan', label: 'Create challan', icon: 'document-attach-outline' as const, onPress: () => handleCreateChallan(o) },
+              ...(o.hasChallan
+                ? [{ key: 'challan', label: 'Challan created', hint: o.challanNo || undefined, icon: 'checkmark-done' as const, disabled: true, onPress: () => {} }]
+                : perm.can('challan:create')
+                  ? [{ key: 'challan', label: 'Create challan', icon: 'document-attach-outline' as const, onPress: () => handleCreateChallan(o) }]
+                  : []),
             ]}
           />
         </View>
@@ -383,6 +407,7 @@ export default function OrdersScreen() {
           onUpdateStatus={handleUpdateStatus}
           onCreateInvoice={() => setSelectedOrder(null)}
           onAskForRelease={handleAskForRelease}
+          onCancelOrder={handleCancelOrder}
         />
       )}
 

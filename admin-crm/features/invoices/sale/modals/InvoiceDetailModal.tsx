@@ -2,7 +2,7 @@ import { formatDate, formatMoney } from '../../../../utils/format';
 import { AppModal } from '../../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
-import { View, Platform, Alert } from 'react-native';
+import { View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Spacing, Typography, Semibold } from '../../../../constants/theme';
@@ -12,7 +12,7 @@ import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { printInvoice } from '../../../../utils/printInvoiceTemplate';
 import { useToast } from '../../../../utils/ToastContext';
-import { useConfirm } from '../../../../utils/ConfirmContext';
+import { useInvoiceDocumentActions } from '../../useInvoiceDocumentActions';
 import { createStyles } from '../saleStyles';
 import { DetailItem } from '../../../../components/DetailItem';
 import { Money } from '../../../../components/Money';
@@ -27,84 +27,11 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const perm = usePermission();
-  const { confirm } = useConfirm();
+  const { attachDocument, deleteInvoice } = useInvoiceDocumentActions({
+    invoice, kind: 'sale', onDeleted, onClose
+  });
 
   if (!invoice) return null;
-
-  const handleUploadInvoiceDoc = async () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*,application/pdf';
-      input.onchange = async (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (!file) return;
-        try {
-          const reader = new FileReader();
-          reader.onload = async () => {
-            try {
-              const dataUrl = reader.result as string;
-              const uploadRes = await api.uploadFile(dataUrl, file.name);
-              await api.addDocument('invoice', invoice._id, {
-                name: uploadRes.name,
-                url: uploadRes.url
-              });
-              onDeleted();
-              onClose();
-            } catch (err) {
-              showToast(messageOf(err, 'Failed to upload document'), 'error');
-            }
-          };
-          reader.readAsDataURL(file);
-        } catch {
-          showToast('Failed to read file', 'error');
-        }
-      };
-      input.click();
-    } else {
-      Alert.prompt(
-        'Attach Document',
-        'Enter document or receiving copy URL:',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Attach',
-            onPress: async (url?: string) => {
-              if (!url) return;
-              try {
-                await api.addDocument('invoice', invoice._id, { name: 'Attached Receiving Copy', url });
-                onDeleted();
-                onClose();
-              } catch (err) {
-                showToast(messageOf(err, 'Failed to attach document'), 'error');
-              }
-            }
-          }
-        ]
-      );
-    }
-  };
-
-
-  const handleDelete = () => {
-    confirm({
-      title: 'Delete invoice',
-      description: 'Are you sure you want to delete this invoice?',
-      destructive: true,
-      iconName: 'trash',
-      onConfirm: async () => {
-        try {
-          const success = await api.deleteSaleInvoice(invoice._id);
-          if (success) {
-            onDeleted();
-            onClose();
-          }
-        } catch (err) {
-          showToast(messageOf(err, 'Failed to delete invoice'), 'error');
-        }
-      }
-    });
-  };
 
   const isOutstanding = invoice.status !== 'paid';
   const dispatch = invoice.dispatch;
@@ -123,7 +50,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         title={invoice.invoiceNo}
         subtitle={invoice.customerName}
         titleAdornment={(
-          <TouchableOpacity style={styles.uploadButton} onPress={handleUploadInvoiceDoc}>
+          <TouchableOpacity style={styles.uploadButton} onPress={attachDocument}>
             <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
             <Text style={styles.paidEyebrow}>Upload POD / Rec Copy</Text>
           </TouchableOpacity>
@@ -216,7 +143,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                   {it.batchNo ? (
                     <View style={styles.badgeRow}>
                       <Ionicons name="barcode-outline" size={11} color={colors.primary} />
-                      <Text style={styles.primaryEyebrow}>
+                      <Text style={styles.captionPrimary}>
                         Batch: {it.batchNo}
                       </Text>
                     </View>
@@ -242,23 +169,23 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           <View style={styles.totalsBlock}>
             {(invoice.totalMrp || 0) > 0 && (
               <View style={styles.totalRow}>
-                <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.muted }]}>Total item MRP</Text>
-                <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.muted }]}>
+                <Text style={[styles.itemNameText, { ...Typography.body, color: colors.text.muted }]}>Total item MRP</Text>
+                <Text style={[styles.itemQtyText, { ...Typography.body, color: colors.text.muted }]}>
                   <Money value={(invoice.totalMrp || 0)} />
                 </Text>
               </View>
             )}
             {(invoice.totalDiscount || 0) > 0 && (
               <View style={styles.totalRowCentered}>
-                <Text style={[styles.itemNameText, { ...Typography.bodySm, ...Semibold, color: colors.success }]}>Total discount saved</Text>
-                <Text style={[styles.itemQtyText, { ...Typography.bodySm, ...Semibold, color: colors.success }]}>
+                <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold, color: colors.success }]}>Total discount saved</Text>
+                <Text style={[styles.itemQtyText, { ...Typography.body, ...Semibold, color: colors.success }]}>
                   - <Money value={(invoice.totalDiscount || 0)} />
                 </Text>
               </View>
             )}
             <View style={styles.totalRow}>
-              <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Taxable base amount</Text>
-              <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
+              <Text style={[styles.itemNameText, { ...Typography.body, color: colors.text.secondary }]}>Taxable base amount</Text>
+              <Text style={[styles.itemQtyText, { ...Typography.body, color: colors.text.secondary }]}>
                 <Money value={(invoice.baseAmount || 0)} />
               </Text>
             </View>
@@ -305,7 +232,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       {/* Action Buttons Row (Single row layout for Desktop) */}
       <View style={styles.actionRow}>
         {/* Finalize Button */}
-        {!invoice.isFinalized && (
+        {!invoice.isFinalized && perm.can('invoice:finalize') && (
           <TouchableOpacity
             style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.success }]}
             onPress={async () => {
@@ -329,7 +256,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         )}
 
         {/* Edit Button */}
-        {!invoice.isFinalized && (
+        {!invoice.isFinalized && perm.can('invoice:edit') && (
           <WorkspaceButton label="Edit draft" onPress={() => {
               onClose();
               onEdit(invoice);
@@ -381,7 +308,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         <WorkspaceButton label="Print invoice" onPress={() => printInvoice(invoice)} variant="primary" icon="print-outline" />
 
         {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
-          <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" icon="trash-outline" />
+          <WorkspaceButton label="Delete" onPress={deleteInvoice} variant="danger" icon="trash-outline" />
         )}
       </View>
     </AppModal>

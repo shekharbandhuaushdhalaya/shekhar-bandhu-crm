@@ -279,7 +279,7 @@ export default function DashboardScreen() {
             {!hasLoadedInitialData && !dashboardLoadError ? (
               <View style={styles.dashboardBodyInner}>
                 <ActivityIndicator size="small" color={colors.primary} />
-                <Text style={styles.bodySmColorMuted}>Loading dashboard data...</Text>
+                <Text style={styles.bodyColorMuted}>Loading dashboard data...</Text>
               </View>
             ) : null}
             {dashboardLoadError ? (

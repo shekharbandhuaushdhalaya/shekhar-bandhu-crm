@@ -188,7 +188,7 @@ export default function MrMyDay() {
             <MetricTile label="Attributed sales" value={money(attr?.sales)} icon="trending-up-outline" tone="success" />
             <MetricTile label="Calls" value={String(attr?.calls || 0)} icon="call-outline" tone="info" />
             <MetricTile label="Orders" value={String(attr?.orders || 0)} icon="cart-outline" />
-            <MetricTile label="Visit → order" value={`${attr?.visitToOrderPercent || 0}%`} icon="git-compare-outline" tone="purple" />
+            <MetricTile label="Visit → order" value={`${attr?.visitToOrderPercent || 0}%`} icon="git-compare-outline" tone="info" />
             <MetricTile label="Field cost" value={money(attr?.fieldCost)} icon="cash-outline" tone="warning" />
           </View>
         </Panel>
@@ -210,7 +210,7 @@ export default function MrMyDay() {
 const createStyles = (c: typeof LightColors) => StyleSheet.create({
   selectorRow: { minHeight: 44, marginHorizontal: Spacing.lg, marginBottom: Spacing.sm, padding: Spacing.md, paddingLeft: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.bg.card, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, flexWrap: 'wrap' },
   selectorLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  selectorLabel: { ...Typography.bodySm, ...Semibold, color: c.text.secondary },
+  selectorLabel: { ...Typography.body, ...Semibold, color: c.text.secondary },
   content: { padding: Spacing.lg, paddingTop: Spacing.sm, gap: Spacing.lg, paddingBottom: Spacing.huge },
   metrics: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap' },
   twoColumn: { flexDirection: 'row', gap: Spacing.lg, flexWrap: 'wrap', alignItems: 'flex-start' },
@@ -219,9 +219,9 @@ const createStyles = (c: typeof LightColors) => StyleSheet.create({
   nextIcon: { width: 44, height: 44, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryLight },
   main: { ...Typography.h3, ...Semibold, color: c.text.primary },
   muted: { ...Typography.caption, color: c.text.secondary, marginTop: Spacing.xs },
-  line: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
+  line: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
   lineIcon: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg.secondary },
-  lineA: { ...Typography.bodySm, ...Semibold, color: c.text.primary },
+  lineA: { ...Typography.body, ...Semibold, color: c.text.primary },
   coverageHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: Spacing.md, flexWrap: 'wrap' },
   coverageValue: { ...Typography.display, ...Semibold, color: c.text.primary },
   coverageLabel: { ...Typography.caption, color: c.text.secondary },

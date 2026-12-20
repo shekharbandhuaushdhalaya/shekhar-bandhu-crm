@@ -28,7 +28,7 @@ export default function FactoryLayout() {
           paddingBottom: Spacing.md,
           paddingTop: Spacing.sm,
         },
-        tabBarLabelStyle: { ...Typography.bodySm, ...Semibold },
+        tabBarLabelStyle: { ...Typography.body, ...Semibold },
       }}
     >
       <Tabs.Screen

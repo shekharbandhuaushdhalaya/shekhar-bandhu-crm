@@ -14,6 +14,7 @@ import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { messageOf } from '../../../utils/errorMessage';
 import { Screen } from '../../../components/Screen';
+import DoctorConsentPanel from '../../../features/doctors/DoctorConsentPanel';
 
 // The rep reads this between calls, so the primary action stays thumb-sized.
 
@@ -136,6 +137,8 @@ export default function MrDoctorDetail() {
             </View>
           </View>
 
+          {doctor?._id && can('consent:view') ? <DoctorConsentPanel doctorId={doctor._id} /> : null}
+
           <Text style={styles.sectionTitle}>
             {summary.lastCall ? `Last call ${formatDate(summary.lastCall)}` : 'Call history'}
           </Text>
@@ -184,11 +187,11 @@ export default function MrDoctorDetail() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  detailText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
+  detailText: { ...Typography.body, color: colors.text.secondary, flex: 1 },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
     summaryValue: { ...Typography.h3, color: colors.text.primary },
   summaryLabel: { ...Typography.caption, color: colors.text.secondary },
- sectionTitle: { ...Typography.eyebrow, color: colors.text.muted },
+ sectionTitle: { ...Typography.caption, color: colors.text.muted },
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
@@ -198,7 +201,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.xs,
   },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
-    callDate: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+    callDate: { ...Typography.body, ...Semibold, color: colors.text.primary },
   meta: { ...Typography.caption, color: colors.text.secondary },
   notes: { ...Typography.caption, color: colors.text.secondary },
  orderTag: { ...NumericText, ...Typography.caption, color: colors.success },

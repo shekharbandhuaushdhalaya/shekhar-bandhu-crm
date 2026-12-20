@@ -331,29 +331,29 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
             <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.sm }]}>
               <View style={styles.previewRow}>
                 <Text style={styles.previewLabel}>Total Base Value:</Text>
-                <Money value={totalBase} style={styles.bodySmStrong} />
+                <Money value={totalBase} style={styles.bodyStrong} />
               </View>
               {freightVal > 0 && (
                 <View style={styles.previewRow}>
                   <Text style={styles.previewLabel}>Freight Added:</Text>
-                  <Money value={freightVal} style={styles.bodySmStrong} />
+                  <Money value={freightVal} style={styles.bodyStrong} />
                 </View>
               )}
               {isIntraState ? (
                 <>
                   <View style={styles.summaryRow}>
- <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, color: colors.text.muted }]}>CGST:</Text>
- <Money value={cgst} style={[styles.grandTotalValue, { ...Typography.bodySm, color: colors.text.muted }]} />
+ <Text style={[styles.grandTotalLabel, { ...Typography.body, color: colors.text.muted }]}>CGST:</Text>
+ <Money value={cgst} style={[styles.grandTotalValue, { ...Typography.body, color: colors.text.muted }]} />
                   </View>
                   <View style={styles.summaryRow}>
- <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, color: colors.text.muted }]}>SGST:</Text>
- <Money value={sgst} style={[styles.grandTotalValue, { ...Typography.bodySm, color: colors.text.muted }]} />
+ <Text style={[styles.grandTotalLabel, { ...Typography.body, color: colors.text.muted }]}>SGST:</Text>
+ <Money value={sgst} style={[styles.grandTotalValue, { ...Typography.body, color: colors.text.muted }]} />
                   </View>
                 </>
               ) : (
                 <View style={styles.summaryRow}>
- <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, color: colors.text.muted }]}>IGST:</Text>
- <Money value={igst} style={[styles.grandTotalValue, { ...Typography.bodySm, color: colors.text.muted }]} />
+ <Text style={[styles.grandTotalLabel, { ...Typography.body, color: colors.text.muted }]}>IGST:</Text>
+ <Money value={igst} style={[styles.grandTotalValue, { ...Typography.body, color: colors.text.muted }]} />
                 </View>
               )}
               <View style={styles.summaryTotalRow}>

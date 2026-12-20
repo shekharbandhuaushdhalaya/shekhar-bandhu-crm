@@ -44,7 +44,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                     <Text style={styles.h3Strong2}>Batch: {run.batchNo}</Text>
                     <Text style={styles.runName}>{run.productName}</Text>
                   </View>
- <StatusPill label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor }} />
+ <StatusPill label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.caption, color: statusColor }} />
                 </View>
 
                 <View style={styles.itemRow}>
@@ -88,7 +88,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                       {targetDate && (
                         <StatusPill  label={<>
                             {isOverdue ? `OVERDUE BY ${daysDiff} DAYS` : 'ON TRACK'}
-                          </>} textStyle={{ ...Typography.eyebrow, color: isOverdue ? colors.danger : colors.success }} />
+                          </>} textStyle={{ ...Typography.caption, color: isOverdue ? colors.danger : colors.success }} />
                       )}
                     </View>
                   );

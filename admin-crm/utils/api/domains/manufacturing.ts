@@ -18,7 +18,6 @@ import type {
   BmrDualEsignResult,
   CertificateOfAnalysis,
   Complaint,
-  HerbDetails,
   JobWorkDispatchResult,
   JobWorkReceiveResult,
   JobWorkSummary,
@@ -55,8 +54,11 @@ import type {
   RawMaterialEntry,
   RawMaterialGenealogy,
   GenealogySearchResult,
+  FirmOperator,
+  InternalAudit,
   Sample,
   StabilityStudy,
+  TrainingRecord,
   TraceResult,
   VendorQualification,
 } from '../types';
@@ -251,6 +253,15 @@ export async function advanceStage(this: ApiClient, id: string, stageIndex: numb
   return res.json();
 }
 
+export async function verifyBatchStage(this: ApiClient, id: string, stageIndex: number): Promise<BatchProduction> {
+  const res = await this.request(`${API_BASE}/batch-productions/${id}/stage/${stageIndex}/verify`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey(`batch-stage-verify-${id}-${stageIndex}`) },
+    body: JSON.stringify({})
+  });
+  return res.json();
+}
+
 export async function completeBatchProduction(this: ApiClient, id: string, data: { actualYieldQty: number; wasteQty?: number; wasteReason?: string; qcNotes: string; qcPassedBy?: string; packing?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[]; warehouseId: string; qcStatus?: string; organoleptic?: string; moistureContent?: number | null; ashValue?: number | null; pHValue?: number | null; disintegrationTime?: number | null; heavyMetals?: string; microbialLimit?: string; labReportRef?: string; jobWorkerCertificateRef?: string; coaDocumentRef?: string; jobWorkCharges?: number }): Promise<BatchCompletionResult> {
   const res = await this.request(`${API_BASE}/batch-productions/${id}/complete`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`batch-complete-${id}`) }, body: JSON.stringify(data) });
   return res.json();
@@ -382,11 +393,6 @@ export async function getPharmacopoeia(this: ApiClient, search?: string, standar
   const qs = params.toString();
   const url = qs ? `${API_BASE}/pharmacopoeia?${qs}` : `${API_BASE}/pharmacopoeia`;
   const res = await this.request(url);
-  return res.json();
-}
-
-export async function lookupHerbDetails(this: ApiClient, name: string): Promise<HerbDetails> {
-  const res = await this.request(`${API_BASE}/raw-materials/botanical-lookup?name=${encodeURIComponent(name.trim())}`);
   return res.json();
 }
 
@@ -579,6 +585,87 @@ export async function getBatchComplaintClusters(this: ApiClient): Promise<BatchC
   return res.json();
 }
 
+// --- Internal audits and training records (manufacturing:audit) ---
+export async function getFirmOperators(this: ApiClient): Promise<FirmOperator[]> {
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/operators`);
+  return res.json();
+}
+
+export async function getInternalAudits(this: ApiClient, status?: string): Promise<InternalAudit[]> {
+  const params = new URLSearchParams({ limit: '100' });
+  if (status && status !== 'all') params.set('status', status);
+  const qs = params.toString();
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/internal-audits${qs ? `?${qs}` : ''}`);
+  return res.json();
+}
+
+export async function createInternalAudit(this: ApiClient, data: { manufacturingUnitId: string; scheduledDate: string; scope?: string }): Promise<InternalAudit> {
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/internal-audits`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createMutationKey('internal-audit-create') },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+export async function updateInternalAudit(
+  this: ApiClient,
+  id: string,
+  data: { status?: 'in_progress' | 'completed'; completedDate?: string; findings?: InternalAudit['findings'] },
+): Promise<InternalAudit> {
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/internal-audits/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey(`internal-audit-update-${id}`) },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+export async function getTrainingRecords(this: ApiClient): Promise<TrainingRecord[]> {
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/training-records?limit=100`);
+  return res.json();
+}
+
+// The release gate only accepts independently verified evidence, so recording training without a
+// second person able to verify it would leave the operator unable to complete any stage.
+export async function verifyTrainingRecord(
+  this: ApiClient,
+  id: string,
+  data: { status: 'verified' | 'rejected'; notes?: string },
+): Promise<TrainingRecord> {
+  const res = await this.request(`${API_BASE}/manufacturing/training-records/${encodeURIComponent(id)}/verify`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey(`training-verify-${id}`) },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+export async function createTrainingRecord(this: ApiClient, data: {
+  userId: string; topic: string; trainedOn: string; validUntil: string; certificateRef: string;
+}): Promise<TrainingRecord> {
+  const res = await this.request(`${API_BASE}/manufacturing/quality-audits/training-records`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createMutationKey('training-record-create') },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+// --- Controlled correction of a released batch (manufacturing:correctReleased) ---
+export async function correctReleasedBatch(
+  this: ApiClient,
+  id: string,
+  data: { reason: string; updates: { qcNotes?: string; notes?: string } },
+): Promise<{ message: string; batch: Record<string, unknown> }> {
+  const res = await this.request(`${API_BASE}/batch-productions/${encodeURIComponent(id)}/correct`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey(`batch-correct-${id}`) },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
 declare module '../client' {
   interface ApiClient {
     getManufacturingUnits(): Promise<ManufacturingUnit[]>;
@@ -608,6 +695,7 @@ declare module '../client' {
     getPackSerialisation(batchId: string, page?: number, limit?: number): Promise<PackSerialPage>;
     generatePackSerialisation(batchId: string): Promise<PackSerialGeneration>;
     revokePackSerial(batchId: string, serialId: string, reason: string): Promise<PackSerialRevocation>;
+    verifyBatchStage(id: string, stageIndex: number): Promise<BatchProduction>;
     advanceStage(id: string, stageIndex: number, data: { status?: string; notes?: string; completedBy?: string; lossReason?: string; actualYieldQty?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[] }): Promise<BatchProduction>;
     completeBatchProduction(id: string, data: { actualYieldQty: number; wasteQty?: number; wasteReason?: string; qcNotes: string; qcPassedBy?: string; packing?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[]; warehouseId: string; qcStatus?: string; organoleptic?: string; moistureContent?: number | null; ashValue?: number | null; pHValue?: number | null; disintegrationTime?: number | null; heavyMetals?: string; microbialLimit?: string; labReportRef?: string; jobWorkerCertificateRef?: string; coaDocumentRef?: string; jobWorkCharges?: number }): Promise<BatchCompletionResult>;
     recordBatchQcTests(id: string, data: { qcSpecificationId?: string; tests: Array<{ code: string; result?: string; numericResult?: number; status: 'pass' | 'fail'; remarks?: string; }> }): Promise<BatchQcTestsResult>;
@@ -637,7 +725,6 @@ declare module '../client' {
     getVendorQualifications(): Promise<VendorQualification[]>;
     getBatchCoA(id: string): Promise<CertificateOfAnalysis>;
     getPharmacopoeia(search?: string, standard?: string, options?: { all?: boolean; page?: number; limit?: number }): Promise<PharmacopoeiaEntry[]>;
-    lookupHerbDetails(name: string): Promise<HerbDetails>;
     searchPharmacopoeia(query: string): Promise<PharmacopoeiaEntry[]>;
     importPharmacopoeiaToRawMaterials(data: { monographId?: string; importAll?: boolean }): Promise<PharmacopoeiaImportResult>;
     getUnverifiedPharmacopoeia(): Promise<PharmacopoeiaEntry[]>;
@@ -665,6 +752,14 @@ declare module '../client' {
     receiveJobWork(batchId: string, payload: JobWorkReceiveInput): Promise<JobWorkReceiveResult>;
     submitBmrDualEsign(batchId: string, stageIndex: number, payload: BmrDualEsignInput): Promise<BmrDualEsignResult>;
     getBatchComplaintClusters(): Promise<BatchComplaintCluster[]>;
+    getFirmOperators(): Promise<FirmOperator[]>;
+    getInternalAudits(status?: string): Promise<InternalAudit[]>;
+    createInternalAudit(data: { manufacturingUnitId: string; scheduledDate: string; scope?: string }): Promise<InternalAudit>;
+    updateInternalAudit(id: string, data: { status?: 'in_progress' | 'completed'; completedDate?: string; findings?: InternalAudit['findings'] }): Promise<InternalAudit>;
+    getTrainingRecords(): Promise<TrainingRecord[]>;
+    verifyTrainingRecord(id: string, data: { status: 'verified' | 'rejected'; notes?: string }): Promise<TrainingRecord>;
+    createTrainingRecord(data: { userId: string; topic: string; trainedOn: string; validUntil: string; certificateRef: string }): Promise<TrainingRecord>;
+    correctReleasedBatch(id: string, data: { reason: string; updates: { qcNotes?: string; notes?: string } }): Promise<{ message: string; batch: Record<string, unknown> }>;
   }
 }
 
@@ -692,6 +787,7 @@ export const manufacturingMethods = {
   createMaterialDispensing,
   verifyMaterialDispensing,
   advanceStage,
+  verifyBatchStage,
   completeBatchProduction,
   recordBatchQcTests,
   approveBatchQcDisposition,
@@ -720,7 +816,6 @@ export const manufacturingMethods = {
   getVendorQualifications,
   getBatchCoA,
   getPharmacopoeia,
-  lookupHerbDetails,
   searchPharmacopoeia,
   importPharmacopoeiaToRawMaterials,
   getUnverifiedPharmacopoeia,
@@ -748,6 +843,14 @@ export const manufacturingMethods = {
   receiveJobWork,
   submitBmrDualEsign,
   getBatchComplaintClusters,
+  getFirmOperators,
+  getInternalAudits,
+  createInternalAudit,
+  updateInternalAudit,
+  getTrainingRecords,
+  verifyTrainingRecord,
+  createTrainingRecord,
+  correctReleasedBatch,
   getPackSerialisation,
   generatePackSerialisation,
   revokePackSerial,

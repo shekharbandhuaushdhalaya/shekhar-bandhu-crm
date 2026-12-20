@@ -61,6 +61,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignSelf: 'center',
   },
   title: { ...Typography.h2, color: colors.text.primary, textAlign: 'center' },
-  hint: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', marginBottom: Spacing.sm },
+  hint: { ...Typography.body, color: colors.text.secondary, textAlign: 'center', marginBottom: Spacing.sm },
   minHeight56: { minHeight: 56 }
 });

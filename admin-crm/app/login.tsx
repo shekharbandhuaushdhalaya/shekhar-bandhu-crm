@@ -294,7 +294,7 @@ export default function LoginScreen() {
                       <Ionicons name="shield-checkmark-outline" size={30} color={colors.primary} />
                     </View>
                     <Text style={styles.mfaTitle}>Two-Factor authentication</Text>
-                    <Text style={styles.bodySmColorSecondaryTextAlignCenter}>
+                    <Text style={styles.bodyColorSecondaryTextAlignCenter}>
                       Open Google Authenticator and enter the 6-digit code for your account.
                     </Text>
                   </View>
@@ -354,7 +354,7 @@ export default function LoginScreen() {
                     </>
                   )}
                   <TouchableOpacity onPress={() => { setRecoveryStep('login'); setRecoveryNotice(null); setError(null); }} style={styles.recoveryBackButton}>
-                    <Text style={styles.bodySmColorSecondaryFontWeight600}>← Back to Login</Text>
+                    <Text style={styles.bodyColorSecondaryFontWeight600}>← Back to Login</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -420,7 +420,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     maxWidth: 440,
   },
   artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onBrand },
-  artSubtitle: { ...Typography.bodySm, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onBrand, opacity: 0.8, marginTop: Spacing.xs },
+  artSubtitle: { ...Typography.body, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onBrand, opacity: 0.8, marginTop: Spacing.xs },
   artDivider: {
     width: 50,
     height: 3,
@@ -450,7 +450,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   mobileTitle: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  mobileSubtitle: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xs },
+  mobileSubtitle: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
@@ -463,11 +463,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
   },
   greetingText: { ...Typography.h1, ...Semibold, color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.xs },
-  welcomeSub: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', marginBottom: Spacing.xl },
+  welcomeSub: { ...Typography.body, color: colors.text.secondary, textAlign: 'center', marginBottom: Spacing.xl },
   formGroup: {
     marginBottom: Spacing.xxl,
   },
-  label: { ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.sm },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -487,7 +486,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   // borderWidth:0 + transparent bg opts this out of AppTextInput's own border/fill,
   // which would otherwise draw a second border inside the bordered `inputContainer`.
-  input: { ...Typography.bodySm, flex: 1, color: colors.text.primary, height: '100%', borderWidth: 0, backgroundColor: 'transparent' },
+  input: { ...Typography.body, flex: 1, color: colors.text.primary, height: '100%', borderWidth: 0, backgroundColor: 'transparent' },
   passwordToggle: {
     minWidth: 44,
     minHeight: 44,
@@ -519,8 +518,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.lg,
     marginBottom: Spacing.xxl,
   },
-  errorText: { ...Typography.bodySm, color: colors.danger, ...Semibold, flex: 1 },
-  footerText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xl, ...Medium },
+  errorText: { ...Typography.body, color: colors.danger, ...Semibold, flex: 1 },
   logoBadge: {
                   width: 140,
                   height: 140,
@@ -537,13 +535,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
   warningTagline: { ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', ...Semibold, color: colors.onBrand, opacity: 0.92, fontStyle: 'italic', marginBottom: Spacing.md },
   mrSm: { marginRight: Spacing.sm },
-  recoveryNoticeText: { ...Typography.bodySm, color: colors.success, marginBottom: Spacing.md, textAlign: 'center' },
+  recoveryNoticeText: { ...Typography.body, color: colors.success, marginBottom: Spacing.md, textAlign: 'center' },
   marginLeftTight: { marginLeft: Spacing.sm },
   mfaPanel: { alignItems: 'center', marginBottom: Spacing.xl },
   brandBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), width: 60, height: 60, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   mfaTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
-  bodySmColorSecondaryTextAlignCenter: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
-  bodySmColorSecondaryFontWeight600: { ...Typography.bodySm, color: colors.text.secondary, ...Semibold },
+  bodyColorSecondaryTextAlignCenter: { ...Typography.body, color: colors.text.secondary, textAlign: 'center' },
+  bodyColorSecondaryFontWeight600: { ...Typography.body, color: colors.text.secondary, ...Semibold },
   recoveryBackButton: { marginTop: Spacing.lg, alignItems: 'center' },
   loginFootnote: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.lg }
 });

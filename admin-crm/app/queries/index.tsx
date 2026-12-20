@@ -1,5 +1,6 @@
 import { formatDate } from '../../utils/format';
 import { StatusPill, EmptyState, WorkspaceButton, WorkspaceError } from '../../components/WorkspacePrimitives';
+import { usePermission } from '../../utils/permissions';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useState } from 'react';
@@ -27,6 +28,7 @@ const queryTabLabel = (tab: QueryTab, count: number): string =>
   `${tab === 'all' ? 'All Statuses' : tab.charAt(0).toUpperCase() + tab.slice(1)} (${count})`;
 
 export default function QueriesScreen() {
+  const perm = usePermission();
   const { showToast } = useToast();
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 300);
@@ -221,13 +223,13 @@ export default function QueriesScreen() {
                 <ActivityIndicator size="small" color={colors.primary} style={styles.marginVerticalSm} />
               ) : (
                 <>
-                  {q.status === 'pending' && (
+                  {perm.can('contact:edit') && q.status === 'pending' && (
                     <WorkspaceButton label="Mark contacted" icon="chatbubble-ellipses-outline" variant="secondary" color={colors.warning} onPress={() => handleUpdateStatus(q._id, 'contacted')} />
                   )}
-                  {q.status !== 'converted' && q.status !== 'closed' && (
+                  {perm.can('contact:edit') && q.status !== 'converted' && q.status !== 'closed' && (
                     <WorkspaceButton label="Close query" icon="close-circle-outline" variant="secondary" color={colors.text.muted} onPress={() => handleUpdateStatus(q._id, 'closed')} />
                   )}
-                  {q.status !== 'converted' && (
+                  {perm.can('contact:create') && q.status !== 'converted' && (
                     <WorkspaceButton label="Convert to lead" icon="person-add-outline" onPress={() => handleConvertToLead(q._id)} />
                   )}
                   {q.status === 'converted' && (
@@ -283,29 +285,19 @@ export default function QueriesScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-    topBar: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.sm },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 44 },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: '100%', color: colors.text.primary, marginLeft: Spacing.sm },
-  tabsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  tabBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
-  tabBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-    tabBtnTextActive: { color: colors.onPrimary, ...Semibold },
-  badge: { marginLeft: Spacing.sm, paddingHorizontal: Spacing.sm, paddingVertical: 1, borderRadius: Radius.md },
-  badgeText: { ...Typography.eyebrow },
   queryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.xxl, borderWidth: 1, borderColor: colors.border, ...Shadows.card },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: Spacing.md },
   submitterName: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   submissionDate: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  statusBadge: { borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
   productBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, marginBottom: Spacing.md },
-  productBannerText: { ...Typography.bodySm, color: colors.text.secondary },
-  productNameText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  productBannerText: { ...Typography.body, color: colors.text.secondary },
+  productNameText: { ...Typography.body, ...Semibold, color: colors.text.primary },
   contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, marginBottom: Spacing.md },
   contactItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  contactText: { ...Typography.bodySm, color: colors.text.secondary },
+  contactText: { ...Typography.body, color: colors.text.secondary },
   messageBox: { backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.sm, marginBottom: Spacing.md },
   messageLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
-  messageText: { ...Typography.bodySm, color: colors.text.primary },
+  messageText: { ...Typography.body, color: colors.text.primary },
   attachmentBox: { marginBottom: Spacing.lg },
   attachmentLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm },
   attachmentThumb: { width: '100%', height: 160, borderRadius: Radius.sm, backgroundColor: '#000' },
@@ -313,10 +305,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  zoomText: { ...Typography.caption, color: colors.onPrimary },
   cardActions: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.md },
   successLabel: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm },
-  successLabelText: { ...Typography.bodySm, color: colors.success, ...Semibold },
-  emptyContainer: { alignItems: 'center', paddingVertical: Spacing.huge, gap: Spacing.md },
-  emptyTitle: { ...Typography.h2, ...Semibold, color: colors.text.primary },
-  emptySubtitle: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', paddingHorizontal: Spacing.xl },
+  successLabelText: { ...Typography.body, color: colors.success, ...Semibold },
   overlayContainer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' },
   overlayImage: { width: '90%', height: '80%' },
   overlayCloseBtn: { position: 'absolute', top: 40, right: 24, zIndex: 10 },

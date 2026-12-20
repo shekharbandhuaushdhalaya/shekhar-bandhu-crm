@@ -4,7 +4,7 @@ import { Quotation } from '../../utils/api';
 import { getStateStrWithCode } from '../../utils/gst';
 import { LOGO_SRC } from '../../utils/logo';
 import { FIRM_DETAILS } from '../../constants/firm';
-import { withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
+import { buildPrintDocument, openPrintDocument, renderPrintDocument } from '../../utils/printTheme';
 
 // Printed tables carry no currency symbol, so money keeps the screen's grouping without the mark.
 const money = (value: number) => formatMoney(value, { symbol: '' });
@@ -77,24 +77,24 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
 
       return `
         <tr>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:center;">${i + 1}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:left;">${(it.name || '').replace(/\s+[0-9]+(?:\.[0-9]+)?[gG]$/, '')}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:center;">${it.hsnCode || ''}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;font-size:9px;">${it.mrp && it.mrp > 0 ? formatMoney(Number(it.mrp)) : '—'}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:center;">${it.discountPercent && it.discountPercent > 0 ? it.discountPercent + '%' : '—'}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${packing}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${qty}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${money(rate)}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${money(taxable)}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:center;">${i + 1}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:left;">${(it.name || '').replace(/\s+[0-9]+(?:\.[0-9]+)?[gG]$/, '')}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:center;">${it.hsnCode || ''}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:right;font-size:9px;">${it.mrp && it.mrp > 0 ? formatMoney(Number(it.mrp)) : '—'}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:center;">${it.discountPercent && it.discountPercent > 0 ? it.discountPercent + '%' : '—'}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:right;">${packing}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:right;">${qty}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:right;">${money(rate)}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:right;">${money(taxable)}</td>
           
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${cRate > 0 ? percent(cRate) : ''}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${cAmt > 0 ? money(cAmt) : ''}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:right;">${cRate > 0 ? percent(cRate) : ''}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:right;">${cAmt > 0 ? money(cAmt) : ''}</td>
           
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${sRate > 0 ? percent(sRate) : ''}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${sAmt > 0 ? money(sAmt) : ''}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:right;">${sRate > 0 ? percent(sRate) : ''}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:right;">${sAmt > 0 ? money(sAmt) : ''}</td>
           
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${iRate > 0 ? percent(iRate) : ''}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${iAmt > 0 ? money(iAmt) : ''}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:right;">${iRate > 0 ? percent(iRate) : ''}</td>
+          <td style="border-right: 1px solid var(--ink); padding:1px 2px; text-align:right;">${iAmt > 0 ? money(iAmt) : ''}</td>
           
           <td style="padding:1px 2px; text-align:right;">${money(rowTotal)}</td>
         </tr>`;
@@ -108,7 +108,7 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
   const makeCopy = (copyLabel: string) => `
     <div class="copy-page">
       <div class="invoice-container">
-      <div style="border: 1px solid #000; border-bottom: none; padding: 10px;">
+      <div style="border: 1px solid var(--ink); border-bottom: none; padding: 10px;">
         <div style="display:flex; justify-content:space-between; align-items: center;">
           <div style="display:flex; align-items: center; gap: 15px;">
             <img src="${LOGO_SRC}" style="height: 45px; width: auto; object-fit: contain;" />
@@ -126,9 +126,9 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
           </div>
         </div>
       </div>
-      <table style="width:100%; border: 1px solid #000; border-collapse: collapse; font-size:10px;">
+      <table style="width:100%; border: 1px solid var(--ink); border-collapse: collapse; font-size:10px;">
         <tr>
-          <td style="width:50%; border-right: 1px solid #000; border-bottom: 1px solid #000; padding:5px; vertical-align:top;">
+          <td style="width:50%; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding:5px; vertical-align:top;">
             <strong>Billed to :</strong><br/>
             <strong style="font-size:14px;">${invoice.customerName}</strong><br/>
             ${invoice.partyAddress ? invoice.partyAddress.replace(/\n/g, '<br/>') : ''}<br/>
@@ -148,7 +148,7 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
           </td>
         </tr>
         <tr>
-          <td style="width:50%; border-right: 1px solid #000; padding:5px; vertical-align:top;">
+          <td style="width:50%; border-right: 1px solid var(--ink); padding:5px; vertical-align:top;">
             <strong>Shipped to :</strong><br/>
             <strong style="font-size:14px;">${invoice.customerName}</strong><br/>
             ${invoice.shippingAddress ? invoice.shippingAddress.replace(/\n/g, '<br/>') : (invoice.partyAddress || '')}<br/>
@@ -157,72 +157,72 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
         </tr>
       </table>
 
-      <table style="width:100%; border: 1px solid #000; border-top: none; border-bottom: none; border-collapse: collapse; font-size:10px; text-align:center;">
+      <table style="width:100%; border: 1px solid var(--ink); border-top: none; border-bottom: none; border-collapse: collapse; font-size:10px; text-align:center;">
         <thead>
-          <tr style="border-bottom: 1px solid #000; border-top: 1px solid #000; background-color: #f9fafb;">
-            <th rowspan="2" style="border-right: 1px solid #000; padding:4px; width:4%;">S.No.</th>
-            <th rowspan="2" style="border-right: 1px solid #000; padding:4px; width:24%;">Description of Goods</th>
-            <th rowspan="2" style="border-right: 1px solid #000; padding:4px; width:6%;">HSN/SAC</th>
-            <th rowspan="2" style="border-right: 1px solid #000; padding:4px; width:6%;">MRP</th>
-            <th rowspan="2" style="border-right: 1px solid #000; padding:4px; width:5%;">Disc%</th>
-            <th rowspan="2" style="border-right: 1px solid #000; padding:4px; width:6%;">Packing/Box</th>
-            <th rowspan="2" style="border-right: 1px solid #000; padding:4px; width:6%;">No. of Boxes</th>
-            <th rowspan="2" style="border-right: 1px solid #000; padding:4px; width:5%;">Net Rate</th>
-            <th rowspan="2" style="border-right: 1px solid #000; padding:4px; width:8%;">Taxable Amt</th>
-            <th colspan="2" style="border-right: 1px solid #000; padding:4px; width:10%;">CGST</th>
-            <th colspan="2" style="border-right: 1px solid #000; padding:4px; width:10%;">SGST</th>
-            <th colspan="2" style="border-right: 1px solid #000; padding:4px; width:10%;">IGST</th>
+          <tr style="border-bottom: 1px solid var(--ink); border-top: 1px solid var(--ink); background-color: var(--fill-soft);">
+            <th rowspan="2" style="border-right: 1px solid var(--ink); padding:4px; width:4%;">S.No.</th>
+            <th rowspan="2" style="border-right: 1px solid var(--ink); padding:4px; width:24%;">Description of Goods</th>
+            <th rowspan="2" style="border-right: 1px solid var(--ink); padding:4px; width:6%;">HSN/SAC</th>
+            <th rowspan="2" style="border-right: 1px solid var(--ink); padding:4px; width:6%;">MRP</th>
+            <th rowspan="2" style="border-right: 1px solid var(--ink); padding:4px; width:5%;">Disc%</th>
+            <th rowspan="2" style="border-right: 1px solid var(--ink); padding:4px; width:6%;">Packing/Box</th>
+            <th rowspan="2" style="border-right: 1px solid var(--ink); padding:4px; width:6%;">No. of Boxes</th>
+            <th rowspan="2" style="border-right: 1px solid var(--ink); padding:4px; width:5%;">Net Rate</th>
+            <th rowspan="2" style="border-right: 1px solid var(--ink); padding:4px; width:8%;">Taxable Amt</th>
+            <th colspan="2" style="border-right: 1px solid var(--ink); padding:4px; width:10%;">CGST</th>
+            <th colspan="2" style="border-right: 1px solid var(--ink); padding:4px; width:10%;">SGST</th>
+            <th colspan="2" style="border-right: 1px solid var(--ink); padding:4px; width:10%;">IGST</th>
             <th rowspan="2" style="padding:4px; width:10%;">Amount(Rs.)</th>
           </tr>
-          <tr style="border-bottom: 1px solid #000; background-color: #f9fafb;">
-            <th style="border-right: 1px solid #000; border-top: 1px solid #000; padding:4px;">Rate</th>
-            <th style="border-right: 1px solid #000; border-top: 1px solid #000; padding:4px;">Amount</th>
-            <th style="border-right: 1px solid #000; border-top: 1px solid #000; padding:4px;">Rate</th>
-            <th style="border-right: 1px solid #000; border-top: 1px solid #000; padding:4px;">Amount</th>
-            <th style="border-right: 1px solid #000; border-top: 1px solid #000; padding:4px;">Rate</th>
-            <th style="border-right: 1px solid #000; border-top: 1px solid #000; padding:4px;">Amount</th>
+          <tr style="border-bottom: 1px solid var(--ink); background-color: var(--fill-soft);">
+            <th style="border-right: 1px solid var(--ink); border-top: 1px solid var(--ink); padding:4px;">Rate</th>
+            <th style="border-right: 1px solid var(--ink); border-top: 1px solid var(--ink); padding:4px;">Amount</th>
+            <th style="border-right: 1px solid var(--ink); border-top: 1px solid var(--ink); padding:4px;">Rate</th>
+            <th style="border-right: 1px solid var(--ink); border-top: 1px solid var(--ink); padding:4px;">Amount</th>
+            <th style="border-right: 1px solid var(--ink); border-top: 1px solid var(--ink); padding:4px;">Rate</th>
+            <th style="border-right: 1px solid var(--ink); border-top: 1px solid var(--ink); padding:4px;">Amount</th>
           </tr>
         </thead>
-        <tbody style="border-bottom: 1px solid #000;">
+        <tbody style="border-bottom: 1px solid var(--ink);">
           ${itemRows}
           <tr>
-            <td style="border-right: 1px solid #000; height: ${fillerHeight}px;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
-            <td style="border-right: 1px solid #000;"></td>
+            <td style="border-right: 1px solid var(--ink); height: ${fillerHeight}px;"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
+            <td style="border-right: 1px solid var(--ink);"></td>
             <td></td>
           </tr>
         </tbody>
         <tfoot>
-          <tr style="border-bottom: 1px solid #000;">
-            <td colspan="5" style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>Sub-Total / Total Qty</strong></td>
-            <td style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalGoodsQty} Pcs.</strong></td>
-            <td style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalBoxes}</strong></td>
-            <td style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px;"></td>
-            <td style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${money(totalTaxable)}</strong></td>
-            <td colspan="2" style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalCGST > 0 ? money(totalCGST) : ''}</strong></td>
-            <td colspan="2" style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalSGST > 0 ? money(totalSGST) : ''}</strong></td>
-            <td colspan="2" style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalIGST > 0 ? money(totalIGST) : ''}</strong></td>
-            <td style="border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${money(grandTotal)}</strong></td>
+          <tr style="border-bottom: 1px solid var(--ink);">
+            <td colspan="5" style="border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding:4px; text-align:right;"><strong>Sub-Total / Total Qty</strong></td>
+            <td style="border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding:4px; text-align:right;"><strong>${totalGoodsQty} Pcs.</strong></td>
+            <td style="border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding:4px; text-align:right;"><strong>${totalBoxes}</strong></td>
+            <td style="border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding:4px;"></td>
+            <td style="border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding:4px; text-align:right;"><strong>${money(totalTaxable)}</strong></td>
+            <td colspan="2" style="border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding:4px; text-align:right;"><strong>${totalCGST > 0 ? money(totalCGST) : ''}</strong></td>
+            <td colspan="2" style="border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding:4px; text-align:right;"><strong>${totalSGST > 0 ? money(totalSGST) : ''}</strong></td>
+            <td colspan="2" style="border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding:4px; text-align:right;"><strong>${totalIGST > 0 ? money(totalIGST) : ''}</strong></td>
+            <td style="border-bottom: 1px solid var(--ink); padding:4px; text-align:right;"><strong>${money(grandTotal)}</strong></td>
           </tr>
         </tfoot>
       </table>
 
-      <table style="width:100%; border: 1px solid #000; border-top: none; border-collapse: collapse; font-size:10px;">
+      <table style="width:100%; border: 1px solid var(--ink); border-top: none; border-collapse: collapse; font-size:10px;">
         <tr>
-          <td style="width:70%; border-right: 1px solid #000; padding:5px; vertical-align:top;">
+          <td style="width:70%; border-right: 1px solid var(--ink); padding:5px; vertical-align:top;">
             <table style="width:70%; font-size:9px; text-align:left; border-collapse: collapse;">
               <tr>
                 <th style="padding-right: 8px;">HSN/SAC</th>
@@ -242,7 +242,7 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
                   <td>${money(data.totalTax)}</td>
                 </tr>
               `).join('')}
-              <tr style="border-top: 1px solid #000; font-weight: bold;">
+              <tr style="border-top: 1px solid var(--ink); font-weight: bold;">
                 <td style="padding-top: 2px;">Total</td>
                 <td style="padding-top: 2px;">${money(totalTaxable)}</td>
                 ${totalCGST > 0 ? `<td style="padding-top: 2px;">${money(totalCGST)}</td>` : ''}
@@ -263,8 +263,8 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
             </table>
           </td>
         </tr>
-        <tr style="border-top: 1px solid #000;">
-          <td style="width:70%; border-right: 1px solid #000; padding:5px; vertical-align:middle;">
+        <tr style="border-top: 1px solid var(--ink);">
+          <td style="width:70%; border-right: 1px solid var(--ink); padding:5px; vertical-align:middle;">
             <span style="font-weight:600;">Amount in words:</span><br/>
             <strong>Rupees ${numberToWords(Math.round(finalGrandTotal))} Only</strong>
           </td>
@@ -275,31 +275,31 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
           </td>
         </tr>
       </table>
-      <table style="width:100%; border: 1px solid #000; border-top: none; border-collapse: collapse; font-size:10px;">
+      <table style="width:100%; border: 1px solid var(--ink); border-top: none; border-collapse: collapse; font-size:10px;">
         <tr>
-          <td style="width:33%; border-right: 1px solid #000; padding:5px; vertical-align:top;">
+          <td style="width:33%; border-right: 1px solid var(--ink); padding:5px; vertical-align:top;">
             <strong>Bank Details:</strong><br/>
             Bank Name: ${FIRM_DETAILS.bankName}<br/>
             Account No.: ${FIRM_DETAILS.bankAccountNo}<br/>
             IFSC: ${FIRM_DETAILS.bankIfsc}<br/>
             Branch: ${FIRM_DETAILS.bankBranch}
           </td>
-          <td style="width:34%; border-right: 1px solid #000; padding:5px; vertical-align:top; font-size:8px; line-height: 1.3;">
+          <td style="width:34%; border-right: 1px solid var(--ink); padding:5px; vertical-align:top; font-size:8px; line-height: 1.3;">
             <strong>Terms & Conditions</strong><br/>
             ${FIRM_DETAILS.defaultTerms ? FIRM_DETAILS.defaultTerms.replace(/\\n/g, '\n').replace(/\r?\n/g, '<br/>') : ''}
           </td>
           <td style="width:33%; text-align:center; padding:5px; vertical-align:${(FIRM_DETAILS.signatureBase64 || FIRM_DETAILS.signatureUrl) ? 'middle' : 'bottom'}; height: 80px;">
             ${(FIRM_DETAILS.signatureBase64 || FIRM_DETAILS.signatureUrl) ? `
               <img src="${FIRM_DETAILS.signatureBase64 || FIRM_DETAILS.signatureUrl}" style="max-height: 38px; width: auto; object-fit: contain; margin-bottom: 2px;" />
-              <div style="font-weight:bold; font-size: 10px; color: #15803d; margin-bottom: 4px;">
+              <div style="font-weight:bold; font-size: 10px; color: var(--verified); margin-bottom: 4px;">
                  DIGITALLY SIGNED QUOTATION
               </div>
-              <div style="border: 1px dashed #16a34a; background-color: #f0fdf4; border-radius: 4px; padding: 5px; font-size: 8px; text-align: left; line-height: 1.3; display: flex; align-items: center; gap: 8px;">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(`GST Quotation Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Quotation: ${invoice.quotationNo} | Date: ${formatDate((invoice.date || Date.now()))} | Amt: ${formatMoney((finalGrandTotal))} | Sec 5 IT Act Certified`)}" style="width: 48px; height: 48px; border: 1px solid #16a34a; padding: 2px; background: #fff; border-radius: 3px; flex-shrink: 0;" />
+              <div style="border: 1px dashed var(--verified-rule); background-color: var(--verified-tint); border-radius: 4px; padding: 5px; font-size: 8px; text-align: left; line-height: 1.3; display: flex; align-items: center; gap: 8px;">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(`GST Quotation Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Quotation: ${invoice.quotationNo} | Date: ${formatDate((invoice.date || Date.now()))} | Amt: ${formatMoney((finalGrandTotal))} | Sec 5 IT Act Certified`)}" style="width: 48px; height: 48px; border: 1px solid var(--verified-rule); padding: 2px; background: var(--paper); border-radius: 3px; flex-shrink: 0;" />
                 <div style="flex: 1;">
                   <strong>Signed By:</strong> ${FIRM_DETAILS.name}<br/>
                   <strong>GSTIN:</strong> ${FIRM_DETAILS.gstin || ''}<br/>
-                  <span style="color: #15803d; font-weight: bold;"> Certified under Sec 5 IT Act 2000.</span>
+                  <span style="color: var(--verified); font-weight: bold;"> Certified under Sec 5 IT Act 2000.</span>
                 </div>
               </div>
             ` : `
@@ -313,17 +313,10 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
     </div>
 `;
 
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Quotation ${invoice.quotationNo || 'Draft'}</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+  const html = buildPrintDocument({
+    title: `Quotation ${invoice.quotationNo || 'Draft'}`,
+    css: `
     body {
-      font-family: Arial, sans-serif;
-      color: #000;
-      background: #fff;
       width: 210mm;
       margin: 0 auto;
     }
@@ -338,34 +331,15 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
       @page { size: A4 portrait; margin: 0; }
       .copy-page { page-break-after: always; padding: 10mm; height: 297mm; }
     }
-  </style>
-</head>
-<body>
+    `,
+    body: `
   ${makeCopy('Original')}
   ${makeCopy('Duplicate')}
-  <script>
-    Promise.all(
-      Array.from(document.images).map(img => {
-        if (img.complete) return Promise.resolve();
-        return new Promise(resolve => {
-          img.onload = resolve;
-          img.onerror = resolve;
-        });
-      })
-    ).then(() => {
-      setTimeout(() => {
-        window.print();
-      }, 250);
-    });
-  </script>
-</body>
-</html>`;
+    `
+  });
 
-  const win = printWindow || window.open('', '_blank', 'width=800,height=900');
-  if (win) {
-    win.document.write(withPrintContentSecurityPolicy(html));
-    win.document.close();
-  }
+  if (printWindow) renderPrintDocument(printWindow, html);
+  else openPrintDocument(html);
 };
 
 export const numberToWords = (num: number): string => {

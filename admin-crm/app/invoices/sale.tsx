@@ -217,7 +217,7 @@ export default function SaleInvoicesScreen() {
     {
       key: 'date',
       title: 'Date',
-      width: 120,
+      width: 130,
       hideOnMobile: true,
       render: (item) => (
         <DetailText>{formatDate(item.date)}</DetailText>
@@ -226,7 +226,7 @@ export default function SaleInvoicesScreen() {
     {
       key: 'amount',
       title: 'Amount',
-      width: 120,
+      width: 140,
       render: (item) => (
         <Money value={item.amount} style={[detail.cellText, { ...Semibold }]} />
       )
@@ -249,7 +249,7 @@ export default function SaleInvoicesScreen() {
       render: (item) => {
         const overdueInfo = getOverdueText(item, customers, colors);
         return (
-          <Text style={[styles.bodySmSemibold, { color: overdueInfo.color }]}>
+          <Text style={[styles.bodySemibold, { color: overdueInfo.color }]}>
             {overdueInfo.text}
           </Text>
         );

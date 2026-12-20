@@ -2,6 +2,8 @@ import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type {
   Campaign,
+  CommissionPolicy,
+  CommissionPolicyInput,
   Doctor,
   DoctorApprovalRequest,
   DoctorEvent,
@@ -354,6 +356,41 @@ export async function deleteCampaign(this: ApiClient, id: string): Promise<void>
   await this.request(`${API_BASE}/campaigns/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`campaign-delete-${id}`) } });
 }
 
+// ─── Commission policies (maker-checker) ───
+// A policy version is proposed by one operator and only becomes payable when a different
+// operator approves it, so the client never needs to send an approver identity.
+export async function getCommissionPolicies(this: ApiClient): Promise<CommissionPolicy[]> {
+  const res = await this.request(`${API_BASE}/mr-incentives/commission-policies`);
+  const body = await res.json();
+  return Array.isArray(body) ? body : (body.policies || []);
+}
+
+export async function createCommissionPolicy(this: ApiClient, data: CommissionPolicyInput): Promise<{ policy: CommissionPolicy; message: string }> {
+  const res = await this.request(`${API_BASE}/mr-incentives/commission-policies`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createMutationKey('commission-policy-create') },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+export async function approveCommissionPolicy(this: ApiClient, id: string): Promise<{ policy: CommissionPolicy; message: string }> {
+  const res = await this.request(`${API_BASE}/mr-incentives/commission-policies/${encodeURIComponent(id)}/approve`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createMutationKey(`commission-policy-approve-${id}`) },
+  });
+  return res.json();
+}
+
+export async function rejectCommissionPolicy(this: ApiClient, id: string, reason: string): Promise<{ policy: CommissionPolicy; message: string }> {
+  const res = await this.request(`${API_BASE}/mr-incentives/commission-policies/${encodeURIComponent(id)}/reject`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createMutationKey(`commission-policy-reject-${id}`) },
+    body: JSON.stringify({ reason }),
+  });
+  return res.json();
+}
+
 declare module '../client' {
   interface ApiClient {
     getDoctors(search?: string, category?: string, assignedMrId?: string, page?: number, limit?: number): Promise<DoctorListResult>;
@@ -374,6 +411,10 @@ declare module '../client' {
     getMrSampleStock(mrId: string): Promise<MrSampleStock[]>;
     issueMrSampleStock(mrId: string, items: { productId: string; qty: number }[]): Promise<MrSampleIssueResult>;
     getMrSalesPerformance(mrId: string): Promise<MrSalesPerformance>;
+    getCommissionPolicies(): Promise<CommissionPolicy[]>;
+    createCommissionPolicy(data: CommissionPolicyInput): Promise<{ policy: CommissionPolicy; message: string }>;
+    approveCommissionPolicy(id: string): Promise<{ policy: CommissionPolicy; message: string }>;
+    rejectCommissionPolicy(id: string, reason: string): Promise<{ policy: CommissionPolicy; message: string }>;
     transferMedicalRep(mrId: string, data: { territory?: string; territories?: string[]; reportingTo?: string | null; reason: string; doctorAssignments?: Array<{ doctorId: string; action: 'retain' | 'assign' | 'unassign'; targetMrId?: string }> }): Promise<MrTransferResult>;
     getMRs(search?: string, active?: string, page?: number, limit?: number): Promise<MedicalRepresentative[] | { items: MedicalRepresentative[]; total: number; page: number; limit: number; totalPages: number }>;
     createMR(data: Partial<MedicalRepresentative>): Promise<MedicalRepresentative>;
@@ -431,6 +472,10 @@ export const fieldforceMethods = {
   getMrSampleStock,
   issueMrSampleStock,
   getMrSalesPerformance,
+  getCommissionPolicies,
+  createCommissionPolicy,
+  approveCommissionPolicy,
+  rejectCommissionPolicy,
   transferMedicalRep,
   getMRs,
   createMR,

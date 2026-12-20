@@ -9,6 +9,7 @@ import { usePermission } from '../utils/permissions';
 import { useAuth } from '../utils/auth';
 import { LightColors, Spacing, Radius, Typography, ControlHeight, Medium, Semibold } from '../constants/theme';
 import { APP_NAV_GROUPS } from '../constants/routes';
+import { StatusPill } from './WorkspacePrimitives';
 import { isRouteAllowedForProfile } from '../utils/workspaceProfile';
 import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { parseManufacturingTab } from '../constants/manufacturingTabs';
@@ -43,7 +44,7 @@ const NAV_GROUPS = APP_NAV_GROUPS.map(group => ({
 // Section headings rather than more pages: the rail stays one row per workspace,
 // and the headings give the column a rhythm instead of a long run of identical rows.
 const NAV_SECTIONS: { label: string; keys: string[] }[] = [
-  { label: 'Operations', keys: ['approvals', 'sales', 'field', 'inventory', 'purchasing'] },
+  { label: 'Operations', keys: ['tasks', 'approvals', 'sales', 'field', 'inventory', 'purchasing'] },
   { label: 'Analysis', keys: ['finance', 'insights'] },
   { label: 'Account', keys: ['settings'] },
 ];
@@ -168,7 +169,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     userTextBlock: { flex: 1, minWidth: 0 },
     statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, width: '100%' },
     scrollContent: {
-      paddingTop: 10,
+      paddingTop: Spacing.sm,
       paddingBottom: Spacing.sm,
       flexGrow: 1,
     },
@@ -177,7 +178,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       minHeight: ControlHeight.buttonMd,
-      paddingVertical: 10,
+      paddingVertical: Spacing.sm,
       paddingHorizontal: Spacing.sm,
       marginHorizontal: Spacing.xs,
       borderRadius: Radius.md,
@@ -189,7 +190,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       backgroundColor: colors.bg.card,
       borderColor: colors.border,
     },
-    dashboardText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginLeft: 10 },
+    dashboardText: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginLeft: Spacing.sm },
     dashboardTextActive: {
       color: colors.text.primary,
       ...Semibold,
@@ -203,8 +204,8 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       minHeight: ControlHeight.buttonMd,
-      paddingVertical: 9,
-      paddingHorizontal: 10,
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.sm,
       marginBottom: 2,
       borderRadius: Radius.md,
       position: 'relative',
@@ -218,7 +219,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       backgroundColor: colors.bg.card,
       borderColor: colors.border,
     },
- navItemText: { ...Typography.bodySm, color: colors.text.secondary, marginLeft: 10, flex: 1, flexShrink: 1 },
+ navItemText: { ...Typography.body, color: colors.text.secondary, marginLeft: Spacing.sm, flex: 1, flexShrink: 1 },
     navItemTextActive: {
       color: colors.text.primary,
       ...Semibold,
@@ -248,33 +249,24 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       justifyContent: 'center',
       backgroundColor: 'transparent',
     },
-    statusBadge: {
+    footerTile: {
       flex: 1.5,
       height: 40,
-      flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      borderWidth: 0,
-      paddingHorizontal: 6,
-      borderRadius: Radius.sm,
     },
-    dot: {
-      width: 6,
-      height: 6,
-      borderRadius: Radius.sm,
-    },
-    badgeText: { ...Typography.caption, marginLeft: 6 },
+    footerPill: { alignSelf: 'center' },
     section: { marginTop: 6 },
     sectionLabel: {
       ...Typography.caption,
       color: colors.text.muted,
       textTransform: 'uppercase',
       letterSpacing: 0.7,
-      marginTop: 14,
+      marginTop: Spacing.md,
       marginBottom: Spacing.xs,
-      marginLeft: 14,
+      marginLeft: Spacing.md,
     },
-    quickBlock: { marginTop: 'auto', paddingTop: 10 },
+    quickBlock: { marginTop: 'auto', paddingTop: Spacing.sm },
     quickRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -283,18 +275,18 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       alignSelf: 'stretch',
       width: '100%',
       minHeight: 40,
-      paddingHorizontal: 10,
+      paddingHorizontal: Spacing.sm,
       marginHorizontal: Spacing.xs,
       borderRadius: Radius.md,
     },
- quickRowText: { ...Typography.bodySm, color: colors.text.secondary, marginLeft: 10 },
+ quickRowText: { ...Typography.body, color: colors.text.secondary, marginLeft: Spacing.sm },
     userRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 10,
+      gap: Spacing.sm,
       paddingHorizontal: 2,
       paddingBottom: 12,
-      marginBottom: 10,
+      marginBottom: Spacing.sm,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
@@ -309,7 +301,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       borderColor: colors.border,
     },
     userInitials: { ...Typography.caption, color: colors.primary },
-    userName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+    userName: { ...Typography.body, ...Semibold, color: colors.text.primary },
     userRole: { ...Typography.caption, ...Medium, color: colors.text.muted, letterSpacing: 0.6, marginTop: 1 },
   });
 
@@ -448,11 +440,8 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
         ) : null}
         <View style={styles.statusRow}>
           {/* 1. Connection status */}
-          <View style={[styles.statusBadge, { backgroundColor: isOnline ? colors.successLight : colors.warningLight, borderColor: isOnline ? colors.success : colors.warning }]}>
-            <View style={[styles.dot, { backgroundColor: isOnline ? colors.success : colors.warning }]} />
-            <Text style={[styles.badgeText, { color: isOnline ? colors.success : colors.warning }]}>
-              {isOnline ? 'Synced' : 'Local'}
-            </Text>
+          <View style={styles.footerTile}>
+            <StatusPill label={isOnline ? 'Synced' : 'Local'} tone={isOnline ? 'success' : 'warning'} style={styles.footerPill} />
           </View>
 
           {/* 2. Theme Toggle Icon */}

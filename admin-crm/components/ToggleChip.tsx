@@ -51,7 +51,7 @@ const createStyles = (colors: typeof LightColors) => ({
   onSuccess: { backgroundColor: colors.success, borderColor: colors.success },
   onPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
   off: { backgroundColor: colors.bg.secondary, borderColor: colors.border },
-  label: { ...Typography.bodySm, ...Semibold },
+  label: { ...Typography.body, ...Semibold },
   labelOn: { color: colors.onPrimary },
   labelOff: { color: colors.text.secondary },
 });

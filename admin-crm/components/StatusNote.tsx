@@ -26,5 +26,5 @@ export function StatusNote({ icon, text, style }: Props) {
 
 const styles = StyleSheet.create({
   note: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.xs },
-  text: { ...Typography.bodySm, flexShrink: 1 },
+  text: { ...Typography.body, flexShrink: 1 },
 });

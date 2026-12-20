@@ -9,7 +9,8 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createBmrReportStyles } from './bmrReportStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
 import { withAlpha } from '../../../constants/theme';
-import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../../utils/printHtmlSecurity';
+import { escapePrintHtml, getSafePrintImageUrl } from '../../../utils/printHtmlSecurity';
+import { buildPrintDocument, openPrintDocument } from '../../../utils/printTheme';
 import { rowKey } from '../../../utils/listKey';
 import type { BMRReport } from '../../../utils/api';
 
@@ -34,33 +35,31 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
       const header = bmrReport.organizationDetails;
       const manufacturingLineClearance = bmrReport.lineClearance.find((record) => record.phase === 'manufacturing' && record.cleared === true);
       const qrImageDataUrl = getSafePrintImageUrl(bmrReport.batchVerificationQr?.qrImageDataUrl);
-      const html = `
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <title>INTERNAL_BMR_${escapePrintHtml(bmrReport.batchNo)}</title>
-            <style>
-              body { font-family: 'Arial', sans-serif; padding: 20px; color: #111; font-size: 12px; }
-              .header { text-align: center; border-bottom: 2px solid #1b4d3e; padding-bottom: 10px; margin-bottom: 15px; }
-              .firm-title { font-size: 20px; font-weight: bold; color: #1b4d3e; margin: 0; }
-              .firm-subtitle { font-size: 11px; color: #555; margin-top: 3px; }
+      const html = buildPrintDocument({
+        title: `INTERNAL_BMR_${escapePrintHtml(bmrReport.batchNo)}`,
+        css: `
+
+              body { font-family: 'Arial', sans-serif; padding: 20px; color: var(--ink-soft); font-size: 12px; }
+              .header { text-align: center; border-bottom: 2px solid var(--brand); padding-bottom: 10px; margin-bottom: 15px; }
+              .firm-title { font-size: 20px; font-weight: bold; color: var(--brand); margin: 0; }
+              .firm-subtitle { font-size: 11px; color: var(--ink-subtle); margin-top: 3px; }
               .lic-badges { display: flex; justify-content: center; gap: 15px; margin-top: 8px; font-size: 11px; font-weight: bold; }
-              .lic-badge { background: #e8f5e9; border: 1px solid #2e7d32; color: #1b5e20; padding: 3px 8px; border-radius: 4px; }
-              .section-title { font-size: 13px; font-weight: bold; background: #f0f4f1; padding: 6px 10px; border-left: 4px solid #1b4d3e; margin-top: 15px; margin-bottom: 8px; }
+              .lic-badge { background: var(--brand-tint); border: 1px solid var(--brand-rule); color: var(--brand-ink); padding: 3px 8px; border-radius: 4px; }
+              .section-title { font-size: 13px; font-weight: bold; background: var(--brand-wash); padding: 6px 10px; border-left: 4px solid var(--brand); margin-top: 15px; margin-bottom: 8px; }
               table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
-              th, td { border: 1px solid #ccc; padding: 6px 8px; font-size: 11px; text-align: left; }
-              th { background: #f8f9fa; font-weight: bold; }
+              th, td { border: 1px solid var(--rule); padding: 6px 8px; font-size: 11px; text-align: left; }
+              th { background: var(--fill-soft); font-weight: bold; }
               .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
               .sig-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-top: 30px; text-align: center; }
-              .sig-box { border-top: 1px solid #333; padding-top: 6px; font-size: 11px; font-weight: bold; }
-              .badge-e1 { background: #ffebee; color: #c62828; border: 1px solid #ef5350; padding: 1px 4px; border-radius: 3px; font-size: 9px; font-weight: bold; }
-              .qr-label { display:flex; align-items:center; gap:16px; border:2px solid #1b4d3e; padding:12px; margin:18px 0; page-break-inside:avoid; }
+              .sig-box { border-top: 1px solid var(--ink-muted); padding-top: 6px; font-size: 11px; font-weight: bold; }
+              .badge-e1 { background: var(--danger-tint); color: var(--danger-ink); border: 1px solid var(--danger-rule); padding: 1px 4px; border-radius: 3px; font-size: 9px; font-weight: bold; }
+              .qr-label { display:flex; align-items:center; gap:16px; border:2px solid var(--brand); padding:12px; margin:18px 0; page-break-inside:avoid; }
               .qr-label img { width:120px; height:120px; object-fit:contain; }
-              .qr-title { font-size:14px; font-weight:bold; color:#1b4d3e; margin-bottom:6px; }
-              .qr-caption { font-size:10px; color:#555; }
-            </style>
-          </head>
-          <body>
+              .qr-title { font-size:14px; font-weight:bold; color:var(--brand); margin-bottom:6px; }
+              .qr-caption { font-size:10px; color:var(--ink-subtle); }
+            
+        `,
+        body: `
             <div class="header">
               <h1 class="firm-title">${escapePrintHtml(header?.firmName || FIRM_DETAILS.name)}</h1>
               <div class="firm-subtitle">${escapePrintHtml(header?.firmAddress || FIRM_DETAILS.address)}</div>
@@ -69,8 +68,8 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 <span class="lic-badge">AYUSH GMP Cert: ${escapePrintHtml(header?.gmpCertificateNo || 'Not recorded')}</span>
                 <span class="lic-badge">Dosage Category: ${escapePrintHtml(bmrReport.productDetails.category || 'Not recorded')}</span>
               </div>
-              <h3 style="margin-top:12px; margin-bottom:0; letter-spacing:1px; color:#333;">INTERNAL BATCH MANUFACTURING RECORD (BMR)</h3>
-              <div style="font-size:10px; color:#666;">Internal record only — confirm applicable licence and Schedule T requirements with authorised QA.</div>
+              <h3 style="margin-top:12px; margin-bottom:0; letter-spacing:1px; color:var(--ink-muted);">INTERNAL BATCH MANUFACTURING RECORD (BMR)</h3>
+              <div style="font-size:10px; color:var(--ink-faint);">Internal record only — confirm applicable licence and Schedule T requirements with authorised QA.</div>
             </div>
 
             <div class="section-title">I. BATCH IDENTIFICATION & REGULATORY METADATA</div>
@@ -174,27 +173,23 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             <div class="sig-grid">
               <div class="sig-box">
                 <div>Manufacturing Chemist</div>
-                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${escapePrintHtml(bmrReport.bmrApproval.name || 'Not recorded')}</div>
+                <div style="font-size:10px; font-weight:normal; color:var(--ink-subtle); margin-top:4px;">${escapePrintHtml(bmrReport.bmrApproval.name || 'Not recorded')}</div>
               </div>
               <div class="sig-box">
                 <div>Analytical Chemist (QC)</div>
-                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${escapePrintHtml(bmrReport.qcPassedBy || 'Not recorded')}</div>
+                <div style="font-size:10px; font-weight:normal; color:var(--ink-subtle); margin-top:4px;">${escapePrintHtml(bmrReport.qcPassedBy || 'Not recorded')}</div>
               </div>
               <div class="sig-box">
                 <div>Quality Assurance (QA Releaser)</div>
-                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${escapePrintHtml(bmrReport.independentQaRelease?.name || 'Not recorded')}</div>
+                <div style="font-size:10px; font-weight:normal; color:var(--ink-subtle); margin-top:4px;">${escapePrintHtml(bmrReport.independentQaRelease?.name || 'Not recorded')}</div>
               </div>
             </div>
-            <script>window.onload = function() { window.print(); };</script>
-          </body>
-          </html>
-      `;
+
+        `
+      });
+
       if (Platform.OS === 'web') {
-        const printWindow = window.open('', '_blank');
-        if (printWindow) {
-          printWindow.document.write(withPrintContentSecurityPolicy(html));
-          printWindow.document.close();
-        }
+        openPrintDocument(html);
       } else {
         Print.printAsync({ html }).catch(() => onPrint());
       }
@@ -294,7 +289,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                     <Text style={bmrStyles.bodyStrongAccent}>BATCH MEDICINE VERIFICATION LABEL</Text>
                     <Text style={bmrStyles.captionPrimary}>Batch No: {bmrReport.batchNo}</Text>
                     <Text style={bmrStyles.captionSecondary}>Scan to verify medicine identity, manufacturing/expiry dates and current release status.</Text>
-                    <Text style={bmrStyles.eyebrowMuted}>Recorded scans: {bmrReport.batchVerificationQr.scanCount || 0}</Text>
+                    <Text style={bmrStyles.captionMuted}>Recorded scans: {bmrReport.batchVerificationQr.scanCount || 0}</Text>
                   </View>
                 </>
               ) : (
@@ -344,7 +339,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                         {ing.pharmacopoeialStandard || 'API'}
                       </Text>
                       {ing.monographRef ? (
-                        <Text style={bmrStyles.eyebrowMuted}>{ing.monographRef}</Text>
+                        <Text style={bmrStyles.captionMuted}>{ing.monographRef}</Text>
                       ) : null}
                     </View>
                   </View>

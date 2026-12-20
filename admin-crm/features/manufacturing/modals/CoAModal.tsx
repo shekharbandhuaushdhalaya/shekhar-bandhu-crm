@@ -8,7 +8,7 @@ import { View, Platform } from 'react-native';
 import { useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
-import { withPrintContentSecurityPolicy } from '../../../utils/printHtmlSecurity';
+import { buildPrintDocument, openPrintDocument } from '../../../utils/printTheme';
 import type { CertificateOfAnalysis } from '../../../utils/api';
 import { measured, verdict, verdictClass, resultCell, overallVerdict } from '../coaResults';
 
@@ -54,35 +54,29 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
 
   const handlePrintPdf = () => {
     if (Platform.OS === 'web' && coaData) {
-      const printWindow = window.open('', '_blank');
-      if (printWindow) {
-        printWindow.document.write(withPrintContentSecurityPolicy(`
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <title>CoA_${coaData.batchNo}_AYUSH_GMP</title>
-            <style>
-              body { font-family: 'Arial', sans-serif; padding: 25px; color: #111; font-size: 11px; }
-              .header { text-align: center; border-bottom: 2px solid #1b4d3e; padding-bottom: 10px; margin-bottom: 15px; }
-              .firm-title { font-size: 20px; font-weight: bold; color: #1b4d3e; margin: 0; }
-              .firm-subtitle { font-size: 11px; color: #555; margin-top: 3px; }
+      const html = buildPrintDocument({
+        title: `CoA_${coaData.batchNo}_AYUSH_GMP`,
+        css: `
+              body { font-family: 'Arial', sans-serif; padding: 25px; color: var(--ink-soft); font-size: 11px; }
+              .header { text-align: center; border-bottom: 2px solid var(--brand); padding-bottom: 10px; margin-bottom: 15px; }
+              .firm-title { font-size: 20px; font-weight: bold; color: var(--brand); margin: 0; }
+              .firm-subtitle { font-size: 11px; color: var(--ink-subtle); margin-top: 3px; }
               .lic-badges { display: flex; justify-content: center; gap: 15px; margin-top: 8px; font-size: 10.5px; font-weight: bold; }
-              .lic-badge { background: #e8f5e9; border: 1px solid #2e7d32; color: #1b5e20; padding: 3px 8px; border-radius: 4px; }
-              .section-title { font-size: 12px; font-weight: bold; background: #f0f4f1; padding: 5px 8px; border-left: 4px solid #1b4d3e; margin-top: 14px; margin-bottom: 6px; }
+              .lic-badge { background: var(--brand-tint); border: 1px solid var(--brand-rule); color: var(--brand-ink); padding: 3px 8px; border-radius: 4px; }
+              .section-title { font-size: 12px; font-weight: bold; background: var(--brand-wash); padding: 5px 8px; border-left: 4px solid var(--brand); margin-top: 14px; margin-bottom: 6px; }
               table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-              th, td { border: 1px solid #ccc; padding: 5px 8px; font-size: 10.5px; text-align: left; }
-              th { background: #f8f9fa; font-weight: bold; }
+              th, td { border: 1px solid var(--rule); padding: 5px 8px; font-size: 10.5px; text-align: left; }
+              th { background: var(--fill-soft); font-weight: bold; }
               .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-              .verdict-box { text-align: center; padding: 10px; border: 2px solid #2e7d32; background: #e8f5e9; color: #1b5e20; font-size: 14px; font-weight: bold; margin-top: 15px; border-radius: 6px; }
+              .verdict-box { text-align: center; padding: 10px; border: 2px solid var(--brand-rule); background: var(--brand-tint); color: var(--brand-ink); font-size: 14px; font-weight: bold; margin-top: 15px; border-radius: 6px; }
               .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 35px; text-align: center; }
-              .sig-box { border-top: 1px solid #333; padding-top: 6px; font-size: 11px; font-weight: bold; }
-              .draft-banner { border: 2px solid #c62828; color: #c62828; font-weight: bold; text-align: center; padding: 6px; margin-bottom: 12px; letter-spacing: 0.5px; }
-              .verdict-pass { color: #2e7d32; font-weight: bold; }
-              .verdict-fail { color: #c62828; font-weight: bold; }
-              .verdict-pending { color: #6b6b6b; font-weight: bold; }
-            </style>
-          </head>
-          <body>
+              .sig-box { border-top: 1px solid var(--ink-muted); padding-top: 6px; font-size: 11px; font-weight: bold; }
+              .draft-banner { border: 2px solid var(--danger-ink); color: var(--danger-ink); font-weight: bold; text-align: center; padding: 6px; margin-bottom: 12px; letter-spacing: 0.5px; }
+              .verdict-pass { color: var(--brand-rule); font-weight: bold; }
+              .verdict-fail { color: var(--danger-ink); font-weight: bold; }
+              .verdict-pending { color: var(--ink-faint); font-weight: bold; }
+        `,
+        body: `
             ${coaData.officialCertificate ? '' : '<div class="draft-banner">DRAFT — INTERNAL QC RESULT. NOT AN OFFICIAL CERTIFICATE OF ANALYSIS.</div>'}
             <div class="header">
               <h1 class="firm-title">${FIRM_DETAILS.name}</h1>
@@ -92,8 +86,8 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                 <span class="lic-badge">AYUSH GMP Cert: ${coaData.gmpCertificateNo || FIRM_DETAILS.gmpCertificateNo}</span>
                 <span class="lic-badge">Pharmacopoeial Standard: ${coaData.pharmacopoeialStandard || 'API'}</span>
               </div>
-              <h3 style="margin-top:12px; margin-bottom:0; letter-spacing:1px; color:#333;">CERTIFICATE OF ANALYSIS (CoA)</h3>
-              <div style="font-size:10px; color:#666;">AYUSH GMP Quality Control Laboratory Compliance Certificate</div>
+              <h3 style="margin-top:12px; margin-bottom:0; letter-spacing:1px; color:var(--ink-muted);">CERTIFICATE OF ANALYSIS (CoA)</h3>
+              <div style="font-size:10px; color:var(--ink-faint);">AYUSH GMP Quality Control Laboratory Compliance Certificate</div>
             </div>
 
             <div class="section-title">SAMPLE & BATCH IDENTIFICATION</div>
@@ -151,19 +145,17 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
             <div class="sig-grid">
               <div class="sig-box">
                 <div>Analytical Chemist (QC Analyst)</div>
-                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${coaData.testedBy || '—'}</div>
+                <div style="font-size:10px; font-weight:normal; color:var(--ink-subtle); margin-top:4px;">${coaData.testedBy || '—'}</div>
               </div>
               <div class="sig-box">
                 <div>Quality Assurance Manager (QA Head)</div>
-                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${coaData.approvedBy || '—'}</div>
+                <div style="font-size:10px; font-weight:normal; color:var(--ink-subtle); margin-top:4px;">${coaData.approvedBy || '—'}</div>
               </div>
             </div>
-            <script>window.onload = function() { window.print(); };</script>
-          </body>
-          </html>
-        `));
-        printWindow.document.close();
-      }
+        `
+      });
+
+      openPrintDocument(html);
     }
   };
 

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { RULES, measure, BASELINE } = require('../scripts/ui-conformance.cjs');
+const { RULES, measure, BASELINE, SOURCE_ROOTS, PRIMITIVE_ALLOWANCE } = require('../scripts/ui-conformance.cjs');
 
 const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
 const current = measure();
@@ -27,6 +27,25 @@ test('the baseline only ever shrinks: remove fixed entries with `node scripts/ui
     }
   }
   assert.deepEqual(stale, [], `Fixed violations still in the baseline, run: node scripts/ui-conformance.cjs --update\n${stale.join('\n')}`);
+});
+
+test('the scan covers the shared components, not just the screens', () => {
+  // The components tree was outside the scan until the component pass, so "all rules at zero"
+  // said nothing about the surfaces every screen inherits.
+  const roots = SOURCE_ROOTS.map(dir => path.basename(dir));
+  for (const dir of ['app', 'features', 'screens', 'components']) {
+    assert.ok(roots.includes(dir), `ui-conformance should scan ${dir}/`);
+  }
+});
+
+test('a primitive allowance names a rule that exists and a file that is real', () => {
+  for (const [rule, files] of Object.entries(PRIMITIVE_ALLOWANCE)) {
+    assert.ok(RULES[rule], `unknown rule in PRIMITIVE_ALLOWANCE: ${rule}`);
+    for (const [file, count] of Object.entries(files)) {
+      assert.ok(fs.existsSync(path.join(__dirname, '..', file)), `${rule} allows a missing file: ${file}`);
+      assert.ok(count > 0, `${rule} allows zero of ${file}, so the entry is dead`);
+    }
+  }
 });
 
 test('table-without-empty-state flags a list that can render nothing', () => {

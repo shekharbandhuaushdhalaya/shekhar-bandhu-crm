@@ -1,0 +1,92 @@
+const express = require('express');
+const { z } = require('zod');
+const { validate } = require('../../middleware/validate');
+const { authorize } = require('../../middleware/authorize');
+const idempotency = require('../../middleware/idempotency');
+const consentService = require('../../services/consentService');
+const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
+const { logAction } = require('../../utils/auditLogger');
+
+const PARTY_TYPES = ['Doctor', 'Customer'];
+
+const updateSchema = z.object({
+  marketingStatus: z.enum(['unknown', 'granted', 'withdrawn']).optional(),
+  serviceStatus: z.enum(['allowed', 'withdrawn']).optional(),
+  wordingVersion: z.string().max(60).optional(),
+  source: z.enum(['verbal', 'form', 'app', 'import', 'phone_call']).optional(),
+  notes: z.string().max(1000).optional(),
+}).strict().refine(
+  value => value.marketingStatus !== undefined || value.serviceStatus !== undefined,
+  { message: 'marketingStatus or serviceStatus is required' }
+);
+
+const router = express.Router();
+
+function partyFromParams(req, res) {
+  const { partyType, partyId } = req.params;
+  if (!PARTY_TYPES.includes(partyType)) {
+    res.status(400).json({ error: `partyType must be one of ${PARTY_TYPES.join(', ')}`, code: 'CONSENT_BAD_PARTY_TYPE' });
+    return null;
+  }
+  if (!/^[a-f0-9]{24}$/i.test(partyId)) {
+    res.status(400).json({ error: 'partyId must be an id', code: 'CONSENT_BAD_PARTY_ID' });
+    return null;
+  }
+  return { partyType, partyId };
+}
+
+// GET /api/consents/Doctor/:id — what we hold for this person, one row per channel.
+router.get('/:partyType/:partyId', authorize('consent:view'), async (req, res) => {
+  try {
+    const party = partyFromParams(req, res);
+    if (!party) return;
+    const rows = await consentService.listForParty(party);
+    res.json(rows);
+  } catch (err) {
+    sendInternalError(err, req, res);
+  }
+});
+
+// PUT /api/consents/Doctor/:id/:channel — record what the person said.
+// A withdrawal is the same write with a different value, so the two can never disagree.
+router.put('/:partyType/:partyId/:channel', authorize('consent:manage'), idempotency, validate(updateSchema), async (req, res) => {
+  try {
+    const party = partyFromParams(req, res);
+    if (!party) return;
+    const { channel } = req.params;
+    if (!consentService.CHANNELS.includes(channel)) {
+      return res.status(400).json({ error: `channel must be one of ${consentService.CHANNELS.join(', ')}`, code: 'CONSENT_BAD_CHANNEL' });
+    }
+
+    const record = await consentService.setStatus({
+      ...party,
+      channel,
+      marketingStatus: req.body.marketingStatus,
+      serviceStatus: req.body.serviceStatus,
+      wordingVersion: req.body.wordingVersion,
+      source: req.body.source,
+      notes: req.body.notes,
+      recordedBy: req.user?.id || req.user?._id || null,
+    });
+
+    const withdrawn = req.body.marketingStatus === 'withdrawn' || req.body.serviceStatus === 'withdrawn';
+    await logAction({
+      action: withdrawn ? 'CONSENT_WITHDRAWN' : 'CONSENT_RECORDED',
+      description: `${party.partyType} ${party.partyId} on ${channel}`,
+      details: {
+        marketingStatus: record.marketingStatus,
+        serviceStatus: record.serviceStatus,
+        wordingVersion: record.wordingVersion,
+        source: record.source,
+      },
+      req,
+    });
+
+    res.json(record);
+  } catch (err) {
+    respondWithError(res, err, req, { message: 'Unable to record the consent decision' });
+  }
+});
+
+module.exports = router;

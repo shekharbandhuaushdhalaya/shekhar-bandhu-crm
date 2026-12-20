@@ -31,7 +31,7 @@ export function WorkspaceBreadcrumbs({ items }: { items: { label: string; onPres
         <React.Fragment key={rowKey(item, index)}>
           {index > 0 && <Ionicons name="chevron-forward" size={14} color={colors.text.muted} style={styles.marginHorizontal6} />}
           <TouchableOpacity style={styles.minHeight44Center} onPress={item.onPress} disabled={!item.onPress} accessibilityRole={item.onPress ? 'link' : 'text'} accessibilityLabel={item.label}>
-            <Text style={{ ...Typography.bodySm, ...(item.onPress ? Medium : Semibold), color: item.onPress ? colors.text.secondary : colors.text.primary }}>
+            <Text style={[styles.crumbText, item.onPress ? styles.crumbTextLink : styles.crumbTextCurrent]}>
               {item.label}
             </Text>
           </TouchableOpacity>
@@ -124,11 +124,11 @@ export function WorkspaceTabBar({ children }: { children: ReactNode }) {
 
 export { FilterChip } from './FilterChip';
 
-export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress, quiet = false, flat = false, accessibilityLabel }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string; onPress?: () => void; quiet?: boolean; flat?: boolean; accessibilityLabel?: string }) {
+export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress, quiet = false, flat = false, accessibilityLabel }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'danger'; helper?: string; onPress?: () => void; quiet?: boolean; flat?: boolean; accessibilityLabel?: string }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const topStyle = [styles.metricTop, flat && styles.metricTopFlat];
-  const toneColor = tone === 'success' ? colors.success : tone === 'warning' ? colors.warning : tone === 'info' ? colors.info : tone === 'purple' ? colors.purple : tone === 'danger' ? colors.danger : colors.primary;
+  const toneColor = tone === 'success' ? colors.success : tone === 'warning' ? colors.warning : tone === 'info' ? colors.info : tone === 'danger' ? colors.danger : colors.primary;
   const content = (
     <>
       <View style={topStyle}>
@@ -249,25 +249,13 @@ export function StatusPill({ label, status, tone, color, style, textStyle, acces
   const styles = useStyles(createStyles);
   const resolvedTone = tone ?? (status ? getStatusTone(status) : 'neutral');
   const fg = color || StyleSheet.flatten(textStyle)?.color || (resolvedTone === 'neutral' ? colors.text.secondary : colors[resolvedTone]);
-  return <View accessible={!!accessibilityLabel} accessibilityRole="text" accessibilityLabel={accessibilityLabel} style={[styles.statusPill, style, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
-    <View style={{ width: 6, height: 6, borderRadius: Radius.sm, backgroundColor: fg }} />
+  return <View accessible={!!accessibilityLabel} accessibilityRole="text" accessibilityLabel={accessibilityLabel} style={[styles.statusPill, style]}>
+    <View style={[styles.statusDot, { backgroundColor: fg }]} />
     <Text style={[styles.statusText, { color: fg }]}>{label}</Text>
   </View>;
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.xxl, paddingBottom: Spacing.lg },
-  headerCopy: { flex: 1, maxWidth: 760 },
-  eyebrow: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: 5 },
-  title: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 5, maxWidth: 680 },
-  headerActions: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', justifyContent: 'flex-end' },
-  action: { minHeight: 44, paddingHorizontal: 14, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderWidth: 1 },
-  actionPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
-  actionSecondary: { backgroundColor: colors.bg.card, borderColor: colors.border },
-  actionText: { ...Typography.bodySm, ...Semibold },
-  actionTextPrimary: { color: colors.onPrimary },
-  actionTextSecondary: { color: colors.primary },
   // ScrollView defaults to flexGrow:1 on web when no `style` is given, which lets
   // this tab strip stretch to fill the container's remaining height (with its
   // short content then pinned to the bottom by `tabs.alignItems: 'flex-end'`
@@ -277,7 +265,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabs: { paddingHorizontal: Spacing.lg, paddingBottom: 0, gap: 6, minHeight: 44, alignItems: 'center' },
   tab: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary },
-  tabText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
+  tabText: { ...Typography.body, ...Semibold, color: colors.text.secondary },
   tabTextActive: { color: colors.text.primary, ...Semibold },
   tabBadge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
   tabBadgeActive: { backgroundColor: colors.primaryLight },
@@ -285,7 +273,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabBadgeTextActive: { color: colors.primary },
   metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, minHeight: 124, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: Spacing.lg, paddingHorizontal: Spacing.lg },
   metricTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Spacing.sm, minHeight: 28 },
-  metricLabel: { ...Typography.eyebrow, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
+  metricLabel: { ...Typography.caption, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
   metricIcon: { width: 28, height: 28, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   metricIconQuiet: { width: 24, height: 24 },
   metricValue: { ...Typography.metric, color: colors.text.primary, fontVariant: ['tabular-nums'] },
@@ -304,15 +292,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   emptyCompact: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.lg, paddingHorizontal: Spacing.lg },
   emptyCompactText: { ...Typography.caption, color: colors.text.muted, flex: 1 },
   emptyIcon: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary, marginBottom: Spacing.md },
-  emptyTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, textAlign: 'center' },
+  emptyTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, textAlign: 'center' },
   emptyMessage: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', maxWidth: 360, marginTop: Spacing.xs },
   stateCard: { margin: Spacing.xxl, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.xxl, alignItems: 'center', justifyContent: 'center', minHeight: 180 },
-  stateTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginTop: 10, textAlign: 'center' },
+  stateTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginTop: Spacing.sm, textAlign: 'center' },
   stateMessage: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center', maxWidth: 420 },
-  retryButton: { marginTop: 14, minHeight: 44, paddingHorizontal: 14, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  retryText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
-  statusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.pill, alignSelf: 'flex-start' },
+  statusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.pill, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1 },
+  statusDot: { width: 6, height: 6, borderRadius: Radius.sm },
   statusText: { ...Typography.caption },
+  crumbText: { ...Typography.body },
+  crumbTextLink: { ...Medium, color: colors.text.secondary },
+  crumbTextCurrent: { ...Semibold, color: colors.text.primary },
   breadcrumbTrail: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.lg },
   marginHorizontal6: { marginHorizontal: 6 },
     tabBar: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center', paddingHorizontal: Spacing.xxl, paddingTop: Spacing.md },

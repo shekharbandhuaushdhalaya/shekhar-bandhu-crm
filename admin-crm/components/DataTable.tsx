@@ -6,6 +6,7 @@ import { View, StyleSheet, FlatList, ScrollView, RefreshControl, ViewStyle, Text
 import { useTheme, useStyles } from '../utils/themeContext';
 import { NumericText, Radius, Spacing, Typography, LightColors } from '../constants/theme';
 import { TableSkeleton } from './TableSkeleton';
+import { TableHeader } from './TableHeader';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 export interface Column<T> {
@@ -18,6 +19,8 @@ export interface Column<T> {
   hideOnMobile?: boolean;
   /** Hidden below 1100px so a tablet keeps the columns that carry the decision. */
   priority?: 'primary' | 'secondary';
+  /** The header cell becomes the control that changes the order. */
+  sortable?: boolean;
 }
 
 interface DataTableProps<T> {
@@ -36,6 +39,9 @@ interface DataTableProps<T> {
   onRowPress?: (item: T) => void;
   rowStyle?: ViewStyle | ((item: T) => ViewStyle);
   headerStyle?: ViewStyle;
+  sortField?: string;
+  sortDirection?: 'asc' | 'desc';
+  onSort?: (key: string) => void;
   headerTextStyle?: TextStyle;
   containerStyle?: ViewStyle;
   
@@ -66,6 +72,9 @@ function DataTableInner<T>({
   rowStyle,
   headerStyle,
   headerTextStyle,
+  sortField,
+  sortDirection,
+  onSort,
   containerStyle,
   onLoadMore,
   isLoadingMore = false,
@@ -90,27 +99,12 @@ function DataTableInner<T>({
 
   const renderHeader = useCallback(() => {
     if (useCardLayout) return null;
-    return renderTableHeader ? (
-    <View style={styles.customHeader}>{renderTableHeader()}</View>
-  ) : (
-    <View style={[styles.headerRow, headerStyle]}>
-      {visibleColumns.map((col) => (
-        <View
-          key={col.key}
-          style={[
-            styles.cell,
-            col.flex ? { flex: col.flex } : { width: col.width },
-            col.align === 'center' ? { alignItems: 'center' } : col.align === 'right' ? { alignItems: 'flex-end' } : { alignItems: 'flex-start' },
-          ]}
-        >
-          <Text style={[styles.headerText, headerTextStyle]}>
-            {col.title}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-  }, [visibleColumns, styles, headerStyle, headerTextStyle, renderTableHeader, useCardLayout]);
+    if (renderTableHeader) return <View style={styles.customHeader}>{renderTableHeader()}</View>;
+    const headerColumns = visibleColumns.map(column => (column.sortable && onSort
+      ? { ...column, onPress: () => onSort(column.key), sortDirection: sortField === column.key ? sortDirection ?? null : null }
+      : column));
+    return <TableHeader columns={headerColumns} style={headerStyle} textStyle={headerTextStyle} />;
+  }, [visibleColumns, styles, headerStyle, headerTextStyle, renderTableHeader, useCardLayout, onSort, sortField, sortDirection]);
 
   const renderRow = useCallback(({ item, index }: { item: T; index: number }) => {
     if (renderTableRow && !useCardLayout) {
@@ -204,7 +198,7 @@ function DataTableInner<T>({
             {col.render ? (
               col.render(item)
             ) : (
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary, ...(col.align === 'right' ? NumericText : null) }} numberOfLines={1}>
+              <Text style={[styles.cellText, col.align === 'right' && styles.cellTextNumeric]} numberOfLines={1}>
                 {String((item as Record<string, unknown>)[col.key] ?? '')}
               </Text>
             )}
@@ -279,11 +273,12 @@ function DataTableInner<T>({
     <View style={[
       styles.container, 
       { backgroundColor: useCardLayout ? 'transparent' : colors.bg.card, borderColor: 'transparent' },
-      embedded && { flex: 0, minHeight: data.length === 0 ? 240 : undefined }, 
+      // `flex: 0` is `flex-basis: 0` on web, which collapses an embedded table to nothing.
+      embedded && { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' as const, minHeight: data.length === 0 ? 240 : undefined }, 
       containerStyle
     ]}>
       {useCardLayout ? listComponent : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={true} style={[styles.scroll, embedded && styles.scrollEmbedded]} contentContainerStyle={styles.scrollContent}>
           <View style={[styles.minWidthFill, { minWidth }]}>
             {listComponent}
           </View>
@@ -305,17 +300,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     overflow: 'hidden' as const,
   },
   customHeader: { backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border },
-  headerRow: {
-    flexDirection: 'row',
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-    borderBottomWidth: 1,
-    backgroundColor: colors.bg.primary,
-    borderBottomColor: colors.border,
-  },
-  // Column titles are labels, not data: uppercase at caption size, muted, with enough
-  // tracking to separate the words. The rows below carry the ink.
-  headerText: { ...Typography.caption, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
   row: {
     flexDirection: 'row',
     minHeight: 44,
@@ -324,37 +308,24 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
   },
   compactRow: { paddingVertical: Spacing.xs },
+  cellText: { ...Typography.body, color: colors.text.primary },
+  cellTextNumeric: NumericText,
   cell: {
     paddingHorizontal: Spacing.sm,
     justifyContent: 'center',
   },
   cardBody: { padding: Spacing.md, gap: Spacing.md },
-  cardValue: { ...Typography.bodySm, color: colors.text.primary, textAlign: 'right' },
+  cardValue: { ...Typography.body, color: colors.text.primary, textAlign: 'right' },
   cardField: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md },
  cardLabel: { ...Typography.caption, color: colors.text.muted, flexShrink: 1 },
  cardLabelHidden: { ...Typography.caption, color: 'transparent', flexShrink: 1 },
   cardValueCell: { flex: 2, alignItems: 'flex-end' },
   footer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
-  footerText: { ...Typography.bodySm, color: colors.text.secondary },
+  footerText: { ...Typography.body, color: colors.text.secondary },
   scroll: { flex: 1 },
+  // Embedded means the parent scrolls, so this scroller takes its content height. A flex of 1
+  // against an auto-height parent collapses to nothing, which is an empty table on web.
+  scrollEmbedded: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   scrollContent: { minWidth: '100%' },
   minWidthFill: { flex: 1 },
-  paginationContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
-    borderTopWidth: 1,
-  },
-  pageBtn: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.sm,
-    borderWidth: 1,
-  },
 });
