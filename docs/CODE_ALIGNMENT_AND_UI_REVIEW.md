@@ -3580,3 +3580,74 @@ its meta; the panel and dialog titles come from their primitives. No new type si
   that resolves under `tsc` but not under Metro.
 - `tsc` clean · ESLint clean · client suite green (423) · `api-contract` 360 calls, 0 unmatched ·
   `openapi:check` current.
+
+## W66 — the rest of the list: three more rows, one menu, and a rule for text
+
+W65 ended with a list of what was still misaligned. Two of its items did not survive being measured, three
+were fixed, and one became a rule.
+
+### The list, corrected
+
+The W65 note said "`raw <Text>` 2036 vs `AppText` 185" and "~242 pressables with no `accessibilityLabel`".
+Both counts came from grepping every `<Text` and every pressable. Most files import `AppText as Text`, so
+their `<Text` is already `AppText`, and a pressable that wraps visible text is named by that text — a
+screen reader reads the child. Measured properly, the real population was **29 raw `<Text>` in five files**
+and no systematic accessibility gap: the only unnamed controls are icon-only, which `unlabelled-icon-control`
+already counts at zero.
+
+### Three more rows
+
+| Where | Was | Now |
+|---|---|---|
+| `screens/integrated/RouteScreen_doctors.tsx` | `doctorStyles.listRow` + `listRowHeader`, inside a transparent `sectionCard` | `Panel` + `ListRow` |
+| `features/medicalreps/tabs/MrListTab.tsx` | `medicalRepStyles.listRowHeader`, a stack with its own divider | `ListRow` with the chip group as `children` |
+| `components/dashboard/DashboardOverviewWidgets.tsx` | `listRow` + `rowDivider`, twice | `ListRow` |
+
+The doctors row carried a "Correct & resubmit" button under the text. It is now the row's own press, offered
+only when the nomination was returned, with the chevron and a hint that says what it opens. The transfer row
+in the MR dialog needed the chip group *inside* the row, which is what `children` are for: they render under
+the head, and only an `expandable` row hides them until the chevron is tapped.
+
+`hand-row-divider` was counting `StyleSheet.hairlineWidth` only, and the rows it missed drew `1`. A hairline
+and a one-pixel rule are the same divider to the eye, so the rule counts both now, and the names that mean
+something else — `header`, `head`, `track`, `bar` — joined the exemption list.
+
+### The batch card's five buttons
+
+A released batch card in `features/manufacturing/components/BatchProductionsTab.tsx` showed five outline
+buttons of equal weight — lifecycle cockpit, BMR report, AYUSH CoA, stock trace, upload document — beside the
+one action its state called for. The four reports and documents are now a `RowActionMenu` named for the
+batch, each with the one line that says what it produces. The two `HelpTooltip` paragraphs explaining the
+BMR and the CoA became those lines: the explanation is where the action is, not behind an icon next to it.
+
+### `raw-text`
+
+Every text node now goes through `AppText`, which is not a style wrapper: it resolves the bundled face,
+clamps a weight request to the 500/600/700 faces that ship, and adds the Noto fallback for Devanagari on
+web. A React Native `Text` does none of that, and the five files that still used one were the shared
+primitives — `FormField`, `ResponsiveSelect`, `HelpTooltip`, `InfiniteScrollList` — plus the pack
+serialisation screen, so the drift was inherited by every screen that used them. `raw-text` fails the suite
+on a `<Text>` in a file that never imported `AppText`.
+
+### What measurement dissolved
+
+- **Nested card surfaces.** No file nests a `Panel` in a `Panel`. `mr-my-day`, `inventory-reconciliation` and
+  the manufacturing analytics tab stack sibling panels in one scroll, which is a report, not a card in a
+  card. Nothing to change.
+- **Radius compositions.** One file draws a bordered surface inside a `Panel` (`selectorRow` in
+  `app/mr-my-day/index.tsx`, a select control). The radius scale is used everywhere else.
+
+### What remains
+
+- **Seventeen divider rows** across twelve sheets, recorded in `tests/ui-conformance-baseline.json`. Each is
+  a row plus its consumer, so they go as the screen above them is touched; the count may only fall.
+- **`AppModal` form dialogs.** Eighty-seven `AppModal` call sites against twenty-three `ModalFormDialog`
+  ones. Not all of the former are forms — `RowActionMenu`, detail sheets and print previews legitimately sit
+  on `AppModal` — but the dialogs that hand-build a field stack are per-screen work, not a rule.
+
+### Checks
+
+- `tsc` clean · ESLint clean · conformance 0 new (61 rules; `hand-row-divider` 17 baselined, `raw-text` 0) ·
+  client suite 423/423 · `api-contract` 360 calls, 0 unmatched · `openapi:check` current.
+- `raw-text` was verified against the pre-change file: it counts 15 on `app/pack-serialisation/index.tsx` at
+  the previous commit and 0 now.

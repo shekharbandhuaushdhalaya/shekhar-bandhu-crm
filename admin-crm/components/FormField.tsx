@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
-import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { AppText as Text } from './AppText';
 import { useTheme } from '../utils/themeContext';
 import { Typography, Spacing, Semibold } from '../constants/theme';
 import { HelpTooltip } from './HelpTooltip';

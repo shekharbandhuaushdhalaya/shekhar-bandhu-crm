@@ -157,9 +157,11 @@ Never invent a fifth style, and never show several toasts for one action.
   draw. It fixes the row's height, the divider and the two text roles (`body`, `caption`), so a register
   cannot drift from the row next to it. A row that carries two or three secondary verbs puts them in a
   `RowActionMenu` and keeps one visible action. `hand-row-divider` fails the build on a local style that
-  draws its own hairline under a row-shaped name; a definition list that declares `minHeight`, or a card,
-  header or chip, is not a list row and keeps its own divider. `ListSkeleton` is the matching loading
-  state, so a list keeps its height while it loads.
+  draws its own divider under a row-shaped name, hairline or one pixel; a definition list that declares
+  `minHeight`, or a card, header, chip, track or bar, is not a list row and keeps its own divider.
+  `ListSkeleton` is the matching loading state, so a list keeps its height while it loads. `children` are
+  the content under the head: they always show, unless the row is `expandable`, where they wait for the
+  chevron.
 - Tables: `DetailRow` / `DetailHeaderCell` / `DetailCell` / `DetailText` for a fixed set of columns, and
   `DataTable` when the list scrolls, pages or needs a mobile card. A summary table of six rows inside a
   `Panel` uses the detail primitives directly; the panel supplies the card, the row supplies the rule.
@@ -176,12 +178,20 @@ Never invent a fifth style, and never show several toasts for one action.
   never reaches it.
   White text on a primary fill is not a literal: use `colors.onPrimary` (white in the light palette, dark ink
   in the dark palette). Exempt: third-party brand colours and print/PDF HTML templates (these stay black on white).
+- Every text node is `AppText` (imported as `Text`). It resolves the bundled face: it clamps a weight
+  request to the faces that ship and falls back to Noto for Devanagari on web, neither of which a React
+  Native `Text` does. `raw-text` fails the suite on a `<Text>` in a file that never imported `AppText`.
 - Compact type scale only (`Typography.*`); do not set ad-hoc font sizes. `raw-font-size` fails the suite on
   any `fontSize` literal outside `constants/theme.ts`. A figure that is the point of the
   surface (a KPI tile) uses `Typography.metric`; `ad-hoc-metric-size` fails the suite on a `fontSize` of 24
   or more outside `constants/theme.ts`.
 
 ## Known exceptions (tracked, not hidden)
+- Seventeen hand-built divider rows remain across twelve style sheets (accounting, ageing, campaigns,
+  inventory ledger, purchase invoice, manufacturing shared and stage modal, medical reps, customer and
+  vendor ledgers, products, RBAC). They predate `ListRow`; `hand-row-divider` counts them, the count sits in
+  `tests/ui-conformance-baseline.json`, and it may only go down. Each conversion is a row plus its consumer,
+  so they are done as the screen above them is touched.
 - Three files still use a raw `Modal`: the customer and vendor full-screen sheets (three each) and the product
   editor. These are page-level surfaces with their own breadcrumb header, not dialogs, so `AppModal` would
   regress them; the seven deviations sit in `tests/ui-conformance-baseline.json` and may only go down.

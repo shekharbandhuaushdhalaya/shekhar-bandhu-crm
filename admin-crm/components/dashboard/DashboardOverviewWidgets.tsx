@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../AppText';
 import { PressableOpacity as TouchableOpacity } from '../PressableOpacity';
 import { EmptyState, StatusPill } from '../WorkspacePrimitives';
+import { ListRow } from '../ListRow';
 import { Spacing, Typography, LightColors, Semibold } from '../../constants/theme';
 import type { Product, ExpiryAlert } from '../../utils/api';
 import { WorkspaceButton } from '../WorkspaceButton';
@@ -16,13 +17,7 @@ const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.c
   cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.lg },
   headerIcon: { marginRight: Spacing.sm },
   scrollList: { maxHeight: 240 },
-  listRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.md },
-  rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowText: { flex: 1, paddingRight: Spacing.sm },
-  rowTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
   rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  rowTrailing: { alignItems: 'flex-end' },
-  rowPill: { alignSelf: 'center' },
   rowDanger: { ...Typography.body, color: colors.danger, ...Semibold },
   cardHeaderTap: { minHeight: 44, justifyContent: 'center' },
   errorBlock: { gap: Spacing.sm },
@@ -45,16 +40,18 @@ export function LowStockAlerts({ products }: { products: Product[] }) {
       ) : (
         <ScrollView style={styles.scrollList} nestedScrollEnabled>
           {products.map((p, i) => (
-            <View key={rowKey(p, i)} style={[styles.listRow, i === products.length - 1 ? null : styles.rowDivider]}>
-              <View style={styles.rowText}>
-                <Text style={styles.rowTitle} numberOfLines={1}>{p.name}</Text>
-                <Text style={styles.rowMeta}>SKU: {p.sku}</Text>
-              </View>
-              <View style={styles.rowTrailing}>
-                <Text style={styles.rowDanger}>{p.stockLevel} in stock</Text>
-                <Text style={styles.rowMeta}>Min required: {p.minReorder || 0}</Text>
-              </View>
-            </View>
+            <ListRow
+              key={rowKey(p, i)}
+              last={i === products.length - 1}
+              title={p.name}
+              meta={`SKU: ${p.sku}`}
+              trailing={(
+                <>
+                  <Text style={styles.rowDanger}>{p.stockLevel} in stock</Text>
+                  <Text style={styles.rowMeta}>Min required: {p.minReorder || 0}</Text>
+                </>
+              )}
+            />
           ))}
         </ScrollView>
       )}
@@ -100,18 +97,14 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
             const isExpired = a.status === 'expired';
             const expDate = formatDate(a.expiryDate);
             return (
-              <View key={a._id} style={[styles.listRow, i === alerts.length - 1 ? null : styles.rowDivider]}>
-                <View style={styles.rowText}>
-                  <Text style={styles.rowTitle} numberOfLines={1}>{a.productType} {a.size ? `(${a.size})` : ''}</Text>
-                  <Text style={styles.rowMeta}>Batch: {a.batchNo} • {a.warehouseName}</Text>
-                  <Text style={styles.rowMeta}>Exp: {expDate} • {a.qtyBoxes} boxes</Text>
-                </View>
-                <StatusPill
-                  tone={isExpired ? 'danger' : 'warning'}
-                  label={isExpired ? 'Expired' : `${a.daysToExpiry}d left`}
-                  style={styles.rowPill}
-                />
-              </View>
+              <ListRow
+                key={a._id}
+                last={i === alerts.length - 1}
+                title={`${a.productType} ${a.size ? `(${a.size})` : ''}`.trim()}
+                meta={`Batch: ${a.batchNo} • ${a.warehouseName}`}
+                detail={`Exp: ${expDate} • ${a.qtyBoxes} boxes`}
+                trailing={<StatusPill tone={isExpired ? 'danger' : 'warning'} label={isExpired ? 'Expired' : `${a.daysToExpiry}d left`} />}
+              />
             );
           })}
         </ScrollView>

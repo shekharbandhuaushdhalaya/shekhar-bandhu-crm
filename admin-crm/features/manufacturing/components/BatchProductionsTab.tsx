@@ -11,7 +11,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { useConfirm } from '../../../utils/ConfirmContext';
 import { createStyles } from '../manufacturingStyles';
-import { HelpTooltip } from '../../../components/HelpTooltip';
+import { RowActionMenu, type RowAction } from '../../../components/RowActionMenu';
 import { Spacing } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { rowKey } from '../../../utils/listKey';
@@ -81,6 +81,25 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
         const isQcHold = batch.status === 'qc_hold';
 
         const hasUnitCost = isFinished && batch.unitProductionCost !== undefined && batch.unitProductionCost > 0;
+
+        // The reports and documents a batch can produce are secondary verbs: they leave the card
+        // for a sheet, so the card shows the one action its state calls for.
+        const documentActions: RowAction[] = [
+          ...(isFinished || isQcHold
+            ? [
+              { key: 'bmr', label: 'BMR report', icon: 'document-text-outline' as const, hint: 'Schedule M record of every manufacturing step', onPress: () => onOpenBMR(batch._id) },
+              ...(onOpenCoA
+                ? [{ key: 'coa', label: 'AYUSH CoA', icon: 'ribbon-outline' as const, hint: 'Quality test certificate needed before release', onPress: () => onOpenCoA(batch._id) }]
+                : []),
+            ]
+            : []),
+          ...(isCancelled
+            ? []
+            : [
+              { key: 'trace', label: 'Stock trace & genealogy', icon: 'list-outline' as const, hint: 'Which materials and stages went into this batch', onPress: () => onTraceBatch(batch.batchNo) },
+              { key: 'upload', label: 'Upload document', icon: 'cloud-upload-outline' as const, hint: 'Attach a certificate or test report', onPress: () => onUploadBatchDoc(batch._id) },
+            ]),
+        ];
 
         return (
           <View key={batch._id} style={[styles.card, { marginBottom: Spacing.md }]}>
@@ -372,30 +391,14 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               {/* Left Side: Report & Genealogy Actions */}
               <View style={styles.actionRowLeft}>
                 <WorkspaceButton label="Lifecycle cockpit" onPress={() => onOpenCockpit(batch._id)} variant="secondary" icon="git-branch-outline" />
-                {(isFinished || isQcHold) && (
-                  <>
-                    <WorkspaceButton label="BMR report" onPress={() => onOpenBMR(batch._id)} variant="secondary" icon="document-text-outline" />
-                    <HelpTooltip
-                      title="Batch manufacturing record (BMR)"
-                      description="A BMR is the official regulatory document that records every step of a production batch — raw materials used, quantities, in-process checks, and personnel sign-offs. It is required by Schedule M of the Drugs & Cosmetics Act for licensed pharma manufacturers."
-                    />
-                    {onOpenCoA && (
-                      <View style={styles.subLineRow}>
-                        <WorkspaceButton label="AYUSH CoA" onPress={() => onOpenCoA(batch._id)} variant="secondary" icon="ribbon-outline" />
-                        <HelpTooltip
-                          title="Certificate of analysis (CoA)"
-                          description="The CoA is the quality assurance document confirming that this batch was tested and meets all specified quality standards — potency, purity, physical attributes, and microbial limits. Required for AYUSH-licensed products before they can be released for sale."
-                        />
-                      </View>
-                    )}
-                  </>
-                )}
-                {!isCancelled && (
-                  <>
-                    <WorkspaceButton label="Stock trace & genealogy" onPress={() => onTraceBatch(batch.batchNo)} variant="secondary" icon="list-outline" />
-                    <WorkspaceButton label="Upload doc" onPress={() => onUploadBatchDoc(batch._id)} variant="secondary" icon="cloud-upload-outline" />
-                  </>
-                )}
+                {documentActions.length ? (
+                  <RowActionMenu
+                    title="Reports and documents"
+                    subtitle={batch.batchNo}
+                    accessibilityLabel={`Reports and documents for batch ${batch.batchNo}`}
+                    actions={documentActions}
+                  />
+                ) : null}
               </View>
 
               {/* Right Side: Active Process State Actions */}

@@ -19,7 +19,7 @@ export type ListRowProps = {
   onPress?: () => void;
   accessibilityLabel?: string;
   accessibilityHint?: string;
-  /** Renders the chevron and expects `expanded` plus `children`. */
+  /** Renders the chevron; `children` show only while `expanded`. Without it, `children` always show. */
   expandable?: boolean;
   expanded?: boolean;
   /** The last row of a group draws no divider. */
@@ -71,7 +71,7 @@ export function ListRow({
       ) : (
         <View style={styles.head} accessibilityLabel={accessibilityLabel}>{head}</View>
       )}
-      {expanded && children ? <View style={styles.expanded}>{children}</View> : null}
+      {(expandable ? expanded : true) && children ? <View style={styles.expanded}>{children}</View> : null}
     </View>
   );
 }

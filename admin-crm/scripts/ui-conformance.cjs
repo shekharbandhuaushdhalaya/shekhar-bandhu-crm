@@ -189,6 +189,11 @@ const RULES = {
     message: 'Use AppModal (or ConfirmDialog) instead of a raw <Modal>.',
     count: (t, rel) => Math.max(0, (t.match(/<Modal\b/g) || []).length - (RAW_MODAL_SHELL_ALLOWANCE[rel] || 0)),
   },
+  'raw-text': {
+    message: 'Import `AppText as Text`; a React Native Text skips the weight clamp and the Devanagari fallback that AppText resolves.',
+    extensions: ['.tsx'],
+    count: t => (/AppText as Text/.test(t) ? 0 : (t.match(/<Text\b(?!Input)/g) || []).length),
+  },
   'raw-textinput': {
     message: 'Use AppTextInput (wrapped in FormField) instead of the React Native TextInput.',
     count: t => (/import \{[^}]*\bTextInput\b[^}]*\} from 'react-native'/.test(t) ? (t.match(/<TextInput\b/g) || []).length : 0),
@@ -597,12 +602,15 @@ const RULES = {
   'hand-row-divider': {
     message: 'Render the row through <ListRow> from components/ListRow.tsx instead of a local style that draws its own hairline divider.',
     extensions: ['.ts'],
+    // A printed form is laid out to fit a page, not to match the app's list rhythm.
+    skip: f => /(bmrReport|coa)Styles\.ts$/.test(f),
     count: t => sheetEntries(t).filter(({ key, body }) => {
       if (!/row|item|line/i.test(key)) return false;
-      if (/compact|dense|grid|matrix|chip|pill|badge|banner|control|button|empty|meta|info|summary|stats|footer|cell|preview|error|card|header/i.test(key)) return false;
+      if (/compact|dense|grid|matrix|chip|pill|badge|banner|control|button|empty|meta|info|summary|stats|footer|cell|preview|error|card|header|head|track|bar/i.test(key)) return false;
       // A row that declares its own height is a definition line, not a list row.
       if (/minHeight/.test(body)) return false;
-      return /borderBottomWidth:\s*StyleSheet\.hairlineWidth/.test(body) && /borderBottomColor/.test(body);
+      // A 1px rule is the same divider as a hairline; the two only differ by device rounding.
+      return /borderBottomWidth:\s*(?:StyleSheet\.hairlineWidth|1)\b/.test(body) && /borderBottomColor/.test(body);
     }).length,
   },
   'dead-style-key': {

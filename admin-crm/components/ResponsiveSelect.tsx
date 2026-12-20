@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity, FlatList, Platform, Pressable, TextInput, StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { View, StyleSheet, Modal, TouchableOpacity, FlatList, Platform, Pressable, TextInput, StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { AppText as Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { focusRing, suppressFocusRing } from '../utils/focusRing';

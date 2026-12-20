@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { buildPrintDocument } from '../../utils/printTheme';
-import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, View } from 'react-native';
+import { AppText as Text } from '../../components/AppText';
 import { AppTextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { WorkspaceButton } from '../../components/WorkspaceButton';

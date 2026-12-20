@@ -11,7 +11,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emptyTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -145,8 +144,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   doctorCardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   warningNote: { borderWidth: 1, borderColor: withAlpha(colors.warning, 0.251), padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
   warningStrong: { ...Typography.body, color: colors.warning, ...Semibold },
-  listRow: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, gap: 5 },
-  listRowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   listBody: { padding: Spacing.xxl },
   footerActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
   notesInput: { height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }

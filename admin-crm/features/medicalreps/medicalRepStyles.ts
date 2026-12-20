@@ -403,7 +403,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   fontWeight600ColorPrimary2: { ...Semibold, color: colors.text.primary },
   mrCardFooterRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.xs },
   paddingLgMaxHeight620: { padding: Spacing.xxl, maxHeight: 620 },
-  listRowHeader: { paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, gap: Spacing.sm },
   padLg2: { padding: Spacing.xxl },
   flexFill6: { flex: 1 },
   tabBarRow: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, flexWrap: 'wrap' },
