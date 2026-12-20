@@ -1698,3 +1698,39 @@ workstreams plan against reality:
 superseded documents do not count against the living set, and the pilots are one file per
 workstream by design (23 today). Counting them would make the cap and the pilot
 requirement contradict each other.
+
+---
+
+## N0 — housekeeping, delivered as its own PR
+
+**Goal.** Make the repository's own rules true again before any workstream adds to it: the
+flag a deployment reads is documented where it is configured, a screen cannot draw its own
+search panel, and every workstream has a pilot file an owner can sign.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `render.yaml`, `server/.env.example` | `CREDIT_CONTROL_MODE` documented on both services and in the example, with the warn-then-block rollout written next to it |
+| `server/__tests__/envDocumentation.test.js` | the scan now sees a flag passed to a helper, which is how the ledger flags had gone undocumented |
+| `admin-crm/scripts/ui-conformance.cjs` | `hand-search-panel` rule |
+| `admin-crm/features/invoices/purchase/modals/PurchaseInvoiceItemsCard.tsx`, `admin-crm/features/sales-crm/SampleModal.tsx` | both drew their own search box; both now use the toolbar search |
+| `docs/OPERATIONS.md` | two operational notes, each naming the command that checks it |
+| `docs/pilots/*.md` | 22 files, every one `Status: pending` |
+| `docs/ROADMAP.md` | N0..N12 in one place |
+| `scripts/check-pr-size.js`, `.github/workflows/quality.yml` | measures a pull request against the 1,500-line review cap and warns; it never fails the build |
+
+**Switched off.** Nothing in this PR sends, posts or blocks. `CREDIT_CONTROL_MODE` stays
+`off`; the documentation is the change, not the behaviour.
+
+**Tests.** Client: 394 cases in 63 files pass, `tsc` and `eslint` clean, conformance scan 0
+findings. Server: `npm run lint` clean, and the four ratchet suites (`envDocumentation`,
+`massAssignment`, `errorHandler`, `queryBounds`) pass, 9 tests.
+
+**To accept it.** Read the `CREDIT_CONTROL_MODE` paragraph in `render.yaml` and agree the
+warn-then-block order is the one the accountant wants. The pilot files need an owner's
+signature to move off `pending`; that line is the owner's to change, not the branch's.
+
+**UNVERIFIED.** The full server suite was not run for this PR alone; the four ratchet suites
+that this PR touches were. The full suite runs on the last PR of the stack, where the tree
+is complete.
