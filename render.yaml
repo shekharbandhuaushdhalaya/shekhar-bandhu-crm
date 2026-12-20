@@ -49,6 +49,11 @@ services:
       # Credit control at dispatch: off | warn | block. Off leaves dispatch as it was;
       # warn logs the would-be refusal; block refuses. Turn warn on, read the log, then
       # decide about block. Release is a Decision, so a blocked order can be cleared.
+      # Consent enforcement: off | warn | block. Warn records what it would refuse and
+      # still sends, so the owner can read the shadow report before choosing block.
+      # Transactional messages are never gated.
+      - key: CONSENT_ENFORCEMENT
+        value: "warn"
       - key: CREDIT_CONTROL_MODE
         value: "off"
       # Ledger flags, both off. LEDGER_COGS_ENABLED must stay off until production
@@ -138,6 +143,11 @@ services:
       # Credit control at dispatch: off | warn | block. Off leaves dispatch as it was;
       # warn logs the would-be refusal; block refuses. Turn warn on, read the log, then
       # decide about block. Release is a Decision, so a blocked order can be cleared.
+      # Consent enforcement: off | warn | block. Warn records what it would refuse and
+      # still sends, so the owner can read the shadow report before choosing block.
+      # Transactional messages are never gated.
+      - key: CONSENT_ENFORCEMENT
+        value: "warn"
       - key: CREDIT_CONTROL_MODE
         value: "off"
       # Ledger flags, both off. LEDGER_COGS_ENABLED must stay off until production

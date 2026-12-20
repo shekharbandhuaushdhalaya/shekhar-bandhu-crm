@@ -1734,3 +1734,43 @@ signature to move off `pending`; that line is the owner's to change, not the bra
 **UNVERIFIED.** The full server suite was not run for this PR alone; the four ratchet suites
 that this PR touches were. The full suite runs on the last PR of the stack, where the tree
 is complete.
+
+---
+
+## N1 — consent, in three modes (part 1 of 4: the gate)
+
+**Goal.** No message leaves the firm without passing one gate, and the owner can see what
+that gate would refuse before it is allowed to refuse anything.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/consentService.js` | the gate: three purposes, the block-mode answer in `strictVerdict`, the mode applied in one place, `shadowReport` |
+| `server/models/ConsentCheck.js` | New. What the gate would have refused, with a 90-day TTL, no message text and no phone number |
+| `server/utils/featureFlags.js` | `consentEnforcementMode()` — `off`/`warn`/`block`, anything else is `warn` |
+| `server/utils/whatsappService.js`, `server/services/emailService.js` | pass the caller's `source` into the gate |
+| `server/routes/crm/consents.js` | `GET /shadow-report` behind `consent:manage`, bounded to 366 days and 200 groups |
+| `server/routes/auth/auth.js`, `.../medicalReps/{samples,fieldOps,leaves,tourPlans}.js`, `server/utils/digestScheduler.js`, `server/services/notificationJobs.js` | every send names its purpose and its source |
+| `server/utils/permissions.js` | `consent:view`, `consent:manage`, `sms:view`, `sms:manage`; `invoice:markPaid`, `settings:view` and `cash:access` stop being permissions at all |
+| `render.yaml`, `server/.env.example` | `CONSENT_ENFORCEMENT=warn` on both services |
+| `docs/CONSENT_DESIGN.md` | New. The purpose table, the mode table, the report, the rollout |
+
+**Switched off.** `block` is not on. The default is `warn`: the gate decides as `block`
+would, records the decision, and lets the message through. Nothing stops sending, and the
+API response is unchanged.
+
+**Tests.** `consentModes.test.js` (31) walks every cell of the mode table, the flag's
+fallbacks, and a withdrawn doctor still receiving a transactional OTP in all three modes.
+`consentShadowReport.test.js` (8) covers the grouping, the 366-day refusal, the empty
+window and tenant isolation. `consentEnforcement.test.js`, `consentRoutes.test.js`,
+`emailConsentGate.test.js`, `digestScheduler.test.js`, `campaignAnalyticsAccess.test.js`,
+`permissionEnforcement.test.js`, `smsTemplateRegistry.test.js` all pass.
+
+**To accept it.** Set `CONSENT_ENFORCEMENT=warn` on both services (it is already in
+`render.yaml`), run a full campaign cycle, then read `GET /api/consents/shadow-report` with
+an owner token. The number to accept or reject is `people` in the `CONSENT_MISSING`
+marketing groups.
+
+**UNVERIFIED.** The counts in the report on real traffic: the tests use synthetic rows. The
+first real reading is the acceptance step.

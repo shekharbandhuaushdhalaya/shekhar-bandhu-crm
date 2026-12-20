@@ -39,7 +39,7 @@ cd admin-crm && npm run typecheck && npm test
 ```
 
 <!-- test-counts:start -->
-- Server: **398** jest suites (`server/__tests__/**/*.test.js`)
+- Server: **400** jest suites (`server/__tests__/**/*.test.js`)
 - Client: **63** test files (`admin-crm/tests/*.test.cjs`)
 <!-- test-counts:end -->
 

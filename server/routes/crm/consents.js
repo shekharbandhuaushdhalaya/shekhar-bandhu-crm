@@ -48,6 +48,20 @@ router.get('/:partyType/:partyId', authorize('consent:view'), async (req, res) =
   }
 });
 
+// GET /api/consents/shadow-report?from=&to= — what the gate would have refused.
+//
+// This is the report an owner reads before switching CONSENT_ENFORCEMENT to block: how
+// many messages, to how many people, by channel, purpose and source. It reads
+// ConsentCheck, which never holds message text or a phone number.
+router.get('/shadow-report', authorize('consent:manage'), async (req, res) => {
+  try {
+    const report = await consentService.shadowReport({ from: req.query.from, to: req.query.to });
+    res.json(report);
+  } catch (err) {
+    respondWithError(res, err, req, { message: 'Unable to build the consent shadow report' });
+  }
+});
+
 // PUT /api/consents/Doctor/:id/:channel — record what the person said.
 // A withdrawal is the same write with a different value, so the two can never disagree.
 router.put('/:partyType/:partyId/:channel', authorize('consent:manage'), idempotency, validate(updateSchema), async (req, res) => {
