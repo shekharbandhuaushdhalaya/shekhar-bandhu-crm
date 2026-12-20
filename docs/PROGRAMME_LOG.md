@@ -1805,3 +1805,38 @@ person who keeps it. The number to accept is `skipped`; the number to trust is `
 if the real file names them differently, the dry run will skip every row and say so.
 
 ---
+
+## N1 — drug licence renewal reminders (part 3)
+
+**Goal.** A licence that expires stops being a date on a screen and becomes work with an
+owner, three times before the deadline and once after it.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/rules/licenceRenewal.js` | Windows of 60, 30 and 7 days plus an overdue window; idempotent by (licence, window); `dryRun` |
+| `server/models/Task.js` | `subjectWindow`, and the index that makes the idempotency query cheap |
+| `server/services/automationRules.js` | `runRule` passes `dryRun` and does not stamp `lastRunAt` on one |
+| `server/routes/system/automation.js` | `POST /api/automation/rules/:type/run?dryRun=1` |
+
+**How it behaves.**
+
+- A licence 45 days out is inside the 60-day window: one task, medium priority, due on the
+  expiry date.
+- Three weeks later it is 24 days out, inside the 30-day window: a second task, even though
+  the first is still open. That is the point of a second nudge.
+- At 5 days it is high priority. At -3 days it gets one task, once, and that task stays open
+  until somebody renews the licence.
+- A second run in the same window raises nothing, whether the earlier task is open or done.
+
+**Switched off.** The rule is created `enabled: false`, as every rule is. An owner turns it
+on after reading a dry run.
+
+**Tests.** `licenceRenewalRule.test.js` — 25 tests: every boundary of every window, the
+urgent threshold, the second window raising its own task, the overdue task raised once and
+left open, the same window never raising twice, a dry run counting what a real run then does,
+and `runRule` not stamping `lastRunAt` on a dry run.
+
+**UNVERIFIED.** Nothing about the licence data itself: whether the firm's `expiryDate` values
+are maintained is the thing the dry run will show.

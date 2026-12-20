@@ -5,8 +5,11 @@ const DrugLicense = require('../models/DrugLicense');
 const Task = require('../models/Task');
 const licenceRenewal = require('../services/rules/licenceRenewal');
 const automationRules = require('../services/automationRules');
+const { runWithTenant } = require('../utils/tenantContext');
 
 let mongoServer;
+const firmId = new mongoose.Types.ObjectId();
+const inFirm = (fn) => runWithTenant({ firmId, userId: new mongoose.Types.ObjectId() }, fn);
 
 beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();
@@ -24,66 +27,181 @@ beforeEach(async () => {
 });
 
 const NOW = new Date('2026-12-10T06:00:00.000Z');
-const daysFromNow = days => new Date(NOW.getTime() + days * 24 * 3600 * 1000);
+const daysFromNow = (days) => new Date(NOW.getTime() + days * 24 * 3600 * 1000);
 
-const makeLicence = overrides => DrugLicense.create({
+const makeLicence = (overrides = {}) => inFirm(() => DrugLicense.create({
   licenseNo: 'UP-AY-25D-0091',
   title: 'Ayurvedic manufacturing licence',
   issuingAuthority: 'Ayurvedic and Unani Services, Uttar Pradesh',
   issuedDate: new Date('2021-03-01T00:00:00.000Z'),
   expiryDate: daysFromNow(20),
   ...overrides,
+}));
+
+const run = (options = {}) => inFirm(() => licenceRenewal.run({ rule: {}, now: NOW, ...options }));
+
+describe('the windows', () => {
+  test.each([
+    [90, null],
+    [61, null],
+    [60, 60],
+    [45, 60],
+    [30, 30],
+    [12, 30],
+    [7, 7],
+    [1, 7],
+    [0, 0],
+    [-4, 0],
+  ])('%i days left falls in window %s', (daysLeft, expected) => {
+    expect(licenceRenewal.windowFor(daysLeft, [60, 30, 7])).toBe(expected);
+  });
+
+  test('the default windows are 60, 30 and 7 days', () => {
+    expect(licenceRenewal.DEFAULTS.windows).toEqual([60, 30, 7]);
+  });
+
+  test('a firm can narrow the windows, and they are normalised', () => {
+    expect(licenceRenewal.configOf({ config: { windows: [10, 45, 45] } }).windows).toEqual([45, 10]);
+  });
 });
 
-describe('the licence renewal rule', () => {
-  test('raises one task for a licence inside the window, due on the expiry date', async () => {
+describe('raising', () => {
+  test('one task for a licence inside the widest window, due on the expiry date', async () => {
     const licence = await makeLicence({ expiryDate: daysFromNow(20) });
-    const summary = await licenceRenewal.run({ rule: { config: { leadDays: 30 } }, now: NOW });
+    const summary = await run();
 
     expect(summary.raised).toBe(1);
     const task = await Task.findOne({ subjectType: 'drug_licence', subjectId: licence._id });
     expect(task).not.toBeNull();
+    expect(task.subjectWindow).toBe(30);
     expect(task.dueDate.toISOString()).toBe(licence.expiryDate.toISOString());
     expect(task.title).toContain('expires in 20 days');
     expect(task.priority).toBe('medium');
     expect(task.completed).toBe(false);
+    expect(task.sourceRule).toBe('licence_renewal');
   });
 
-  test('leaves a licence outside the window alone', async () => {
+  test('a licence beyond the widest window is left alone', async () => {
     await makeLicence({ expiryDate: daysFromNow(120) });
-    const summary = await licenceRenewal.run({ rule: { config: { leadDays: 30 } }, now: NOW });
+    const summary = await run();
     expect(summary.raised).toBe(0);
     expect(await Task.countDocuments({})).toBe(0);
   });
 
-  test('a second pass does not raise the same licence twice', async () => {
-    await makeLicence({ expiryDate: daysFromNow(10) });
-    await licenceRenewal.run({ rule: { config: { leadDays: 30 } }, now: NOW });
-    const second = await licenceRenewal.run({ rule: { config: { leadDays: 30 } }, now: NOW });
+  test('the 7-day window is urgent', async () => {
+    await makeLicence({ expiryDate: daysFromNow(5) });
+    await run();
+    const task = await Task.findOne({ subjectType: 'drug_licence' });
+    expect(task.subjectWindow).toBe(7);
+    expect(task.priority).toBe('high');
+  });
+});
+
+describe('idempotency', () => {
+  test('a second pass raises nothing for the same window', async () => {
+    await makeLicence({ expiryDate: daysFromNow(20) });
+    await run();
+    const second = await run();
     expect(second.raised).toBe(0);
-    expect(second.skippedOpen).toBe(1);
+    expect(second.skippedExisting).toBe(1);
     expect(await Task.countDocuments({})).toBe(1);
   });
 
-  test('an expired licence is raised urgently, because the reminder must not vanish at expiry', async () => {
+  test('a completed task in the same window is not raised again', async () => {
+    const licence = await makeLicence({ expiryDate: daysFromNow(20) });
+    await run();
+    await Task.updateOne({ subjectId: licence._id }, { $set: { completed: true, status: 'completed' } });
+    const second = await run();
+    expect(second.raised).toBe(0);
+    expect(await Task.countDocuments({})).toBe(1);
+  });
+
+  test('the next window raises its own task even when the earlier one is still open', async () => {
+    const licence = await makeLicence({ expiryDate: daysFromNow(55) });
+    const first = await run();
+    expect(first.raised).toBe(1);
+
+    // Five weeks later the same licence is 20 days out: inside the 30-day window.
+    const later = new Date(NOW.getTime() + 35 * 24 * 3600 * 1000);
+    const second = await inFirm(() => licenceRenewal.run({ rule: {}, now: later }));
+
+    expect(second.raised).toBe(1);
+    expect(await Task.countDocuments({ subjectType: 'drug_licence', subjectId: licence._id })).toBe(2);
+    const windows = (await Task.find({ subjectId: licence._id }).lean()).map((task) => task.subjectWindow).sort();
+    expect(windows).toEqual([30, 60]);
+  });
+
+  test('the overdue reminder is raised once and stays open', async () => {
     await makeLicence({ expiryDate: daysFromNow(-3) });
-    const summary = await licenceRenewal.run({ rule: { config: { leadDays: 30 } }, now: NOW });
-    expect(summary.raised).toBe(1);
+    const first = await run();
+    expect(first.raised).toBe(1);
     const task = await Task.findOne({ subjectType: 'drug_licence' });
     expect(task.title).toContain('expired 3 days ago');
     expect(task.priority).toBe('high');
+    expect(task.subjectWindow).toBe(0);
+    expect(task.completed).toBe(false);
+
+    const second = await run();
+    expect(second.raised).toBe(0);
+    expect(await Task.countDocuments({})).toBe(1);
   });
 
-  test('a completed task does not stop the next pass raising a fresh one', async () => {
-    const licence = await makeLicence({ expiryDate: daysFromNow(15) });
-    await licenceRenewal.run({ rule: { config: { leadDays: 30 } }, now: NOW });
-    await Task.updateOne({ subjectId: licence._id }, { $set: { completed: true, status: 'completed' } });
-    const second = await licenceRenewal.run({ rule: { config: { leadDays: 30 } }, now: NOW });
+  test('a licence that goes from 7 days to overdue gets one more task, not a stream of them', async () => {
+    const licence = await makeLicence({ expiryDate: daysFromNow(3) });
+    await run();
+    const afterExpiry = new Date(NOW.getTime() + 10 * 24 * 3600 * 1000);
+    const second = await inFirm(() => licenceRenewal.run({ rule: {}, now: afterExpiry }));
+    const third = await inFirm(() => licenceRenewal.run({ rule: {}, now: afterExpiry }));
     expect(second.raised).toBe(1);
-    expect(await Task.countDocuments({ subjectType: 'drug_licence' })).toBe(2);
+    expect(third.raised).toBe(0);
+    expect(await Task.countDocuments({ subjectId: licence._id })).toBe(2);
+  });
+});
+
+describe('the dry run', () => {
+  test('counts what it would raise and writes nothing', async () => {
+    await makeLicence({ expiryDate: daysFromNow(20) });
+    await makeLicence({ licenseNo: 'UP-AY-25D-0092', expiryDate: daysFromNow(-2) });
+
+    const summary = await run({ dryRun: true });
+    expect(summary.dryRun).toBe(true);
+    expect(summary.wouldRaise).toBe(2);
+    expect(summary.raised).toBe(0);
+    expect(await Task.countDocuments({})).toBe(0);
   });
 
-  test('the rule is registered, so the daily pass will run it', () => {
+  test('a dry run and a real run agree on the count', async () => {
+    await makeLicence({ expiryDate: daysFromNow(58) });
+    await makeLicence({ licenseNo: 'UP-AY-25D-0093', expiryDate: daysFromNow(25) });
+    await makeLicence({ licenseNo: 'UP-AY-25D-0094', expiryDate: daysFromNow(200) });
+
+    const dry = await run({ dryRun: true });
+    const real = await run();
+    expect(dry.wouldRaise).toBe(real.raised);
+    expect(real.raised).toBe(2);
+  });
+});
+
+describe('the manual run', () => {
+  test('runRule passes dryRun through and does not stamp lastRunAt', async () => {
+    await makeLicence({ expiryDate: daysFromNow(20) });
+    const summary = await inFirm(() => automationRules.runRule('licence_renewal', { now: NOW, dryRun: true }));
+    expect(summary.wouldRaise).toBe(1);
+    expect(summary.raised).toBe(0);
+    expect(await Task.countDocuments({})).toBe(0);
+
+    const rule = (await inFirm(() => automationRules.listRules())).find((entry) => entry.type === 'licence_renewal');
+    expect(rule.lastRunAt || null).toBeNull();
+  });
+});
+
+describe('the registration', () => {
+  test('the rule is known, so the daily pass can run it', () => {
     expect(automationRules.isKnownType('licence_renewal')).toBe(true);
+  });
+
+  test('the rule is created disabled: nothing runs until an owner enables it', async () => {
+    const rule = (await inFirm(() => automationRules.listRules())).find((entry) => entry.type === 'licence_renewal');
+    expect(rule.enabled).toBe(false);
   });
 });
