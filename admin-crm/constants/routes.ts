@@ -36,7 +36,7 @@ export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
   { key: 'approvals', label: 'Approvals', icon: 'checkmark-done-outline', defaultPath: '/approval-centre', routePaths: ['/approval-centre', '/approval-centre/decisions', '/approval-centre/write-offs', '/automation'] },
   { key: 'sales', label: 'Sales', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/sales-intelligence', '/parties/customers', '/leads', '/contacts', '/salescrm', '/pipeline'] },
   { key: 'field', label: 'Field', icon: 'briefcase-outline', defaultPath: '/medicalreps', routePaths: ['/medicalreps', '/mr-my-day', '/doctors', '/campaigns', '/queries'] },
-  { key: 'inventory', label: 'Inventory', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/manufacturing', '/compliance', '/licences'] },
+  { key: 'inventory', label: 'Inventory', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/manufacturing', '/compliance', '/compliance/sms-templates', '/licences'] },
   { key: 'purchasing', label: 'Purchasing', icon: 'bag-handle-outline', defaultPath: '/parties/vendors', routePaths: ['/parties/vendors', '/purchase-requisitions', '/purchase-orders', '/grn', '/invoices/purchase'] },
   { key: 'finance', label: 'Finance', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/credit-notes', '/gst-returns', '/ageing', '/accounting'] },
   { key: 'insights', label: 'Insights', icon: 'bar-chart-outline', defaultPath: '/reports', routePaths: ['/reports', '/ai-analytics'] },
@@ -48,6 +48,7 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/approval-centre', title: 'Approval centre', icon: 'checkmark-done-outline', activeIcon: 'checkmark-done', navigationGroup: 'approvals', profiles: ['accounts'] },
   { path: '/approval-centre/decisions', title: 'Decision inbox', icon: 'file-tray-full-outline', activeIcon: 'file-tray-full', navigationGroup: 'approvals', profiles: ['accounts'] },
   { path: '/approval-centre/write-offs', title: 'Stock write-offs', icon: 'trash-outline', activeIcon: 'trash', navigationGroup: 'approvals', profiles: ['accounts'] },
+  { path: '/compliance/sms-templates', title: 'SMS templates', icon: 'chatbox-ellipses-outline', activeIcon: 'chatbox-ellipses', permission: 'sms:view', navigationGroup: 'inventory' },
   { path: '/automation', title: 'Automation', icon: 'flash-outline', activeIcon: 'flash', permission: 'decision:view', navigationGroup: 'approvals' },
   // Sales & Orders
   { path: '/sales-returns', title: 'Sales returns', icon: 'return-up-back-outline', activeIcon: 'return-up-back', permission: 'invoice:view', navigationGroup: 'sales', profiles: ['accounts'] },

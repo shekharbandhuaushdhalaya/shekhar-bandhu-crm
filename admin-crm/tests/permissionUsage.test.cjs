@@ -13,8 +13,6 @@ const { getAllPermissions } = require(path.join(ROOT, '../server/utils/permissio
 const UNREFERENCED = [
   'campaign:analytics', 'campaign:create', 'campaign:delete', 'campaign:edit', 'campaign:publish',
   'challan:create', 'challan:delete', 'challan:edit', 'challan:finalize',
-  // The consent and SMS screens arrive in the pull requests stacked on this one.
-  'consent:manage', 'consent:view',
   'commission:approve', 'commission:manage', 'commission:view',
   'contact:edit',
   'customer:edit',
@@ -30,7 +28,6 @@ const UNREFERENCED = [
   'quality:create',
   'quotation:edit',
   'salesreturn:create', 'salesreturn:post', 'salesreturn:reverse',
-  'sms:approve', 'sms:manage', 'sms:view',
   'stockmovement:create', 'stockmovement:delete', 'stockmovement:edit',
   'task:create', 'task:delete', 'task:edit', 'task:view',
   'user:create', 'user:delete', 'user:edit', 'user:view',
