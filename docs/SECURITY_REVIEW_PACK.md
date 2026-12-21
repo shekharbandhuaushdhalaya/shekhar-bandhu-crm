@@ -44,6 +44,19 @@ this system records operations.
   unrecognised value is treated as `warn` on purpose — a typo must not lock the owner out.
 - Optional idle timeout: `SESSION_IDLE_TIMEOUT_MINUTES` (0 = off), enforced at refresh.
 
+### Session controls
+
+Inspected for this review: rotation, revocation on a password change or reset, and the idle
+timeout. All four are present in the code. Two of them have no test, which is recorded here
+rather than fixed here.
+
+| Control | Present? | File and line | Test |
+|---|---|---|---|
+| Refresh-token rotation | yes | `server/routes/auth/auth.js:341-350` — the presented token is consumed by one conditional update (`revokedAt: null`, unexpired) and a new one is issued, so two concurrent refreshes cannot both succeed | `server/__tests__/authRefreshCookie.test.js:94`; `server/__tests__/sessionIdleTimeout.test.js:107` |
+| Revoke every session on password change | yes | `server/routes/auth/auth.js:616-621` sets `passwordChangedAt` and revokes every open `RefreshSession` for the user; a token issued before the change is refused at `auth.js:319` and an access token at `server/middleware/authenticateJWT.js:90` | **none** — see "Suggested, not started" in `docs/PROGRAMME_LOG.md` |
+| Revoke every session on password reset | yes | `server/routes/auth/auth.js:723-728`, same shape as the change-password path | **none** — same |
+| Idle timeout | yes, behind a flag | `server/routes/auth/auth.js:325-337`; flag `server/utils/featureFlags.js:124`, `SESSION_IDLE_TIMEOUT_MINUTES`, 0 = off, so the control is present and switched off today | `server/__tests__/sessionIdleTimeout.test.js:75` |
+
 ## The authorisation model
 
 Permissions are strings (`sales:create`, `rbac:manage`, ...). A role is a named set of them,

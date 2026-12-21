@@ -3,6 +3,7 @@ const rateLimit = require('express-rate-limit');
 const { validate } = require('../../middleware/validate');
 const { clientErrorSchema } = require('../../validation/schemas');
 const { reportError } = require('../../utils/errorTracking');
+const { clientErrorReportingEnabled } = require('../../utils/featureFlags');
 const logger = require('../../utils/logger');
 
 const router = express.Router();
@@ -20,6 +21,10 @@ const clientErrorLimiter = rateLimit({
 });
 
 router.post('/', clientErrorLimiter, validate(clientErrorSchema), (req, res) => {
+  // CLIENT_ERROR_REPORTING=false stops the report here: the app still gets its 204, so a
+  // crashed screen does not also show a network error, but nothing is logged or sent.
+  if (!clientErrorReportingEnabled()) return res.status(204).end();
+
   const body = req.body;
   const error = new Error(body.message);
   error.name = body.name || 'ClientError';

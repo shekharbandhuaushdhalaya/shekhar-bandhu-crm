@@ -2393,3 +2393,21 @@ left behind.
 `MFA_ENFORCEMENT` stay `warn`, `SESSION_IDLE_TIMEOUT_MINUTES` stays `0`, the ledger flags stay
 off, and `ERROR_TEST_ENDPOINT` stays unset. Each workstream's own section records what its
 flag does and who has to accept it before it moves.
+
+---
+
+## T1 — observability gaps and session controls (in review, `ws/t1-observability-gaps`)
+
+The programme section for this task is written in T7. This entry records only what T1 found
+and was not allowed to build.
+
+### Suggested, not started
+
+- **A test for revoking every session when the password changes or is reset.** Both controls
+  exist (`server/routes/auth/auth.js:616-621` and `:723-728`) and neither has a test. The
+  session-controls table in `docs/SECURITY_REVIEW_PACK.md` records the gap rather than
+  closing it, because T1's brief said to inspect and record, not to add tests.
+- **Record the digest and expiry-watch run times.** `/api/ready` now lists every scheduler,
+  but nothing persists the last run of those two jobs — the `SchedulerLock` row is deleted
+  when the lease is released — so both read `lastRunAt: null` until somebody records it.
+  Recording it means editing `server/server.js`, which is outside T1's allow-list.

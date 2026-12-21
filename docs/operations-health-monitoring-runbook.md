@@ -26,6 +26,23 @@ The `workload` queries are capped at 1.5 seconds each and their failure is repor
 as `workload: { error }` without changing the 200/503 answer: the probe promises
 that the database is reachable, not that the queue is empty.
 
+The same response answers `schedulers`, one entry per scheduled job: every automation rule
+type, the six-hourly expiry sweep and the daily digest.
+
+| Field | Meaning |
+|---|---|
+| `name` | `automation:<rule type>`, `expiry-watch` or `daily-digest` |
+| `lastRunAt` | the newest run this deployment recorded, or `null` |
+| `ageSeconds` | seconds since that run, or `null` |
+| `status` | `late` when the age is more than twice the job's interval, otherwise `ok` |
+
+`late` never changes the readiness status code: the instance is ready, and a stale scheduler
+is an alert for a person, not a reason to take it out of service. `lastRunAt` is `null` for the
+expiry sweep and the digest because neither records a run time today — nothing persists it
+after the scheduler lock is released — so a `null` there means "no record", not "never ran".
+A scheduler that has never recorded a run is reported `ok`, because a fresh deployment has
+not run anything yet and must not page on its first day.
+
 The health endpoint deliberately remains HTTP 200 when MongoDB is disconnected so an orchestrator does not restart a live process solely because its dependency is temporarily unavailable. Readiness is the dependency-aware signal and must be used to keep an unready instance out of service.
 
 Both endpoints are registered under `/api`. They are not authentication-protected in the current server configuration. Keep their response limited to operational metadata; do not add credentials, connection strings, tenant data or internal topology.
@@ -43,14 +60,19 @@ Forward stdout/stderr to the platform log collector. Retain logs according to th
 
 ## Suggested alert conditions
 
-Tune thresholds to the hosting environment and establish a baseline before paging:
+Nothing below has been agreed with the owner yet. These are suggested starting numbers,
+each marked **owner confirms**, chosen so a normal busy day for one firm does not page anybody:
+
 - Readiness returns 503 for more than 2 consecutive probe intervals or for 1 minute.
 - Health endpoint is unreachable from the monitoring network.
-- Sustained HTTP 5xx rate exceeds the service's agreed error budget.
-- p95 request latency exceeds the agreed service objective for 5 minutes.
+- HTTP 5xx rate above **2%** for 5 minutes (**owner confirms**).
+- p95 request latency above **1.5 s** for 10 minutes (**owner confirms**).
+- Any scheduler reporting `late` for 15 minutes (**owner confirms**).
+- Dead-letter jobs above **0** for 15 minutes (**owner confirms**).
+- Database size above **80%** of the plan (**owner confirms**).
+- Tracker events above 20 per minute for 5 minutes (**owner confirms**).
 - Process restarts, fatal process events, or graceful-shutdown timeouts occur unexpectedly.
 - MongoDB connection failures or repeated readiness flaps occur.
-- Background job queue age, dead-letter count or repeated job failures exceed an agreed threshold.
 
 A single transient 503 should be visible but need not automatically page. Route critical alerts to the on-call owner with service, environment, build version, timestamp and request/correlation IDs where available.
 
@@ -101,7 +123,9 @@ address, capped at 16 kB, and accepts only the seven fields in
 
 1. Set `ERROR_TEST_ENDPOINT=true` on one service and redeploy.
 2. Sign in as an owner, open the browser console, and run
-   `fetch('/api/system/diagnostics/test-error', { method: 'POST', headers: { Authorization: 'Bearer ' + <token> } })`.
+   `fetch('/api/system/diagnostics/test-error', { method: 'POST', headers: { Authorization: 'Bearer ' + <token>, 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: 'raise-a-500' }) })`.
+   Without that body the route answers 400 and raises nothing, so a stale tab or a
+   repeated request cannot put a fake 500 in the sink and page whoever is on call.
 3. Confirm the 500, the log line, the event at the collector, and the alert.
 4. Set `ERROR_TEST_ENDPOINT=false` and redeploy. The route then answers 404, and
    `observabilityWiring.test.js` asserts that it does.
@@ -115,22 +139,24 @@ revisited after the first month of real traffic.
 
 | Signal | Suggested threshold | Why this number | Owner confirms |
 |---|---|---|---|
-| HTTP 5xx rate | more than 1% of requests over 5 minutes, or 5 or more errors in 5 minutes when traffic is low | A percentage alone never fires at low volume, which is most of the day for one firm | ☐ |
+| HTTP 5xx rate | more than 2% of requests over 5 minutes | Low enough that a broken release pages, high enough that one firm's morning does not | ☐ |
 | p95 latency, `GET /api/health` and `/api/ready` | above 300 ms for 5 minutes | These handlers touch the database once; anything slower is the database, not the route | ☐ |
 | p95 latency, list endpoints | above 800 ms for 10 minutes | The paging caps keep these queries small; 800 ms means an index is missing | ☐ |
+| p95 latency, all requests | above 1.5 s for 10 minutes | Above this the app reads as broken to a counter user | ☐ |
 | p95 latency, dashboard and reports | above 1,500 ms for 10 minutes | These aggregate several collections; slower than this reads as "the app is broken" | ☐ |
 | Latency drift | p95 above twice the same hour yesterday, for 10 minutes | Catches a regression that is still under the absolute number | ☐ |
-| Job lag | `workload.automationAgeMinutes` above 60 | The digest and reminder sweeps run hourly; a missed run is invisible until somebody misses a reminder | ☐ |
-| Dead-letter count | more than 0 for 24 hours, or more than 5 in one hour | One dead job is a bug; a queue of them is an outage | ☐ |
+| Job lag | any scheduler `late` for 15 minutes | `late` already means older than twice the interval, so this is two missed runs, not one | ☐ |
+| Dead-letter count | more than 0 for 15 minutes | One dead job is a bug; a queue of them is an outage | ☐ |
 | Job failure rate | more than 3 failures of the same job name in an hour | Distinguishes a broken job from a flaky one | ☐ |
 | Readiness | 503 on two consecutive probes | Matches the probe interval; one 503 is a deploy | ☐ |
 | Process restarts | more than 1 in an hour, or any `uncaught_exception` event | Render restarts are rare; a loop of them hides a crash | ☐ |
-| Database size | above 70% of the plan limit, or growth above 10% in a week | Buying headroom after the disk is full is not a plan | ☐ |
+| Database size | above 80% of the plan limit, or growth above 10% in a week | Buying headroom after the disk is full is not a plan | ☐ |
 | Memory | above 85% of the instance for 10 minutes | The heap flag is 5 GB on a 2 GB instance in staging; watch it before production | ☐ |
 | Error-tracking silence | no events for 24 hours while traffic continues | When `ERROR_TRACKING_WEBHOOK` is unset the collector sees nothing, and silence looks like health | ☐ |
+| Tracker events | above 20 per minute for 5 minutes | The sender caps itself at 20 a minute, so a sustained 20 means the cap is being hit | ☐ |
 
-The last row is the one that matters most and is easiest to forget: a quiet error graph is
-evidence only after the webhook is known to be set.
+The error-tracking silence row is the one that matters most and is easiest to forget: a quiet
+error graph is evidence only after the webhook is known to be set.
 
 ## Startup and shutdown behavior
 

@@ -1,7 +1,25 @@
 const AutomationRule = require('../models/AutomationRule');
 const Job = require('../models/Job');
+const { TYPES: AUTOMATION_RULE_TYPES } = require('../services/automationRules');
 
 const QUERY_BUDGET_MS = 1500;
+const HOUR_MS = 60 * 60 * 1000;
+// One row per firm per rule type; the cap keeps this probe bounded on a large deployment.
+const MAX_RULE_ROWS = 5000;
+
+/**
+ * How often each scheduled job is meant to run, and therefore when it is late.
+ *
+ * The automation entries are built from the rule registry rather than typed, so a rule type
+ * added later appears here without anybody remembering to add it. The two jobs that are not
+ * rules - the six-hourly expiry sweep and the daily digest - are named after the lease they
+ * take in utils/schedulerLock.js.
+ */
+const SCHEDULER_INTERVALS_MS = Object.freeze({
+  'expiry-watch': 6 * HOUR_MS,
+  'daily-digest': 24 * HOUR_MS,
+  ...Object.fromEntries(AUTOMATION_RULE_TYPES.map(type => [`automation:${type}`, 24 * HOUR_MS])),
+});
 
 // What the worker has done lately. Three indexed questions, no collection scans: the point is
 // to answer "is the background work moving" in one probe, not to build a dashboard.
@@ -20,7 +38,46 @@ async function readWorkload(now = new Date()) {
   };
 }
 
-function createHealthHandlers(mongoose, runtime = process, env = process.env, workloadReader = readWorkload) {
+// The newest recorded run per scheduler. Only AutomationRule records a run time today; the
+// digest and expiry sweeps leave no trace after their lease is released, so they read null
+// rather than a guessed value.
+async function readSchedulerRuns() {
+  const rows = await AutomationRule.find({ lastRunAt: { $ne: null } })
+    .select('type lastRunAt')
+    .limit(MAX_RULE_ROWS)
+    .maxTimeMS(QUERY_BUDGET_MS)
+    .lean();
+  const runs = {};
+  for (const row of rows) {
+    if (!runs[row.type] || row.lastRunAt > runs[row.type]) runs[row.type] = row.lastRunAt;
+  }
+  return runs;
+}
+
+/**
+ * One entry per scheduler: when it last ran and whether that is too long ago.
+ *
+ * 'late' means older than twice the interval, so a single missed tick is not an alarm. A
+ * scheduler with no recorded run reports nulls and 'ok': a fresh deployment has not run
+ * anything yet, and a digest that has never fired must not page the operator on day one.
+ * Lag is information; it never changes the readiness status code.
+ */
+function buildSchedulerHealth({ runs = {}, now = new Date() } = {}) {
+  return Object.entries(SCHEDULER_INTERVALS_MS).map(([name, intervalMs]) => {
+    const key = name.startsWith('automation:') ? name.slice('automation:'.length) : name;
+    const lastRunAt = runs[key] || null;
+    if (!lastRunAt) return { name, lastRunAt: null, ageSeconds: null, status: 'ok' };
+    const ageMs = Math.max(0, now.getTime() - new Date(lastRunAt).getTime());
+    return {
+      name,
+      lastRunAt,
+      ageSeconds: Math.round(ageMs / 1000),
+      status: ageMs > intervalMs * 2 ? 'late' : 'ok',
+    };
+  });
+}
+
+function createHealthHandlers(mongoose, runtime = process, env = process.env, workloadReader = readWorkload, schedulerReader = readSchedulerRuns, clock = () => new Date()) {
   const isDatabaseConnected = () => mongoose.connection.readyState === 1;
   function healthHandler(req, res) {
     res.status(200).json({
@@ -45,9 +102,20 @@ function createHealthHandlers(mongoose, runtime = process, env = process.env, wo
       } catch (err) {
         payload.workload = { error: err.message };
       }
+      try {
+        payload.schedulers = buildSchedulerHealth({ runs: await schedulerReader(), now: clock() });
+      } catch (err) {
+        payload.schedulers = { error: err.message };
+      }
     }
     res.status(dbConnected ? 200 : 503).json(payload);
   }
   return { healthHandler, readinessHandler };
 }
-module.exports = { createHealthHandlers, readWorkload };
+module.exports = {
+  createHealthHandlers,
+  readWorkload,
+  readSchedulerRuns,
+  buildSchedulerHealth,
+  SCHEDULER_INTERVALS_MS,
+};

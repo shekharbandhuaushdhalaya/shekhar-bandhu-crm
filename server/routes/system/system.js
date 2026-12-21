@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const { authenticateToken } = require('../auth/auth');
 const SystemSettings = require('../../models/SystemSettings');
 const AuditLog = require('../../models/AuditLog');
@@ -127,6 +128,8 @@ router.put('/settings', authenticateToken, authorize('settings:edit'), validate(
   }
 });
 
+const testErrorRequest = z.object({ confirm: z.literal('raise-a-500') });
+
 // POST /api/system/diagnostics/test-error — throws on purpose so an operator can watch one
 // error travel from the screen to the log to the alert. It is off unless ERROR_TEST_ENDPOINT
 // is exactly 'true', because an endpoint that fails by design is a denial of service if it
@@ -134,6 +137,15 @@ router.put('/settings', authenticateToken, authorize('settings:edit'), validate(
 router.post('/diagnostics/test-error', authenticateToken, authorize('settings:edit'), (req, res, next) => {
   if (process.env.ERROR_TEST_ENDPOINT !== 'true') {
     return res.status(404).json({ error: 'Not found', requestId: req.requestId });
+  }
+  // The flag alone is not enough. This route fails by design, so a stale tab, a retry or a
+  // copied curl would put a fake 500 in the error sink and page whoever is on call. The
+  // body says what the caller means to happen.
+  if (!testErrorRequest.safeParse(req.body ?? {}).success) {
+    return res.status(400).json({
+      error: 'Send {"confirm":"raise-a-500"} to raise a deliberate 500',
+      requestId: req.requestId,
+    });
   }
   const err = new Error('Deliberate error from POST /api/system/diagnostics/test-error');
   err.status = 500;
