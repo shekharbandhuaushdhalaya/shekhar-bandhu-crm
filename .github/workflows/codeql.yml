@@ -45,23 +45,60 @@ jobs:
               - '**/*.spec.ts'
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v4
-      - name: Enforce zero open CodeQL alerts on this branch
+      - name: Enforce zero CodeQL results for this analysis
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
         shell: bash
         run: |
           set -euo pipefail
-          response="$(gh api --paginate --slurp \
-            -H "Accept: application/vnd.github+json" \
-            "/repos/${REPOSITORY}/code-scanning/alerts?ref=${REF}&state=open&per_page=100")"
-          alert_count="$(jq '[.[][] | select(.tool.name == "CodeQL" and .state == "open")] | length' <<<"$response")"
-          if (( alert_count > 0 )); then
-            echo "Found ${alert_count} open CodeQL alert(s) on ${REF}:"
-            jq -r '.[][] | select(.tool.name == "CodeQL" and .state == "open") | "Alert #\(.number): \(.rule.name) [\(.rule.security_severity_level // .rule.severity // "unknown")] at \(.most_recent_instance.location.path // "unknown"):\(.most_recent_instance.location.start_line // "?") | \(.most_recent_instance.message.text // "")"' <<<"$response"
-            echo "Detailed descriptions for non-SQL alerts:"
-            jq -r '.[][] | select(.tool.name == "CodeQL" and .state == "open" and .rule.id != "js/sql-injection") | "Alert #\(.number) — \(.rule.id)\nDescription: \(.rule.description // "")\nMessage: \(.most_recent_instance.message.text // "")\nHelp: \(.rule.help // "")"' <<<"$response"
+
+          list_alerts() {
+            gh api --paginate --slurp -H "Accept: application/vnd.github+json" \
+              "/repos/${REPOSITORY}/code-scanning/alerts?ref=${REF}&per_page=100"
+          }
+
+          # Judge the analysis, then wait for the alerts index to agree. The index is written
+          # after the SARIF upload, so the previous version of this step read an empty list
+          # and passed: on 2026-12-21 a pull request analysis reported one result, the check
+          # went green, and the alert appeared on the ref three minutes later. The analysis
+          # record carries results_count from the moment it exists.
+          analysis="$(gh api --paginate --slurp -H "Accept: application/vnd.github+json" \
+            "/repos/${REPOSITORY}/code-scanning/analyses?ref=${REF}&per_page=100" \
+            | jq -c --arg sha "${SHA}" '[.[][] | select(.commit_sha == $sha)] | last // empty')"
+          if [ -z "${analysis}" ]; then
+            echo "::error::No CodeQL analysis found for ${SHA} on ${REF}; refusing to report a gate that has nothing to read."
             exit 1
           fi
-          echo "No open CodeQL alerts found on ${REF}."
+          analysis_id="$(jq -r '.id' <<<"${analysis}")"
+          results="$(jq -r '.results_count // 0' <<<"${analysis}")"
+          echo "Analysis ${analysis_id} for ${SHA} on ${REF}: ${results} result(s)."
+          if (( results == 0 )); then
+            echo "No CodeQL results on ${REF}."
+            exit 0
+          fi
+
+          json="$(list_alerts)"
+          visible=0
+          for attempt in $(seq 1 36); do
+            visible="$(jq --arg sha "${SHA}" '[.[][] | select(.most_recent_instance.commit_sha == $sha)] | length' <<<"${json}")"
+            if (( visible >= results )); then break; fi
+            sleep 5
+            json="$(list_alerts)"
+          done
+          if (( visible < results )); then
+            echo "::error::Analysis ${analysis_id} reported ${results} result(s), but only ${visible} reached ${REF} within three minutes. Re-run this job to read them."
+            exit 1
+          fi
+
+          alert_count="$(jq '[.[][] | select(.state == "open")] | length' <<<"${json}")"
+          if (( alert_count > 0 )); then
+            echo "Found ${alert_count} open CodeQL alert(s) on ${REF}:"
+            jq -r '.[][] | select(.state == "open") | "Alert #\(.number): \(.rule.name) [\(.rule.security_severity_level // .rule.severity // "unknown")] at \(.most_recent_instance.location.path // "unknown"):\(.most_recent_instance.location.start_line // "?") | \(.most_recent_instance.message.text // "")"' <<<"${json}"
+            echo "Detailed descriptions for non-SQL alerts:"
+            jq -r '.[][] | select(.state == "open" and .rule.id != "js/sql-injection") | "Alert #\(.number) — \(.rule.id)\nDescription: \(.rule.description // "")\nMessage: \(.most_recent_instance.message.text // "")\nHelp: \(.rule.help // "")"' <<<"${json}"
+            exit 1
+          fi
+          echo "No open CodeQL alerts on ${REF}: all ${results} result(s) of this analysis are dismissed or fixed."
