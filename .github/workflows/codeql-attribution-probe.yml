@@ -2,7 +2,7 @@ name: CodeQL attribution probe
 on:
   workflow_dispatch:
   push:
-    branches: [fix/codeql-attribution-probe]
+    branches: [fix/codeql-attribution-probe, ws/codeql-attribution-probe]
 permissions:
   contents: read
   security-events: read
