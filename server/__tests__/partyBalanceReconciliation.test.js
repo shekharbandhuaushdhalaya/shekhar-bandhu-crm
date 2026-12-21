@@ -1,4 +1,4 @@
-const { reconcilePartyBalances } = require('../services/partyBalanceReconciliation');
+const { reconcilePartyBalances, createPartyBalanceReconciler } = require('../services/partyBalanceReconciliation');
 
 describe('Read-only party balance reconciliation', () => {
   test('rebuilds customer regular and cash balances from invoices, receipts and notes', () => {
@@ -76,6 +76,37 @@ describe('Read-only party balance reconciliation', () => {
       includeCash: false,
     });
     expect(result).toMatchObject({ reconciled: true, cashChecksSkipped: true, discrepancyCount: 0 });
+  });
+
+
+  test('paging the movements gives the same answer as reading them in one go', () => {
+    const customers = [{ _id: 'customer-1', regularBalance: 200, cashBalance: 20 }];
+    const invoices = [
+      { _id: 'i1', type: 'sale', customerId: 'customer-1', amount: 100, mode: 'regular', isFinalized: true },
+      { _id: 'i2', type: 'sale', customerId: 'customer-1', amount: 150, mode: 'regular', isFinalized: true },
+      { _id: 'i3', type: 'sale', customerId: 'customer-1', amount: 40, mode: 'cash', isFinalized: true },
+      { _id: 'i4', type: 'sale', customerId: 'customer-1', amount: 999, mode: 'regular', isFinalized: false },
+    ];
+    const payments = [
+      { partyType: 'Customer', partyId: 'customer-1', type: 'receive', amount: 30, mode: 'regular', status: 'active' },
+      { partyType: 'Customer', partyId: 'customer-1', type: 'receive', amount: 20, mode: 'cash', status: 'active' },
+      { partyType: 'Customer', partyId: 'customer-1', type: 'receive', amount: 77, mode: 'regular', status: 'reversed' },
+    ];
+    const notes = [
+      { partyType: 'Customer', partyId: 'customer-1', type: 'credit_note', totalAmount: 20, invoiceId: 'i2', status: 'finalized' },
+      { partyType: 'Customer', partyId: 'customer-1', type: 'credit_note', totalAmount: 5, invoiceId: 'i3', status: 'finalized' },
+    ];
+
+    const single = reconcilePartyBalances({ customers, invoices, payments, notes });
+
+    const paged = createPartyBalanceReconciler({ customers, notes });
+    paged.addInvoices(invoices.slice(0, 2));
+    paged.addInvoices(invoices.slice(2));
+    paged.addPayments(payments.slice(0, 1));
+    paged.addPayments(payments.slice(1));
+    paged.addNotes(notes);
+
+    expect(paged.finish()).toEqual(single);
   });
 
   test('reports orphan party references and invalid financial amounts', () => {

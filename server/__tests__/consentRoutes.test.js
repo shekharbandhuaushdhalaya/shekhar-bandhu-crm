@@ -8,6 +8,8 @@ jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) 
 jest.mock('../middleware/idempotency', () => (req, res, next) => next());
 
 const Consent = require('../models/Consent');
+const Doctor = require('../models/Doctor');
+const AuditLog = require('../models/AuditLog');
 const SmsTemplate = require('../models/SmsTemplate');
 const consentRoutes = require('../routes/crm/consents');
 const smsTemplateRoutes = require('../routes/marketing/smsTemplates');
@@ -24,7 +26,8 @@ beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();
   await mongoose.connect(mongoServer.getUri());
   app = express();
-  app.use(express.json());
+  // The production parser's limit, so a body-size test measures the route's own guard.
+  app.use(express.json({ limit: '2mb' }));
   // Tenancy comes from the request, as in production, where the auth middleware opens the
   // tenant scope around the rest of the chain.
   app.use((req, res, next) => {
@@ -43,7 +46,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await Promise.all([Consent.deleteMany({}), SmsTemplate.deleteMany({})]);
+  await Promise.all([Consent.deleteMany({}), SmsTemplate.deleteMany({}), Doctor.deleteMany({}), AuditLog.deleteMany({})]);
 });
 
 describe('consent routes', () => {
@@ -152,6 +155,61 @@ describe('sms template routes', () => {
       .send({ status: 'approved' });
 
     expect(response.status).toBe(404);
+  });
+
+  test('imports consent for a doctor the firm has, and says what it would do first', async () => {
+    const doctor = await runWithTenant({ firmId, userId: new mongoose.Types.ObjectId() }, () => Doctor.create({ name: 'Dr. Import Target' }));
+    const rows = [
+      { partyType: 'Doctor', partyId: String(doctor._id), channel: 'whatsapp', status: 'granted', wordingVersion: 'v3-2026-04', evidence: 'form-1', consentedOn: '2026-04-12' },
+    ];
+
+    const dry = await request(app).post('/api/consents/import').send({ rows });
+    expect(dry.status).toBe(200);
+    expect(dry.body).toMatchObject({ dryRun: true, granted: 1 });
+    expect(await Consent.countDocuments({})).toBe(0);
+
+    const applied = await request(app).post('/api/consents/import').send({ rows, dryRun: false });
+    expect(applied.body).toMatchObject({ dryRun: false, granted: 1 });
+    expect(await Consent.countDocuments({})).toBe(1);
+    expect(await AuditLog.countDocuments({ action: 'CONSENT_IMPORTED_GRANT' })).toBe(1);
+  });
+
+  test('the import refuses a row for a doctor nobody can find', async () => {
+    const response = await request(app).post('/api/consents/import').send({
+      rows: [{ partyType: 'Doctor', partyId: new mongoose.Types.ObjectId().toString(), channel: 'sms', status: 'granted', wordingVersion: 'v3', evidence: 'form-1' }],
+      dryRun: false,
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.granted).toBe(0);
+    expect(response.body.skipped[0].reason).toBe('unknown doctor');
+    expect(await Consent.countDocuments({})).toBe(0);
+  });
+
+  test('the import refuses a body over the row cap', async () => {
+    const rows = Array.from({ length: 2001 }, () => ({ partyType: 'Doctor', partyId: 'x', channel: 'sms', status: 'withdrawn' }));
+    const response = await request(app).post('/api/consents/import').send({ rows });
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('VALIDATION_ERROR');
+    expect(await Consent.countDocuments({})).toBe(0);
+  });
+
+  test('the import refuses a body over the byte cap before reading it', async () => {
+    const rows = Array.from({ length: 6 }, () => ({ partyType: 'Doctor', partyId: 'x', channel: 'sms', status: 'withdrawn', note: 'a'.repeat(300) }));
+    const response = await request(app).post('/api/consents/import').send({ rows, padding: 'a'.repeat(1100000) });
+
+    expect(response.status).toBe(413);
+    expect(response.body.code).toBe('CONSENT_IMPORT_TOO_LARGE');
+  });
+
+  test('the import refuses unknown fields rather than guessing what they meant', async () => {
+    const response = await request(app).post('/api/consents/import').send({
+      rows: [{ partyType: 'Doctor', partyId: 'x', channel: 'sms', status: 'withdrawn' }],
+      apply: true,
+    });
+
+    expect(response.status).toBe(400);
   });
 
   test('lists the register and filters it by status', async () => {

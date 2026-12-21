@@ -16,7 +16,15 @@ const Vendor = require('../models/Vendor');
 const router = require('../routes/finance/payments');
 
 function query(value) {
-  return { select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(value) };
+  return {
+    select: jest.fn().mockReturnThis(),
+    clone: jest.fn().mockReturnThis(),
+    sort: jest.fn().mockReturnThis(),
+    limit: jest.fn().mockReturnThis(),
+    where: jest.fn().mockReturnThis(),
+    gt: jest.fn().mockReturnThis(),
+    lean: jest.fn().mockResolvedValue(value),
+  };
 }
 
 function createApp(canAccessCash = true) {

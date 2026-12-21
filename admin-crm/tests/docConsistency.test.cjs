@@ -75,6 +75,62 @@ test('a broken markdown link is caught', () => {
   }
 });
 
+test('pilot observations are read from the confusion table, not the prose', () => {
+  const { observations } = require('../../scripts/pilot-observations.js');
+  const markdown = [
+    '# Pilot — X1',
+    '',
+    'Status: pending',
+    '',
+    '## Observed confusion points',
+    '',
+    'Some prose that is not a table row.',
+    '',
+    '| Where | What happened | Fix |',
+    '| --- | --- | --- |',
+    '| task 2 | "where is the batch number" | move the field above the grid |',
+    '| task 3 | stuck on the date picker | |',
+    '| | | |',
+    '',
+    '## After',
+    '| not a table row |',
+  ].join('\n');
+  assert.deepEqual(observations(markdown), [
+    { where: 'task 2', what: '"where is the batch number"', fix: 'move the field above the grid' },
+    { where: 'task 3', what: 'stuck on the date picker', fix: '' },
+  ]);
+});
+
+test('a pilot without a confusion table yields no observations', () => {
+  const { observations } = require('../../scripts/pilot-observations.js');
+  assert.deepEqual(observations('# Pilot\n\nStatus: pending\n\n## Tasks\n'), []);
+});
+
+test('an accepted pilot with an unanswered observation is refused', () => {
+  const { check } = require('../../scripts/pilot-observations.js');
+  const pilots = [
+    { file: 'n1.md', status: 'accepted', observations: [{ where: 'task 1', what: 'stuck', fix: '' }] },
+    { file: 'n2.md', status: 'pending', observations: [{ where: 'task 1', what: 'stuck', fix: '' }] },
+    { file: 'n3.md', status: 'accepted', observations: [{ where: 'task 1', what: 'stuck', fix: 'fixed' }] },
+  ];
+  assert.deepEqual(check(pilots).map(row => row.pilot), ['n1.md']);
+});
+
+test('every pilot in the tree parses, and none is accepted with an open observation', () => {
+  const { parsePilots, check } = require('../../scripts/pilot-observations.js');
+  const pilots = parsePilots();
+  assert.ok(pilots.length >= 20, 'expected the pilot series to be found');
+  assert.deepEqual(check(pilots), []);
+});
+
+test('the pilot kit is present and the observation sheet is the one the runbooks cite', () => {
+  for (const name of ['OBSERVATION_SHEET.md', 'SIGN_OFF.md']) {
+    const file = path.join(ROOT, 'docs', 'pilots', name);
+    assert.ok(fs.existsSync(file), `${name} is missing`);
+    assert.match(fs.readFileSync(file, 'utf8'), /^# /m);
+  }
+});
+
 test('an absence claim fails the moment the thing appears', () => {
   const { check, matches } = require('../../scripts/check-coverage-claims.js');
   const claims = [{ module: 'M10', absent: [{ claim: 'budgets', patterns: ['server/models/*Budget*'] }] }];

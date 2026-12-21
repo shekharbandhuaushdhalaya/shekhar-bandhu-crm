@@ -6,6 +6,7 @@ import React, { useState, useRef } from 'react';
 import { View, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Image, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
+import { useToast } from '../utils/ToastContext';
 import { api } from '../utils/api';
 import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha, Medium, Semibold } from '../constants/theme';
 import { useTheme, useStyles } from '../utils/themeContext';
@@ -54,6 +55,7 @@ const HERITAGE_THEMES: HeritageTheme[] = [
 
 export default function LoginScreen() {
   const { login, completeMfaLogin } = useAuth();
+  const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { width } = useWindowDimensions();
@@ -96,6 +98,11 @@ export default function LoginScreen() {
         // MFA required — switch to TOTP entry step
         setMfaToken(result.mfaToken);
         setMfaStep(true);
+      } else if ('mfaEnrollmentRequired' in result && result.mfaEnrollmentRequired) {
+        // The role requires MFA but this account has not enrolled. The server let the
+        // login through (MFA_ENFORCEMENT=warn) so the owner is told, once, rather than
+        // discovering it when the policy is switched to block.
+        showToast('Two-factor authentication is not on for this account — ask the owner to add it in Settings, Security.', 'info');
       }
       // If no mfaRequired, auth context already navigated
     } catch (err) {
