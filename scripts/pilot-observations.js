@@ -18,6 +18,9 @@ const DEFAULT_DIR = path.join(__dirname, '..', 'docs', 'pilots');
 const HEADING = /^##\s+Observed confusion points/im;
 const STATUS = /^Status:\s*(\S+)/m;
 const SEPARATOR = /^\|[\s|:-]+\|$/;
+// The kit's two blank forms sit in the same folder as the sittings. Neither is a pilot: one is
+// what a person writes in during a sitting, the other is where the acceptance is signed.
+const FORMS = new Set(['OBSERVATION_SHEET.md', 'SIGN_OFF.md']);
 
 function cells(line) {
   return line.replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());
@@ -43,7 +46,7 @@ function observations(markdown) {
 
 function parsePilots(dir = DEFAULT_DIR) {
   return fs.readdirSync(dir)
-    .filter(name => name.endsWith('.md') && name.toLowerCase() !== 'readme.md')
+    .filter(name => name.endsWith('.md') && name.toLowerCase() !== 'readme.md' && !FORMS.has(name))
     .sort()
     .map(name => {
       const markdown = fs.readFileSync(path.join(dir, name), 'utf8');

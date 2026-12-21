@@ -131,6 +131,20 @@ test('the pilot kit is present and the observation sheet is the one the runbooks
   }
 });
 
+test('the blank forms are not pilots, and every pilot declares a status', () => {
+  const { parsePilots } = require('../../scripts/pilot-observations.js');
+  const pilots = parsePilots();
+  const files = pilots.map(pilot => pilot.file);
+  for (const form of ['OBSERVATION_SHEET.md', 'SIGN_OFF.md']) {
+    assert.ok(!files.includes(form), `${form} is a blank form, not a sitting`);
+  }
+  assert.deepEqual(
+    pilots.filter(pilot => pilot.status === 'unknown').map(pilot => pilot.file),
+    [],
+    'a pilot without a Status line reports as unknown, which reads as a missing sitting',
+  );
+});
+
 test('an absence claim fails the moment the thing appears', () => {
   const { check, matches } = require('../../scripts/check-coverage-claims.js');
   const claims = [{ module: 'M10', absent: [{ claim: 'budgets', patterns: ['server/models/*Budget*'] }] }];
