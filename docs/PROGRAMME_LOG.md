@@ -2042,3 +2042,73 @@ first.
 **UNVERIFIED.** That the five remaining long files are worth splitting on their own terms;
 the measurement says they are long, not that the split would help. The item keeps its
 `[ ]` for that reason.
+
+## Baseline R0 (2026-12-21, `origin/main` @ `1f4810b3`)
+
+Every number below came from a command run on that commit, not from a brief.
+
+| Measure | Command | Value |
+|---|---|---|
+| `main` tip | `git rev-parse --short origin/main` | `1f4810b3` (PR #252, 20 Dec) |
+| `ws/g0`..`ws/g4` merged? | `git merge-base --is-ancestor origin/<b> origin/main` | none merged; the stack is 3–7 commits ahead and 0 behind |
+| Client tests | `cd admin-crm && node scripts/test-frontend.cjs` | 423 tests in 67 files, all pass |
+| Server test files | `ls server/__tests__/*.test.js \| wc -l` | 403 |
+| DB-backed server suites | `grep -rl MongoMemoryServer server/__tests__ \| wc -l` | 83 |
+| Unbounded reads ratchet | `server/__tests__/unboundedReadBaseline.json` | list 0, totals 4 (`finance/payments.js` 3, `sales/salesFlex.js` 1) |
+| Coverage floor | `server/jest.config.js` | statements 56, branches 44, functions 60, lines 60 |
+| UI conformance | `cd admin-crm && node scripts/ui-conformance.cjs` | one non-zero rule: `hand-row-divider` 13 findings in 9 files |
+| Flags in `render.yaml` | `grep -c '^\s*- key:' render.yaml` | 51 keys, present for both services; `CONSENT_ENFORCEMENT` is **absent** (it arrives with `ws/g0`) |
+| Branch hygiene | `git rev-list --left-right --count origin/main...origin/<b>` | `ws/n0a-hygiene` and `ws/n1a`..`ws/n1f` are 16 behind `main`; never merge them |
+
+Two things the brief said that the commands disagree with, recorded so the next person does
+not inherit the wrong number:
+
+- **"All 22 files in `docs/pilots/` read `Status: pending`"** — accurate: 22 of the 23 files
+  carry `Status: pending`. The 23rd, `docs/pilots/w1.md`, carries no status line at all, so
+  the C5 gate can never read it as accepted or rejected. Not this programme's file to change
+  (C2), recorded here so nobody reads a missing status as a pending one.
+- **"Main still has a consent gate with no mode flag"** — correct, and `CONSENT_ENFORCEMENT`
+  is absent from `render.yaml` on `main` too, which is why `ws/g0` adds it to both services.
+
+## R0 — the release gate's remaining paperwork, and the CI guarantee behind it
+
+`ws/r0-observability-gate`, cut from `origin/main`. R0 asked for eight items. Four of them
+change files that only exist on `ws/g1` (`clientErrors.js`, `system.js`, `healthChecks.js`) or
+`ws/g2` (`scripts/list-stale-branches.js`), and C3 forbids stacking on an unmerged branch, so
+those four are **waiting for merge of `ws/g1-observability` and `ws/g2-release-gate`**:
+
+| Item | State |
+|---|---|
+| (a) `CLIENT_ERROR_REPORTING` flag | waiting for `ws/g1` — the route it guards does not exist on `main` |
+| (b) `{"confirm":"raise-a-500"}` on the diagnostics route | waiting for `ws/g1` |
+| (c) per-scheduler last-run age in health | waiting for `ws/g1` — `healthChecks.js` is that branch's file |
+| (h) record `list-stale-branches.js` output | waiting for `ws/g2` — the script is that branch's file |
+
+What this branch does:
+
+- **(d) Alert thresholds with numbers.** `docs/operations-health-monitoring-runbook.md` said
+  "agreed error budget" for every signal and nothing had been agreed. Thirteen rows now carry
+  a starting number, the reason for it, and a box for **owner confirms**.
+- **(e) Per-path code owners.** `.github/CODEOWNERS` had a `*` rule and five paths. It now names
+  the ledger and journal models, the accounting and finance routes, consent, decisions, credit
+  control, the automation services and routes, `featureFlags.js` and `.env.example`. Every path
+  was checked to exist on this commit: `consentImportService.js` and a `utils/ledger*.js` glob
+  were dropped because they do not.
+- **(f) Branch protection.** `docs/RELEASE_AND_ROLLBACK.md` gains a table of the settings the
+  owner must enable, with the exact required-check job names from `quality.yml`. Branch
+  protection is a GitHub setting; a workflow cannot enforce it.
+- **(g) The DB-backed suites run on every pull request — now guaranteed.** They already did:
+  `test:ci` is unfiltered jest and the backend job runs it in three shards. What was missing was
+  anything that would notice if that stopped. `server/__tests__/ciDbSuiteCoverage.test.js` (5
+  tests) fails if `test:ci` gains a path filter, if `jest.config.js` gains
+  `testPathIgnorePatterns`, if the workflow stops sharding, if the workflow sets a skip
+  variable, or if the DB-backed suites fall below 73 of the tree. Verified to fail by adding a
+  `testPathIgnorePatterns` line and watching it go red.
+
+Nothing in R0 changes application behaviour, so no flag is added and no flag is enabled.
+
+### Suggested, not started
+
+- The four waiting items above, once their branches merge.
+- `docs/pilots/` holds 23 files; the brief says 22. Worth a sentence in the pilots README
+  rather than a code change.
