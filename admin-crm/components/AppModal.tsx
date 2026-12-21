@@ -5,9 +5,10 @@ import {
   useWindowDimensions, type ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { AppText } from './AppText';
 import { PressableOpacity } from './PressableOpacity';
-import { LightColors, Radius, Shadows, Spacing, Typography, Semibold } from '../constants/theme';
+import { LightColors, Motion, Radius, Shadows, Spacing, Typography, Semibold } from '../constants/theme';
 import { useStyles, useTheme } from '../utils/themeContext';
 
 export type AppModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
@@ -50,6 +51,7 @@ const MAX_WIDTH: Record<AppModalSize, number | '100%'> = { sm: 440, md: 600, lg:
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   width100Center: { width: '100%', alignItems: 'center' },
+  panelWrap: { width: '100%', alignItems: 'center' },
   overlay: {
     flex: 1, justifyContent: 'center', alignItems: 'center', padding: Spacing.xxl,
     backgroundColor: 'rgba(0, 0, 0, 0.48)',
@@ -132,16 +134,39 @@ function useModalFocus(visible: boolean) {
   return panelRef;
 }
 
-function PanelWrapper({ enabled, panelStyle, children, visible }: { enabled: boolean; panelStyle: ViewStyle; children: ReactNode; visible: boolean }) {
+function PanelWrapper({ enabled, panelStyle, children, visible, animatedStyle }: { enabled: boolean; panelStyle: ViewStyle; children: ReactNode; visible: boolean; animatedStyle: ViewStyle }) {
   const styles = useStyles(createStyles);
   const panelRef = useModalFocus(visible);
-  const panel = <View ref={panelRef as never} style={panelStyle} accessibilityViewIsModal={true}>{children}</View>;
+  const panel = (
+    <Animated.View style={[styles.panelWrap, animatedStyle]}>
+      <View ref={panelRef as never} style={panelStyle} accessibilityViewIsModal={true}>{children}</View>
+    </Animated.View>
+  );
   if (!enabled) return panel;
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.width100Center}>
       {panel}
     </KeyboardAvoidingView>
   );
+}
+
+/** One entrance for every dialog: the overlay fades and the panel rises, on the UI thread.
+ *  The operating system's reduced-motion setting collapses it to no animation rather than
+ *  to a slower one. Exit is not animated: the Modal unmounts, and delaying the close would
+ *  hold the dialog open after the caller asked for it to go. */
+function useDialogEntrance(visible: boolean) {
+  const progress = useSharedValue(0);
+  const reducedMotion = useReducedMotion();
+  useEffect(() => {
+    if (!visible) { progress.value = 0; return; }
+    if (reducedMotion) { progress.value = 1; return; }
+    progress.value = 0;
+    progress.value = withTiming(1, { duration: Motion.base, easing: Easing.out(Easing.cubic) });
+  }, [visible, reducedMotion, progress]);
+  return useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ translateY: (1 - progress.value) * 8 }, { scale: 0.985 + progress.value * 0.015 }],
+  }));
 }
 
 export function AppModal({
@@ -153,6 +178,7 @@ export function AppModal({
   const { width, height } = useWindowDimensions();
   const isNarrow = width < 768;
   const bodyRef = useRef<ScrollView>(null);
+  const entranceStyle = useDialogEntrance(visible);
 
   const handleClose = useCallback(() => {
     if (!loading) onClose();
@@ -227,12 +253,12 @@ export function AppModal({
     : null;
 
   return (
-    <Modal visible={visible} transparent animationType={Platform.OS === 'web' ? 'fade' : 'slide'}
+    <Modal visible={visible} transparent animationType="none"
       onRequestClose={handleClose} statusBarTranslucent>
-      <View style={[styles.overlay, isNarrow && styles.mobileOverlay]}>
+      <Animated.View style={[styles.overlay, isNarrow && styles.mobileOverlay, { opacity: entranceStyle.opacity }]}>
         <Pressable style={StyleSheet.absoluteFillObject} onPress={handleClose}
           disabled={!dismissOnBackdrop || loading} accessibilityRole="button" accessibilityLabel="Dismiss dialog" />
-        <PanelWrapper enabled={keyboardAvoiding} panelStyle={panelStyle} visible={visible}>
+        <PanelWrapper enabled={keyboardAvoiding} panelStyle={panelStyle} visible={visible} animatedStyle={entranceStyle}>
           <View style={styles.header}>
             <View style={styles.heading}>
               <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
@@ -249,7 +275,7 @@ export function AppModal({
             : <View style={[styles.body, inset, bodyStyle]}>{children}</View>}
           {renderFooter()}
         </PanelWrapper>
-      </View>
+      </Animated.View>
     </Modal>
   );
 }

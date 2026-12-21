@@ -2290,3 +2290,40 @@ with `M10: budgets — claimed to be absent, but server/models/Budget.js exists`
 
 Gates: client 432 tests pass, 12 in docConsistency (4 new); 106 documents, every link
 resolves; README counts current.
+## R6 — motion the app already had a vocabulary for, applied to the two surfaces that ignored it
+
+`ws/r6-motion`, cut from `origin/main`.
+
+`constants/theme.ts` has carried `Motion.fast` (160ms) and `Motion.base` (240ms) since the
+visual refresh, and four files used them. The two surfaces every screen goes through did not:
+
+- `AppModal` — 87 call sites — asked React Native for `animationType="fade"` on web and
+  `"slide"` on native. That animation runs off the UI thread, does not use the tokens, and
+  ignores the operating system's reduced-motion setting entirely.
+- `WorkspaceTabs` snapped a 2px border from one tab to the next with no transition.
+- `app/_layout.tsx` slid the navigation drawer with `Motion.base` and no reduced-motion check.
+
+All three now read the setting and animate `opacity`/`transform` on the UI thread:
+
+- `AppModal` fades the overlay and rises the panel 8px with a 0.985 → 1 scale, over
+  `Motion.base`. Exit is deliberately not animated: the `Modal` unmounts and delaying the
+  close would hold the dialog open after the caller asked it to go.
+- `WorkspaceTabs` measures each tab once (`onLayout`) and slides one indicator between them
+  over `Motion.fast`. Until the active tab has been measured the per-tab border stands in, so
+  the selected state is never missing.
+- The drawer takes `duration: 0` when the system asks for reduced motion.
+
+A new conformance rule, `motion-without-reduced-motion`, counts a file that calls
+`withTiming`/`withSpring`/`withRepeat` or `Animated.timing`/`spring` without reading
+`useReducedMotion` or `useReducedMotionPreference`. It is at zero, and the three rules above
+are written into `docs/UI_STANDARDS.md` so the rule has a documented home.
+
+Verified in a browser, not by reading: exported the web build, ran the API against a local
+Mongo with a seeded admin, and served both on one origin. The tab indicator moved under
+"MR & Field" with a single 2px line and no doubled border; the "New customer" dialog opened
+with its overlay dimmed and the panel settled (not stuck mid-transform), and Cancel closed it
+with the page restored. Stack torn down afterwards.
+
+Gates: client 425 tests pass, 31 in uiConformance (2 new); `npm run lint` clean;
+`tsc --noEmit` clean; `expo export --platform web` succeeds; 106 documents, every link
+resolves.

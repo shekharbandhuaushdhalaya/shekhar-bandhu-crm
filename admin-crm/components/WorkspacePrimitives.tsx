@@ -6,11 +6,13 @@ import { Skeleton } from './Skeleton';
 export { WorkspaceButton } from './WorkspaceButton';
 export { Surface } from './Surface';
 export { WorkspaceTransition } from './WorkspaceTransition';
-import React, { ReactNode, useCallback, useRef, useState } from 'react';
+import React, { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, ViewStyle, StyleProp, TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Layout, LightColors, Radius, Spacing, withAlpha, Typography, Medium, Semibold } from '../constants/theme';
+import { useReducedMotionPreference } from '../utils/useReducedMotionPreference';
+import { Layout, LightColors, Motion, Radius, Spacing, withAlpha, Typography, Medium, Semibold } from '../constants/theme';
 import { getStatusTone, StatusTone } from '../utils/status';
 import { rowKey } from '../utils/listKey';
 
@@ -48,6 +50,24 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
   const [viewportWidth, setViewportWidth] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);
   const [scrollOffset, setScrollOffset] = useState(0);
+  const [tabLayouts, setTabLayouts] = useState<Record<string, { x: number; width: number }>>({});
+  // The indicator slides between measured tabs. Until the active tab has been laid out
+  // (first paint, or a tab added later) the per-tab border is the indicator instead, so the
+  // selected state is never missing.
+  const activeLayout = tabLayouts[value];
+  const indicatorX = useSharedValue(0);
+  const indicatorWidth = useSharedValue(0);
+  const reducedMotion = useReducedMotionPreference();
+  useEffect(() => {
+    if (!activeLayout) return;
+    const animate = reducedMotion ? 0 : Motion.fast;
+    indicatorX.value = withTiming(activeLayout.x, { duration: animate, easing: Easing.out(Easing.cubic) });
+    indicatorWidth.value = withTiming(activeLayout.width, { duration: animate, easing: Easing.out(Easing.cubic) });
+  }, [activeLayout, reducedMotion, indicatorX, indicatorWidth]);
+  const indicatorStyle = useAnimatedStyle(() => ({
+    width: indicatorWidth.value,
+    transform: [{ translateX: indicatorX.value }],
+  }));
   const maxOffset = Math.max(0, contentWidth - viewportWidth);
   const canScrollLeft = scrollOffset > 2;
   const canScrollRight = scrollOffset < maxOffset - 2;
@@ -89,7 +109,13 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
         {tabs.map((tab) => {
           const active = tab.id === value;
           return (
-            <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: active }} style={[styles.tab, active && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}>
+            <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: active }} style={[styles.tab, active && !activeLayout && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}
+              onLayout={event => {
+                const { x, width } = event.nativeEvent.layout;
+                setTabLayouts(previous => (previous[tab.id]?.x === x && previous[tab.id]?.width === width
+                  ? previous
+                  : { ...previous, [tab.id]: { x, width } }));
+              }}>
               {tab.icon ? <Ionicons name={selectedIcon(tab.icon, active)} size={16} color={active ? colors.primary : colors.text.muted} /> : null}
               <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
               {typeof tab.badge === 'number' && tab.badge > 0 ? (
@@ -98,6 +124,9 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
             </TouchableOpacity>
           );
         })}
+        {activeLayout ? (
+          <Animated.View style={[styles.tabIndicator, { backgroundColor: colors.primary, pointerEvents: 'none' }, indicatorStyle]} />
+        ) : null}
       </ScrollView>
       {canScrollRight ? (
         <TouchableOpacity
@@ -265,6 +294,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabs: { paddingHorizontal: Spacing.lg, paddingBottom: 0, gap: 6, minHeight: 44, alignItems: 'center' },
   tab: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary },
+  tabIndicator: { position: 'absolute', left: 0, bottom: 0, height: 2, borderRadius: Radius.pill },
   tabText: { ...Typography.body, ...Semibold, color: colors.text.secondary },
   tabTextActive: { color: colors.text.primary, ...Semibold },
   tabBadge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },

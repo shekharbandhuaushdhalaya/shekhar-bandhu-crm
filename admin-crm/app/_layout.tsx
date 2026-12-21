@@ -26,6 +26,7 @@ import AyurvedicLoader from '../components/AyurvedicLoader';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { getSocket, resetSocket } from '../utils/socket';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useReducedMotionPreference } from '../utils/useReducedMotionPreference';
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
 import PublicBatchVerificationScreen from '../components/PublicBatchVerificationScreen';
 import PublicPackVerificationScreen from '../components/PublicPackVerificationScreen';
@@ -218,12 +219,13 @@ function MainLayout() {
   }, []);
 
   const drawerProgress = useSharedValue(0);
+  const reducedMotion = useReducedMotionPreference();
   useEffect(() => {
     drawerProgress.value = withTiming(isSidebarOpen ? 1 : 0, {
-      duration: Motion.base,
+      duration: reducedMotion ? 0 : Motion.base,
       easing: Easing.out(Easing.cubic),
     });
-  }, [drawerProgress, isSidebarOpen]);
+  }, [drawerProgress, isSidebarOpen, reducedMotion]);
   const drawerPanelStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: (1 - drawerProgress.value) * -SIDEBAR_WIDTH }],
   }));
