@@ -1936,3 +1936,42 @@ sends nothing anywhere unless `ERROR_TRACKING_WEBHOOK` is set, which it is not.
 **UNVERIFIED.** That the collector has an alert on it. The application can prove an event
 leaves; only the monitoring platform can prove a person is told. `ERROR_TRACKING_WEBHOOK` is
 still `sync: false`, so a deploy will not carry a value.
+
+---
+
+## G2 — a release gate somebody can pass
+
+**Goal.** The pipeline proves the code compiles. Nothing proved the release was reviewable,
+that the branch was ever checked, or that the thing now answering traffic is the thing that
+was approved.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `.github/workflows/quality.yml`, `security-audit.yml` | `ws/**` added to both branch filters — every branch in this programme is named `ws/…`, and those branches were running no checks at all |
+| `.github/pull_request_template.md` | New. Risk checklist, "switched off by", gates run locally, and a section for what CI cannot prove |
+| `scripts/list-stale-branches.js` | New. Sorts branches into merged / untouched / active; never deletes |
+| `docs/RELEASE_AND_ROLLBACK.md` | Deployment step 4 now checks `/api/health`'s `commit` against the recorded SHA, and a branch-hygiene section states the size cap, the sweep and the prefix rule |
+
+**How it behaves.**
+
+- `ws/**` was the whole finding: `quality.yml` and `security-audit.yml` listed `work/**`,
+  `project/**`, `refactor/**`, `audit/**`, `perf/**`, `fix/**` and `feat/**`, but not `ws/**`.
+  Every branch from `ws/n0-housekeeping` onward was pushed without a lint, test, audit or
+  CodeQL run attached to it.
+- `list-stale-branches.js` reads `git for-each-ref` and `git branch --merged`, prints three
+  groups, and exits 0. It excludes `main`, `master` and the base ref from its own advice.
+- The PR template asks for the three things a diff cannot show: what breaks, how it is
+  switched off, and what was not verified.
+
+**Tests.** `staleBranchReport.test.js` — 4, against a throwaway repository with a merged
+branch, a 45-day-old branch and a branch committed today: the three verdicts, `main` never
+listed, age measured from the newest commit, and the printed report saying that it deletes
+nothing.
+
+**Switched off.** Nothing. This workstream adds checks and documents; it removes no gate.
+
+**UNVERIFIED.** That GitHub actually ran the new branch filters — that needs a push and a
+workflow run, and neither exists yet. CODEOWNERS already names `@shekharbandhuaushdhalaya`
+for every path, so no change was made there.
