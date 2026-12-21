@@ -2011,3 +2011,34 @@ on a card — is already the minimal one and is enforced by rules rather than ha
 and a browser, and this workstream ran `typecheck`, `lint` and the 430-test client suite but
 not a visual check. The rule that caught the first attempt at this screen
 (`root-level-domain-screen`) is the reason it is a lazy wrapper like every other route.
+
+---
+
+## G4 — make the readiness checklist measurable again
+
+**Goal.** `docs/PRODUCTION_READINESS_CHECKLIST.md` is the document that says what is
+missing. Three of its open items quoted numbers from before this programme, so a reader
+could not tell what was left from what had been fixed.
+
+**What changed.** Numbers replaced with today's measurements, and the error-tracking
+blocker rewritten to say what landed and what is genuinely not code.
+
+| Item | Was | Now (2026-12-21) |
+|---|---|---|
+| Files over 600 lines | 19, largest `useMrWorkspace` 923 | 5, all type/API tables; largest `utils/api/domains/manufacturing.ts` 857. Every screen hook named before is under the line |
+| Machine-generated style keys | 284 | 69 |
+| Unbounded `Model.find(` in routes | 179 | 157, ratcheted in `queryBoundsRatchet.test.js` |
+| `AppModal` files on `ModalForm` | "40 dialog files re-assemble header and footer" | 19 of 58 use `ModalForm`; the other 39 still assemble their own |
+| Error tracking | "sink landed, choose an endpoint" | sender complete on all four paths; what remains is a webhook value and an alert, which is an owner action |
+
+**Why the error-tracking item stays open.** The application can now prove an event leaves
+the process from a 5xx, a dead job, a process hook and a crashed screen. It cannot prove
+that anybody is told, because `ERROR_TRACKING_WEBHOOK` is `sync: false` and unset. A
+checklist that closed this item would be claiming the second thing on the evidence of the
+first.
+
+**Switched off.** Nothing.
+
+**UNVERIFIED.** That the five remaining long files are worth splitting on their own terms;
+the measurement says they are long, not that the split would help. The item keeps its
+`[ ]` for that reason.
