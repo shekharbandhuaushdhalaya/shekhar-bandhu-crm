@@ -1,10 +1,6 @@
 name: CodeQL attribution probe
 on:
   workflow_dispatch:
-    inputs:
-      ref:
-        description: Ref to list alerts for
-        required: true
 permissions:
   contents: read
   security-events: read
@@ -12,13 +8,18 @@ jobs:
   dump:
     runs-on: ubuntu-latest
     steps:
-      - name: List open alerts for the ref
+      - name: Which analysis created each alert
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          REF: ${{ inputs.ref }}
         run: |
           set -euo pipefail
-          gh api --paginate --slurp "/repos/${REPOSITORY}/code-scanning/alerts?ref=${REF}&state=open&per_page=100" \
-            | jq -r '.[][] | "alert #\(.number) \(.rule.id) \(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line) analysis_ref=\(.most_recent_instance.ref // "none") commit=\(.most_recent_instance.commit_sha[0:8])"'
-          echo "count=$(gh api --paginate --slurp "/repos/${REPOSITORY}/code-scanning/alerts?ref=${REF}&state=open&per_page=100" | jq '[.[][]] | length')"
+          for n in 323 324 325 326; do
+            gh api "/repos/${REPOSITORY}/code-scanning/alerts/${n}" 2>/dev/null \
+              | jq -r '"alert #\(.number) \(.rule.id) \(.state) created=\(.created_at) ref=\(.most_recent_instance.ref) commit=\(.most_recent_instance.commit_sha[0:8]) path=\(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line) fixed=\(.fixed_at // "-")"' \
+              || echo "alert #${n}: not found"
+          done
+          for r in refs/heads/main refs/pull/270/merge refs/heads/fix/codeql-attribution-probe; do
+            c=$(gh api --paginate --slurp "/repos/${REPOSITORY}/code-scanning/alerts?ref=${r}&state=open&per_page=100" | jq '[.[][]] | length')
+            echo "open on ${r}: ${c}"
+          done
