@@ -4,7 +4,6 @@ const mongoose = require('mongoose');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
 const RawMaterialLedger = require('../../models/RawMaterialLedger');
-const Warehouse = require('../../models/Warehouse');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { validate } = require('../../middleware/validate');
@@ -29,6 +28,12 @@ const rmSchemas = {
   }).passthrough(),
 };
 
+const entries = require('./rawMaterialEntries');
+const purchases = require('./rawMaterialPurchases');
+
+const { resolveRawMaterialWarehouse } = require('./rawMaterialWarehouse');
+const { safeMessage } = require('../../utils/httpErrors');
+
 const router = express.Router();
 const { withTransaction } = require('../../utils/withTransaction');
 const { logAction } = require('../../utils/auditLogger');
@@ -45,9 +50,7 @@ const Invoice = require('../../models/Invoice');
 const { getFirmId } = require('../../utils/tenantContext');
 
 const { resolveHerbDetails } = require('../../utils/botanicalLookup');
-const { calculateRawMaterialCleaning } = require('../../utils/rawMaterialCleaning');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const getRawMaterialReferenceChecks = rawMaterialId => [
   { label: 'stock entry history', model: RawMaterialEntry, filter: { rawMaterialId } },
@@ -80,27 +83,6 @@ async function findRawMaterialReferences(rawMaterialId) {
   })))).filter(reference => reference.count > 0);
 }
 
-async function resolveRawMaterialWarehouse({ warehouseId, manufacturingUnitId, session } = {}) {
-  if (warehouseId) {
-    if (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId)) throw Object.assign(new Error('A valid warehouse identifier is required'), { code: 'INVALID_WAREHOUSE_ID' });
-    const warehouse = await Warehouse.findById(new mongoose.Types.ObjectId(warehouseId)).session(session || null);
-    if (!warehouse) { const e = new Error('Warehouse not found'); e.code = 'WAREHOUSE_NOT_FOUND'; throw e; }
-    return warehouse;
-  }
-  if (manufacturingUnitId) {
-    if (typeof manufacturingUnitId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(manufacturingUnitId)) throw Object.assign(new Error('A valid manufacturing unit identifier is required'), { code: 'INVALID_MANUFACTURING_UNIT_ID' });
-    const warehouse = await Warehouse.findOne({ manufacturingUnitId: { $eq: new mongoose.Types.ObjectId(manufacturingUnitId) }, type: { $eq: 'manufacturing' } }).session(session || null);
-    if (!warehouse) { const e = new Error('No manufacturing warehouse is mapped to this manufacturing unit'); e.code = 'MANUFACTURING_WAREHOUSE_NOT_MAPPED'; throw e; }
-    return warehouse;
-  }
-  const manufacturing = await Warehouse.find({ type: 'manufacturing' }).sort({ isDefault: -1, createdAt: 1 }).limit(2).session(session || null);
-  if (manufacturing.length === 1) return manufacturing[0];
-  const defaults = await Warehouse.find({ isDefault: true }).limit(2).session(session || null);
-  if (defaults.length === 1) return defaults[0];
-  const e = new Error('warehouseId is required because the firm has more than one possible raw-material warehouse');
-  e.code = 'WAREHOUSE_REQUIRED';
-  throw e;
-}
 
 
 // GET /api/raw-materials/herb-service/lookup & GET /api/raw-materials/botanical-lookup
@@ -463,219 +445,22 @@ router.delete('/:id', authorize('manufacturing:delete'), idempotency, async (req
 });
 
 // GET /api/raw-materials/entries — List all raw material stock entries (batches)
-router.get('/entries', authorize('manufacturing:view'), async (req, res) => {
-  try {
-    const filter = {};
-    if (req.query.eligibleForQuarantine === 'true') {
-      filter.qcStatus = 'under_test';
-      filter.qty = { $gt: 0 };
-      filter.reservedQty = 0;
-      filter.expiryDate = { $ne: null };
-      filter.vendorName = { $nin: ['', null] };
-      const quarantinedEntries = await RawMaterialQuarantine.find({ rawMaterialEntryId: { $ne: null } })
-        .select('rawMaterialEntryId').lean();
-      const quarantinedIds = quarantinedEntries.map(item => item.rawMaterialEntryId).filter(Boolean);
-      if (quarantinedIds.length) filter._id = { $nin: quarantinedIds };
-    }
-    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
-    const query = RawMaterialEntry.find(filter)
-      .populate('rawMaterialId', 'name sku unit category')
-      .sort({ createdAt: -1 });
-    if (!paginated) return res.json(await query.lean());
-    const [items, total] = await Promise.all([
-      query.skip((page - 1) * limit).limit(limit).lean(),
-      RawMaterialEntry.countDocuments(filter),
-    ]);
-    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
-});
+router.get('/entries', authorize('manufacturing:view'), entries.listEntries);
 
 // GET /api/raw-materials/expiry-alerts — Get near-expiry raw materials
-router.get('/expiry-alerts', authorize('manufacturing:view'), async (req, res) => {
-  try {
-    const ninetyDays = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
-    const alerts = await RawMaterialEntry.find({
-      qty: { $gt: 0 },
-      expiryDate: { $ne: null, $lte: ninetyDays }
-    })
-    .populate('rawMaterialId', 'name sku unit category')
-    .sort({ expiryDate: 1 })
-    .lean();
-    res.json(alerts);
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
-});
+router.get('/expiry-alerts', authorize('manufacturing:view'), entries.listExpiryAlerts);
 
 // POST /api/raw-materials/entries — Inward a batch of raw material (Raw material stock entry)
-router.post('/entries', authorize('manufacturing:create'), validate(schemas.rawMaterialEntrySchema), idempotency, async (req, res) => {
-  try {
-    const { rawMaterialId, batchNo, qty, purchaseRate, vendorId, vendorName, expiryDate, warehouseId, manufacturingUnitId } = req.body;
-    if (!rawMaterialId || !batchNo || qty === undefined || purchaseRate === undefined) {
-      return res.status(400).json({ error: 'Missing required stock inward fields' });
-    }
-
-    const valQty = Number(qty);
-    const valRate = Number(purchaseRate);
-    if (isNaN(valQty) || valQty <= 0) {
-      return res.status(400).json({ error: 'Quantity must be a positive number' });
-    }
-    if (isNaN(valRate) || valRate < 0) {
-      return res.status(400).json({ error: 'Purchase rate must be a non-negative number' });
-    }
-
-    if (typeof rawMaterialId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(rawMaterialId) ||
-        typeof batchNo !== 'string' || batchNo.trim().length === 0 || batchNo.length > 100) {
-      return res.status(400).json({ error: 'Valid raw material and batch identifiers are required' });
-    }
-    const entry = await withTransaction(async session => {
-      const rm = await RawMaterial.findById(new mongoose.Types.ObjectId(rawMaterialId)).session(session);
-      if (!rm) throw Object.assign(new Error('Raw material definition not found'), { code: 'RAW_MATERIAL_NOT_FOUND' });
-      const warehouse = await resolveRawMaterialWarehouse({ warehouseId, manufacturingUnitId, session });
-
-      // Batch identity is warehouse-specific. Never merge stock from different physical locations.
-      let current = await RawMaterialEntry.findOne({
-        rawMaterialId: { $eq: rm._id },
-        warehouseId: { $eq: warehouse._id },
-        batchNo: { $eq: batchNo.trim().toUpperCase() }
-      }).session(session);
-      if (current) {
-        current.initialQty = (current.initialQty || current.qty || 0) + valQty;
-        current.qty += valQty;
-        current.purchaseRate = valRate;
-        if (expiryDate) current.expiryDate = new Date(expiryDate);
-        await current.save({ session });
-      } else {
-        [current] = await RawMaterialEntry.create([{
-          rawMaterialId,
-          batchNo: batchNo.trim().toUpperCase(),
-          initialQty: valQty,
-          qty: valQty,
-          purchaseRate: valRate,
-          vendorId: vendorId || null,
-          vendorName: vendorName ? vendorName.trim() : '',
-          warehouseId: warehouse._id,
-          warehouseName: warehouse.name,
-          qcStatus: 'under_test',
-          expiryDate: expiryDate ? new Date(expiryDate) : null
-        }], { session });
-      }
-      await RawMaterialLedger.create([{
-        rawMaterialId: rm._id,
-        warehouseId: warehouse._id,
-        warehouseName: warehouse.name,
-        type: 'IN',
-        qty: valQty,
-        balance: Number(current.qty || 0),
-        batchNo: current.batchNo,
-        reference: req.body.reference || '',
-        note: 'Raw-material stock receipt',
-        movementKey: req.headers['idempotency-key'] ? `${getFirmId() || 'firm'}:raw-entry:${req.headers['idempotency-key']}` : undefined,
-        createdBy: req.user?.name || 'System',
-      }], { session });
-      return current;
-    });
-
-    if (req.io) {
-      req.io.emit('raw_material_updated', { type: 'entry_created', id: entry._id });
-    }
-    await logAction({ action: 'RAW_MATERIAL_ENTRY_CREATED', description: `Received ${valQty} units of raw material batch ${batchNo}`, details: { id: entry._id, rawMaterialId, warehouseId: entry.warehouseId, qty: valQty }, req });
-    res.status(201).json(entry);
-  } catch (err) {
-    const status = ['WAREHOUSE_NOT_FOUND','WAREHOUSE_REQUIRED','MANUFACTURING_WAREHOUSE_NOT_MAPPED','RAW_MATERIAL_NOT_FOUND'].includes(err.code) ? 400 : 500;
-    res.status(status).json({ error: safeMessage(err, 'Unable to complete the raw material operation'), code: err.code });
-  }
-});
+router.post('/entries', authorize('manufacturing:create'), validate(schemas.rawMaterialEntrySchema), idempotency, entries.createEntry);
 
 // PATCH /api/raw-materials/entries/:id/qc-status — legacy endpoint retired to prevent QC bypass.
-router.patch('/entries/:id/qc-status', authorize('manufacturing:qcApprove'), idempotency, async (req, res) => {
-  try {
-    const entry = await RawMaterialEntry.findById(req.params.id).select('_id qcStatus');
-    if (!entry) return res.status(404).json({ error: 'Raw material entry not found' });
-    const quarantineLot = await RawMaterialQuarantine.findOne({ rawMaterialEntryId: entry._id }).select('_id quarantineStatus');
-    return res.status(409).json({
-      error: 'Direct stock QC decisions are disabled. Register the complete stock entry in quarantine and record the evidence-backed disposition there.',
-      code: 'QUARANTINE_WORKFLOW_REQUIRED',
-      quarantineLotId: quarantineLot ? quarantineLot._id : null,
-      quarantineStatus: quarantineLot ? quarantineLot.quarantineStatus : null
-    });
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
-});
+router.patch('/entries/:id/qc-status', authorize('manufacturing:qcApprove'), idempotency, entries.retiredQcStatus);
 
 // POST /api/raw-materials/entries/:id/clean — Record cleaning/pre‑processing loss for a stock entry
-router.post('/entries/:id/clean', authorize('manufacturing:edit'), validate(schemas.cleaningAdjustmentSchema), idempotency, async (req, res) => {
-  try {
-    const { cleanedQty, notes } = req.body;
-    const result = await withTransaction(async session => {
-      const entry = await RawMaterialEntry.findById(req.params.id).session(session);
-      if (!entry) return { notFound: true };
-      const adjustment = calculateRawMaterialCleaning({
-        currentQty: entry.qty,
-        reservedQty: entry.reservedQty || 0,
-        cleanedQty
-      });
-      entry.cleanedQty = adjustment.cleanedQty;
-      entry.cleaningLoss = adjustment.loss;
-      entry.cleaningLossPercent = adjustment.lossPercent;
-      entry.cleaningDate = new Date();
-      entry.cleaningNotes = notes || '';
-      entry.qty = adjustment.cleanedQty;
-      await entry.save({ session });
-
-      if (adjustment.loss > 0) {
-        await RawMaterialLedger.create([{
-          rawMaterialId: entry.rawMaterialId,
-          warehouseId: entry.warehouseId,
-          warehouseName: entry.warehouseName || '',
-          type: 'ADJUSTMENT',
-          qty: -adjustment.loss,
-          balance: adjustment.cleanedQty,
-          batchNo: entry.batchNo || '',
-          reference: `CLEAN:${entry._id}`,
-          note: `Cleaning/pre-processing loss: ${adjustment.loss}. ${String(notes || '').trim()}`.trim(),
-          movementKey: `${getFirmId() || 'firm'}:raw-clean:${req.headers['idempotency-key']}`,
-          createdBy: req.user?.name || 'System'
-        }], { session });
-      }
-      return { entry, adjustment };
-    });
-    if (result.notFound) return res.status(404).json({ error: 'Stock entry not found' });
-
-    await logAction({
-      action: 'RAW_MATERIAL_CLEANING_RECORDED',
-      description: `Recorded cleaning adjustment for batch ${result.entry.batchNo}`,
-      details: { id: result.entry._id, cleanedQty: result.adjustment.cleanedQty, loss: result.adjustment.loss, notes: notes || '' },
-      req
-    });
-    if (req.io) req.io.emit('raw_material_updated', { type: 'entry_cleaned', id: result.entry._id });
-    return res.json(result.entry);
-  } catch (err) {
-    return res.status(err.statusCode || 500).json({ error: safeMessage(err, 'Unable to complete the raw material operation'), ...(err.code ? { code: err.code } : {}) });
-  }
-});
+router.post('/entries/:id/clean', authorize('manufacturing:edit'), validate(schemas.cleaningAdjustmentSchema), idempotency, entries.recordCleaning);
 
 // DELETE /api/raw-materials/entries/:id — Void/Delete a stock entry
-router.delete('/entries/:id', authorize('manufacturing:delete'), idempotency, validate(rmSchemas.voidEntry), async (req, res) => {
-  try {
-    const reason = String(req.body?.reason || '').trim();
-    if (!reason) return res.status(400).json({ error: 'A reason is required when voiding a raw-material stock entry', code: 'ADJUSTMENT_REASON_REQUIRED' });
-    const existing = await RawMaterialEntry.findById(req.params.id);
-    if (!existing) return res.status(404).json({ error: 'Stock entry not found' });
-    if (Number(existing.qty || 0) > 0) return res.status(409).json({ error: 'Stock entries with remaining quantity cannot be deleted; use an approved stock adjustment first.', code: 'RAW_MATERIAL_ENTRY_HAS_STOCK' });
-    const deleted = await RawMaterialEntry.findByIdAndDelete(req.params.id);
-    if (!deleted) return res.status(404).json({ error: 'Stock entry not found' });
-    await logAction({ action: 'RAW_MATERIAL_ENTRY_VOIDED', description: `Voided raw-material stock entry ${req.params.id}`, details: { id: req.params.id, reason }, req });
-    res.json({ message: 'Stock entry removed successfully', id: req.params.id });
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
-});
+router.delete('/entries/:id', authorize('manufacturing:delete'), idempotency, validate(rmSchemas.voidEntry), entries.voidEntry);
 
 // GET /api/raw-materials/:id/genealogy — Reverse trace: which finished batches used this raw material
 router.get('/:id/genealogy', authorize('manufacturing:view'), async (req, res) => {
@@ -730,97 +515,10 @@ router.get('/:id/genealogy', authorize('manufacturing:view'), async (req, res) =
 });
 
 // GET /api/raw-materials/purchases — List purchases grouped by purchaseRef
-router.get('/purchases/list', authorize('manufacturing:view'), async (req, res) => {
-  try {
-    const entries = await RawMaterialEntry.find({ purchaseRef: { $ne: '' } })
-      .populate('rawMaterialId', 'name sku unit category')
-      .populate('vendorId', 'name company')
-      .sort({ createdAt: -1 })
-      .lean();
-
-    const groups = {};
-    entries.forEach(e => {
-      const ref = e.purchaseRef;
-      if (!groups[ref]) {
-        groups[ref] = { purchaseRef: ref, createdAt: e.createdAt, items: [], vendors: new Set() };
-      }
-      groups[ref].items.push(e);
-      if (e.vendorName) groups[ref].vendors.add(e.vendorName);
-    });
-
-    const result = Object.values(groups).map((g) => ({
-      ...g,
-      vendors: Array.from(g.vendors),
-      itemCount: g.items.length,
-      totalQty: g.items.reduce((s, i) => s + (i.qty || 0), 0),
-      totalCost: g.items.reduce((s, i) => s + ((i.qty || 0) * (i.purchaseRate || 0)), 0),
-    }));
-
-    res.json(result);
-  } catch (err) {
-    sendInternalError(err, req, res);
-  }
-});
+router.get('/purchases/list', authorize('manufacturing:view'), purchases.listPurchases);
 
 // POST /api/raw-materials/purchase — Create a bulk purchase (creates RawMaterialEntry records)
-router.post('/purchase', authorize('manufacturing:create'), idempotency, validate(rmSchemas.purchase), async (req, res) => {
-  try {
-    const { vendorId, vendorName, date, items, warehouseId, manufacturingUnitId } = req.body;
-    if (!items || !Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ error: 'At least one item is required' });
-    }
-
-    const result = await withTransaction(async session => {
-      const warehouse = await resolveRawMaterialWarehouse({ warehouseId, manufacturingUnitId, session });
-
-      // Generate purchase reference atomically for this tenant.
-      const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
-      const purchaseDate = date ? new Date(date) : new Date();
-      const dateStr = purchaseDate.toISOString().slice(0, 10).replace(/-/g, '');
-      const purchaseRef = await generateAtomicDocumentNumber(`rawMaterialPurchase_${dateStr}`, `PR-${dateStr}-`, 3, session);
-
-      const created = [];
-      for (const item of items) {
-        if (!item.rawMaterialId || !item.batchNo || !(Number(item.qty) > 0)) continue;
-        const [entry] = await RawMaterialEntry.create([{
-          rawMaterialId: item.rawMaterialId,
-          batchNo: item.batchNo.trim().toUpperCase(),
-          initialQty: Number(item.qty),
-          qty: Number(item.qty),
-          purchaseRate: Number(item.purchaseRate) || 0,
-          vendorId: vendorId || undefined,
-          vendorName: vendorName || item.vendorName || '',
-          expiryDate: item.expiryDate || undefined,
-          receivedDate: purchaseDate,
-          purchaseRef,
-          warehouseId: warehouse._id,
-          warehouseName: warehouse.name,
-          qcStatus: 'under_test',
-        }], { session });
-        await RawMaterialLedger.create([{
-          rawMaterialId: item.rawMaterialId,
-          warehouseId: warehouse._id,
-          warehouseName: warehouse.name,
-          type: 'IN',
-          qty: Number(item.qty),
-          balance: Number(entry.qty || 0),
-          batchNo: entry.batchNo,
-          reference: purchaseRef,
-          note: 'Raw-material purchase receipt',
-          movementKey: `${getFirmId() || 'firm'}:raw-purchase:${purchaseRef}:${created.length}`,
-          createdBy: req.user?.name || 'System',
-        }], { session });
-        created.push(entry);
-      }
-      if (!created.length) throw Object.assign(new Error('At least one valid purchase item is required'), { code: 'PURCHASE_ITEMS_REQUIRED' });
-      return { purchaseRef, entries: created };
-    });
-    await logAction({ action: 'RAW_MATERIAL_PURCHASE_CREATED', description: `Created raw-material purchase ${result.purchaseRef}`, details: { purchaseRef: result.purchaseRef, entryIds: result.entries.map(e => e._id) }, req });
-    res.status(201).json(result);
-  } catch (err) {
-    respondWithError(res, err, req, { message: 'Unable to complete the raw material request' });
-  }
-});
+router.post('/purchase', authorize('manufacturing:create'), idempotency, validate(rmSchemas.purchase), purchases.createPurchase);
 
 // POST /api/raw-materials/:id/adjust-stock — Adjust raw material stock level with audit reason
 router.post('/:id/adjust-stock', authorize('manufacturing:edit'), idempotency, validate(rmSchemas.adjustStock), async (req, res) => {
