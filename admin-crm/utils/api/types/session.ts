@@ -47,6 +47,8 @@ export interface LoginResponse {
   user?: SessionUser;
   mfaRequired?: boolean;
   mfaToken?: string;
+  // Set when the account's role is in MFA_REQUIRED_ROLES and it has not enrolled yet.
+  mfaEnrollmentRequired?: boolean;
 }
 
 export interface MfaVerifyResponse {

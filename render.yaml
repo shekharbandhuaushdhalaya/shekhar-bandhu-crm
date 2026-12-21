@@ -51,6 +51,17 @@ services:
       # decide about block. Release is a Decision, so a blocked order can be cleared.
       - key: CREDIT_CONTROL_MODE
         value: "off"
+      # Two-factor authentication for privileged roles. 'warn' is the default and the
+      # fallback for a typo: the login goes through and LOGIN_MFA_MISSING is recorded.
+      # Move to 'block' once the owner has enrolled — blocking before that locks him out.
+      - key: MFA_ENFORCEMENT
+        value: "warn"
+      - key: MFA_REQUIRED_ROLES
+        value: "owner,admin"
+      # Minutes of inactivity before a session must sign in again. 0 leaves sessions as
+      # they are today. 480 would sign a counter machine out after eight idle hours.
+      - key: SESSION_IDLE_TIMEOUT_MINUTES
+        value: "0"
       # Ledger flags, both off. LEDGER_COGS_ENABLED must stay off until production
       # posting is on as well; preflight:production fails on the unsafe combination.
       - key: LEDGER_COGS_ENABLED
@@ -140,6 +151,17 @@ services:
       # decide about block. Release is a Decision, so a blocked order can be cleared.
       - key: CREDIT_CONTROL_MODE
         value: "off"
+      # Two-factor authentication for privileged roles. 'warn' is the default and the
+      # fallback for a typo: the login goes through and LOGIN_MFA_MISSING is recorded.
+      # Move to 'block' once the owner has enrolled — blocking before that locks him out.
+      - key: MFA_ENFORCEMENT
+        value: "warn"
+      - key: MFA_REQUIRED_ROLES
+        value: "owner,admin"
+      # Minutes of inactivity before a session must sign in again. 0 leaves sessions as
+      # they are today. 480 would sign a counter machine out after eight idle hours.
+      - key: SESSION_IDLE_TIMEOUT_MINUTES
+        value: "0"
       # Ledger flags, both off. LEDGER_COGS_ENABLED must stay off until production
       # posting is on as well; preflight:production fails on the unsafe combination.
       - key: LEDGER_COGS_ENABLED
