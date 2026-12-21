@@ -28,9 +28,9 @@ describe('raw-material cleaning quantity controls', () => {
   });
 
   test('writes the stock quantity and its loss ledger movement in the same transaction', () => {
-    const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/rawMaterials.js'), 'utf8');
-    const start = route.indexOf("router.post('/entries/:id/clean'");
-    const end = route.indexOf("router.delete('/entries/:id'", start);
+    const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/rawMaterialEntries.js'), 'utf8');
+    const start = route.indexOf('async function recordCleaning');
+    const end = route.indexOf('async function voidEntry', start);
     const handler = route.slice(start, end);
     expect(handler).toContain('withTransaction(async session');
     expect(handler).toContain('RawMaterialEntry.findById(req.params.id).session(session)');
