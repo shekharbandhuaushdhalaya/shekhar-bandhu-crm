@@ -5,23 +5,17 @@ on:
     branches: [ws/codeql-attribution-probe]
 permissions:
   contents: read
-  security-events: read
+  security-events: write
 jobs:
   dump:
     runs-on: ubuntu-latest
     steps:
-      - name: Alert states per ref
+      - name: Every open alert in the repository
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          for r in refs/heads/main refs/pull/271/merge; do
-            for s in open dismissed fixed; do
-              n=$(gh api --paginate --slurp "/repos/${REPOSITORY}/code-scanning/alerts?ref=${r}&state=${s}&per_page=100" | jq '[.[][]] | length')
-              echo "${r} ${s}=${n}"
-            done
-          done
-          echo "--- analyses for refs/pull/271/merge:"
-          gh api --paginate --slurp "/repos/${REPOSITORY}/code-scanning/analyses?ref=refs/pull/271/merge&per_page=100" \
-            | jq -r '.[][] | "id=\(.id) commit=\(.commit_sha[0:8]) results=\(.results_count) rules=\(.rules_count) created=\(.created_at)"'
+          gh api --paginate --slurp "/repos/${REPOSITORY}/code-scanning/alerts?state=open&per_page=100" \
+            | jq -r '.[][] | "alert #\(.number) \(.rule.id) ref=\(.most_recent_instance.ref) path=\(.most_recent_instance.location.path)"'
+          echo "open_total=$(gh api --paginate --slurp "/repos/${REPOSITORY}/code-scanning/alerts?state=open&per_page=100" | jq '[.[][]] | length')"
