@@ -7,6 +7,7 @@
     "dev": "nodemon server.js",
     "test": "NODE_OPTIONS=--max-old-space-size=8192 jest --forceExit --detectOpenHandles --maxWorkers=2",
     "lint": "eslint . --ext .js",
+    "loadtest": "node scripts/loadtest.js",
     "lint:fix": "eslint . --ext .js --fix",
     "migrate:production": "node scripts/migrate-production.js",
     "migrate:line-clearance-phases": "node scripts/migrate-line-clearance-phases.js",
@@ -63,6 +64,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "autocannon": "^9.0.0",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",
     "jest": "^30.5.2",

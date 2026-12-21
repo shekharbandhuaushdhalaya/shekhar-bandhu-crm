@@ -2,6 +2,23 @@
 
 This runbook documents the repository's MongoDB backup and restore scripts. It does **not** configure a scheduler or off-site storage; the deployment operator must provision those independently.
 
+## More than one instance
+
+The deployment today is one process. Running two is not a configuration change: four things
+change behaviour, and three of them break silently.
+
+| What | What happens at two instances | What has to change first |
+|---|---|---|
+| Rate limiting (`express-rate-limit` in `src/app.js`, `middleware/authenticateJWT.js`) | The default store is per-process memory, so each instance counts requests on its own. Two instances double every limit: 300 a minute at the edge becomes 600, and 240 a minute per signed-in user becomes 480. Nothing errors; the limit simply stops being the limit | A shared store (Redis, or a Mongo store) so all instances count the same requests. Until then, treat the configured number as the per-instance number and divide it by the instance count |
+| Socket.IO (`createSocket` in `server.js`, `req.io.emit()` in routes) | The default adapter is in-process. A notification emitted by the instance that handled the request reaches only the clients connected to that instance; the other half of the firm's screens never see it | A cross-instance adapter (`@socket.io/redis-adapter` or the Mongo adapter) and, if long-polling is enabled, sticky sessions at the proxy |
+| Scheduled work (`withSchedulerLock`, `utils/schedulerLock.js`) | Correct but slower to recover: the lease is a Mongo row with a 30–60 minute TTL, so a job does not run twice, but a lease held by an instance that died stays held until it expires, and every instance still wakes its own timers to find the lease taken | Decide the lease TTL from the restart time that is acceptable: the TTL is the worst-case delay before another instance takes over. Shorten it before adding instances, not after |
+| Background jobs (`services/jobQueue.js`) | Safe: `Job.findOneAndUpdate` claims one job atomically, so two workers never take the same job. Throughput doubles and ordering between jobs is no longer guaranteed | Nothing mandatory. Watch `workload.queuedJobs` and `deadJobs` in `/api/ready` (see `docs/operations-health-monitoring-runbook.md`) |
+
+Two smaller consequences: each instance reports its own `/api/health` and `/api/ready`, so the
+probe must be per instance rather than one URL behind the load balancer, and a graceful restart
+now has to be rolled instance by instance, because the scheduler lease and the in-flight jobs
+live on whichever process holds them.
+
 ## Responsibilities and minimum schedule
 
 For a production deployment, configure an external scheduler (cloud scheduler, managed platform job, or host cron) to run a full backup at least once every 24 hours. Keep at least 30 daily restore points, subject to the organisation's retention and regulatory requirements. Store copies outside the application host and MongoDB failure domain, encrypt them at rest and in transit, and restrict access to the backup operator role.

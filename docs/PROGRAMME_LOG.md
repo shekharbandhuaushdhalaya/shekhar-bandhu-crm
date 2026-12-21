@@ -2393,3 +2393,104 @@ left behind.
 `MFA_ENFORCEMENT` stay `warn`, `SESSION_IDLE_TIMEOUT_MINUTES` stays `0`, the ledger flags stay
 off, and `ERROR_TEST_ENDPOINT` stays unset. Each workstream's own section records what its
 flag does and who has to accept it before it moves.
+
+## T2 — a load test that reports a number, and the three limiters it found
+
+`ws/t2-load-test-kit`.
+
+The programme had no way to answer "is it slow" except by using the app and guessing.
+`server/scripts/seed-load.js` builds a firm with customers, items, invoices and MR visits;
+`server/scripts/loadtest.js` drives nine flows through autocannon and prints p50, p95, p99 and
+an error rate per flow; `server/perf-budget.json` holds one ceiling per flow and
+`server/scripts/check-perf-budget.js` compares a run against it. `docs/LOAD_TEST.md` records the
+machine, the dataset, the results and the query plans.
+
+Both scripts refuse to point anywhere but localhost, and neither has an off switch. A load test
+aimed at a deployment is an outage with a stopwatch attached.
+
+### What the first runs measured was the limiters, not the routes
+
+The first four attempts reported 8,000 to 19,000 requests a second with an error rate near 1.
+Every response was a 429. The app caps a single client three times over:
+
+| Limiter | Where | Default | Consequence for a load test |
+|---|---|---|---|
+| Edge | `src/app.js`, `API_RATE_LIMIT_PER_MINUTE` | 300 a minute | The first ceiling, per address |
+| Signed-in user | `middleware/authenticateJWT.js`, `AUTHENTICATED_USER_RATE_LIMIT_PER_MINUTE` | 240 a minute | 4 requests a second is the most one account can sustain |
+| Firm | `middleware/authenticateJWT.js` | 600 a minute, hard-coded | 10 requests a second per firm, and no environment variable moves it |
+
+The two configurable ones are raised for the run because they are configuration, not code. The
+firm limiter is left alone and the load is kept at 5 requests a second, under it. That is worth
+writing down for its own sake: at production defaults a single firm cannot exceed 600
+authenticated requests a minute, which is a design decision nobody had stated in one place.
+
+`login` could not be measured at all. `authLimiter` allows 20 requests a minute, so at any rate a
+timed run can produce, the 21st request in a minute is a 429; the 174.6 ms p95 recorded in the
+first run is the limiter's answer time. It needs a request-count run rather than a timed one, and
+`docs/LOAD_TEST.md` says so rather than reporting a number that looks like a route.
+
+One implementation note that cost an hour: autocannon 9 removed the per-run `onResponse` option.
+The callback silently never fires, the sample array stays empty, and the summary prints zeros
+for every percentile while the traffic is real. The response times are collected from the
+instance's `response` event instead.
+
+### The numbers
+
+Measured on 4 vCPU (AMD EPYC 9B14), Node v24.22.3, an in-memory replica set of one, with 40
+customers, 60 items, 400 invoices and 200 visits over 60 days, at 5 requests a second, 2
+connections, 25 seconds per flow (125 samples each). All eight authenticated flows returned zero
+errors.
+
+| Flow | p50 | p95 | p99 |
+|---|---|---|---|
+| `order-list` | 2.46 ms | 4.77 ms | 11.02 ms |
+| `invoice-create` | 8.70 ms | 11.88 ms | 24.61 ms |
+| `stock-list` | 1.68 ms | 3.54 ms | 5.11 ms |
+| `trial-balance` | 2.04 ms | 4.08 ms | 5.39 ms |
+| `mr-visit-log` | 6.03 ms | 9.67 ms | 19.13 ms |
+| `dashboard` | 3.39 ms | 5.79 ms | 8.42 ms |
+| `reports` | 3.51 ms | 5.58 ms | 9.20 ms |
+| `consent-shadow-report` | 1.78 ms | 3.54 ms | 5.09 ms |
+
+These are floors, not forecasts: the seed writes customers, items, invoices and visits and
+nothing else, so `order-list` and `stock-list` read an empty collection and the dashboard
+aggregates over nearly empty ones. `docs/LOAD_TEST.md` says that next to the table instead of
+leaving a reader to assume the dataset was production-shaped.
+
+### The query plans
+
+`explain('executionStats')` on the two reads behind the slowest flows.
+
+`invoice-create` runs `find({type:'purchase', invoiceNo, supplierName})` to refuse a duplicate.
+The planner picks `IXSCAN` on `type_1_date_-1` and examines 127 keys to return 0 documents —
+every purchase invoice of the firm, because neither the invoice number nor the supplier is in
+the index it chose. At the seed's default of 12,000 invoices that is 12,000 keys per create. It
+is an index scan, not a collection scan, so no index was added; it is recorded below instead.
+
+`mr-visit-log` looks the doctor up with an unanchored, case-insensitive regex and the plan is
+`COLLSCAN`. The collection holds two documents, so it costs nothing today, and no index can
+serve that pattern — a `name` index would not be chosen for it. Changing the match is a product
+decision, not a load-test fix.
+
+### Suggested, not started
+
+- **An index for the invoice duplicate check.** `{type: 1, invoiceNo: 1, supplierName: 1}` on
+  `Invoice` would turn the 127-key walk into one key lookup. Not added here: `models/Invoice.js`
+  is outside T2's allow-list, and the current plan is an index scan, so nothing is broken today.
+- **A request-count mode for `loadtest.js`**, so `login` can be measured under its 20-a-minute
+  limiter instead of being reported as unmeasured.
+- **A seed that writes orders and stock rows**, so `order-list` and `stock-list` measure a
+  populated collection rather than the empty one.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Server suites | `npx jest` in `server` | 417 suites, 2,606 tests, all pass |
+| Client tests | `npm test` in `admin-crm` | 442 tests, all pass |
+| Type check | `npx tsc --noEmit` in `admin-crm` | 0 errors |
+| Client lint | `npm run lint` in `admin-crm` | 0 warnings |
+| Budget against the measured run | `node scripts/check-perf-budget.js --results /tmp/loadtest.json` | no problems |
+| Doc links | `node scripts/check-doc-links.js` | 117 documents, every `.md` link resolves |
+| Coverage claims | `node scripts/check-coverage-claims.js` | 18 existence and 9 absence claims hold |
+| Changed lines | `git diff --numstat` against `origin/main` | 1,365 against a cap of 1,500 |
