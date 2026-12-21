@@ -26,11 +26,12 @@ const { runWithTenant } = require('../utils/tenantContext');
  *   evidence        a form id, register page or date; required for a grant
  */
 
-const USAGE = `Usage: node scripts/import-consents.js --file <csv> --firm <firmId> [--commit] [--source <label>] [--strict]
+const USAGE = `Usage: node scripts/import-consents.js --file <csv> --firm <firmId> [--commit|--apply] [--source <label>] [--strict]
 
   --file    CSV with the header partyType,partyId,channel,status,wordingVersion,evidence
   --firm    the firm to write into; required, because consent is per firm
   --commit  write the decisions. Without it the script only counts them.
+  --apply   the same as --commit, for the operator who reads the route's wording first.
   --source  a label that lands on every record, so an imported grant can be told apart
   --strict  exit 1 when any row was skipped`;
 
@@ -38,7 +39,7 @@ function parseArgs(argv) {
   const options = { commit: false, strict: false, source: 'import', file: null, firm: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    if (arg === '--commit') options.commit = true;
+    if (arg === '--commit' || arg === '--apply') options.commit = true;
     else if (arg === '--strict') options.strict = true;
     else if (arg === '--file') options.file = argv[++i];
     else if (arg === '--firm') options.firm = argv[++i];

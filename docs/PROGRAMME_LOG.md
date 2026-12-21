@@ -1815,7 +1815,7 @@ owner, three times before the deadline and once after it.
 
 | File | Change |
 |---|---|
-| `server/services/rules/licenceRenewal.js` | Windows of 60, 30 and 7 days plus an overdue window; idempotent by (licence, window); `dryRun` |
+| `server/services/rules/licenceRenewal.js` | Windows of 90, 60 and 30 days plus an overdue window; idempotent by (licence, window); `dryRun` |
 | `server/models/Task.js` | `subjectWindow`, and the index that makes the idempotency query cheap |
 | `server/services/automationRules.js` | `runRule` passes `dryRun` and does not stamp `lastRunAt` on one |
 | `server/routes/system/automation.js` | `POST /api/automation/rules/:type/run?dryRun=1` |
@@ -1840,3 +1840,50 @@ and `runRule` not stamping `lastRunAt` on a dry run.
 
 **UNVERIFIED.** Nothing about the licence data itself: whether the firm's `expiryDate` values
 are maintained is the thing the dry run will show.
+
+---
+
+## G0 — consent and licence follow-ups from the N1 review
+
+**Goal.** Close the four gaps the N1 delta review left open, without widening the consent
+surface: the flag that was documented but never deployed, an import that only the shell could
+reach, the licence windows the owner asked for, and the written list of what a lawyer must
+decide.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `render.yaml` | `CONSENT_ENFORCEMENT=warn` on both services — the gate now runs in staging and production instead of only in tests |
+| `server/routes/crm/consents.js` | `POST /api/consents/import`: `consent:manage`, idempotent, 2,000 rows and 1 MiB caps, dry run unless `dryRun: false` |
+| `server/services/consentImportService.js` | Refuses a future `consentedOn`, refuses a doctor the firm does not have, and writes one audit entry per applied row |
+| `server/scripts/import-consents.js` | `--apply` as an alias for `--commit` |
+| `server/services/rules/licenceRenewal.js` | Default windows 90, 60, 30; `closeOpenTasks()` |
+| `server/routes/manufacturing/drugLicenses.js` | A renewal closes the reminders that were chasing the old date |
+| `docs/CONSENT_DESIGN.md` | "Owner and lawyer must confirm" — seven questions the code cannot answer |
+
+**How it behaves.**
+
+- The import has two doors and one rule behind them. Both default to a dry run, both print
+  the same summary, and both refuse to manufacture evidence.
+- A grant for a doctor id nobody owns is a skip with the reason `unknown doctor`. The gate
+  looks the party up by id, so writing that row would only make the shadow report look clean.
+- A renewal closes every open reminder for the licence and appends `Closed: renewed to
+  <date>` to the task. A task somebody already completed keeps its own completion time.
+- `CONSENT_ENFORCEMENT=warn` is the deployed default, matching the code's own default. Nothing
+  is refused until an owner reads the shadow report and switches to `block`.
+
+**Tests.** `consentImport.test.js` 27 (fixture now creates real doctors; future date, unknown
+doctor, per-row audit, dry run writes no audit); `consentRoutes.test.js` 15 (dry run, apply,
+unknown doctor, row cap, byte cap, unknown field); `licenceRenewalRule.test.js` 28 (new
+defaults, urgency without a 7-day window, close-on-renew, already-completed task untouched);
+`drugLicenceRegister.test.js` 8 (the route asks for the close on a renewal and not on a
+correction). Transactional OTP in all three modes was already covered by `consentModes.test.js`
+and is unchanged.
+
+**Switched off.** Nothing new. The import route is behind `consent:manage`, which only owners
+and admins hold.
+
+**UNVERIFIED.** That the firm's spreadsheet has a `consentedOn` column at all; the dry run
+will say how many rows lack one. Whether `warn` produces a readable shadow report depends on
+real traffic, not on this branch.

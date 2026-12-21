@@ -157,3 +157,27 @@ The script is a dry run unless `--commit` is passed, and the dry run is the poin
 every row it would skip and why, so the spreadsheet gets fixed rather than the database. It
 runs inside the firm's tenant scope, so a row cannot land in another firm, and it refuses to
 run at all if the firm id does not exist.
+
+## Owner and lawyer must confirm
+
+The code enforces a shape; it does not decide what the law requires. Everything below is a
+question for the owner and their lawyer or consultant, and until each is answered the code
+uses the placeholder named beside it. None of these is a bug to be fixed by an engineer.
+
+| Question | What the code does today (placeholder) | Who confirms |
+|---|---|---|
+| The exact consent wording, and the label for each version | `wordingVersion` is a free string such as `v3-2026-04`; the wording itself lives wherever the firm prints it | Owner and lawyer |
+| Which messages are *service* and which are *marketing* | `purpose` is chosen by each call site; transactional OTPs are never gated | Owner and lawyer |
+| How long a consent record is kept after a withdrawal | The record is kept; nothing expires it | Lawyer |
+| How long `ConsentCheck` observations are kept | 90-day TTL, set on the model | Owner |
+| Whether withdrawals by customers and MRs are gated the same way as doctors | Only doctors are gated today; `Customer` records exist but no send path reads them | Owner |
+| DLT registration and the template ids for SMS | Not implemented in code; SMS templates carry a status field only | Owner and consultant |
+| Who may run an import, and whether it needs a second person | Any user holding `consent:manage`; the route and the CLI are both dry-run first | Owner |
+
+Two further points the code cannot settle:
+
+- **Evidence sufficiency.** The import accepts any non-empty `evidence` string. Whether "a
+  page in the register" is enough, or whether a signed form is needed, is the lawyer's call.
+- **Retention of the observation.** `ConsentCheck` holds no message text and no phone
+  number, so it is not personal data in the ordinary sense, but the TTL is still a policy
+  choice rather than a legal conclusion.
