@@ -41,4 +41,19 @@ describe('error fingerprint', () => {
   test('survives an error with no stack', () => {
     expect(fingerprintOf({ name: 'MongoError', message: 'E11000 duplicate key' })).toHaveLength(12);
   });
+
+  test('a directory containing parentheses still shortens to server/', () => {
+    const error = errorWith('boom', 'handler (/opt/my (app)/server/routes/a.js:12:34)');
+    expect(firstFrame(error.stack)).toBe('at handler (server/routes/a.js)');
+  });
+
+  test('a stack line full of parentheses is shortened without backtracking', () => {
+    // /\(.*\/server\// restarted its scan at every '(' and took seconds on this input
+    // (js/polynomial-redos); the bound is generous because the linear version returns in
+    // well under a millisecond.
+    const line = `at handler ${'('.repeat(200000)}`;
+    const started = Date.now();
+    expect(firstFrame(`Error: boom\n    ${line}`)).toBe(line);
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
 });
