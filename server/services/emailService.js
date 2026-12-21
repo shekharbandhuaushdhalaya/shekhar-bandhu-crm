@@ -10,7 +10,7 @@ const logger = require('../utils/logger');
  * no purpose is treated as marketing, so a forgotten argument blocks rather than leaks. The
  * gate lives here, in the provider call, because that is the only place every email passes.
  */
-async function sendEmail({ to, subject, html, text, firmId, purpose, partyType, partyId }) {
+async function sendEmail({ to, subject, html, text, firmId, purpose, partyType, partyId, source }) {
   const resolvedPurpose = consentService.normalizePurpose(purpose);
   if (resolvedPurpose !== 'transactional') {
     const party = partyId
@@ -22,6 +22,7 @@ async function sendEmail({ to, subject, html, text, firmId, purpose, partyType, 
         partyId: party.partyId,
         channel: 'email',
         purpose: resolvedPurpose,
+        source,
       });
       if (!verdict.allowed) {
         logger.info(`[CONSENT BLOCKED] ${party.partyType} ${party.partyId} on email: ${verdict.reason}`);

@@ -39,7 +39,7 @@ const REGISTRY = {
   },
   licence_renewal: {
     label: 'Drug licences nearing expiry',
-    description: 'Raises one task per licence inside the reminder window, due on the expiry date, so a renewal has an owner before the licence lapses.',
+    description: 'Raises one task per licence per reminder window (60, 30 and 7 days), due on the expiry date, so a renewal has an owner before the licence lapses and a second nudge when the first was not enough.',
     subjectType: licenceRenewal.SUBJECT_TYPE,
     defaults: licenceRenewal.DEFAULTS,
     configSchema: licenceRenewal.configSchema,
@@ -115,12 +115,14 @@ async function updateRule(type, patch) {
  * Runs a rule and records what it did. Running a disabled rule by hand is allowed — an owner
  * checking the effect before turning it on is the point of a manual run.
  */
-async function runRule(type, { now = new Date() } = {}) {
+async function runRule(type, { now = new Date(), dryRun = false } = {}) {
   if (!isKnownType(type)) throw Object.assign(new Error('Unknown rule'), { status: 404, code: 'AUTOMATION_RULE_UNKNOWN' });
   await ensureRules();
   const rule = await AutomationRule.findOne({ type }).lean();
-  const summary = await REGISTRY[type].run({ rule, now });
-  await AutomationRule.updateOne({ type }, { $set: { lastRunAt: now, lastRunSummary: summary } });
+  const summary = await REGISTRY[type].run({ rule, now, dryRun });
+  // A dry run is a question, not a run: it must not move lastRunAt, or the console would
+  // report the rule as having run when nothing happened.
+  if (!dryRun) await AutomationRule.updateOne({ type }, { $set: { lastRunAt: now, lastRunSummary: summary } });
   return { type, ranAt: now, ...summary };
 }
 

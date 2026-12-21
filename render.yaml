@@ -51,6 +51,12 @@ services:
       # decide about block. Release is a Decision, so a blocked order can be cleared.
       - key: CREDIT_CONTROL_MODE
         value: "off"
+      # Consent enforcement: off | warn | block. warn computes the refusal, records it in
+      # ConsentCheck and still sends, so the shadow report can be read before anything is
+      # refused. Do not move to block until GET /api/consents/shadow-report has been reviewed
+      # and the consent the firm already holds has been imported.
+      - key: CONSENT_ENFORCEMENT
+        value: "warn"
       # Ledger flags, both off. LEDGER_COGS_ENABLED must stay off until production
       # posting is on as well; preflight:production fails on the unsafe combination.
       - key: LEDGER_COGS_ENABLED
@@ -63,6 +69,10 @@ services:
         sync: false
       - key: ERROR_TRACKING_TOKEN
         sync: false
+      # Off unless somebody turns it on to prove the alert path end to end, then
+      # off again. See docs/operations-health-monitoring-runbook.md.
+      - key: ERROR_TEST_ENDPOINT
+        value: "false"
       # Optional release pin. When empty, events carry Render's RENDER_GIT_COMMIT.
       - key: APP_VERSION
         sync: false
@@ -140,6 +150,12 @@ services:
       # decide about block. Release is a Decision, so a blocked order can be cleared.
       - key: CREDIT_CONTROL_MODE
         value: "off"
+      # Consent enforcement: off | warn | block. warn computes the refusal, records it in
+      # ConsentCheck and still sends, so the shadow report can be read before anything is
+      # refused. Do not move to block until GET /api/consents/shadow-report has been reviewed
+      # and the consent the firm already holds has been imported.
+      - key: CONSENT_ENFORCEMENT
+        value: "warn"
       # Ledger flags, both off. LEDGER_COGS_ENABLED must stay off until production
       # posting is on as well; preflight:production fails on the unsafe combination.
       - key: LEDGER_COGS_ENABLED
@@ -150,5 +166,9 @@ services:
         sync: false
       - key: ERROR_TRACKING_TOKEN
         sync: false
+      # Off unless somebody turns it on to prove the alert path end to end, then
+      # off again. See docs/operations-health-monitoring-runbook.md.
+      - key: ERROR_TEST_ENDPOINT
+        value: "false"
       - key: APP_VERSION
         sync: false

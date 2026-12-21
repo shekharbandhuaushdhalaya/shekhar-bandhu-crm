@@ -12,7 +12,7 @@ registerJobHandler('whatsapp.broadcast', async ({ broadcastId }) => {
   let sent = 0;
   for (const recipient of campaign.recipients) {
     if (recipient.status === 'sent') { sent += 1; continue; }
-    const result = await sendMultiChannelNotification(recipient.phone, campaign.message);
+    const result = await sendMultiChannelNotification(recipient.phone, campaign.message, { purpose: 'marketing', source: 'campaign' });
     if (result?.success) {
       recipient.status = 'sent';
       recipient.channel = result.channel || '';

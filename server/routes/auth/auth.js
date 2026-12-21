@@ -417,7 +417,7 @@ router.post('/whatsapp/send-otp', validate(authSchemas.whatsappOtpSend), async (
     const code = allowMock
       ? '123456'
       : String(crypto.randomInt(100000, 1000000));
-    const delivery = await sendWhatsAppNotification(cleanPhone, `Your Shekhar Bandhu Aushadhalaya verification code is ${code}. It expires in 5 minutes.`, { purpose: 'transactional' });
+    const delivery = await sendWhatsAppNotification(cleanPhone, `Your Shekhar Bandhu Aushadhalaya verification code is ${code}. It expires in 5 minutes.`, { purpose: 'transactional', source: 'login_otp' });
     if (!delivery?.success || (config.isProduction && delivery.simulated)) {
       return res.status(503).json({ error: 'Unable to deliver verification code', code: 'OTP_DELIVERY_FAILED' });
     }
