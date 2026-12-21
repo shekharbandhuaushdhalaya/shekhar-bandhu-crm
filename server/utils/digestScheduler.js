@@ -23,7 +23,7 @@ async function sendDailyDigestForCurrentFirm(firmId) {
     for (const recipient of recipients) {
       if (!recipient.phone) continue;
       try {
-        const res = await sendWhatsAppNotification(recipient.phone, digest.digestText, { purpose: 'service', partyType: 'User' });
+        const res = await sendWhatsAppNotification(recipient.phone, digest.digestText, { purpose: 'service', partyType: 'User', source: 'digest' });
         deliveryResults.push({ userId: recipient._id, phone: recipient.phone, status: res?.success === false ? 'failed' : 'sent', res });
       } catch (error) {
         deliveryResults.push({ userId: recipient._id, phone: recipient.phone, status: 'failed', error: error.message });
@@ -120,7 +120,7 @@ async function sendDoctorGreetingsForCurrentFirm() {
           continue;
         }
 
-        const delivery = await sendMultiChannelNotification(doc.phone, event.message, { purpose: 'marketing', partyType: 'Doctor', partyId: doc._id });
+        const delivery = await sendMultiChannelNotification(doc.phone, event.message, { purpose: 'marketing', partyType: 'Doctor', partyId: doc._id, source: 'greeting' });
         if (!delivery || delivery.success !== true) {
           throw new Error(delivery?.reason || delivery?.error || 'Greeting provider did not confirm delivery');
         }

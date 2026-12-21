@@ -797,7 +797,7 @@
         "tags": [
           "automation"
         ],
-        "summary": "Manual run, so an owner can see what a rule would raise before turning it on.",
+        "summary": "`?dryRun=1` answers that question and writes nothing; without it the rule really runs.",
         "responses": {
           "200": {
             "description": "OK"
@@ -1310,6 +1310,34 @@
           "consents"
         ],
         "summary": "A withdrawal is the same write with a different value, so the two can never disagree.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "consent:manage"
+      }
+    },
+    "/consents/import": {
+      "post": {
+        "tags": [
+          "consents"
+        ],
+        "summary": "screenful of it at a time.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "consent:manage"
+      }
+    },
+    "/consents/shadow-report": {
+      "get": {
+        "tags": [
+          "consents"
+        ],
+        "summary": "ConsentCheck, which never holds message text or a phone number.",
         "responses": {
           "200": {
             "description": "OK"
@@ -6855,6 +6883,20 @@
           "system"
         ],
         "summary": "never be presented as one. Use the controlled mongodump/mongorestore scripts.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "settings:edit"
+      }
+    },
+    "/system/diagnostics/test-error": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "is reachable and a mystery if it is not.",
         "responses": {
           "200": {
             "description": "OK"

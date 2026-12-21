@@ -4,9 +4,13 @@ const request = require('supertest');
 jest.mock('../models/DrugLicense');
 jest.mock('../models/RolePermission');
 jest.mock('../utils/auditLogger', () => ({ logAction: jest.fn().mockResolvedValue(undefined) }));
+// The close itself is proved against a real database in licenceRenewalRule.test.js; here the
+// question is only whether the route asks for it at the right moment.
+jest.mock('../services/rules/licenceRenewal', () => ({ closeOpenTasks: jest.fn().mockResolvedValue(2) }));
 const DrugLicense = require('../models/DrugLicense');
 const RolePermission = require('../models/RolePermission');
 const { logAction } = require('../utils/auditLogger');
+const licenceRenewal = require('../services/rules/licenceRenewal');
 const { statusFor } = require('../utils/licenceStatus');
 const router = require('../routes/manufacturing/drugLicenses');
 
@@ -75,6 +79,7 @@ describe('drug licence register routes', () => {
     expect(licence.status).toBe('valid');
     expect(licence.save).toHaveBeenCalled();
     expect(logAction).toHaveBeenCalledWith(expect.objectContaining({ action: 'DRUG_LICENCE_RENEWED' }));
+    expect(licenceRenewal.closeOpenTasks).toHaveBeenCalledWith(expect.objectContaining({ licenceId: 'a' }));
   });
 
   test('a correction that leaves the expiry alone is logged as an update, not a renewal', async () => {
@@ -85,6 +90,7 @@ describe('drug licence register routes', () => {
     expect(response.status).toBe(200);
     expect(licence.title).toBe('Corrected title');
     expect(logAction).toHaveBeenCalledWith(expect.objectContaining({ action: 'DRUG_LICENCE_UPDATED' }));
+    expect(licenceRenewal.closeOpenTasks).not.toHaveBeenCalled();
   });
 
   test('refuses an unknown licence type and an unparseable date without saving', async () => {

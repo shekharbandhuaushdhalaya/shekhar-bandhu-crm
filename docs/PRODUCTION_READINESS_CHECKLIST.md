@@ -51,14 +51,19 @@ and the repository scaffolding.
   writer, a CSP `<meta>` in each document, and an `unescaped-print-html` conformance
   rule at baseline 0.
 
-- [ ] **Add error tracking.** *(sink landed: `utils/errorTracking.js` posts a JSON event
-  to `ERROR_TRACKING_WEBHOOK`, capped at 20 a minute; what is left is choosing the
-  endpoint and the account.)* No Sentry or OpenTelemetry in either package. A 500 storm
-  on one endpoint is invisible until a user reports it; the only alerting is a 5-minute
-  HTTP probe.
-  *Evidence:* no `sentry`/`opentelemetry` dependency; `morgan` only.
-  *Change:* Sentry on the server with `beforeSend` scrubbing and a release tag from
-  `APP_VERSION`; alert on error rate, not just uptime.
+- [ ] **Add error tracking.** *(sender complete (G1): every 5xx through
+  `src/errorMiddleware.js`, every dead job through `services/jobQueue.js`, both process
+  hooks, and a crashed screen through `POST /api/client-errors` all reach
+  `utils/errorTracking.js`, capped at 20 events a minute. What is left is not code: pick
+  the endpoint, put a value in `ERROR_TRACKING_WEBHOOK`, and put an alert on the
+  collector.)* Until that value exists, `reportError` returns before sending, so an
+  absence of events proves nothing.
+  *Evidence:* `server/src/errorMiddleware.js`, `server/services/jobQueue.js`,
+  `server/routes/security/clientErrors.js`, `admin-crm/utils/crashReporter.ts`;
+  `ERROR_TRACKING_WEBHOOK` is `sync: false` in `render.yaml`.
+  *Change (owner):* set the webhook and token on the production service, then configure
+  the error-rate alert in `docs/operations-health-monitoring-runbook.md` and prove it with
+  `POST /api/system/diagnostics/test-error` while `ERROR_TEST_ENDPOINT=true`.
 
 - [x] **Validate integration keys at boot.** Cloudinary, Twilio, Gemini, Razorpay,
   Resend and Meta default to `''`. A missing key becomes a 500 at the moment the feature
@@ -88,7 +93,9 @@ and the repository scaffolding.
 - [ ] **Bound collection reads.** *(partial: the portal lists are paged and 92 sites
   are ratcheted; the rest need a window or an `unbounded-ok:` reason.)* 179 `await Model.find(` calls in `routes/` have no
   `limit()`.
-  *Evidence:* `docs/PERFORMANCE_QUERY_INVENTORY.md`.
+  *Evidence:* `docs/PERFORMANCE_QUERY_INVENTORY.md`; the ratchet in
+  `server/__tests__/queryBoundsRatchet.test.js` holds the count at 157 (it was 179), and it
+  may only fall.
   *Change:* a default `.limit()` in the query helpers, then pay the rest down per route.
 
 - [x] **Stop the courier webhook crossing firms (F4).** After verifying the global HMAC,
@@ -170,13 +177,22 @@ and the repository scaffolding.
   byte-identical in 8 style sheets plus one inline copy; the sale and purchase invoice
   dialogs share about 220 identical lines across 703 and 639; 40 dialog files re-assemble
   header and footer.
-  *Change:* `DetailTable`, `InvoiceLineEditor`, a `ModalForm` shell on `AppModal`.
+  *Change:* `DetailTable`, `InvoiceLineEditor`, and `ModalForm` for the rest — it exists
+  and 19 of the 58 files that use `AppModal` have moved onto it.
 
-- [ ] **Split the 19 files over 600 lines.** Largest: `useMrWorkspace` 923,
-  `app/_layout` 894, `useProductForm` 891.
+- [ ] **Split the files over 600 lines.** Measured 2026-12-21: five remain, all of them
+  type or API tables rather than screens — `utils/api/domains/manufacturing.ts` 857,
+  `utils/ayurvedicHerbs.ts` 831, `utils/api/types/commercial.ts` 794,
+  `utils/api/types/manufacturing/core.ts` 756, `utils/api/domains/crm.ts` 715. The screen
+  hooks named here before (`useMrWorkspace`, `app/_layout`, `useProductForm`) are all
+  under the line now.
+  *Change:* split by domain, not by line count: one file per resource, so a reader looking
+  for one endpoint does not open 800 lines.
 
-- [ ] **Rename the 284 machine-generated style keys** (`rowFlexWrapWrapGapMd`) to intent
-  (`chipRow`, `formGrid`), and forbid three-plus token concatenations.
+- [ ] **Rename the machine-generated style keys** (`rowFlexWrapWrapGapMd`) to intent
+  (`chipRow`, `formGrid`), and forbid three-plus token concatenations. Measured
+  2026-12-21: 69 distinct keys across `features/`, `screens/` and `components/`; the rest
+  of the 284 have been retired by the style-key consolidation.
 
 - [x] **Consolidate the 17 `console.error`/`console.log` calls in routes** onto the
   structured logger so request-id correlation survives.

@@ -400,3 +400,57 @@ Two more rules follow from the same idea. A filter belongs to a heading — if a
 like "Performance Window:" in front of it, the label is a section header and the chips go on its right
 (`sectionHeaderRow` + `periodTitle`). And a row of figures inside a panel is a set of facets of one
 thing, so they carry no rank; the panel's title carries it.
+
+## Where the interface stands, measured
+
+A direction nobody measures is a mood. These numbers come from the checks that run on every
+pull request, not from an impression:
+
+| Measure | Command | Result (2026-12-21) |
+|---|---|---|
+| Conformance rules with a deviation | `node admin-crm/scripts/ui-conformance.cjs` | 1 of 61, and it is baselined (`hand-row-divider`, 13 occurrences in 9 style sheets) |
+| Literal font sizes outside the type scale | `grep -rn 'fontSize: *[0-9]' admin-crm/{app,components,features}` | 0 |
+| Off-scale spacing, radius or shadow literals | the same script | 0 |
+| Screens with a skeleton instead of a spinner | `grep -rln 'Skeleton' admin-crm/{app,features}` | 27 files; the branded loader appears only in `app/_layout.tsx` |
+| Icon-only controls without a name | the same script | 0 |
+| Modal that owns the keyboard (focus, Escape, Tab trap) | `components/AppModal.tsx` | every dialog, because no screen may use a raw `Modal` |
+| Theme and density toggles | `components/Sidebar.tsx` | both, persisted |
+| Reduced motion | `utils/useReducedMotionPreference.ts` | `matchMedia` on web, `AccessibilityInfo` on native |
+
+That is why the answer to "make it more modern" is not a restyle. The vocabulary — neutral
+canvas, one accent, three radii, two motion steps, no shadow on a card — is already the
+minimal one, and it is enforced by rules rather than by habit.
+
+## The changes still worth making, in order
+
+1. **Retire the 13 hand-drawn row dividers.** They are the last baselined deviation:
+   `features/invoices/purchase/purchaseStyles.ts` (3), `features/parties/customers/customerStyles.ts`
+   and `screens/integrated/rbac/rbacStyles.ts` (2 each), and one each in accounting, ageing,
+   campaigns, inventories, manufacturing and vendors. Each is a `borderBottomWidth` a shared
+   list row already draws, so removing them is a deletion, not a redesign — and the baseline
+   can then be emptied and the rule turned from a ratchet into a gate.
+2. **Give the two bootstrap-only spinner uses a skeleton.** `app/_layout.tsx` uses the branded
+   loader for the first paint, which is right, and for the workspace load after sign-in, which
+   is a data wait: a skeleton there would remove the only place the app still says "waiting"
+   instead of "here is the shape of what is coming".
+3. **A real 404.** Done in this workstream: `app/+not-found.tsx` plus `screens/NotFoundScreen.tsx`.
+   Before it, an unknown URL rendered expo-router's development page, and a static export shipped
+   that page to production.
+4. **Decide the table density question once.** The app ships a density toggle; the default is
+   comfortable. Nothing measures whether the dense setting is actually used. If nobody uses it,
+   remove it — a control that changes nothing for anybody is furniture.
+5. **Nothing else.** No gradients, no second accent, no shadows on cards, no decorative status
+   borders, no illustrations. Every one of those is already a rule, and adding one would cost
+   more than it returns.
+
+## Adding a screen, in order
+
+1. `app/<domain>/index.tsx` is a lazy wrapper; the screen lives in `screens/` or `features/<domain>/`.
+2. Compose with `Screen`, `PageHeader`, `Panel`, `ListRow`, `EmptyState`, `WorkspaceButton`, `AppModal`.
+   A raw `Modal`, `Text`, `TextInput` or `Alert` is a conformance failure, not a style preference.
+3. Loading is a `Skeleton` shaped like the content. Empty is `EmptyState` with one action. A failed
+   load is `InlineAlert` with `onRetry`. A screen with none of the three is unfinished.
+4. Money goes through `Money`, dates through `formatDate`, counts through `NumericText`.
+5. Run `npm run typecheck`, `npm run lint`, `npm test` and `node scripts/ui-conformance.cjs`
+   before opening the pull request. The last one prints a count per rule; a non-zero count that
+   is not in `tests/ui-conformance-baseline.json` fails the suite.

@@ -25,8 +25,8 @@ This procedure applies to the Render API and Vercel admin frontend described by 
 2. Confirm Vercel's production deployment is restricted to `main` and that its report-only CSP response header is present.
 3. Deploy the API and frontend using the platform's reviewed deployment controls. Do not paste credentials, DSNs or deployment tokens into Git or CI logs.
 4. Wait for Render's `/api/ready` health check. Independently verify:
-   - `GET /api/health` returns liveness status.
-   - `GET /api/ready` returns HTTP 200 and `ready: true`.
+   - `GET /api/health` returns liveness status, and its `commit` is the SHA recorded in step 1. A deploy that reports the previous commit is a deploy that did not happen.
+   - `GET /api/ready` returns HTTP 200 and `ready: true`, and `workload.automationAgeMinutes` is not already past a day.
    - Login/MFA, tenant isolation, dashboard, uploads, print/export and Socket.IO work.
    - Public batch verification returns only the consumer-facing allowlist and reflects expiry, recall and QR revocation.
 5. Inspect browser CSP report-only violations on both hosting targets. Only move to enforced CSP after reviewing real production traffic and validating all required script, style, image, font, API and WebSocket origins.
@@ -66,9 +66,44 @@ Initiate rollback for sustained readiness failure, material increase in 5xx/late
 5. Re-check `/api/health`, `/api/ready`, authentication, tenant isolation, critical finance flows, batch release and public QR verification.
 6. Keep the release blocked until the root cause is fixed, regression tests are added, and the full required CI suite passes on a new SHA.
 
+## Branch protection the owner should enable
+
+Nothing in this repository can turn these on: branch protection is a GitHub setting, and a
+workflow file that claims to enforce it enforces nothing. Until they are enabled, every rule
+in this document is a convention that a tired person at 11pm can skip.
+
+Set them in GitHub → Settings → Branches → Add branch protection rule, for `main`:
+
+| Setting | Value | Why |
+|---|---|---|
+| Require a pull request before merging | on | The programme has already had one 309-file change land with no review |
+| Required approvals | 1 | One reader catches the flag that was never documented |
+| Dismiss stale approvals on new commits | on | An approval of a different diff is not an approval |
+| Require review from Code Owners | on | `.github/CODEOWNERS` names the ledger, consent, decision and automation paths; this is what makes it binding |
+| Require status checks to pass | on, with `Backend lint and tests`, `Backend coverage floor`, `Frontend typecheck and web build`, `Documentation counts and links`, `Pull request size` | These are the job names in `.github/workflows/quality.yml`; a name that does not match the job silently enforces nothing |
+| Require branches to be up to date before merging | on | Otherwise two green PRs merge into a red `main` |
+| Require conversation resolution | on | The comment that found the bug is the one that gets resolved by accident |
+| Do not allow bypassing the above settings | on, including administrators | The owner is the most likely person to bypass at 11pm |
+| Allow force pushes | off | A force push erases the evidence a rollback would need |
+| Allow deletions | off | A deleted `main` is a restore drill nobody scheduled |
+
+Also, in Settings → Actions → General, set the workflow token to read-only by default, so a
+workflow that gains a write permission has to ask for it in its own file.
+
+**Owner action:** enable the rules above and record a screenshot with the release record. This
+entry stays open until that screenshot exists.
+
 ## Release record
 
 Record: release version/tag, full SHA, PR, CI run URLs, deploy IDs, migration IDs, backup archive/checksum and off-site location, restore-drill date/RPO/RTO, UAT evidence, CSP review, alert test, rollback owner, release approver and timestamps.
+
+## Branch and pull-request hygiene
+
+A release is only as reviewable as the branch it came from.
+
+- **Size.** `scripts/check-pr-size.js` measures every pull request against `origin/main` and warns above the cap (the `pr-size` job is advisory, never a failure). A change that cannot fit is split into a stack — one branch per concern, each merged into the next — rather than one branch with a story attached.
+- **Branches.** `node scripts/list-stale-branches.js` sorts every local and remote branch into *merged into the base* (safe to delete), *no commit for 30+ days* (decide), and *still moving*. It never deletes: `git branch -d` and `git push <remote> --delete` stay a human decision, because a script that deletes branches will eventually delete one somebody was still using.
+- **CI coverage.** `quality.yml` and `security-audit.yml` run on `main` and on `work/`, `ws/`, `project/`, `refactor/`, `audit/`, `perf/`, `fix/` and `feat/` branches. A branch outside those prefixes gets no checks at all, and a green tick that never ran is worse than a red one.
 
 ## External evidence still required
 
