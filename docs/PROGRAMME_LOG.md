@@ -2539,3 +2539,45 @@ names the pattern; it does not claim to have audited the rest.
 | Server lint | `npx eslint routes/sales/invoices.js __tests__/invoicePosting.test.js` | 0 |
 | Plan at 12,000 invoices | `explain('executionStats')` on the removed query | 4,000 keys, 4,000 docs, 0 returned, 12 ms |
 | Unique index present | `Invoice.collection.indexes()` | `firmId_1_invoiceNo_1_supplierName_1 [partial]` |
+
+## T4 — a login number, from a request count instead of a stopwatch
+
+`ws/t4-login-count-mode`, cut from `ws/t3-purchase-duplicate-index`.
+
+T2 left `login` as "not measured" and wrote why: `authLimiter` is hard-coded at 20 requests a
+minute, so a timed run puts the 21st request of the minute into a 429 and the p95 becomes the
+limiter's answer time. It needed a request count, and the tool did not have one.
+
+It has one now. `--count <n>` sends a fixed number of requests instead of running for a duration,
+`--rate` paces them, and the report records `mode: "count"`. Signing in is skipped when every
+selected scenario is anonymous, because that sign-in is itself a request to `/api/auth` and would
+have been one of the twenty.
+
+Measured 2026-12-10 on the machine and dataset in `docs/LOAD_TEST.md`:
+
+| Command | p50 | p95 | p99 | Error rate | Samples |
+|---|---|---|---|---|---|
+| `--only login --count 20 --rate 1` | 85.15 | 104.45 | 110.08 | 0 | 20 |
+| `--only login --count 25 --rate 1` | 83.99 | 86.99 | 91.58 | 0.20 | 25 |
+
+The second row is the limiter working: five of twenty-five were refused, which is 20 a minute.
+The first row is the route: eighty-five milliseconds of bcrypt, which is the security posture's
+cost and not a database read.
+
+`perf-budget.json` gains `login` with `"mode": "count"`, and the checker compares a measurement
+only against a budget of the same mode. A timed run of login measures the limiter; it would fail a
+count-mode budget every time for a reason that is not the route's speed, so it is reported as
+"measured in timed mode, budget is count" and not as a breach.
+
+The ceiling is 120 ms against a 104.45 ms measurement, the one budget in the file that is not the
+measurement rounded up. bcrypt cost moves with the scheduler; a ceiling that fails on noise
+teaches people to ignore ceilings, which is worse than a ceiling with 15% of air in it.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Kit suite | `npx jest __tests__/loadTestKit.test.js` in `server` | 40 tests, all pass |
+| Budget against the count run | `node scripts/check-perf-budget.js --results /tmp/login20.json` | `login` p95 104.45 vs 120, verdict ok, 0 problems |
+| Server suites | `npx jest` in `server` | 417 suites, 2,613 tests, all pass |
+| Server lint | `npx eslint scripts/loadtest.js scripts/check-perf-budget.js __tests__/loadTestKit.test.js` | 0 |

@@ -5,6 +5,11 @@
  *
  *   node scripts/loadtest.js --base-url http://127.0.0.1:4000
  *   node scripts/loadtest.js --base-url http://127.0.0.1:4000 --duration 30 --connections 20
+ *   node scripts/loadtest.js --base-url http://127.0.0.1:4000 --only login --count 20 --rate 0.3
+ *
+ * `--count` sends a fixed number of requests instead of running for a duration. A route behind
+ * a limiter — /api/auth allows 20 a minute — cannot be measured by a timed run: every sample
+ * after the twentieth is the limiter's answer time, not the route's. Send twenty, paced.
  *
  * It refuses any base URL that is not localhost, 127.0.0.1 or ::1. A load test pointed at
  * a real deployment is an outage with a stopwatch attached.
@@ -46,6 +51,7 @@ function parseArgs(argv) {
     mrId: '',
     only: '',
     rate: 0,
+    count: 0,
     token: '',
   };
   const valueFlags = {
@@ -56,7 +62,12 @@ function parseArgs(argv) {
     '--only': 'only',
     '--token': 'token',
   };
-  const numberFlags = { '--duration': 'duration', '--connections': 'connections', '--rate': 'rate' };
+  const numberFlags = {
+    '--duration': 'duration',
+    '--connections': 'connections',
+    '--rate': 'rate',
+    '--count': 'count',
+  };
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
     if (valueFlags[flag]) {
@@ -154,7 +165,7 @@ async function signIn(baseUrl, email, password) {
   return body.token;
 }
 
-async function runScenario(autocannon, baseUrl, scenario, { token, duration, connections, rate }) {
+async function runScenario(autocannon, baseUrl, scenario, { token, duration, connections, rate, count }) {
   const headers = { 'content-type': 'application/json' };
   if (!scenario.anonymous) headers.authorization = `Bearer ${token}`;
 
@@ -168,7 +179,7 @@ async function runScenario(autocannon, baseUrl, scenario, { token, duration, con
         headers,
         body: scenario.body ? JSON.stringify(scenario.body) : undefined,
         connections,
-        duration,
+        ...(count ? { amount: count } : { duration }),
         ...(rate ? { overallRate: rate } : {}),
       },
       (err, summary) => (err ? reject(err) : resolve(summary))
@@ -181,7 +192,8 @@ async function runScenario(autocannon, baseUrl, scenario, { token, duration, con
     });
   });
   failures += (result.errors || 0) + (result.timeouts || 0);
-  return summarise(times, failures);
+  const summary = summarise(times, failures);
+  return count ? { ...summary, mode: 'count', amount: count } : summary;
 }
 
 async function main(argv = process.argv.slice(2)) {
@@ -189,17 +201,21 @@ async function main(argv = process.argv.slice(2)) {
   assertLocalBaseUrl(options.baseUrl);
   const autocannon = require('autocannon');
 
-  const token = options.token || (await signIn(options.baseUrl, options.email, options.password));
+  const selected = scenarios(options).filter((scenario) => !options.only || scenario.name === options.only);
+  // Signing in is itself a request to /api/auth, and in count mode against the login route that
+  // request would be one of the twenty the limiter allows.
+  const needsToken = selected.some((scenario) => !scenario.anonymous && !(scenario.needs && !options[scenario.needs]));
+  const token = needsToken ? options.token || (await signIn(options.baseUrl, options.email, options.password)) : '';
   const report = {
     baseUrl: options.baseUrl,
     durationSeconds: options.duration,
     connections: options.connections,
     ratePerSecond: options.rate || null,
+    countMode: options.count || null,
     scenarios: {},
   };
 
-  for (const scenario of scenarios(options)) {
-    if (options.only && scenario.name !== options.only) continue;
+  for (const scenario of selected) {
     if (scenario.needs && !options[scenario.needs]) {
       report.scenarios[scenario.name] = { skipped: `no --${scenario.needs.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)} given` };
       continue;
@@ -209,6 +225,7 @@ async function main(argv = process.argv.slice(2)) {
       duration: options.duration,
       connections: options.connections,
       rate: options.rate,
+      count: options.count,
     });
   }
 

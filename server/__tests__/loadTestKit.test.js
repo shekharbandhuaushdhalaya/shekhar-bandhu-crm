@@ -124,6 +124,17 @@ describe('the load test refuses anything that is not a local server', () => {
   test('refuses a duration that is not a positive number', () => {
     expect(() => parseLoadtestArgs(['--duration', '0'])).toThrow(/positive number/);
   });
+
+  test('takes a request count instead of a duration', () => {
+    const options = parseLoadtestArgs(['--only', 'login', '--count', '20', '--rate', '0.3']);
+    expect(options.count).toBe(20);
+    expect(options.only).toBe('login');
+  });
+
+  test('refuses a count that is not a positive number', () => {
+    expect(() => parseLoadtestArgs(['--count', '0'])).toThrow(/positive number/);
+    expect(() => parseLoadtestArgs(['--count', 'twenty'])).toThrow(/positive number/);
+  });
 });
 
 describe('the percentiles come from the responses, not from a summary', () => {
@@ -173,6 +184,26 @@ describe('the budget only ever tightens', () => {
     const result = compare({ scenarios: {} }, { scenarios: { login: { p95: 900 } } });
     expect(result.failures).toEqual([]);
     expect(result.rows[0].verdict).toBe('no budget');
+  });
+
+  test('a count-mode measurement is not compared against a timed budget', () => {
+    const budget = { scenarios: { login: { p95Ms: 50 } } };
+    const result = compare(budget, { scenarios: { login: { p95: 900, mode: 'count' } } });
+    expect(result.failures).toEqual([]);
+    expect(result.rows[0].verdict).toBe('measured in count mode, budget is timed');
+  });
+
+  test('a count-mode budget is compared against a count-mode measurement', () => {
+    const budget = { scenarios: { login: { p95Ms: 50, mode: 'count' } } };
+    expect(compare(budget, { scenarios: { login: { p95: 40, mode: 'count' } } }).failures).toEqual([]);
+    const over = compare(budget, { scenarios: { login: { p95: 60, mode: 'count' } } });
+    expect(over.failures).toHaveLength(1);
+  });
+
+  test('a mode that is neither timed nor count is a problem', () => {
+    const problems = checkBudgetShape({ scenarios: { login: { p95Ms: 50, mode: 'burst' } } });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/mode must be/);
   });
 
   test('the committed budget file is well formed', () => {

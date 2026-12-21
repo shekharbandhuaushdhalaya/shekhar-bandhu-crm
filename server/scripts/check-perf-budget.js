@@ -44,6 +44,10 @@ function checkBudgetShape(budget) {
       problems.push(`${name}: p95Ms must be a positive number`);
       continue;
     }
+    if (entry.mode !== undefined && entry.mode !== 'timed' && entry.mode !== 'count') {
+      problems.push(`${name}: mode must be "timed" or "count"`);
+      continue;
+    }
     if (typeof entry.previousP95Ms === 'number' && entry.p95Ms > entry.previousP95Ms && !entry.raisedBecause) {
       problems.push(
         `${name}: budget loosened from ${entry.previousP95Ms}ms to ${entry.p95Ms}ms without raisedBecause`
@@ -61,6 +65,19 @@ function compare(budget, results) {
     const entry = (budget.scenarios || {})[name];
     if (!entry || typeof entry.p95Ms !== 'number') {
       rows.push({ scenario: name, p95: measured.p95, budget: null, verdict: 'no budget' });
+      continue;
+    }
+    // A count-mode run paces its requests under a route's limiter; a timed run cannot. Comparing
+    // one against the other would fail every time for a reason that is not the route's speed.
+    const measuredMode = measured.mode || 'timed';
+    const budgetMode = entry.mode || 'timed';
+    if (measuredMode !== budgetMode) {
+      rows.push({
+        scenario: name,
+        p95: measured.p95,
+        budget: null,
+        verdict: `measured in ${measuredMode} mode, budget is ${budgetMode}`,
+      });
       continue;
     }
     const verdict = measured.p95 > entry.p95Ms ? 'over' : 'ok';

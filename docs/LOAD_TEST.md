@@ -45,7 +45,13 @@ npm run loadtest -- --base-url http://127.0.0.1:4055 --mr-id <mrId> --rate 5 --d
 node scripts/check-perf-budget.js --results /tmp/loadtest.json
 ```
 
-`--only <scenario>` runs one scenario, which is how the login flow was measured separately below.
+`--only <scenario>` runs one scenario. `--count <n>` sends a fixed number of requests instead of
+running for a duration, which is the only way to measure a route behind a limiter:
+
+```sh
+# 4. Login. Twenty a minute is hard-coded, so a timed run measures the limiter.
+npm run loadtest -- --base-url http://127.0.0.1:4055 --only login --count 20 --rate 1
+```
 
 ## Machine and dataset
 
@@ -81,13 +87,21 @@ a status of 400 or worse, including connection errors and timeouts.
 | `dashboard` | `GET /api/dashboard/stats` | 3.39 | 5.79 | 8.42 | 0 | 125 |
 | `reports` | `GET /api/analytics/digests/daily-sales` | 3.51 | 5.58 | 9.20 | 0 | 125 |
 | `consent-shadow-report` | `GET /api/consents/shadow-report` | 1.78 | 3.54 | 5.09 | 0 | 125 |
-| `login` | `POST /api/auth/login` | not measured | not measured | not measured | 0.85 | 125 |
+| `login` | `POST /api/auth/login` | 85.15 | 104.45 | 110.08 | 0 | 20 |
 
-**Why login is not measured.** `authLimiter` is hard-coded at 20 requests a minute, so at any
-rate a load test can produce, the 21st request in a minute is a 429. The 174.6 ms p95 from the
-main run is the limiter's answer time, not the route's, and recording it as a route number would
-be a lie. It needs a request-count run (20 requests, one a second) rather than a timed one; the
-tool does not have that mode yet.
+**Why login is measured in count mode.** `authLimiter` is hard-coded at 20 requests a minute, so
+at any rate a timed run can produce, the 21st request in a minute is a 429: the 174.6 ms p95 the
+first run reported was the limiter's answer time, not the route's. `--count 20 --rate 1` sends
+exactly twenty, one a second, and every sample is the route. One a second is also autocannon's
+minimum pace, which happens to be the limiter's own rate — twenty requests in twenty seconds.
+
+Measured 2026-12-10: p50 85.15, p95 104.45, p99 110.08, error rate 0 over 20 samples. The same
+command with `--count 25` returns five 429s (error rate 0.20), which is the limiter working, not
+a slow route.
+
+Eighty-five milliseconds is bcrypt, not the database. The route hashes the supplied password
+before it looks at anything, and that is the cost of the security posture — now a number with a
+ceiling instead of a note.
 
 **What the empty collections mean.** The seed writes customers, items, invoices and visits, and
 nothing else. `order-list` and `stock-list` therefore read an empty collection, and `dashboard`
@@ -114,7 +128,13 @@ matched its partial filter, and the cheapest correct fix was to stop asking the 
 ## Budget
 
 `server/perf-budget.json` holds one p95 ceiling per measured scenario, set to the measurement
-rounded up to the next whole millisecond. `scripts/check-perf-budget.js --results <file>` compares
+rounded up to the next whole millisecond. The one exception is `login`, which is bcrypt-bound and
+moves with the scheduler: 104.45 measured, 120 budgeted, because a ceiling that fails on noise
+teaches people to ignore ceilings.
+
+An entry may carry `"mode": "count"`. The checker compares a measurement only against a budget of
+the same mode, because a timed run of `login` measures the limiter and would fail such a budget
+every time for a reason that is not the route's speed. `scripts/check-perf-budget.js --results <file>` compares
 a run against it and exits 1 on a breach.
 
 The rule: a budget may be lowered whenever a measurement beats it, and raised only with
