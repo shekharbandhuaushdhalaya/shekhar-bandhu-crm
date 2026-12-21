@@ -1887,3 +1887,52 @@ and admins hold.
 **UNVERIFIED.** That the firm's spreadsheet has a `consentedOn` column at all; the dry run
 will say how many rows lack one. Whether `warn` produces a readable shadow report depends on
 real traffic, not on this branch.
+
+---
+
+## G1 — observability that a person can act on
+
+**Goal.** Make the four signals an operator needs true, not merely available: a 500 that
+reaches the sink, a job that dies loudly, a health answer that names its build, and a screen
+that crashes without anyone hearing about it.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/src/errorMiddleware.js` | New. The central handler moved out of `app.js` so it can be tested without the whole surface, and now reports every 5xx to `reportError` |
+| `server/services/jobQueue.js` | A job that uses every attempt is reported as `JobFailure`, with `requestId: job:<id>`; a retry stays quiet |
+| `server/routes/security/clientErrors.js` | `POST /api/client-errors`: unauthenticated like the CSP report, 30/min, 16 kB, seven fixed fields |
+| `server/routes/system/system.js` | `POST /api/system/diagnostics/test-error`, 404 unless `ERROR_TEST_ENDPOINT=true`, owner/admin only |
+| `server/utils/healthChecks.js` | `/api/health` adds `commit`; `/api/ready` adds `workload` — automation age, dead jobs, queued jobs |
+| `admin-crm/utils/crashReporter.ts` | New. Caps the report, sends at most five a run, never throws |
+| `admin-crm/app/_layout.tsx` | Wires `reportCrash` into the root `ErrorBoundary` |
+| `render.yaml` | `ERROR_TEST_ENDPOINT=false` on both services |
+| `docs/operations-health-monitoring-runbook.md` | What reaches the sink, from where, and how to prove the path end to end |
+
+**How it behaves.**
+
+- A 4xx is not reported. A caller's bad request is not an incident, and sending them would
+  bury the 5xx that is.
+- The error sink is capped at 20 events a minute. A storm shows up as a gap, so the runbook
+  tells the operator to read the process log when the cap is hit rather than page twice.
+- `/api/ready` answers 200 or 503 on the database alone. A slow workload query reports
+  `workload: { error }` and changes nothing, because the probe's promise is reachability.
+- The test-error endpoint is off by default, requires `settings:edit`, and only the exact
+  string `true` turns it on.
+
+**Tests.** `observabilityWiring.test.js` — 12: a 500 delivered with its request id, a 400
+delivered to nobody, the test-error route 404 / 500 / 404-for-`1`, a crash report forwarded
+with screen and platform, four refusals (no message, unknown field, 20 kB body, and the flag
+spelling), a dead job reported, a retry silent, a firm-less job dead on arrival.
+`healthChecks.test.js` — 6: commit naming, workload block, 503 without a database, and a
+throwing workload reader that leaves readiness at 200. `crashReporter.test.cjs` — 7: the URL
+is this installation's own, caps are applied, five-a-run limit, network failure, server
+failure, and no base URL means no request.
+
+**Switched off.** `ERROR_TEST_ENDPOINT` is `false` everywhere. The crash route is live but
+sends nothing anywhere unless `ERROR_TRACKING_WEBHOOK` is set, which it is not.
+
+**UNVERIFIED.** That the collector has an alert on it. The application can prove an event
+leaves; only the monitoring platform can prove a person is told. `ERROR_TRACKING_WEBHOOK` is
+still `sync: false`, so a deploy will not carry a value.
