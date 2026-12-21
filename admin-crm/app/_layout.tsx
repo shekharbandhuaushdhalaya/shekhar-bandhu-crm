@@ -43,6 +43,7 @@ import { MobileTabBar } from '../features/shell/MobileTabBar';
 import { createStyles } from '../features/shell/shellStyles';
 import * as appEvents from '../utils/appEvents';
 import { SOCKET_EVENTS, socketEventKey } from '../utils/appEvents';
+import { reportCrash } from '../utils/crashReporter';
 
 function MainLayout() {
   const { user, loading, logout } = useAuth();
@@ -353,7 +354,20 @@ function MainLayout() {
         )}
 
         <View style={styles.flexFill}>
-          <ErrorBoundary>
+          <ErrorBoundary
+            onError={(error, info) => {
+              // Fire and forget: the reporter swallows its own failures, and a crash screen
+              // must not wait on the network to appear.
+              void reportCrash({
+                name: error.name,
+                message: error.message || 'Render error with no message',
+                stack: error.stack,
+                componentStack: info?.componentStack || undefined,
+                screen: pathname || undefined,
+                userId: user?.id ? String(user.id) : undefined,
+              });
+            }}
+          >
           <Tabs
             tabBar={(props) => (isDesktop || isWorkspaceShell) ? null : <MobileTabBar {...props} permissions={permissions} onMore={openSidebar} />}
             screenOptions={{

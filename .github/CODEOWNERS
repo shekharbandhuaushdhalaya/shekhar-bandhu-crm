@@ -8,3 +8,40 @@
 /server/models/ @shekharbandhuaushdhalaya
 /render.yaml @shekharbandhuaushdhalaya
 /.github/workflows/ @shekharbandhuaushdhalaya
+
+# A wrong change in these paths is not a bug that shows up on Monday; it is a number
+# in the books that has to be explained to an accountant. Each entry names the module
+# rather than the directory, so adding a ledger helper does not land outside review.
+/server/routes/accounting/ @shekharbandhuaushdhalaya
+/server/routes/finance/ @shekharbandhuaushdhalaya
+/server/services/ledgerService.js @shekharbandhuaushdhalaya
+/server/services/ledgerReconciliationService.js @shekharbandhuaushdhalaya
+/server/services/cogsService.js @shekharbandhuaushdhalaya
+/server/services/creditNoteReconciliation.js @shekharbandhuaushdhalaya
+/server/models/Ledger*.js @shekharbandhuaushdhalaya
+/server/models/JournalEntry.js @shekharbandhuaushdhalaya
+/server/utils/tdsTcsCalculator.js @shekharbandhuaushdhalaya
+
+# Consent is the one record a regulator can ask to see. Wording, categories and
+# retention belong to the owner and their lawyer, not to whoever edits the file.
+/server/routes/crm/consents.js @shekharbandhuaushdhalaya
+/server/services/consentService.js @shekharbandhuaushdhalaya
+/server/models/Consent*.js @shekharbandhuaushdhalaya
+
+# Decisions are the approval record for anything that leaves the building.
+/server/routes/system/decisions.js @shekharbandhuaushdhalaya
+/server/services/decisionService.js @shekharbandhuaushdhalaya
+/server/services/decisionPolicyValidation.js @shekharbandhuaushdhalaya
+
+# Credit control decides whether a dispatch is held.
+/server/services/creditControlService.js @shekharbandhuaushdhalaya
+
+# Scheduled work: a job that stops running is invisible until somebody misses a
+# reminder, so a change here needs the review a change to a screen gets.
+/server/routes/system/automation.js @shekharbandhuaushdhalaya
+/server/services/automationJobs.js @shekharbandhuaushdhalaya
+/server/services/automationRules.js @shekharbandhuaushdhalaya
+
+# The flags themselves: a default flipped here reaches every environment.
+/server/utils/featureFlags.js @shekharbandhuaushdhalaya
+/server/.env.example @shekharbandhuaushdhalaya

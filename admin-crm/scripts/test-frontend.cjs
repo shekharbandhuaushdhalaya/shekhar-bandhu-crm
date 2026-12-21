@@ -52,6 +52,7 @@ try {
     'utils/workspaceProfile.ts',
     'utils/appEventNames.ts',
     'utils/offlineQueue.ts',
+    'utils/crashReporter.ts',
     'utils/retainedQuery.ts',
     'features/products/productFormPayload.ts',
     'features/manufacturing/coaResults.ts',
