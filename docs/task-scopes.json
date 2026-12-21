@@ -1,0 +1,186 @@
+{
+  "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such.",
+  "base": "origin/main",
+  "always": [
+    "docs/PROGRAMME_LOG.md",
+    "docs/OPERATION_COVERAGE.md",
+    "server/.env.example",
+    "render.yaml",
+    "docs/pilots/*"
+  ],
+  "forbidden": [
+    "admin-crm/scripts/ui-conformance.cjs",
+    "admin-crm/tests/ui-conformance-baseline.json",
+    "server/__tests__/queryBoundsRatchet.test.js",
+    "docs/UI_STANDARDS.md",
+    "server/services/ledger*",
+    "server/services/cogs*",
+    "server/services/production*",
+    "**/*ratchet*",
+    "**/*Ratchet*",
+    "**/*baseline*",
+    "**/*Baseline*"
+  ],
+  "tasks": {
+    "T0": {
+      "title": "Scope guard",
+      "allowed": [
+        "scripts/check-task-scope.js",
+        "docs/task-scopes.json",
+        ".github/pull_request_template.md",
+        "docs/PROGRAMME_LOG.md",
+        "server/__tests__/checkTaskScope.test.js",
+        "README.md"
+      ],
+      "drafted": [
+        "server/__tests__/checkTaskScope.test.js is required by build step 4 but absent from the brief's list",
+        "README.md is required by scripts/update-readme-counts.js --check once a jest suite is added"
+      ]
+    },
+    "T1": {
+      "title": "Observability gaps and session-control record",
+      "allowed": [
+        "server/utils/featureFlags.js",
+        "server/utils/healthChecks.js",
+        "server/routes/security/clientErrors.js",
+        "server/routes/system/system.js",
+        "server/src/app.js",
+        "server/__tests__/**",
+        "admin-crm/utils/crashReporter.ts",
+        "admin-crm/tests/**",
+        "docs/operations-health-monitoring-runbook.md",
+        "docs/SECURITY_REVIEW_PACK.md"
+      ]
+    },
+    "T2": {
+      "title": "Load test kit",
+      "allowed": [
+        "server/scripts/seed-load.js",
+        "server/scripts/loadtest.js",
+        "server/scripts/check-perf-budget.js",
+        "server/perf-budget.json",
+        "server/package.json",
+        "server/package-lock.json",
+        "server/__tests__/**",
+        "docs/LOAD_TEST.md",
+        "docs/OPERATIONS.md"
+      ]
+    },
+    "T3": {
+      "title": "Simple role homes, Hindi and English",
+      "allowed": [
+        "admin-crm/constants/roleHome.ts",
+        "admin-crm/screens/SimpleHomeScreen.tsx",
+        "admin-crm/screens/guided/**",
+        "admin-crm/components/SimpleHome*.tsx",
+        "admin-crm/app/(tabs)/simple-home.tsx",
+        "admin-crm/utils/api/domains/preferences.ts",
+        "admin-crm/utils/api/index.ts",
+        "admin-crm/hooks/useSimpleHome.ts",
+        "admin-crm/tests/**",
+        "server/routes/auth/**",
+        "server/models/User.js",
+        "server/__tests__/**"
+      ]
+    },
+    "T4": {
+      "title": "Feedback and the pilot kit",
+      "allowed": [
+        "server/models/Feedback.js",
+        "server/routes/system/feedback.js",
+        "server/src/app.js",
+        "server/utils/permissions*",
+        "server/__tests__/**",
+        "admin-crm/components/FeedbackButton.tsx",
+        "admin-crm/screens/FeedbackListScreen.tsx",
+        "admin-crm/utils/api/domains/feedback.ts",
+        "admin-crm/utils/api/index.ts",
+        "admin-crm/app/**",
+        "admin-crm/tests/**",
+        "docs/pilots/**"
+      ]
+    },
+    "T5": {
+      "title": "Data cutover kit",
+      "allowed": [
+        "server/models/ImportReviewRow.js",
+        "server/services/dataImport/**",
+        "server/routes/system/dataImport.js",
+        "server/src/app.js",
+        "server/scripts/import-data.js",
+        "server/utils/featureFlags.js",
+        "server/__tests__/**",
+        "docs/templates/**",
+        "docs/CUTOVER_PLAN.md",
+        "docs/pilots/t5.md"
+      ]
+    },
+    "T6a": {
+      "title": "Cheque register",
+      "allowed": [
+        "server/models/ChequeRegister.js",
+        "server/routes/**",
+        "server/services/**",
+        "server/__tests__/**",
+        "admin-crm/screens/**",
+        "admin-crm/components/**",
+        "admin-crm/app/**",
+        "admin-crm/utils/api/domains/**",
+        "admin-crm/utils/api/index.ts",
+        "admin-crm/tests/**",
+        "docs/CREDIT_CONTROL_DESIGN.md"
+      ]
+    },
+    "T6b": {
+      "title": "FEFO enforcement",
+      "allowed": [
+        "server/utils/featureFlags.js",
+        "server/services/**",
+        "server/routes/**",
+        "server/__tests__/**"
+      ],
+      "drafted": [
+        "The brief names no paths for T6b; these are the areas its work must touch"
+      ]
+    },
+    "T6c": {
+      "title": "Stocktake screens",
+      "allowed": [
+        "admin-crm/screens/**",
+        "admin-crm/components/**",
+        "admin-crm/app/**",
+        "admin-crm/utils/api/domains/**",
+        "admin-crm/utils/api/index.ts",
+        "admin-crm/tests/**",
+        "server/routes/**",
+        "server/__tests__/**"
+      ],
+      "drafted": [
+        "The brief names no paths for T6c; server paths are included only for what its audit proves is missing"
+      ]
+    },
+    "T6d": {
+      "title": "QA release gate",
+      "allowed": [
+        "server/utils/featureFlags.js",
+        "server/models/**",
+        "server/services/**",
+        "server/routes/**",
+        "server/scripts/**",
+        "server/__tests__/**"
+      ],
+      "drafted": [
+        "The brief names no paths for T6d; these are the areas its work must touch"
+      ]
+    },
+    "T7": {
+      "title": "Go-live documents",
+      "allowed": [
+        "docs/GO_LIVE_CHECKLIST.md",
+        "docs/OPERATION_COVERAGE.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/pilots/**"
+      ]
+    }
+  }
+}

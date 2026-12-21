@@ -30,6 +30,7 @@ commit" is not, for anything that wrote data.
 
 ## Gates run locally
 
+- [ ] Scope check output (node scripts/check-task-scope.js T<N>)
 - [ ] `cd server && npm test`
 - [ ] `cd server && npm run lint`
 - [ ] `cd admin-crm && npm run typecheck && npm test`
