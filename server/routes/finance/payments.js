@@ -14,7 +14,8 @@ const { createPaymentAndAllocate, allocateExistingPayment, reversePayment } = re
 const idempotency = require('../../middleware/requiredIdempotency');
 const { runInvoiceAgingReport } = require('../../services/invoiceAgingPipeline');
 const { reconcilePaymentAllocations } = require('../../services/paymentAllocationReconciliation');
-const { reconcilePartyBalances } = require('../../services/partyBalanceReconciliation');
+const { createPartyBalanceReconciler } = require('../../services/partyBalanceReconciliation');
+const { eachPage } = require('../../utils/pageThrough');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { readListWindow } = require('../../utils/listWindow');
 const logger = require('../../utils/logger');
@@ -65,23 +66,28 @@ router.get('/summary', authorize('payment:view'), async (req, res) => {
 // Read-only current customer/vendor balance reconciliation against all posted financial movements.
 router.get('/reconciliation/party-balances', authorize('payment:view'), async (req, res) => {
   try {
-    const [customers, vendors, invoices, payments, notes] = await Promise.all([
+    const includeCash = !!(req.user && req.user.canAccessCash);
+    const [customers, vendors, notes] = await Promise.all([
       Customer.find({}).select('_id regularBalance cashBalance').lean(),
       Vendor.find({}).select('_id regularBalance cashBalance').lean(),
-      // totals-ok: reconciliation compares every movement against the stored balance.
-      Invoice.find({ isFinalized: true, type: { $in: ['sale', 'purchase'] } })
-        .select('_id type customerId vendorId amount mode isFinalized').lean(),
-      // totals-ok: the same reconciliation, over every payment.
-      Payment.find({ status: { $ne: 'reversed' } })
-        .select('partyType partyId type amount mode status').lean(),
       CreditNote.find({ status: 'finalized' })
         .select('partyType partyId type totalAmount invoiceId status').lean(),
     ]);
 
-    const result = reconcilePartyBalances({
-      customers, vendors, invoices, payments, notes,
-      includeCash: !!(req.user && req.user.canAccessCash),
-    });
+    // A balance check must see every movement, so the rows are read in pages rather
+    // than all at once: the answer needs them all, memory does not.
+    const reconciler = createPartyBalanceReconciler({ customers, vendors, notes, includeCash });
+    // totals-ok: a balance check reads every movement, a page of 1000 at a time.
+    const invoiceMovements = Invoice.find({ isFinalized: true, type: { $in: ['sale', 'purchase'] } })
+      .select('_id type customerId vendorId amount mode isFinalized');
+    await eachPage(invoiceMovements, page => reconciler.addInvoices(page));
+
+    // totals-ok: the same reconciliation, over every payment, paged the same way.
+    const paymentMovements = Payment.find({ status: { $ne: 'reversed' } })
+      .select('partyType partyId type amount mode status');
+    await eachPage(paymentMovements, page => reconciler.addPayments(page));
+    reconciler.addNotes(notes);
+    const result = reconciler.finish();
     return res.json({
       reconciled: result.reconciled,
       checkedPartyCount: result.checkedPartyCount,

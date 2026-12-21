@@ -1698,3 +1698,33 @@ workstreams plan against reality:
 superseded documents do not count against the living set, and the pilots are one file per
 workstream by design (23 today). Counting them would make the cap and the pilot
 requirement contradict each other.
+
+## R2 — the two reads that loaded the whole ledger
+
+`ws/r2-query-bounds`, cut from `origin/main`.
+
+The ratchet (`unboundedReadRatchet.test.js`) was already in place: no unbounded *list* read
+on a growing collection, and every remaining *totals* read carries a written reason. What it
+was recording was true and still wrong. `/api/payments/reconciliation/party-balances` read
+the firm's entire invoice and payment history into memory on every call, because a balance
+check has to see every movement. It does — it just does not have to hold them.
+
+`createPartyBalanceReconciler` accumulates one running total per party; `eachPage`
+(`utils/pageThrough.js`) walks a query in pages cut on `_id`. The route now streams 1000
+rows at a time and the service keeps the same answer. `reconcilePartyBalances` remains as a
+thin wrapper, so the twelve existing reconciliation tests run unchanged, and a new case
+feeds the movements in pieces and asserts the result equals the single-pass result.
+
+### The fix that does not work, and why it matters
+
+The obvious way to stream is `Query.cursor()`. It throws on these models:
+`utils/tenantPlugin.js` adds the firm filter in a `pre('find')` hook and Mongoose does not
+support cursors on queries with middleware. The workaround, `Model.collection.find()`,
+bypasses the hook and would silently drop the tenant filter — a data leak disguised as a
+performance fix. Paging through ordinary queries keeps the hook; `pageThrough.test.js`
+asserts every row returned belongs to the firm the page was opened for. Both the trap and
+the `$group` next step are written down in `docs/QUERY_BOUNDS.md`.
+
+The ratchet count does not fall from four. That is the design working: the two sites still
+compute a total, so they still need their reason; what changed is the memory they use, not
+the rows they read. Capping them would have produced a wrong balance with no error.
