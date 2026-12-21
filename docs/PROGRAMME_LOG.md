@@ -1975,3 +1975,39 @@ nothing.
 **UNVERIFIED.** That GitHub actually ran the new branch filters — that needs a push and a
 workflow run, and neither exists yet. CODEOWNERS already names `@shekharbandhuaushdhalaya`
 for every path, so no change was made there.
+
+---
+
+## G3 — the interface, measured instead of restyled
+
+**Goal.** Answer "make the UI more modern and minimalistic" with evidence rather than a
+redesign. The question assumes the interface is behind; the measurements say it is not.
+
+**What the measurements said.** 61 conformance rules run on every pull request; one has a
+deviation, and it is baselined. Zero literal font sizes outside the type scale, zero off-scale
+spacing, radius or shadow literals, zero icon-only controls without a name, 27 files using
+skeletons rather than spinners, a ⌘K palette, focus rings on every control, dark mode and a
+density toggle, reduced motion honoured through `matchMedia` on web and `AccessibilityInfo` on
+native. The vocabulary — neutral canvas, one accent, three radii, two motion steps, no shadow
+on a card — is already the minimal one and is enforced by rules rather than habit.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `admin-crm/app/+not-found.tsx`, `admin-crm/screens/NotFoundScreen.tsx` | New. An unknown URL rendered expo-router's development page, and a static export shipped that page to production. It now renders the app's own empty state with a way home |
+| `docs/UI_STANDARDS.md` | New sections: the measured state with the command for each number, the four changes still worth making in order, and how to add a screen |
+
+**The four changes still worth making**, recorded with the files that hold them:
+
+1. Retire the 13 hand-drawn row dividers — the last baselined deviation, in nine style sheets.
+2. Replace the post-sign-in workspace spinner with a skeleton; the first-paint branded loader stays.
+3. The 404, done here.
+4. Decide whether the density toggle earns its place; nothing measures whether anyone uses it.
+
+**Switched off.** Nothing.
+
+**UNVERIFIED.** That the 404 renders correctly in a static export — that needs `npm run build`
+and a browser, and this workstream ran `typecheck`, `lint` and the 430-test client suite but
+not a visual check. The rule that caught the first attempt at this screen
+(`root-level-domain-screen`) is the reason it is a lazy wrapper like every other route.
