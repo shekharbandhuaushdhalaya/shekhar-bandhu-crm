@@ -2,6 +2,12 @@
 
 This roadmap is the implementation backlog for Shekhar Bandhu CRM. Work is delivered incrementally, with each phase reviewed and tested before moving on. Existing features are not assumed to be broken merely because they appear in this list; each item must be audited before changing it.
 
+> **Status note (2026-12-21).** This file is a delivery log: each section records what was
+> true on the date in its heading. The pull requests it tracks have since merged — #109,
+> #146 and #178 are all merged into `main`, and the whole workstream programme landed on
+> 2026-12-21 (`docs/PROGRAMME_LOG.md`, *Landing — every workstream on `main`*). Read the
+> "open and unmerged" lines below as history, not as current state.
+
 ## Latest delivery log — 2026-12-05
 
 Current working branch: `project/complete-improvement-roadmap`  

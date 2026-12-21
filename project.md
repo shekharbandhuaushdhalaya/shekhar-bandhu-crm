@@ -1,3 +1,8 @@
+> **Status note (2026-12-21).** This file is a delivery log: each section records what was
+> true on the date in its heading. The pull requests it tracks have since merged — #109,
+> #146 and #178 are all merged into `main`, and the whole workstream programme landed on
+> 2026-12-21 (`docs/PROGRAMME_LOG.md`, *Landing — every workstream on `main`*). Read the
+> "open and unmerged" lines below as history, not as current state.
 
 ### Phase 1 — require an approved MR sample quota
 - Removed category-based sample quota defaults (A/B/C) from both visit-linked and direct doctor handover paths. A doctor must have an explicit whole-unit monthly quota configured before any sample handover can consume stock. Missing policy returns a conflict without consuming field-bag stock or creating an issuance.
