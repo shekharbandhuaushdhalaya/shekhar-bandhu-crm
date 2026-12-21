@@ -29,10 +29,15 @@ function firstFrame(stack) {
     .slice(1)
     .find((entry) => entry.trim().startsWith('at '));
   if (!line) return '';
-  return line
-    .replace(/\(.*\/server\//, '(server/')
-    .replace(/:\d+:\d+\)/, ')')
-    .trim();
+  // String work, not /\(.*\/server\//: that pattern backtracks on a stack line full of '('
+  // and the zero-alert gate fails the build on it (js/polynomial-redos). This keeps the
+  // greedy "last /server/" behaviour and cannot backtrack.
+  const open = line.indexOf('(');
+  const marker = line.lastIndexOf('/server/');
+  const shortened = open !== -1 && marker > open
+    ? `${line.slice(0, open + 1)}server/${line.slice(marker + '/server/'.length)}`
+    : line;
+  return shortened.replace(/:\d+:\d+\)/, ')').trim();
 }
 
 function fingerprintOf(err) {
