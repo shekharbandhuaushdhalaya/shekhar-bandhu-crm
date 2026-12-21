@@ -23,7 +23,7 @@ type AuthContextType = {
   user: UserProfile | null;
   token: string | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<{ user: UserProfile } | { mfaRequired: true; mfaToken: string; user: Partial<UserProfile> }>;
+  login: (email: string, password: string) => Promise<{ user: UserProfile; mfaEnrollmentRequired?: boolean } | { mfaRequired: true; mfaToken: string; user: Partial<UserProfile> }>;
   completeMfaLogin: (mfaToken: string, totpCode: string) => Promise<UserProfile>;
   logout: () => Promise<void>;
   updateUser: (updatedUser: UserProfile) => Promise<void>;
@@ -125,7 +125,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (config) updateActiveFirmDetails(config);
     }).catch(console.error);
 
-    return { user: response.user };
+    return response.mfaEnrollmentRequired
+      ? { user: response.user, mfaEnrollmentRequired: true }
+      : { user: response.user };
   };
 
   const completeMfaLogin = async (mfaToken: string, totpCode: string): Promise<UserProfile> => {

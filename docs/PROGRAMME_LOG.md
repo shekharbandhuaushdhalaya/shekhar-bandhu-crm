@@ -2112,3 +2112,61 @@ Nothing in R0 changes application behaviour, so no flag is added and no flag is 
 - The four waiting items above, once their branches merge.
 - `docs/pilots/` holds 23 files; the brief says 22. Worth a sentence in the pilots README
   rather than a code change.
+## R1 — the login policy, the audit gaps it found, and the CSP tooling
+
+`ws/r1-security-hardening`, cut from `origin/main`.
+
+**(a) MFA by role, behind two flags.** TOTP existed per user and nothing made anyone use
+it. `MFA_ENFORCEMENT=off|warn|block` (default `warn`, and the fallback for an unrecognised
+value — a typo must not lock the owner out) with `MFA_REQUIRED_ROLES=owner,admin`. The
+check runs after the firm membership is resolved, because the effective role at login is the
+membership's, not the user record's. `warn` lets the login through and records
+`LOGIN_MFA_MISSING`; `block` refuses with 403 and records `LOGIN_BLOCKED_MFA`. Seven tests
+against a real database and a real login; five of them fail without the change. The client
+carries the flag to the login screen and tells the user once.
+
+**(b) Sessions.** The review found less missing than expected: refresh tokens already rotate
+atomically, password change and reset already revoke every session, and `lastUsedAt` was
+already maintained by rotation. The one control that did not exist was an idle timeout.
+`SESSION_IDLE_TIMEOUT_MINUTES` (0 = off, the default; an unparseable value is off, not zero)
+enforces it at refresh and revokes the session when it trips. Five tests.
+
+**(c) CSP.** `server/scripts/summarise-csp-reports.js` reads the log lines the API already
+writes, groups them by directive and blocked URI, and separates our pages from browser
+extensions — the distinction that makes a report list actionable. Four tests.
+`docs/CSP_ENFORCEMENT_RUNBOOK.md` has the three-file change, the verification and the
+rollback. The finding that matters: `style-src 'unsafe-inline'` cannot be removed while the
+UI is react-native-web, which injects its stylesheet at runtime. `app/` has zero inline
+`style={{}}` props and 125 files using `StyleSheet.create`; the header requirement comes
+from the framework, not our markup. Recorded as an accepted risk with compensating controls.
+
+**(d) Audit coverage — and three real gaps.** `privilegedAuditCoverage.test.js` names
+fourteen actions and asserts each still writes its entry, then proves one end to end. It
+found that four of the six RBAC routes, both user-administration routes and licence creation
+wrote nothing:
+
+| Action | Before | After |
+|---|---|---|
+| Role change (`PUT /api/auth/users/:id`) | no entry | `USER_ROLE_CHANGED`, with before and after |
+| User removal (`DELETE /api/auth/users/:id`) | no entry | `USER_REMOVED` |
+| Role create / permission change / role delete / permission reset | no entry | `ROLE_CREATED`, `ROLE_PERMISSIONS_CHANGED`, `ROLE_DELETED`, `ROLE_PERMISSIONS_RESET` |
+| Drug licence create | no entry | `DRUG_LICENCE_CREATED` |
+
+A permission change is the one edit that can hand a role the ability to do everything else,
+so that entry records both sides of the change. Six of the sixteen tests fail without the fix.
+
+**(e) `docs/SECURITY_REVIEW_PACK.md`** — reading order, the auth and authorisation models,
+the three places a multi-tenant system usually leaks, the data flows that leave the system
+(Tally, WhatsApp, Gemini with aggregates only, error tracking), four accepted risks with
+reasons, and what is explicitly not defended against.
+
+Flags added, all documented in `server/.env.example` and both `render.yaml` blocks:
+`MFA_ENFORCEMENT=warn`, `MFA_REQUIRED_ROLES=owner,admin`, `SESSION_IDLE_TIMEOUT_MINUTES=0`.
+
+### Suggested, not started
+
+- Turn `MFA_ENFORCEMENT` to `block` once the owner has enrolled; the runbook order is
+  warn for a week, read `LOGIN_MFA_MISSING`, then block.
+- Set `SESSION_IDLE_TIMEOUT_MINUTES` after measuring how long a counter machine really sits
+  idle between sales.
+- Enforce the CSP for the directives that are quiet — see the runbook's step 3.

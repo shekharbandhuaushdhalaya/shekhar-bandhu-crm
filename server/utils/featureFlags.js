@@ -81,6 +81,39 @@ function consentEnforcementMode(env = process.env) {
   return ['off', 'warn', 'block'].includes(mode) ? mode : 'warn';
 }
 
+/**
+ * Multi-factor authentication for privileged roles.
+ *
+ * 'warn' is both the default and the fallback for an unrecognised value. A typo in a
+ * deployment variable must not lock the owner out of the system that records his sales:
+ * the safe direction for a policy flag is the one that keeps the door open and says so.
+ */
+function mfaEnforcement(env = process.env) {
+  const mode = String(env?.MFA_ENFORCEMENT ?? '').trim().toLowerCase();
+  return ['off', 'warn', 'block'].includes(mode) ? mode : 'warn';
+}
+
+/**
+ * The roles the MFA policy applies to. Empty or missing means the privileged pair:
+ * the two roles that can change a role, a permission or a regulated record.
+ */
+function mfaRequiredRoles(env = process.env) {
+  const raw = String(env?.MFA_REQUIRED_ROLES ?? '').trim();
+  if (!raw) return ['owner', 'admin'];
+  return raw.split(',').map((role) => role.trim().toLowerCase()).filter(Boolean);
+}
+
+/**
+ * Idle timeout for a refresh session, in minutes. 0 (the default) keeps the current
+ * behaviour: a session lives until it expires, however long it has been unused. A
+ * counter machine left signed in overnight is the case this exists for.
+ */
+function sessionIdleTimeoutMinutes(env = process.env) {
+  const raw = String(env?.SESSION_IDLE_TIMEOUT_MINUTES ?? '').trim();
+  const minutes = Number(raw);
+  return Number.isFinite(minutes) && minutes > 0 ? Math.floor(minutes) : 0;
+}
+
 module.exports = {
   LEDGER_FLAGS,
   cogsEnabled,
@@ -89,4 +122,7 @@ module.exports = {
   readFlag,
   creditControlMode,
   consentEnforcementMode,
+  mfaEnforcement,
+  mfaRequiredRoles,
+  sessionIdleTimeoutMinutes,
 };

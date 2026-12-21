@@ -236,6 +236,44 @@ router.post('/login', validate(schemas.loginSchema), async (req, res) => {
       const firm = await Firm.create({ name: 'Default Firm' });
       membership = await UserFirm.create({ userId: user._id, firmId: firm._id, role: user.role, isDefault: true });
     }
+    // A role that can change a role, a permission or a regulated record should not sign
+    // in with a password alone. The policy is checked here, after the membership is
+    // resolved, because the effective role at login is the firm membership's role, not
+    // the user record's.
+    const { mfaEnforcement, mfaRequiredRoles } = require('../../utils/featureFlags');
+    const mfaMode = mfaEnforcement();
+    const effectiveRole = String(membership.role || user.role || '').toLowerCase();
+    const mfaRequiredForRole = mfaRequiredRoles().includes(effectiveRole);
+    let mfaEnrollmentRequired = false;
+    if (mfaRequiredForRole && mfaMode !== 'off') {
+      if (mfaMode === 'block') {
+        const { logAction } = require('../../utils/auditLogger');
+        await logAction({
+          userId: user._id,
+          userName: user.name,
+          userEmail: user.email,
+          action: 'LOGIN_BLOCKED_MFA',
+          description: `Login refused: role ${effectiveRole} requires MFA enrolment (MFA_ENFORCEMENT=block)`,
+          req
+        });
+        return res.status(403).json({
+          error: 'This account needs two-factor authentication before it can sign in. Ask the owner to send an enrolment link, or sign in with an account that already has it.',
+          mfaEnrollmentRequired: true,
+          role: effectiveRole
+        });
+      }
+      mfaEnrollmentRequired = true;
+      const { logAction } = require('../../utils/auditLogger');
+      await logAction({
+        userId: user._id,
+        userName: user.name,
+        userEmail: user.email,
+        action: 'LOGIN_MFA_MISSING',
+        description: `Signed in without MFA: role ${effectiveRole} is in MFA_REQUIRED_ROLES (MFA_ENFORCEMENT=warn)`,
+        req
+      });
+    }
+
     const token = issueAccessToken(user, membership.firmId, membership.role);
     const refreshToken = await issueRefreshToken({ userId: user._id, firmId: membership.firmId, req });
     setRefreshCookie(res, refreshToken);
@@ -247,6 +285,7 @@ router.post('/login', validate(schemas.loginSchema), async (req, res) => {
       : 'office';
 
     res.json({ token, refreshToken, expiresIn: config.accessTokenTtl, firmId: String(membership.firmId),
+      mfaEnrollmentRequired,
       user: { id: user._id, name: user.name, email: user.email, role: membership.role, canAccessCash: user.canAccessCash, mustChangePassword: user.mustChangePassword, mfaEnabled: false, workspaceProfile, workspacesEnabled }
     });
 
@@ -282,6 +321,20 @@ router.post('/refresh', validate(authSchemas.refresh), async (req, res) => {
     }
     const membership = await UserFirm.findOne({ userId: user._id, firmId: session.firmId, active: true }).lean();
     if (!membership) return res.status(401).json({ error: 'Session is no longer valid' });
+
+    const { sessionIdleTimeoutMinutes } = require('../../utils/featureFlags');
+    const idleMinutes = sessionIdleTimeoutMinutes();
+    if (idleMinutes > 0) {
+      const lastUsed = new Date(session.lastUsedAt || session.createdAt || 0).getTime();
+      if (Date.now() - lastUsed > idleMinutes * 60000) {
+        await RefreshSession.updateOne({ _id: session._id, revokedAt: null }, { $set: { revokedAt: new Date() } });
+        clearRefreshCookie(res);
+        return res.status(401).json({
+          error: 'Session expired after a period of inactivity. Please sign in again.',
+          code: 'SESSION_IDLE_TIMEOUT'
+        });
+      }
+    }
 
     // Atomically consume the refresh token so concurrent refresh requests cannot
     // successfully rotate the same session more than once.
@@ -369,10 +422,23 @@ router.put('/users/:id', authenticateToken, authorize('user:edit'), validate(sch
 
     const membership = await UserFirm.findOne({ userId: req.params.id, firmId: req.user.firmId, active: true });
     if (!membership) return res.status(404).json({ error: 'User is not a member of the active firm' });
+    const previousRole = membership.role;
     if (role !== undefined) membership.role = role;
     await membership.save();
     if (canAccessCash !== undefined) await User.updateOne({ _id: req.params.id }, { $set: { canAccessCash } });
     invalidateAuthCache(req.params.id);
+
+    const { logAction } = require('../../utils/auditLogger');
+    await logAction({
+      userId: req.user.id,
+      userName: req.user.name,
+      userEmail: req.user.email,
+      action: 'USER_ROLE_CHANGED',
+      description: `User ${req.params.id} in firm ${req.user.firmId}: role ${previousRole || '(unchanged)'} -> ${membership.role}${canAccessCash !== undefined ? `, canAccessCash ${canAccessCash}` : ''}`,
+      details: { targetUserId: req.params.id, before: previousRole, after: membership.role, canAccessCash },
+      req,
+    });
+
     const user = await User.findById(req.params.id).select('-password').lean();
     res.json({ ...user, role: membership.role, firmId: req.user.firmId });
   } catch (err) {
@@ -392,6 +458,18 @@ router.delete('/users/:id', authenticateToken, authorize('user:delete'), idempot
     const membership = await UserFirm.findOneAndUpdate({ userId: req.params.id, firmId: req.user.firmId, active: true }, { $set: { active: false } }, { returnDocument: 'after' });
     if (!membership) return res.status(404).json({ error: 'User is not a member of the active firm' });
     invalidateAuthCache(req.params.id);
+
+    const { logAction } = require('../../utils/auditLogger');
+    await logAction({
+      userId: req.user.id,
+      userName: req.user.name,
+      userEmail: req.user.email,
+      action: 'USER_REMOVED',
+      description: `User ${req.params.id} removed from firm ${req.user.firmId} (membership deactivated, role was ${membership.role})`,
+      details: { targetUserId: req.params.id, role: membership.role },
+      req,
+    });
+
     res.json({ message: 'User removed from the active firm', userId: req.params.id, firmId: req.user.firmId });
   } catch (err) {
     if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });

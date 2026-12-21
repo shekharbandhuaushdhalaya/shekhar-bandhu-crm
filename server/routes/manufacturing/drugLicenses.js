@@ -84,6 +84,13 @@ router.post('/', authorize('manufacturing:create'), idempotency, validate(drugLi
       notes: notes || ''
     });
 
+    await logAction({
+      action: 'DRUG_LICENCE_CREATED',
+      description: `${lic.licenseNo} — ${lic.title} (expires ${lic.expiryDate.toISOString().slice(0, 10)})`,
+      details: { licenseNo: lic.licenseNo, licenseType: lic.licenseType, expiryDate: lic.expiryDate, status: lic.status },
+      req,
+    });
+
     res.status(201).json(lic);
   } catch (err) {
     respondWithError(res, err, req, { message: 'Unable to complete the drug licence request' });
