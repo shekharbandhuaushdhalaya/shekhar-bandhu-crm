@@ -66,6 +66,33 @@ Initiate rollback for sustained readiness failure, material increase in 5xx/late
 5. Re-check `/api/health`, `/api/ready`, authentication, tenant isolation, critical finance flows, batch release and public QR verification.
 6. Keep the release blocked until the root cause is fixed, regression tests are added, and the full required CI suite passes on a new SHA.
 
+## Branch protection the owner should enable
+
+Nothing in this repository can turn these on: branch protection is a GitHub setting, and a
+workflow file that claims to enforce it enforces nothing. Until they are enabled, every rule
+in this document is a convention that a tired person at 11pm can skip.
+
+Set them in GitHub → Settings → Branches → Add branch protection rule, for `main`:
+
+| Setting | Value | Why |
+|---|---|---|
+| Require a pull request before merging | on | The programme has already had one 309-file change land with no review |
+| Required approvals | 1 | One reader catches the flag that was never documented |
+| Dismiss stale approvals on new commits | on | An approval of a different diff is not an approval |
+| Require review from Code Owners | on | `.github/CODEOWNERS` names the ledger, consent, decision and automation paths; this is what makes it binding |
+| Require status checks to pass | on, with `Backend lint and tests`, `Backend coverage floor`, `Frontend typecheck and web build`, `Documentation counts and links`, `Pull request size` | These are the job names in `.github/workflows/quality.yml`; a name that does not match the job silently enforces nothing |
+| Require branches to be up to date before merging | on | Otherwise two green PRs merge into a red `main` |
+| Require conversation resolution | on | The comment that found the bug is the one that gets resolved by accident |
+| Do not allow bypassing the above settings | on, including administrators | The owner is the most likely person to bypass at 11pm |
+| Allow force pushes | off | A force push erases the evidence a rollback would need |
+| Allow deletions | off | A deleted `main` is a restore drill nobody scheduled |
+
+Also, in Settings → Actions → General, set the workflow token to read-only by default, so a
+workflow that gains a write permission has to ask for it in its own file.
+
+**Owner action:** enable the rules above and record a screenshot with the release record. This
+entry stays open until that screenshot exists.
+
 ## Release record
 
 Record: release version/tag, full SHA, PR, CI run URLs, deploy IDs, migration IDs, backup archive/checksum and off-site location, restore-drill date/RPO/RTO, UAT evidence, CSP review, alert test, rollback owner, release approver and timestamps.
