@@ -79,9 +79,11 @@ React Native Web.
 5. Verify with the browser, not with curl on the API host:
    `curl -sI https://<web-host>/ | grep -i content-security-policy` must show
    `Content-Security-Policy:` with no `-Report-Only`.
-6. Open the eight screens in `docs/pilots/OBSERVATION_SHEET.md` — POS, sales list, stock,
-   collections, MR dashboard, doctor panel, purchase, settings — and check the browser
-   console for blocked resources. Then watch the report log for an hour.
+6. Walk the eight screens that carry the money and the printing — POS, sales list, stock,
+   collections, MR dashboard, doctor panel, purchase, settings — with the browser console
+   open, and note every blocked resource. Then watch the report log for an hour. Record
+   what was blocked on the pilot's observation sheet, so the entry that survives the fix
+   says which screen it broke.
 
 ## Rollback
 
