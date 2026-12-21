@@ -76,6 +76,30 @@ jobs:
       - name: Every file a current doc cites exists, and every link resolves
         run: node scripts/check-doc-links.js
 
+  pr-size:
+    timeout-minutes: 5
+    name: Pull request size
+    runs-on: ubuntu-latest
+    # A review convention, not a correctness gate: a large PR must still run its tests, so
+    # this job warns and never fails the run. It exists because one branch once arrived as
+    # 309 files and 11k lines, and nothing said so.
+    continue-on-error: true
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Measure the pull request
+        if: github.event_name == 'pull_request'
+        run: >-
+          node scripts/check-pr-size.js
+          --base "origin/${{ github.base_ref }}"
+          --head "${{ github.event.pull_request.head.sha }}"
+
   backend:
     timeout-minutes: 30
     name: Backend lint and tests

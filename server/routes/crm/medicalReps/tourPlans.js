@@ -103,7 +103,7 @@ router.put('/tour-plans/:id/status', authorize('mr:edit'), requireMrOrganization
     const mr = await MedicalRepresentative.findById(tourPlan.mrId);
     if (mr && mr.phone) {
       const msg = `Your Tour Plan for ${tourPlan.month}/${tourPlan.year} has been ${status.toUpperCase()}.${status === 'rejected' ? ` Reason: ${rejectionReason}` : ''}`;
-      sendWhatsAppNotification(mr.phone, msg, { purpose: 'service', partyType: 'User' });
+      sendWhatsAppNotification(mr.phone, msg, { purpose: 'service', partyType: 'User', source: 'tour_plan' });
     }
 
     if (req.io) {

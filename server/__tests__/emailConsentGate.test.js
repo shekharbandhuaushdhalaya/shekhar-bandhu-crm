@@ -10,6 +10,10 @@ const { sendEmail } = require('../services/emailService');
 let mongoServer;
 let fetchMock;
 
+// These suites assert the refusal itself, so they run in block mode. The three modes,
+// including warn (the default) and off, are walked cell by cell in consentModes.test.js.
+process.env.CONSENT_ENFORCEMENT = 'block';
+
 beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();
   await mongoose.connect(mongoServer.getUri());

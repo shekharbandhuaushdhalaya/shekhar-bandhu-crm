@@ -1698,3 +1698,192 @@ workstreams plan against reality:
 superseded documents do not count against the living set, and the pilots are one file per
 workstream by design (23 today). Counting them would make the cap and the pilot
 requirement contradict each other.
+
+---
+
+## N0 — housekeeping, delivered as its own PR
+
+**Goal.** Make the repository's own rules true again before any workstream adds to it: the
+flag a deployment reads is documented where it is configured, a screen cannot draw its own
+search panel, and every workstream has a pilot file an owner can sign.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `render.yaml`, `server/.env.example` | `CREDIT_CONTROL_MODE` documented on both services and in the example, with the warn-then-block rollout written next to it |
+| `server/__tests__/envDocumentation.test.js` | the scan now sees a flag passed to a helper, which is how the ledger flags had gone undocumented |
+| `admin-crm/scripts/ui-conformance.cjs` | `hand-search-panel` rule |
+| `admin-crm/features/invoices/purchase/modals/PurchaseInvoiceItemsCard.tsx`, `admin-crm/features/sales-crm/SampleModal.tsx` | both drew their own search box; both now use the toolbar search |
+| `docs/OPERATIONS.md` | two operational notes, each naming the command that checks it |
+| `docs/pilots/*.md` | 22 files, every one `Status: pending` |
+| `docs/ROADMAP.md` | N0..N12 in one place |
+| `scripts/check-pr-size.js`, `.github/workflows/quality.yml` | measures a pull request against the 1,500-line review cap and warns; it never fails the build |
+
+**Switched off.** Nothing in this PR sends, posts or blocks. `CREDIT_CONTROL_MODE` stays
+`off`; the documentation is the change, not the behaviour.
+
+**Tests.** Client: 394 cases in 63 files pass, `tsc` and `eslint` clean, conformance scan 0
+findings. Server: `npm run lint` clean, and the four ratchet suites (`envDocumentation`,
+`massAssignment`, `errorHandler`, `queryBounds`) pass, 9 tests.
+
+**To accept it.** Read the `CREDIT_CONTROL_MODE` paragraph in `render.yaml` and agree the
+warn-then-block order is the one the accountant wants. The pilot files need an owner's
+signature to move off `pending`; that line is the owner's to change, not the branch's.
+
+**UNVERIFIED.** The full server suite was not run for this PR alone; the four ratchet suites
+that this PR touches were. The full suite runs on the last PR of the stack, where the tree
+is complete.
+
+---
+
+## N1 — consent, in three modes (part 1 of 4: the gate)
+
+**Goal.** No message leaves the firm without passing one gate, and the owner can see what
+that gate would refuse before it is allowed to refuse anything.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/consentService.js` | the gate: three purposes, the block-mode answer in `strictVerdict`, the mode applied in one place, `shadowReport` |
+| `server/models/ConsentCheck.js` | New. What the gate would have refused, with a 90-day TTL, no message text and no phone number |
+| `server/utils/featureFlags.js` | `consentEnforcementMode()` — `off`/`warn`/`block`, anything else is `warn` |
+| `server/utils/whatsappService.js`, `server/services/emailService.js` | pass the caller's `source` into the gate |
+| `server/routes/crm/consents.js` | `GET /shadow-report` behind `consent:manage`, bounded to 366 days and 200 groups |
+| `server/routes/auth/auth.js`, `.../medicalReps/{samples,fieldOps,leaves,tourPlans}.js`, `server/utils/digestScheduler.js`, `server/services/notificationJobs.js` | every send names its purpose and its source |
+| `server/utils/permissions.js` | `consent:view`, `consent:manage`, `sms:view`, `sms:manage`; `invoice:markPaid`, `settings:view` and `cash:access` stop being permissions at all |
+| `render.yaml`, `server/.env.example` | `CONSENT_ENFORCEMENT=warn` on both services |
+| `docs/CONSENT_DESIGN.md` | New. The purpose table, the mode table, the report, the rollout |
+
+**Switched off.** `block` is not on. The default is `warn`: the gate decides as `block`
+would, records the decision, and lets the message through. Nothing stops sending, and the
+API response is unchanged.
+
+**Tests.** `consentModes.test.js` (31) walks every cell of the mode table, the flag's
+fallbacks, and a withdrawn doctor still receiving a transactional OTP in all three modes.
+`consentShadowReport.test.js` (8) covers the grouping, the 366-day refusal, the empty
+window and tenant isolation. `consentEnforcement.test.js`, `consentRoutes.test.js`,
+`emailConsentGate.test.js`, `digestScheduler.test.js`, `campaignAnalyticsAccess.test.js`,
+`permissionEnforcement.test.js`, `smsTemplateRegistry.test.js` all pass.
+
+**To accept it.** Set `CONSENT_ENFORCEMENT=warn` on both services (it is already in
+`render.yaml`), run a full campaign cycle, then read `GET /api/consents/shadow-report` with
+an owner token. The number to accept or reject is `people` in the `CONSENT_MISSING`
+marketing groups.
+
+**UNVERIFIED.** The counts in the report on real traffic: the tests use synthetic rows. The
+first real reading is the acceptance step.
+
+---
+
+## N1 — the consent the firm already holds (part 2: import)
+
+**Goal.** Turn the paper consent the firm can prove into records the gate reads, without
+turning anything else into consent.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/consentImportService.js` | New. `parseCsv` (quoted fields, BOM, CRLF), `decide` (what counts as a decision), `importConsents` (dry run, idempotent, withdrawal wins) |
+| `server/scripts/import-consents.js` | New. The CLI: `--file`, `--firm`, `--commit`, `--strict`; dry run by default; tenant-scoped |
+| `docs/CONSENT_DESIGN.md` | The import rules as a table |
+
+**Switched off.** Nothing. The script writes only when `--commit` is passed, and only inside
+the firm named on the command line.
+
+**Tests.** `consentImport.test.js` — 21 tests: CSV quoting and BOM, every word that is not a
+decision, a grant with no wording or no evidence, a withdrawal with neither, dry run writes
+nothing, commit writes wording and evidence, a withdrawal on record is never overwritten, a
+second run changes nothing, and each skip carries its line number.
+
+**To accept it.** Run the dry run against the real register and read the skip list with the
+person who keeps it. The number to accept is `skipped`; the number to trust is `granted`.
+
+**UNVERIFIED.** The shape of the firm's actual spreadsheet. The column names are the contract;
+if the real file names them differently, the dry run will skip every row and say so.
+
+---
+
+## N1 — drug licence renewal reminders (part 3)
+
+**Goal.** A licence that expires stops being a date on a screen and becomes work with an
+owner, three times before the deadline and once after it.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/rules/licenceRenewal.js` | Windows of 90, 60 and 30 days plus an overdue window; idempotent by (licence, window); `dryRun` |
+| `server/models/Task.js` | `subjectWindow`, and the index that makes the idempotency query cheap |
+| `server/services/automationRules.js` | `runRule` passes `dryRun` and does not stamp `lastRunAt` on one |
+| `server/routes/system/automation.js` | `POST /api/automation/rules/:type/run?dryRun=1` |
+
+**How it behaves.**
+
+- A licence 45 days out is inside the 60-day window: one task, medium priority, due on the
+  expiry date.
+- Three weeks later it is 24 days out, inside the 30-day window: a second task, even though
+  the first is still open. That is the point of a second nudge.
+- At 5 days it is high priority. At -3 days it gets one task, once, and that task stays open
+  until somebody renews the licence.
+- A second run in the same window raises nothing, whether the earlier task is open or done.
+
+**Switched off.** The rule is created `enabled: false`, as every rule is. An owner turns it
+on after reading a dry run.
+
+**Tests.** `licenceRenewalRule.test.js` — 25 tests: every boundary of every window, the
+urgent threshold, the second window raising its own task, the overdue task raised once and
+left open, the same window never raising twice, a dry run counting what a real run then does,
+and `runRule` not stamping `lastRunAt` on a dry run.
+
+**UNVERIFIED.** Nothing about the licence data itself: whether the firm's `expiryDate` values
+are maintained is the thing the dry run will show.
+
+---
+
+## G0 — consent and licence follow-ups from the N1 review
+
+**Goal.** Close the four gaps the N1 delta review left open, without widening the consent
+surface: the flag that was documented but never deployed, an import that only the shell could
+reach, the licence windows the owner asked for, and the written list of what a lawyer must
+decide.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `render.yaml` | `CONSENT_ENFORCEMENT=warn` on both services — the gate now runs in staging and production instead of only in tests |
+| `server/routes/crm/consents.js` | `POST /api/consents/import`: `consent:manage`, idempotent, 2,000 rows and 1 MiB caps, dry run unless `dryRun: false` |
+| `server/services/consentImportService.js` | Refuses a future `consentedOn`, refuses a doctor the firm does not have, and writes one audit entry per applied row |
+| `server/scripts/import-consents.js` | `--apply` as an alias for `--commit` |
+| `server/services/rules/licenceRenewal.js` | Default windows 90, 60, 30; `closeOpenTasks()` |
+| `server/routes/manufacturing/drugLicenses.js` | A renewal closes the reminders that were chasing the old date |
+| `docs/CONSENT_DESIGN.md` | "Owner and lawyer must confirm" — seven questions the code cannot answer |
+
+**How it behaves.**
+
+- The import has two doors and one rule behind them. Both default to a dry run, both print
+  the same summary, and both refuse to manufacture evidence.
+- A grant for a doctor id nobody owns is a skip with the reason `unknown doctor`. The gate
+  looks the party up by id, so writing that row would only make the shadow report look clean.
+- A renewal closes every open reminder for the licence and appends `Closed: renewed to
+  <date>` to the task. A task somebody already completed keeps its own completion time.
+- `CONSENT_ENFORCEMENT=warn` is the deployed default, matching the code's own default. Nothing
+  is refused until an owner reads the shadow report and switches to `block`.
+
+**Tests.** `consentImport.test.js` 27 (fixture now creates real doctors; future date, unknown
+doctor, per-row audit, dry run writes no audit); `consentRoutes.test.js` 15 (dry run, apply,
+unknown doctor, row cap, byte cap, unknown field); `licenceRenewalRule.test.js` 28 (new
+defaults, urgency without a 7-day window, close-on-renew, already-completed task untouched);
+`drugLicenceRegister.test.js` 8 (the route asks for the close on a renewal and not on a
+correction). Transactional OTP in all three modes was already covered by `consentModes.test.js`
+and is unchanged.
+
+**Switched off.** Nothing new. The import route is behind `consent:manage`, which only owners
+and admins hold.
+
+**UNVERIFIED.** That the firm's spreadsheet has a `consentedOn` column at all; the dry run
+will say how many rows lack one. Whether `warn` produces a readable shadow report depends on
+real traffic, not on this branch.
