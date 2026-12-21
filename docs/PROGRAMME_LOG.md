@@ -1699,6 +1699,506 @@ superseded documents do not count against the living set, and the pilots are one
 workstream by design (23 today). Counting them would make the cap and the pilot
 requirement contradict each other.
 
+---
+
+## N0 — housekeeping, delivered as its own PR
+
+**Goal.** Make the repository's own rules true again before any workstream adds to it: the
+flag a deployment reads is documented where it is configured, a screen cannot draw its own
+search panel, and every workstream has a pilot file an owner can sign.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `render.yaml`, `server/.env.example` | `CREDIT_CONTROL_MODE` documented on both services and in the example, with the warn-then-block rollout written next to it |
+| `server/__tests__/envDocumentation.test.js` | the scan now sees a flag passed to a helper, which is how the ledger flags had gone undocumented |
+| `admin-crm/scripts/ui-conformance.cjs` | `hand-search-panel` rule |
+| `admin-crm/features/invoices/purchase/modals/PurchaseInvoiceItemsCard.tsx`, `admin-crm/features/sales-crm/SampleModal.tsx` | both drew their own search box; both now use the toolbar search |
+| `docs/OPERATIONS.md` | two operational notes, each naming the command that checks it |
+| `docs/pilots/*.md` | 22 files, every one `Status: pending` |
+| `docs/ROADMAP.md` | N0..N12 in one place |
+| `scripts/check-pr-size.js`, `.github/workflows/quality.yml` | measures a pull request against the 1,500-line review cap and warns; it never fails the build |
+
+**Switched off.** Nothing in this PR sends, posts or blocks. `CREDIT_CONTROL_MODE` stays
+`off`; the documentation is the change, not the behaviour.
+
+**Tests.** Client: 394 cases in 63 files pass, `tsc` and `eslint` clean, conformance scan 0
+findings. Server: `npm run lint` clean, and the four ratchet suites (`envDocumentation`,
+`massAssignment`, `errorHandler`, `queryBounds`) pass, 9 tests.
+
+**To accept it.** Read the `CREDIT_CONTROL_MODE` paragraph in `render.yaml` and agree the
+warn-then-block order is the one the accountant wants. The pilot files need an owner's
+signature to move off `pending`; that line is the owner's to change, not the branch's.
+
+**UNVERIFIED.** The full server suite was not run for this PR alone; the four ratchet suites
+that this PR touches were. The full suite runs on the last PR of the stack, where the tree
+is complete.
+
+---
+
+## N1 — consent, in three modes (part 1 of 4: the gate)
+
+**Goal.** No message leaves the firm without passing one gate, and the owner can see what
+that gate would refuse before it is allowed to refuse anything.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/consentService.js` | the gate: three purposes, the block-mode answer in `strictVerdict`, the mode applied in one place, `shadowReport` |
+| `server/models/ConsentCheck.js` | New. What the gate would have refused, with a 90-day TTL, no message text and no phone number |
+| `server/utils/featureFlags.js` | `consentEnforcementMode()` — `off`/`warn`/`block`, anything else is `warn` |
+| `server/utils/whatsappService.js`, `server/services/emailService.js` | pass the caller's `source` into the gate |
+| `server/routes/crm/consents.js` | `GET /shadow-report` behind `consent:manage`, bounded to 366 days and 200 groups |
+| `server/routes/auth/auth.js`, `.../medicalReps/{samples,fieldOps,leaves,tourPlans}.js`, `server/utils/digestScheduler.js`, `server/services/notificationJobs.js` | every send names its purpose and its source |
+| `server/utils/permissions.js` | `consent:view`, `consent:manage`, `sms:view`, `sms:manage`; `invoice:markPaid`, `settings:view` and `cash:access` stop being permissions at all |
+| `render.yaml`, `server/.env.example` | `CONSENT_ENFORCEMENT=warn` on both services |
+| `docs/CONSENT_DESIGN.md` | New. The purpose table, the mode table, the report, the rollout |
+
+**Switched off.** `block` is not on. The default is `warn`: the gate decides as `block`
+would, records the decision, and lets the message through. Nothing stops sending, and the
+API response is unchanged.
+
+**Tests.** `consentModes.test.js` (31) walks every cell of the mode table, the flag's
+fallbacks, and a withdrawn doctor still receiving a transactional OTP in all three modes.
+`consentShadowReport.test.js` (8) covers the grouping, the 366-day refusal, the empty
+window and tenant isolation. `consentEnforcement.test.js`, `consentRoutes.test.js`,
+`emailConsentGate.test.js`, `digestScheduler.test.js`, `campaignAnalyticsAccess.test.js`,
+`permissionEnforcement.test.js`, `smsTemplateRegistry.test.js` all pass.
+
+**To accept it.** Set `CONSENT_ENFORCEMENT=warn` on both services (it is already in
+`render.yaml`), run a full campaign cycle, then read `GET /api/consents/shadow-report` with
+an owner token. The number to accept or reject is `people` in the `CONSENT_MISSING`
+marketing groups.
+
+**UNVERIFIED.** The counts in the report on real traffic: the tests use synthetic rows. The
+first real reading is the acceptance step.
+
+---
+
+## N1 — the consent the firm already holds (part 2: import)
+
+**Goal.** Turn the paper consent the firm can prove into records the gate reads, without
+turning anything else into consent.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/consentImportService.js` | New. `parseCsv` (quoted fields, BOM, CRLF), `decide` (what counts as a decision), `importConsents` (dry run, idempotent, withdrawal wins) |
+| `server/scripts/import-consents.js` | New. The CLI: `--file`, `--firm`, `--commit`, `--strict`; dry run by default; tenant-scoped |
+| `docs/CONSENT_DESIGN.md` | The import rules as a table |
+
+**Switched off.** Nothing. The script writes only when `--commit` is passed, and only inside
+the firm named on the command line.
+
+**Tests.** `consentImport.test.js` — 21 tests: CSV quoting and BOM, every word that is not a
+decision, a grant with no wording or no evidence, a withdrawal with neither, dry run writes
+nothing, commit writes wording and evidence, a withdrawal on record is never overwritten, a
+second run changes nothing, and each skip carries its line number.
+
+**To accept it.** Run the dry run against the real register and read the skip list with the
+person who keeps it. The number to accept is `skipped`; the number to trust is `granted`.
+
+**UNVERIFIED.** The shape of the firm's actual spreadsheet. The column names are the contract;
+if the real file names them differently, the dry run will skip every row and say so.
+
+---
+
+## N1 — drug licence renewal reminders (part 3)
+
+**Goal.** A licence that expires stops being a date on a screen and becomes work with an
+owner, three times before the deadline and once after it.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/rules/licenceRenewal.js` | Windows of 90, 60 and 30 days plus an overdue window; idempotent by (licence, window); `dryRun` |
+| `server/models/Task.js` | `subjectWindow`, and the index that makes the idempotency query cheap |
+| `server/services/automationRules.js` | `runRule` passes `dryRun` and does not stamp `lastRunAt` on one |
+| `server/routes/system/automation.js` | `POST /api/automation/rules/:type/run?dryRun=1` |
+
+**How it behaves.**
+
+- A licence 45 days out is inside the 60-day window: one task, medium priority, due on the
+  expiry date.
+- Three weeks later it is 24 days out, inside the 30-day window: a second task, even though
+  the first is still open. That is the point of a second nudge.
+- At 5 days it is high priority. At -3 days it gets one task, once, and that task stays open
+  until somebody renews the licence.
+- A second run in the same window raises nothing, whether the earlier task is open or done.
+
+**Switched off.** The rule is created `enabled: false`, as every rule is. An owner turns it
+on after reading a dry run.
+
+**Tests.** `licenceRenewalRule.test.js` — 25 tests: every boundary of every window, the
+urgent threshold, the second window raising its own task, the overdue task raised once and
+left open, the same window never raising twice, a dry run counting what a real run then does,
+and `runRule` not stamping `lastRunAt` on a dry run.
+
+**UNVERIFIED.** Nothing about the licence data itself: whether the firm's `expiryDate` values
+are maintained is the thing the dry run will show.
+
+---
+
+## G0 — consent and licence follow-ups from the N1 review
+
+**Goal.** Close the four gaps the N1 delta review left open, without widening the consent
+surface: the flag that was documented but never deployed, an import that only the shell could
+reach, the licence windows the owner asked for, and the written list of what a lawyer must
+decide.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `render.yaml` | `CONSENT_ENFORCEMENT=warn` on both services — the gate now runs in staging and production instead of only in tests |
+| `server/routes/crm/consents.js` | `POST /api/consents/import`: `consent:manage`, idempotent, 2,000 rows and 1 MiB caps, dry run unless `dryRun: false` |
+| `server/services/consentImportService.js` | Refuses a future `consentedOn`, refuses a doctor the firm does not have, and writes one audit entry per applied row |
+| `server/scripts/import-consents.js` | `--apply` as an alias for `--commit` |
+| `server/services/rules/licenceRenewal.js` | Default windows 90, 60, 30; `closeOpenTasks()` |
+| `server/routes/manufacturing/drugLicenses.js` | A renewal closes the reminders that were chasing the old date |
+| `docs/CONSENT_DESIGN.md` | "Owner and lawyer must confirm" — seven questions the code cannot answer |
+
+**How it behaves.**
+
+- The import has two doors and one rule behind them. Both default to a dry run, both print
+  the same summary, and both refuse to manufacture evidence.
+- A grant for a doctor id nobody owns is a skip with the reason `unknown doctor`. The gate
+  looks the party up by id, so writing that row would only make the shadow report look clean.
+- A renewal closes every open reminder for the licence and appends `Closed: renewed to
+  <date>` to the task. A task somebody already completed keeps its own completion time.
+- `CONSENT_ENFORCEMENT=warn` is the deployed default, matching the code's own default. Nothing
+  is refused until an owner reads the shadow report and switches to `block`.
+
+**Tests.** `consentImport.test.js` 27 (fixture now creates real doctors; future date, unknown
+doctor, per-row audit, dry run writes no audit); `consentRoutes.test.js` 15 (dry run, apply,
+unknown doctor, row cap, byte cap, unknown field); `licenceRenewalRule.test.js` 28 (new
+defaults, urgency without a 7-day window, close-on-renew, already-completed task untouched);
+`drugLicenceRegister.test.js` 8 (the route asks for the close on a renewal and not on a
+correction). Transactional OTP in all three modes was already covered by `consentModes.test.js`
+and is unchanged.
+
+**Switched off.** Nothing new. The import route is behind `consent:manage`, which only owners
+and admins hold.
+
+**UNVERIFIED.** That the firm's spreadsheet has a `consentedOn` column at all; the dry run
+will say how many rows lack one. Whether `warn` produces a readable shadow report depends on
+real traffic, not on this branch.
+
+---
+
+## G1 — observability that a person can act on
+
+**Goal.** Make the four signals an operator needs true, not merely available: a 500 that
+reaches the sink, a job that dies loudly, a health answer that names its build, and a screen
+that crashes without anyone hearing about it.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/src/errorMiddleware.js` | New. The central handler moved out of `app.js` so it can be tested without the whole surface, and now reports every 5xx to `reportError` |
+| `server/services/jobQueue.js` | A job that uses every attempt is reported as `JobFailure`, with `requestId: job:<id>`; a retry stays quiet |
+| `server/routes/security/clientErrors.js` | `POST /api/client-errors`: unauthenticated like the CSP report, 30/min, 16 kB, seven fixed fields |
+| `server/routes/system/system.js` | `POST /api/system/diagnostics/test-error`, 404 unless `ERROR_TEST_ENDPOINT=true`, owner/admin only |
+| `server/utils/healthChecks.js` | `/api/health` adds `commit`; `/api/ready` adds `workload` — automation age, dead jobs, queued jobs |
+| `admin-crm/utils/crashReporter.ts` | New. Caps the report, sends at most five a run, never throws |
+| `admin-crm/app/_layout.tsx` | Wires `reportCrash` into the root `ErrorBoundary` |
+| `render.yaml` | `ERROR_TEST_ENDPOINT=false` on both services |
+| `docs/operations-health-monitoring-runbook.md` | What reaches the sink, from where, and how to prove the path end to end |
+
+**How it behaves.**
+
+- A 4xx is not reported. A caller's bad request is not an incident, and sending them would
+  bury the 5xx that is.
+- The error sink is capped at 20 events a minute. A storm shows up as a gap, so the runbook
+  tells the operator to read the process log when the cap is hit rather than page twice.
+- `/api/ready` answers 200 or 503 on the database alone. A slow workload query reports
+  `workload: { error }` and changes nothing, because the probe's promise is reachability.
+- The test-error endpoint is off by default, requires `settings:edit`, and only the exact
+  string `true` turns it on.
+
+**Tests.** `observabilityWiring.test.js` — 12: a 500 delivered with its request id, a 400
+delivered to nobody, the test-error route 404 / 500 / 404-for-`1`, a crash report forwarded
+with screen and platform, four refusals (no message, unknown field, 20 kB body, and the flag
+spelling), a dead job reported, a retry silent, a firm-less job dead on arrival.
+`healthChecks.test.js` — 6: commit naming, workload block, 503 without a database, and a
+throwing workload reader that leaves readiness at 200. `crashReporter.test.cjs` — 7: the URL
+is this installation's own, caps are applied, five-a-run limit, network failure, server
+failure, and no base URL means no request.
+
+**Switched off.** `ERROR_TEST_ENDPOINT` is `false` everywhere. The crash route is live but
+sends nothing anywhere unless `ERROR_TRACKING_WEBHOOK` is set, which it is not.
+
+**UNVERIFIED.** That the collector has an alert on it. The application can prove an event
+leaves; only the monitoring platform can prove a person is told. `ERROR_TRACKING_WEBHOOK` is
+still `sync: false`, so a deploy will not carry a value.
+
+---
+
+## G2 — a release gate somebody can pass
+
+**Goal.** The pipeline proves the code compiles. Nothing proved the release was reviewable,
+that the branch was ever checked, or that the thing now answering traffic is the thing that
+was approved.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `.github/workflows/quality.yml`, `security-audit.yml` | `ws/**` added to both branch filters — every branch in this programme is named `ws/…`, and those branches were running no checks at all |
+| `.github/pull_request_template.md` | New. Risk checklist, "switched off by", gates run locally, and a section for what CI cannot prove |
+| `scripts/list-stale-branches.js` | New. Sorts branches into merged / untouched / active; never deletes |
+| `docs/RELEASE_AND_ROLLBACK.md` | Deployment step 4 now checks `/api/health`'s `commit` against the recorded SHA, and a branch-hygiene section states the size cap, the sweep and the prefix rule |
+
+**How it behaves.**
+
+- `ws/**` was the whole finding: `quality.yml` and `security-audit.yml` listed `work/**`,
+  `project/**`, `refactor/**`, `audit/**`, `perf/**`, `fix/**` and `feat/**`, but not `ws/**`.
+  Every branch from `ws/n0-housekeeping` onward was pushed without a lint, test, audit or
+  CodeQL run attached to it.
+- `list-stale-branches.js` reads `git for-each-ref` and `git branch --merged`, prints three
+  groups, and exits 0. It excludes `main`, `master` and the base ref from its own advice.
+- The PR template asks for the three things a diff cannot show: what breaks, how it is
+  switched off, and what was not verified.
+
+**Tests.** `staleBranchReport.test.js` — 4, against a throwaway repository with a merged
+branch, a 45-day-old branch and a branch committed today: the three verdicts, `main` never
+listed, age measured from the newest commit, and the printed report saying that it deletes
+nothing.
+
+**Switched off.** Nothing. This workstream adds checks and documents; it removes no gate.
+
+**UNVERIFIED.** That GitHub actually ran the new branch filters — that needs a push and a
+workflow run, and neither exists yet. CODEOWNERS already names `@shekharbandhuaushdhalaya`
+for every path, so no change was made there.
+
+---
+
+## G3 — the interface, measured instead of restyled
+
+**Goal.** Answer "make the UI more modern and minimalistic" with evidence rather than a
+redesign. The question assumes the interface is behind; the measurements say it is not.
+
+**What the measurements said.** 61 conformance rules run on every pull request; one has a
+deviation, and it is baselined. Zero literal font sizes outside the type scale, zero off-scale
+spacing, radius or shadow literals, zero icon-only controls without a name, 27 files using
+skeletons rather than spinners, a ⌘K palette, focus rings on every control, dark mode and a
+density toggle, reduced motion honoured through `matchMedia` on web and `AccessibilityInfo` on
+native. The vocabulary — neutral canvas, one accent, three radii, two motion steps, no shadow
+on a card — is already the minimal one and is enforced by rules rather than habit.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `admin-crm/app/+not-found.tsx`, `admin-crm/screens/NotFoundScreen.tsx` | New. An unknown URL rendered expo-router's development page, and a static export shipped that page to production. It now renders the app's own empty state with a way home |
+| `docs/UI_STANDARDS.md` | New sections: the measured state with the command for each number, the four changes still worth making in order, and how to add a screen |
+
+**The four changes still worth making**, recorded with the files that hold them:
+
+1. Retire the 13 hand-drawn row dividers — the last baselined deviation, in nine style sheets.
+2. Replace the post-sign-in workspace spinner with a skeleton; the first-paint branded loader stays.
+3. The 404, done here.
+4. Decide whether the density toggle earns its place; nothing measures whether anyone uses it.
+
+**Switched off.** Nothing.
+
+**UNVERIFIED.** That the 404 renders correctly in a static export — that needs `npm run build`
+and a browser, and this workstream ran `typecheck`, `lint` and the 430-test client suite but
+not a visual check. The rule that caught the first attempt at this screen
+(`root-level-domain-screen`) is the reason it is a lazy wrapper like every other route.
+
+---
+
+## G4 — make the readiness checklist measurable again
+
+**Goal.** `docs/PRODUCTION_READINESS_CHECKLIST.md` is the document that says what is
+missing. Three of its open items quoted numbers from before this programme, so a reader
+could not tell what was left from what had been fixed.
+
+**What changed.** Numbers replaced with today's measurements, and the error-tracking
+blocker rewritten to say what landed and what is genuinely not code.
+
+| Item | Was | Now (2026-12-21) |
+|---|---|---|
+| Files over 600 lines | 19, largest `useMrWorkspace` 923 | 5, all type/API tables; largest `utils/api/domains/manufacturing.ts` 857. Every screen hook named before is under the line |
+| Machine-generated style keys | 284 | 69 |
+| Unbounded `Model.find(` in routes | 179 | 157, ratcheted in `queryBoundsRatchet.test.js` |
+| `AppModal` files on `ModalForm` | "40 dialog files re-assemble header and footer" | 19 of 58 use `ModalForm`; the other 39 still assemble their own |
+| Error tracking | "sink landed, choose an endpoint" | sender complete on all four paths; what remains is a webhook value and an alert, which is an owner action |
+
+**Why the error-tracking item stays open.** The application can now prove an event leaves
+the process from a 5xx, a dead job, a process hook and a crashed screen. It cannot prove
+that anybody is told, because `ERROR_TRACKING_WEBHOOK` is `sync: false` and unset. A
+checklist that closed this item would be claiming the second thing on the evidence of the
+first.
+
+**Switched off.** Nothing.
+
+**UNVERIFIED.** That the five remaining long files are worth splitting on their own terms;
+the measurement says they are long, not that the split would help. The item keeps its
+`[ ]` for that reason.
+
+## Baseline R0 (2026-12-21, `origin/main` @ `1f4810b3`)
+
+Every number below came from a command run on that commit, not from a brief.
+
+| Measure | Command | Value |
+|---|---|---|
+| `main` tip | `git rev-parse --short origin/main` | `1f4810b3` (PR #252, 20 Dec) |
+| `ws/g0`..`ws/g4` merged? | `git merge-base --is-ancestor origin/<b> origin/main` | none merged; the stack is 3–7 commits ahead and 0 behind |
+| Client tests | `cd admin-crm && node scripts/test-frontend.cjs` | 423 tests in 67 files, all pass |
+| Server test files | `ls server/__tests__/*.test.js \| wc -l` | 403 |
+| DB-backed server suites | `grep -rl MongoMemoryServer server/__tests__ \| wc -l` | 83 |
+| Unbounded reads ratchet | `server/__tests__/unboundedReadBaseline.json` | list 0, totals 4 (`finance/payments.js` 3, `sales/salesFlex.js` 1) |
+| Coverage floor | `server/jest.config.js` | statements 56, branches 44, functions 60, lines 60 |
+| UI conformance | `cd admin-crm && node scripts/ui-conformance.cjs` | one non-zero rule: `hand-row-divider` 13 findings in 9 files |
+| Flags in `render.yaml` | `grep -c '^\s*- key:' render.yaml` | 51 keys, present for both services; `CONSENT_ENFORCEMENT` is **absent** (it arrives with `ws/g0`) |
+| Branch hygiene | `git rev-list --left-right --count origin/main...origin/<b>` | `ws/n0a-hygiene` and `ws/n1a`..`ws/n1f` are 16 behind `main`; never merge them |
+
+Two things the brief said that the commands disagree with, recorded so the next person does
+not inherit the wrong number:
+
+- **"All 22 files in `docs/pilots/` read `Status: pending`"** — accurate: 22 of the 23 files
+  carry `Status: pending`. The 23rd, `docs/pilots/w1.md`, carries no status line at all, so
+  the C5 gate can never read it as accepted or rejected. Not this programme's file to change
+  (C2), recorded here so nobody reads a missing status as a pending one.
+- **"Main still has a consent gate with no mode flag"** — correct, and `CONSENT_ENFORCEMENT`
+  is absent from `render.yaml` on `main` too, which is why `ws/g0` adds it to both services.
+
+## R0 — the release gate's remaining paperwork, and the CI guarantee behind it
+
+`ws/r0-observability-gate`, cut from `origin/main`. R0 asked for eight items. Four of them
+change files that only exist on `ws/g1` (`clientErrors.js`, `system.js`, `healthChecks.js`) or
+`ws/g2` (`scripts/list-stale-branches.js`), and C3 forbids stacking on an unmerged branch, so
+those four are **waiting for merge of `ws/g1-observability` and `ws/g2-release-gate`**:
+
+| Item | State |
+|---|---|
+| (a) `CLIENT_ERROR_REPORTING` flag | waiting for `ws/g1` — the route it guards does not exist on `main` |
+| (b) `{"confirm":"raise-a-500"}` on the diagnostics route | waiting for `ws/g1` |
+| (c) per-scheduler last-run age in health | waiting for `ws/g1` — `healthChecks.js` is that branch's file |
+| (h) record `list-stale-branches.js` output | waiting for `ws/g2` — the script is that branch's file |
+
+What this branch does:
+
+- **(d) Alert thresholds with numbers.** `docs/operations-health-monitoring-runbook.md` said
+  "agreed error budget" for every signal and nothing had been agreed. Thirteen rows now carry
+  a starting number, the reason for it, and a box for **owner confirms**.
+- **(e) Per-path code owners.** `.github/CODEOWNERS` had a `*` rule and five paths. It now names
+  the ledger and journal models, the accounting and finance routes, consent, decisions, credit
+  control, the automation services and routes, `featureFlags.js` and `.env.example`. Every path
+  was checked to exist on this commit: `consentImportService.js` and a `utils/ledger*.js` glob
+  were dropped because they do not.
+- **(f) Branch protection.** `docs/RELEASE_AND_ROLLBACK.md` gains a table of the settings the
+  owner must enable, with the exact required-check job names from `quality.yml`. Branch
+  protection is a GitHub setting; a workflow cannot enforce it.
+- **(g) The DB-backed suites run on every pull request — now guaranteed.** They already did:
+  `test:ci` is unfiltered jest and the backend job runs it in three shards. What was missing was
+  anything that would notice if that stopped. `server/__tests__/ciDbSuiteCoverage.test.js` (5
+  tests) fails if `test:ci` gains a path filter, if `jest.config.js` gains
+  `testPathIgnorePatterns`, if the workflow stops sharding, if the workflow sets a skip
+  variable, or if the DB-backed suites fall below 73 of the tree. Verified to fail by adding a
+  `testPathIgnorePatterns` line and watching it go red.
+
+Nothing in R0 changes application behaviour, so no flag is added and no flag is enabled.
+
+### Suggested, not started
+
+- The four waiting items above, once their branches merge.
+- `docs/pilots/` holds 23 files; the brief says 22. Worth a sentence in the pilots README
+  rather than a code change.
+## R1 — the login policy, the audit gaps it found, and the CSP tooling
+
+`ws/r1-security-hardening`, cut from `origin/main`.
+
+**(a) MFA by role, behind two flags.** TOTP existed per user and nothing made anyone use
+it. `MFA_ENFORCEMENT=off|warn|block` (default `warn`, and the fallback for an unrecognised
+value — a typo must not lock the owner out) with `MFA_REQUIRED_ROLES=owner,admin`. The
+check runs after the firm membership is resolved, because the effective role at login is the
+membership's, not the user record's. `warn` lets the login through and records
+`LOGIN_MFA_MISSING`; `block` refuses with 403 and records `LOGIN_BLOCKED_MFA`. Seven tests
+against a real database and a real login; five of them fail without the change. The client
+carries the flag to the login screen and tells the user once.
+
+**(b) Sessions.** The review found less missing than expected: refresh tokens already rotate
+atomically, password change and reset already revoke every session, and `lastUsedAt` was
+already maintained by rotation. The one control that did not exist was an idle timeout.
+`SESSION_IDLE_TIMEOUT_MINUTES` (0 = off, the default; an unparseable value is off, not zero)
+enforces it at refresh and revokes the session when it trips. Five tests.
+
+**(c) CSP.** `server/scripts/summarise-csp-reports.js` reads the log lines the API already
+writes, groups them by directive and blocked URI, and separates our pages from browser
+extensions — the distinction that makes a report list actionable. Four tests.
+`docs/CSP_ENFORCEMENT_RUNBOOK.md` has the three-file change, the verification and the
+rollback. The finding that matters: `style-src 'unsafe-inline'` cannot be removed while the
+UI is react-native-web, which injects its stylesheet at runtime. `app/` has zero inline
+`style={{}}` props and 125 files using `StyleSheet.create`; the header requirement comes
+from the framework, not our markup. Recorded as an accepted risk with compensating controls.
+
+**(d) Audit coverage — and three real gaps.** `privilegedAuditCoverage.test.js` names
+fourteen actions and asserts each still writes its entry, then proves one end to end. It
+found that four of the six RBAC routes, both user-administration routes and licence creation
+wrote nothing:
+
+| Action | Before | After |
+|---|---|---|
+| Role change (`PUT /api/auth/users/:id`) | no entry | `USER_ROLE_CHANGED`, with before and after |
+| User removal (`DELETE /api/auth/users/:id`) | no entry | `USER_REMOVED` |
+| Role create / permission change / role delete / permission reset | no entry | `ROLE_CREATED`, `ROLE_PERMISSIONS_CHANGED`, `ROLE_DELETED`, `ROLE_PERMISSIONS_RESET` |
+| Drug licence create | no entry | `DRUG_LICENCE_CREATED` |
+
+A permission change is the one edit that can hand a role the ability to do everything else,
+so that entry records both sides of the change. Six of the sixteen tests fail without the fix.
+
+**(e) `docs/SECURITY_REVIEW_PACK.md`** — reading order, the auth and authorisation models,
+the three places a multi-tenant system usually leaks, the data flows that leave the system
+(Tally, WhatsApp, Gemini with aggregates only, error tracking), four accepted risks with
+reasons, and what is explicitly not defended against.
+
+Flags added, all documented in `server/.env.example` and both `render.yaml` blocks:
+`MFA_ENFORCEMENT=warn`, `MFA_REQUIRED_ROLES=owner,admin`, `SESSION_IDLE_TIMEOUT_MINUTES=0`.
+
+### Suggested, not started
+
+- Turn `MFA_ENFORCEMENT` to `block` once the owner has enrolled; the runbook order is
+  warn for a week, read `LOGIN_MFA_MISSING`, then block.
+- Set `SESSION_IDLE_TIMEOUT_MINUTES` after measuring how long a counter machine really sits
+  idle between sales.
+- Enforce the CSP for the directives that are quiet — see the runbook's step 3.
+## R2 — the two reads that loaded the whole ledger
+
+`ws/r2-query-bounds`, cut from `origin/main`.
+
+The ratchet (`unboundedReadRatchet.test.js`) was already in place: no unbounded *list* read
+on a growing collection, and every remaining *totals* read carries a written reason. What it
+was recording was true and still wrong. `/api/payments/reconciliation/party-balances` read
+the firm's entire invoice and payment history into memory on every call, because a balance
+check has to see every movement. It does — it just does not have to hold them.
+
+`createPartyBalanceReconciler` accumulates one running total per party; `eachPage`
+(`utils/pageThrough.js`) walks a query in pages cut on `_id`. The route now streams 1000
+rows at a time and the service keeps the same answer. `reconcilePartyBalances` remains as a
+thin wrapper, so the twelve existing reconciliation tests run unchanged, and a new case
+feeds the movements in pieces and asserts the result equals the single-pass result.
+
+### The fix that does not work, and why it matters
+
+The obvious way to stream is `Query.cursor()`. It throws on these models:
+`utils/tenantPlugin.js` adds the firm filter in a `pre('find')` hook and Mongoose does not
+support cursors on queries with middleware. The workaround, `Model.collection.find()`,
+bypasses the hook and would silently drop the tenant filter — a data leak disguised as a
+performance fix. Paging through ordinary queries keeps the hook; `pageThrough.test.js`
+asserts every row returned belongs to the firm the page was opened for. Both the trap and
+the `$group` next step are written down in `docs/QUERY_BOUNDS.md`.
+
+The ratchet count does not fall from four. That is the design working: the two sites still
+compute a total, so they still need their reason; what changed is the memory they use, not
+the rows they read. Capping them would have produced a wrong balance with no error.
 ## R3 — the two pilots the release documents were missing
 
 `ws/r3-pilot-docs`, cut from `origin/main`.

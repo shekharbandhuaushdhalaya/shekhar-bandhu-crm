@@ -6,8 +6,25 @@ This runbook describes the signals currently exposed by the application. It is a
 
 | Probe | Expected response | Meaning | Suggested use |
 |---|---|---|---|
-| `GET /api/health` | HTTP 200 while the process can answer | Process liveness; includes database state, uptime, build version and request ID | Liveness probe and diagnostic dashboard |
-| `GET /api/ready` | HTTP 200 when MongoDB is connected; HTTP 503 otherwise | Whether the instance can accept application traffic | Load-balancer/orchestrator readiness probe |
+| `GET /api/health` | HTTP 200 while the process can answer | Process liveness; includes database state, uptime, `version`, `commit` and request ID | Liveness probe and diagnostic dashboard |
+| `GET /api/ready` | HTTP 200 when MongoDB is connected; HTTP 503 otherwise | Whether the instance can accept application traffic, plus the `workload` block below | Load-balancer/orchestrator readiness probe |
+
+`commit` is `RENDER_GIT_COMMIT` (or `GIT_COMMIT`) and is the only answer to "which
+build is answering?" that a person can trust; `version` is a hand-maintained
+string.
+
+When the database is connected, `/api/ready` also answers `workload`:
+
+| Field | Meaning | Suggested alert |
+|---|---|---|
+| `lastAutomationRunAt` | newest `AutomationRule.lastRunAt` | — |
+| `automationAgeMinutes` | minutes since that run | above 26 hours for the daily rules, if any rule is enabled |
+| `deadJobs` | jobs that used every attempt | any increase; the event already reached the error sink |
+| `queuedJobs` | jobs waiting | sustained growth means the worker is behind |
+
+The `workload` queries are capped at 1.5 seconds each and their failure is reported
+as `workload: { error }` without changing the 200/503 answer: the probe promises
+that the database is reachable, not that the queue is empty.
 
 The health endpoint deliberately remains HTTP 200 when MongoDB is disconnected so an orchestrator does not restart a live process solely because its dependency is temporarily unavailable. Readiness is the dependency-aware signal and must be used to keep an unready instance out of service.
 
@@ -65,6 +82,55 @@ webhook is set in the environment before trusting a quiet graph.
 
 Set `APP_VERSION` (or leave it empty and let Render's `RENDER_GIT_COMMIT` fill
 `release`) so the alert can be pinned to a build.
+
+### What reaches the sink, and from where
+
+| Source | Event | Added by |
+|---|---|---|
+| Any 5xx through the central error handler | `method` = the request's method | `src/errorMiddleware.js` |
+| A job that used every attempt | `name: "JobFailure"`, `requestId: "job:<id>"` | `services/jobQueue.js` |
+| `unhandledRejection`, `uncaughtException` | `event` names the hook | `utils/processErrorHandlers.js` |
+| A crashed screen in the app | `method: "CLIENT"`, plus `screen`, `platform`, `appVersion`, `componentStack` | `POST /api/client-errors`, sent by `admin-crm/utils/crashReporter.ts` |
+
+The screen-report route is unauthenticated by design, because a crash can happen on
+the login screen before a token exists. It is rate limited to 30 a minute per
+address, capped at 16 kB, and accepts only the seven fields in
+`clientErrorSchema`; nothing from the request is stored.
+
+### Proving the alert path end to end
+
+1. Set `ERROR_TEST_ENDPOINT=true` on one service and redeploy.
+2. Sign in as an owner, open the browser console, and run
+   `fetch('/api/system/diagnostics/test-error', { method: 'POST', headers: { Authorization: 'Bearer ' + <token> } })`.
+3. Confirm the 500, the log line, the event at the collector, and the alert.
+4. Set `ERROR_TEST_ENDPOINT=false` and redeploy. The route then answers 404, and
+   `observabilityWiring.test.js` asserts that it does.
+
+### Suggested thresholds (owner confirms)
+
+The bullets above say "agreed"; nothing has been agreed yet. These are starting numbers for a
+single-instance deployment serving one firm, chosen so that a normal busy day does not page
+anybody. **Owner confirms** each one before the monitor is switched on, and the numbers are
+revisited after the first month of real traffic.
+
+| Signal | Suggested threshold | Why this number | Owner confirms |
+|---|---|---|---|
+| HTTP 5xx rate | more than 1% of requests over 5 minutes, or 5 or more errors in 5 minutes when traffic is low | A percentage alone never fires at low volume, which is most of the day for one firm | ☐ |
+| p95 latency, `GET /api/health` and `/api/ready` | above 300 ms for 5 minutes | These handlers touch the database once; anything slower is the database, not the route | ☐ |
+| p95 latency, list endpoints | above 800 ms for 10 minutes | The paging caps keep these queries small; 800 ms means an index is missing | ☐ |
+| p95 latency, dashboard and reports | above 1,500 ms for 10 minutes | These aggregate several collections; slower than this reads as "the app is broken" | ☐ |
+| Latency drift | p95 above twice the same hour yesterday, for 10 minutes | Catches a regression that is still under the absolute number | ☐ |
+| Job lag | `workload.automationAgeMinutes` above 60 | The digest and reminder sweeps run hourly; a missed run is invisible until somebody misses a reminder | ☐ |
+| Dead-letter count | more than 0 for 24 hours, or more than 5 in one hour | One dead job is a bug; a queue of them is an outage | ☐ |
+| Job failure rate | more than 3 failures of the same job name in an hour | Distinguishes a broken job from a flaky one | ☐ |
+| Readiness | 503 on two consecutive probes | Matches the probe interval; one 503 is a deploy | ☐ |
+| Process restarts | more than 1 in an hour, or any `uncaught_exception` event | Render restarts are rare; a loop of them hides a crash | ☐ |
+| Database size | above 70% of the plan limit, or growth above 10% in a week | Buying headroom after the disk is full is not a plan | ☐ |
+| Memory | above 85% of the instance for 10 minutes | The heap flag is 5 GB on a 2 GB instance in staging; watch it before production | ☐ |
+| Error-tracking silence | no events for 24 hours while traffic continues | When `ERROR_TRACKING_WEBHOOK` is unset the collector sees nothing, and silence looks like health | ☐ |
+
+The last row is the one that matters most and is easiest to forget: a quiet error graph is
+evidence only after the webhook is known to be set.
 
 ## Startup and shutdown behavior
 

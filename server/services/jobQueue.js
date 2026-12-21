@@ -1,6 +1,7 @@
 const os = require('os');
 const Job = require('../models/Job');
 const { runWithTenant } = require('../utils/tenantContext');
+const { reportError } = require('../utils/errorTracking');
 const config = require('../src/config');
 const workerId = `${os.hostname()}:${process.pid}`;
 const handlers = new Map();
@@ -26,13 +27,15 @@ async function processOne() {
   // tenant-scoped handler without a firm context, because tenant model filters
   // intentionally fail open when no AsyncLocalStorage firm is present.
   if (!job.firmId) {
+    const reason = 'Tenant-scoped job is missing firmId';
     await Job.updateOne({ _id: job._id }, {
       $set: {
         status: 'dead',
-        lastError: 'Tenant-scoped job is missing firmId',
+        lastError: reason,
         lockedAt: null
       }
     });
+    reportJobDeath(job, reason);
     return true;
   }
 
@@ -45,8 +48,18 @@ async function processOne() {
     const dead = job.attempts >= job.maxAttempts;
     const delay = Math.min(300000, 1000 * Math.pow(2, Math.max(0, job.attempts - 1)));
     await Job.updateOne({ _id: job._id }, { $set: { status: dead ? 'dead' : 'queued', runAt: new Date(Date.now() + delay), lastError: err.message, lockedAt: null } });
+    // A retry is the queue doing its job. A dead job is a person's problem, and until this
+    // line the only trace was a field nobody reads until something is visibly missing.
+    if (dead) reportJobDeath(job, err.message, err);
   }
   return true;
+}
+
+function reportJobDeath(job, message, cause) {
+  const error = new Error(`Job ${job.type} (${job._id}) died after ${job.attempts} attempt(s): ${message}`);
+  if (cause && cause.stack) error.stack = cause.stack;
+  error.name = 'JobFailure';
+  reportError(error, { requestId: `job:${job._id}`, method: 'JOB', path: job.type, user: null });
 }
 function startWorker() {
   if (timer) return;

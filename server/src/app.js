@@ -17,6 +17,7 @@ const helmet = require('helmet');
 const CSP = require('./cspPolicy');
 const rateLimit = require('express-rate-limit');
 const { createHealthHandlers } = require('../utils/healthChecks');
+const { centralErrorHandler } = require('./errorMiddleware');
 const requestId = require('../middleware/requestId');
 const { authenticateJWT } = require('../middleware/authenticateJWT');
 const { publicTenant } = require('../middleware/publicTenant');
@@ -178,6 +179,9 @@ app.use('/api/csp-report', express.json({
   limit: '16kb',
   type: ['application/json', 'application/csp-report', 'application/reports+json'],
 }), cspReportRoutes);
+// Crash reports from a phone or a browser: same reasoning, same 16 kB ceiling.
+const { router: clientErrorRoutes } = require('../routes/security/clientErrors');
+app.use('/api/client-errors', express.json({ limit: '16kb' }), clientErrorRoutes);
 
 app.use(express.json({
   limit: '2mb',
@@ -381,11 +385,6 @@ app.use((req, res) => {
 });
 
 // Global error handler (must be after all routes)
-app.use((err, req, res, next) => {
-  if (res.headersSent) return next(err);
-  console.error(JSON.stringify({ level: 'error', requestId: req.requestId, path: req.path, method: req.method, error: err.message, stack: config.isProduction ? undefined : err.stack }));
-  const status = err.status || 500;
-  res.status(status).json({ error: status >= 500 && config.isProduction ? 'Internal server error' : (err.message || 'Internal server error'), requestId: req.requestId });
-});
+app.use(centralErrorHandler);
 
 module.exports = { app, setIo, corsOptions };
