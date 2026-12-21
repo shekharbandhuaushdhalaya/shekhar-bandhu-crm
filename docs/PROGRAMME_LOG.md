@@ -2488,9 +2488,54 @@ decision, not a load-test fix.
 |---|---|---|
 | Server suites | `npx jest` in `server` | 417 suites, 2,606 tests, all pass |
 | Client tests | `npm test` in `admin-crm` | 442 tests, all pass |
-| Type check | `npx tsc --noEmit` in `admin-crm` | 0 errors |
+| Type check | `npm run typecheck` in `admin-crm` | 0 errors |
 | Client lint | `npm run lint` in `admin-crm` | 0 warnings |
 | Budget against the measured run | `node scripts/check-perf-budget.js --results /tmp/loadtest.json` | no problems |
 | Doc links | `node scripts/check-doc-links.js` | 117 documents, every `.md` link resolves |
 | Coverage claims | `node scripts/check-coverage-claims.js` | 18 existence and 9 absence claims hold |
 | Changed lines | `git diff --numstat` against `origin/main` | 1,365 against a cap of 1,500 |
+
+## T3 — the duplicate check that was already impossible
+
+`ws/t3-purchase-duplicate-index`, cut from `ws/t2-load-test-kit`.
+
+T2 measured `POST /api/invoices/purchases` running a `find({type:'purchase', invoiceNo,
+supplierName})` before every insert and suggested an index for it. The index was already there.
+`models/Invoice.js` declares `{invoiceNo, supplierName}` unique on purchase invoices, and
+`utils/tenantPlugin.js` rewrites every unique index to lead with `firmId`, so the collection
+carries `firmId_1_invoiceNo_1_supplierName_1 [partial]`. A duplicate was never possible.
+
+The planner could not use it. The plugin also folds `firmId: {$type: 'objectId'}` into the
+partial filter, and a query that says `firmId: <id>` does not syntactically imply
+`firmId: {$type: 'objectId'}`, which is how MongoDB decides whether a partial index is eligible.
+So the query fell back to `type_1_date_-1` and walked every purchase invoice of the firm. Measured
+at 12,000 invoices (4,000 purchase): 4,000 keys and 4,000 documents examined to return 0, 12 ms,
+on every create.
+
+The fix is not an index. The pre-flight query is gone, the insert is the check, and the existing
+`E11000` branch returns the same 400 with the same sentence, now built from `err.keyValue` so it
+still names the supplier. Two things improve and one closes: a query leaves the create path, the
+answer comes from the index that already decided it, and the check-then-act race between two
+concurrent creates is no longer a race.
+
+### The test suite was not testing the index
+
+The first run of the new duplicate test failed with two 201s. `__tests__/invoicePosting.test.js`
+drops the database in `beforeEach`, `dropDatabase()` takes the unique indexes with it, and
+Mongoose builds indexes once at model init — so after the first test, nothing enforced
+uniqueness and the old duplicate test passed only because of the pre-flight query it was meant to
+be checking. `beforeEach` now calls `Invoice.syncIndexes()` after the drop.
+
+That pattern is worth looking for elsewhere: any suite that calls `dropDatabase()` and then
+asserts on a unique constraint is asserting nothing. This change fixes the file it touches and
+names the pattern; it does not claim to have audited the rest.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Focused suite | `npx jest __tests__/invoicePosting.test.js` in `server` | 15 tests, all pass |
+| Server suites | `npx jest` in `server` | 417 suites, 2,608 tests, all pass |
+| Server lint | `npx eslint routes/sales/invoices.js __tests__/invoicePosting.test.js` | 0 |
+| Plan at 12,000 invoices | `explain('executionStats')` on the removed query | 4,000 keys, 4,000 docs, 0 returned, 12 ms |
+| Unique index present | `Invoice.collection.indexes()` | `firmId_1_invoiceNo_1_supplierName_1 [partial]` |

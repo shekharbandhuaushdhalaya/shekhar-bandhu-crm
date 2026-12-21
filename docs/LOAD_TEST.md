@@ -102,14 +102,14 @@ same database after the load test.
 
 | Flow | Query | Plan | Docs / keys examined | Reading |
 |---|---|---|---|---|
-| `invoice-create` | `find({type:'purchase', invoiceNo, supplierName})` | `FETCH` over `IXSCAN` on `type_1_date_-1` | 0 returned, 127 examined | Index scan, not a collection scan, but not selective: the invoice number and supplier are not in the index that was chosen, so every purchase invoice of the firm is walked to answer "does this one exist". At 12,000 invoices that is 12,000 keys per create |
+| `invoice-create` | `find({type:'purchase', invoiceNo, supplierName})` — removed by T3 | `FETCH` over `IXSCAN` on `type_1_date_-1` | 0 returned, 127 examined at seed size; 4,000 examined at 12,000 invoices | Index scan, not a collection scan, but not selective: the invoice number and supplier are not in the index that was chosen, so every purchase invoice of the firm is walked to answer "does this one exist". The partial unique index `(firmId, invoiceNo, supplierName)` could not be chosen: the tenant plugin's partial filter says `firmId: {$type:'objectId'}`, which `firmId: <id>` does not syntactically imply. The query is gone — the insert is now the check, and the duplicate returns as `E11000` from the index that already enforced it |
 | `mr-visit-log` | `find({name: /Load Doctor 0001/i})` | `COLLSCAN` | 2 returned, 2 examined | A collection scan, but the collection holds 2 documents in this dataset. The query is an unanchored, case-insensitive regex, which no index can serve — an index on `name` would not be chosen for it. Fixing it means changing the match (anchored, or an exact normalised key), which is a product decision |
 | `dashboard` | `aggregate([{$group: {_id:'$stage', ...}}])` | `COLLSCAN` | 0 documents | The contacts collection is empty in this dataset, so the plan says nothing about production. Not measured, not fixed |
 
-No index was added. The two plans that scan are a small collection and an empty one, and the
-third is an index scan that a new index would not improve — the finding is written here and in
-`docs/PROGRAMME_LOG.md` under "Suggested, not started" instead of being papered over with an index
-that does not help.
+No index was added. The scan that remains is a two-document collection and an empty one, and the
+index scan is gone because the query behind it is gone. What the T3 change shows is that a
+missing index was not the problem: the index was there, the planner could not prove the query
+matched its partial filter, and the cheapest correct fix was to stop asking the question twice.
 
 ## Budget
 
