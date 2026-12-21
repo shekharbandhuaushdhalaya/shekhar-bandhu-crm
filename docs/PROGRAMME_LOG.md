@@ -2045,6 +2045,11 @@ the measurement says they are long, not that the split would help. The item keep
 
 ## Baseline R0 (2026-12-21, `origin/main` @ `1f4810b3`)
 
+> **Status note (2026-12-21, later the same day).** The stack measured below has since been
+> merged into `main`; see *Landing — every workstream on `main`* at the end of this file. The
+> numbers in this section are the snapshot taken before that merge, and the "merged?" row is
+> a record of that moment, not of today.
+
 Every number below came from a command run on that commit, not from a brief.
 
 | Measure | Command | Value |
@@ -2327,3 +2332,64 @@ with the page restored. Stack torn down afterwards.
 Gates: client 425 tests pass, 31 in uiConformance (2 new); `npm run lint` clean;
 `tsc --noEmit` clean; `expo export --platform web` succeeds; 106 documents, every link
 resolves.
+
+---
+
+## Landing — every workstream on `main` (2026-12-21)
+
+**What happened.** Fourteen open pull requests were merged into `main` in dependency order.
+Nine of them were stacked, so the two branch tips that already contained the stack were
+retargeted to `main` instead of merged one at a time: #254 carried N1, G0, G1 and G2, and #259
+carried G3 and G4. #258 was closed as superseded, because every commit on it was already in
+#259's branch.
+
+| Order | PR | Branch | Carried | Merge commit |
+|---|---|---|---|---|
+| 1 | #254 | `ws/n1-licence-windows` | #253, #255, #256, #257 | `7c108e84` |
+| 2 | #259 | `ws/g4-checklist-truth` | #258 | `3e109164` |
+| 3 | #260 | `ws/r0-observability-gate` | — | `21c91836` |
+| 4 | #261 | `ws/r1-security-hardening` | — | `b00e281b` |
+| 5 | #262 | `ws/r2-query-bounds` | — | `8278c6dd` |
+| 6 | #263 | `ws/r3-pilot-docs` | — | `f10d680b` |
+| 7 | #264 | `ws/r4-pilot-kit` | — | `89efd4be` |
+| 8 | #265 | `ws/r5-finance-truth` | — | `391f2baa` |
+| 9 | #266 | `ws/r6-motion` | — | `3e01fdaf` |
+
+`main` moved from `1f4810b3` to `3e01fdaf`: 32 commits, 98 files, +5,861 / −244 lines.
+
+**What had to be resolved.** The six R branches were all cut from `1f4810b3` and every one of
+them appended to the same two documents, so each merge conflicted there; only two conflicts
+were in code.
+
+| Conflict | Resolution |
+|---|---|
+| `docs/PROGRAMME_LOG.md`, eight times | Both entries kept. The merge order is the reading order, so the incoming entry comes first and the branch's own entry follows it |
+| `README.md`, three times | Regenerated with `node scripts/update-readme-counts.js` rather than picking a side; a hand-picked count is stale by the time it is committed |
+| `docs/operations-health-monitoring-runbook.md` (R0) | Both sections kept: "what reaches the sink" and "proving the alert path" came from G1, "suggested thresholds (owner confirms)" from R0 |
+| `server/utils/featureFlags.js` (R1) | Both families kept: `consentEnforcementMode()` from N1, and `mfaEnforcement()`, `mfaRequiredRoles()`, `sessionIdleTimeoutMinutes()` from R1 |
+| `render.yaml` (R1) | Both env blocks kept, in the production and the staging service alike |
+| `admin-crm/tests/docConsistency.test.cjs` (R5) | Both test groups kept. The merge consumed the closing brace shared after the hunk, so it was restored; the file runs 17 tests again |
+
+**Verified on the merged `main` (`3e01fdaf`), not on the branches.**
+
+| Check | Command | Result |
+|---|---|---|
+| Server suites | `npx jest` in `server` | 414 suites, 2,548 tests, all pass |
+| Client tests | `npm test` in `admin-crm` | 441 tests, all pass |
+| Client lint | `npm run lint` in `admin-crm` | `check-hooks-queue` clean, `dead-exports` clean, ESLint 0 warnings |
+| README counts | `node scripts/update-readme-counts.js --check` | current |
+| Doc links | `node scripts/check-doc-links.js` | 116 documents, every `.md` link resolves |
+| Coverage claims | `node scripts/check-coverage-claims.js` | 18 existence and 9 absence claims hold |
+| Branch landed | `git merge-base --is-ancestor origin/<branch> origin/main` | 12 of 14 branches exit 0 |
+
+The two that do not are `ws/g0-consent-licence-followups` and `ws/g1-observability`. Each is
+missing exactly one commit from `main`, and that commit is the merge #256 or #257 created on
+the branch itself: those two merges happened after their target branch had already been merged
+upward. `git log --oneline origin/main..origin/ws/g0-consent-licence-followups` lists one
+merge commit and no work, and the same command on `ws/g1-observability` lists one. Nothing is
+left behind.
+
+**Nothing was switched on.** The landing changed no flag value: `CONSENT_ENFORCEMENT` and
+`MFA_ENFORCEMENT` stay `warn`, `SESSION_IDLE_TIMEOUT_MINUTES` stays `0`, the ledger flags stay
+off, and `ERROR_TEST_ENDPOINT` stays unset. Each workstream's own section records what its
+flag does and who has to accept it before it moves.
