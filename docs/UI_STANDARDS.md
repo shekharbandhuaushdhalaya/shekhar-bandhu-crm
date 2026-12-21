@@ -313,6 +313,16 @@ behind it.
   announces the error politely.
 - Dashboard and list workspaces should expose the most actionable information first. Do not remove metrics, data, actions or workflow controls solely to make a page look sparse.
 - Shared visual changes must be checked in both light and dark themes and at desktop, tablet and mobile widths.
+- Motion is state, not decoration. There are two durations — `Motion.fast` (160ms) for a state that changes
+  under the pointer, `Motion.base` (240ms) for a surface that arrives — and nothing in between. Animate
+  `opacity` and `transform` only, on the UI thread, so the change never waits on a JS frame.
+- Every animation honours the operating system. `useReducedMotion` (Reanimated) or
+  `useReducedMotionPreference` (React Native `Animated`) must be read in the same file, and the reduced path
+  is no animation, not a shorter one. The `motion-without-reduced-motion` rule counts a file that animates
+  without reading either.
+- Do not animate a virtualised row. A `FlatList` row mounts again as the reader scrolls back, so a per-row
+  entrance replays on every pass. Animate the surface that holds the list, or the state change that
+  replaced its contents.
 
 ## The visual refresh (W18), and what it changed
 

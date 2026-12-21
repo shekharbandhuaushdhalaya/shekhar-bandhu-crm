@@ -281,6 +281,11 @@ const RULES = {
     message: 'A coloured left bar on a card is a second copy of the status pill. Let the pill carry the colour.',
     count: t => (t.match(/borderLeftWidth:\s*[2-9]/g) || []).length,
   },
+  'motion-without-reduced-motion': {
+    message: 'Animate with the Motion tokens and honour the operating system: a file that animates must read useReducedMotion or useReducedMotionPreference.',
+    count: t => (/\bwith(?:Timing|Spring|Repeat)\s*\(|Animated\.(?:timing|spring)\s*\(/.test(t)
+      && !/useReducedMotion(?:Preference)?\b/.test(t) ? 1 : 0),
+  },
   'heavy-weight': {
     message: 'Hierarchy comes from size and colour. 600 is the heaviest weight the interface uses.',
     count: t => (t.match(/fontWeight:\s*'(?:700|800|900)'/g) || []).length,

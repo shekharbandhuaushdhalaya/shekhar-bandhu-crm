@@ -313,3 +313,20 @@ test('a style sheet does not re-declare a common style verbatim', () => {
   }
   assert.deepEqual(offenders, [], 'useStyles already merges commonStyles; a local copy only shadows it');
 });
+
+test('the motion rule counts a file that animates without reading the OS setting', () => {
+  const rule = RULES['motion-without-reduced-motion'];
+  assert.ok(rule, 'the rule exists');
+  assert.equal(rule.count("progress.value = withTiming(1, { duration: 160 });"), 1);
+  assert.equal(rule.count("Animated.timing(opacity, { toValue: 1 }).start();"), 1);
+  assert.equal(rule.count("const reduced = useReducedMotion(); progress.value = withTiming(1);"), 0);
+  assert.equal(rule.count("const reduced = useReducedMotionPreference(); Animated.timing(opacity);"), 0);
+  assert.equal(rule.count('const styles = StyleSheet.create({});'), 0);
+});
+
+test('the dialog and the tab bar honour reduced motion', () => {
+  const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  for (const file of ['components/AppModal.tsx', 'components/WorkspacePrimitives.tsx', 'app/_layout.tsx']) {
+    assert.equal(RULES['motion-without-reduced-motion'].count(read(file)), 0, `${file} animates without reading reduced motion`);
+  }
+});
