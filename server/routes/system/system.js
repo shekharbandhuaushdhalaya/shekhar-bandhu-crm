@@ -127,6 +127,19 @@ router.put('/settings', authenticateToken, authorize('settings:edit'), validate(
   }
 });
 
+// POST /api/system/diagnostics/test-error — throws on purpose so an operator can watch one
+// error travel from the screen to the log to the alert. It is off unless ERROR_TEST_ENDPOINT
+// is exactly 'true', because an endpoint that fails by design is a denial of service if it
+// is reachable and a mystery if it is not.
+router.post('/diagnostics/test-error', authenticateToken, authorize('settings:edit'), (req, res, next) => {
+  if (process.env.ERROR_TEST_ENDPOINT !== 'true') {
+    return res.status(404).json({ error: 'Not found', requestId: req.requestId });
+  }
+  const err = new Error('Deliberate error from POST /api/system/diagnostics/test-error');
+  err.status = 500;
+  return next(err);
+});
+
 // GET /api/system/audit-logs
 router.get('/audit-logs', authenticateToken, authorize('audit:view'), async (req, res) => {
   try {

@@ -59,6 +59,16 @@ router.post('/permissions', authorize('rbac:manage'), validate(schemas.rbacPermi
       isCustom: true,
     });
     clearPermissionCache();
+
+    const { logAction } = require('../../utils/auditLogger');
+    await logAction({
+      userId: req.user.id,
+      userName: req.user.name,
+      userEmail: req.user.email,
+      action: 'ROLE_CREATED',
+      description: `Role ${normalizedRole} created with ${perms.length} permission(s): ${perms.join(', ') || 'none'}`,
+      req,
+    });
     if (req.io) {
       req.io.emit('rbac_updated', { type: 'created' });
     }
@@ -88,6 +98,7 @@ router.put('/permissions/:role', authorize('rbac:manage'), validate(schemas.rbac
     if (!config) {
       config = new RolePermission({ role, isCustom: false });
     }
+    const before = [...(config.permissions || [])].sort();
     config.permissions = permissions;
     if (Array.isArray(mfaPermissions)) config.mfaPermissions = mfaPermissions;
     if (label !== undefined) config.label = label;
@@ -95,6 +106,19 @@ router.put('/permissions/:role', authorize('rbac:manage'), validate(schemas.rbac
     await config.save();
 
     clearPermissionCache();
+
+    // A permission change is the one edit that can hand a role the ability to do
+    // everything else, so the entry records both sides of the change.
+    const { logAction } = require('../../utils/auditLogger');
+    await logAction({
+      userId: req.user.id,
+      userName: req.user.name,
+      userEmail: req.user.email,
+      action: 'ROLE_PERMISSIONS_CHANGED',
+      description: `Role ${role} permissions changed: ${before.join(', ') || 'none'} -> ${[...permissions].sort().join(', ') || 'none'}`,
+      details: { role, before, after: [...permissions].sort() },
+      req,
+    });
 
     res.json(config);
   } catch (err) {
@@ -120,6 +144,17 @@ router.delete('/permissions/:role', authorize('rbac:manage'), idempotency, async
     // Every membership in the firm may have just changed role, so the whole
     // identity cache is stale rather than one user's entry.
     invalidateAuthCache();
+
+    const { logAction } = require('../../utils/auditLogger');
+    await logAction({
+      userId: req.user.id,
+      userName: req.user.name,
+      userEmail: req.user.email,
+      action: 'ROLE_DELETED',
+      description: `Role ${role} deleted; every active membership on it in firm ${req.user.firmId} was reassigned to agent`,
+      details: { role, permissions: config.permissions || [] },
+      req,
+    });
     if (req.io) {
       req.io.emit('rbac_updated', { type: 'updated' });
     }
@@ -141,11 +176,23 @@ router.post('/permissions/:role/reset', authorize('rbac:manage'), idempotency, a
     if (!config) {
       config = new RolePermission({ role, isCustom: false });
     }
+    const before = [...(config.permissions || [])].sort();
     config.permissions = defaults;
     config.mfaPermissions = [];
     await config.save();
 
     clearPermissionCache();
+
+    const { logAction } = require('../../utils/auditLogger');
+    await logAction({
+      userId: req.user.id,
+      userName: req.user.name,
+      userEmail: req.user.email,
+      action: 'ROLE_PERMISSIONS_RESET',
+      description: `Role ${role} permissions reset to the built-in default (${defaults.length} permission(s)); was ${before.join(', ') || 'none'}`,
+      details: { role, before, after: defaults },
+      req,
+    });
 
     res.json(config);
   } catch (err) {

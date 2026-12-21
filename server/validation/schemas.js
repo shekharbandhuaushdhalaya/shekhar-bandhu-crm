@@ -1244,8 +1244,22 @@ const batchDocumentRemoveSchema = z.object({
 // read a field without trusting an arbitrary body.
 const cspReportSchema = z.union([z.record(z.string(), z.unknown()), z.array(z.unknown())]);
 
+// What a crashed screen is allowed to say about itself. Every field is capped because the
+// sender is a phone that may be offline, half-updated, or not ours at all.
+const clientErrorSchema = z.object({
+  name: z.string().trim().max(120).optional(),
+  message: z.string().trim().min(1).max(500),
+  stack: z.string().max(4000).optional(),
+  componentStack: z.string().max(4000).optional(),
+  screen: z.string().trim().max(200).optional(),
+  appVersion: z.string().trim().max(60).optional(),
+  platform: z.enum(['ios', 'android', 'web', 'windows', 'macos', 'unknown']).optional(),
+  userId: z.string().trim().max(64).optional(),
+}).strict();
+
 module.exports = {
   cspReportSchema,
+  clientErrorSchema,
   productSchema,
   customerSchema,
   invoiceSchema,

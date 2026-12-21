@@ -34,6 +34,7 @@ async function sendWhatsAppNotification(toPhone, messageText, context = {}) {
         partyId: party.partyId,
         channel: context.channel || 'whatsapp',
         purpose,
+        source: context.source,
       });
       if (!verdict.allowed) {
         logger.info(`[CONSENT BLOCKED] ${party.partyType} ${party.partyId} on ${context.channel || 'whatsapp'}: ${verdict.reason}`);
