@@ -1887,3 +1887,158 @@ and admins hold.
 **UNVERIFIED.** That the firm's spreadsheet has a `consentedOn` column at all; the dry run
 will say how many rows lack one. Whether `warn` produces a readable shadow report depends on
 real traffic, not on this branch.
+
+---
+
+## G1 — observability that a person can act on
+
+**Goal.** Make the four signals an operator needs true, not merely available: a 500 that
+reaches the sink, a job that dies loudly, a health answer that names its build, and a screen
+that crashes without anyone hearing about it.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/src/errorMiddleware.js` | New. The central handler moved out of `app.js` so it can be tested without the whole surface, and now reports every 5xx to `reportError` |
+| `server/services/jobQueue.js` | A job that uses every attempt is reported as `JobFailure`, with `requestId: job:<id>`; a retry stays quiet |
+| `server/routes/security/clientErrors.js` | `POST /api/client-errors`: unauthenticated like the CSP report, 30/min, 16 kB, seven fixed fields |
+| `server/routes/system/system.js` | `POST /api/system/diagnostics/test-error`, 404 unless `ERROR_TEST_ENDPOINT=true`, owner/admin only |
+| `server/utils/healthChecks.js` | `/api/health` adds `commit`; `/api/ready` adds `workload` — automation age, dead jobs, queued jobs |
+| `admin-crm/utils/crashReporter.ts` | New. Caps the report, sends at most five a run, never throws |
+| `admin-crm/app/_layout.tsx` | Wires `reportCrash` into the root `ErrorBoundary` |
+| `render.yaml` | `ERROR_TEST_ENDPOINT=false` on both services |
+| `docs/operations-health-monitoring-runbook.md` | What reaches the sink, from where, and how to prove the path end to end |
+
+**How it behaves.**
+
+- A 4xx is not reported. A caller's bad request is not an incident, and sending them would
+  bury the 5xx that is.
+- The error sink is capped at 20 events a minute. A storm shows up as a gap, so the runbook
+  tells the operator to read the process log when the cap is hit rather than page twice.
+- `/api/ready` answers 200 or 503 on the database alone. A slow workload query reports
+  `workload: { error }` and changes nothing, because the probe's promise is reachability.
+- The test-error endpoint is off by default, requires `settings:edit`, and only the exact
+  string `true` turns it on.
+
+**Tests.** `observabilityWiring.test.js` — 12: a 500 delivered with its request id, a 400
+delivered to nobody, the test-error route 404 / 500 / 404-for-`1`, a crash report forwarded
+with screen and platform, four refusals (no message, unknown field, 20 kB body, and the flag
+spelling), a dead job reported, a retry silent, a firm-less job dead on arrival.
+`healthChecks.test.js` — 6: commit naming, workload block, 503 without a database, and a
+throwing workload reader that leaves readiness at 200. `crashReporter.test.cjs` — 7: the URL
+is this installation's own, caps are applied, five-a-run limit, network failure, server
+failure, and no base URL means no request.
+
+**Switched off.** `ERROR_TEST_ENDPOINT` is `false` everywhere. The crash route is live but
+sends nothing anywhere unless `ERROR_TRACKING_WEBHOOK` is set, which it is not.
+
+**UNVERIFIED.** That the collector has an alert on it. The application can prove an event
+leaves; only the monitoring platform can prove a person is told. `ERROR_TRACKING_WEBHOOK` is
+still `sync: false`, so a deploy will not carry a value.
+
+---
+
+## G2 — a release gate somebody can pass
+
+**Goal.** The pipeline proves the code compiles. Nothing proved the release was reviewable,
+that the branch was ever checked, or that the thing now answering traffic is the thing that
+was approved.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `.github/workflows/quality.yml`, `security-audit.yml` | `ws/**` added to both branch filters — every branch in this programme is named `ws/…`, and those branches were running no checks at all |
+| `.github/pull_request_template.md` | New. Risk checklist, "switched off by", gates run locally, and a section for what CI cannot prove |
+| `scripts/list-stale-branches.js` | New. Sorts branches into merged / untouched / active; never deletes |
+| `docs/RELEASE_AND_ROLLBACK.md` | Deployment step 4 now checks `/api/health`'s `commit` against the recorded SHA, and a branch-hygiene section states the size cap, the sweep and the prefix rule |
+
+**How it behaves.**
+
+- `ws/**` was the whole finding: `quality.yml` and `security-audit.yml` listed `work/**`,
+  `project/**`, `refactor/**`, `audit/**`, `perf/**`, `fix/**` and `feat/**`, but not `ws/**`.
+  Every branch from `ws/n0-housekeeping` onward was pushed without a lint, test, audit or
+  CodeQL run attached to it.
+- `list-stale-branches.js` reads `git for-each-ref` and `git branch --merged`, prints three
+  groups, and exits 0. It excludes `main`, `master` and the base ref from its own advice.
+- The PR template asks for the three things a diff cannot show: what breaks, how it is
+  switched off, and what was not verified.
+
+**Tests.** `staleBranchReport.test.js` — 4, against a throwaway repository with a merged
+branch, a 45-day-old branch and a branch committed today: the three verdicts, `main` never
+listed, age measured from the newest commit, and the printed report saying that it deletes
+nothing.
+
+**Switched off.** Nothing. This workstream adds checks and documents; it removes no gate.
+
+**UNVERIFIED.** That GitHub actually ran the new branch filters — that needs a push and a
+workflow run, and neither exists yet. CODEOWNERS already names `@shekharbandhuaushdhalaya`
+for every path, so no change was made there.
+
+---
+
+## G3 — the interface, measured instead of restyled
+
+**Goal.** Answer "make the UI more modern and minimalistic" with evidence rather than a
+redesign. The question assumes the interface is behind; the measurements say it is not.
+
+**What the measurements said.** 61 conformance rules run on every pull request; one has a
+deviation, and it is baselined. Zero literal font sizes outside the type scale, zero off-scale
+spacing, radius or shadow literals, zero icon-only controls without a name, 27 files using
+skeletons rather than spinners, a ⌘K palette, focus rings on every control, dark mode and a
+density toggle, reduced motion honoured through `matchMedia` on web and `AccessibilityInfo` on
+native. The vocabulary — neutral canvas, one accent, three radii, two motion steps, no shadow
+on a card — is already the minimal one and is enforced by rules rather than habit.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `admin-crm/app/+not-found.tsx`, `admin-crm/screens/NotFoundScreen.tsx` | New. An unknown URL rendered expo-router's development page, and a static export shipped that page to production. It now renders the app's own empty state with a way home |
+| `docs/UI_STANDARDS.md` | New sections: the measured state with the command for each number, the four changes still worth making in order, and how to add a screen |
+
+**The four changes still worth making**, recorded with the files that hold them:
+
+1. Retire the 13 hand-drawn row dividers — the last baselined deviation, in nine style sheets.
+2. Replace the post-sign-in workspace spinner with a skeleton; the first-paint branded loader stays.
+3. The 404, done here.
+4. Decide whether the density toggle earns its place; nothing measures whether anyone uses it.
+
+**Switched off.** Nothing.
+
+**UNVERIFIED.** That the 404 renders correctly in a static export — that needs `npm run build`
+and a browser, and this workstream ran `typecheck`, `lint` and the 430-test client suite but
+not a visual check. The rule that caught the first attempt at this screen
+(`root-level-domain-screen`) is the reason it is a lazy wrapper like every other route.
+
+---
+
+## G4 — make the readiness checklist measurable again
+
+**Goal.** `docs/PRODUCTION_READINESS_CHECKLIST.md` is the document that says what is
+missing. Three of its open items quoted numbers from before this programme, so a reader
+could not tell what was left from what had been fixed.
+
+**What changed.** Numbers replaced with today's measurements, and the error-tracking
+blocker rewritten to say what landed and what is genuinely not code.
+
+| Item | Was | Now (2026-12-21) |
+|---|---|---|
+| Files over 600 lines | 19, largest `useMrWorkspace` 923 | 5, all type/API tables; largest `utils/api/domains/manufacturing.ts` 857. Every screen hook named before is under the line |
+| Machine-generated style keys | 284 | 69 |
+| Unbounded `Model.find(` in routes | 179 | 157, ratcheted in `queryBoundsRatchet.test.js` |
+| `AppModal` files on `ModalForm` | "40 dialog files re-assemble header and footer" | 19 of 58 use `ModalForm`; the other 39 still assemble their own |
+| Error tracking | "sink landed, choose an endpoint" | sender complete on all four paths; what remains is a webhook value and an alert, which is an owner action |
+
+**Why the error-tracking item stays open.** The application can now prove an event leaves
+the process from a 5xx, a dead job, a process hook and a crashed screen. It cannot prove
+that anybody is told, because `ERROR_TRACKING_WEBHOOK` is `sync: false` and unset. A
+checklist that closed this item would be claiming the second thing on the evidence of the
+first.
+
+**Switched off.** Nothing.
+
+**UNVERIFIED.** That the five remaining long files are worth splitting on their own terms;
+the measurement says they are long, not that the split would help. The item keeps its
+`[ ]` for that reason.

@@ -59,6 +59,9 @@ function reason(file, method, routePath) {
   if (file === 'routes/security/cspReport.js') {
     return 'browser telemetry: CSP reports carry no credentials, are rate limited, and the handler stores nothing from the request';
   }
+  if (file === 'routes/security/clientErrors.js') {
+    return 'crash telemetry: a crashed screen may have no token, so the route is unauthenticated, rate limited, capped at 16 kB, and stores nothing from the request beyond fixed, truncated fields';
+  }
   if (routePath === '/verify-gstin') {
     return 'authenticated utility: mounted behind authenticateJWT, reads no tenant data';
   }

@@ -32,6 +32,11 @@ function buildEvent(err, req) {
     method: req?.method,
     path: req?.path,
     userId: req?.user?.id || req?.user?._id,
+    // Present only on a report that came from a screen, so the event stays the same shape
+    // for the server-side errors that are the bulk of the traffic.
+    ...(req?.componentStack ? { componentStack: String(req.componentStack).slice(0, 4000) } : {}),
+    ...(req?.platform ? { platform: String(req.platform).slice(0, 40) } : {}),
+    ...(req?.appVersion ? { appVersion: String(req.appVersion).slice(0, 60) } : {}),
   };
 }
 

@@ -6,8 +6,25 @@ This runbook describes the signals currently exposed by the application. It is a
 
 | Probe | Expected response | Meaning | Suggested use |
 |---|---|---|---|
-| `GET /api/health` | HTTP 200 while the process can answer | Process liveness; includes database state, uptime, build version and request ID | Liveness probe and diagnostic dashboard |
-| `GET /api/ready` | HTTP 200 when MongoDB is connected; HTTP 503 otherwise | Whether the instance can accept application traffic | Load-balancer/orchestrator readiness probe |
+| `GET /api/health` | HTTP 200 while the process can answer | Process liveness; includes database state, uptime, `version`, `commit` and request ID | Liveness probe and diagnostic dashboard |
+| `GET /api/ready` | HTTP 200 when MongoDB is connected; HTTP 503 otherwise | Whether the instance can accept application traffic, plus the `workload` block below | Load-balancer/orchestrator readiness probe |
+
+`commit` is `RENDER_GIT_COMMIT` (or `GIT_COMMIT`) and is the only answer to "which
+build is answering?" that a person can trust; `version` is a hand-maintained
+string.
+
+When the database is connected, `/api/ready` also answers `workload`:
+
+| Field | Meaning | Suggested alert |
+|---|---|---|
+| `lastAutomationRunAt` | newest `AutomationRule.lastRunAt` | — |
+| `automationAgeMinutes` | minutes since that run | above 26 hours for the daily rules, if any rule is enabled |
+| `deadJobs` | jobs that used every attempt | any increase; the event already reached the error sink |
+| `queuedJobs` | jobs waiting | sustained growth means the worker is behind |
+
+The `workload` queries are capped at 1.5 seconds each and their failure is reported
+as `workload: { error }` without changing the 200/503 answer: the probe promises
+that the database is reachable, not that the queue is empty.
 
 The health endpoint deliberately remains HTTP 200 when MongoDB is disconnected so an orchestrator does not restart a live process solely because its dependency is temporarily unavailable. Readiness is the dependency-aware signal and must be used to keep an unready instance out of service.
 
@@ -65,6 +82,29 @@ webhook is set in the environment before trusting a quiet graph.
 
 Set `APP_VERSION` (or leave it empty and let Render's `RENDER_GIT_COMMIT` fill
 `release`) so the alert can be pinned to a build.
+
+### What reaches the sink, and from where
+
+| Source | Event | Added by |
+|---|---|---|
+| Any 5xx through the central error handler | `method` = the request's method | `src/errorMiddleware.js` |
+| A job that used every attempt | `name: "JobFailure"`, `requestId: "job:<id>"` | `services/jobQueue.js` |
+| `unhandledRejection`, `uncaughtException` | `event` names the hook | `utils/processErrorHandlers.js` |
+| A crashed screen in the app | `method: "CLIENT"`, plus `screen`, `platform`, `appVersion`, `componentStack` | `POST /api/client-errors`, sent by `admin-crm/utils/crashReporter.ts` |
+
+The screen-report route is unauthenticated by design, because a crash can happen on
+the login screen before a token exists. It is rate limited to 30 a minute per
+address, capped at 16 kB, and accepts only the seven fields in
+`clientErrorSchema`; nothing from the request is stored.
+
+### Proving the alert path end to end
+
+1. Set `ERROR_TEST_ENDPOINT=true` on one service and redeploy.
+2. Sign in as an owner, open the browser console, and run
+   `fetch('/api/system/diagnostics/test-error', { method: 'POST', headers: { Authorization: 'Bearer ' + <token> } })`.
+3. Confirm the 500, the log line, the event at the collector, and the alert.
+4. Set `ERROR_TEST_ENDPOINT=false` and redeploy. The route then answers 404, and
+   `observabilityWiring.test.js` asserts that it does.
 
 ## Startup and shutdown behavior
 
