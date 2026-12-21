@@ -31,9 +31,11 @@ router.patch('/rules/:type', authorize('decision:manage'), validate(rulePatchSch
 });
 
 // Manual run, so an owner can see what a rule would raise before turning it on.
+// `?dryRun=1` answers that question and writes nothing; without it the rule really runs.
 router.post('/rules/:type/run', authorize('decision:manage'), async (req, res) => {
   try {
-    res.json(await automationRules.runRule(req.params.type));
+    const dryRun = req.query.dryRun === '1' || req.query.dryRun === 'true';
+    res.json(await automationRules.runRule(req.params.type, { dryRun }));
   } catch (err) {
     respondWithError(res, err, req, { message: 'Unable to complete the automation request' });
   }

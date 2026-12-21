@@ -64,6 +64,24 @@ function creditControlMode(env = process.env) {
 }
 
 /**
+ * Consent enforcement, as one of three modes.
+ *
+ * - off: nothing is checked; the pre-consent behaviour.
+ * - warn: the gate decides as it would in block, records the would-be refusal, and lets the
+ *   message through. This is the default because turning it on must not stop a single
+ *   message: it produces the evidence for the decision that follows.
+ * - block: the gate's decision stands and the message is refused.
+ *
+ * An empty or misspelt value falls back to warn, never to block and never to off by
+ * accident: a typo must not silently disable a compliance control, and it must not
+ * silently start refusing messages to people who never opted out either.
+ */
+function consentEnforcementMode(env = process.env) {
+  const mode = String(env?.CONSENT_ENFORCEMENT ?? '').trim().toLowerCase();
+  return ['off', 'warn', 'block'].includes(mode) ? mode : 'warn';
+}
+
+/**
  * Multi-factor authentication for privileged roles.
  *
  * 'warn' is both the default and the fallback for an unrecognised value. A typo in a
@@ -103,6 +121,7 @@ module.exports = {
   ledgerSafety,
   readFlag,
   creditControlMode,
+  consentEnforcementMode,
   mfaEnforcement,
   mfaRequiredRoles,
   sessionIdleTimeoutMinutes,

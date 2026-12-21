@@ -111,7 +111,7 @@ router.post('/sample-otp/send', authorize('mr:visits'), idempotency, validate(mr
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
     if (!isMock) {
-      const delivery = await sendWhatsAppNotification(doctorPhone, `Your doctor sample acknowledgement OTP is ${otp}. It expires in 10 minutes.`, { purpose: 'transactional' });
+      const delivery = await sendWhatsAppNotification(doctorPhone, `Your doctor sample acknowledgement OTP is ${otp}. It expires in 10 minutes.`, { purpose: 'transactional', source: 'sample_otp' });
       if (!delivery?.success || delivery.simulated) return res.status(503).json({ error: 'Unable to deliver sample OTP through the configured provider' });
     }
 
