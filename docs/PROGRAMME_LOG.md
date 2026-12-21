@@ -2199,3 +2199,29 @@ the `$group` next step are written down in `docs/QUERY_BOUNDS.md`.
 The ratchet count does not fall from four. That is the design working: the two sites still
 compute a total, so they still need their reason; what changed is the memory they use, not
 the rows they read. Capping them would have produced a wrong balance with no error.
+## R3 — the two pilots the release documents were missing
+
+`ws/r3-pilot-docs`, cut from `origin/main`.
+
+The tree had twenty-two pilots: twelve feature areas (`n1`–`n12`) and ten wave
+retrospectives (`w1`–`w11`). It had none for the release itself, which is the one part of a
+staged go-live that cannot be rehearsed on a laptop.
+
+- `docs/pilots/r3.md` — the release rehearsal, run on staging against a restored copy of
+  production. The number is *steps that needed a phone call*; the target is zero and the
+  first run will not be zero.
+- `docs/pilots/r4.md` — the go-live weekend, in stages, so a failure at any stage leaves a
+  working system behind. The number is *days until the old register was closed*, because the
+  staged go-live is finished when the notebook is in a drawer, not when the software is
+  deployed.
+
+Both are grounded in `docs/RELEASE_AND_ROLLBACK.md` and `docs/RESTORE_DRILL.md`, and both
+follow the existing pilot shape exactly: a Status line only the owner moves, the artefact
+the pilot retires, a before/after number, tasks written as "done unaided means", and a
+confusion table that is the actual output.
+
+`docs/pilots/README.md` indexes all twenty-four so the series can be found at all — it had
+no index, and a pilot nobody can find is a file, not a process.
+
+No code changes, so no test counts move: 403 server suites, 67 client test files, 109
+documents with every link resolving.
