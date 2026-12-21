@@ -338,7 +338,9 @@ router.get('/commissions', authorize('report:view'), async (req, res) => {
     const to = req.query.to ? new Date(req.query.to) : new Date();
     // totals-ok: the ledger's total must cover every order in the period, and the
     // rate comes from per-person slab rules that a cap would silently truncate
-    const orders = await Order.find({ createdAt: { $gte: from, $lte: to }, status: { $nin: ['draft','cancelled'] }, sourcePersonId: { $ne: null } }).lean();
+    const orders = await Order.find({ createdAt: { $gte: from, $lte: to }, status: { $nin: ['draft','cancelled'] }, sourcePersonId: { $ne: null } })
+      .select('orderNo sourcePersonId sourcePersonName mrName totalAmount')
+      .lean();
     const rules = await CommissionRule.find({ active: true, validFrom: { $lte: to }, $or: [{ validUntil: null }, { validUntil: { $gte: from } }] }).lean();
     const rows = orders.map(order => {
       let rate = 0;

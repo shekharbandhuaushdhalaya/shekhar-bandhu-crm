@@ -67,4 +67,22 @@ describe('unbounded read ratchet', () => {
     expect(summarise(buckets.totals)).toBeGreaterThan(0);
     expect(buckets.totals['routes/finance/payments.js']).toBeGreaterThan(0);
   });
+
+  test('a cursor handed to eachPage is bounded, and is not counted', () => {
+    // Two sites sat in the totals bucket for months because the cursor and the call
+    // that pages it are separate statements. The count read as debt that nobody could
+    // pay, so the number stopped meaning anything.
+    const { isPaged } = require('../scripts/measure-unbounded-reads');
+    const assigned = [
+      "const movements = Payment.find({ status: 'paid' });",
+      'await eachPage(movements, page => collector.add(page));',
+    ].join('\n');
+    expect(isPaged(assigned, { index: assigned.indexOf('Payment.find(') })).toBe(true);
+
+    const inline = 'await eachPage(Payment.find({}), page => collector.add(page));';
+    expect(isPaged(inline, { index: inline.indexOf('Payment.find(') })).toBe(true);
+
+    const unread = "const movements = Payment.find({ status: 'paid' });";
+    expect(isPaged(unread, { index: unread.indexOf('Payment.find(') })).toBe(false);
+  });
 });

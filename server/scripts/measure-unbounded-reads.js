@@ -42,6 +42,17 @@ function isTotalsHandler(handler) {
   return /\.reduce\(|\.forEach\(|for \(const [\w$]+ of /.test(handler);
 }
 
+// `eachPage(cursor, onPage)` reads a keyset page at a time, so a cursor handed to it is bounded
+// even though its own statement has no `.limit()`. The statement and the call are separate, so
+// the link is the variable name the cursor was assigned to.
+function isPaged(text, match) {
+  const before = text.slice(Math.max(0, match.index - 160), match.index);
+  if (/eachPage\(\s*(?:await\s+)?$/.test(before)) return true;
+  const assigned = before.match(/(?:const|let|var)\s+([A-Za-z0-9_$]+)\s*=\s*(?:await\s+)?$/);
+  if (!assigned) return false;
+  return new RegExp(`eachPage\\(\\s*${assigned[1]}\\b`).test(text);
+}
+
 function handlerBounds(text) {
   const bounds = [];
   const re = /router\.(get|post|put|patch|delete)\(/g;
@@ -70,7 +81,7 @@ function measure() {
         // A marker on the line above covers chains broken across several lines.
         const lineStart = text.lastIndexOf('\n', match.index);
         const previousLine = text.slice(text.lastIndexOf('\n', lineStart - 1) + 1, lineStart);
-        if (isBounded(statement) || isBounded(previousLine)) continue;
+        if (isBounded(statement) || isBounded(previousLine) || isPaged(text, match)) continue;
         count += 1;
         const handlerStart = bounds.filter(index => index < match.index).pop() ?? 0;
         const handlerEnd = bounds.find(index => index > match.index) ?? text.length;
@@ -122,4 +133,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { measure, summarise, HOT_COLLECTIONS };
+module.exports = { measure, summarise, isPaged, HOT_COLLECTIONS };
