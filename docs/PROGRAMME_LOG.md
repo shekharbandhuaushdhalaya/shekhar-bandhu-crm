@@ -1698,3 +1698,41 @@ workstreams plan against reality:
 superseded documents do not count against the living set, and the pilots are one file per
 workstream by design (23 today). Counting them would make the cap and the pilot
 requirement contradict each other.
+
+## R5 — the finance section said the ledger was missing, and the ledger was there
+
+`ws/r5-finance-truth`, cut from `origin/main`.
+
+`docs/OPERATION_COVERAGE.md` M10 said "the GL, cost centres, budgets, fixed assets, vendor
+TDS, 2B reconciliation and statements are absent. This is the largest single gap in the
+system." The first, third-from-last and last of those are wrong:
+
+- four ledger models (`LedgerAccount`, `JournalEntry`, `LedgerEntry`, `LedgerPeriod`) and
+  four posting services put every document into double-entry;
+- `server/routes/accounting/index.js` serves trial balance, P&L and balance sheet, with
+  journal reversal, period lock, close and reopen, and opening balances;
+- `services/cogsService.js` and `/api/accounting/cogs/*` do batch and product costing.
+
+The error ran in the safe direction — the document understated the system — but it is the
+same class of error the roadmap calls out, and it is the one an accountant reads before
+deciding whether they can close a month in the system rather than in Tally.
+
+The root cause is structural: an `exists` claim can be checked (the cited file is there or
+it is not) and an `absent` claim cannot, so nobody ever checked the absences and one of them
+rotted.
+
+- M10 rewritten as an **Exists** list with cited paths and an **Absent** list that says what
+  the boundary actually is: cost centres, budgets, fixed assets, cash book and petty cash,
+  vendor TDS, GSTR-2B, multi-bank and PDC, cheque printing, cash flow statement, auditor
+  pack, and payment execution (the payment run is a decision rule, not a bank instruction).
+- `scripts/check-coverage-claims.js` holds those claims as data. An `exists` claim fails when
+  its evidence disappears; an `absent` claim fails when a file matching it appears; the
+  status word in the document must match the table.
+- Four tests in `docConsistency.test.cjs`, including the regression itself: `Budget.js`
+  appearing under a claim of absence.
+
+Mutation check, on the real tree: `touch server/models/Budget.js` makes the script exit 1
+with `M10: budgets — claimed to be absent, but server/models/Budget.js exists`.
+
+Gates: client 432 tests pass, 12 in docConsistency (4 new); 106 documents, every link
+resolves; README counts current.

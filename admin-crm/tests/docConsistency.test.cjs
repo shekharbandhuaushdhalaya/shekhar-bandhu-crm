@@ -74,3 +74,35 @@ test('a broken markdown link is caught', () => {
     fs.unlinkSync(fixture);
   }
 });
+
+test('an absence claim fails the moment the thing appears', () => {
+  const { check, matches } = require('../../scripts/check-coverage-claims.js');
+  const claims = [{ module: 'M10', absent: [{ claim: 'budgets', patterns: ['server/models/*Budget*'] }] }];
+  const before = check(claims, { files: ['server/models/Invoice.js'] });
+  assert.deepEqual(before, []);
+  const after = check(claims, { files: ['server/models/Invoice.js', 'server/models/Budget.js'] });
+  assert.equal(after.length, 1);
+  assert.match(after[0].reason, /claimed to be absent, but server\/models\/Budget\.js exists/);
+  assert.equal(matches('server/routes/**/*budget*', 'server/routes/finance/budgets.js'), true);
+  assert.equal(matches('server/routes/**/*budget*', 'server/routes/finance/payments.js'), false);
+});
+
+test('an existence claim fails when the cited file goes', () => {
+  const { check } = require('../../scripts/check-coverage-claims.js');
+  const claims = [{ module: 'M10', exists: ['server/models/LedgerAccount.js'] }];
+  assert.deepEqual(check(claims, { files: [] }), []);
+  const problems = check([{ module: 'M10', exists: ['server/models/NoSuchLedger.js'] }], { files: [] });
+  assert.equal(problems[0].reason, 'claimed to exist, is missing');
+});
+
+test('the documented module status matches the claims table', () => {
+  const { checkStatus } = require('../../scripts/check-coverage-claims.js');
+  const fs2 = fs.readFileSync(path.join(ROOT, 'docs', 'OPERATION_COVERAGE.md'), 'utf8');
+  assert.deepEqual(checkStatus(fs2), []);
+  assert.equal(checkStatus('# x\n\n### M10 Finance — absent\n', [{ module: 'M10', status: 'partial' }]).length, 1);
+});
+
+test('every coverage claim holds against the tree', () => {
+  const { check } = require('../../scripts/check-coverage-claims.js');
+  assert.deepEqual(check(), []);
+});
