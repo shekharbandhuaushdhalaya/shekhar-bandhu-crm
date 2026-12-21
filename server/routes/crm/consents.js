@@ -4,6 +4,7 @@ const { validate } = require('../../middleware/validate');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const consentService = require('../../services/consentService');
+const consentImportService = require('../../services/consentImportService');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
 const { logAction } = require('../../utils/auditLogger');
@@ -20,6 +21,16 @@ const updateSchema = z.object({
   value => value.marketingStatus !== undefined || value.serviceStatus !== undefined,
   { message: 'marketingStatus or serviceStatus is required' }
 );
+
+const IMPORT_MAX_ROWS = 2000;
+const IMPORT_MAX_BYTES = 1024 * 1024;
+
+const importSchema = z.object({
+  rows: z.array(z.record(z.string(), z.string().max(300))).min(1).max(IMPORT_MAX_ROWS),
+  // Absent means dry run. The dangerous default would be the one that writes.
+  dryRun: z.boolean().optional(),
+  source: z.string().trim().min(1).max(40).optional(),
+}).strict();
 
 const router = express.Router();
 
@@ -59,6 +70,47 @@ router.get('/shadow-report', authorize('consent:manage'), async (req, res) => {
     res.json(report);
   } catch (err) {
     respondWithError(res, err, req, { message: 'Unable to build the consent shadow report' });
+  }
+});
+
+// POST /api/consents/import — turn consent the firm already holds evidence of into records.
+//
+// Dry run unless the body says `"dryRun": false`, and the summary is the answer: how many
+// rows would be granted, withdrawn, unchanged or skipped, and why each skip happened. The
+// service refuses to manufacture evidence; this route refuses to accept more than one
+// screenful of it at a time.
+router.post('/import', authorize('consent:manage'), idempotency, (req, res, next) => {
+  const declared = Number(req.headers['content-length'] || 0);
+  if (declared > IMPORT_MAX_BYTES) {
+    return res.status(413).json({
+      error: `The import body is limited to ${IMPORT_MAX_BYTES} bytes`,
+      code: 'CONSENT_IMPORT_TOO_LARGE',
+    });
+  }
+  return next();
+}, validate(importSchema), async (req, res) => {
+  try {
+    const summary = await consentImportService.importConsents(req.body.rows, {
+      dryRun: req.body.dryRun !== false,
+      source: req.body.source || 'api-import',
+      req,
+    });
+    await logAction({
+      action: summary.dryRun ? 'CONSENT_IMPORT_DRY_RUN' : 'CONSENT_IMPORT_APPLIED',
+      description: `${summary.read} rows, ${summary.granted} granted, ${summary.withdrawn} withdrawn, ${summary.skipped.length} skipped`,
+      details: {
+        dryRun: summary.dryRun,
+        read: summary.read,
+        granted: summary.granted,
+        withdrawn: summary.withdrawn,
+        unchanged: summary.unchanged,
+        skipped: summary.skipped.length,
+      },
+      req,
+    });
+    res.json(summary);
+  } catch (err) {
+    respondWithError(res, err, req, { message: 'Unable to import the consent rows' });
   }
 });
 

@@ -2,6 +2,8 @@ const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 const Consent = require('../models/Consent');
+const Doctor = require('../models/Doctor');
+const AuditLog = require('../models/AuditLog');
 const { parseCsv, importConsents, decide } = require('../services/consentImportService');
 const { runWithTenant } = require('../utils/tenantContext');
 
@@ -20,9 +22,23 @@ afterAll(async () => {
   if (mongoServer) await mongoServer.stop();
 });
 
-beforeEach(() => Consent.deleteMany({}));
+// A grant is only meaningful for a doctor the firm actually has, so the fixture creates
+// real ones. The pool is finite on purpose: when it runs out, doctorId() hands back an id
+// nobody owns, which is exactly the row the unknown-doctor check exists to refuse.
+let doctorPool = [];
 
-const doctorId = () => new mongoose.Types.ObjectId().toString();
+beforeEach(async () => {
+  await Consent.deleteMany({});
+  await Doctor.deleteMany({});
+  await AuditLog.deleteMany({});
+  doctorPool = [];
+  for (let i = 0; i < 40; i += 1) {
+    const doctor = await inFirm(() => Doctor.create({ name: `Dr Fixture ${i}` }));
+    doctorPool.push(String(doctor._id));
+  }
+});
+
+const doctorId = () => doctorPool.pop() || new mongoose.Types.ObjectId().toString();
 const row = (overrides = {}) => ({
   partyType: 'Doctor',
   partyId: doctorId(),
@@ -85,6 +101,19 @@ describe('what counts as evidence', () => {
     expect(decide(row({ status: 'withdrawn', wordingVersion: '', evidence: '' }))).toEqual({ action: 'withdraw' });
   });
 
+  test('a consent date in the future is not evidence', () => {
+    const decision = decide(row({ consentedOn: '2099-01-01' }));
+    expect(decision).toMatchObject({ action: 'skip', reason: 'consentedOn is in the future' });
+  });
+
+  test('a consent date that is not a date is skipped', () => {
+    expect(decide(row({ consentedOn: 'sometime in April' })).reason).toContain('not a date');
+  });
+
+  test('a consent date in the past is accepted', () => {
+    expect(decide(row({ consentedOn: '2026-04-12' })).action).toBe('grant');
+  });
+
   test('an unknown party type or channel is skipped', () => {
     expect(decide(row({ partyType: 'Vendor' })).reason).toBe('unknown party type');
     expect(decide(row({ channel: 'fax' })).reason).toBe('unknown channel');
@@ -134,6 +163,33 @@ describe('importing', () => {
     const stored = await inFirm(() => Consent.findOne({ partyId: target.partyId }).lean());
     expect(stored.marketingStatus).toBe('withdrawn');
     expect(stored.serviceStatus).toBe('withdrawn');
+  });
+
+  test('a row for a doctor the firm does not have is skipped, not written', async () => {
+    const stranger = { ...row(), partyId: new mongoose.Types.ObjectId().toString() };
+    const summary = await inFirm(() => importConsents([stranger], { dryRun: false }));
+    expect(summary.granted).toBe(0);
+    expect(summary.skipped[0].reason).toBe('unknown doctor');
+    expect(await Consent.countDocuments({})).toBe(0);
+  });
+
+  test('each applied row leaves its own audit entry, naming the evidence', async () => {
+    const rows = [row(), row(), row({ status: 'withdrawn', wordingVersion: '', evidence: '' })];
+    await inFirm(() => importConsents(rows, { dryRun: false, source: 'paper-register' }));
+
+    const entries = await AuditLog.find({}).lean();
+    expect(entries).toHaveLength(3);
+    const grants = entries.filter((entry) => entry.action === 'CONSENT_IMPORTED_GRANT');
+    const withdrawals = entries.filter((entry) => entry.action === 'CONSENT_IMPORTED_WITHDRAWAL');
+    expect(grants).toHaveLength(2);
+    expect(withdrawals).toHaveLength(1);
+    expect(grants[0].details.evidence).toBe('form-2026-0412');
+    expect(grants[0].details.source).toBe('paper-register');
+  });
+
+  test('a dry run writes no audit entry', async () => {
+    await inFirm(() => importConsents([row()], { dryRun: true }));
+    expect(await AuditLog.countDocuments({})).toBe(0);
   });
 
   test('a mixed file reports each skip with its line number', async () => {

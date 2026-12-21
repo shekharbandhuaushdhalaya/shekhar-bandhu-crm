@@ -1,5 +1,7 @@
 const Consent = require('../models/Consent');
+const Doctor = require('../models/Doctor');
 const consentService = require('./consentService');
+const { logAction } = require('../utils/auditLogger');
 
 /**
  * Turning the consent the firm already holds evidence of into records the gate can read.
@@ -61,7 +63,7 @@ function parseCsv(text) {
   return body.map((values) => Object.fromEntries(keys.map((key, index) => [key, (values[index] ?? '').trim()])));
 }
 
-function decide(row) {
+function decide(row, { now = new Date() } = {}) {
   const status = String(row.status ?? '').trim().toLowerCase();
   const channel = String(row.channel ?? '').trim().toLowerCase();
   const partyType = String(row.partyType ?? '').trim();
@@ -71,6 +73,15 @@ function decide(row) {
   if (!CHANNELS.has(channel)) return { action: 'skip', reason: 'unknown channel' };
   if (NOT_A_DECISION.has(status)) return { action: 'skip', reason: `not a decision: "${status}"` };
   if (!STATUSES.has(status)) return { action: 'skip', reason: `unrecognised status: "${status}"` };
+
+  // A consent date in the future is a typo or a copied template, and either way it is not
+  // evidence: nobody agreed next month.
+  const consentedOn = String(row.consentedOn ?? '').trim();
+  if (consentedOn) {
+    const when = new Date(consentedOn);
+    if (Number.isNaN(when.getTime())) return { action: 'skip', reason: `consentedOn is not a date: "${consentedOn}"` };
+    if (when.getTime() > new Date(now).getTime()) return { action: 'skip', reason: 'consentedOn is in the future' };
+  }
 
   if (status === 'withdrawn') return { action: 'withdraw' };
 
@@ -84,7 +95,7 @@ function decide(row) {
  * Apply the rows. `dryRun` (the default at the CLI) decides everything and writes nothing, so
  * the summary is what the operator reads before committing.
  */
-async function importConsents(rows, { dryRun = true, source = 'import' } = {}) {
+async function importConsents(rows, { dryRun = true, source = 'import', req = null, now = new Date() } = {}) {
   const summary = {
     dryRun,
     read: rows.length,
@@ -95,10 +106,20 @@ async function importConsents(rows, { dryRun = true, source = 'import' } = {}) {
   };
 
   for (const [index, row] of rows.entries()) {
-    const decision = decide(row);
+    const decision = decide(row, { now });
     if (decision.action === 'skip') {
       summary.skipped.push({ line: index + 2, partyId: row.partyId || null, reason: decision.reason });
       continue;
+    }
+
+    // A consent record for a doctor the firm does not have is a record nothing can ever read:
+    // the gate looks the party up by id, so a stray id is a row that would only look applied.
+    if (row.partyType === 'Doctor') {
+      const doctor = await Doctor.exists({ _id: row.partyId });
+      if (!doctor) {
+        summary.skipped.push({ line: index + 2, partyId: row.partyId, reason: 'unknown doctor' });
+        continue;
+      }
     }
 
     const existing = await Consent.findOne({
@@ -121,6 +142,7 @@ async function importConsents(rows, { dryRun = true, source = 'import' } = {}) {
           serviceStatus: 'withdrawn',
           source: `${source}:withdrawal`,
         });
+        await auditApplied({ row, decision, source, req });
       }
       summary.withdrawn += 1;
       continue;
@@ -145,11 +167,28 @@ async function importConsents(rows, { dryRun = true, source = 'import' } = {}) {
         wordingVersion: decision.wordingVersion,
         source: `${source}:${decision.evidence}`.slice(0, 200),
       });
+      await auditApplied({ row, decision, source, req });
     }
     summary.granted += 1;
   }
 
   return summary;
+}
+
+/** One audit entry per row the import actually wrote, naming the evidence it relied on. */
+function auditApplied({ row, decision, source, req }) {
+  return logAction({
+    action: decision.action === 'withdraw' ? 'CONSENT_IMPORTED_WITHDRAWAL' : 'CONSENT_IMPORTED_GRANT',
+    description: `${row.partyType} ${row.partyId} on ${String(row.channel).trim().toLowerCase()}`,
+    details: {
+      channel: String(row.channel).trim().toLowerCase(),
+      wordingVersion: decision.wordingVersion || null,
+      evidence: decision.evidence || null,
+      consentedOn: row.consentedOn || null,
+      source,
+    },
+    req,
+  });
 }
 
 module.exports = { parseCsv, importConsents, decide };

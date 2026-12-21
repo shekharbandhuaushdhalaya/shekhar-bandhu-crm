@@ -7,6 +7,7 @@ const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
 const { logAction } = require('../../utils/auditLogger');
+const licenceRenewal = require('../../services/rules/licenceRenewal');
 
 const WARNING_WINDOW_DAYS = 60;
 
@@ -118,10 +119,15 @@ router.patch('/:id', authorize('manufacturing:create'), idempotency, validate(dr
     await licence.save();
 
     const renewed = Boolean(body.expiryDate) && new Date(body.expiryDate).getTime() !== new Date(before.expiryDate).getTime();
+    // A renewal closes the reminders that were chasing the old date. Leaving them open means
+    // somebody works a task for a licence that is already renewed.
+    const closedTasks = renewed
+      ? await licenceRenewal.closeOpenTasks({ licenceId: licence._id, reason: `renewed to ${new Date(licence.expiryDate).toISOString().slice(0, 10)}` })
+      : 0;
     await logAction({
       action: renewed ? 'DRUG_LICENCE_RENEWED' : 'DRUG_LICENCE_UPDATED',
       description: `${licence.licenseNo} — ${licence.title}`,
-      details: { before, after: { expiryDate: licence.expiryDate, status: licence.status } },
+      details: { before, after: { expiryDate: licence.expiryDate, status: licence.status }, closedTasks },
       req,
     });
 

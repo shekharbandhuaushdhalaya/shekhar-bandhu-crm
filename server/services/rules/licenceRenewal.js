@@ -5,11 +5,11 @@ const Task = require('../../models/Task');
 const SUBJECT_TYPE = 'drug_licence';
 const MAX_LICENCES_PER_RUN = 200;
 
-// A licence is worth chasing at three distances: two months out (start the paperwork), one
-// month out (the paperwork should be moving), one week out (it is late if it is not filed).
+// A licence is worth chasing at three distances: three months out (start the paperwork), two
+// months out (the paperwork should be moving), one month out (it is late if it is not filed).
 // Overdue is its own window: 0, raised once, never closed by a later run.
 const DEFAULTS = {
-  windows: [60, 30, 7],
+  windows: [90, 60, 30],
   urgentDays: 7,
 };
 
@@ -61,7 +61,7 @@ function describe(daysLeft, window) {
  *
  * Idempotent by (licence, window): the daily pass looks for a task carrying both, so a second
  * run the same day, or the next, raises nothing. A new window is a new task even when the
- * earlier one is still open, because the point of the 7-day reminder is that the 30-day one
+ * earlier one is still open, because the point of the 30-day reminder is that the 60-day one
  * was not enough.
  *
  * An expired licence gets one task, ever, and that task stays open until somebody renews the
@@ -137,6 +137,27 @@ async function run({ rule, now = new Date(), dryRun = false }) {
   return summary;
 }
 
+/**
+ * Closes every open reminder for a licence, because a renewed licence has nothing left to
+ * chase. Called when the expiry date moves forward.
+ *
+ * The task keeps its history and gains a line saying why it closed, so a reader of the task
+ * later can tell "somebody renewed it" from "somebody ticked it off". Each task is saved
+ * rather than bulk-updated so the model's own completion rule runs.
+ */
+async function closeOpenTasks({ licenceId, reason = 'licence renewed', now = new Date() }) {
+  // A licence has at most one task per window, so the cap is a guard against a bad row, not
+  // a page size.
+  const open = await Task.find({ subjectType: SUBJECT_TYPE, subjectId: licenceId, completed: false }).limit(50);
+  for (const task of open) {
+    task.status = 'completed';
+    task.completedAt = now;
+    task.desc = `${task.desc ? `${task.desc} ` : ''}Closed: ${reason}.`.slice(0, 5000);
+    await task.save();
+  }
+  return open.length;
+}
+
 module.exports = {
   SUBJECT_TYPE,
   DEFAULTS,
@@ -144,5 +165,6 @@ module.exports = {
   configFields,
   configOf,
   windowFor,
+  closeOpenTasks,
   run,
 };

@@ -1318,6 +1318,20 @@
         "x-permission": "consent:manage"
       }
     },
+    "/consents/import": {
+      "post": {
+        "tags": [
+          "consents"
+        ],
+        "summary": "screenful of it at a time.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "consent:manage"
+      }
+    },
     "/consents/shadow-report": {
       "get": {
         "tags": [

@@ -56,8 +56,8 @@ describe('the windows', () => {
     expect(licenceRenewal.windowFor(daysLeft, [60, 30, 7])).toBe(expected);
   });
 
-  test('the default windows are 60, 30 and 7 days', () => {
-    expect(licenceRenewal.DEFAULTS.windows).toEqual([60, 30, 7]);
+  test('the default windows are 90, 60 and 30 days', () => {
+    expect(licenceRenewal.DEFAULTS.windows).toEqual([90, 60, 30]);
   });
 
   test('a firm can narrow the windows, and they are normalised', () => {
@@ -88,11 +88,11 @@ describe('raising', () => {
     expect(await Task.countDocuments({})).toBe(0);
   });
 
-  test('the 7-day window is urgent', async () => {
+  test('a licence inside the urgent days is high priority even in the 30-day window', async () => {
     await makeLicence({ expiryDate: daysFromNow(5) });
     await run();
     const task = await Task.findOne({ subjectType: 'drug_licence' });
-    expect(task.subjectWindow).toBe(7);
+    expect(task.subjectWindow).toBe(30);
     expect(task.priority).toBe('high');
   });
 });
@@ -155,6 +155,52 @@ describe('idempotency', () => {
     expect(second.raised).toBe(1);
     expect(third.raised).toBe(0);
     expect(await Task.countDocuments({ subjectId: licence._id })).toBe(2);
+  });
+});
+
+describe('renewing', () => {
+  test('closes every open reminder for the licence and says why', async () => {
+    const licence = await makeLicence({ expiryDate: daysFromNow(20) });
+    await run();
+    // A second window is open too, so the close has more than one task to work on.
+    await inFirm(() => Task.create({
+      title: 'Chase the renewal',
+      dueDate: licence.expiryDate,
+      subjectType: 'drug_licence',
+      subjectId: licence._id,
+      subjectWindow: 60,
+      sourceRule: 'licence_renewal',
+    }));
+
+    const closed = await inFirm(() => licenceRenewal.closeOpenTasks({ licenceId: licence._id }));
+
+    expect(closed).toBe(2);
+    const tasks = await Task.find({ subjectId: licence._id });
+    expect(tasks.every((task) => task.completed === true && task.status === 'completed')).toBe(true);
+    expect(tasks[0].completedAt).toBeInstanceOf(Date);
+    expect(tasks[0].desc).toContain('Closed: licence renewed');
+  });
+
+  test('leaves a task that was already completed alone', async () => {
+    const licence = await makeLicence({ expiryDate: daysFromNow(20) });
+    await run();
+    const task = await Task.findOne({ subjectId: licence._id });
+    task.status = 'completed';
+    await task.save();
+    const before = (await Task.findById(task._id)).completedAt;
+
+    const closed = await inFirm(() => licenceRenewal.closeOpenTasks({ licenceId: licence._id }));
+
+    expect(closed).toBe(0);
+    expect((await Task.findById(task._id)).completedAt).toEqual(before);
+  });
+
+  test('a renewed licence raises nothing on the next pass', async () => {
+    const licence = await makeLicence({ expiryDate: daysFromNow(20) });
+    await run();
+    await inFirm(() => licenceRenewal.closeOpenTasks({ licenceId: licence._id }));
+    const later = await inFirm(() => licenceRenewal.run({ rule: {}, now: NOW }));
+    expect(later.raised).toBe(0);
   });
 });
 
