@@ -229,21 +229,49 @@ monthly incentive is calculated, approved, paid and visible in the ledger.
 
 ### M10 Finance and controlling — partial
 
-- **Double-entry general ledger** with auto-posting from every document
-- Chart of accounts, cost centres, budgets, budget-versus-actual
-- AR and AP ageing, dunning, payment runs
-- Bank reconciliation, multi-bank, PDC, cheque printing
-- Fixed assets, depreciation, disposal
-- GST returns with **GSTR-2B reconciliation**, TDS/TCS on both sides, statutory calendar
-- Batch and product costing, overhead absorption, variance analysis
-- Cash book, petty cash, loans and interest
-- Financial statements: trial balance, P&L, balance sheet, cash flow
-- Auditor pack: ledger extract, audit-trail export, confirmations
+**Exists**
 
-Status: party subledgers, ageing, payments, gateway, bank reconciliation, GST filing, sales
-TCS summary, expenses and financial reports exist. The GL, cost centres, budgets, fixed
-assets, vendor TDS, 2B reconciliation and statements are absent. This is the largest single
-gap in the system.
+- **Double-entry general ledger** — `server/models/LedgerAccount.js`, `JournalEntry.js`,
+  `LedgerEntry.js`, `LedgerPeriod.js`, posted to by `server/services/ledgerService.js` and the
+  four posting services (`documentPostingService`, `invoicePostingService`,
+  `paymentPostingService`, `productionPostingService`).
+- **Journal entries with reversal, period lock, close and reopen** — `server/routes/accounting/index.js`.
+- **Financial statements** — trial balance, profit and loss, balance sheet, from the same router.
+- **Batch and product costing, COGS** — `server/services/cogsService.js`,
+  `/api/accounting/cogs/*` and `/api/accounting/production/*`, with a shadow report.
+- **Chart of accounts and opening balances** — `/api/accounting/accounts`,
+  `/api/accounting/opening-balances`.
+- **Party subledgers and receivables ageing** — `/api/payments/ageing`,
+  `/api/payments/receivables/ageing`.
+- **Payments, gateway and bank reconciliation** — `server/models/Payment.js`,
+  `server/models/BankStatement.js`, `server/routes/finance/bankReconciliations.js`,
+  `server/routes/finance/paymentGateway.js`.
+- **GST filing** — `server/models/GstFiling.js`, `server/routes/finance/gstReturns.js`.
+- **TDS/TCS summary, sales side** — `/api/finance/tds-tcs-summary`.
+- **Expenses** — `server/models/GeneralExpense.js`, `server/routes/finance/generalExpenses.js`.
+- **Dunning** — `server/services/rules/dunning.js`, as an automation rule.
+- **Payment run decisions** — `server/services/rules/paymentRun.js`, one decision per vendor.
+  This is advice, not execution: no bank file is produced and no payment is released.
+- **Audit trail read** — `server/models/AuditLog.js`, `server/routes/system/system.js`.
+
+**Absent**
+
+- Cost centres, budgets and budget-versus-actual. `Campaign.budget` is marketing spend, not
+  an accounting budget.
+- Fixed assets, depreciation and disposal.
+- Cash book, petty cash, loans and interest.
+- Vendor TDS. Only the sales-side TCS summary exists.
+- GSTR-2B reconciliation and the statutory filing calendar.
+- Multi-bank and PDC registers, cheque printing.
+- Cash flow statement. Trial balance, P&L and balance sheet exist; the third statement does not.
+- Auditor pack: ledger extract, audit-trail export, confirmations.
+- Payment execution. A payment run produces decisions; nothing writes a bank instruction.
+
+Status: the general ledger, the three primary statements, costing and the statutory filings
+exist. What is missing is the controlling layer around them — cost centres, budgets, fixed
+assets, vendor TDS, 2B reconciliation, cash flow and payment execution — and the auditor
+pack. `scripts/check-coverage-claims.js` holds these claims as data and fails when one of
+them stops being true in either direction.
 
 Done means: the accountant closes a month in the system, not in Tally, and every figure in
 the P&L drills down to a document.
