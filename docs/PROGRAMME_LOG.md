@@ -2225,3 +2225,31 @@ no index, and a pilot nobody can find is a file, not a process.
 
 No code changes, so no test counts move: 403 server suites, 67 client test files, 109
 documents with every link resolving.
+## R4 — the pilot kit: a sitting that produces fixes
+
+`ws/r4-pilot-kit`, cut from `origin/main`.
+
+R3 added the two release pilots. A pilot is only worth the sitting if the confusion table
+comes back answered, and the tree had nothing that made that happen: no sheet to write on,
+no place to sign, and no way to tell a finished pilot from one whose table was left
+half-filled.
+
+- `docs/pilots/OBSERVATION_SHEET.md` — one sheet per person per sitting. The rules that
+  matter are the ones a watcher breaks under pressure: do not help, write the words they
+  used rather than your summary, and count the phone calls. It carries a good row and a bad
+  row side by side, because "improve UX" is what a table looks like when it is being
+  filled in to look finished.
+- `docs/pilots/SIGN_OFF.md` — the record: who ran it, who sat with it, the number before and
+  after, how many rows carry a decision, and the name of the person accepting it.
+  `needs-changes` is documented as the normal first answer.
+- `scripts/pilot-observations.js` — reads the confusion table out of every pilot.
+  `--check` fails when a pilot is marked `accepted` while a row still has an empty third
+  cell. That is the half of the rule a script can see; the other half — whether "stays
+  because the accountant prefers the paper slip" is a reason or an excuse — belongs in the
+  sign-off, above the name.
+
+`docs/pilots/OBSERVATION_SHEET.md` is also the file the CSP runbook tells the pilot to
+attach to, so that reference now resolves to something.
+
+Gates: client `node --test tests/docConsistency.test.cjs` 13 pass (5 new); 108 documents,
+every link resolves; README counts current.
