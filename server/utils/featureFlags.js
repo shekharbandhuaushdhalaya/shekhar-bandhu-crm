@@ -82,6 +82,19 @@ function consentEnforcementMode(env = process.env) {
 }
 
 /**
+ * Client crash reporting: the app posts a crashed screen to /api/client-errors and the
+ * server forwards it to the error sink.
+ *
+ * On unless the value is exactly "false". Reporting is what makes a blank screen in the
+ * field diagnosable, so the default keeps it on, and a misspelt value ("FALSE", "no", a
+ * stray space) keeps it on too rather than silently stopping the only signal a crash
+ * produces. Turn it off only with the exact word.
+ */
+function clientErrorReportingEnabled(env = process.env) {
+  return String(env?.CLIENT_ERROR_REPORTING ?? '') !== 'false';
+}
+
+/**
  * Multi-factor authentication for privileged roles.
  *
  * 'warn' is both the default and the fallback for an unrecognised value. A typo in a
@@ -116,6 +129,7 @@ function sessionIdleTimeoutMinutes(env = process.env) {
 
 module.exports = {
   LEDGER_FLAGS,
+  clientErrorReportingEnabled,
   cogsEnabled,
   productionPostingEnabled,
   ledgerSafety,

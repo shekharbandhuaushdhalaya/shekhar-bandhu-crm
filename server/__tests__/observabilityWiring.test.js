@@ -54,6 +54,7 @@ afterAll(async () => {
 beforeEach(() => {
   received.length = 0;
   delete process.env.ERROR_TEST_ENDPOINT;
+  delete process.env.CLIENT_ERROR_REPORTING;
 });
 
 describe('a 5xx reaches the error sink', () => {
@@ -94,25 +95,49 @@ describe('the deliberate error endpoint', () => {
     app.use(centralErrorHandler);
   });
 
-  test('is invisible unless the flag is exactly true', async () => {
-    const res = await request(app).post('/api/system/diagnostics/test-error');
+  const confirm = { confirm: 'raise-a-500' };
+
+  test('is invisible unless the flag is exactly true, even with the right body', async () => {
+    const res = await request(app).post('/api/system/diagnostics/test-error').send(confirm);
     expect(res.status).toBe(404);
     expect(received).toHaveLength(0);
   });
 
   test('when switched on, throws through the central handler and lands in the sink', async () => {
     process.env.ERROR_TEST_ENDPOINT = 'true';
-    const res = await request(app).post('/api/system/diagnostics/test-error');
+    const res = await request(app).post('/api/system/diagnostics/test-error').send(confirm);
     expect(res.status).toBe(500);
     expect(res.body.requestId).toBeTruthy();
     await settle(1);
     expect(received[0].message).toContain('Deliberate error');
   });
 
+  test('when switched on but the body does not ask for it, answers 400 and sends nothing', async () => {
+    process.env.ERROR_TEST_ENDPOINT = 'true';
+    const res = await request(app).post('/api/system/diagnostics/test-error').send({ confirm: 'raise-a-400' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('raise-a-500');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(received).toHaveLength(0);
+  });
+
+  test('answers 400 when there is no body at all', async () => {
+    process.env.ERROR_TEST_ENDPOINT = 'true';
+    const res = await request(app).post('/api/system/diagnostics/test-error');
+    expect(res.status).toBe(400);
+    expect(received).toHaveLength(0);
+  });
+
   test('any other spelling of the flag leaves it off', async () => {
     process.env.ERROR_TEST_ENDPOINT = '1';
-    const res = await request(app).post('/api/system/diagnostics/test-error');
+    const res = await request(app).post('/api/system/diagnostics/test-error').send(confirm);
     expect(res.status).toBe(404);
+  });
+
+  test('the flag off and a wrong body together still answer 404, not 400', async () => {
+    const res = await request(app).post('/api/system/diagnostics/test-error').send({ confirm: 'no' });
+    expect(res.status).toBe(404);
+    expect(received).toHaveLength(0);
   });
 });
 
@@ -164,6 +189,42 @@ describe('crash reports from a screen', () => {
   test('refuses a body over the 16 kB ceiling', async () => {
     const res = await request(app).post('/api/client-errors').send({ message: 'boom', stack: 'a'.repeat(20000) });
     expect(res.status).toBe(413);
+  });
+
+  test('still answers 204 but sends nothing when CLIENT_ERROR_REPORTING is exactly false', async () => {
+    process.env.CLIENT_ERROR_REPORTING = 'false';
+    const res = await request(app).post('/api/client-errors').send({ message: 'boom', screen: '/doctors' });
+    expect(res.status).toBe(204);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(received).toHaveLength(0);
+  });
+
+  test('keeps reporting when the value is misspelt', async () => {
+    process.env.CLIENT_ERROR_REPORTING = 'FALSE';
+    const res = await request(app).post('/api/client-errors').send({ message: 'boom', screen: '/doctors' });
+    expect(res.status).toBe(204);
+    await settle(1);
+    expect(received[0]).toMatchObject({ message: 'boom', path: '/doctors' });
+  });
+
+  test('keeps validating the body while reporting is off', async () => {
+    process.env.CLIENT_ERROR_REPORTING = 'false';
+    const res = await request(app).post('/api/client-errors').send({ message: '' });
+    expect(res.status).toBe(400);
+    expect(received).toHaveLength(0);
+  });
+});
+
+describe('the client error reporting flag', () => {
+  const { clientErrorReportingEnabled } = require('../utils/featureFlags');
+
+  test('is on unless the value is exactly false', () => {
+    expect(clientErrorReportingEnabled({ CLIENT_ERROR_REPORTING: 'true' })).toBe(true);
+    expect(clientErrorReportingEnabled({ CLIENT_ERROR_REPORTING: 'false' })).toBe(false);
+    expect(clientErrorReportingEnabled({ CLIENT_ERROR_REPORTING: '' })).toBe(true);
+    expect(clientErrorReportingEnabled({ CLIENT_ERROR_REPORTING: 'FALSE ' })).toBe(true);
+    expect(clientErrorReportingEnabled({ CLIENT_ERROR_REPORTING: 'garbage' })).toBe(true);
+    expect(clientErrorReportingEnabled({})).toBe(true);
   });
 });
 

@@ -84,6 +84,10 @@ services:
       # off again. See docs/operations-health-monitoring-runbook.md.
       - key: ERROR_TEST_ENDPOINT
         value: "false"
+      # Client crash reports. On unless exactly "false": this route is the only signal a
+      # blank screen in the field produces, so a typo must not silence it.
+      - key: CLIENT_ERROR_REPORTING
+        value: "true"
       # Optional release pin. When empty, events carry Render's RENDER_GIT_COMMIT.
       - key: APP_VERSION
         sync: false
@@ -192,5 +196,9 @@ services:
       # off again. See docs/operations-health-monitoring-runbook.md.
       - key: ERROR_TEST_ENDPOINT
         value: "false"
+      # Client crash reports. On unless exactly "false": this route is the only signal a
+      # blank screen in the field produces, so a typo must not silence it.
+      - key: CLIENT_ERROR_REPORTING
+        value: "true"
       - key: APP_VERSION
         sync: false
