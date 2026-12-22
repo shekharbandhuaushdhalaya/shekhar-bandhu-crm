@@ -357,3 +357,16 @@ Both are checked by client tests, so the server suite stays green while they rot
   after editing `server/utils/permissions.js`. A new catalogue permission also needs a bucket in
   `admin-crm/tests/permissionUsage.test.cjs` (`ENDPOINT_ONLY` when no screen reaches it yet).
 - The README count block — `node scripts/update-readme-counts.js` **from the repo root** after any test count moves.
+
+## The financial year has one owner, and every read is bounded
+Two ratchets catch a new service that looks reasonable:
+- `__tests__/financialYearOwnership.test.js` fails on `getMonth() >= 3` (or `month >= 3`, `fyStartYear`…)
+  anywhere outside `server/utils/istDate.js`. Use `financialYearIST(value)` for the label and
+  `financialYearBoundsIST(value)` for the bounds; a local copy puts 00:00–05:30 IST documents in the
+  wrong year.
+- `__tests__/queryBoundsRatchet.test.js` counts `Model.find` calls with neither `limit()` nor a
+  bounded filter. A per-vendor loop that reads two collections is fine, but the vendor list that
+  feeds it still needs `.limit(...)` — 500 is the house number for "all of a master".
+
+`npm test` in `server/` takes about nine minutes; run it in the background
+(`npx jest > /tmp/log 2>&1 &`) and poll, rather than blocking the terminal.
