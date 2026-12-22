@@ -2819,3 +2819,42 @@ configuration default.
 
 The 194C/194Q section logic, 26Q data, and the payments workspace screen. The switch is the
 prerequisite for all three: it is what lets a firm that does not deal in TDS/TCS ignore them.
+
+---
+
+## T10 — the payments workspace
+
+T8 built the payment run as an API: list, build, approve, post, cancel, advice. Nothing in the
+client called any of it, so the whole feature was curl-only and `permissionUsage` had
+`payment:approve` parked in `ENDPOINT_ONLY` for the reason "the payment run is an API with no
+screen yet". That is a workstream that shipped no user.
+
+### What changed
+
+- **`/payments/runs`** — a list of runs with the queue that matters: how many drafts are waiting
+  for a signature and how much money is queued behind them.
+- **Build a draft** — a cutoff date, an as-on date for the ageing, and the ledger, in a dialog.
+  The response names what was left out when another run already holds an invoice.
+- **Approve, post, cancel** — offered by `runActions()` in `paymentRunView.ts`, which mirrors the
+  server's rules rather than discovering them from a 400: the maker never sees an enabled approve
+  button, and a missing permission says which permission instead of disabling silently.
+- **Remittance advice** — vendor blocks with their invoices, printed through the same
+  `buildPrintDocument` as the challan. It refuses to print when the vendor subtotals do not add up
+  to the run total, because a stale advice is a wrong remittance letter.
+- **`payment:approve` left `ENDPOINT_ONLY`** — the client now gates it, and the ratchet exists to
+  catch exactly this: a permission removed from the unenforced list the moment a screen uses it.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| New suite | `node --test tests/paymentRunView.test.cjs` | 8 tests: maker-checker, permissions, read-only states, grouping, advice totals |
+| Client suites | `npm test` in `admin-crm` | 450 tests, all pass |
+| Typecheck | `npm run typecheck` | 0 errors |
+| API contract | `__tests__/apiContract` | every new client call is answered by a mounted route |
+| UI conformance | `scripts/ui-conformance.cjs` | 0 new deviations |
+
+### What is still not here
+
+No bank file and no cheque printing. Posting writes one payment per vendor; a human still makes the
+transfer. The advice is the paper that goes with it.

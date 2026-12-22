@@ -14,7 +14,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useListState } from '../../utils/useListState';
 import { useRetainedList } from '../../utils/useRetainedList';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { createStyles } from '../../features/payments/paymentStyles';
@@ -26,6 +26,7 @@ import { Money } from '../../components/Money';
 import { usePermission } from '../../utils/permissions';
 
 export default function PaymentsScreen() {
+  const router = useRouter();
   const perm = usePermission();
   const canRecordPayment = perm.can('payment:create');
   const { showToast } = useToast();
@@ -260,6 +261,12 @@ export default function PaymentsScreen() {
                   icon="card-outline"
                   variant="ghost"
                   onPress={() => setSettleVisible(true)}
+                />
+                <WorkspaceButton
+                  label="Payment runs"
+                  icon="albums-outline"
+                  variant="ghost"
+                  onPress={() => router.push('/payments/runs')}
                 />
                 {canRecordPayment && (
                   <>

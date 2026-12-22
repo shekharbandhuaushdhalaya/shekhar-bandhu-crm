@@ -263,8 +263,10 @@ monthly incentive is calculated, approved, paid and visible in the ledger.
   TCS history exists.
 - **Expenses** — `server/models/GeneralExpense.js`, `server/routes/finance/generalExpenses.js`.
 - **Dunning** — `server/services/rules/dunning.js`, as an automation rule.
-- **Payment run decisions** — `server/services/rules/paymentRun.js`, one decision per vendor.
-  This is advice, not execution: no bank file is produced and no payment is released.
+- **Payment runs** — `/api/payment-runs`, `server/services/paymentRunService.js`, and the
+  `/payments/runs` screen: build a draft from the invoices due by a date, approve it with a
+  second person, post one payment per vendor in a single transaction, print the vendor-wise
+  advice. No bank file is produced: posting writes the ledger, a human still pays the bank.
 - **Audit trail read** — `server/models/AuditLog.js`, `server/routes/system/system.js`.
 
 **Absent**

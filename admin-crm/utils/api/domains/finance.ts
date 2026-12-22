@@ -13,6 +13,9 @@ import type {
   Payment,
   PaymentAllocationResult,
   PaymentOrderResponse,
+  PaymentRun,
+  PaymentRunAdvice,
+  PaymentRunSummaryRow,
   PaymentVerifyResponse,
 } from '../types';
 
@@ -48,6 +51,61 @@ export async function getPayments(this: ApiClient, partyId?: string, mode?: stri
     return totals;
   }, { receive: 0, make: 0 });
   return { ...normalizePaginatedArray<Payment>(payload, page, limit || 50), summary };
+}
+
+// --- Payment runs ---
+export async function getPaymentRuns(this: ApiClient, status?: string): Promise<PaymentRunSummaryRow[]> {
+  const query = status ? `?status=${encodeURIComponent(status)}` : '';
+  const res = await this.request(`${API_BASE}/payment-runs${query}`);
+  const payload = await res.json();
+  return payload?.runs || [];
+}
+
+export async function getPaymentRun(this: ApiClient, id: string): Promise<PaymentRun> {
+  const res = await this.request(`${API_BASE}/payment-runs/${encodeURIComponent(id)}`);
+  return res.json();
+}
+
+export async function buildPaymentRun(
+  this: ApiClient,
+  data: { dueOnOrBefore: string; asOfDate?: string; mode?: 'regular' | 'cash'; vendorIds?: string[]; notes?: string },
+): Promise<{ run: PaymentRun; skippedClaimed: number }> {
+  const res = await this.request(`${API_BASE}/payment-runs`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createMutationKey('payment-run') },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+export async function approvePaymentRun(this: ApiClient, id: string): Promise<PaymentRun> {
+  const res = await this.request(`${API_BASE}/payment-runs/${encodeURIComponent(id)}/approve`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey(`payment-run-approve-${id}`) },
+  });
+  return res.json();
+}
+
+export async function postPaymentRun(this: ApiClient, id: string): Promise<PaymentRun> {
+  const res = await this.request(`${API_BASE}/payment-runs/${encodeURIComponent(id)}/post`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': createMutationKey(`payment-run-post-${id}`) },
+  });
+  return res.json();
+}
+
+export async function cancelPaymentRun(this: ApiClient, id: string, reason?: string): Promise<PaymentRun> {
+  const res = await this.request(`${API_BASE}/payment-runs/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createMutationKey(`payment-run-cancel-${id}`) },
+    body: JSON.stringify({ reason: reason || '' }),
+  });
+  return res.json();
+}
+
+export async function getPaymentRunAdvice(this: ApiClient, id: string): Promise<PaymentRunAdvice> {
+  const res = await this.request(`${API_BASE}/payment-runs/${encodeURIComponent(id)}/advice`);
+  return res.json();
 }
 
 export async function getBankReconciliationReview(this: ApiClient): Promise<BankReconciliationReview> {
@@ -152,6 +210,13 @@ declare module '../client' {
     getPayments(partyId?: string, mode?: string, partyType?: string, type?: string, search?: string): Promise<Payment[]>;
     getPayments(partyId: string | undefined, mode: string | undefined, partyType: string | undefined, type: string | undefined, search: string | undefined, page: number, limit: number): Promise<{ items: Payment[]; total: number; page: number; limit: number; totalPages: number; summary: { receive: number; make: number } }>;
     getPayments(partyId?: string, mode?: string, partyType?: string, type?: string, search?: string, page?: number, limit?: number): Promise<Payment[] | { items: Payment[]; total: number; page: number; limit: number; totalPages: number; summary: { receive: number; make: number } }>;
+    getPaymentRuns(status?: string): Promise<PaymentRunSummaryRow[]>;
+    getPaymentRun(id: string): Promise<PaymentRun>;
+    buildPaymentRun(data: { dueOnOrBefore: string; asOfDate?: string; mode?: 'regular' | 'cash'; vendorIds?: string[]; notes?: string }): Promise<{ run: PaymentRun; skippedClaimed: number }>;
+    approvePaymentRun(id: string): Promise<PaymentRun>;
+    postPaymentRun(id: string): Promise<PaymentRun>;
+    cancelPaymentRun(id: string, reason?: string): Promise<PaymentRun>;
+    getPaymentRunAdvice(id: string): Promise<PaymentRunAdvice>;
     getBankReconciliationReview(): Promise<BankReconciliationReview>;
     verifyBankStatementLine(statementId: string, paymentId: string, reviewNotes: string): Promise<BankStatementReviewRow>;
     markBankStatementException(statementId: string, reviewNotes: string): Promise<BankStatementReviewRow>;
@@ -172,6 +237,13 @@ export const financeMethods = {
   getGstReturn,
   getGstFilingQueue,
   getPayments,
+  getPaymentRuns,
+  getPaymentRun,
+  buildPaymentRun,
+  approvePaymentRun,
+  postPaymentRun,
+  cancelPaymentRun,
+  getPaymentRunAdvice,
   getBankReconciliationReview,
   verifyBankStatementLine,
   markBankStatementException,

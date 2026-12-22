@@ -232,3 +232,79 @@ export interface PartyLedger {
   totalPages: number;
   entries: PartyLedgerEntry[];
 }
+
+/** One frozen invoice line inside a payment run. Snapshot at build time, not a live view. */
+export interface PaymentRunLine {
+  invoiceId: string;
+  invoiceNo: string;
+  vendorId?: string | null;
+  vendorName: string;
+  invoiceDate?: string | null;
+  dueDate?: string | null;
+  amount: number;
+  overdueDays: number;
+}
+
+export type PaymentRunStatus = 'draft' | 'approved' | 'posted' | 'cancelled';
+
+export interface PaymentRunTotals {
+  amount: number;
+  invoices: number;
+  vendors: number;
+}
+
+export interface PaymentRun {
+  _id: string;
+  runNo: string;
+  asOfDate: string;
+  dueOnOrBefore: string;
+  mode: 'regular' | 'cash';
+  status: PaymentRunStatus;
+  lines: PaymentRunLine[];
+  totals: PaymentRunTotals;
+  notes?: string;
+  createdByName?: string;
+  createdByUserId?: string | null;
+  approvedByName?: string;
+  approvedByUserId?: string | null;
+  approvedAt?: string | null;
+  postedByName?: string;
+  postedByUserId?: string | null;
+  postedAt?: string | null;
+  paymentIds?: string[];
+  cancelledReason?: string;
+  cancelledByName?: string;
+  createdAt?: string;
+  /** Present only on the build response: invoices left out because another run holds them. */
+  skippedClaimed?: number;
+}
+
+/** The list endpoint projects a subset; `lines` and the audit names are not there. */
+export type PaymentRunSummaryRow = Omit<PaymentRun, 'lines' | 'paymentIds'> & { lines?: PaymentRunLine[] };
+
+export interface PaymentRunAdviceLine {
+  invoiceNo: string;
+  invoiceDate?: string | null;
+  dueDate?: string | null;
+  amount: number;
+  overdueDays: number;
+}
+
+export interface PaymentRunAdviceVendor {
+  vendorId?: string | null;
+  vendorName: string;
+  amount: number;
+  lines: PaymentRunAdviceLine[];
+}
+
+export interface PaymentRunAdvice {
+  runNo: string;
+  status: PaymentRunStatus;
+  asOfDate: string;
+  dueOnOrBefore: string;
+  mode: 'regular' | 'cash';
+  totals: PaymentRunTotals;
+  approvedByName: string;
+  approvedAt?: string | null;
+  vendors: PaymentRunAdviceVendor[];
+}

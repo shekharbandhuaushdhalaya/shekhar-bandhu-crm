@@ -15,8 +15,6 @@ const { getAllPermissions } = require(path.join(ROOT, '../server/utils/permissio
 const ENDPOINT_ONLY = [
   // Retired: these three guard routes that answer 410, so there is no control to gate.
   'stockmovement:create', 'stockmovement:delete', 'stockmovement:edit',
-  // The payment run is an API with no screen yet; approving happens through the route.
-  'payment:approve',
 ];
 
 // NOT_YET_GATED: a screen renders the control but does not check the permission.
