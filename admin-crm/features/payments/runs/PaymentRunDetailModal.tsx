@@ -19,9 +19,12 @@ import { usePermission } from '../../../utils/permissions';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { messageOf } from '../../../utils/errorMessage';
-import { adviceAgrees, groupLinesByVendor, runActions } from './paymentRunView';
+import { adviceAgrees, groupLinesByVendor, netOfTds, runActions } from './paymentRunView';
 import { printPaymentAdvice } from './printPaymentAdvice';
 import { createStyles } from './paymentRunStyles';
+
+/** A rate as the schedule prints it: 0.1 → "0.1%", 0.001 → "0.1%", 0.02 → "2%". */
+const percentLabel = (rate: number) => `${Number(((rate || 0) * 100).toFixed(3))}%`;
 
 const ACTION_LABEL: Record<string, string> = { approve: 'Approve run', post: 'Post payments', cancel: 'Cancel run' };
 
@@ -52,6 +55,8 @@ function PaymentRunDetailBody({ runId, onClose, onChanged }: { runId: string; on
     : [];
   const blocked = actions.find(action => !action.enabled);
   const vendors = run ? groupLinesByVendor(run.lines || []) : [];
+  const withholding = new Map((run?.tds?.rows || []).map(row => [String(row.vendorId), row]));
+  const tdsTotal = run?.tds?.total || 0;
 
   const runAction = async (kind: 'approve' | 'post') => {
     if (!run || busy) return;
@@ -72,7 +77,7 @@ function PaymentRunDetailBody({ runId, onClose, onChanged }: { runId: string; on
     if (!run) return;
     confirm({
       title: `Pay ${run.runNo}?`,
-      description: `This posts one payment per vendor, ${run.totals.invoices} invoices for ${formatMoneyAuto(run.totals.amount)}, in a single transaction. It cannot be undone from here.`,
+      description: `This posts one payment per vendor, ${run.totals.invoices} invoices for ${formatMoneyAuto(run.totals.amount)}${tdsTotal > 0 ? `, ${formatMoneyAuto(tdsTotal)} of TDS withheld so ${formatMoneyAuto(netOfTds(run.totals.amount, tdsTotal))} leaves the bank` : ''}, in a single transaction. It cannot be undone from here.`,
       iconName: 'cash-outline',
       confirmLabel: 'Post payments',
       onConfirm: () => runAction('post'),
@@ -150,7 +155,18 @@ function PaymentRunDetailBody({ runId, onClose, onChanged }: { runId: string; on
               <Text style={styles.totalsLabel}>Total</Text>
               <Text style={styles.totalsValue}><Money value={run.totals.amount} /></Text>
             </View>
+            {tdsTotal > 0 ? (
+              <View>
+                <Text style={styles.totalsLabel}>TDS held</Text>
+                <Text style={styles.totalsValue}><Money value={tdsTotal} /></Text>
+              </View>
+            ) : null}
           </View>
+          {tdsTotal > 0 ? (
+            <Text style={styles.mutedCaption}>
+              Net to the bank <Money value={netOfTds(run.totals.amount, tdsTotal)} /> once TDS is withheld. The vendor is credited the full amount.
+            </Text>
+          ) : null}
 
           <View style={styles.actionRow}>
             {actions.map(action => (
@@ -176,12 +192,19 @@ function PaymentRunDetailBody({ runId, onClose, onChanged }: { runId: string; on
           {vendors.length === 0 ? (
             <EmptyState compact title="No invoices in this run" />
           ) : (
-            vendors.map(vendor => (
+            vendors.map(vendor => {
+              const deduction = withholding.get(String(vendor.key));
+              return (
               <View key={vendor.key} style={styles.vendorBlock}>
                 <View style={styles.vendorRow}>
                   <Text style={styles.vendorName}>{vendor.vendorName}</Text>
                   <Text style={styles.vendorAmount}><Money value={vendor.amount} /></Text>
                 </View>
+                {deduction?.tds ? (
+                  <Text style={styles.mutedCaption}>
+                    Less TDS {deduction.section} at {percentLabel(deduction.rate)}: <Money value={deduction.tds} /> · net <Money value={deduction.net} />
+                  </Text>
+                ) : null}
                 <DetailRow header>
                   <DetailCell><Text style={styles.mutedCaption}>Invoice</Text></DetailCell>
                   <DetailCell align="right"><Text style={styles.mutedCaption}>Due</Text></DetailCell>
@@ -197,7 +220,8 @@ function PaymentRunDetailBody({ runId, onClose, onChanged }: { runId: string; on
                   </DetailRow>
                 ))}
               </View>
-            ))
+              );
+            })
           )}
 
           {run.notes ? <Text style={styles.notesText}>{run.notes}</Text> : null}

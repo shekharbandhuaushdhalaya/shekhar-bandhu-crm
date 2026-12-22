@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { adviceAgrees, financialYearLabel, groupLinesByVendor, roundMoney, runActions, shiftFinancialYear } = require('../.test-dist/features/payments/runs/paymentRunView.js');
+const { adviceAgrees, financialYearLabel, groupLinesByVendor, netOfTds, roundMoney, runActions, shiftFinancialYear } = require('../.test-dist/features/payments/runs/paymentRunView.js');
 
 const viewer = { userId: 'u1', canApprove: true, canCreate: true };
 
@@ -69,4 +69,12 @@ test('the TDS schedule opens on the firm’s financial year, and steps one year 
   assert.equal(shiftFinancialYear('2025-26', -1), '2024-25');
   assert.equal(shiftFinancialYear('2025-26', 1), '2026-27');
   assert.equal(shiftFinancialYear('1999-00', 1), '2000-01');
+});
+
+test('the net a vendor is paid is the gross less what was withheld, and never negative', () => {
+  assert.equal(netOfTds(60000, 600), 59400);
+  assert.equal(netOfTds(60000), 60000);
+  assert.equal(netOfTds(1000, 1000), 0);
+  assert.equal(netOfTds(1000, 1200), 0);
+  assert.equal(netOfTds(1000.005, 0.005), 1000);
 });

@@ -4,6 +4,8 @@ const { withTransaction } = require('../utils/withTransaction');
 const { BusinessError } = require('../utils/httpErrors');
 const { generateAtomicDocumentNumber } = require('../utils/documentCounter');
 const { createPaymentInSession } = require('./paymentPostingService');
+const { planRunWithholding } = require('./vendorTdsService');
+const Payment = require('../models/Payment');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // A payment run is a day's work, not a migration. The cap is a bound on the read, and the
@@ -190,20 +192,37 @@ async function postPaymentRun(runId, actor = {}) {
     }
     if (!run.lines.length) throw new BusinessError(`Run ${run.runNo} has no lines.`, { code: 'PAYMENT_RUN_EMPTY' });
 
+    const groups = groupByVendor(run.lines);
+    const withholding = await planRunWithholding({ groups, asOf: run.asOfDate, session });
+    const tdsByVendor = new Map(withholding.rows.map(row => [String(row.vendorId), row]));
+
     const paymentIds = [];
-    for (const group of groupByVendor(run.lines)) {
+    for (const group of groups) {
+      const withholdingRow = tdsByVendor.get(String(group.vendorId));
+      const tds = money(withholdingRow?.tds);
+      if (tds >= group.amount) {
+        throw new BusinessError(
+          `${group.vendorName}'s TDS shortfall for the year (₹${tds}) is more than this payment (₹${group.amount}). Pay part of it and settle the deduction in the next run.`,
+          { code: 'TDS_EXCEEDS_PAYMENT' },
+        );
+      }
       const { payment } = await createPaymentInSession({
         paymentData: {
           type: 'make',
           partyType: 'Vendor',
           partyId: group.vendorId,
           partyName: group.vendorName,
-          amount: group.amount,
+          // The bank gives up the net; the vendor is credited the gross through settledAmount.
+          amount: money(group.amount - tds),
+          tdsAmount: tds,
+          tdsSection: tds > 0 ? (withholdingRow?.section || '') : '',
+          tdsRate: tds > 0 ? withholdingRow?.rate || 0 : 0,
+          tdsPan: tds > 0 ? withholdingRow?.pan || '' : '',
           mode: run.mode,
           paymentMethod: 'Bank Transfer',
           referenceNo: run.runNo,
           date: run.asOfDate,
-          notes: `Payment run ${run.runNo} — ${group.lines.length} invoice${group.lines.length === 1 ? '' : 's'}`,
+          notes: `Payment run ${run.runNo} — ${group.lines.length} invoice${group.lines.length === 1 ? '' : 's'}${tds > 0 ? `, TDS ${withholdingRow.section} withheld` : ''}`,
           createdByUserId: run.approvedByUserId || actor.id || null,
           createdByName: run.approvedByName || actor.name || 'System',
           approvedByUserId: actor.id || null,
@@ -217,6 +236,7 @@ async function postPaymentRun(runId, actor = {}) {
     }
 
     run.status = 'posted';
+    run.totals.tds = withholding.total;
     run.postedByUserId = actor.id || null;
     run.postedByName = actor.name || '';
     run.postedAt = new Date();
@@ -226,35 +246,73 @@ async function postPaymentRun(runId, actor = {}) {
   });
 }
 
-function buildAdvice(run) {
-  const groups = groupByVendor(run.lines).map(group => ({
-    vendorId: group.vendorId,
-    vendorName: group.vendorName,
-    amount: group.amount,
-    lines: group.lines.map(line => ({
-      invoiceNo: line.invoiceNo,
-      invoiceDate: line.invoiceDate,
-      dueDate: line.dueDate,
-      amount: line.amount,
-      overdueDays: line.overdueDays,
-    })),
-  }));
+function buildAdvice(run, withholdingRows = []) {
+  const tdsByVendor = new Map(withholdingRows.map(row => [String(row.vendorId), row]));
+  const groups = groupByVendor(run.lines).map(group => {
+    const withholding = tdsByVendor.get(String(group.vendorId));
+    const tds = money(withholding?.tds);
+    return {
+      vendorId: group.vendorId,
+      vendorName: group.vendorName,
+      amount: group.amount,
+      tds,
+      net: money(group.amount - tds),
+      tdsSection: withholding?.section || '',
+      lines: group.lines.map(line => ({
+        invoiceNo: line.invoiceNo,
+        invoiceDate: line.invoiceDate,
+        dueDate: line.dueDate,
+        amount: line.amount,
+        overdueDays: line.overdueDays,
+      })),
+    };
+  });
+  const tdsTotal = money(groups.reduce((sum, group) => money(sum + group.tds), 0));
   return {
     runNo: run.runNo,
     status: run.status,
     asOfDate: run.asOfDate,
     dueOnOrBefore: run.dueOnOrBefore,
     mode: run.mode,
-    totals: run.totals,
+    totals: { ...run.totals, tds: tdsTotal, net: money(money(run.totals?.amount) - tdsTotal) },
     approvedByName: run.approvedByName || '',
     approvedAt: run.approvedAt || null,
     vendors: groups,
   };
 }
 
+/**
+ * The withholding a run carries: what it will deduct before it posts, and what it actually
+ * deducted afterwards. The post-run figures come from the payments themselves, because a
+ * fresh plan would find its own payments already in the year and report nothing.
+ */
+async function withholdingForRun(run, { session = null } = {}) {
+  if (run.status === 'posted' && (run.paymentIds || []).length) {
+    const query = Payment.find({ _id: { $in: run.paymentIds } })
+      .select('partyId partyName amount settledAmount tdsAmount tdsSection tdsRate tdsPan')
+      .limit(500)
+      .lean();
+    const payments = await (session ? query.session(session) : query);
+    const rows = payments.map(payment => ({
+      vendorId: payment.partyId,
+      vendorName: payment.partyName || 'Unnamed vendor',
+      gross: money(payment.settledAmount ?? payment.amount),
+      tds: money(payment.tdsAmount),
+      net: money(payment.amount),
+      section: payment.tdsSection || 'none',
+      rate: payment.tdsRate || 0,
+      pan: payment.tdsPan || '',
+      reason: '',
+    }));
+    return { enabled: true, rows, total: money(rows.reduce((sum, row) => money(sum + row.tds), 0)) };
+  }
+  return planRunWithholding({ groups: groupByVendor(run.lines || []), asOf: run.asOfDate, session });
+}
+
 module.exports = {
   approvePaymentRun,
   buildAdvice,
+  withholdingForRun,
   cancelPaymentRun,
   createPaymentRun,
   postPaymentRun,

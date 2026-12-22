@@ -2915,3 +2915,66 @@ gives the decision somewhere to live.
 | Client suites | `npm test` in `admin-crm` | 451 tests, all pass |
 | OpenAPI | `npm run openapi` | 535 operations, spec test passes |
 | Coverage claims | `scripts/check-coverage-claims.js` | 20 existence, 9 absence claims hold |
+
+## T12 — the deduction, at last
+
+T11 said every figure on the vendor TDS schedule was what a run *would* deduct. This is the
+step where it deducts. The run pays the vendor net, the bill is settled gross, and the
+difference waits in `tds_payable` for the challan.
+
+### Decided
+
+- **`Payment.amount` stays the money that moved.** Every cash figure downstream — bank
+  reconciliation, the payment summary, the cash book — already reads `amount`, and the cash
+  that left the bank *is* the net. The gross lives beside it in `settledAmount`, and the
+  deduction in `tdsAmount`. Making `amount` mean "gross" would have quietly doubled the
+  reported cash outflow everywhere it is summed.
+- **The vendor is credited the gross.** A ₹60,000 bill met with ₹59,400 and ₹600 of TDS is
+  settled, not ₹600 short. Party balance, invoice `amountPaid` and `unallocatedAmount` all
+  move by the gross; only the bank line and the TDS line move by the net.
+- **The year's tax is recomputed with this run included, less what is already withheld.**
+  That is the only formulation that makes 194C's aggregate floor work: a ₹25,000 payment in
+  April is below every floor, a ₹80,000 payment in March crosses ₹1,00,000, and the March run
+  must deduct 1% of the whole ₹1,05,000 — ₹1,050 — not 1% of the March payment. 194Q now
+  subtracts the year's withholdings too, so it catches up the same way.
+- **The deduction never exceeds the payment.** If the year's shortfall is larger than the
+  bill, the run refuses and names the vendor: withholding the whole payment would mean
+  paying nothing, and inventing a negative net would be worse. The shortfall is settled
+  against the vendor, not against this bill.
+- **A pre-post plan, and a post-post record.** Before it posts, the run reports what it will
+  withhold (the same function posting uses, so the approver cannot see one number and get
+  another). After it posts, the figures come from the payments themselves, because a fresh
+  plan would find its own deductions already in the year and report nothing.
+- **The schedule became a statement.** Each row now carries `withheld` and `outstanding`
+  beside the year's liability, and `withheld` at the top is true once anything has been
+  deducted. The June return and the vendor's Form 16A both come off those three numbers.
+
+### Built
+
+- `Payment.tdsAmount` / `tdsSection` / `tdsRate` / `tdsPan` / `settledAmount`; `PaymentRun.totals.tds`.
+- `services/vendorTdsService.js` — `loadYearToDate` (two aggregated reads for any number of
+  vendors), `planRunWithholding` (what this run will withhold), and the schedule's
+  `withheld`/`outstanding` columns.
+- `services/paymentPostingService.js` — allocations check against the settlement, the party
+  balance moves by the gross, reversal restores both.
+- `services/documentPostingService.js` — a payment debits creditors by the gross, credits the
+  bank by the net, and credits `tds_payable` by the difference.
+- `services/paymentRunService.js` — `postPaymentRun` withholds per vendor; `withholdingForRun`
+  serves the detail and the advice.
+- Client: the run detail shows the deduction per vendor and the net to the bank, the advice
+  prints it, and `netOfTds` is the one place that subtracts.
+
+### Still not here
+
+**No 26Q file**, and no challan. The schedule and the `tds_payable` account are the data a
+26Q would be built from; the return format and the challan entry are the next step.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Posting suite | `npx jest __tests__/paymentTdsPosting.test.js` | 7 tests: gross vs net, ledger split, reversal, refusals |
+| Run suite | `npx jest __tests__/paymentRunTds.test.js` | 9 tests: enabled/off, catch-up, 206AA, 194Q gate, shortfall refusal |
+| Server suites | `npx jest` | 423 suites, 2682 tests |
+| Client suites | `npm test` in `admin-crm` | 452 tests, all pass |
+| Coverage claims | `node scripts/check-coverage-claims.js` | 20 existence, 9 absence claims hold |

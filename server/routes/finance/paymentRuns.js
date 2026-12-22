@@ -11,6 +11,7 @@ const PaymentRun = require('../../models/PaymentRun');
 const {
   approvePaymentRun,
   buildAdvice,
+  withholdingForRun,
   cancelPaymentRun,
   createPaymentRun,
   postPaymentRun,
@@ -95,7 +96,8 @@ router.get('/:id', authorize('payment:view'), async (req, res) => {
   try {
     const run = await PaymentRun.findById(req.params.id).lean();
     if (!run) throw new BusinessError('Payment run not found.', { status: 404, code: 'PAYMENT_RUN_NOT_FOUND' });
-    res.json(run);
+    const tds = await withholdingForRun(run);
+    res.json({ ...run, tds });
   } catch (err) {
     failure(res, err, 'Unable to read the payment run', 'PAYMENT_RUN_READ_FAILED');
   }
@@ -106,7 +108,8 @@ router.get('/:id/advice', authorize('payment:view'), async (req, res) => {
   try {
     const run = await PaymentRun.findById(req.params.id).lean();
     if (!run) throw new BusinessError('Payment run not found.', { status: 404, code: 'PAYMENT_RUN_NOT_FOUND' });
-    res.json(buildAdvice(run));
+    const tds = await withholdingForRun(run);
+    res.json(buildAdvice(run, tds.rows));
   } catch (err) {
     failure(res, err, 'Unable to build the payment advice', 'PAYMENT_RUN_ADVICE_FAILED');
   }
@@ -146,7 +149,7 @@ router.post('/:id/post', authorize('payment:create'), idempotency, async (req, r
     const { logAction } = require('../../utils/auditLogger');
     await logAction({
       action: 'PAYMENT_RUN_POSTED',
-      description: `Paid payment run ${posted.runNo}: ${posted.paymentIds.length} payments, ₹${posted.totals.amount}`,
+      description: `Paid payment run ${posted.runNo}: ${posted.paymentIds.length} payments, ₹${posted.totals.amount}${posted.totals.tds > 0 ? ` less ₹${posted.totals.tds} TDS` : ''}`,
       details: { id: posted._id },
       req,
     });

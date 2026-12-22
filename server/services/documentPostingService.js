@@ -235,9 +235,13 @@ async function postPayment({ payment, session = null, postedBy = null }) {
   const isCash = String(payment.mode || '').toLowerCase() === 'cash' || String(payment.paymentMethod || '').toLowerCase() === 'cash';
   const moneyKey = isCash ? 'cash' : 'bank';
 
+  const tdsMinor = payment.type === 'make' ? amountOrZero(payment.tdsAmount) : 0;
+  // The vendor's account is cleared for what they were owed; the bank only gives up the net,
+  // and the withheld part sits in TDS payable until the challan is paid.
+  const settledMinor = amountMinor + tdsMinor;
   const keys = payment.partyType === 'Clearing'
     ? [moneyKey, 'gateway_clearing', 'rounding']
-    : [moneyKey, payment.type === 'receive' ? 'debtors' : 'creditors', 'rounding'];
+    : [moneyKey, payment.type === 'receive' ? 'debtors' : 'creditors', 'tds_payable', 'rounding'];
   const codes = await codesFor(keys, session);
 
   let lines;
@@ -256,10 +260,13 @@ async function postPayment({ payment, session = null, postedBy = null }) {
     narration = `Receipt from ${payment.partyName || 'customer'}`;
   } else {
     lines = [
-      { accountCode: codes.get('creditors'), debitMinor: amountMinor, memo: payment.partyName || '' },
+      { accountCode: codes.get('creditors'), debitMinor: settledMinor, memo: payment.partyName || '' },
       { accountCode: codes.get(moneyKey), creditMinor: amountMinor, memo: payment.partyName || '' },
+      tdsMinor > 0
+        ? { accountCode: codes.get('tds_payable'), creditMinor: tdsMinor, memo: `TDS ${payment.tdsSection || ''} ${payment.tdsPan || ''}`.trim() }
+        : null,
     ];
-    narration = `Payment to ${payment.partyName || 'vendor'}`;
+    narration = `Payment to ${payment.partyName || 'vendor'}${tdsMinor > 0 ? ` (TDS ${payment.tdsSection || 'withheld'})` : ''}`;
   }
 
   return post({

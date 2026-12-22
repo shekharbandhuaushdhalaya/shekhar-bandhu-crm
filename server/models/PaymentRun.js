@@ -26,6 +26,9 @@ const paymentRunSchema = new mongoose.Schema({
     amount: { type: Number, default: 0 },
     invoices: { type: Number, default: 0 },
     vendors: { type: Number, default: 0 },
+    // Withheld at posting; `amount` stays the gross the invoices came to, so the cash that
+    // left the bank is `amount - tds`.
+    tds: { type: Number, default: 0 },
   },
   notes: { type: String, default: '', trim: true },
   createdByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },

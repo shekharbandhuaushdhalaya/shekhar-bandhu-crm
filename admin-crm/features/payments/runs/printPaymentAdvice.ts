@@ -8,6 +8,7 @@ const money = (value: number) => formatMoney(roundMoney(value), { symbol: '' });
 
 /** Vendor-wise remittance advice: one block per vendor, listing the invoices it settles. */
 export const printPaymentAdvice = (advice: PaymentRunAdvice) => {
+  const tdsTotal = roundMoney(advice.totals.tds || 0);
   const vendorBlocks = (advice.vendors || [])
     .map((vendor, index) => {
       const lines = (vendor.lines || [])
@@ -22,12 +23,17 @@ export const printPaymentAdvice = (advice: PaymentRunAdvice) => {
           </tr>`,
         )
         .join('');
+      const tds = roundMoney(vendor.tds || 0);
+      const tdsNote = tds > 0
+        ? `<div style="font-size:10px;margin:2px 0 4px;color:var(--ink-subtle);">Less TDS ${escapePrintHtml(vendor.tdsSection || '')} withheld: ${money(tds)} · Net paid: ${money(vendor.net ?? vendor.amount - tds)}</div>`
+        : '';
       return `
       <div style="margin-top:10px;">
         <div style="font-weight:bold;font-size:11px;margin-bottom:4px;">
           ${index + 1}. ${escapePrintHtml(vendor.vendorName)}
           <span style="float:right;">${money(vendor.amount)}</span>
         </div>
+        ${tdsNote}
         <table style="font-size:10px;width:100%;border-collapse:collapse;">
           <thead>
             <tr style="background:var(--chalk);">
@@ -66,7 +72,9 @@ export const printPaymentAdvice = (advice: PaymentRunAdvice) => {
           <td style="width:50%;padding:6px;">
             <strong>Vendors:</strong> ${advice.totals.vendors}<br/>
             <strong>Invoices:</strong> ${advice.totals.invoices}<br/>
-            <strong>Total (₹):</strong> ${money(advice.totals.amount)}
+            <strong>Total (₹):</strong> ${money(advice.totals.amount)}${tdsTotal > 0 ? `<br/>
+            <strong>TDS withheld (₹):</strong> ${money(tdsTotal)}<br/>
+            <strong>Net paid (₹):</strong> ${money(advice.totals.net ?? advice.totals.amount - tdsTotal)}` : ''}
           </td>
         </tr>
       </table>

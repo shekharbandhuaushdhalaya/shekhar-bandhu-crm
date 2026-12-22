@@ -130,13 +130,19 @@ function evaluateWithholding({
     if (taxableAmount <= 0) {
       return notApplicable(config, rate, `194Q starts above ${rupees(Q_194Q_FLOOR)} of purchases in the year; this vendor is at ${rupees(purchased)}.`);
     }
+    const alreadyWithheld = money(deductedThisYear);
+    const deduction = money(money(taxableAmount * rate) - alreadyWithheld);
+    if (deduction <= 0) {
+      return notApplicable(config, rate, `Already withheld on the ${rupees(taxableAmount)} above the ${rupees(Q_194Q_FLOOR)} threshold.`);
+    }
+    const catchUp = alreadyWithheld > 0 ? `, less ${rupees(alreadyWithheld)} already withheld` : '';
     return {
       applicable: true,
       section: config.section,
       rate,
-      deduction: money(taxableAmount * rate),
+      deduction,
       taxableAmount,
-      reason: `194Q on ${rupees(taxableAmount)} above the ${rupees(Q_194Q_FLOOR)} threshold${panNote}.`,
+      reason: `194Q on ${rupees(taxableAmount)} above the ${rupees(Q_194Q_FLOOR)} threshold${catchUp}${panNote}.`,
     };
   }
 

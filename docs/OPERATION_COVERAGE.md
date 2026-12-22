@@ -85,8 +85,9 @@ a two-level product can be planned and costed without a single free-text unit.
   vendor), and the `/payments/runs` screen behind it. **Vendor TDS** exists as a decision:
   `server/utils/vendorTds.js` holds the 194C, 194J and 194Q rates, floors and the 206AA
   no-PAN rate, and `GET /api/finance/vendor-tds` reads the year from payments and purchases.
-  Nothing withholds yet: posting a payment deducts nothing, so the schedule is what a run
-  *would* deduct. The 26Q return file is not produced
+  Posting a run withholds: the payment settles the bill gross, the bank gives up the net, and
+  the difference sits in `tds_payable` (`Payment.tdsAmount`, `Payment.settledAmount`), catching
+  up any earlier shortfall. The 26Q return file is not produced
 - Vendor performance: on-time, rejection rate, price trend
 
 Status: PR, PO, GRN, quarantine, quotations, qualification, scorecard, supplier returns,

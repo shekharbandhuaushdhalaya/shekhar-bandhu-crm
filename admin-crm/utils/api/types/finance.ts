@@ -248,9 +248,33 @@ export interface PaymentRunLine {
 export type PaymentRunStatus = 'draft' | 'approved' | 'posted' | 'cancelled';
 
 export interface PaymentRunTotals {
+  /** Gross: what the invoices came to. */
   amount: number;
   invoices: number;
   vendors: number;
+  /** Withheld when the run posted; the cash that left the bank is `amount - tds`. */
+  tds?: number;
+  /** Advice only: `amount - tds`. */
+  net?: number;
+}
+
+/** What a run withholds per vendor: a plan before it posts, the payments after. */
+export interface PaymentRunWithholdingRow {
+  vendorId?: string | null;
+  vendorName: string;
+  gross: number;
+  tds: number;
+  net: number;
+  section: string;
+  rate: number;
+  pan: string;
+  reason: string;
+}
+
+export interface PaymentRunWithholding {
+  enabled: boolean;
+  total: number;
+  rows: PaymentRunWithholdingRow[];
 }
 
 export interface PaymentRun {
@@ -275,6 +299,8 @@ export interface PaymentRun {
   cancelledReason?: string;
   cancelledByName?: string;
   createdAt?: string;
+  /** Present on the detail response and the post response. */
+  tds?: PaymentRunWithholding;
   /** Present only on the build response: invoices left out because another run holds them. */
   skippedClaimed?: number;
 }
@@ -294,6 +320,9 @@ export interface PaymentRunAdviceVendor {
   vendorId?: string | null;
   vendorName: string;
   amount: number;
+  tds?: number;
+  net?: number;
+  tdsSection?: string;
   lines: PaymentRunAdviceLine[];
 }
 
@@ -323,6 +352,10 @@ export interface VendorTdsRow {
   purchased: number;
   taxableAmount: number;
   deduction: number;
+  /** Already deducted this year, from the payments that posted. */
+  withheld: number;
+  /** `deduction - withheld`: what the next payment still has to catch up on. */
+  outstanding: number;
   applicable: boolean;
   reason: string;
 }

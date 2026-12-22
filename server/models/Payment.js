@@ -39,6 +39,17 @@ const paymentSchema = new mongoose.Schema({
     required: true, 
     min: 0 
   },
+  // A vendor payment can settle more than leaves the bank: TDS withheld goes to the vendor
+  // and to TDS payable, not out in cash. `amount` stays the money that moved, `settledAmount`
+  // is what the vendor was credited, so every cash figure downstream keeps reading `amount`.
+  tdsAmount: { type: Number, default: 0, min: 0 },
+  tdsSection: { type: String, default: '', trim: true },
+  tdsRate: { type: Number, default: 0 },
+  tdsPan: { type: String, default: '', trim: true, uppercase: true },
+  settledAmount: {
+    type: Number,
+    default: function() { return Number(this.amount || 0) + Number(this.tdsAmount || 0); }
+  },
   unallocatedAmount: {
     type: Number,
     default: function() { return this.amount || 0; }

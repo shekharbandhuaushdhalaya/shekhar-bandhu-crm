@@ -63,6 +63,14 @@ export function roundMoney(value: unknown): number {
 }
 
 /** Largest vendor first: that is the line a checker reads before signing. */
+/**
+ * What the bank releases for a vendor once TDS is withheld. The advice and the run agree on
+ * this number or the remittance letter is wrong, so both are computed here.
+ */
+export function netOfTds(amount: number, tds?: number | null): number {
+  return roundMoney(Math.max(0, roundMoney(amount) - roundMoney(tds)));
+}
+
 export function groupLinesByVendor(lines: PaymentRunLine[]): VendorGroup[] {
   const groups = new Map<string, VendorGroup>();
   for (const line of lines || []) {
