@@ -1,4 +1,7 @@
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-payment-run-jwt-secret-123456789';
+// These tests exercise the endpoints themselves; the flag that guards the mount is
+// tested in the last block of this file.
+process.env.PAYMENT_RUN_ENABLED = 'true';
 
 const express = require('express');
 const request = require('supertest');
@@ -382,5 +385,75 @@ describe('cancelling', () => {
 
     expect(cancelled.status).toBe(400);
     expect(cancelled.body.code).toBe('PAYMENT_RUN_ALREADY_POSTED');
+  });
+});
+
+describe('PAYMENT_RUN_ENABLED', () => {
+  const FLAG = 'PAYMENT_RUN_ENABLED';
+  const DISABLED = { error: 'Payment runs are switched off', code: 'PAYMENT_RUN_DISABLED' };
+
+  afterEach(() => { process.env[FLAG] = 'true'; });
+
+  function withFlag(value, work) {
+    if (value === undefined) delete process.env[FLAG];
+    else process.env[FLAG] = value;
+    return work();
+  }
+
+  test('is off when the variable is absent', async () => {
+    await withFlag(undefined, async () => {
+      const res = await request(app).get('/api/payment-runs').set('x-test-firm', String(firm._id));
+      expect(res.status).toBe(404);
+      expect(res.body).toEqual(DISABLED);
+    });
+  });
+
+  test('is off when the variable is empty', async () => {
+    await withFlag('', async () => {
+      const res = await request(app).get('/api/payment-runs').set('x-test-firm', String(firm._id));
+      expect(res.status).toBe(404);
+      expect(res.body).toEqual(DISABLED);
+    });
+  });
+
+  test('is off for a value that is not true', async () => {
+    await withFlag('garbage', async () => {
+      const res = await createRun();
+      expect(res.status).toBe(404);
+      expect(res.body).toEqual(DISABLED);
+    });
+  });
+
+  test('is off for "false"', async () => {
+    await withFlag('false', async () => {
+      const res = await request(app).get('/api/payment-runs').set('x-test-firm', String(firm._id));
+      expect(res.status).toBe(404);
+      expect(res.body).toEqual(DISABLED);
+    });
+  });
+
+  test('covers the advice and the approval as well', async () => {
+    await withFlag(undefined, async () => {
+      const advice = await request(app)
+        .get('/api/payment-runs/507f1f77bcf86cd799439013/advice')
+        .set('x-test-firm', String(firm._id));
+      expect(advice.status).toBe(404);
+      expect(advice.body).toEqual(DISABLED);
+
+      const approval = await request(app)
+        .patch('/api/payment-runs/507f1f77bcf86cd799439013/approve')
+        .set('x-test-firm', String(firm._id))
+        .send({});
+      expect(approval.status).toBe(404);
+      expect(approval.body).toEqual(DISABLED);
+    });
+  });
+
+  test('is on when the variable is exactly true', async () => {
+    await withFlag('true', async () => {
+      const res = await request(app).get('/api/payment-runs').set('x-test-firm', String(firm._id));
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ runs: [] });
+    });
   });
 });

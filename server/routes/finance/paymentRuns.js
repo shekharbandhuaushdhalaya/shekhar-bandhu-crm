@@ -16,6 +16,16 @@ const {
   createPaymentRun,
   postPaymentRun,
 } = require('../../services/paymentRunService');
+const { paymentRunsEnabled } = require('../../utils/featureFlags');
+
+// A run pays every due supplier in one action and posts the batch to the ledger and the
+// vendor balances together. The pilot records payments one at a time, so the whole mount
+// is switched off unless the deployment enables it: a 404 says the feature is not part
+// of this installation, where a 403 would suggest the caller could ask for permission.
+router.use((req, res, next) => {
+  if (paymentRunsEnabled()) return next();
+  return res.status(404).json({ error: 'Payment runs are switched off', code: 'PAYMENT_RUN_DISABLED' });
+});
 
 const createRunSchema = z.object({
   dueOnOrBefore: z.string().or(z.date()),

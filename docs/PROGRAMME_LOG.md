@@ -3035,3 +3035,63 @@ difference waits in `tds_payable` for the challan.
 | Server suites | `npx jest` | 423 suites, 2682 tests |
 | Client suites | `npm test` in `admin-crm` | 452 tests, all pass |
 | Coverage claims | `node scripts/check-coverage-claims.js` | 20 existence, 9 absence claims hold |
+
+## F1 — payment runs and three-way match are off, or only warning
+
+`ws/f1-money-flags`, cut from `origin/main` @ `29a0a624`.
+
+Two money features arrived with the T-series and both behaved as if the firm had asked for
+them. A payment run pays every due supplier in one action and posts the batch to the ledger and
+the vendor balances together; it had no switch at all. The three-way match refused a supplier
+bill whenever the quantities or rates disagreed with the receipt; that refusal is right, but it
+was on for every firm from the first day, on documents a pilot user did not know it read.
+
+Neither is switched on for the pilot. Both are now decided by a deployment variable.
+
+| Variable | Default | What the default does |
+|---|---|---|
+| `PAYMENT_RUN_ENABLED` | `false` | Every `/api/payment-runs` endpoint, including the advice and approve/pay, answers `404 {error: "Payment runs are switched off", code: "PAYMENT_RUN_DISABLED"}`. Only the literal `true` opens them. |
+| `THREE_WAY_MATCH_MODE` | `warn` | `off` does not read the receipt; `warn` runs the check, writes the mismatch codes to the log and an audit entry (`THREE_WAY_MATCH_WARNED`) and posts the bill; `block` is the T7 behaviour and refuses the bill with the same codes. An unrecognised value is `warn`. |
+
+Three decisions worth naming:
+
+- **A 404, not a 403.** A switched-off feature is not part of this installation. A 403 would tell
+  the caller that somebody could grant it.
+- **Warn is the fallback, never off.** A typo in a deployment variable must not remove a control
+  silently, and must not start refusing bills to a firm that never asked for the refusal either.
+  `warn` is the only value that can do neither.
+- **Nothing about the money moved.** TDS withholding (`tdsTcsEnabled` still defaults to `false`),
+  the ledger postings and every amount calculation are untouched; the match still runs in the
+  same transaction, before stock or the vendor balance moves, and `warn` only changes what
+  happens after it has decided.
+
+The mismatch record carries codes and document numbers — invoice number, receipt number, the
+codes — and nothing else: the invoice text can hold a supplier name, and a log line is not where
+that belongs.
+
+### What the owner must do before either is enabled
+
+1. **Payment runs.** Decide whether the firm wants batch payment at all. If it does, the
+   accountant reads the first run's advice and the postings it produces before the first real
+   batch, and confirms the TDS figures on it against the vendor's PAN and the year's deductions.
+   Then set `PAYMENT_RUN_ENABLED=true` in both Render services.
+2. **Three-way match.** Read the `THREE_WAY_MATCH_WARNED` entries for a fortnight — they name the
+   invoice, the receipt and the code — and check each one against the paper bill. Where the
+   warning is real, correct the bill; where it is the control misreading a legitimate practice
+   (a bill from a delivery note, a unit conversion), note it. Only then move
+   `THREE_WAY_MATCH_MODE` to `block`.
+3. **TDS.** Withholding stays off (`tdsTcsEnabled=false`) until the accountant has reviewed a
+   month of postings against the TDS schedule and signed off the sections and rates; a payment
+   run withholds only when it is on.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Flag documented, both services | `grep -c PAYMENT_RUN_ENABLED render.yaml` | 2 |
+| Mode documented, both services | `grep -c THREE_WAY_MATCH_MODE render.yaml` | 2 |
+| Payment run flag | `npx jest __tests__/paymentRun.test.js` | absent, empty, `false` and garbage are 404; `true` lists runs; advice and approve are covered |
+| Match modes | `npx jest __tests__/threeWayMatch.test.js` | 22 tests: warn records and posts, block refuses, off never reads, a bill with no receipt is never checked |
+| Audit coverage | `npx jest __tests__/privilegedAuditCoverage.test.js` | `THREE_WAY_MATCH_WARNED` is in the ratchet |
+| Server suites | `npx jest` in `server` | 426 suites, 2,738 tests, all pass |
+| Env documentation | `__tests__/envDocumentation.test.js` | both variables are in `.env.example` |

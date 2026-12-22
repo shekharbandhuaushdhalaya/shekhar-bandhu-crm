@@ -1,4 +1,7 @@
 const { BusinessError } = require('../utils/httpErrors');
+const { logAction } = require('../utils/auditLogger');
+const logger = require('../utils/logger');
+const { threeWayMatchMode } = require('../utils/featureFlags');
 
 /**
  * The three-way match: what the supplier's invoice says was supplied, against what
@@ -8,6 +11,10 @@ const { BusinessError } = require('../utils/httpErrors');
  * that does not is left alone — plenty of purchases are billed straight from a
  * delivery note, and a control that fires on documents it cannot see is a control
  * people turn off.
+ *
+ * THREE_WAY_MATCH_MODE decides what a disagreement does: `block` refuses the bill (the
+ * original behaviour), `warn` records the codes in the log and the audit trail and posts
+ * the bill, and `off` does not read the receipt at all. See utils/featureFlags.js.
  *
  * Quantities are compared in the item's own unit. Unit conversion (kg against box)
  * is M1 work; until it lands, a line billed in a different unit from the receipt
@@ -106,7 +113,7 @@ function summarise(problems) {
   return rest > 0 ? `${shown.join(' ')} And ${rest} more line${rest === 1 ? '' : 's'}.` : shown.join(' ');
 }
 
-async function assertPurchaseInvoiceMatchesGRN(invoice, session) {
+async function checkAgainstReceipt(invoice, session) {
   const grnNo = String(invoice.grnNo || '').trim();
   if (!invoice.grnId && !grnNo) return { grn: null };
 
@@ -184,6 +191,51 @@ async function assertPurchaseInvoiceMatchesGRN(invoice, session) {
   }
 
   return { grn, po };
+}
+
+function problemsOf(error) {
+  return Array.isArray(error.details) && error.details.length > 0
+    ? error.details
+    : [{ code: error.code, message: error.message }];
+}
+
+/**
+ * The record warn mode leaves behind. Codes and document numbers only: the invoice text
+ * can carry a supplier name, and a log line or an audit entry is not where that belongs.
+ */
+async function recordMismatch(invoice, error) {
+  const codes = problemsOf(error).map(problem => problem.code).filter(Boolean);
+  const reference = {
+    invoiceId: invoice._id ? String(invoice._id) : null,
+    invoiceNo: invoice.invoiceNo || null,
+    grnNo: invoice.grnNo || (invoice.grnId ? String(invoice.grnId) : null),
+    codes,
+  };
+  logger.warn('three-way match mismatch, invoice allowed through', reference);
+  await logAction({
+    action: 'THREE_WAY_MATCH_WARNED',
+    description: `Purchase invoice ${reference.invoiceNo || reference.invoiceId} did not match its receipt: ${codes.join(', ')}`,
+    details: reference,
+  });
+}
+
+/**
+ * Runs the check in the mode the deployment chose. Block is the original behaviour: the
+ * first disagreement throws with the code the routes report. Warn records the same
+ * disagreement and returns it, so the bill is posted. Off does not read the receipt at
+ * all.
+ */
+async function assertPurchaseInvoiceMatchesGRN(invoice, session) {
+  const mode = threeWayMatchMode();
+  if (mode === 'off') return { grn: null, po: null, mode, problems: [] };
+
+  try {
+    return { ...(await checkAgainstReceipt(invoice, session)), mode, problems: [] };
+  } catch (error) {
+    if (mode !== 'warn' || !(error instanceof BusinessError)) throw error;
+    await recordMismatch(invoice, error);
+    return { grn: null, po: null, mode, problems: problemsOf(error) };
+  }
 }
 
 module.exports = {
