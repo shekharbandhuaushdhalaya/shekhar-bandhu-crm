@@ -3162,6 +3162,7 @@ behaviour change and wants contract tests of its own.
 | Client lint | `npm run lint` | hooks queue 0, no dead exports, eslint clean |
 | UI standard | `node admin-crm/scripts/ui-conformance.cjs` | no new deviation |
 | Scope | `node scripts/check-task-scope.js T13` | all changed files inside the T13 list |
+
 ---
 
 ## Access programme T3 — simple role homes, Hindi and English
@@ -3196,8 +3197,9 @@ and nobody is forced onto the simple home: the owner turns it on for one person 
 **The bill was a guided flow for one commit, and could never have saved.** A sale invoice
 cannot be created directly (`POST /api/invoices/sales` answers 410), a sale challan needs a
 sales order (`SALES_ORDER_REQUIRED`), and the client has no method that creates an order. So
-the bill button opens `/invoices/sale`, the real screen, instead of asking four questions that
-end in a refusal. The receipt flow had the same class of defect — it sent `partyName` where the
+the bill button opens `/sales-workspace`, the one screen that calls
+`POST /sales-workflow/quick-sale` (order and challan in one step) — not `/invoices/sale`, whose
+add form refuses a new sale by design and only edits drafts. The receipt flow had the same class of defect — it sent `partyName` where the
 route requires `partyId` — and now asks for the customer by id.
 `server/__tests__/guidedReceiptContract.test.js` holds the agreement: the exact payload the
 flow builds is accepted, and the name-only version it used to build is refused.

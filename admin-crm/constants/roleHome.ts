@@ -22,9 +22,10 @@ export interface HomeButton {
   flow?: HomeFlow;
 }
 
-// A sale needs an order and a challan behind it, so this button opens the real sale
-// screen: four questions here would end in a refusal, which is worse than a form.
-const BILL: HomeButton = { key: 'bill', en: 'Bill a customer', hi: 'ग्राहक को बिल', icon: 'receipt-outline', route: '/invoices/sale' };
+// A sale needs an order and a challan behind it, so this button opens the screen that
+// makes both (it calls /sales-workflow/quick-sale). Four questions here would end in a
+// refusal, and /invoices/sale refuses a new bill by design.
+const BILL: HomeButton = { key: 'bill', en: 'Bill a customer', hi: 'ग्राहक को बिल', icon: 'receipt-outline', route: '/sales-workspace' };
 const MONEY_IN: HomeButton = { key: 'money-in', en: 'Money received', hi: 'पैसे मिले', icon: 'cash-outline', route: '/payments', flow: 'money-received' };
 
 const OFFICE: HomeButton[] = [

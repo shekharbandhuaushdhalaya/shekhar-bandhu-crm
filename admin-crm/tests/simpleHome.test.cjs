@@ -179,7 +179,7 @@ test('a bill is not a guided flow, because a sale needs an order and a challan f
   assert.deepEqual(Object.keys(GUIDED_FLOWS), ['money-received']);
   const bill = roleHomeFor('agent').find(button => button.key === 'bill');
   assert.equal(bill.flow, undefined);
-  assert.equal(bill.route, '/invoices/sale');
+  assert.equal(bill.route, '/sales-workspace');
 });
 
 test('an unfinished draft refuses to become a request', () => {
