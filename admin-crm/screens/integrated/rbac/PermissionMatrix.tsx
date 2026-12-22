@@ -5,6 +5,7 @@ import { TableHeader } from '../../../components/TableHeader';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { WorkspaceLoading } from '../../../components/WorkspacePrimitives';
 import { Spacing, Semibold, withAlpha } from '../../../constants/theme';
+import { DetailRow } from '../../../components/DetailTable';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { createRbacStyles } from './rbacStyles';
 
@@ -55,7 +56,7 @@ export function PermissionMatrix({
         const selectedCount = permissionList.filter(p => editPermissions.has(p)).length;
 
         return (
-          <View key={resource} style={styles.tableRow}>
+          <DetailRow key={resource} style={styles.tableRow}>
             <View style={styles.matrixLabelColumn}>
               <Text style={styles.tdResourceLabel}>{resource}</Text>
               <Text style={styles.tdCount}>{selectedCount} / {permissionList.length} selected</Text>
@@ -102,7 +103,7 @@ export function PermissionMatrix({
                 thumbColor={allEnabled ? colors.primary : colors.text.muted}
               />
             </View>
-          </View>
+          </DetailRow>
         );
       })}
     </View>

@@ -25,8 +25,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
     backgroundColor: colors.bg.secondary,
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.sm,

@@ -36,15 +36,12 @@ export const createAccountingStyles = (colors: typeof LightColors) => StyleSheet
   totalLabel: { flex: 1, ...Typography.body, ...Semibold, color: colors.text.primary },
   totalValue: { ...Typography.body, ...Semibold, color: colors.text.primary },
 
+  // The hairline belongs to DetailRow; this keeps the spacing and lets the parent's surface show.
   lineRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: Spacing.lg,
     paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    backgroundColor: 'transparent',
   },
-  lineRowLast: { borderBottomWidth: 0 },
   lineName: { flex: 1, ...Typography.body, color: colors.text.primary },
   lineCode: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   lineAmount: { ...Typography.body, color: colors.text.primary },

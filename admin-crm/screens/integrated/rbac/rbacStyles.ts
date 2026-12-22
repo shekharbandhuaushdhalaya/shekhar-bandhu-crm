@@ -72,7 +72,9 @@ export const createRbacStyles = (colors: typeof LightColors) =>
     tableContainer: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
     tableHeaderRow: { flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
     thText: { ...Typography.caption, color: colors.text.secondary },
-    tableRow: { flexDirection: 'row', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.primary },
+    // The hairline belongs to DetailRow. The matrix row stretches its chip block to the row height,
+    // so it keeps `stretch` where the other converted rows centre their cells.
+    tableRow: { alignItems: 'stretch', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, backgroundColor: colors.bg.primary },
     tdResourceLabel: { ...Typography.body, ...Semibold, color: colors.text.primary, textTransform: 'capitalize', marginBottom: Spacing.xs },
  tdCount: { ...Typography.caption, color: colors.text.muted },
     tdCheckboxBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minWidth: 70, paddingVertical: Spacing.xs },

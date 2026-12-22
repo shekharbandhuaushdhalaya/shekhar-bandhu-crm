@@ -8,6 +8,7 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { MetricTile, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { api, GstLedgerSide } from '../../utils/api';
 import { formatMoneyAuto, fromMinor } from '../../utils/format';
+import { DetailRow } from '../../components/DetailTable';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
@@ -26,10 +27,10 @@ function SideTable({ title, caption, side }: { title: string; caption: string; s
         <Text style={styles.cardCaption}>{caption}</Text>
       </View>
       {rows.map((row, index) => (
-        <View key={row.label} style={[styles.lineRow, index === rows.length - 1 && styles.lineRowLast]}>
+        <DetailRow key={row.label} last={index === rows.length - 1} style={styles.lineRow}>
           <Text style={styles.lineName}>{row.label}</Text>
           <Money value={fromMinor(row.value)} style={styles.lineAmount} />
-        </View>
+        </DetailRow>
       ))}
       <View style={styles.totalRow}>
         <Text style={styles.totalLabel}>Total</Text>

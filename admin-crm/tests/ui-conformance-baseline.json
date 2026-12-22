@@ -20,6 +20,7 @@
   "direct-fetch": {},
   "off-scale-spacing": {},
   "accent-bar": {},
+  "motion-without-reduced-motion": {},
   "heavy-weight": {},
   "radius-literal": {},
   "inline-style-object": {},
@@ -53,22 +54,11 @@
   "hand-action-button": {},
   "concatenated-style-name": {},
   "bespoke-stat-card": {},
-  "hand-row-divider": {
-    "features/accounting/accountingStyles.ts": 1,
-    "features/ageing/billMatchingStyles.ts": 1,
-    "features/campaigns/campaignStyles.ts": 1,
-    "features/inventories/inventoryStyles.ts": 1,
-    "features/invoices/purchase/purchaseStyles.ts": 3,
-    "features/manufacturing/styles/sharedStyles.ts": 1,
-    "features/parties/customers/customerStyles.ts": 2,
-    "features/parties/vendors/vendorStyles.ts": 1,
-    "screens/integrated/rbac/rbacStyles.ts": 2
-  },
+  "hand-row-divider": {},
   "dead-style-key": {},
   "raw-font-size": {},
   "direct-palette": {},
   "hand-screen-frame": {},
   "action-label-case": {},
-  "hard-coded-colour": {},
-  "motion-without-reduced-motion": {}
+  "hard-coded-colour": {}
 }

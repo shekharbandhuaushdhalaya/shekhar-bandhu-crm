@@ -2581,3 +2581,54 @@ teaches people to ignore ceilings, which is worse than a ceiling with 15% of air
 | Budget against the count run | `node scripts/check-perf-budget.js --results /tmp/login20.json` | `login` p95 104.45 vs 120, verdict ok, 0 problems |
 | Server suites | `npx jest` in `server` | 417 suites, 2,613 tests, all pass |
 | Server lint | `npx eslint scripts/loadtest.js scripts/check-perf-budget.js __tests__/loadTestKit.test.js` | 0 |
+
+## T5 — the row dividers the rule could not tell apart from cards
+
+`ws/t5-row-divider`, cut from `ws/t4-login-count-mode`.
+
+`docs/UI_STANDARDS.md` recorded thirteen hand-built row dividers as a known exception, and the
+reason it gave for eight of them was wrong. It said `ListRow` could not replace them because they
+pair with a header row and align numeric columns — true of `ListRow`, false of `DetailRow`, which
+is the primitive for exactly that table. `components/DetailTable.tsx` has said so in its docstring
+since the component pass; nobody connected the two.
+
+So the thirteen split three ways, and the rule reads zero:
+
+| What it was | Count | What happened |
+|---|---|---|
+| A table body row with a header above it | 4 sheets | renders `DetailRow`; the sheet keeps its padding and gap |
+| A tinted card with a margin and a radius | 1 | lost the divider: it already had two separators |
+| Not a row at all — a picker option, a timeline entry, a definition line, a wrapping card, an editable zebra grid, a grid of rounded blocks, two ledgers whose summary bands share the key | 8 | allowed by number in `PRIMITIVE_ALLOWANCE`, each with what would retire it |
+
+The four conversions are `accountingStyles.lineRow` (six screens: balance sheet, GST books,
+journals, opening balances, period close, reconciliation), `inventoryStyles.ledgerBodyRow`,
+`purchaseStyles.detailTableRow` and `rbacStyles.tableRow`. Each keeps the padding, the gap and the
+background it had and hands over one property: the hairline.
+
+One colour changed, deliberately. `purchaseStyles.detailTableRow` drew `withAlpha(colors.border,
+0.314)`; the shared row draws `colors.border`. Two rows in the same modal table now match the row
+above them instead of being a fifth of the way to invisible.
+
+`tests/ui-conformance-baseline.json` is now empty — not smaller, empty. A deviation added tomorrow
+fails on the pull request that adds it, and the allowance map is the only place an exception can
+live, because it needs a file, a count and a reason next to it.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Conformance | `node scripts/ui-conformance.cjs` | 0 of 61 rules; `hand-row-divider` 13 → 0, baseline empty |
+| Client suites | `npm test` in `admin-crm` | 442 tests, all pass |
+| Typecheck | `npm run typecheck` in `admin-crm` | 0 errors |
+| Lint | `npx eslint` on the nine changed files | 0 |
+| Doc links | `node scripts/check-doc-links.js` | 117 documents, every link resolves |
+| Coverage claims | `node scripts/check-coverage-claims.js` | 18 existence and 9 absence claims hold |
+
+### What is left, and why it needs a screen
+
+The two ledgers and the two zebra grids are the real remaining work, and both end in `DataTable`
+rather than `DetailRow`. The ledgers need their key split first (`ledgerBodyRow` on `DetailRow`,
+`ledgerSummaryBand` keeping the 2px rule), and the zebra grids need a row renderer. Neither is a
+mechanical edit: the ledger split moves a 2px rule off the body rows, and the zebra grid's rows are
+rounded blocks inside a padded outer row, so `DetailRow`'s centred alignment would change their
+width. That is a change to look at, not to infer from a style sheet.

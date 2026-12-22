@@ -13,6 +13,7 @@ import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
 import { api, LedgerClose } from '../../utils/api';
 import { formatDate, fromMinor } from '../../utils/format';
+import { DetailRow } from '../../components/DetailTable';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { messageOf } from '../../utils/errorMessage';
@@ -163,7 +164,7 @@ export function PeriodView() {
           <EmptyState icon="calendar-outline" title="No year closed yet" compact />
         ) : (
           (period?.closes || []).map(close => (
-            <View key={close.label} style={styles.lineRow}>
+            <DetailRow key={close.label} style={styles.lineRow}>
               <View style={styles.flexFill}>
                 <Text style={styles.lineName}>{close.label}</Text>
                 <Text style={styles.lineCode}>
@@ -175,7 +176,7 @@ export function PeriodView() {
               {close.reopenedAt || !canManage ? null : (
                 <WorkspaceButton label="Reopen" variant="ghost" size="sm" onPress={() => reopen(close)} />
               )}
-            </View>
+            </DetailRow>
           ))
         )}
       </View>
