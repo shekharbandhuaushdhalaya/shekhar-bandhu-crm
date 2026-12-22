@@ -72,8 +72,7 @@ const PRIMITIVE_ALLOWANCE = {
     'features/campaigns/campaignStyles.ts': 1, // detailRow: a label/value definition line
     'features/invoices/purchase/purchaseStyles.ts': 2, // rowGstDropdownItem: picker option; itemRow: editable grid
     'features/manufacturing/styles/sharedStyles.ts': 1, // rmRowDivider: zebra grid of rounded blocks
-    'features/parties/customers/customerStyles.ts': 2, // ledgerRow: body rows and the two summary bands share it; cdTimelineBody: timeline entry
-    'features/parties/vendors/vendorStyles.ts': 1, // ledgerRow: as customers
+    'features/parties/customers/customerStyles.ts': 1, // cdTimelineBody: a timeline entry under its own rail
     'screens/integrated/rbac/rbacStyles.ts': 1, // userRow: a directory card that wraps
   },
 };

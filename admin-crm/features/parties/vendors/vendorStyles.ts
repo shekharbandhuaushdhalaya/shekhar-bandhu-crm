@@ -25,7 +25,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerTable: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.xxl },
   ledgerHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, marginTop: Spacing.md },
   ledgerHeaderCell: { ...Typography.caption, color: colors.text.muted, paddingRight: Spacing.sm },
-  ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.502), paddingVertical: Spacing.md, alignItems: 'center' },
+  // The hairline belongs to DetailRow; the opening and closing bands keep their own 2px rules.
+  ledgerRow: { paddingVertical: Spacing.md, alignItems: 'center', backgroundColor: 'transparent' },
+  ledgerSummaryBand: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.md, backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
 
   // Avatar styles
   avatarCircle: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },

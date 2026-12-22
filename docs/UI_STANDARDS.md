@@ -190,7 +190,7 @@ Never invent a fifth style, and never show several toasts for one action.
 ## Known exceptions (tracked, not hidden)
 - Every rule reads zero, and `tests/ui-conformance-baseline.json` is empty. A new deviation fails the
   suite on the pull request that introduces it instead of joining a list.
-- Eight hand-built dividers remain, and none of them is a table body row. Each is allowed by number in
+- Six hand-built dividers remain, and none of them is a table body row. Each is allowed by number in
   `PRIMITIVE_ALLOWANCE` in `scripts/ui-conformance.cjs`, because the rule cannot tell a row from a card:
   - `purchaseStyles.itemRow` — an editable data-entry grid: zebra stripes, two dropdowns with their own
     stacking order, a per-row background. `DetailRow` supplies one background and one hairline, which
@@ -198,17 +198,16 @@ Never invent a fifth style, and never show several toasts for one action.
   - `sharedStyles.rmRowDivider` — the raw-material grid, where each row is a rounded, tinted block inside
     a padded outer row. `DetailRow` centres its children, so the block would stop filling the row.
     Retired by `DataTable`.
-  - `customerStyles.ledgerRow` and `vendorStyles.ledgerRow` — the same key paints the opening and closing
-    summary bands, which carry a 2px rule of their own. Splitting it is a visual change that needs a
-    screen in front of it. Retired by a `ledgerBodyRow` on `DetailRow` plus a separate `ledgerSummaryBand`.
   - `campaignStyles.detailRow` — a label/value definition line with no header row.
   - `customerStyles.cdTimelineBody` — a timeline entry under its own rail.
   - `rbacStyles.userRow` — a directory card with an avatar column that wraps to two columns on desktop.
   - `purchaseStyles.rowGstDropdownItem` — a picker option, not a row.
-- Four sheets used to draw their own table hairline and now render `DetailRow`: `accountingStyles.lineRow`
-  (six screens), `inventoryStyles.ledgerBodyRow`, `purchaseStyles.detailTableRow` and
-  `rbacStyles.tableRow`. `ageingStyles.allocRow` lost its divider instead: it is a tinted card with a
-  margin and a radius, so the hairline was a third separator on a block that already had two.
+- Six sheets used to draw their own table hairline and now render `DetailRow`: `accountingStyles.lineRow`
+  (six screens), `inventoryStyles.ledgerBodyRow`, `purchaseStyles.detailTableRow`, `rbacStyles.tableRow`,
+  and `customerStyles.ledgerRow` / `vendorStyles.ledgerRow`, whose opening and closing bands moved to
+  `ledgerSummaryBand` so the body rows could hand their hairline over. `ageingStyles.allocRow` lost its
+  divider instead: it is a tinted card with a margin and a radius, so the hairline was a third separator
+  on a block that already had two.
 - Three files still use a raw `Modal`: the customer and vendor full-screen sheets (three each) and the product
   editor. These are page-level surfaces with their own breadcrumb header, not dialogs, so `AppModal` would
   regress them; the seven deviations sit in `tests/ui-conformance-baseline.json` and may only go down.
@@ -429,7 +428,7 @@ pull request, not from an impression:
 
 | Measure | Command | Result (2026-12-21) |
 |---|---|---|
-| Conformance rules with a deviation | `node admin-crm/scripts/ui-conformance.cjs` | 0 of 61; the eight remaining dividers are allowed one by one in the known exceptions above |
+| Conformance rules with a deviation | `node admin-crm/scripts/ui-conformance.cjs` | 0 of 61; the six remaining dividers are allowed one by one in the known exceptions above |
 | Literal font sizes outside the type scale | `grep -rn 'fontSize: *[0-9]' admin-crm/{app,components,features}` | 0 |
 | Off-scale spacing, radius or shadow literals | the same script | 0 |
 | Screens with a skeleton instead of a spinner | `grep -rln 'Skeleton' admin-crm/{app,features}` | 27 files; the branded loader appears only in `app/_layout.tsx` |

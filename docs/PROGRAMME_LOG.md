@@ -2632,3 +2632,33 @@ rather than `DetailRow`. The ledgers need their key split first (`ledgerBodyRow`
 mechanical edit: the ledger split moves a 2px rule off the body rows, and the zebra grid's rows are
 rounded blocks inside a padded outer row, so `DetailRow`'s centred alignment would change their
 width. That is a change to look at, not to infer from a style sheet.
+
+## T6 — the two ledgers stop sharing a key with their own summary
+
+`ws/t6-ledger-rows`, cut from `ws/t5-row-divider`.
+
+T5 left the customer and vendor ledgers as allowances with a weak reason: one key, `ledgerRow`,
+painted the body rows and both summary bands, so converting it would have taken the 2px rules off
+the opening and closing rows. The fix was not a judgement call, it was a split.
+
+| Key | Before | After |
+|---|---|---|
+| `ledgerRow` | body rows + two summary bands, hairline at `withAlpha(border, 0.502)` | body rows only, rendered by `DetailRow` |
+| `ledgerSummaryBand` | — | the opening and closing bands, `bg.secondary` plus their own 1px rule |
+
+The bands keep their inline 2px override, so what they draw is what they drew before. The body rows
+now take the shared hairline, which is the one visible difference: `withAlpha(border, 0.502)` becomes
+`border`, so a ledger's rows and its header end on the same weight of line.
+
+`PRIMITIVE_ALLOWANCE` drops from eight entries to six, and the two that left were the two the
+standards doc had described as "needs a screen in front of it". They did not — the screen was never
+the problem, the shared key was.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Conformance | `node scripts/ui-conformance.cjs` | 0 of 61; `hand-row-divider` allowances 8 → 6 |
+| Client suites | `npm test` in `admin-crm` | 442 tests, all pass |
+| Typecheck | `npm run typecheck` in `admin-crm` | 0 errors |
+| Lint | `npx eslint` on the four changed files | 0 |
