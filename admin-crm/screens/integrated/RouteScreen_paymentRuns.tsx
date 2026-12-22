@@ -19,6 +19,7 @@ import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { usePermission } from '../../utils/permissions';
 import { useStyles } from '../../utils/themeContext';
 import { BuildPaymentRunModal } from '../../features/payments/runs/BuildPaymentRunModal';
+import { VendorTdsModal } from '../../features/payments/runs/VendorTdsModal';
 import { PaymentRunDetailModal } from '../../features/payments/runs/PaymentRunDetailModal';
 import { roundMoney } from '../../features/payments/runs/paymentRunView';
 import { createStyles } from '../../features/payments/runs/paymentRunStyles';
@@ -35,12 +36,14 @@ export default function PaymentRunsScreen() {
   const styles = useStyles(createStyles);
   const perm = usePermission();
   const canCreate = perm.can('payment:create');
+  const canViewReports = perm.can('report:view');
 
   const [search, setSearch] = useListState('payment_runs_search', '');
   const debouncedSearch = useDebouncedValue(search, 300);
   const [statusFilter, setStatusFilter] = useState('all');
   const [filterOpen, setFilterOpen] = useState(false);
   const [buildVisible, setBuildVisible] = useState(false);
+  const [tdsVisible, setTdsVisible] = useState(false);
   const [openRunId, setOpenRunId] = useState<string | null>(null);
 
   const { data, error, loading, reload } = useRetainedQuery(
@@ -147,6 +150,9 @@ export default function PaymentRunsScreen() {
           )}
           renderActions={() => (
             <View style={styles.headerActions}>
+              {canViewReports ? (
+                <WorkspaceButton label="TDS" icon="document-text-outline" variant="ghost" onPress={() => setTdsVisible(true)} />
+              ) : null}
               {canCreate ? (
                 <WorkspaceButton label="Build run" icon="add" onPress={() => setBuildVisible(true)} />
               ) : null}
@@ -183,6 +189,7 @@ export default function PaymentRunsScreen() {
 
       <BuildPaymentRunModal visible={buildVisible} onClose={() => setBuildVisible(false)} onBuilt={onBuilt} />
       <PaymentRunDetailModal runId={openRunId} onClose={() => setOpenRunId(null)} onChanged={() => void reload()} />
+      <VendorTdsModal visible={tdsVisible} onClose={() => setTdsVisible(false)} />
     </Screen>
   );
 }

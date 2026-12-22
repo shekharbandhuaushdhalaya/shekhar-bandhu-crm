@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { adviceAgrees, groupLinesByVendor, roundMoney, runActions } = require('../.test-dist/features/payments/runs/paymentRunView.js');
+const { adviceAgrees, financialYearLabel, groupLinesByVendor, roundMoney, runActions, shiftFinancialYear } = require('../.test-dist/features/payments/runs/paymentRunView.js');
 
 const viewer = { userId: 'u1', canApprove: true, canCreate: true };
 
@@ -60,4 +60,13 @@ test('advice that does not add up to the run total is refused', () => {
   assert.equal(adviceAgrees({ ...base, vendors: [{ vendorName: 'A', amount: 600, lines: [] }, { vendorName: 'B', amount: 400, lines: [] }] }), true);
   assert.equal(adviceAgrees({ ...base, vendors: [{ vendorName: 'A', amount: 600, lines: [] }] }), false);
   assert.equal(adviceAgrees({ ...base, totals: { amount: 1000.005, invoices: 2, vendors: 2 }, vendors: [{ vendorName: 'A', amount: 1000, lines: [] }] }), true);
+});
+
+test('the TDS schedule opens on the firm’s financial year, and steps one year at a time', () => {
+  assert.equal(financialYearLabel(new Date(2026, 0, 15)), '2025-26');
+  assert.equal(financialYearLabel(new Date(2026, 3, 1)), '2026-27');
+  assert.equal(financialYearLabel(new Date(2026, 11, 31)), '2026-27');
+  assert.equal(shiftFinancialYear('2025-26', -1), '2024-25');
+  assert.equal(shiftFinancialYear('2025-26', 1), '2026-27');
+  assert.equal(shiftFinancialYear('1999-00', 1), '2000-01');
 });

@@ -2858,3 +2858,60 @@ screen yet". That is a workstream that shipped no user.
 
 No bank file and no cheque printing. Posting writes one payment per vendor; a human still makes the
 transfer. The advice is the paper that goes with it.
+
+## T11 — vendor TDS, as a decision first
+
+The payment run pays a vendor in full. For a contractor or a professional that is wrong twice:
+too much goes out, and the firm is short on 26Q at quarter end. T9 made TDS opt-in per firm; T11
+gives the decision somewhere to live.
+
+### Decided
+
+- **The section lives on the vendor master** (`tdsSection`, `deducteeType`), not on the invoice.
+  An invoice is a fact; a section is a standing property of the payee. Default is empty, because a
+  wrong section withholds money that then has to be refunded.
+- **The rates live in code** (`server/utils/vendorTds.js`), not in a settings screen. A rate that
+  can be edited per firm is a rate that can be edited quietly.
+- **The three rules are three rules.** 194C taxes the whole year once the aggregate crosses
+  ₹1,00,000 (or one payment crosses ₹30,000), so the deduction is the tax on the aggregate less
+  what is already withheld. 194J taxes a single payment above ₹50,000. 194Q taxes only the part of
+  a year's purchases above ₹50,00,000, and only for a buyer above ₹10 crore turnover. Collapsing
+  them into one threshold column would print a wrong number with confidence.
+- **`previousYearTurnover` is recorded or refused.** 194Q cannot be answered without it, so
+  `null` returns a refusal that says so instead of assuming the firm is small. Assuming either way
+  is a wrong answer that looks like a right one.
+- **No PAN is 20% (§206AA), and a PAN that fails the pattern counts as no PAN.** Filing a
+  malformed PAN and deducting at 2% is a short deduction plus interest; the pattern check is
+  what makes the difference visible at the schedule instead of at the return.
+
+### Built
+
+- `server/utils/vendorTds.js` — sections, rates, floors, `evaluateWithholding`, `hasValidPan`.
+  Pure, so the awkward cases (catch-up, fully withheld, no PAN, no recorded turnover) are tests.
+- `server/services/vendorTdsService.js` — the year from the ledger: payments for 194C/194J
+  (reversed payments excluded), purchase invoices for 194Q, the largest single payment for 194C's
+  ₹30,000 floor, and the FY label normalised through `utils/istDate.js`.
+- `GET /api/finance/vendor-tds?financialYear=2025-26` — `report:view`, 500 vendors, biggest
+  deduction first, totals in the envelope.
+- `Vendor Tds` on the payments runs screen — the schedule, stepped year by year, with the withheld
+  caveat stated on the screen rather than buried here.
+
+### Open, and deliberately so
+
+- **Posting does not withhold.** A payment run still writes the gross amount. The schedule says
+  `withheld: false` and says it in words on the screen. Doing it properly means a TDS payable
+  ledger account and a split between what the vendor is credited and what leaves the bank, and
+  that decision changes the vendor ledger, so it belongs in its own step.
+- **No 26Q file.** The schedule is the data a 26Q would be built from; the return format is not
+  written.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Rules suite | `npx jest __tests__/vendorTds.test.js` | 12 tests: 194C catch-up, floors, 206AA, 194Q excess, missing turnover |
+| Route suite | `npx jest __tests__/vendorTdsRoute.test.js` | 8 tests: FY window, reversed payments, 194Q gate, ordering, totals, 403 |
+| Server suites | `npx jest` | 421 suites, 2666 tests |
+| Client suites | `npm test` in `admin-crm` | 451 tests, all pass |
+| OpenAPI | `npm run openapi` | 535 operations, spec test passes |
+| Coverage claims | `scripts/check-coverage-claims.js` | 20 existence, 9 absence claims hold |

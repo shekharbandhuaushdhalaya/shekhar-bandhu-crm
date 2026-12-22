@@ -57,8 +57,9 @@ doctors, GST-registered sales. Multi-firm is handled by the tenant plugin, multi
 - **Multi-level BOM**: bulk manufactured, then packed, with routing (operations, work
   centre, standard time) per level
 - Parties: customer with trade category and credit terms, vendor, transporter, stockist,
-  chemist, doctor, employee. A vendor carries no TDS section or MSME status: neither is
-  modelled, so nothing can deduct on either
+  chemist, doctor, employee. A vendor carries a TDS section (194C, 194J, 194J technical or
+  194Q) and whether it is a company or not, which is what decides the 194C rate; MSME status
+  is still not modelled
 - Price lists by channel and scheme, tax masters, licence register with expiry alerts
 
 Status: items, parties, single-level BOM and pricing exist. UOM, multi-level BOM, routing,
@@ -81,12 +82,16 @@ a two-level product can be planned and costed without a single free-text unit.
 - **Payment run**: due-date selection, approval matrix and payment advice exist
   (`/api/payment-runs`: build from the invoices due on a date, a second person approves,
   one payment per vendor is posted in one transaction, the advice groups the bills by
-  vendor). **Vendor TDS** (194C/194Q) and 26Q data are still absent, and the run has no
-  screen yet — it is an API with tests, so the payments workspace is the next step
+  vendor), and the `/payments/runs` screen behind it. **Vendor TDS** exists as a decision:
+  `server/utils/vendorTds.js` holds the 194C, 194J and 194Q rates, floors and the 206AA
+  no-PAN rate, and `GET /api/finance/vendor-tds` reads the year from payments and purchases.
+  Nothing withholds yet: posting a payment deducts nothing, so the schedule is what a run
+  *would* deduct. The 26Q return file is not produced
 - Vendor performance: on-time, rejection rate, price trend
 
 Status: PR, PO, GRN, quarantine, quotations, qualification, scorecard, supplier returns,
-three-way match and the payment run exist. Rate contracts, landed cost and vendor TDS are absent.
+three-way match, the payment run and the vendor TDS decision exist. Rate contracts and landed
+cost are absent.
 The three-way match has no picker yet: the purchase invoice form carries a free-text receipt
 number, so the next step is choosing the GRN and prefilling the lines from it.
 
@@ -275,7 +280,8 @@ monthly incentive is calculated, approved, paid and visible in the ledger.
   an accounting budget.
 - Fixed assets, depreciation and disposal.
 - Cash book, petty cash, loans and interest.
-- Vendor TDS. Only the sales-side TCS summary exists.
+- TDS withholding at payment. The schedule exists and says what a run would deduct; posting
+  writes no TDS line and produces no 26Q file.
 - GSTR-2B reconciliation and the statutory filing calendar.
 - Multi-bank and PDC registers, cheque printing.
 - Cash flow statement. Trial balance, P&L and balance sheet exist; the third statement does not.
@@ -284,7 +290,7 @@ monthly incentive is calculated, approved, paid and visible in the ledger.
 
 Status: the general ledger, the three primary statements, costing and the statutory filings
 exist. What is missing is the controlling layer around them — cost centres, budgets, fixed
-assets, vendor TDS, 2B reconciliation, cash flow and payment execution — and the auditor
+assets, TDS withholding, 2B reconciliation, cash flow and payment execution — and the auditor
 pack. `scripts/check-coverage-claims.js` holds these claims as data and fails when one of
 them stops being true in either direction.
 

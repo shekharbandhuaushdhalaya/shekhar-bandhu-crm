@@ -308,3 +308,34 @@ export interface PaymentRunAdvice {
   approvedAt?: string | null;
   vendors: PaymentRunAdviceVendor[];
 }
+
+export interface VendorTdsRow {
+  vendorId: string;
+  vendorName: string;
+  pan: string;
+  hasPan: boolean;
+  section: string;
+  sectionKey: string;
+  label: string;
+  deducteeType: 'company' | 'non_company';
+  rate: number;
+  paid: number;
+  purchased: number;
+  taxableAmount: number;
+  deduction: number;
+  applicable: boolean;
+  reason: string;
+}
+
+export interface VendorTdsSummary {
+  financialYear: string;
+  from: string;
+  to: string;
+  asOf: string;
+  enabled: boolean;
+  buyerTurnover: number | null;
+  /** False until posting withholds: every figure is what a run would deduct. */
+  withheld: boolean;
+  rows: VendorTdsRow[];
+  totals: { vendors: number; taxableAmount: number; deduction: number };
+}

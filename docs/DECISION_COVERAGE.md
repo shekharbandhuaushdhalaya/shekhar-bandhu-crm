@@ -105,7 +105,7 @@ means a regulated signature is required.
 | Release a QC-rejected lot for rework or return | QC + owner call | In-app with deviation link |
 | Approve a vendor invoice variance | accounts argue with vendor | In-app within tolerance, auto; outside, escalation |
 | Schedule a payment | manual list | Auto payment run from due dates, in-app approval above limit |
-| Deduct TDS | accountant's memory | Opt-in per firm (`tdsTcsEnabled`, off by default); auto from vendor master section once enabled |
+| Deduct TDS | accountant's memory | Opt-in per firm (`tdsTcsEnabled`, off by default). The section on the vendor master decides 194C, 194J or 194Q, and `GET /api/finance/vendor-tds` reports what the year owes; the deduction itself is not taken at posting yet, so the schedule is the control and the payable is still manual |
 
 ### Stores
 | Decision | Today | Target |

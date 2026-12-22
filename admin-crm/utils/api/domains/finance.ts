@@ -17,6 +17,7 @@ import type {
   PaymentRunAdvice,
   PaymentRunSummaryRow,
   PaymentVerifyResponse,
+  VendorTdsSummary,
 } from '../types';
 
 
@@ -105,6 +106,13 @@ export async function cancelPaymentRun(this: ApiClient, id: string, reason?: str
 
 export async function getPaymentRunAdvice(this: ApiClient, id: string): Promise<PaymentRunAdvice> {
   const res = await this.request(`${API_BASE}/payment-runs/${encodeURIComponent(id)}/advice`);
+  return res.json();
+}
+
+/** Vendor-wise TDS for a financial year, read from payments and purchases. */
+export async function getVendorTds(this: ApiClient, params?: { financialYear?: string }): Promise<VendorTdsSummary> {
+  const query = params?.financialYear ? `?financialYear=${encodeURIComponent(params.financialYear)}` : '';
+  const res = await this.request(`${API_BASE}/finance/vendor-tds${query}`);
   return res.json();
 }
 
@@ -217,6 +225,7 @@ declare module '../client' {
     postPaymentRun(id: string): Promise<PaymentRun>;
     cancelPaymentRun(id: string, reason?: string): Promise<PaymentRun>;
     getPaymentRunAdvice(id: string): Promise<PaymentRunAdvice>;
+    getVendorTds(params?: { financialYear?: string }): Promise<VendorTdsSummary>;
     getBankReconciliationReview(): Promise<BankReconciliationReview>;
     verifyBankStatementLine(statementId: string, paymentId: string, reviewNotes: string): Promise<BankStatementReviewRow>;
     markBankStatementException(statementId: string, reviewNotes: string): Promise<BankStatementReviewRow>;
@@ -244,6 +253,7 @@ export const financeMethods = {
   postPaymentRun,
   cancelPaymentRun,
   getPaymentRunAdvice,
+  getVendorTds,
   getBankReconciliationReview,
   verifyBankStatementLine,
   markBankStatementException,

@@ -2331,6 +2331,20 @@
         "x-permission": "report:view"
       }
     },
+    "/finance/vendor-tds": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "vendor-wise TDS for a financial year, from the ledger",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
     "/general-expenses": {
       "get": {
         "tags": [

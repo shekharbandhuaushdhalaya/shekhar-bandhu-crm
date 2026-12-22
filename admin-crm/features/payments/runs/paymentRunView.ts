@@ -83,3 +83,19 @@ export function adviceAgrees(advice: PaymentRunAdvice): boolean {
   const sum = (advice.vendors || []).reduce((total, vendor) => total + roundMoney(vendor.amount), 0);
   return Math.abs(roundMoney(sum) - roundMoney(advice.totals?.amount)) < 0.01;
 }
+
+/**
+ * The financial year a date belongs to, April to March, so the TDS schedule opens on the
+ * year the firm is in rather than on the calendar year.
+ */
+export function financialYearLabel(date: Date = new Date()): string {
+  const startYear = date.getMonth() >= 3 ? date.getFullYear() : date.getFullYear() - 1;
+  return `${startYear}-${String((startYear + 1) % 100).padStart(2, '0')}`;
+}
+
+/** The label `by` years along, for stepping the schedule back and forward. */
+export function shiftFinancialYear(label: string, by: number): string {
+  const startYear = Number(String(label).slice(0, 4)) + by;
+  if (!Number.isFinite(startYear)) return financialYearLabel();
+  return `${startYear}-${String((startYear + 1) % 100).padStart(2, '0')}`;
+}
