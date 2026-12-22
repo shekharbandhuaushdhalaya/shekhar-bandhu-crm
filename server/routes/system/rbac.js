@@ -99,7 +99,12 @@ router.put('/permissions/:role', authorize('rbac:manage'), validate(schemas.rbac
       config = new RolePermission({ role, isCustom: false });
     }
     const before = [...(config.permissions || [])].sort();
-    config.permissions = permissions;
+    // The admin wildcard is the way back in when another role is misconfigured, so
+    // saving the admin role keeps it even when the payload leaves it out.
+    const stored = String(role).trim().toLowerCase() === 'admin' && !permissions.includes('*')
+      ? [...permissions, '*']
+      : permissions;
+    config.permissions = stored;
     if (Array.isArray(mfaPermissions)) config.mfaPermissions = mfaPermissions;
     if (label !== undefined) config.label = label;
     if (description !== undefined) config.description = description;
@@ -115,8 +120,8 @@ router.put('/permissions/:role', authorize('rbac:manage'), validate(schemas.rbac
       userName: req.user.name,
       userEmail: req.user.email,
       action: 'ROLE_PERMISSIONS_CHANGED',
-      description: `Role ${role} permissions changed: ${before.join(', ') || 'none'} -> ${[...permissions].sort().join(', ') || 'none'}`,
-      details: { role, before, after: [...permissions].sort() },
+      description: `Role ${role} permissions changed: ${before.join(', ') || 'none'} -> ${[...stored].sort().join(', ') || 'none'}`,
+      details: { role, before, after: [...stored].sort() },
       req,
     });
 
@@ -204,11 +209,11 @@ router.post('/permissions/:role/reset', authorize('rbac:manage'), idempotency, a
 router.get('/my-permissions', async (req, res) => {
   try {
     const role = req.user.firmRole || req.user.role;
-    const config = await RolePermission.findOne({ role });
-    const permissions = config
-      ? config.permissions
-      : getDefaultPermissionsForRole(role);
-    const mfaPermissions = config ? (config.mfaPermissions || []) : [];
+    // Read through the helper the authorize middleware uses, so the list the client
+    // checks is the list the server enforces. A stored admin role without '*' passes
+    // the server (getEffectivePermissions adds it) but was sent to the client raw, and
+    // the client then hid every admin-only page.
+    const { permissions, mfaPermissions } = await RolePermission.getEffectivePermissions(role);
     const { isWorkspacesEnabled, resolveWorkspaceProfile } = require('../../utils/workspaceProfiles');
     const workspacesEnabled = await isWorkspacesEnabled(req.user.firmId);
     const workspaceProfile = workspacesEnabled
@@ -270,6 +275,13 @@ router.put('/workspace-profile/:role', authorize('rbac:manage'), validate(schema
     const role = String(req.params.role || '').trim().toLowerCase();
     if (!role) return res.status(400).json({ error: 'Role is required' });
     const { workspaceProfile, reason } = req.body;
+
+    // The office profile is the only one that can reach access control, the audit log
+    // and pricing, so moving the admin role elsewhere would hide the pages needed to
+    // move it back.
+    if (role === 'admin' && workspaceProfile !== 'office') {
+      return res.status(409).json({ error: 'The admin role must keep the office workspace so it cannot be locked out.' });
+    }
 
     const existing = await RolePermission.findOne({ role });
     if (!existing && !RolePermission.BUILTIN_ROLES.includes(role)) {
