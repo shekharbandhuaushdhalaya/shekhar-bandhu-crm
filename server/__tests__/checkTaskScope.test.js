@@ -1,0 +1,164 @@
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
+
+const {
+  matchGlob,
+  loadScopes,
+  evaluate,
+  report,
+} = require('../../scripts/check-task-scope.js');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const scopes = loadScopes();
+
+describe('task scope lists', () => {
+  test('every task in the programme has a non-empty allow-list', () => {
+    const expected = ['T0', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6a', 'T6b', 'T6c', 'T6d', 'T7'];
+    expect(Object.keys(scopes.tasks).sort()).toEqual(expected.sort());
+    for (const [id, task] of Object.entries(scopes.tasks)) {
+      expect({ id, allowed: Array.isArray(task.allowed) && task.allowed.length > 0 }).toEqual({ id, allowed: true });
+    }
+  });
+
+  test('the always list is the five paths the programme brief fixes', () => {
+    expect(scopes.always).toEqual([
+      'docs/PROGRAMME_LOG.md',
+      'docs/OPERATION_COVERAGE.md',
+      'server/.env.example',
+      'render.yaml',
+      'docs/pilots/*',
+    ]);
+  });
+
+  test('the forbidden list covers the paths no task may change', () => {
+    for (const entry of [
+      'admin-crm/scripts/ui-conformance.cjs',
+      'admin-crm/tests/ui-conformance-baseline.json',
+      'server/__tests__/queryBoundsRatchet.test.js',
+      'docs/UI_STANDARDS.md',
+    ]) {
+      expect(scopes.forbidden).toContain(entry);
+    }
+    const forbidden = (file) => scopes.forbidden.some(glob => matchGlob(glob, file));
+    expect(forbidden('server/__tests__/routeCoverageRatchet.test.js')).toBe(true);
+    expect(forbidden('admin-crm/tests/anyRatchet.test.cjs')).toBe(true);
+    expect(forbidden('server/__tests__/massAssignmentBaseline.json')).toBe(true);
+    expect(forbidden('server/services/ledgerPosting.js')).toBe(true);
+    expect(forbidden('server/services/cogsService.js')).toBe(true);
+    expect(forbidden('server/services/productionFormulaService.js')).toBe(true);
+  });
+});
+
+describe('glob matching', () => {
+  test('an exact path matches only itself', () => {
+    expect(matchGlob('server/models/Feedback.js', 'server/models/Feedback.js')).toBe(true);
+    expect(matchGlob('server/models/Feedback.js', 'server/models/Feedback.ts')).toBe(false);
+  });
+
+  test('a single star stays inside one directory', () => {
+    expect(matchGlob('docs/pilots/*', 'docs/pilots/t3.md')).toBe(true);
+    expect(matchGlob('docs/pilots/*', 'docs/pilots/nested/t3.md')).toBe(false);
+    expect(matchGlob('admin-crm/components/SimpleHome*.tsx', 'admin-crm/components/SimpleHomeButton.tsx')).toBe(true);
+  });
+
+  test('a double star crosses directories and may match none', () => {
+    expect(matchGlob('server/__tests__/**', 'server/__tests__/checkTaskScope.test.js')).toBe(true);
+    expect(matchGlob('admin-crm/screens/guided/**', 'admin-crm/screens/guided/bill/Step1.tsx')).toBe(true);
+    expect(matchGlob('**/*ratchet*', 'docs/ratchet-notes.md')).toBe(true);
+    // Paths are case-sensitive, which is why the list carries both spellings.
+    expect(matchGlob('**/*ratchet*', 'server/__tests__/routeCoverageRatchet.test.js')).toBe(false);
+    expect(matchGlob('**/*Ratchet*', 'server/__tests__/routeCoverageRatchet.test.js')).toBe(true);
+    expect(matchGlob('a/**/b.js', 'a/b.js')).toBe(true);
+    expect(matchGlob('a/**/b.js', 'a/x/y/b.js')).toBe(true);
+  });
+
+  test('parentheses in a path are literal, not a regex group', () => {
+    expect(matchGlob('admin-crm/app/(tabs)/simple-home.tsx', 'admin-crm/app/(tabs)/simple-home.tsx')).toBe(true);
+    expect(matchGlob('admin-crm/app/(tabs)/simple-home.tsx', 'admin-crm/app/tabs/simple-home.tsx')).toBe(false);
+  });
+});
+
+describe('evaluating a branch', () => {
+  test('a file inside the task list passes', () => {
+    const result = evaluate({ taskId: 'T4', files: ['server/models/Feedback.js'], scopes });
+    expect(result.ok).toBe(true);
+    expect(result.outside).toEqual([]);
+  });
+
+  test('a file outside the task list fails and is named', () => {
+    const result = evaluate({ taskId: 'T4', files: ['server/models/Feedback.js', 'server/models/Invoice.js'], scopes });
+    expect(result.ok).toBe(false);
+    expect(result.outside).toEqual(['server/models/Invoice.js']);
+  });
+
+  test('an always path passes for every task', () => {
+    for (const taskId of Object.keys(scopes.tasks)) {
+      const result = evaluate({ taskId, files: ['server/.env.example', 'render.yaml'], scopes });
+      expect({ taskId, ok: result.ok }).toEqual({ taskId, ok: true });
+    }
+  });
+
+  test('a forbidden path fails even when the task allows it', () => {
+    const result = evaluate({
+      taskId: 'T1',
+      files: ['server/__tests__/queryBoundsRatchet.test.js', 'docs/UI_STANDARDS.md'],
+      scopes,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.forbidden).toEqual([
+      'server/__tests__/queryBoundsRatchet.test.js',
+      'docs/UI_STANDARDS.md',
+    ]);
+  });
+
+  test('T0 files fail the T1 check', () => {
+    const result = evaluate({
+      taskId: 'T1',
+      files: ['scripts/check-task-scope.js', 'docs/task-scopes.json'],
+      scopes,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.outside).toEqual(['scripts/check-task-scope.js', 'docs/task-scopes.json']);
+  });
+
+  test('an unknown task is not reported as in scope', () => {
+    const result = evaluate({ taskId: 'T9', files: [], scopes });
+    expect(result.ok).toBe(false);
+    expect(result.unknown).toBe(true);
+  });
+});
+
+describe('reporting', () => {
+  test('a pass says scope ok', () => {
+    const text = report(evaluate({ taskId: 'T0', files: ['docs/task-scopes.json'], scopes }));
+    expect(text).toContain('scope ok');
+  });
+
+  test('a failure lists each offending file', () => {
+    const text = report(evaluate({ taskId: 'T0', files: ['server/routes/system/system.js'], scopes }));
+    expect(text).toContain('outside T0: server/routes/system/system.js');
+    expect(text).toContain('scope FAILED');
+  });
+});
+
+describe('command line', () => {
+  const run = (...args) => {
+    try {
+      return { status: 0, output: execFileSync('node', ['scripts/check-task-scope.js', ...args], { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' }) };
+    } catch (error) {
+      return { status: error.status, output: `${error.stdout || ''}${error.stderr || ''}` };
+    }
+  };
+
+  test('no task id is a usage error, not a pass', () => {
+    const result = run();
+    expect(result.status).toBe(2);
+    expect(result.output).toContain('usage:');
+  });
+
+  test('an unknown task id is an error, not a pass', () => {
+    const result = run('T9');
+    expect(result.status).toBe(2);
+    expect(result.output).toContain('unknown task');
+  });
+});
