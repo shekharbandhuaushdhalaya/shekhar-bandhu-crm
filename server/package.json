@@ -21,6 +21,7 @@
     "verify:indexes": "node scripts/verify-indexes.js",
     "migrate:serialized-pack-indexes": "node scripts/migrate-serialized-pack-indexes.js",
     "migrate:idempotency-index": "node scripts/migrate-idempotency-index.js",
+    "migrate:warehouse-unit-index": "node scripts/migrate-warehouse-unit-index.js",
     "migrate:trade-categories": "node scripts/backfill-trade-categories.js",
     "test:ci": "NODE_OPTIONS=--max-old-space-size=8192 jest --runInBand --detectOpenHandles",
     "verify:backup": "node scripts/verify-backup.js",

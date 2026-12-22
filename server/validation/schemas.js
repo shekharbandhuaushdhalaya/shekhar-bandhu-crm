@@ -309,6 +309,8 @@ const warehouseSchema = z.object({
   pincode: z.string().default(''),
   contactPerson: z.string().default(''),
   phone: z.string().default(''),
+  type: z.enum(['main', 'manufacturing', 'dealer_consignment']).optional(),
+  manufacturingUnitId: z.string().regex(/^[a-fA-F0-9]{24}$/, 'Valid manufacturing unit required').nullable().optional(),
 });
 
 // ── User ─────────────────────────────────────────────────────

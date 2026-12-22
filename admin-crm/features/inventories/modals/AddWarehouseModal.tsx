@@ -1,15 +1,22 @@
 import { ModalFormDialog } from '../../../components/ModalForm';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useToast } from '../../../utils/ToastContext';
 import { isCompletePincode, lookupPincode } from '../../../utils/lookup';
 import { usePermission } from '../../../utils/permissions';
 import { useConfirm } from '../../../utils/ConfirmContext';
-import { api, Warehouse } from '../../../utils/api';
+import { api, Warehouse, WarehouseType, ManufacturingUnit } from '../../../utils/api';
 import { useTheme } from '../../../utils/themeContext';
 import { InputShell } from '../../../components/InputShell';
+import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { messageOf } from '../../../utils/errorMessage';
 
 type Props = { visible: boolean; onClose: () => void; onSaved: () => void; warehouse?: Warehouse | null };
+
+const TYPE_OPTIONS: { value: WarehouseType; label: string; description: string }[] = [
+  { value: 'main', label: 'Main warehouse', description: 'Holds saleable finished goods' },
+  { value: 'manufacturing', label: 'Production house', description: 'Holds the raw material and WIP of one manufacturing unit' },
+  { value: 'dealer_consignment', label: 'Dealer consignment', description: 'Stock held with a dealer' },
+];
 
 // Reopening the dialog starts from the saved record, not from the last edit: a fresh
 // body mounts per open, so there is no state to reset in an effect.
@@ -32,9 +39,21 @@ const Body = ({ visible, onClose, onSaved, warehouse }: Props) => {
   const [pincode, setPincode] = useState(warehouse?.pincode || '');
   const [contactPerson, setContactPerson] = useState(warehouse?.contactPerson || '');
   const [phone, setPhone] = useState(warehouse?.phone || '');
+  const [type, setType] = useState<WarehouseType>(warehouse?.type || 'main');
+  const [manufacturingUnitId, setManufacturingUnitId] = useState(warehouse?.manufacturingUnitId || '');
+  const [units, setUnits] = useState<ManufacturingUnit[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const pinLookupSequence = useRef(0);
+
+  useEffect(() => {
+    if (type !== 'manufacturing') return;
+    let active = true;
+    api.getManufacturingUnits()
+      .then(list => { if (active) setUnits(list); })
+      .catch(() => { if (active) setUnits([]); });
+    return () => { active = false; };
+  }, [type]);
 
   const handlePinChange = async (val: string) => {
     setPincode(val);
@@ -59,6 +78,10 @@ const Body = ({ visible, onClose, onSaved, warehouse }: Props) => {
       setError('Full address (Address line 1, City, State, Pincode) is required');
       return;
     }
+    if (type === 'manufacturing' && !manufacturingUnitId) {
+      setError('Choose the manufacturing unit this production house belongs to');
+      return;
+    }
 
     setLoading(true);
     setError('');
@@ -71,7 +94,9 @@ const Body = ({ visible, onClose, onSaved, warehouse }: Props) => {
         state: state.trim(),
         pincode: pincode.trim(),
         contactPerson: contactPerson.trim(),
-        phone: phone.trim()
+        phone: phone.trim(),
+        type,
+        manufacturingUnitId: type === 'manufacturing' ? manufacturingUnitId : null
       };
       
       if (warehouse && warehouse._id) {
@@ -130,6 +155,39 @@ const Body = ({ visible, onClose, onSaved, warehouse }: Props) => {
           required: true,
           control: <InputShell placeholder="e.g. Gotham Depot A" placeholderTextColor={colors.text.muted} value={name} onChangeText={setName} />,
         },
+        {
+          key: 'type',
+          label: 'Warehouse type',
+          required: true,
+          layer: 3,
+          control: (
+            <ResponsiveSelect
+              value={type}
+              onChange={(value) => {
+                const next = value as WarehouseType;
+                setType(next);
+                if (next !== 'manufacturing') setManufacturingUnitId('');
+              }}
+              options={TYPE_OPTIONS}
+              accessibilityLabel="Warehouse type"
+            />
+          ),
+        },
+        ...(type === 'manufacturing' ? [{
+          key: 'manufacturingUnitId',
+          label: 'Manufacturing unit',
+          required: true,
+          layer: 2,
+          control: (
+            <ResponsiveSelect
+              value={manufacturingUnitId || null}
+              onChange={setManufacturingUnitId}
+              placeholder={units.length ? 'Choose the unit this production house belongs to' : 'No manufacturing units defined yet'}
+              options={units.map(unit => ({ value: unit._id, label: unit.name }))}
+              accessibilityLabel="Manufacturing unit"
+            />
+          ),
+        }] : []),
         {
           key: 'addressLine1',
           label: 'Address line 1',

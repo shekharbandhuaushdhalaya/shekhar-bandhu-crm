@@ -173,6 +173,8 @@ export const createFormStyles = (colors: typeof LightColors) => StyleSheet.creat
    eyebrowColorSuccess: { ...Typography.caption, color: colors.success },
    noteRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, marginTop: Spacing.sm },
    fillMinWidth140: { flex: 1, minWidth: 140 },
+   unitMissingHouse: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.md, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.4), padding: Spacing.md, borderRadius: Radius.md, marginTop: Spacing.sm },
+   unitMissingHouseText: { ...Typography.caption, color: colors.text.primary, flex: 1, minWidth: 200 },
    labelSemibold: { ...Typography.body, ...Semibold, color: colors.text.primary, marginTop: Spacing.xs },
    fillMinWidth120: { flex: 1, minWidth: 120 },
    marginTopCompact: { marginTop: Spacing.md },

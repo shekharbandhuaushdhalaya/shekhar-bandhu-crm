@@ -127,6 +127,11 @@ export default function LaunchBatchModal({
       ]}
     >
           {prodError ? <Text style={styles.modalError}>{prodError}</Text> : null}
+          {prodError.includes('manufacturing warehouse') ? (
+            <Text style={styles.captionMuted}>
+              Open Manufacturing → Units, press “Create production house” on this unit, then choose the product again.
+            </Text>
+          ) : null}
             <>
             <Text style={styles.inputLabel}>Select Finished Goods Product *</Text>
             <ResponsiveSelect

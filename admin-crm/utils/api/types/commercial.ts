@@ -309,6 +309,8 @@ export type Inventory = {
   val: number;
 };
 
+export type WarehouseType = 'main' | 'manufacturing' | 'dealer_consignment';
+
 export type Warehouse = {
   _id: string;
   name: string;
@@ -319,6 +321,9 @@ export type Warehouse = {
   pincode: string;
   contactPerson: string;
   phone: string;
+  /** A `manufacturing` warehouse is a unit's production house and carries its unit. */
+  type?: WarehouseType;
+  manufacturingUnitId?: string | null;
   createdAt: string;
 };
 

@@ -17,6 +17,12 @@ const warehouseSchema = new mongoose.Schema({
   dealerName:    { type: String, default: '', trim: true },
 }, { timestamps: true });
 
-warehouseSchema.index({ manufacturingUnitId: 1 }, { unique: true, sparse: true });
+// One production house per unit. The filter has to name the type: every other warehouse
+// carries a null unit, and `default: null` makes the field present, so a plain sparse index
+// would treat the nulls as one value and allow a firm only a single unmapped warehouse.
+warehouseSchema.index(
+  { manufacturingUnitId: 1 },
+  { unique: true, partialFilterExpression: { type: 'manufacturing', manufacturingUnitId: { $type: 'objectId' } } }
+);
 warehouseSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('Warehouse', warehouseSchema);

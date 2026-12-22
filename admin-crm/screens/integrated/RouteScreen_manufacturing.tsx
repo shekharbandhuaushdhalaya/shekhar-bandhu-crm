@@ -42,7 +42,7 @@ const TAB_DATA_REQUIREMENTS: Record<string, string[]> = {
   materials: ['materials', 'entries', 'mfgUnits', 'alerts', 'warehouses'],
   batches: ['batches', 'boms', 'products', 'mfgUnits', 'warehouses', 'vendors'],
   scheduler: ['batches', 'mfgUnits', 'analytics'],
-  units: ['mfgUnits'],
+  units: ['mfgUnits', 'warehouses'],
   mrp: ['mrp'],
 };
 

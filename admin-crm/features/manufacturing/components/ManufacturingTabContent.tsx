@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { AppText as Text } from '../../../components/AppText';
 import { WorkspaceError } from '../../../components/WorkspacePrimitives';
-import type { BatchProduction, RawMaterial } from '../../../utils/api';
+import type { BatchProduction, ManufacturingUnit, RawMaterial } from '../../../utils/api';
+import { api } from '../../../utils/api';
+import { messageOf } from '../../../utils/errorMessage';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { usePermission } from '../../../utils/permissions';
 import { useAuth } from '../../../utils/auth';
@@ -45,10 +47,12 @@ export default function ManufacturingTabContent(props: Props) {
   const { can } = usePermission();
   const { user } = useAuth();
   const [correctingBatch, setCorrectingBatch] = useState<BatchProduction | null>(null);
+  const [creatingHouseForUnitId, setCreatingHouseForUnitId] = useState<string | null>(null);
   const {
     activeTab,
     refreshing,
     handleRefresh,
+    showToast,
     handleLoadMoreBatches,
     triggerLoadMoreMaterials,
     materialPageError,
@@ -110,6 +114,31 @@ export default function ManufacturingTabContent(props: Props) {
     traceMaterial,
     traceBatch,
   } = props;
+
+  const handleCreateProductionHouse = async (unit: ManufacturingUnit) => {
+    if (creatingHouseForUnitId) return;
+    setCreatingHouseForUnitId(unit._id);
+    try {
+      await api.createWarehouse({
+        name: `${unit.name} Production House`,
+        type: 'manufacturing',
+        manufacturingUnitId: unit._id,
+        addressLine1: unit.addressLine1,
+        city: unit.city,
+        state: unit.state,
+        pincode: unit.pincode,
+        contactPerson: unit.contactPerson,
+        phone: unit.phone,
+      });
+      showToast('Production house created', 'success');
+      loadedRef.current.delete('warehouses');
+      fetchDataset('warehouses');
+    } catch (err) {
+      showToast(messageOf(err, 'Could not create the production house'), 'error');
+    } finally {
+      setCreatingHouseForUnitId(null);
+    }
+  };
 
   return (
       <ScrollView
@@ -216,7 +245,10 @@ export default function ManufacturingTabContent(props: Props) {
         {activeTab === 'units' && (
           <ManufacturingUnitsTab
             manufacturingUnits={manufacturingUnits}
+            warehouses={warehouses}
             onAddUnit={() => setUnitModalVisible(true)}
+            onCreateProductionHouse={handleCreateProductionHouse}
+            creatingHouseForUnitId={creatingHouseForUnitId}
           />
         )}
 
