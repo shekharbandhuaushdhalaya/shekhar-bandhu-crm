@@ -6,7 +6,6 @@ import { Screen } from '../components/Screen';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { SimpleHomeButton } from '../components/SimpleHomeButton';
 import { SimpleHomeLanguageToggle } from '../components/SimpleHomeLanguageToggle';
-import { NewBillFlow } from './guided/NewBillFlow';
 import { MoneyReceivedFlow } from './guided/MoneyReceivedFlow';
 import { useAuth } from '../utils/auth';
 import { useStyles } from '../utils/themeContext';
@@ -41,9 +40,6 @@ export function SimpleHomeScreen({ language, saving, onChangeLanguage, onUseWork
     else router.push(button.route);
   };
 
-  if (active === 'new-bill') {
-    return <NewBillFlow language={language} onDone={() => setActive(null)} onClose={() => setActive(null)} />;
-  }
   if (active === 'money-received') {
     return <MoneyReceivedFlow language={language} onDone={() => setActive(null)} onClose={() => setActive(null)} />;
   }

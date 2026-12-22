@@ -1,14 +1,19 @@
 /**
- * The two guided flows the simple home offers, as plain data and plain functions.
+ * The guided flow the simple home offers, as plain data and plain functions.
  *
  * The screens render what these functions answer: one question at a time, in the
  * reader's language, and the same draft produces the same request every time. Keeping
  * the questions and the request shape here, away from React Native, is what lets the
  * test drive a whole flow without a phone.
+ *
+ * A bill is not here. The server refuses a sale invoice that no finalized challan
+ * produced, and refuses a sale challan with no sales order behind it, so the bill
+ * button opens the real sale screen instead of asking four questions that end in a 400.
  */
-export type GuidedFlowKey = 'new-bill' | 'money-received';
+export type GuidedFlowKey = 'money-received';
 
-export type GuidedFieldKind = 'text' | 'number' | 'choice';
+/** `party` is a customer picked by id: the payments route refuses a name with no id. */
+export type GuidedFieldKind = 'text' | 'number' | 'choice' | 'party';
 
 export interface GuidedChoice {
   value: string;
@@ -42,25 +47,13 @@ const PAYMENT_METHODS: GuidedChoice[] = [
 ];
 
 export const GUIDED_FLOWS: Record<GuidedFlowKey, GuidedFlow> = {
-  'new-bill': {
-    en: 'New bill',
-    hi: 'नया बिल',
-    saveEn: 'Save bill',
-    saveHi: 'बिल सहेजें',
-    fields: [
-      { key: 'partyName', en: 'Customer name', hi: 'ग्राहक का नाम', kind: 'text' },
-      { key: 'product', en: 'What are they buying?', hi: 'क्या खरीद रहे हैं?', kind: 'text' },
-      { key: 'qty', en: 'How many?', hi: 'कितने?', kind: 'number' },
-      { key: 'rate', en: 'Rate per unit', hi: 'प्रति यूनिट दर', kind: 'number' },
-    ],
-  },
   'money-received': {
     en: 'Money received',
     hi: 'पैसे मिले',
     saveEn: 'Save receipt',
     saveHi: 'रसीद सहेजें',
     fields: [
-      { key: 'partyName', en: 'Who paid?', hi: 'किसने दिया?', kind: 'text' },
+      { key: 'partyId', en: 'Who paid?', hi: 'किसने दिया?', kind: 'party' },
       { key: 'amount', en: 'How much?', hi: 'कितने पैसे?', kind: 'number' },
       { key: 'paymentMethod', en: 'How did they pay?', hi: 'कैसे दिए?', kind: 'choice', options: PAYMENT_METHODS },
     ],
@@ -107,16 +100,11 @@ export function canSubmit(key: GuidedFlowKey, draft: GuidedDraft): boolean {
   return nextField(key, draft) === null;
 }
 
-export interface ChallanRequest {
-  partyName: string;
-  mode: 'regular';
-  date: string;
-  items: { name: string; qty: number; rate: number }[];
-}
-
+/** The fields `POST /api/payments` reads. `partyId` is what makes the receipt save. */
 export interface PaymentRequest {
   type: 'receive';
   partyType: 'Customer';
+  partyId: string;
   partyName: string;
   amount: number;
   mode: 'regular';
@@ -125,8 +113,8 @@ export interface PaymentRequest {
 }
 
 export interface GuidedRequest {
-  resource: 'challan' | 'payment';
-  payload: ChallanRequest | PaymentRequest;
+  resource: 'payment';
+  payload: PaymentRequest;
 }
 
 /**
@@ -138,28 +126,23 @@ export function toRequest(key: GuidedFlowKey, draft: GuidedDraft, now: Date = ne
     const missing = nextField(key, draft);
     throw new Error(`Guided flow ${key} is missing ${missing ? missing.key : 'a field'}`);
   }
-  const date = now.toISOString().slice(0, 10);
-  if (key === 'new-bill') {
-    return {
-      resource: 'challan',
-      payload: {
-        partyName: (draft.partyName ?? '').trim(),
-        mode: 'regular',
-        date,
-        items: [{ name: (draft.product ?? '').trim(), qty: Number(draft.qty), rate: Number(draft.rate) }],
-      },
-    };
-  }
   return {
     resource: 'payment',
     payload: {
       type: 'receive',
       partyType: 'Customer',
+      partyId: (draft.partyId ?? '').trim(),
       partyName: (draft.partyName ?? '').trim(),
       amount: Number(draft.amount),
       mode: 'regular',
       paymentMethod: draft.paymentMethod as PaymentRequest['paymentMethod'],
-      date,
+      date: now.toISOString().slice(0, 10),
     },
   };
+}
+
+/** What the summary row shows for a field: a picked customer reads as their name. */
+export function displayValue(field: GuidedField, draft: GuidedDraft): string {
+  if (field.kind === 'party') return (draft.partyName ?? '').trim() || (draft[field.key] ?? '');
+  return draft[field.key] ?? '';
 }

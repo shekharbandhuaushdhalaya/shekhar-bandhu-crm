@@ -33,10 +33,23 @@ const {
   answeredCount,
   canSubmit,
   createDraft,
+  displayValue,
   nextField,
   setDraftField,
   toRequest,
 } = loadModule('screens/guided/guidedFlows.ts');
+
+/** A finished receipt: the customer is picked by id, which is what the route requires. */
+function receiptDraft(overrides = {}) {
+  return {
+    ...createDraft('money-received'),
+    partyId: '64b7f0c2a1b2c3d4e5f60718',
+    partyName: 'Sharma Clinic',
+    amount: '750',
+    paymentMethod: 'UPI',
+    ...overrides,
+  };
+}
 
 const DEVANAGARI = /[\u0900-\u097F]/;
 const routes = new Set(APP_ROUTES.map(route => route.path));
@@ -77,7 +90,7 @@ test('every role gets a short list of large, real buttons', () => {
   }
 });
 
-test('only the bill and money buttons open a guided flow', () => {
+test('only the money button opens a guided flow', () => {
   const flows = new Set();
   for (const role of ROLES) {
     for (const button of roleHomeFor(role)) {
@@ -85,7 +98,7 @@ test('only the bill and money buttons open a guided flow', () => {
       if (flow) flows.add(flow);
     }
   }
-  assert.deepEqual([...flows].sort(), ['money-received', 'new-bill']);
+  assert.deepEqual([...flows], ['money-received']);
 });
 
 test('the simple home is on only when the person turned it on', () => {
@@ -96,7 +109,7 @@ test('the simple home is on only when the person turned it on', () => {
 });
 
 test('a flow asks one question at a time and will not save a half-filled draft', () => {
-  for (const key of ['new-bill', 'money-received']) {
+  for (const key of Object.keys(GUIDED_FLOWS)) {
     const draft = createDraft(key);
     const fields = GUIDED_FLOWS[key].fields;
     assert.equal(canSubmit(key, draft), fields.every(field => field.kind === 'choice'));
@@ -113,50 +126,30 @@ test('a flow asks one question at a time and will not save a half-filled draft',
 });
 
 test('a zero or blank answer is not an answer', () => {
-  const started = { ...createDraft('new-bill'), partyName: 'Sharma Clinic', product: 'Chyawanprash' };
-  assert.equal(nextField('new-bill', started)?.key, 'qty');
+  const started = receiptDraft({ amount: '' });
+  assert.equal(nextField('money-received', started)?.key, 'amount');
   for (const bad of ['0', '', '   ', 'abc', '-2']) {
-    const draft = setDraftField(started, 'qty', bad);
-    assert.equal(nextField('new-bill', draft)?.key, 'qty', `qty accepted ${JSON.stringify(bad)}`);
-    assert.equal(canSubmit('new-bill', draft), false);
+    const draft = setDraftField(started, 'amount', bad);
+    assert.equal(nextField('money-received', draft)?.key, 'amount', `amount accepted ${JSON.stringify(bad)}`);
+    assert.equal(canSubmit('money-received', draft), false);
   }
 });
 
-test('a finished bill reaches the challan save with the fields the API reads', () => {
-  const draft = {
-    ...createDraft('new-bill'),
-    partyName: ' Sharma Clinic ',
-    product: 'Chyawanprash',
-    qty: '3',
-    rate: '250',
-  };
-  const when = new Date('2026-01-02T10:00:00.000Z');
-
-  assert.deepEqual(toRequest('new-bill', draft, when), {
-    resource: 'challan',
-    payload: {
-      partyName: 'Sharma Clinic',
-      mode: 'regular',
-      date: '2026-01-02',
-      items: [{ name: 'Chyawanprash', qty: 3, rate: 250 }],
-    },
-  });
+test('a receipt is not a receipt until a customer is picked', () => {
+  const unpicked = receiptDraft({ partyId: '', partyName: '' });
+  assert.equal(nextField('money-received', unpicked)?.key, 'partyId');
+  assert.equal(canSubmit('money-received', unpicked), false);
 });
 
 test('a finished receipt reaches the payment save with the fields the API reads', () => {
-  const draft = {
-    ...createDraft('money-received'),
-    partyName: 'Sharma Clinic',
-    amount: '750',
-    paymentMethod: 'UPI',
-  };
   const when = new Date('2026-01-02T10:00:00.000Z');
 
-  assert.deepEqual(toRequest('money-received', draft, when), {
+  assert.deepEqual(toRequest('money-received', receiptDraft(), when), {
     resource: 'payment',
     payload: {
       type: 'receive',
       partyType: 'Customer',
+      partyId: '64b7f0c2a1b2c3d4e5f60718',
       partyName: 'Sharma Clinic',
       amount: 750,
       mode: 'regular',
@@ -166,8 +159,31 @@ test('a finished receipt reaches the payment save with the fields the API reads'
   });
 });
 
+test('the receipt carries the party id the payments route refuses to do without', () => {
+  const { payload } = toRequest('money-received', receiptDraft());
+  // server/validation/schemas.js: partyId is required unless partyType is Clearing.
+  assert.match(payload.partyId, /^[a-f0-9]{24}$/);
+  assert.equal(payload.partyType, 'Customer');
+  assert.equal(payload.mode, 'regular');
+  assert.ok(payload.amount > 0);
+});
+
+test('the summary shows the customer name, never the id', () => {
+  const draft = receiptDraft();
+  const [party] = GUIDED_FLOWS['money-received'].fields;
+  assert.equal(displayValue(party, draft), 'Sharma Clinic');
+  assert.equal(displayValue(GUIDED_FLOWS['money-received'].fields[1], draft), '750');
+});
+
+test('a bill is not a guided flow, because a sale needs an order and a challan first', () => {
+  assert.deepEqual(Object.keys(GUIDED_FLOWS), ['money-received']);
+  const bill = roleHomeFor('agent').find(button => button.key === 'bill');
+  assert.equal(bill.flow, undefined);
+  assert.equal(bill.route, '/invoices/sale');
+});
+
 test('an unfinished draft refuses to become a request', () => {
-  assert.throws(() => toRequest('new-bill', createDraft('new-bill')), /missing partyName/);
+  assert.throws(() => toRequest('money-received', createDraft('money-received')), /missing partyId/);
 });
 
 test('every question is asked in both languages', () => {

@@ -7,7 +7,7 @@
  * A role this table has never heard of gets the office list. A button that leads
  * nowhere is worse than a button that leads to the dashboard.
  */
-export type HomeFlow = 'new-bill' | 'money-received';
+export type HomeFlow = 'money-received';
 
 export interface HomeButton {
   /** Stable id, so a test can name a button without its label. */
@@ -22,7 +22,9 @@ export interface HomeButton {
   flow?: HomeFlow;
 }
 
-const BILL: HomeButton = { key: 'bill', en: 'Bill a customer', hi: 'ग्राहक को बिल', icon: 'receipt-outline', route: '/invoices/sale', flow: 'new-bill' };
+// A sale needs an order and a challan behind it, so this button opens the real sale
+// screen: four questions here would end in a refusal, which is worse than a form.
+const BILL: HomeButton = { key: 'bill', en: 'Bill a customer', hi: 'ग्राहक को बिल', icon: 'receipt-outline', route: '/invoices/sale' };
 const MONEY_IN: HomeButton = { key: 'money-in', en: 'Money received', hi: 'पैसे मिले', icon: 'cash-outline', route: '/payments', flow: 'money-received' };
 
 const OFFICE: HomeButton[] = [
@@ -58,8 +60,8 @@ const ROLE_HOME: Record<string, HomeButton[]> = {
   ],
   accounts: [
     MONEY_IN,
-    { key: 'payments-out', en: 'Payments out', hi: 'भुगतान बाहर', icon: 'card-outline', route: '/payments/runs' },
-    { key: 'ageing', en: 'Ageing', hi: 'बकाया उम्र', icon: 'hourglass-outline', route: '/ageing' },
+    { key: 'payments-out', en: 'Payments out', hi: 'देय भुगतान', icon: 'card-outline', route: '/payments/runs' },
+    { key: 'ageing', en: 'Ageing', hi: 'एजिंग', icon: 'hourglass-outline', route: '/ageing' },
     { key: 'gst', en: 'GST returns', hi: 'GST रिटर्न', icon: 'document-text-outline', route: '/gst-returns' },
     { key: 'books', en: 'Books', hi: 'बहीखाता', icon: 'calculator-outline', route: '/accounting' },
   ],

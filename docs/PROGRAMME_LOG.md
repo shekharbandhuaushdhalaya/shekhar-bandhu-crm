@@ -3182,19 +3182,34 @@ and nobody is forced onto the simple home: the owner turns it on for one person 
 - `admin-crm/constants/roleHome.ts` — the role-to-buttons table, English and Hindi, as
   plain data with no imports, so a test can read it without a phone. The list is chosen by
   `workspaceProfile` first and `role` second, because the app already navigates by profile.
-- `admin-crm/screens/guided/` — the bill and money-received flows as a question list
-  (`guidedFlows.ts`) plus one shell that asks one question at a time and sends the server
-  the quantity and the rate, never a total.
+- `admin-crm/screens/guided/` — the receipt as a question list (`guidedFlows.ts`) plus one
+  shell that asks one question at a time. The customer question is a search over the real
+  customer list (`PartyPicker`, `useCustomerOptions`), because `POST /api/payments` refuses a
+  receipt that carries a name and no party id; the amount question sends a number, not a total.
 - `admin-crm/screens/SimpleHomeScreen.tsx`, `components/SimpleHome*.tsx`, and
   `hooks/useSimpleHome.ts`; `app/index.tsx` now picks the surface from the preference.
 - `admin-crm/utils/api/domains/preferences.ts`, exported from `utils/api.ts` as an export
   only — the client has no other change in how it talks to the server.
+
+### Corrected while building it
+
+**The bill was a guided flow for one commit, and could never have saved.** A sale invoice
+cannot be created directly (`POST /api/invoices/sales` answers 410), a sale challan needs a
+sales order (`SALES_ORDER_REQUIRED`), and the client has no method that creates an order. So
+the bill button opens `/invoices/sale`, the real screen, instead of asking four questions that
+end in a refusal. The receipt flow had the same class of defect — it sent `partyName` where the
+route requires `partyId` — and now asks for the customer by id.
+`server/__tests__/guidedReceiptContract.test.js` holds the agreement: the exact payload the
+flow builds is accepted, and the name-only version it used to build is refused.
 
 ### Not here
 
 **No admin screen for turning the simple home on** for other people. The endpoint accepts
 `userId` today; the roster screen that would call it is a later task, and until then the
 owner has the API and the audit trail.
+
+**No guided bill.** The chain order → challan → invoice is the server's rule; a four-question
+bill would have to create an order first, which needs a client method that does not exist yet.
 
 **Nothing is translated beyond these screens.** The simple home and its two flows are
 bilingual; the workspace is English only, so `uiLanguage` is honest about what it covers.
@@ -3204,8 +3219,9 @@ bilingual; the workspace is English only, so `uiLanguage` is honest about what i
 | Check | Command | Result |
 |---|---|---|
 | Preference suite | `npx jest __tests__/userPreferences.test.js` | 8 tests: defaults, owner, refusal, audit, malformed id |
-| Server suites | `npx jest` in `server` | 427 suites, 2733 tests |
-| Client suites | `npm test` in `admin-crm` | 463 tests, all pass |
+| Receipt contract | `npx jest __tests__/guidedReceiptContract.test.js` | 4 tests: accepted, name-only refused, zero refused, bad method refused |
+| Server suites | `npx jest` in `server` | 428 suites, 2737 tests |
+| Client suites | `npm test` in `admin-crm` | 466 tests, all pass |
 | Client lint | `npm run lint` in `admin-crm` | hooks queue 0, no dead exports, eslint clean |
 | UI standard | `node admin-crm/scripts/ui-conformance.cjs` | no new deviation |
 | Scope | `node scripts/check-task-scope.js T3` | all changed files inside the T3 list |

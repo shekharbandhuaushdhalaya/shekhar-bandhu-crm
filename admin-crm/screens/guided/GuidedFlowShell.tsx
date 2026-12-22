@@ -14,6 +14,7 @@ import {
   answeredCount,
   canSubmit,
   createDraft,
+  displayValue,
   flowFor,
   nextField,
   setDraftField,
@@ -21,6 +22,7 @@ import {
   type GuidedDraft,
   type GuidedFlowKey,
 } from './guidedFlows';
+import { PartyPicker } from './PartyPicker';
 
 /**
  * One question at a time, a large field, and a save at the end. The person this is
@@ -47,9 +49,8 @@ export function GuidedFlowShell({ flowKey, language, onDone, onClose }: {
   const save = async () => {
     setSaving(true);
     try {
-      const { resource, payload } = toRequest(flowKey, draft);
-      if (resource === 'challan') await api.createChallan(payload);
-      else await api.createPayment(payload);
+      const { payload } = toRequest(flowKey, draft);
+      await api.createPayment(payload);
       showToast(language === 'hi' ? 'सहेजा गया' : 'Saved', 'success');
       onDone();
     } catch (error) {
@@ -81,7 +82,13 @@ export function GuidedFlowShell({ flowKey, language, onDone, onClose }: {
         <Text style={styles.progress}>{`${Math.min(done + (ready ? 0 : 1), total)} / ${total}`}</Text>
         {field ? (
           <FormField label={language === 'hi' ? field.hi : field.en}>
-            {field.kind === 'choice' && field.options ? (
+            {field.kind === 'party' ? (
+              <PartyPicker
+                language={language}
+                value={draft[field.key] ?? ''}
+                onPick={(id, name) => setDraft(current => setDraftField(setDraftField(current, field.key, id), 'partyName', name))}
+              />
+            ) : field.kind === 'choice' && field.options ? (
               <View style={styles.choiceRow}>
                 {field.options.map(option => (
                   <WorkspaceButton
@@ -107,7 +114,7 @@ export function GuidedFlowShell({ flowKey, language, onDone, onClose }: {
             {flow.fields.map(item => (
               <View key={item.key} style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>{language === 'hi' ? item.hi : item.en}</Text>
-                <Text style={styles.summaryValue}>{draft[item.key] ?? ''}</Text>
+                <Text style={styles.summaryValue}>{displayValue(item, draft)}</Text>
               </View>
             ))}
           </View>
