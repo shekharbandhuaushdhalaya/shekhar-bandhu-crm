@@ -110,14 +110,16 @@
         "admin-crm/screens/SimpleHomeScreen.tsx",
         "admin-crm/screens/guided/**",
         "admin-crm/components/SimpleHome*.tsx",
-        "admin-crm/app/(tabs)/simple-home.tsx",
         "admin-crm/utils/api/domains/preferences.ts",
-        "admin-crm/utils/api/index.ts",
         "admin-crm/hooks/useSimpleHome.ts",
         "admin-crm/tests/**",
         "server/routes/auth/**",
         "server/models/User.js",
-        "server/__tests__/**"
+        "server/__tests__/**",
+        "admin-crm/app/index.tsx",
+        "admin-crm/utils/api.ts",
+        "README.md",
+        "docs/task-scopes.json"
       ]
     },
     "T4": {

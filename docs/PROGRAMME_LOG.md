@@ -3162,3 +3162,50 @@ behaviour change and wants contract tests of its own.
 | Client lint | `npm run lint` | hooks queue 0, no dead exports, eslint clean |
 | UI standard | `node admin-crm/scripts/ui-conformance.cjs` | no new deviation |
 | Scope | `node scripts/check-task-scope.js T13` | all changed files inside the T13 list |
+---
+
+## Access programme T3 — simple role homes, Hindi and English
+
+**Goal.** A phone user who serves customers all day — a counter clerk, an MR, a
+production operator — opens the app and sees four to six large buttons for the jobs that
+role does, in the language they read. The full dashboard is still there, one tap away,
+and nobody is forced onto the simple home: the owner turns it on for one person at a time.
+
+### Built
+
+- `User.preferences.simpleHome` and `User.preferences.uiLanguage` (`server/models/User.js`),
+  both defaulted so an untouched user keeps the app exactly as it was.
+- `GET` and `PATCH /api/auth/me/preferences` (`server/routes/auth/auth.js`): validated,
+  idempotent, and strict about its own body. A caller always changes their own; changing
+  somebody else's needs `user:edit`, and every write leaves a `USER_PREFERENCES_UPDATED`
+  audit entry naming the actor and the new value.
+- `admin-crm/constants/roleHome.ts` — the role-to-buttons table, English and Hindi, as
+  plain data with no imports, so a test can read it without a phone. The list is chosen by
+  `workspaceProfile` first and `role` second, because the app already navigates by profile.
+- `admin-crm/screens/guided/` — the bill and money-received flows as a question list
+  (`guidedFlows.ts`) plus one shell that asks one question at a time and sends the server
+  the quantity and the rate, never a total.
+- `admin-crm/screens/SimpleHomeScreen.tsx`, `components/SimpleHome*.tsx`, and
+  `hooks/useSimpleHome.ts`; `app/index.tsx` now picks the surface from the preference.
+- `admin-crm/utils/api/domains/preferences.ts`, exported from `utils/api.ts` as an export
+  only — the client has no other change in how it talks to the server.
+
+### Not here
+
+**No admin screen for turning the simple home on** for other people. The endpoint accepts
+`userId` today; the roster screen that would call it is a later task, and until then the
+owner has the API and the audit trail.
+
+**Nothing is translated beyond these screens.** The simple home and its two flows are
+bilingual; the workspace is English only, so `uiLanguage` is honest about what it covers.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Preference suite | `npx jest __tests__/userPreferences.test.js` | 8 tests: defaults, owner, refusal, audit, malformed id |
+| Server suites | `npx jest` in `server` | 427 suites, 2733 tests |
+| Client suites | `npm test` in `admin-crm` | 463 tests, all pass |
+| Client lint | `npm run lint` in `admin-crm` | hooks queue 0, no dead exports, eslint clean |
+| UI standard | `node admin-crm/scripts/ui-conformance.cjs` | no new deviation |
+| Scope | `node scripts/check-task-scope.js T3` | all changed files inside the T3 list |

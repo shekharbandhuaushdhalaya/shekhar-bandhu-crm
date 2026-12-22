@@ -33,6 +33,14 @@ export type {
   TaskStatus,
 } from './api/domains/tasks';
 
+export {
+  DEFAULT_USER_PREFERENCES,
+  getMyPreferences,
+  normalizeUserPreferences,
+  updateMyPreferences,
+} from './api/domains/preferences';
+export type { PreferencesPatch, UiLanguage, UserPreferences } from './api/domains/preferences';
+
 import './api/registry';
 import { ApiClient } from './api/client';
 
