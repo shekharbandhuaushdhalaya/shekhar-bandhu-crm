@@ -29,7 +29,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailTable: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   detailTableHeader: { flexDirection: 'row', backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, paddingHorizontal: Spacing.md },
   detailTableHeaderCell: { ...Typography.caption, color: colors.text.muted },
-  detailTableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314), paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, alignItems: 'center' },
+  // The hairline belongs to DetailRow, so a row divider is one colour across the app.
+  detailTableRow: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, backgroundColor: 'transparent' },
   detailTableCell: { ...Typography.body, color: colors.text.primary },
     printTable: { width: '100%', minWidth: 1050, minHeight: 220 },
   colNarrow: { width: 36 },

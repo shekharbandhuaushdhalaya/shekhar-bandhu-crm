@@ -36,7 +36,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerTable: { width: '100%', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   ledgerHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, alignItems: 'center' },
   ledgerHeaderCell: { ...Typography.caption, color: colors.text.muted },
-  ledgerBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, alignItems: 'center' },
+  // The hairline belongs to DetailRow; this keeps the cell padding and lets the surface show.
+  ledgerBodyRow: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, backgroundColor: 'transparent' },
   
   typeBadgeText: { ...Typography.caption },
   

@@ -344,3 +344,29 @@ row on two pages or on none, and nothing reports it.
 
 ## Consent
 - Marketing messages resolve the recipient through `services/consentService.js` before sending: `resolvePartyByPhone` in `utils/whatsappService.js` (and therefore the SMS fallback behind it), `resolvePartyByEmail` in `services/emailService.js`. Pass `purpose: 'transactional'` for service mail (password reset); a missing or withdrawn grant refuses anything else, and a refusal writes no message log because nothing was sent.
+
+## Branches: cut before the first edit
+The stack is one PR per workstream, each cut from the previous one. `git switch -c ws/t<N>-<slug>` **before**
+touching a file: twice a workstream was committed onto the parent branch, which silently rewrites an open PR.
+Recovery is `git branch ws/tN-<slug>` at the new commit, `git reset --hard <parent>`, then
+`git push --force-with-lease` for both branches.
+
+## Two generated files fail late
+Both are checked by client tests, so the server suite stays green while they rot:
+- `admin-crm/utils/permissionKeys.ts` — regenerate with `node scripts/generate-permissions.cjs` **from `admin-crm/`**
+  after editing `server/utils/permissions.js`. A new catalogue permission also needs a bucket in
+  `admin-crm/tests/permissionUsage.test.cjs` (`ENDPOINT_ONLY` when no screen reaches it yet).
+- The README count block — `node scripts/update-readme-counts.js` **from the repo root** after any test count moves.
+
+## The financial year has one owner, and every read is bounded
+Two ratchets catch a new service that looks reasonable:
+- `__tests__/financialYearOwnership.test.js` fails on `getMonth() >= 3` (or `month >= 3`, `fyStartYear`…)
+  anywhere outside `server/utils/istDate.js`. Use `financialYearIST(value)` for the label and
+  `financialYearBoundsIST(value)` for the bounds; a local copy puts 00:00–05:30 IST documents in the
+  wrong year.
+- `__tests__/queryBoundsRatchet.test.js` counts `Model.find` calls with neither `limit()` nor a
+  bounded filter. A per-vendor loop that reads two collections is fine, but the vendor list that
+  feeds it still needs `.limit(...)` — 500 is the house number for "all of a master".
+
+`npm test` in `server/` takes about nine minutes; run it in the background
+(`npx jest > /tmp/log 2>&1 &`) and poll, rather than blocking the terminal.

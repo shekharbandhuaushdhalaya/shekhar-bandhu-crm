@@ -232,3 +232,143 @@ export interface PartyLedger {
   totalPages: number;
   entries: PartyLedgerEntry[];
 }
+
+/** One frozen invoice line inside a payment run. Snapshot at build time, not a live view. */
+export interface PaymentRunLine {
+  invoiceId: string;
+  invoiceNo: string;
+  vendorId?: string | null;
+  vendorName: string;
+  invoiceDate?: string | null;
+  dueDate?: string | null;
+  amount: number;
+  overdueDays: number;
+}
+
+export type PaymentRunStatus = 'draft' | 'approved' | 'posted' | 'cancelled';
+
+export interface PaymentRunTotals {
+  /** Gross: what the invoices came to. */
+  amount: number;
+  invoices: number;
+  vendors: number;
+  /** Withheld when the run posted; the cash that left the bank is `amount - tds`. */
+  tds?: number;
+  /** Advice only: `amount - tds`. */
+  net?: number;
+}
+
+/** What a run withholds per vendor: a plan before it posts, the payments after. */
+export interface PaymentRunWithholdingRow {
+  vendorId?: string | null;
+  vendorName: string;
+  gross: number;
+  tds: number;
+  net: number;
+  section: string;
+  rate: number;
+  pan: string;
+  reason: string;
+}
+
+export interface PaymentRunWithholding {
+  enabled: boolean;
+  total: number;
+  rows: PaymentRunWithholdingRow[];
+}
+
+export interface PaymentRun {
+  _id: string;
+  runNo: string;
+  asOfDate: string;
+  dueOnOrBefore: string;
+  mode: 'regular' | 'cash';
+  status: PaymentRunStatus;
+  lines: PaymentRunLine[];
+  totals: PaymentRunTotals;
+  notes?: string;
+  createdByName?: string;
+  createdByUserId?: string | null;
+  approvedByName?: string;
+  approvedByUserId?: string | null;
+  approvedAt?: string | null;
+  postedByName?: string;
+  postedByUserId?: string | null;
+  postedAt?: string | null;
+  paymentIds?: string[];
+  cancelledReason?: string;
+  cancelledByName?: string;
+  createdAt?: string;
+  /** Present on the detail response and the post response. */
+  tds?: PaymentRunWithholding;
+  /** Present only on the build response: invoices left out because another run holds them. */
+  skippedClaimed?: number;
+}
+
+/** The list endpoint projects a subset; `lines` and the audit names are not there. */
+export type PaymentRunSummaryRow = Omit<PaymentRun, 'lines' | 'paymentIds'> & { lines?: PaymentRunLine[] };
+
+export interface PaymentRunAdviceLine {
+  invoiceNo: string;
+  invoiceDate?: string | null;
+  dueDate?: string | null;
+  amount: number;
+  overdueDays: number;
+}
+
+export interface PaymentRunAdviceVendor {
+  vendorId?: string | null;
+  vendorName: string;
+  amount: number;
+  tds?: number;
+  net?: number;
+  tdsSection?: string;
+  lines: PaymentRunAdviceLine[];
+}
+
+export interface PaymentRunAdvice {
+  runNo: string;
+  status: PaymentRunStatus;
+  asOfDate: string;
+  dueOnOrBefore: string;
+  mode: 'regular' | 'cash';
+  totals: PaymentRunTotals;
+  approvedByName: string;
+  approvedAt?: string | null;
+  vendors: PaymentRunAdviceVendor[];
+}
+
+export interface VendorTdsRow {
+  vendorId: string;
+  vendorName: string;
+  pan: string;
+  hasPan: boolean;
+  section: string;
+  sectionKey: string;
+  label: string;
+  deducteeType: 'company' | 'non_company';
+  rate: number;
+  paid: number;
+  purchased: number;
+  taxableAmount: number;
+  deduction: number;
+  /** Already deducted this year, from the payments that posted. */
+  withheld: number;
+  /** `deduction - withheld`: what the next payment still has to catch up on. */
+  outstanding: number;
+  applicable: boolean;
+  reason: string;
+}
+
+export interface VendorTdsSummary {
+  financialYear: string;
+  from: string;
+  to: string;
+  asOf: string;
+  enabled: boolean;
+  buyerTurnover: number | null;
+  /** False until posting withholds: every figure is what a run would deduct. */
+  withheld: boolean;
+  rows: VendorTdsRow[];
+  totals: { vendors: number; taxableAmount: number; deduction: number };
+}

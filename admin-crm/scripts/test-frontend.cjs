@@ -57,6 +57,7 @@ try {
     'features/products/productFormPayload.ts',
     'features/manufacturing/coaResults.ts',
     'features/accounting/accountingRange.ts',
+    'features/payments/runs/paymentRunView.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
     'components/ErrorBoundary.tsx'

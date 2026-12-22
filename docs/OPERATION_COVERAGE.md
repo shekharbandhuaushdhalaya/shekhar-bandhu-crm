@@ -56,8 +56,10 @@ doctors, GST-registered sales. Multi-firm is handled by the tenant plugin, multi
   consumable, spare; with HSN, GST rate, shelf life, storage condition, licence class
 - **Multi-level BOM**: bulk manufactured, then packed, with routing (operations, work
   centre, standard time) per level
-- Parties: customer with trade category and credit terms, vendor with TDS section and MSME
-  status, transporter, stockist, chemist, doctor, employee
+- Parties: customer with trade category and credit terms, vendor, transporter, stockist,
+  chemist, doctor, employee. A vendor carries a TDS section (194C, 194J, 194J technical or
+  194Q) and whether it is a company or not, which is what decides the 194C rate; MSME status
+  is still not modelled
 - Price lists by channel and scheme, tax masters, licence register with expiry alerts
 
 Status: items, parties, single-level BOM and pricing exist. UOM, multi-level BOM, routing,
@@ -70,15 +72,29 @@ a two-level product can be planned and costed without a single free-text unit.
 
 - Rate contracts and approved vendor list per material
 - Requisition → RFQ → quotation comparison → PO → GRN → QC → invoice
-- **Three-way match** (PO, GRN, invoice) with quantity and rate tolerance
+- **Three-way match** (PO, GRN, invoice): the quantity billed may not exceed what the gate
+  accepted on the GRN, counted across every invoice for that receipt, and the billed rate may
+  not exceed the ordered rate by more than `THREE_WAY_RATE_TOLERANCE_PCT` (default 2). It runs
+  when a purchase invoice names its receipt (`grnId` / `grnNo`); a bill that names none is
+  posted as before, because a control that fires on documents it cannot see gets turned off
 - **Landed cost**: freight, duty, clearing, forex on import POs
 - Vendor returns, debit notes, replacement tracking
-- **Payment run**: due-date selection, approval matrix, payment advice, **vendor TDS**
-  (194C/194Q) and 26Q data
+- **Payment run**: due-date selection, approval matrix and payment advice exist
+  (`/api/payment-runs`: build from the invoices due on a date, a second person approves,
+  one payment per vendor is posted in one transaction, the advice groups the bills by
+  vendor), and the `/payments/runs` screen behind it. **Vendor TDS** exists as a decision:
+  `server/utils/vendorTds.js` holds the 194C, 194J and 194Q rates, floors and the 206AA
+  no-PAN rate, and `GET /api/finance/vendor-tds` reads the year from payments and purchases.
+  Posting a run withholds: the payment settles the bill gross, the bank gives up the net, and
+  the difference sits in `tds_payable` (`Payment.tdsAmount`, `Payment.settledAmount`), catching
+  up any earlier shortfall. The 26Q return file is not produced
 - Vendor performance: on-time, rejection rate, price trend
 
-Status: PR, PO, GRN, quarantine, quotations, qualification, scorecard and supplier returns
-exist. Rate contracts, three-way match, landed cost, payment run and vendor TDS are absent.
+Status: PR, PO, GRN, quarantine, quotations, qualification, scorecard, supplier returns,
+three-way match, the payment run and the vendor TDS decision exist. Rate contracts and landed
+cost are absent.
+The three-way match has no picker yet: the purchase invoice form carries a free-text receipt
+number, so the next step is choosing the GRN and prefilling the lines from it.
 
 Done means: a PO is raised against a contract, received, partly QC-rejected, invoiced,
 matched within tolerance, paid in a run with TDS deducted, and the vendor ledger agrees to
@@ -247,11 +263,16 @@ monthly incentive is calculated, approved, paid and visible in the ledger.
   `server/models/BankStatement.js`, `server/routes/finance/bankReconciliations.js`,
   `server/routes/finance/paymentGateway.js`.
 - **GST filing** — `server/models/GstFiling.js`, `server/routes/finance/gstReturns.js`.
-- **TDS/TCS summary, sales side** — `/api/finance/tds-tcs-summary`.
+- **TDS/TCS summary, sales side** — `/api/finance/tds-tcs-summary`. TDS and TCS are opt-in per
+  firm (`SystemSettings.tdsTcsEnabled`, off by default): while the switch is off, invoice
+  finalize adds neither, and the summary reports `enabled: false` while still showing whatever
+  TCS history exists.
 - **Expenses** — `server/models/GeneralExpense.js`, `server/routes/finance/generalExpenses.js`.
 - **Dunning** — `server/services/rules/dunning.js`, as an automation rule.
-- **Payment run decisions** — `server/services/rules/paymentRun.js`, one decision per vendor.
-  This is advice, not execution: no bank file is produced and no payment is released.
+- **Payment runs** — `/api/payment-runs`, `server/services/paymentRunService.js`, and the
+  `/payments/runs` screen: build a draft from the invoices due by a date, approve it with a
+  second person, post one payment per vendor in a single transaction, print the vendor-wise
+  advice. No bank file is produced: posting writes the ledger, a human still pays the bank.
 - **Audit trail read** — `server/models/AuditLog.js`, `server/routes/system/system.js`.
 
 **Absent**
@@ -260,7 +281,8 @@ monthly incentive is calculated, approved, paid and visible in the ledger.
   an accounting budget.
 - Fixed assets, depreciation and disposal.
 - Cash book, petty cash, loans and interest.
-- Vendor TDS. Only the sales-side TCS summary exists.
+- TDS withholding at payment. The schedule exists and says what a run would deduct; posting
+  writes no TDS line and produces no 26Q file.
 - GSTR-2B reconciliation and the statutory filing calendar.
 - Multi-bank and PDC registers, cheque printing.
 - Cash flow statement. Trial balance, P&L and balance sheet exist; the third statement does not.
@@ -269,7 +291,7 @@ monthly incentive is calculated, approved, paid and visible in the ledger.
 
 Status: the general ledger, the three primary statements, costing and the statutory filings
 exist. What is missing is the controlling layer around them — cost centres, budgets, fixed
-assets, vendor TDS, 2B reconciliation, cash flow and payment execution — and the auditor
+assets, TDS withholding, 2B reconciliation, cash flow and payment execution — and the auditor
 pack. `scripts/check-coverage-claims.js` holds these claims as data and fails when one of
 them stops being true in either direction.
 

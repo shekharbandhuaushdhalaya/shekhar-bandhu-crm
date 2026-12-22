@@ -9,6 +9,7 @@ import { useDetailTableStyles } from '../../components/DetailTable';
 import { EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { api, Reconciliation, ReconciliationMeasure, UnpostedDocument } from '../../utils/api';
 import { formatDate, fromMinor } from '../../utils/format';
+import { DetailRow } from '../../components/DetailTable';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
@@ -92,7 +93,7 @@ export function ReconciliationView({ from, to }: { from?: string; to?: string })
           if (!row) return null;
           const clean = row.reconciled;
           return (
-            <View key={key} style={styles.lineRow}>
+            <DetailRow key={key} style={styles.lineRow}>
               <View style={styles.flexDouble}>
                 <Text style={styles.lineName}>{row.label}</Text>
                 <Text style={styles.lineCode}>
@@ -119,7 +120,7 @@ export function ReconciliationView({ from, to }: { from?: string; to?: string })
                   color={clean ? colors.success : colors.danger}
                 />
               </View>
-            </View>
+            </DetailRow>
           );
         })}
 

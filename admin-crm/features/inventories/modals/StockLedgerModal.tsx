@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Typography, Semibold } from '../../../constants/theme';
 import { useToast } from '../../../utils/ToastContext';
 import { api, StockLedger } from '../../../utils/api';
+import { DetailRow } from '../../../components/DetailTable';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { formatStock } from '../inventoryFormat';
@@ -141,7 +142,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
 
 
                 return (
-                  <View key={log._id} style={styles.ledgerBodyRow}>
+                  <DetailRow key={log._id} style={styles.ledgerBodyRow}>
                     <Text style={[styles.ledgerCell, { ...Typography.caption, flex: 1.2 }]}>{txDate}</Text>
                     <Text style={[styles.ledgerCell, { flex: 1.5 }]} numberOfLines={1}>{log.warehouseName}</Text>
                     <View style={[styles.ledgerCell, { width: 90 }]}>
@@ -167,7 +168,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
                       {!log.reference && !log.note && !log.manufacturingUnitName ? <Text style={styles.captionMuted2}>—</Text> : null}
                     </View>
                     <Text style={[styles.ledgerCell, { flex: 1 }]} numberOfLines={1}>{log.createdBy || 'System'}</Text>
-                  </View>
+                  </DetailRow>
                 );
               })}
 

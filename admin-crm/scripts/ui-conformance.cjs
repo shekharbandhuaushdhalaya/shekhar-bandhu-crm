@@ -65,6 +65,16 @@ const PRIMITIVE_ALLOWANCE = {
     'components/PublicBatchVerificationScreen.tsx': 1,
     'components/PublicPackVerificationScreen.tsx': 1,
   },
+  // A row that draws its own hairline is either a table body row — which DetailRow now supplies —
+  // or one of these, where the rule cannot tell the difference. Each one and what would retire it
+  // is named in docs/UI_STANDARDS.md under "Known exceptions".
+  'hand-row-divider': {
+    'features/campaigns/campaignStyles.ts': 1, // detailRow: a label/value definition line
+    'features/invoices/purchase/purchaseStyles.ts': 2, // rowGstDropdownItem: picker option; itemRow: editable grid
+    'features/manufacturing/styles/sharedStyles.ts': 1, // rmRowDivider: zebra grid of rounded blocks
+    'features/parties/customers/customerStyles.ts': 1, // cdTimelineBody: a timeline entry under its own rail
+    'screens/integrated/rbac/rbacStyles.ts': 1, // userRow: a directory card that wraps
+  },
 };
 
 // The RBAC card headers collapse to an icon-only 32-point control on phones, so

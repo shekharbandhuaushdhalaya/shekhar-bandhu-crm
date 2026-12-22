@@ -6,6 +6,7 @@ import { Money } from '../../components/Money';
 import { EmptyState, MetricTile, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { api, StatementLine } from '../../utils/api';
 import { formatMoneyAuto, fromMinor } from '../../utils/format';
+import { DetailRow } from '../../components/DetailTable';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
@@ -28,13 +29,13 @@ function SheetSection({ title, caption, lines, totalLabel, totalMinor }: {
         <EmptyState icon="remove-outline" title={`No ${title.toLowerCase()} balances`} compact />
       ) : (
         lines.map(line => (
-          <View key={line.code} style={styles.lineRow}>
+          <DetailRow key={line.code} style={styles.lineRow}>
             <View style={styles.flexFill}>
               <Text style={styles.lineName}>{line.name}</Text>
               <Text style={styles.lineCode}>{line.code}</Text>
             </View>
             <Money value={fromMinor(line.amountMinor)} style={styles.lineAmount} />
-          </View>
+          </DetailRow>
         ))
       )}
       <View style={styles.totalRow}>

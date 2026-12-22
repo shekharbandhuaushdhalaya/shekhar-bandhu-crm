@@ -27,6 +27,13 @@ const systemSettingsSchema = new mongoose.Schema({
   dscSignatoryName: { type: String, default: '' },
   dscCertificateName: { type: String, default: '' },
   paymentGatewayEnabled: { type: Boolean, default: false },
+  // TDS and TCS are opt-in: a firm that neither deducts nor collects them should not see
+  // either appear on an invoice total by itself. Absent or false means off.
+  tdsTcsEnabled: { type: Boolean, default: false },
+  // 194Q applies only to a buyer above ₹10 crore turnover in the preceding year, so the
+  // firm has to record that figure; null means nobody has, which is not the same as being
+  // under the floor and must not be read as one.
+  previousYearTurnover: { type: Number, default: null },
   razorpayKeyId: { type: String, default: '' },
   manufacturingLicenseNo: { type: String, default: '', trim: true },
   gmpCertificateNo: { type: String, default: '', trim: true },

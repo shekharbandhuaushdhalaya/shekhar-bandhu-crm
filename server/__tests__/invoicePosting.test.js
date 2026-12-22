@@ -84,6 +84,9 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await mongoose.connection.dropDatabase();
+  // dropDatabase() takes the unique indexes with it and Mongoose builds them once at model
+  // init, so without this the duplicate tests pass because nothing is enforcing uniqueness.
+  await Invoice.syncIndexes();
   clearPermissionCache();
 
   firmA = await Firm.create({ name: 'Shekhar Bandhu', active: true });
@@ -154,6 +157,40 @@ describe('purchase invoice posting', () => {
       .set('x-test-firm', String(firmA._id))
       .send(purchasePayload({ invoiceNo: 'PUR-777', supplierName: 'Other Supplier' }));
     expect(otherSupplier.status).toBe(201);
+  });
+
+  test('refuses the duplicate through the unique index and names the supplier', async () => {
+    await request(app)
+      .post('/api/invoices/purchases')
+      .set('x-test-firm', String(firmA._id))
+      .send(purchasePayload({ invoiceNo: 'PUR-900' }));
+
+    const findOne = jest.spyOn(Invoice, 'findOne');
+    const duplicate = await request(app)
+      .post('/api/invoices/purchases')
+      .set('x-test-firm', String(firmA._id))
+      .send(purchasePayload({ invoiceNo: 'PUR-900' }));
+    const preFlight = findOne.mock.calls.filter(([filter]) => filter && filter.supplierName);
+    findOne.mockRestore();
+
+    expect(duplicate.status).toBe(400);
+    expect(duplicate.body.error).toContain('PUR-900');
+    expect(duplicate.body.error).toContain('Herb Traders');
+    // The duplicate is decided by the insert, so no query is spent looking for it first.
+    expect(preFlight).toEqual([]);
+    expect(await asFirm(firmA._id, () => Invoice.countDocuments({ invoiceNo: 'PUR-900' }))).toBe(1);
+  });
+
+  test('two concurrent creates cannot both pass a duplicate check', async () => {
+    const send = () => request(app)
+      .post('/api/invoices/purchases')
+      .set('x-test-firm', String(firmA._id))
+      .send(purchasePayload({ invoiceNo: 'PUR-RACE' }));
+
+    const [first, second] = await Promise.all([send(), send()]);
+
+    expect([first.status, second.status].sort()).toEqual([201, 400]);
+    expect(await asFirm(firmA._id, () => Invoice.countDocuments({ invoiceNo: 'PUR-RACE' }))).toBe(1);
   });
 
   test('posts stock, ledger, batch entry and vendor liability when finalized', async () => {

@@ -360,6 +360,8 @@ const vendorSchema = z.object({
   bankName: z.string().default(''),
   bankBranch: z.string().default(''),
   recordTracking: z.enum(['invoice_ledger', 'cash_ledger']).default('invoice_ledger'),
+  tdsSection: z.enum(['', '194C', '194J', '194J_TECH', '194Q']).default(''),
+  deducteeType: z.enum(['company', 'non_company']).default('company'),
   manufacturingLicenseNo: z.string().optional().default(''),
   manufacturingLicenseExpiry: z.string().or(z.date()).nullable().optional()
 });

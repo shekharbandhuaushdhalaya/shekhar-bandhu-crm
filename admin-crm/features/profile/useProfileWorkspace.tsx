@@ -155,6 +155,8 @@ export function useProfileWorkspace({ prefill }: { prefill: ProfileWorkspacePref
     setQrUploading,
     paymentGatewayEnabled,
     setPaymentGatewayEnabled,
+    tdsTcsEnabled,
+    setTdsTcsEnabled,
     razorpayKeyId,
     setRazorpayKeyId,
     razorpayKeySecret,
@@ -377,6 +379,8 @@ export function useProfileWorkspace({ prefill }: { prefill: ProfileWorkspacePref
         loadingIfsc={loadingIfsc}
         manufacturingLicenseNo={manufacturingLicenseNo}
         paymentGatewayEnabled={paymentGatewayEnabled}
+        tdsTcsEnabled={tdsTcsEnabled}
+        setTdsTcsEnabled={setTdsTcsEnabled}
         qrImageBase64={qrImageBase64}
         qrImageUrl={qrImageUrl}
         qrUploading={qrUploading}

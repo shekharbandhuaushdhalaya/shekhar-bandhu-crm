@@ -131,6 +131,8 @@ export interface SystemSettings {
   dscSignatoryName?: string;
   dscCertificateName?: string;
   paymentGatewayEnabled?: boolean;
+  /** Off unless the firm deducts TDS or collects TCS. */
+  tdsTcsEnabled?: boolean;
   razorpayKeyId?: string;
   razorpayKeySecret?: string;
   razorpayWebhookSecret?: string;

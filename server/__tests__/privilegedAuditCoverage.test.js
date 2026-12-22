@@ -35,6 +35,7 @@ const PRIVILEGED_ACTIONS = [
   ['MFA disabled', 'routes/auth/mfa.js', 'MFA_DISABLED'],
   ['MFA disabled by an admin', 'routes/auth/mfa.js', 'MFA_ADMIN_DISABLED'],
   ['MFA login', 'routes/auth/mfa.js', 'LOGIN_SUCCESS_MFA'],
+  ['payment run posted', 'routes/finance/paymentRuns.js', 'PAYMENT_RUN_POSTED'],
 ];
 
 describe('every privileged action writes an audit entry', () => {

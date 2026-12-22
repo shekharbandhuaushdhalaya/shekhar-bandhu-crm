@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography, Semibold } from '../../../../constants/theme';
 import { api, Invoice, RawMaterial } from '../../../../utils/api';
 import { usePermission } from '../../../../utils/permissions';
+import { DetailRow } from '../../../../components/DetailTable';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
@@ -128,7 +129,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               const unitDisplay = item.unit || matchedRawMat?.unit || 'units';
 
               return (
-                <View key={rowKey(item, idx)} style={[styles.detailTableRow, { flexDirection: 'row', alignItems: 'center' }]}>
+                <DetailRow key={rowKey(item, idx)} style={styles.detailTableRow}>
                   <View style={styles.flex35}>
                     <Text style={[styles.detailTableCell, { ...Semibold, paddingRight: Spacing.xs }]} numberOfLines={2}>{item.name}</Text>
                     {(item.batchNo || item.expiryDate) ? (
@@ -143,7 +144,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                   <Money value={rate} style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right' }]} />
                   <Text style={[styles.detailTableCell, { flex: 0.8, textAlign: 'center' }]}>{item.gstRate || 0}%</Text>
                   <Money value={itemTotal} style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', ...Semibold }]} />
-                </View>
+                </DetailRow>
               );
             })}
           </View>

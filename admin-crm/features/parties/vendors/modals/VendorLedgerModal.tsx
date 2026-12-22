@@ -11,6 +11,7 @@ import { Spacing, Typography, Semibold, Bold, Regular } from '../../../../consta
 import { api, Vendor } from '../../../../utils/api';
 import { unwrapList } from '../../../../utils/api/core';
 import { useAuth } from '../../../../utils/auth';
+import { DetailRow } from '../../../../components/DetailTable';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { FIRM_DETAILS } from '../../../../constants/firm';
 import { AddPaymentModal } from '../../../payments/PaymentModals';
@@ -380,7 +381,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
 
                 {/* Closing balance */}
                 {rows.length > 0 && (
-                  <View style={[styles.ledgerRow, { backgroundColor: colors.bg.secondary, borderBottomWidth: 2, borderBottomColor: colors.border }]}>
+                  <View style={[styles.ledgerSummaryBand, { borderBottomWidth: 2, borderBottomColor: colors.border }]}>
                     <Text style={[styles.ledgerCell, { width: 100 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 160, ...Semibold, color: colors.text.primary }]}>Closing balance</Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
@@ -428,7 +429,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                   }
 
                   return (
-                    <View key={row._id} style={styles.ledgerRow}>
+                    <DetailRow key={row._id} style={styles.ledgerRow}>
                       <Text style={[styles.ledgerCell, { ...Typography.caption, width: 100 }]}>{d}</Text>
                       <Text style={[styles.ledgerCell, { width: 160, ...Semibold }]} numberOfLines={1}>{row.no}</Text>
                       <View style={[{ width: 80, paddingRight: Spacing.sm, justifyContent: 'center' }]}>
@@ -451,12 +452,12 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                       <Text style={[styles.ledgerCell, { width: 150, textAlign: 'right', ...Semibold, color: bDC.color }]}>
                         {bDC.label} <Money value={row.balance} style={Semibold} />
                       </Text>
-                    </View>
+                    </DetailRow>
                   );
                 })}
 
                 {/* Opening balance */}
-                <View style={[styles.ledgerRow, { backgroundColor: colors.bg.secondary, borderTopWidth: 2, borderTopColor: colors.border }]}>
+                <View style={[styles.ledgerSummaryBand, { borderTopWidth: 2, borderTopColor: colors.border }]}>
                   <Text style={[styles.ledgerCell, { ...Typography.caption, width: 100, color: colors.text.muted }]}>Opening</Text>
                   <Text style={[styles.ledgerCell, { width: 160, color: colors.text.muted }]}>Opening balance</Text>
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>

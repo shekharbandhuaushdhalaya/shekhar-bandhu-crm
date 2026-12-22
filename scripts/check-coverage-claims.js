@@ -44,6 +44,8 @@ const CLAIMS = [
       'server/services/cogsService.js',
       'server/services/rules/dunning.js',
       'server/services/rules/paymentRun.js',
+      'server/utils/vendorTds.js',
+      'server/services/vendorTdsService.js',
     ],
     absent: [
       { claim: 'cost centres', patterns: ['server/models/*Cost*', 'server/models/*cost*'] },

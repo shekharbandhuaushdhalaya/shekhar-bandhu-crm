@@ -418,6 +418,7 @@ function MainLayout() {
             <Tabs.Screen name="products" options={{ href: null }} />
             <Tabs.Screen name="compliance" options={{ href: null }} />
             <Tabs.Screen name="payments" options={{ href: null }} />
+            <Tabs.Screen name="payments/runs" options={{ href: null }} />
             <Tabs.Screen name="ageing" options={{ href: null }} />
             <Tabs.Screen name="credit-notes" options={{ href: null }} />
             <Tabs.Screen name="gst-returns" options={{ href: null }} />

@@ -138,6 +138,9 @@
       "name": "parties"
     },
     {
+      "name": "payment-runs"
+    },
+    {
       "name": "payments"
     },
     {
@@ -2328,6 +2331,20 @@
         "x-permission": "report:view"
       }
     },
+    "/finance/vendor-tds": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "vendor-wise TDS for a financial year, from the ledger",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
     "/general-expenses": {
       "get": {
         "tags": [
@@ -4300,6 +4317,100 @@
             "description": "OK"
           }
         }
+      }
+    },
+    "/payment-runs": {
+      "get": {
+        "tags": [
+          "payment-runs"
+        ],
+        "summary": "newest first, with the open ones first among equals.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:view"
+      },
+      "post": {
+        "tags": [
+          "payment-runs"
+        ],
+        "summary": "build a draft from the invoices due on or before a date.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:create"
+      }
+    },
+    "/payment-runs/:id": {
+      "get": {
+        "tags": [
+          "payment-runs"
+        ],
+        "summary": "the run with every line.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:view"
+      },
+      "delete": {
+        "tags": [
+          "payment-runs"
+        ],
+        "summary": "cancel a draft or an approved run, releasing its invoices.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:create"
+      }
+    },
+    "/payment-runs/:id/advice": {
+      "get": {
+        "tags": [
+          "payment-runs"
+        ],
+        "summary": "vendor-wise remittance advice.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:view"
+      }
+    },
+    "/payment-runs/:id/approve": {
+      "patch": {
+        "tags": [
+          "payment-runs"
+        ],
+        "summary": "a second person signs the run off.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:approve"
+      }
+    },
+    "/payment-runs/:id/post": {
+      "post": {
+        "tags": [
+          "payment-runs"
+        ],
+        "summary": "one payment per vendor, all in one transaction.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:create"
       }
     },
     "/payments": {

@@ -2411,3 +2411,590 @@ and was not allowed to build.
   but nothing persists the last run of those two jobs — the `SchedulerLock` row is deleted
   when the lease is released — so both read `lastRunAt: null` until somebody records it.
   Recording it means editing `server/server.js`, which is outside T1's allow-list.
+
+---
+
+## T2 — a load test that reports a number, and the three limiters it found
+
+`ws/t2-load-test-kit`.
+
+The programme had no way to answer "is it slow" except by using the app and guessing.
+`server/scripts/seed-load.js` builds a firm with customers, items, invoices and MR visits;
+`server/scripts/loadtest.js` drives nine flows through autocannon and prints p50, p95, p99 and
+an error rate per flow; `server/perf-budget.json` holds one ceiling per flow and
+`server/scripts/check-perf-budget.js` compares a run against it. `docs/LOAD_TEST.md` records the
+machine, the dataset, the results and the query plans.
+
+Both scripts refuse to point anywhere but localhost, and neither has an off switch. A load test
+aimed at a deployment is an outage with a stopwatch attached.
+
+### What the first runs measured was the limiters, not the routes
+
+The first four attempts reported 8,000 to 19,000 requests a second with an error rate near 1.
+Every response was a 429. The app caps a single client three times over:
+
+| Limiter | Where | Default | Consequence for a load test |
+|---|---|---|---|
+| Edge | `src/app.js`, `API_RATE_LIMIT_PER_MINUTE` | 300 a minute | The first ceiling, per address |
+| Signed-in user | `middleware/authenticateJWT.js`, `AUTHENTICATED_USER_RATE_LIMIT_PER_MINUTE` | 240 a minute | 4 requests a second is the most one account can sustain |
+| Firm | `middleware/authenticateJWT.js` | 600 a minute, hard-coded | 10 requests a second per firm, and no environment variable moves it |
+
+The two configurable ones are raised for the run because they are configuration, not code. The
+firm limiter is left alone and the load is kept at 5 requests a second, under it. That is worth
+writing down for its own sake: at production defaults a single firm cannot exceed 600
+authenticated requests a minute, which is a design decision nobody had stated in one place.
+
+`login` could not be measured at all. `authLimiter` allows 20 requests a minute, so at any rate a
+timed run can produce, the 21st request in a minute is a 429; the 174.6 ms p95 recorded in the
+first run is the limiter's answer time. It needs a request-count run rather than a timed one, and
+`docs/LOAD_TEST.md` says so rather than reporting a number that looks like a route.
+
+One implementation note that cost an hour: autocannon 9 removed the per-run `onResponse` option.
+The callback silently never fires, the sample array stays empty, and the summary prints zeros
+for every percentile while the traffic is real. The response times are collected from the
+instance's `response` event instead.
+
+### The numbers
+
+Measured on 4 vCPU (AMD EPYC 9B14), Node v24.22.3, an in-memory replica set of one, with 40
+customers, 60 items, 400 invoices and 200 visits over 60 days, at 5 requests a second, 2
+connections, 25 seconds per flow (125 samples each). All eight authenticated flows returned zero
+errors.
+
+| Flow | p50 | p95 | p99 |
+|---|---|---|---|
+| `order-list` | 2.46 ms | 4.77 ms | 11.02 ms |
+| `invoice-create` | 8.70 ms | 11.88 ms | 24.61 ms |
+| `stock-list` | 1.68 ms | 3.54 ms | 5.11 ms |
+| `trial-balance` | 2.04 ms | 4.08 ms | 5.39 ms |
+| `mr-visit-log` | 6.03 ms | 9.67 ms | 19.13 ms |
+| `dashboard` | 3.39 ms | 5.79 ms | 8.42 ms |
+| `reports` | 3.51 ms | 5.58 ms | 9.20 ms |
+| `consent-shadow-report` | 1.78 ms | 3.54 ms | 5.09 ms |
+
+These are floors, not forecasts: the seed writes customers, items, invoices and visits and
+nothing else, so `order-list` and `stock-list` read an empty collection and the dashboard
+aggregates over nearly empty ones. `docs/LOAD_TEST.md` says that next to the table instead of
+leaving a reader to assume the dataset was production-shaped.
+
+### The query plans
+
+`explain('executionStats')` on the two reads behind the slowest flows.
+
+`invoice-create` runs `find({type:'purchase', invoiceNo, supplierName})` to refuse a duplicate.
+The planner picks `IXSCAN` on `type_1_date_-1` and examines 127 keys to return 0 documents —
+every purchase invoice of the firm, because neither the invoice number nor the supplier is in
+the index it chose. At the seed's default of 12,000 invoices that is 12,000 keys per create. It
+is an index scan, not a collection scan, so no index was added; it is recorded below instead.
+
+`mr-visit-log` looks the doctor up with an unanchored, case-insensitive regex and the plan is
+`COLLSCAN`. The collection holds two documents, so it costs nothing today, and no index can
+serve that pattern — a `name` index would not be chosen for it. Changing the match is a product
+decision, not a load-test fix.
+
+### Suggested, not started
+
+- **An index for the invoice duplicate check.** `{type: 1, invoiceNo: 1, supplierName: 1}` on
+  `Invoice` would turn the 127-key walk into one key lookup. Not added here: `models/Invoice.js`
+  is outside T2's allow-list, and the current plan is an index scan, so nothing is broken today.
+- **A request-count mode for `loadtest.js`**, so `login` can be measured under its 20-a-minute
+  limiter instead of being reported as unmeasured.
+- **A seed that writes orders and stock rows**, so `order-list` and `stock-list` measure a
+  populated collection rather than the empty one.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Server suites | `npx jest` in `server` | 417 suites, 2,606 tests, all pass |
+| Client tests | `npm test` in `admin-crm` | 442 tests, all pass |
+| Type check | `npm run typecheck` in `admin-crm` | 0 errors |
+| Client lint | `npm run lint` in `admin-crm` | 0 warnings |
+| Budget against the measured run | `node scripts/check-perf-budget.js --results /tmp/loadtest.json` | no problems |
+| Doc links | `node scripts/check-doc-links.js` | 117 documents, every `.md` link resolves |
+| Coverage claims | `node scripts/check-coverage-claims.js` | 18 existence and 9 absence claims hold |
+| Changed lines | `git diff --numstat` against `origin/main` | 1,365 against a cap of 1,500 |
+
+## T3 — the duplicate check that was already impossible
+
+`ws/t3-purchase-duplicate-index`, cut from `ws/t2-load-test-kit`.
+
+T2 measured `POST /api/invoices/purchases` running a `find({type:'purchase', invoiceNo,
+supplierName})` before every insert and suggested an index for it. The index was already there.
+`models/Invoice.js` declares `{invoiceNo, supplierName}` unique on purchase invoices, and
+`utils/tenantPlugin.js` rewrites every unique index to lead with `firmId`, so the collection
+carries `firmId_1_invoiceNo_1_supplierName_1 [partial]`. A duplicate was never possible.
+
+The planner could not use it. The plugin also folds `firmId: {$type: 'objectId'}` into the
+partial filter, and a query that says `firmId: <id>` does not syntactically imply
+`firmId: {$type: 'objectId'}`, which is how MongoDB decides whether a partial index is eligible.
+So the query fell back to `type_1_date_-1` and walked every purchase invoice of the firm. Measured
+at 12,000 invoices (4,000 purchase): 4,000 keys and 4,000 documents examined to return 0, 12 ms,
+on every create.
+
+The fix is not an index. The pre-flight query is gone, the insert is the check, and the existing
+`E11000` branch returns the same 400 with the same sentence, now built from `err.keyValue` so it
+still names the supplier. Two things improve and one closes: a query leaves the create path, the
+answer comes from the index that already decided it, and the check-then-act race between two
+concurrent creates is no longer a race.
+
+### The test suite was not testing the index
+
+The first run of the new duplicate test failed with two 201s. `__tests__/invoicePosting.test.js`
+drops the database in `beforeEach`, `dropDatabase()` takes the unique indexes with it, and
+Mongoose builds indexes once at model init — so after the first test, nothing enforced
+uniqueness and the old duplicate test passed only because of the pre-flight query it was meant to
+be checking. `beforeEach` now calls `Invoice.syncIndexes()` after the drop.
+
+That pattern is worth looking for elsewhere: any suite that calls `dropDatabase()` and then
+asserts on a unique constraint is asserting nothing. This change fixes the file it touches and
+names the pattern; it does not claim to have audited the rest.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Focused suite | `npx jest __tests__/invoicePosting.test.js` in `server` | 15 tests, all pass |
+| Server suites | `npx jest` in `server` | 417 suites, 2,608 tests, all pass |
+| Server lint | `npx eslint routes/sales/invoices.js __tests__/invoicePosting.test.js` | 0 |
+| Plan at 12,000 invoices | `explain('executionStats')` on the removed query | 4,000 keys, 4,000 docs, 0 returned, 12 ms |
+| Unique index present | `Invoice.collection.indexes()` | `firmId_1_invoiceNo_1_supplierName_1 [partial]` |
+
+## T4 — a login number, from a request count instead of a stopwatch
+
+`ws/t4-login-count-mode`, cut from `ws/t3-purchase-duplicate-index`.
+
+T2 left `login` as "not measured" and wrote why: `authLimiter` is hard-coded at 20 requests a
+minute, so a timed run puts the 21st request of the minute into a 429 and the p95 becomes the
+limiter's answer time. It needed a request count, and the tool did not have one.
+
+It has one now. `--count <n>` sends a fixed number of requests instead of running for a duration,
+`--rate` paces them, and the report records `mode: "count"`. Signing in is skipped when every
+selected scenario is anonymous, because that sign-in is itself a request to `/api/auth` and would
+have been one of the twenty.
+
+Measured 2026-12-10 on the machine and dataset in `docs/LOAD_TEST.md`:
+
+| Command | p50 | p95 | p99 | Error rate | Samples |
+|---|---|---|---|---|---|
+| `--only login --count 20 --rate 1` | 85.15 | 104.45 | 110.08 | 0 | 20 |
+| `--only login --count 25 --rate 1` | 83.99 | 86.99 | 91.58 | 0.20 | 25 |
+
+The second row is the limiter working: five of twenty-five were refused, which is 20 a minute.
+The first row is the route: eighty-five milliseconds of bcrypt, which is the security posture's
+cost and not a database read.
+
+`perf-budget.json` gains `login` with `"mode": "count"`, and the checker compares a measurement
+only against a budget of the same mode. A timed run of login measures the limiter; it would fail a
+count-mode budget every time for a reason that is not the route's speed, so it is reported as
+"measured in timed mode, budget is count" and not as a breach.
+
+The ceiling is 120 ms against a 104.45 ms measurement, the one budget in the file that is not the
+measurement rounded up. bcrypt cost moves with the scheduler; a ceiling that fails on noise
+teaches people to ignore ceilings, which is worse than a ceiling with 15% of air in it.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Kit suite | `npx jest __tests__/loadTestKit.test.js` in `server` | 40 tests, all pass |
+| Budget against the count run | `node scripts/check-perf-budget.js --results /tmp/login20.json` | `login` p95 104.45 vs 120, verdict ok, 0 problems |
+| Server suites | `npx jest` in `server` | 417 suites, 2,613 tests, all pass |
+| Server lint | `npx eslint scripts/loadtest.js scripts/check-perf-budget.js __tests__/loadTestKit.test.js` | 0 |
+
+## T5 — the row dividers the rule could not tell apart from cards
+
+`ws/t5-row-divider`, cut from `ws/t4-login-count-mode`.
+
+`docs/UI_STANDARDS.md` recorded thirteen hand-built row dividers as a known exception, and the
+reason it gave for eight of them was wrong. It said `ListRow` could not replace them because they
+pair with a header row and align numeric columns — true of `ListRow`, false of `DetailRow`, which
+is the primitive for exactly that table. `components/DetailTable.tsx` has said so in its docstring
+since the component pass; nobody connected the two.
+
+So the thirteen split three ways, and the rule reads zero:
+
+| What it was | Count | What happened |
+|---|---|---|
+| A table body row with a header above it | 4 sheets | renders `DetailRow`; the sheet keeps its padding and gap |
+| A tinted card with a margin and a radius | 1 | lost the divider: it already had two separators |
+| Not a row at all — a picker option, a timeline entry, a definition line, a wrapping card, an editable zebra grid, a grid of rounded blocks, two ledgers whose summary bands share the key | 8 | allowed by number in `PRIMITIVE_ALLOWANCE`, each with what would retire it |
+
+The four conversions are `accountingStyles.lineRow` (six screens: balance sheet, GST books,
+journals, opening balances, period close, reconciliation), `inventoryStyles.ledgerBodyRow`,
+`purchaseStyles.detailTableRow` and `rbacStyles.tableRow`. Each keeps the padding, the gap and the
+background it had and hands over one property: the hairline.
+
+One colour changed, deliberately. `purchaseStyles.detailTableRow` drew `withAlpha(colors.border,
+0.314)`; the shared row draws `colors.border`. Two rows in the same modal table now match the row
+above them instead of being a fifth of the way to invisible.
+
+`tests/ui-conformance-baseline.json` is now empty — not smaller, empty. A deviation added tomorrow
+fails on the pull request that adds it, and the allowance map is the only place an exception can
+live, because it needs a file, a count and a reason next to it.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Conformance | `node scripts/ui-conformance.cjs` | 0 of 61 rules; `hand-row-divider` 13 → 0, baseline empty |
+| Client suites | `npm test` in `admin-crm` | 442 tests, all pass |
+| Typecheck | `npm run typecheck` in `admin-crm` | 0 errors |
+| Lint | `npx eslint` on the nine changed files | 0 |
+| Doc links | `node scripts/check-doc-links.js` | 117 documents, every link resolves |
+| Coverage claims | `node scripts/check-coverage-claims.js` | 18 existence and 9 absence claims hold |
+
+### What is left, and why it needs a screen
+
+The two ledgers and the two zebra grids are the real remaining work, and both end in `DataTable`
+rather than `DetailRow`. The ledgers need their key split first (`ledgerBodyRow` on `DetailRow`,
+`ledgerSummaryBand` keeping the 2px rule), and the zebra grids need a row renderer. Neither is a
+mechanical edit: the ledger split moves a 2px rule off the body rows, and the zebra grid's rows are
+rounded blocks inside a padded outer row, so `DetailRow`'s centred alignment would change their
+width. That is a change to look at, not to infer from a style sheet.
+
+## T6 — the two ledgers stop sharing a key with their own summary
+
+`ws/t6-ledger-rows`, cut from `ws/t5-row-divider`.
+
+T5 left the customer and vendor ledgers as allowances with a weak reason: one key, `ledgerRow`,
+painted the body rows and both summary bands, so converting it would have taken the 2px rules off
+the opening and closing rows. The fix was not a judgement call, it was a split.
+
+| Key | Before | After |
+|---|---|---|
+| `ledgerRow` | body rows + two summary bands, hairline at `withAlpha(border, 0.502)` | body rows only, rendered by `DetailRow` |
+| `ledgerSummaryBand` | — | the opening and closing bands, `bg.secondary` plus their own 1px rule |
+
+The bands keep their inline 2px override, so what they draw is what they drew before. The body rows
+now take the shared hairline, which is the one visible difference: `withAlpha(border, 0.502)` becomes
+`border`, so a ledger's rows and its header end on the same weight of line.
+
+`PRIMITIVE_ALLOWANCE` drops from eight entries to six, and the two that left were the two the
+standards doc had described as "needs a screen in front of it". They did not — the screen was never
+the problem, the shared key was.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Conformance | `node scripts/ui-conformance.cjs` | 0 of 61; `hand-row-divider` allowances 8 → 6 |
+| Client suites | `npm test` in `admin-crm` | 442 tests, all pass |
+| Typecheck | `npm run typecheck` in `admin-crm` | 0 errors |
+| Lint | `npx eslint` on the four changed files | 0 |
+
+## T7 — three-way match on the purchase invoice
+
+`ws/t7-three-way-match`, cut from `ws/t6-ledger-rows`.
+
+`docs/OPERATION_COVERAGE.md` listed the three-way match as absent: a supplier's bill was posted
+against whatever quantities and rates it carried, and nothing compared them with the order or the
+receipt. The GRN already knew the answer — `qtyAccepted` per line, next to the order's `unitPrice` —
+and the invoice simply never asked it.
+
+The rule runs at finalize, in the same transaction that moves stock and the vendor balance, and
+only when the invoice names its receipt (`grnId` or `grnNo`):
+
+| Check | Refused when | Code |
+|---|---|---|
+| Line exists on the receipt | the invoice bills a material the gate never accepted | `THREE_WAY_MATCH_UNMATCHED_LINE` |
+| Quantity | billed quantity plus everything already billed against that receipt exceeds `qtyAccepted` | `THREE_WAY_MATCH_QTY_EXCEEDED` |
+| Rate | billed rate exceeds the ordered rate by more than the tolerance | `THREE_WAY_MATCH_RATE_EXCEEDED` |
+| Receipt state | the GRN is still `pending_verification` | `GRN_NOT_VERIFIED` |
+| Supplier | the receipt was received from someone else | `GRN_VENDOR_MISMATCH` |
+| Order | the invoice names a different order from the receipt | `GRN_ORDER_MISMATCH` |
+| Existence | the named receipt is not there | `GRN_NOT_FOUND` |
+
+Four decisions worth naming:
+
+- **Opt-in.** A bill that names no receipt is posted exactly as before. Plenty of purchases are
+  billed straight from a delivery note; a control that fires on documents it cannot see teaches
+  people to route around it.
+- **The accepted quantity is a cap across invoices.** Two bills against one receipt are summed,
+  because the second is where over-billing hides.
+- **A cheaper bill is never a breach.** The tolerance is one-sided: `unitPrice × (1 + 2%)` is a
+  ceiling, not a band. Paying less is a credit, not a control failure.
+- **The message names the line.** "Ashwagandha Root: this invoice bills 2, and 10 of the 10
+  accepted at the gate are already invoiced — 12 in total" is what a person can act on.
+
+The rule itself (`services/threeWayMatch.js`) is a pure function over three arrays plus the
+already-billed quantities, so the arithmetic is tested without a database; the wiring is tested
+through the route with a real transaction, a real GRN and real stock postings.
+
+`__tests__/threeWayMatch.test.js` replaced a file of the same name whose two tests asserted
+booleans they had computed one line earlier — `qtyMatch = grnQtyAccepted >= poQtyOrdered`, then
+`expect(qtyMatch).toBe(true)`. It would have passed with the feature deleted.
+
+### The client
+
+The purchase invoice form gained one field, "Supplier receipt (GRN)". A number typed there is
+carried to the server and matched; leaving it blank keeps today's behaviour. It is a text field
+rather than a picker because the picker should also prefill the lines from the accepted
+quantities, and that is a screen change worth doing with the screen in front of you.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Server suites | `npx jest` in `server` | 417 suites, 2,626 tests, all pass |
+| Client suites | `npm test` in `admin-crm` | 442 tests, all pass |
+| Conformance | `node scripts/ui-conformance.cjs` | 0 of 61 |
+| Typecheck | `npm run typecheck` in `admin-crm` | 0 errors |
+| Lint | `npx eslint` on the changed files | 0 |
+| Env documentation | `__tests__/envDocumentation.test.js` | the new variable is in `.env.example` |
+
+## T8 — the payment run
+
+`ws/t8-payment-run`, cut from `ws/t7-three-way-match`.
+
+Paying suppliers was one invoice at a time. `docs/OPERATION_COVERAGE.md` named the gap: due-date
+selection, an approval matrix, a payment advice, and the TDS the run would eventually deduct. This
+is the first three. The chain is build → approve → post → advice, at `/api/payment-runs`.
+
+| Step | What it does |
+|---|---|
+| `POST /` | selects finalized purchase invoices due on or before a date, in the requested mode (cash or regular), and freezes them into a draft |
+| `PATCH /:id/approve` | a second person signs it off |
+| `POST /:id/post` | one payment per vendor, every bill settled, one transaction |
+| `GET /:id/advice` | the bills grouped by vendor with a subtotal each |
+| `DELETE /:id` | cancels and releases the bills |
+
+Five decisions, each with a reason the code cannot carry on its own:
+
+- **A draft holds its bills.** Two people building runs on the same morning would otherwise both
+  pay the same invoice, and the second posting would fail deep inside the allocation check with a
+  message about an amount. Claiming the invoices at draft time moves the collision to where it is
+  cheap, and cancelling releases them. A run that takes some but not all of what is due reports
+  `skippedClaimed` so the person knows why the total looks short.
+- **The maker cannot be the checker.** Same rule as payment reversal, which already refused it.
+  Approving needs `payment:approve`, which managers do not have by default — so the control bites
+  without anybody configuring it.
+- **One transaction for the whole run.** `createPaymentInSession` is called per vendor inside one
+  session, so a run that fails on the fourth vendor leaves nothing behind. The test proves it by
+  paying one invoice by another route after approval and asserting zero payments exist afterwards.
+- **The line is a snapshot.** The advice shows what the approver saw, not what the invoice looks
+  like now. Posting re-reads the invoice and refuses if somebody paid part of it in between.
+- **The read is bounded.** More than 2,000 due invoices is refused with a message naming the knob
+  rather than silently paying the first page. That also keeps `queryBoundsRatchet` honest, which is
+  where the cap came from.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Server suites | `npx jest` in `server` | 418 suites, 2,641 tests, all pass |
+| Client suites | `npm test` in `admin-crm` | 442 tests, all pass |
+| OpenAPI | `npm run openapi` | 534 operations, spec matches the routers |
+| Query bounds | `__tests__/queryBoundsRatchet.test.js` | 156 unbounded reads, unchanged |
+| Privileged audit | `__tests__/privilegedAuditCoverage.test.js` | `PAYMENT_RUN_POSTED` added to the ratchet |
+| Lint | `npx eslint` on the changed files | 0 |
+
+### What is not here
+
+TDS (194C/194Q), 26Q data, and the screen. The first two need the section logic and the file format
+confirmed before they are written; the third is the payments workspace, and it should be built
+against the API that now exists rather than guessed at alongside it.
+
+---
+
+## T9 — TDS and TCS are optional
+
+Invoice finalize called `calculateTCS` unconditionally, so any firm whose customer crossed ₹50 lakh
+of cumulative sales in the financial year had 0.1% added to the invoice total whether or not the firm
+collects TCS. There was no switch, and `docs/OPERATION_COVERAGE.md` described the summary as a fact
+rather than a mode. TDS was worse: the 194Q helper existed but nothing called it, so the only way to
+"turn it on" would have been to edit the finalize path.
+
+### What changed
+
+- **`SystemSettings.tdsTcsEnabled`** — a per-firm switch, default `false`, saved through the existing
+  `PUT /api/system/settings` route (which already audits `UPDATE_SYSTEM_SETTINGS`) and editable from
+  the company profile screen.
+- **`server/utils/taxSettings.js`** — `isTdsTcsEnabled(firmId)`; absent document, absent key and
+  `false` all mean off, the same shape as `isWorkspacesEnabled`.
+- **`finalizeSaleInvoice`** — computes TCS only when the switch is on. Turning it off stops the
+  arithmetic instead of hiding the result, so a firm that flips the switch gets exactly what it
+  asked for on the next invoice and nothing changes for invoices already posted.
+- **`GET /api/finance/tds-tcs-summary`** — returns `enabled` alongside the tables. History is kept:
+  a firm that collected TCS in a previous year still sees those numbers after turning the switch off.
+
+### The default is off, deliberately
+
+A tax that appears on a total by itself is worse than one that does not appear at all: the customer
+has been billed it and the firm has to reverse it. Firms that do collect TCS or deduct TDS flip one
+switch; firms that do neither never see the arithmetic. The invoice is not the place to discover a
+configuration default.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| New suite | `npx jest __tests__/optionalTdsTcs.test.js` | 5 tests: off, on, under threshold, summary flag, settings route + audit |
+| Server suites | `npx jest` in `server` | see the PR |
+| Client suites | `npm test` in `admin-crm` | see the PR |
+| Typecheck | `npm run typecheck` in `admin-crm` | 0 errors |
+| OpenAPI | `npm run openapi` | 534 operations, unchanged (fields only) |
+
+### What is still not here
+
+The 194C/194Q section logic, 26Q data, and the payments workspace screen. The switch is the
+prerequisite for all three: it is what lets a firm that does not deal in TDS/TCS ignore them.
+
+---
+
+## T10 — the payments workspace
+
+T8 built the payment run as an API: list, build, approve, post, cancel, advice. Nothing in the
+client called any of it, so the whole feature was curl-only and `permissionUsage` had
+`payment:approve` parked in `ENDPOINT_ONLY` for the reason "the payment run is an API with no
+screen yet". That is a workstream that shipped no user.
+
+### What changed
+
+- **`/payments/runs`** — a list of runs with the queue that matters: how many drafts are waiting
+  for a signature and how much money is queued behind them.
+- **Build a draft** — a cutoff date, an as-on date for the ageing, and the ledger, in a dialog.
+  The response names what was left out when another run already holds an invoice.
+- **Approve, post, cancel** — offered by `runActions()` in `paymentRunView.ts`, which mirrors the
+  server's rules rather than discovering them from a 400: the maker never sees an enabled approve
+  button, and a missing permission says which permission instead of disabling silently.
+- **Remittance advice** — vendor blocks with their invoices, printed through the same
+  `buildPrintDocument` as the challan. It refuses to print when the vendor subtotals do not add up
+  to the run total, because a stale advice is a wrong remittance letter.
+- **`payment:approve` left `ENDPOINT_ONLY`** — the client now gates it, and the ratchet exists to
+  catch exactly this: a permission removed from the unenforced list the moment a screen uses it.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| New suite | `node --test tests/paymentRunView.test.cjs` | 8 tests: maker-checker, permissions, read-only states, grouping, advice totals |
+| Client suites | `npm test` in `admin-crm` | 450 tests, all pass |
+| Typecheck | `npm run typecheck` | 0 errors |
+| API contract | `__tests__/apiContract` | every new client call is answered by a mounted route |
+| UI conformance | `scripts/ui-conformance.cjs` | 0 new deviations |
+
+### What is still not here
+
+No bank file and no cheque printing. Posting writes one payment per vendor; a human still makes the
+transfer. The advice is the paper that goes with it.
+
+## T11 — vendor TDS, as a decision first
+
+The payment run pays a vendor in full. For a contractor or a professional that is wrong twice:
+too much goes out, and the firm is short on 26Q at quarter end. T9 made TDS opt-in per firm; T11
+gives the decision somewhere to live.
+
+### Decided
+
+- **The section lives on the vendor master** (`tdsSection`, `deducteeType`), not on the invoice.
+  An invoice is a fact; a section is a standing property of the payee. Default is empty, because a
+  wrong section withholds money that then has to be refunded.
+- **The rates live in code** (`server/utils/vendorTds.js`), not in a settings screen. A rate that
+  can be edited per firm is a rate that can be edited quietly.
+- **The three rules are three rules.** 194C taxes the whole year once the aggregate crosses
+  ₹1,00,000 (or one payment crosses ₹30,000), so the deduction is the tax on the aggregate less
+  what is already withheld. 194J taxes a single payment above ₹50,000. 194Q taxes only the part of
+  a year's purchases above ₹50,00,000, and only for a buyer above ₹10 crore turnover. Collapsing
+  them into one threshold column would print a wrong number with confidence.
+- **`previousYearTurnover` is recorded or refused.** 194Q cannot be answered without it, so
+  `null` returns a refusal that says so instead of assuming the firm is small. Assuming either way
+  is a wrong answer that looks like a right one.
+- **No PAN is 20% (§206AA), and a PAN that fails the pattern counts as no PAN.** Filing a
+  malformed PAN and deducting at 2% is a short deduction plus interest; the pattern check is
+  what makes the difference visible at the schedule instead of at the return.
+
+### Built
+
+- `server/utils/vendorTds.js` — sections, rates, floors, `evaluateWithholding`, `hasValidPan`.
+  Pure, so the awkward cases (catch-up, fully withheld, no PAN, no recorded turnover) are tests.
+- `server/services/vendorTdsService.js` — the year from the ledger: payments for 194C/194J
+  (reversed payments excluded), purchase invoices for 194Q, the largest single payment for 194C's
+  ₹30,000 floor, and the FY label normalised through `utils/istDate.js`.
+- `GET /api/finance/vendor-tds?financialYear=2025-26` — `report:view`, 500 vendors, biggest
+  deduction first, totals in the envelope.
+- `Vendor Tds` on the payments runs screen — the schedule, stepped year by year, with the withheld
+  caveat stated on the screen rather than buried here.
+
+### Open, and deliberately so
+
+- **Posting does not withhold.** A payment run still writes the gross amount. The schedule says
+  `withheld: false` and says it in words on the screen. Doing it properly means a TDS payable
+  ledger account and a split between what the vendor is credited and what leaves the bank, and
+  that decision changes the vendor ledger, so it belongs in its own step.
+- **No 26Q file.** The schedule is the data a 26Q would be built from; the return format is not
+  written.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Rules suite | `npx jest __tests__/vendorTds.test.js` | 12 tests: 194C catch-up, floors, 206AA, 194Q excess, missing turnover |
+| Route suite | `npx jest __tests__/vendorTdsRoute.test.js` | 8 tests: FY window, reversed payments, 194Q gate, ordering, totals, 403 |
+| Server suites | `npx jest` | 421 suites, 2666 tests |
+| Client suites | `npm test` in `admin-crm` | 451 tests, all pass |
+| OpenAPI | `npm run openapi` | 535 operations, spec test passes |
+| Coverage claims | `scripts/check-coverage-claims.js` | 20 existence, 9 absence claims hold |
+
+## T12 — the deduction, at last
+
+T11 said every figure on the vendor TDS schedule was what a run *would* deduct. This is the
+step where it deducts. The run pays the vendor net, the bill is settled gross, and the
+difference waits in `tds_payable` for the challan.
+
+### Decided
+
+- **`Payment.amount` stays the money that moved.** Every cash figure downstream — bank
+  reconciliation, the payment summary, the cash book — already reads `amount`, and the cash
+  that left the bank *is* the net. The gross lives beside it in `settledAmount`, and the
+  deduction in `tdsAmount`. Making `amount` mean "gross" would have quietly doubled the
+  reported cash outflow everywhere it is summed.
+- **The vendor is credited the gross.** A ₹60,000 bill met with ₹59,400 and ₹600 of TDS is
+  settled, not ₹600 short. Party balance, invoice `amountPaid` and `unallocatedAmount` all
+  move by the gross; only the bank line and the TDS line move by the net.
+- **The year's tax is recomputed with this run included, less what is already withheld.**
+  That is the only formulation that makes 194C's aggregate floor work: a ₹25,000 payment in
+  April is below every floor, a ₹80,000 payment in March crosses ₹1,00,000, and the March run
+  must deduct 1% of the whole ₹1,05,000 — ₹1,050 — not 1% of the March payment. 194Q now
+  subtracts the year's withholdings too, so it catches up the same way.
+- **The deduction never exceeds the payment.** If the year's shortfall is larger than the
+  bill, the run refuses and names the vendor: withholding the whole payment would mean
+  paying nothing, and inventing a negative net would be worse. The shortfall is settled
+  against the vendor, not against this bill.
+- **A pre-post plan, and a post-post record.** Before it posts, the run reports what it will
+  withhold (the same function posting uses, so the approver cannot see one number and get
+  another). After it posts, the figures come from the payments themselves, because a fresh
+  plan would find its own deductions already in the year and report nothing.
+- **The schedule became a statement.** Each row now carries `withheld` and `outstanding`
+  beside the year's liability, and `withheld` at the top is true once anything has been
+  deducted. The June return and the vendor's Form 16A both come off those three numbers.
+
+### Built
+
+- `Payment.tdsAmount` / `tdsSection` / `tdsRate` / `tdsPan` / `settledAmount`; `PaymentRun.totals.tds`.
+- `services/vendorTdsService.js` — `loadYearToDate` (two aggregated reads for any number of
+  vendors), `planRunWithholding` (what this run will withhold), and the schedule's
+  `withheld`/`outstanding` columns.
+- `services/paymentPostingService.js` — allocations check against the settlement, the party
+  balance moves by the gross, reversal restores both.
+- `services/documentPostingService.js` — a payment debits creditors by the gross, credits the
+  bank by the net, and credits `tds_payable` by the difference.
+- `services/paymentRunService.js` — `postPaymentRun` withholds per vendor; `withholdingForRun`
+  serves the detail and the advice.
+- Client: the run detail shows the deduction per vendor and the net to the bank, the advice
+  prints it, and `netOfTds` is the one place that subtracts.
+
+### Still not here
+
+**No 26Q file**, and no challan. The schedule and the `tds_payable` account are the data a
+26Q would be built from; the return format and the challan entry are the next step.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Posting suite | `npx jest __tests__/paymentTdsPosting.test.js` | 7 tests: gross vs net, ledger split, reversal, refusals |
+| Run suite | `npx jest __tests__/paymentRunTds.test.js` | 9 tests: enabled/off, catch-up, 206AA, 194Q gate, shortfall refusal |
+| Server suites | `npx jest` | 423 suites, 2682 tests |
+| Client suites | `npm test` in `admin-crm` | 452 tests, all pass |
+| Coverage claims | `node scripts/check-coverage-claims.js` | 20 existence, 9 absence claims hold |

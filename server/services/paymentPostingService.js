@@ -93,6 +93,14 @@ function adjustPartyBalance(party, { partyType, type, mode, amount, reverse = fa
 async function createPaymentInSession({ paymentData, allocations = [], session }) {
   const amount = money(paymentData.amount);
   if (!(amount > 0)) throw paymentError('INVALID_PAYMENT_AMOUNT', 'Payment amount must be greater than zero');
+  const tdsAmount = money(paymentData.tdsAmount);
+  if (tdsAmount < 0) throw paymentError('INVALID_TDS_AMOUNT', 'TDS withheld cannot be negative');
+  if (tdsAmount > 0 && (paymentData.type !== 'make' || paymentData.partyType !== 'Vendor')) {
+    throw paymentError('TDS_ONLY_ON_VENDOR_PAYMENT', 'TDS is withheld from a vendor payment, and only from one');
+  }
+  // Allocating bills is about what the vendor is owed, not about what left the bank: a
+  // ₹1,000 bill settled with ₹900 and ₹100 of TDS is settled in full.
+  const settled = money(amount + tdsAmount);
   const isClearing = paymentData.partyType === 'Clearing';
   if (isClearing && consolidateInvoiceAllocations(allocations).length) {
     throw paymentError('CLEARING_CANNOT_ALLOCATE', 'A gateway clearing settlement cannot be allocated to an invoice');
@@ -112,7 +120,7 @@ async function createPaymentInSession({ paymentData, allocations = [], session }
       throw paymentError('ALLOCATION_EXCEEDS_INVOICE', `Allocation exceeds outstanding amount for ${invoice.invoiceNo}`);
     }
     allocated = money(allocated + allocationAmount);
-    if (allocated > amount + 0.01) throw paymentError('ALLOCATION_EXCEEDS_PAYMENT', 'Allocated total cannot exceed payment amount');
+    if (allocated > settled + 0.01) throw paymentError('ALLOCATION_EXCEEDS_PAYMENT', 'Allocated total cannot exceed the amount settled');
     cleanAllocations.push({ invoice, amount: allocationAmount });
   }
 
@@ -120,8 +128,10 @@ async function createPaymentInSession({ paymentData, allocations = [], session }
     ...paymentData,
     status: 'active',
     amount,
+    tdsAmount,
+    settledAmount: settled,
     partyName: paymentData.partyName || (party ? (party.company || party.name) : 'Gateway clearing account'),
-    unallocatedAmount: money(amount - allocated),
+    unallocatedAmount: money(settled - allocated),
     allocations: [],
   }], { session });
 
@@ -136,7 +146,7 @@ async function createPaymentInSession({ paymentData, allocations = [], session }
   }
   await payment.save({ session });
   if (party) {
-    adjustPartyBalance(party, { partyType: payment.partyType, type: payment.type, mode: payment.mode, amount });
+    adjustPartyBalance(party, { partyType: payment.partyType, type: payment.type, mode: payment.mode, amount: settled });
     await party.save({ session });
   }
 
@@ -205,7 +215,13 @@ async function reversePayment(paymentId, actor = {}, reason = '') {
     }
     if (payment.partyType !== 'Clearing') {
       const party = await loadParty({ partyType: payment.partyType, partyId: payment.partyId, session });
-      adjustPartyBalance(party, { partyType: payment.partyType, type: payment.type, mode: payment.mode, amount: Number(payment.amount), reverse: true });
+      adjustPartyBalance(party, {
+        partyType: payment.partyType,
+        type: payment.type,
+        mode: payment.mode,
+        amount: Number(payment.settledAmount ?? payment.amount),
+        reverse: true,
+      });
       await party.save({ session });
     }
     // Preserve the original receipt as an immutable audit record. Reversal is
@@ -331,6 +347,7 @@ async function postGatewayPayment({ invoice, amount, transactionId, gatewayOrder
 module.exports = {
   invoicePaymentStatus,
   createPaymentAndAllocate,
+  createPaymentInSession,
   createSplitPayments,
   allocateExistingPayment,
   reversePayment,

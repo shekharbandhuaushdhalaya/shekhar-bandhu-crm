@@ -22,6 +22,12 @@ const vendorSchema = new mongoose.Schema({
   bankIfsc: { type: String, default: '', trim: true },
   bankName: { type: String, default: '', trim: true },
   bankBranch: { type: String, default: '', trim: true },
+  // Which TDS section this vendor's payments fall under, if any. Empty means the firm
+  // does not deduct on this vendor, which is the right default: a wrong section withholds
+  // money that then has to be refunded.
+  tdsSection: { type: String, enum: ['', '194C', '194J', '194J_TECH', '194Q'], default: '' },
+  // 194C pays 1% to an individual or HUF and 2% to everybody else.
+  deducteeType: { type: String, enum: ['company', 'non_company'], default: 'company' },
   recordTracking: { type: String, enum: ['invoice_ledger', 'cash_ledger'], default: 'invoice_ledger' },
   manufacturingLicenseNo: { type: String, default: '', trim: true },
   manufacturingLicenseExpiry: { type: Date, default: null }

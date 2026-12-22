@@ -18,6 +18,7 @@ import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
 import { api, JournalEntry, LedgerAccount } from '../../utils/api';
 import { formatDate, fromMinor } from '../../utils/format';
+import { DetailRow } from '../../components/DetailTable';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { messageOf } from '../../utils/errorMessage';
@@ -239,7 +240,7 @@ export function JournalsView({ from, to }: { from?: string; to?: string }) {
             <Text style={styles.cardTitle}>{selected.narration}</Text>
             <View style={styles.topSm}>
               {detailLines.map((line, index) => (
-                <View key={`${line.accountCode}-${index}`} style={styles.lineRow}>
+                <DetailRow key={`${line.accountCode}-${index}`} style={styles.lineRow}>
                   <View style={styles.flexFill}>
                     <Text style={styles.lineName}>{line.accountName || line.accountCode}</Text>
                     <Text style={styles.lineCode}>{line.accountCode}{line.memo ? ` · ${line.memo}` : ''}</Text>
@@ -249,7 +250,7 @@ export function JournalsView({ from, to }: { from?: string; to?: string }) {
                     {line.creditMinor > 0 ? <Money value={fromMinor(line.creditMinor)} style={styles.lineAmount} /> : null}
                     <Text style={styles.lineCode}>{line.debitMinor > 0 ? 'Dr' : 'Cr'}</Text>
                   </View>
-                </View>
+                </DetailRow>
               ))}
             </View>
             {selected.status === 'posted' && canPost ? (

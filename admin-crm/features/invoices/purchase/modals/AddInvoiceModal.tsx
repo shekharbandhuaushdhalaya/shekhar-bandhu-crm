@@ -87,6 +87,8 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
     setVehicleNo,
     ewayBillNo,
     setEwayBillNo,
+    grnNo,
+    setGrnNo,
     internalFreightExpense,
     setInternalFreightExpense,
     showTermsDropdown,
@@ -316,6 +318,10 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
             <InputShell placeholder="0.00" keyboardType="numeric" value={internalFreightExpense} onChangeText={setInternalFreightExpense} />
           </FormField>
         </View>
+
+        <FormField label="Supplier receipt (GRN)" tight>
+          <InputShell placeholder="GRN-0001 — leave blank if this bill names no receipt" value={grnNo} onChangeText={setGrnNo} />
+        </FormField>
       </View>
 
       {/* Totals Summary */}

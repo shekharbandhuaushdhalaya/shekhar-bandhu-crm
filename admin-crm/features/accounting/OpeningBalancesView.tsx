@@ -15,6 +15,7 @@ import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
 import { api, LedgerAccount, OpeningBalances } from '../../utils/api';
 import { formatDate, fromMinor } from '../../utils/format';
+import { DetailRow } from '../../components/DetailTable';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { messageOf } from '../../utils/errorMessage';
@@ -209,7 +210,7 @@ export function OpeningBalancesView() {
           {accounts.map(account => {
             const entry = entries[account.code] || { debit: '', credit: '' };
             return (
-              <View key={account.code} style={styles.lineRow}>
+              <DetailRow key={account.code} style={styles.lineRow}>
                 <View style={styles.flexFill}>
                   <Text style={styles.lineName}>{account.name}</Text>
                   <Text style={styles.lineCode}>{account.code}</Text>
@@ -232,7 +233,7 @@ export function OpeningBalancesView() {
                     accessibilityLabel={`${account.name} credit`}
                   />
                 </View>
-              </View>
+              </DetailRow>
             );
           })}
 

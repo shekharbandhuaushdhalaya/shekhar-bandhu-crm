@@ -31,6 +31,7 @@ export type FirmDetails = {
   gmpCertificateNo: string;
   licenseValidTill: string | null;
   gmpValidTill: string | null;
+  tdsTcsEnabled: boolean;
 };
 
 const DEFAULT_FIRM_DETAILS: FirmDetails = {
@@ -60,6 +61,7 @@ const DEFAULT_FIRM_DETAILS: FirmDetails = {
   gmpCertificateNo: '',
   licenseValidTill: '',
   gmpValidTill: '',
+  tdsTcsEnabled: false,
 };
 
 // Mutable, in-memory "active" firm details object.
@@ -115,6 +117,7 @@ export const updateActiveFirmDetails = (config: FirmDetailsInput): void => {
     gmpCertificateNo: config.gmpCertificateNo ?? FIRM_DETAILS.gmpCertificateNo,
     licenseValidTill: config.licenseValidTill ?? FIRM_DETAILS.licenseValidTill,
     gmpValidTill: config.gmpValidTill ?? FIRM_DETAILS.gmpValidTill,
+    tdsTcsEnabled: config.tdsTcsEnabled ?? FIRM_DETAILS.tdsTcsEnabled,
   });
 
   authStorage.setItem(FIRM_DETAILS_STORAGE_KEY, JSON.stringify(FIRM_DETAILS)).catch((err) => {

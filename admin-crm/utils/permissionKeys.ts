@@ -75,6 +75,7 @@ export const PERMISSION_KEYS = [
   'order:edit',
   'order:fulfill',
   'order:view',
+  'payment:approve',
   'payment:create',
   'payment:view',
   'pricing:delete',

@@ -13,7 +13,7 @@ const PERMISSIONS = {
   settings:      ['edit'],
   audit:         ['view'],
   analytics:     ['query'],
-  payment:       ['view', 'create'],
+  payment:       ['view', 'create', 'approve'],
   dispatch:      ['view', 'create', 'edit', 'delete'],
   manufacturing: ['view', 'create', 'edit', 'delete', 'complete', 'verify', 'release', 'correctReleased', 'qcApprove', 'approveBmr', 'audit'],
   quality:       ['view', 'create', 'approve'],

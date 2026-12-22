@@ -167,10 +167,6 @@ router.post('/purchases', authorize('invoice:create'), validate(schemas.invoiceS
 
     const invoiceNo = submitted.invoiceNo ? submitted.invoiceNo.trim() : await generateAtomicDocumentNumber('purchaseInvoiceNo', 'INV-PURCH-', 6);
     const supplierName = submitted.supplierName ? submitted.supplierName.trim() : '';
-    const existing = await Invoice.findOne({ type: 'purchase', invoiceNo, supplierName });
-    if (existing) {
-      return res.status(400).json({ error: `Purchase invoice number "${invoiceNo}" already exists for supplier "${supplierName || 'this supplier'}".` });
-    }
 
     let vendorId = submitted.vendorId || null;
     if (!vendorId && supplierName) {
@@ -211,8 +207,12 @@ router.post('/purchases', authorize('invoice:create'), validate(schemas.invoiceS
     });
   } catch (err) {
     if (err.code === 11000 || (err.message && err.message.includes('E11000'))) {
-      const dupField = err.keyValue ? (err.keyValue.invoiceNo || Object.values(err.keyValue)[0]) : '';
-      return res.status(400).json({ error: `Purchase invoice number "${dupField}" already exists for this supplier.` });
+      // The unique index on (firmId, invoiceNo, supplierName) is the only thing that decides
+      // this: a pre-flight findOne could not answer it in one key and lost the race anyway.
+      const keyValue = err.keyValue || {};
+      const duplicateNo = keyValue.invoiceNo || req.body?.invoiceNo || '';
+      const duplicateSupplier = keyValue.supplierName || '';
+      return res.status(400).json({ error: `Purchase invoice number "${duplicateNo}" already exists for supplier "${duplicateSupplier || 'this supplier'}".` });
     }
     respondWithError(res, err, req, { message: 'Unable to complete the invoice request' });
   }
@@ -315,8 +315,8 @@ router.patch('/purchases/:id/finalize', authorize('invoice:finalize'), idempoten
     });
     res.json(invoice);
   } catch (err) {
-    const businessCodes = new Set(['INVOICE_NOT_FOUND','INVOICE_ALREADY_FINALIZED','WAREHOUSE_REQUIRED','WAREHOUSE_NOT_FOUND','VENDOR_REQUIRED','VENDOR_NOT_FOUND','PRODUCT_REQUIRED','PRODUCT_NOT_FOUND','RAW_MATERIAL_NOT_FOUND','INVALID_QUANTITY']);
-    const status = ['INVOICE_NOT_FOUND','WAREHOUSE_NOT_FOUND','VENDOR_NOT_FOUND','PRODUCT_NOT_FOUND','RAW_MATERIAL_NOT_FOUND'].includes(err.code) ? 404 : (businessCodes.has(err.code) ? 409 : 500);
+    const businessCodes = new Set(['INVOICE_NOT_FOUND','INVOICE_ALREADY_FINALIZED','WAREHOUSE_REQUIRED','WAREHOUSE_NOT_FOUND','VENDOR_REQUIRED','VENDOR_NOT_FOUND','PRODUCT_REQUIRED','PRODUCT_NOT_FOUND','RAW_MATERIAL_NOT_FOUND','INVALID_QUANTITY','GRN_NOT_VERIFIED','GRN_VENDOR_MISMATCH','GRN_ORDER_MISMATCH','THREE_WAY_MATCH_UNMATCHED_LINE','THREE_WAY_MATCH_QTY_EXCEEDED','THREE_WAY_MATCH_RATE_EXCEEDED']);
+    const status = ['INVOICE_NOT_FOUND','WAREHOUSE_NOT_FOUND','VENDOR_NOT_FOUND','PRODUCT_NOT_FOUND','RAW_MATERIAL_NOT_FOUND','GRN_NOT_FOUND'].includes(err.code) ? 404 : (businessCodes.has(err.code) ? 409 : 500);
     res.status(status).json({ error: safeMessage(err, 'Unable to finalize the invoice'), code: err.code || 'PURCHASE_INVOICE_FINALIZE_FAILED', details: err.details });
   }
 });
