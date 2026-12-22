@@ -331,6 +331,7 @@ async function postGatewayPayment({ invoice, amount, transactionId, gatewayOrder
 module.exports = {
   invoicePaymentStatus,
   createPaymentAndAllocate,
+  createPaymentInSession,
   createSplitPayments,
   allocateExistingPayment,
   reversePayment,

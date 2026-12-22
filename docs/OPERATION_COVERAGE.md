@@ -77,12 +77,15 @@ a two-level product can be planned and costed without a single free-text unit.
   posted as before, because a control that fires on documents it cannot see gets turned off
 - **Landed cost**: freight, duty, clearing, forex on import POs
 - Vendor returns, debit notes, replacement tracking
-- **Payment run**: due-date selection, approval matrix, payment advice, **vendor TDS**
-  (194C/194Q) and 26Q data
+- **Payment run**: due-date selection, approval matrix and payment advice exist
+  (`/api/payment-runs`: build from the invoices due on a date, a second person approves,
+  one payment per vendor is posted in one transaction, the advice groups the bills by
+  vendor). **Vendor TDS** (194C/194Q) and 26Q data are still absent, and the run has no
+  screen yet — it is an API with tests, so the payments workspace is the next step
 - Vendor performance: on-time, rejection rate, price trend
 
-Status: PR, PO, GRN, quarantine, quotations, qualification, scorecard, supplier returns and
-three-way match exist. Rate contracts, landed cost, payment run and vendor TDS are absent.
+Status: PR, PO, GRN, quarantine, quotations, qualification, scorecard, supplier returns,
+three-way match and the payment run exist. Rate contracts, landed cost and vendor TDS are absent.
 The three-way match has no picker yet: the purchase invoice form carries a free-text receipt
 number, so the next step is choosing the GRN and prefilling the lines from it.
 

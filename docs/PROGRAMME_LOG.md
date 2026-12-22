@@ -2722,3 +2722,55 @@ quantities, and that is a screen change worth doing with the screen in front of 
 | Typecheck | `npm run typecheck` in `admin-crm` | 0 errors |
 | Lint | `npx eslint` on the changed files | 0 |
 | Env documentation | `__tests__/envDocumentation.test.js` | the new variable is in `.env.example` |
+
+## T8 — the payment run
+
+`ws/t8-payment-run`, cut from `ws/t7-three-way-match`.
+
+Paying suppliers was one invoice at a time. `docs/OPERATION_COVERAGE.md` named the gap: due-date
+selection, an approval matrix, a payment advice, and the TDS the run would eventually deduct. This
+is the first three. The chain is build → approve → post → advice, at `/api/payment-runs`.
+
+| Step | What it does |
+|---|---|
+| `POST /` | selects finalized purchase invoices due on or before a date, in the requested mode (cash or regular), and freezes them into a draft |
+| `PATCH /:id/approve` | a second person signs it off |
+| `POST /:id/post` | one payment per vendor, every bill settled, one transaction |
+| `GET /:id/advice` | the bills grouped by vendor with a subtotal each |
+| `DELETE /:id` | cancels and releases the bills |
+
+Five decisions, each with a reason the code cannot carry on its own:
+
+- **A draft holds its bills.** Two people building runs on the same morning would otherwise both
+  pay the same invoice, and the second posting would fail deep inside the allocation check with a
+  message about an amount. Claiming the invoices at draft time moves the collision to where it is
+  cheap, and cancelling releases them. A run that takes some but not all of what is due reports
+  `skippedClaimed` so the person knows why the total looks short.
+- **The maker cannot be the checker.** Same rule as payment reversal, which already refused it.
+  Approving needs `payment:approve`, which managers do not have by default — so the control bites
+  without anybody configuring it.
+- **One transaction for the whole run.** `createPaymentInSession` is called per vendor inside one
+  session, so a run that fails on the fourth vendor leaves nothing behind. The test proves it by
+  paying one invoice by another route after approval and asserting zero payments exist afterwards.
+- **The line is a snapshot.** The advice shows what the approver saw, not what the invoice looks
+  like now. Posting re-reads the invoice and refuses if somebody paid part of it in between.
+- **The read is bounded.** More than 2,000 due invoices is refused with a message naming the knob
+  rather than silently paying the first page. That also keeps `queryBoundsRatchet` honest, which is
+  where the cap came from.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Server suites | `npx jest` in `server` | 418 suites, 2,641 tests, all pass |
+| Client suites | `npm test` in `admin-crm` | 442 tests, all pass |
+| OpenAPI | `npm run openapi` | 534 operations, spec matches the routers |
+| Query bounds | `__tests__/queryBoundsRatchet.test.js` | 156 unbounded reads, unchanged |
+| Privileged audit | `__tests__/privilegedAuditCoverage.test.js` | `PAYMENT_RUN_POSTED` added to the ratchet |
+| Lint | `npx eslint` on the changed files | 0 |
+
+### What is not here
+
+TDS (194C/194Q), 26Q data, and the screen. The first two need the section logic and the file format
+confirmed before they are written; the third is the payments workspace, and it should be built
+against the API that now exists rather than guessed at alongside it.

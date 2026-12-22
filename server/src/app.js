@@ -79,6 +79,7 @@ const materialDispensingRoutes = require('../routes/manufacturing/materialDispen
 const manufacturingUnitRoutes = require('../routes/manufacturing/manufacturingUnits');
 
 const paymentRoutes = require('../routes/finance/payments');
+const paymentRunRoutes = require('../routes/finance/paymentRuns');
 const paymentGatewayRoutes = require('../routes/finance/paymentGateway');
 const creditNoteRoutes = require('../routes/finance/creditNotes');
 const gstReturnRoutes = require('../routes/finance/gstReturns');
@@ -255,6 +256,7 @@ app.use('/api/inventory/stock-level-audit', authenticateJWT, stockLevelAuditRout
 app.use('/api/inventory/transfers', authenticateJWT, stockTransferRoutes);
 app.use('/api/notifications', authenticateJWT, notificationRoutes);
 app.use('/api/payments', authenticateJWT, paymentRoutes);
+app.use('/api/payment-runs', authenticateJWT, paymentRunRoutes);
 app.use('/api/analytics', authenticateJWT, analyticsRoutes);
 app.use('/api/queries', authenticateJWT, queryRoutes);
 app.use('/api/orders', authenticateJWT, orderRoutes);

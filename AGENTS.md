@@ -344,3 +344,16 @@ row on two pages or on none, and nothing reports it.
 
 ## Consent
 - Marketing messages resolve the recipient through `services/consentService.js` before sending: `resolvePartyByPhone` in `utils/whatsappService.js` (and therefore the SMS fallback behind it), `resolvePartyByEmail` in `services/emailService.js`. Pass `purpose: 'transactional'` for service mail (password reset); a missing or withdrawn grant refuses anything else, and a refusal writes no message log because nothing was sent.
+
+## Branches: cut before the first edit
+The stack is one PR per workstream, each cut from the previous one. `git switch -c ws/t<N>-<slug>` **before**
+touching a file: twice a workstream was committed onto the parent branch, which silently rewrites an open PR.
+Recovery is `git branch ws/tN-<slug>` at the new commit, `git reset --hard <parent>`, then
+`git push --force-with-lease` for both branches.
+
+## Two generated files fail late
+Both are checked by client tests, so the server suite stays green while they rot:
+- `admin-crm/utils/permissionKeys.ts` — regenerate with `node scripts/generate-permissions.cjs` **from `admin-crm/`**
+  after editing `server/utils/permissions.js`. A new catalogue permission also needs a bucket in
+  `admin-crm/tests/permissionUsage.test.cjs` (`ENDPOINT_ONLY` when no screen reaches it yet).
+- The README count block — `node scripts/update-readme-counts.js` **from the repo root** after any test count moves.
