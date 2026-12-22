@@ -2662,3 +2662,63 @@ the problem, the shared key was.
 | Client suites | `npm test` in `admin-crm` | 442 tests, all pass |
 | Typecheck | `npm run typecheck` in `admin-crm` | 0 errors |
 | Lint | `npx eslint` on the four changed files | 0 |
+
+## T7 — three-way match on the purchase invoice
+
+`ws/t7-three-way-match`, cut from `ws/t6-ledger-rows`.
+
+`docs/OPERATION_COVERAGE.md` listed the three-way match as absent: a supplier's bill was posted
+against whatever quantities and rates it carried, and nothing compared them with the order or the
+receipt. The GRN already knew the answer — `qtyAccepted` per line, next to the order's `unitPrice` —
+and the invoice simply never asked it.
+
+The rule runs at finalize, in the same transaction that moves stock and the vendor balance, and
+only when the invoice names its receipt (`grnId` or `grnNo`):
+
+| Check | Refused when | Code |
+|---|---|---|
+| Line exists on the receipt | the invoice bills a material the gate never accepted | `THREE_WAY_MATCH_UNMATCHED_LINE` |
+| Quantity | billed quantity plus everything already billed against that receipt exceeds `qtyAccepted` | `THREE_WAY_MATCH_QTY_EXCEEDED` |
+| Rate | billed rate exceeds the ordered rate by more than the tolerance | `THREE_WAY_MATCH_RATE_EXCEEDED` |
+| Receipt state | the GRN is still `pending_verification` | `GRN_NOT_VERIFIED` |
+| Supplier | the receipt was received from someone else | `GRN_VENDOR_MISMATCH` |
+| Order | the invoice names a different order from the receipt | `GRN_ORDER_MISMATCH` |
+| Existence | the named receipt is not there | `GRN_NOT_FOUND` |
+
+Four decisions worth naming:
+
+- **Opt-in.** A bill that names no receipt is posted exactly as before. Plenty of purchases are
+  billed straight from a delivery note; a control that fires on documents it cannot see teaches
+  people to route around it.
+- **The accepted quantity is a cap across invoices.** Two bills against one receipt are summed,
+  because the second is where over-billing hides.
+- **A cheaper bill is never a breach.** The tolerance is one-sided: `unitPrice × (1 + 2%)` is a
+  ceiling, not a band. Paying less is a credit, not a control failure.
+- **The message names the line.** "Ashwagandha Root: this invoice bills 2, and 10 of the 10
+  accepted at the gate are already invoiced — 12 in total" is what a person can act on.
+
+The rule itself (`services/threeWayMatch.js`) is a pure function over three arrays plus the
+already-billed quantities, so the arithmetic is tested without a database; the wiring is tested
+through the route with a real transaction, a real GRN and real stock postings.
+
+`__tests__/threeWayMatch.test.js` replaced a file of the same name whose two tests asserted
+booleans they had computed one line earlier — `qtyMatch = grnQtyAccepted >= poQtyOrdered`, then
+`expect(qtyMatch).toBe(true)`. It would have passed with the feature deleted.
+
+### The client
+
+The purchase invoice form gained one field, "Supplier receipt (GRN)". A number typed there is
+carried to the server and matched; leaving it blank keeps today's behaviour. It is a text field
+rather than a picker because the picker should also prefill the lines from the accepted
+quantities, and that is a screen change worth doing with the screen in front of you.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Server suites | `npx jest` in `server` | 417 suites, 2,626 tests, all pass |
+| Client suites | `npm test` in `admin-crm` | 442 tests, all pass |
+| Conformance | `node scripts/ui-conformance.cjs` | 0 of 61 |
+| Typecheck | `npm run typecheck` in `admin-crm` | 0 errors |
+| Lint | `npx eslint` on the changed files | 0 |
+| Env documentation | `__tests__/envDocumentation.test.js` | the new variable is in `.env.example` |

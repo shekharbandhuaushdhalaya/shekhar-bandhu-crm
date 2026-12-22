@@ -115,6 +115,13 @@ const invoiceSchema = new mongoose.Schema({
   paymentGatewayData: { type: mongoose.Schema.Types.Mixed, default: null },
   sourceDocType: { type: String, default: '', trim: true },
   sourceDocId: { type: mongoose.Schema.Types.ObjectId, refPath: 'sourceDocType' },
+  // The receipt and order a purchase invoice is matched against. Optional: a bill that
+  // names no receipt is not matched, and the three-way rule stays quiet rather than
+  // guessing which delivery it belonged to.
+  grnId: { type: mongoose.Schema.Types.ObjectId, ref: 'GoodsReceivedNote', default: null },
+  grnNo: { type: String, default: '', trim: true },
+  poId: { type: mongoose.Schema.Types.ObjectId, ref: 'PurchaseOrder', default: null },
+  poNo: { type: String, default: '', trim: true },
   supportingDocuments: [
     {
       name: { type: String, required: true },

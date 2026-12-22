@@ -43,6 +43,7 @@ export function useAddPurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pic
   const [transport, setTransport] = useState(invoiceToEdit?.transport || '');
   const [vehicleNo, setVehicleNo] = useState(invoiceToEdit?.vehicleNo || '');
   const [ewayBillNo, setEwayBillNo] = useState(invoiceToEdit?.ewayBillNo || '');
+  const [grnNo, setGrnNo] = useState(invoiceToEdit?.grnNo || '');
   const [internalFreightExpense, setInternalFreightExpense] = useState(
     invoiceToEdit?.internalFreightExpense ? String(invoiceToEdit.internalFreightExpense) : '',
   );
@@ -384,6 +385,7 @@ export function useAddPurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pic
         transport: transport.trim(),
         vehicleNo: vehicleNo.trim(),
         ewayBillNo: ewayBillNo.trim(),
+        grnNo: grnNo.trim(),
         internalFreightExpense: parseFloat(internalFreightExpense) || 0,
         baseAmount: totalBase,
         gstRate: finalItems.length === 1 ? finalItems[0].gstRate : undefined,
@@ -433,6 +435,8 @@ export function useAddPurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pic
     setVehicleNo,
     ewayBillNo,
     setEwayBillNo,
+    grnNo,
+    setGrnNo,
     internalFreightExpense,
     setInternalFreightExpense,
     showTermsDropdown,

@@ -230,6 +230,17 @@ async function finalizePurchaseInvoice(invoiceId, actor = {}) {
     invoice.warehouseName = warehouse.name;
     invoice.supplierName = vendor.company || vendor.name || invoice.supplierName;
 
+    // Three-way match: when the draft names its receipt, the quantities and rates on this
+    // invoice are checked against the order and the gate before any stock or liability moves.
+    const { assertPurchaseInvoiceMatchesGRN } = require('./threeWayMatch');
+    const match = await assertPurchaseInvoiceMatchesGRN(invoice, session);
+    if (match.grn) {
+      invoice.grnNo = invoice.grnNo || match.grn.grnNo;
+      invoice.poId = match.grn.poId || invoice.poId;
+      invoice.poNo = invoice.poNo || match.grn.poNo;
+    }
+
+
     for (let index = 0; index < (invoice.items || []).length; index += 1) {
       const item = invoice.items[index];
       if (item.rawMaterialId || item.itemType === 'raw_material' || item.itemType === 'packaging' || item.itemType === 'consumable' || item.itemType === 'excipient') {

@@ -70,15 +70,21 @@ a two-level product can be planned and costed without a single free-text unit.
 
 - Rate contracts and approved vendor list per material
 - Requisition → RFQ → quotation comparison → PO → GRN → QC → invoice
-- **Three-way match** (PO, GRN, invoice) with quantity and rate tolerance
+- **Three-way match** (PO, GRN, invoice): the quantity billed may not exceed what the gate
+  accepted on the GRN, counted across every invoice for that receipt, and the billed rate may
+  not exceed the ordered rate by more than `THREE_WAY_RATE_TOLERANCE_PCT` (default 2). It runs
+  when a purchase invoice names its receipt (`grnId` / `grnNo`); a bill that names none is
+  posted as before, because a control that fires on documents it cannot see gets turned off
 - **Landed cost**: freight, duty, clearing, forex on import POs
 - Vendor returns, debit notes, replacement tracking
 - **Payment run**: due-date selection, approval matrix, payment advice, **vendor TDS**
   (194C/194Q) and 26Q data
 - Vendor performance: on-time, rejection rate, price trend
 
-Status: PR, PO, GRN, quarantine, quotations, qualification, scorecard and supplier returns
-exist. Rate contracts, three-way match, landed cost, payment run and vendor TDS are absent.
+Status: PR, PO, GRN, quarantine, quotations, qualification, scorecard, supplier returns and
+three-way match exist. Rate contracts, landed cost, payment run and vendor TDS are absent.
+The three-way match has no picker yet: the purchase invoice form carries a free-text receipt
+number, so the next step is choosing the GRN and prefilling the lines from it.
 
 Done means: a PO is raised against a contract, received, partly QC-rejected, invoiced,
 matched within tolerance, paid in a run with TDS deducted, and the vendor ledger agrees to

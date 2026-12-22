@@ -505,6 +505,8 @@ export type Invoice = {
   transport?: string;
   vehicleNo?: string;
   ewayBillNo?: string;
+  /** The receipt a purchase bill is matched against; empty means it is not matched. */
+  grnNo?: string;
   irn?: string;
   internalFreightExpense?: number;
   qrCode?: string;

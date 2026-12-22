@@ -315,8 +315,8 @@ router.patch('/purchases/:id/finalize', authorize('invoice:finalize'), idempoten
     });
     res.json(invoice);
   } catch (err) {
-    const businessCodes = new Set(['INVOICE_NOT_FOUND','INVOICE_ALREADY_FINALIZED','WAREHOUSE_REQUIRED','WAREHOUSE_NOT_FOUND','VENDOR_REQUIRED','VENDOR_NOT_FOUND','PRODUCT_REQUIRED','PRODUCT_NOT_FOUND','RAW_MATERIAL_NOT_FOUND','INVALID_QUANTITY']);
-    const status = ['INVOICE_NOT_FOUND','WAREHOUSE_NOT_FOUND','VENDOR_NOT_FOUND','PRODUCT_NOT_FOUND','RAW_MATERIAL_NOT_FOUND'].includes(err.code) ? 404 : (businessCodes.has(err.code) ? 409 : 500);
+    const businessCodes = new Set(['INVOICE_NOT_FOUND','INVOICE_ALREADY_FINALIZED','WAREHOUSE_REQUIRED','WAREHOUSE_NOT_FOUND','VENDOR_REQUIRED','VENDOR_NOT_FOUND','PRODUCT_REQUIRED','PRODUCT_NOT_FOUND','RAW_MATERIAL_NOT_FOUND','INVALID_QUANTITY','GRN_NOT_VERIFIED','GRN_VENDOR_MISMATCH','GRN_ORDER_MISMATCH','THREE_WAY_MATCH_UNMATCHED_LINE','THREE_WAY_MATCH_QTY_EXCEEDED','THREE_WAY_MATCH_RATE_EXCEEDED']);
+    const status = ['INVOICE_NOT_FOUND','WAREHOUSE_NOT_FOUND','VENDOR_NOT_FOUND','PRODUCT_NOT_FOUND','RAW_MATERIAL_NOT_FOUND','GRN_NOT_FOUND'].includes(err.code) ? 404 : (businessCodes.has(err.code) ? 409 : 500);
     res.status(status).json({ error: safeMessage(err, 'Unable to finalize the invoice'), code: err.code || 'PURCHASE_INVOICE_FINALIZE_FAILED', details: err.details });
   }
 });
