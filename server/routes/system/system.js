@@ -99,7 +99,7 @@ router.put('/settings', authenticateToken, authorize('settings:edit'), validate(
       'invoicePrefix', 'quotationPrefix', 'challanPrefix', 'dispatchPrefix',
       'defaultTerms', 'defaultGstRate',
       'signatureBase64', 'signatureUrl', 'dscSignatoryName', 'dscCertificateName',
-      'paymentGatewayEnabled', 'razorpayKeyId', 'manufacturingLicenseNo',
+      'paymentGatewayEnabled', 'tdsTcsEnabled', 'razorpayKeyId', 'manufacturingLicenseNo',
       'gmpCertificateNo', 'licenseValidTill', 'gmpValidTill',
       'qrImageBase64', 'qrImageUrl'
     ];

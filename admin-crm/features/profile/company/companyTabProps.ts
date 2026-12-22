@@ -34,6 +34,8 @@ export interface Props {
   loadingIfsc: boolean;
   manufacturingLicenseNo: string;
   paymentGatewayEnabled: boolean;
+  tdsTcsEnabled: boolean;
+  setTdsTcsEnabled: (value: boolean) => void;
   qrImageBase64: string;
   qrImageUrl: string;
   qrUploading: boolean;

@@ -27,6 +27,9 @@ const systemSettingsSchema = new mongoose.Schema({
   dscSignatoryName: { type: String, default: '' },
   dscCertificateName: { type: String, default: '' },
   paymentGatewayEnabled: { type: Boolean, default: false },
+  // TDS and TCS are opt-in: a firm that neither deducts nor collects them should not see
+  // either appear on an invoice total by itself. Absent or false means off.
+  tdsTcsEnabled: { type: Boolean, default: false },
   razorpayKeyId: { type: String, default: '' },
   manufacturingLicenseNo: { type: String, default: '', trim: true },
   gmpCertificateNo: { type: String, default: '', trim: true },

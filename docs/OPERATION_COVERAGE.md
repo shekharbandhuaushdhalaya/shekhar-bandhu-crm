@@ -56,8 +56,9 @@ doctors, GST-registered sales. Multi-firm is handled by the tenant plugin, multi
   consumable, spare; with HSN, GST rate, shelf life, storage condition, licence class
 - **Multi-level BOM**: bulk manufactured, then packed, with routing (operations, work
   centre, standard time) per level
-- Parties: customer with trade category and credit terms, vendor with TDS section and MSME
-  status, transporter, stockist, chemist, doctor, employee
+- Parties: customer with trade category and credit terms, vendor, transporter, stockist,
+  chemist, doctor, employee. A vendor carries no TDS section or MSME status: neither is
+  modelled, so nothing can deduct on either
 - Price lists by channel and scheme, tax masters, licence register with expiry alerts
 
 Status: items, parties, single-level BOM and pricing exist. UOM, multi-level BOM, routing,
@@ -256,7 +257,10 @@ monthly incentive is calculated, approved, paid and visible in the ledger.
   `server/models/BankStatement.js`, `server/routes/finance/bankReconciliations.js`,
   `server/routes/finance/paymentGateway.js`.
 - **GST filing** — `server/models/GstFiling.js`, `server/routes/finance/gstReturns.js`.
-- **TDS/TCS summary, sales side** — `/api/finance/tds-tcs-summary`.
+- **TDS/TCS summary, sales side** — `/api/finance/tds-tcs-summary`. TDS and TCS are opt-in per
+  firm (`SystemSettings.tdsTcsEnabled`, off by default): while the switch is off, invoice
+  finalize adds neither, and the summary reports `enabled: false` while still showing whatever
+  TCS history exists.
 - **Expenses** — `server/models/GeneralExpense.js`, `server/routes/finance/generalExpenses.js`.
 - **Dunning** — `server/services/rules/dunning.js`, as an automation rule.
 - **Payment run decisions** — `server/services/rules/paymentRun.js`, one decision per vendor.

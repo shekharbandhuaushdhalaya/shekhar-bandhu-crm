@@ -2774,3 +2774,48 @@ Five decisions, each with a reason the code cannot carry on its own:
 TDS (194C/194Q), 26Q data, and the screen. The first two need the section logic and the file format
 confirmed before they are written; the third is the payments workspace, and it should be built
 against the API that now exists rather than guessed at alongside it.
+
+---
+
+## T9 — TDS and TCS are optional
+
+Invoice finalize called `calculateTCS` unconditionally, so any firm whose customer crossed ₹50 lakh
+of cumulative sales in the financial year had 0.1% added to the invoice total whether or not the firm
+collects TCS. There was no switch, and `docs/OPERATION_COVERAGE.md` described the summary as a fact
+rather than a mode. TDS was worse: the 194Q helper existed but nothing called it, so the only way to
+"turn it on" would have been to edit the finalize path.
+
+### What changed
+
+- **`SystemSettings.tdsTcsEnabled`** — a per-firm switch, default `false`, saved through the existing
+  `PUT /api/system/settings` route (which already audits `UPDATE_SYSTEM_SETTINGS`) and editable from
+  the company profile screen.
+- **`server/utils/taxSettings.js`** — `isTdsTcsEnabled(firmId)`; absent document, absent key and
+  `false` all mean off, the same shape as `isWorkspacesEnabled`.
+- **`finalizeSaleInvoice`** — computes TCS only when the switch is on. Turning it off stops the
+  arithmetic instead of hiding the result, so a firm that flips the switch gets exactly what it
+  asked for on the next invoice and nothing changes for invoices already posted.
+- **`GET /api/finance/tds-tcs-summary`** — returns `enabled` alongside the tables. History is kept:
+  a firm that collected TCS in a previous year still sees those numbers after turning the switch off.
+
+### The default is off, deliberately
+
+A tax that appears on a total by itself is worse than one that does not appear at all: the customer
+has been billed it and the firm has to reverse it. Firms that do collect TCS or deduct TDS flip one
+switch; firms that do neither never see the arithmetic. The invoice is not the place to discover a
+configuration default.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| New suite | `npx jest __tests__/optionalTdsTcs.test.js` | 5 tests: off, on, under threshold, summary flag, settings route + audit |
+| Server suites | `npx jest` in `server` | see the PR |
+| Client suites | `npm test` in `admin-crm` | see the PR |
+| Typecheck | `npm run typecheck` in `admin-crm` | 0 errors |
+| OpenAPI | `npm run openapi` | 534 operations, unchanged (fields only) |
+
+### What is still not here
+
+The 194C/194Q section logic, 26Q data, and the payments workspace screen. The switch is the
+prerequisite for all three: it is what lets a firm that does not deal in TDS/TCS ignore them.

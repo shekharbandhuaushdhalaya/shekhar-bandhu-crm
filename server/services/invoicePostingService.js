@@ -10,6 +10,7 @@ const InventoryEntry = require('../models/InventoryEntry');
 const StockLedger = require('../models/StockLedger');
 const { withTransaction } = require('../utils/withTransaction');
 const { calculateTCS } = require('../utils/tdsTcsCalculator');
+const { isTdsTcsEnabled } = require('../utils/taxSettings');
 const documentPosting = require('./documentPostingService');
 
 function businessError(code, message, details) {
@@ -36,11 +37,16 @@ async function finalizeSaleInvoice(invoiceId, actor = {}) {
     throw businessError('SALE_CHALLAN_REQUIRED', 'A normal sale invoice must originate from a posted Sale Challan');
   }
 
-  const tcsResult = await calculateTCS({
-    customerId: draft.customerId,
-    invoiceAmount: Number(draft.amount || 0),
-    invoiceDate: draft.date || new Date(),
-  });
+  // Only firms that collect TCS get it added to a total. The switch lives in the company
+  // settings, so turning it off stops the arithmetic rather than hiding the result.
+  const tdsTcsEnabled = await isTdsTcsEnabled(draft.firmId);
+  const tcsResult = tdsTcsEnabled
+    ? await calculateTCS({
+      customerId: draft.customerId,
+      invoiceAmount: Number(draft.amount || 0),
+      invoiceDate: draft.date || new Date(),
+    })
+    : null;
 
   return withTransaction(async (session) => {
     const invoice = await Invoice.findOne({ _id: invoiceId, type: 'sale' }).session(session);

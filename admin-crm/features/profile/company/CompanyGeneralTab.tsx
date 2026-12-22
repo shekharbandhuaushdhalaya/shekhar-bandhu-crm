@@ -34,6 +34,8 @@ export function CompanyGeneralTab({
   loadingIfsc,
   manufacturingLicenseNo,
   paymentGatewayEnabled,
+  tdsTcsEnabled,
+  setTdsTcsEnabled,
   qrImageBase64,
   qrImageUrl,
   qrUploading,
@@ -196,6 +198,31 @@ export function CompanyGeneralTab({
           />
         </View>
       </View>
+    </View>
+  </View>
+
+  {/* TDS / TCS Card */}
+  <View style={styles.card}>
+    <View style={styles.cardHeader}>
+      <Ionicons name="receipt-outline" size={18} color={colors.primary} />
+      <Text style={styles.cardTitle}>Tax Deducted and Collected at Source</Text>
+    </View>
+    <View style={[styles.cardContent, canEdit ? styles.editable : styles.locked]}>
+      <View style={styles.gatewayHeader}>
+        <Text style={styles.sectionTitle}>TDS / TCS</Text>
+        <TouchableOpacity
+          style={[styles.toggleBtn, tdsTcsEnabled && { backgroundColor: colors.success }]}
+          onPress={() => canEdit && setTdsTcsEnabled(!tdsTcsEnabled)}
+        >
+          <Text style={[styles.gatewayState, { color: tdsTcsEnabled ? colors.onPrimary : colors.text.secondary }]}>
+            {tdsTcsEnabled ? 'ENABLED' : 'DISABLED'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+      <Text style={styles.captionNote}>
+        Off by default. Turn this on only if the firm deducts TDS on vendor bills or collects TCS on sales
+        above the ₹50 lakh threshold. While it is off, no TDS or TCS is added to an invoice total.
+      </Text>
     </View>
   </View>
 

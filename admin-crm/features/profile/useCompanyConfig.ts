@@ -13,6 +13,7 @@ export type CompanyConfig = Partial<{
   signatureBase64: string; signatureUrl: string; qrImageBase64: string; qrImageUrl: string;
   dscSignatoryName: string; dscCertificateName: string;
   paymentGatewayEnabled: boolean;
+  tdsTcsEnabled: boolean;
   razorpayKeyId: string; razorpayKeySecret: string; razorpayWebhookSecret: string; geminiApiKey: string;
   manufacturingLicenseNo: string; gmpCertificateNo: string; licenseValidTill: string | null; gmpValidTill: string | null;
 }>;
@@ -50,6 +51,7 @@ export function useCompanyConfig({ showToast, initial }: Params) {
   const [dscCertificateName, setDscCertificateName] = useState(initial?.dscCertificateName || 'eMudhra / Class 3 DSC');
 
   const [paymentGatewayEnabled, setPaymentGatewayEnabled] = useState(initial?.paymentGatewayEnabled || false);
+  const [tdsTcsEnabled, setTdsTcsEnabled] = useState(initial?.tdsTcsEnabled === true);
   const [razorpayKeyId, setRazorpayKeyId] = useState(initial?.razorpayKeyId || '');
   const [razorpayKeySecret, setRazorpayKeySecret] = useState(initial?.razorpayKeySecret || '');
   const [razorpayWebhookSecret, setRazorpayWebhookSecret] = useState(initial?.razorpayWebhookSecret || '');
@@ -88,6 +90,7 @@ export function useCompanyConfig({ showToast, initial }: Params) {
       setDscSignatoryName(config.dscSignatoryName || 'Authorised Representative');
       setDscCertificateName(config.dscCertificateName || 'eMudhra / Class 3 DSC');
       setPaymentGatewayEnabled(config.paymentGatewayEnabled || false);
+      setTdsTcsEnabled(config.tdsTcsEnabled === true);
       setRazorpayKeyId(config.razorpayKeyId || '');
       setRazorpayKeySecret(config.razorpayKeySecret || '');
       setRazorpayWebhookSecret(config.razorpayWebhookSecret || '');
@@ -152,6 +155,7 @@ export function useCompanyConfig({ showToast, initial }: Params) {
         dscSignatoryName: dscSignatoryName.trim(),
         dscCertificateName: dscCertificateName.trim(),
         paymentGatewayEnabled,
+        tdsTcsEnabled,
         razorpayKeyId: razorpayKeyId.trim(),
         razorpayKeySecret: razorpayKeySecret.trim(),
         razorpayWebhookSecret: razorpayWebhookSecret.trim(),
@@ -216,6 +220,7 @@ export function useCompanyConfig({ showToast, initial }: Params) {
     dscSignatoryName, setDscSignatoryName,
     dscCertificateName, setDscCertificateName,
     paymentGatewayEnabled, setPaymentGatewayEnabled,
+    tdsTcsEnabled, setTdsTcsEnabled,
     razorpayKeyId, setRazorpayKeyId,
     razorpayKeySecret, setRazorpayKeySecret,
     razorpayWebhookSecret, setRazorpayWebhookSecret,
