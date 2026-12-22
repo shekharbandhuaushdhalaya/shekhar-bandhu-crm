@@ -3139,6 +3139,12 @@ something a machine decides.
 tab, each carrying `params.tab` for deep links and search; `tests/routes.test.cjs` already enforces
 uniqueness of path plus parameters, so it is not a shadowed duplicate.
 
+### Registered, not smuggled
+
+Adding a task means the T0 guard test notices: `server/__tests__/checkTaskScope.test.js` hard-codes
+the task ids, so T13's allow-list includes that one test file and the expectation gains `'T13'`.
+One line, and the programme still refuses to run with an unknown id.
+
 ### Not here
 
 **The 78 mutating server routes with no `idempotency` middleware**, and the 54 client methods
@@ -3149,7 +3155,8 @@ behaviour change and wants contract tests of its own.
 
 | Check | Command | Result |
 |---|---|---|
-| Client suites | `npm test` in `admin-crm` | 469 tests, all pass |
+| Client suites | `npm test` in `admin-crm` | 455 tests, all pass |
+| Server suites | `npm test` in `server` | 426 suites, 2724 tests |
 | Guard bites | add `app/zz-temp-check.tsx`, run `npm test` | fails: "/zz-temp-check is neither in APP_ROUTES nor explained in this test" |
 | Client types | `npx tsc --noEmit` | clean |
 | Client lint | `npm run lint` | hooks queue 0, no dead exports, eslint clean |

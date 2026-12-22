@@ -216,10 +216,12 @@
         "admin-crm/utils/api/domains/purchasing.ts",
         "admin-crm/tests/**",
         "docs/task-scopes.json",
-        "README.md"
+        "README.md",
+        "server/__tests__/checkTaskScope.test.js"
       ],
       "drafted": [
-        "Not in the programme brief. T3 could not ship honestly without it: it fixes the sale-invoice form that toasted a refusal as success, deletes a client method aimed at a 410 route, moves a stylesheet out of the route tree, and adds the test that keeps app/ and APP_ROUTES from drifting apart again."
+        "Not in the programme brief. T3 could not ship honestly without it: it fixes the sale-invoice form that toasted a refusal as success, deletes a client method aimed at a 410 route, moves a stylesheet out of the route tree, and adds the test that keeps app/ and APP_ROUTES from drifting apart again.",
+        "server/__tests__/checkTaskScope.test.js hard-codes the task ids the programme has, so registering T13 has to add it there."
       ]
     }
   }
