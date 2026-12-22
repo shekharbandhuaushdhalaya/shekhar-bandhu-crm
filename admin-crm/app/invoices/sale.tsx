@@ -347,9 +347,9 @@ export default function SaleInvoicesScreen() {
             ListEmptyComponent={
               <EmptyState 
                 title={search ? <>No invoices found for "{search}"</> : <>No sales invoices found</>} 
-                message={!search ? <>Record your first sale invoice to start tracking revenue.</> : undefined}
-                actionLabel={!search ? 'New sale invoice' : 'Clear search'}
-                onAction={!search ? () => setAddVisible(true) : () => setSearch('')}
+                message={!search ? <>A sale invoice is made from a posted challan.</> : undefined}
+                actionLabel={!search ? 'From challan' : 'Clear search'}
+                onAction={!search ? () => router.push('/sales-workspace?tab=challans') : () => setSearch('')}
               />
             }
           />

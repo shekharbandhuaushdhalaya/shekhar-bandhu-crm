@@ -179,13 +179,6 @@ export async function resolveSupplierReturn(this: ApiClient, id: string, data: {
   return res.json();
 }
 
-
-// No generic getInvoice as backend doesn't support it
-export async function createSaleInvoice(this: ApiClient, data: Partial<Invoice>): Promise<Invoice> {
-  const res = await this.request(`${API_BASE}/invoices/sales`, { method: 'POST', body: JSON.stringify(data) });
-  return res.json();
-}
-
 export async function createPurchaseInvoice(this: ApiClient, data: Partial<Invoice>): Promise<Invoice> {
   const res = await this.request(`${API_BASE}/invoices/purchases`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('purchase-invoice-create') }, body: JSON.stringify(data) });
   return res.json();
@@ -248,7 +241,6 @@ declare module '../client' {
     reviewSupplierReturn(id: string, data: { decision: 'approved' | 'rejected'; reviewNotes: string; rejectionReason?: string }): Promise<SupplierReturn>;
     dispatchSupplierReturn(id: string, dispatchRef: string): Promise<SupplierReturn>;
     resolveSupplierReturn(id: string, data: { supplierReference: string; replacementBatchNo?: string; supplierDebitNoteDate?: string }): Promise<SupplierReturn>;
-    createSaleInvoice(data: Partial<Invoice>): Promise<Invoice>;
     createPurchaseInvoice(data: Partial<Invoice>): Promise<Invoice>;
     updateInvoice(id: string, data: Partial<Invoice>): Promise<Invoice>;
     updateSaleInvoice(id: string, data: Partial<Invoice>): Promise<Invoice>;
@@ -285,7 +277,6 @@ export const purchasingMethods = {
   reviewSupplierReturn,
   dispatchSupplierReturn,
   resolveSupplierReturn,
-  createSaleInvoice,
   createPurchaseInvoice,
   updateInvoice,
   updateSaleInvoice,

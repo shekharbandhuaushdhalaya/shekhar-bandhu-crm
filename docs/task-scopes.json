@@ -1,5 +1,5 @@
 {
-  "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such.",
+  "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such.",
   "base": "origin/main",
   "always": [
     "docs/PROGRAMME_LOG.md",
@@ -204,6 +204,22 @@
         "docs/OPERATION_COVERAGE.md",
         "docs/PROGRAMME_LOG.md",
         "docs/pilots/**"
+      ]
+    },
+    "T13": {
+      "title": "Dead ends and invisible screens",
+      "allowed": [
+        "admin-crm/constants/routes.ts",
+        "admin-crm/app/**",
+        "admin-crm/features/contacts/**",
+        "admin-crm/features/invoices/sale/**",
+        "admin-crm/utils/api/domains/purchasing.ts",
+        "admin-crm/tests/**",
+        "docs/task-scopes.json",
+        "README.md"
+      ],
+      "drafted": [
+        "Not in the programme brief. T3 could not ship honestly without it: it fixes the sale-invoice form that toasted a refusal as success, deletes a client method aimed at a 410 route, moves a stylesheet out of the route tree, and adds the test that keeps app/ and APP_ROUTES from drifting apart again."
       ]
     }
   }

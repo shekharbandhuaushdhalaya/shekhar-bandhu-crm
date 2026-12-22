@@ -308,12 +308,15 @@ export function useAddSaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: { onC
         amount: nettTotal
       };
 
-      if (invoiceToEdit) {
-        await api.updateSaleInvoice(invoiceToEdit._id, invoiceData);
-      } else {
-        showToast('Direct Sale Invoice creation is retired. Create the sale from Sales Workspace and invoice the posted Sale Challan.', 'success');
+      if (!invoiceToEdit) {
+        // Direct sale-invoice creation is retired (the route answers 410): a bill is made
+        // from a posted challan, so this form is edit-only.
+        showToast('A sale invoice is made from a posted challan. Start it in the Sales workspace.', 'warning');
+        onClose();
         return;
       }
+
+      await api.updateSaleInvoice(invoiceToEdit._id, invoiceData);
       onSaved();
       onClose();
     } catch (err) {
