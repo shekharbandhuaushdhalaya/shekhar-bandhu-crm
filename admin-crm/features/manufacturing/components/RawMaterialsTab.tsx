@@ -101,7 +101,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
               />
             </View>
 
-            <View style={[styles.rmSelectShell, styles.rmSelectShellCompact, isDesktop && styles.rmSearchShellWide]}>
+            <View style={[styles.rmSelectShell, isDesktop && styles.rmSearchShellWide]}>
               <Ionicons name="search-outline" size={14} color={colors.text.muted} style={styles.rmSearchIcon} />
               <TextInput
                 style={[styles.rmSearchInput, Platform.OS === 'web' ? webNoOutlineStyle : null]}
@@ -137,8 +137,10 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
           {isDesktop && (
             <View style={styles.rmTableHead}>
               <Text style={styles.rmHeadName}>Material (SKU)</Text>
-              <Text style={styles.rmHeadNum}>Stock</Text>
-              <Text style={styles.rmHeadNum}>Min</Text>
+              <View style={styles.rmHeadStock}>
+                <Text style={styles.rmHeadNum}>Stock</Text>
+                <Text style={styles.rmHeadNum}>Min</Text>
+              </View>
               <Text style={styles.rmHeadActions}>Actions</Text>
             </View>
           )}
@@ -160,7 +162,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       <Text numberOfLines={1} ellipsizeMode="tail" style={styles.rmItemName}>{rm.name}</Text>
                       <View style={styles.rmTag}>
                         <Text style={styles.rmTagText}>
-                          {rm.materialType === 'packaging' || rm.category === 'Packaging' || rm.category === 'Packaging Material' ? ' Pkg' : (rm.category === 'Excipient' ? ' Base' : (rm.category === 'General' ? ' Gen' : ' ' + (rm.category || 'Herb')))}
+                          {rm.materialType === 'packaging' || rm.category === 'Packaging' || rm.category === 'Packaging Material' ? 'Pkg' : (rm.category === 'Excipient' ? 'Base' : (rm.category === 'General' ? 'Gen' : (rm.category || 'Herb')))}
                         </Text>
                       </View>
                       {rm.pharmacopoeialStandard ? (
@@ -170,7 +172,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       ) : null}
                       {rm.isScheduleE1 ? (
                         <View style={[styles.rmTag, styles.rmTagDanger]}>
-                          <Text style={styles.rmTagDangerText}> Schedule E1 poison</Text>
+                          <Text style={styles.rmTagDangerText}>Schedule E1 poison</Text>
                         </View>
                       ) : null}
                     </View>
@@ -204,10 +206,10 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                     </View>
                   </View>
                   <View style={[styles.rmActions, isDesktop ? styles.rmActionsDesktop : styles.rmActionsMobile]}>
-                    <WorkspaceButton label="Edit" onPress={() => onEditMaterial(rm)} variant="tint" color={colors.primary} icon="pencil-outline" />
-                    <WorkspaceButton label="Ledger" onPress={() => onTraceMaterial(rm)} variant="tint" color={colors.success} icon="list-outline" />
+                    <WorkspaceButton label="Edit" onPress={() => onEditMaterial(rm)} variant="tint" color={colors.primary} icon="pencil-outline" size="sm" />
+                    <WorkspaceButton label="Ledger" onPress={() => onTraceMaterial(rm)} variant="tint" color={colors.success} icon="list-outline" size="sm" />
                     {canDeleteMaterial && (
-                      <WorkspaceButton label="Delete" onPress={() => onDeleteMaterial(rm)} variant="tint" color={colors.danger} icon="trash-outline" disabled={hasStock} />
+                      <WorkspaceButton label="Delete" onPress={() => onDeleteMaterial(rm)} variant="tint" color={colors.danger} icon="trash-outline" disabled={hasStock} size="sm" />
                     )}
                   </View>
                 </View>

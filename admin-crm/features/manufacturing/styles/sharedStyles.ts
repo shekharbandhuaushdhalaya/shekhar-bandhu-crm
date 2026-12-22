@@ -30,18 +30,20 @@ export const createSharedStyles = (colors: typeof LightColors) => StyleSheet.cre
    rmToolbarMobile: { flexDirection: 'column', alignItems: 'stretch' },
    rmFilters: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
    rmSelectShell: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, minHeight: 44 },
-   rmSelectShellCompact: { height: 38, minHeight: 38 },
    rmSelectWidth: { minWidth: 150 },
    rmSearchShellWide: { width: 220 },
-   rmSearchIcon: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginRight: Spacing.sm },
+   rmSearchIcon: { marginRight: Spacing.xs },
    rmSearchInput: { ...Typography.body, flex: 1, color: colors.text.primary, padding: 0, height: '100%' },
    rmClearSearch: { marginRight: Spacing.sm },
 
    rmTableBody: { borderBottomWidth: 1, borderBottomColor: colors.border },
-   rmTableHead: { flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.sm, backgroundColor: colors.bg.secondary, borderTopLeftRadius: Radius.sm, borderTopRightRadius: Radius.sm, alignItems: 'center' },
-  rmHeadName: { ...Typography.caption, flex: 2, minWidth: 0, color: colors.text.secondary },
+   // The header shares the row's horizontal padding and inner offsets; a header that pads
+   // differently from the rows drifts a few pixels off the values it labels.
+   rmTableHead: { flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.secondary, borderTopLeftRadius: Radius.sm, borderTopRightRadius: Radius.sm, alignItems: 'center' },
+  rmHeadName: { ...Typography.caption, flex: 2, minWidth: 0, paddingLeft: Spacing.xs, paddingRight: Spacing.md, color: colors.text.secondary },
+  rmHeadStock: { flex: 2.4, flexDirection: 'row', alignItems: 'center', gap: Spacing.lg },
   rmHeadNum: { ...Typography.caption, flex: 1.2, minWidth: 0, color: colors.text.secondary, textAlign: 'right' },
-  rmHeadActions: { ...Typography.caption, width: 224, flexShrink: 0, color: colors.text.secondary, textAlign: 'center' },
+  rmHeadActions: { ...Typography.caption, width: 256, flexShrink: 0, color: colors.text.secondary, textAlign: 'center' },
    rmRow: { paddingVertical: 3 },
    rmRowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
    rmRowInner: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderRadius: Radius.sm },
@@ -76,7 +78,9 @@ export const createSharedStyles = (colors: typeof LightColors) => StyleSheet.cre
    rmReorder: { ...Typography.caption, color: colors.text.secondary },
 
    rmActions: { flexShrink: 0, flexDirection: 'row', flexWrap: 'nowrap', gap: 5, alignItems: 'center' },
-   rmActionsDesktop: { width: 224, justifyContent: 'center' },
+   // Wide enough for the three compact buttons (Edit, Ledger, Delete); a narrower fixed
+   // column cannot shrink, so its content overflowed onto the right-aligned stock values.
+   rmActionsDesktop: { width: 256, justifyContent: 'center' },
    rmActionsMobile: { width: '100%', justifyContent: 'flex-end' },
 
    rmLoadingMore: { padding: Spacing.md, alignItems: 'center', marginTop: Spacing.sm },
