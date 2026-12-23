@@ -13,7 +13,6 @@ import { StatusPill } from './WorkspacePrimitives';
 import { isRouteAllowedForProfile } from '../utils/workspaceProfile';
 import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { parseManufacturingTab } from '../constants/manufacturingTabs';
-import type { Permission } from '../utils/permissionKeys';
 
 export const SIDEBAR_WIDTH = 264;
 
@@ -53,12 +52,6 @@ const initialsOf = (name?: string) =>
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() || '')
     .join('');
-
-const QUICK_ACTIONS: { label: string; icon: keyof typeof Ionicons.glyphMap; route: string; permissions: Permission[] }[] = [
-  { label: 'New sale', icon: 'add-circle-outline', route: 'sales-workspace', permissions: ['invoice:create', 'order:create'] },
-  { label: 'Add customer', icon: 'person-add-outline', route: 'parties/customers', permissions: ['customer:create'] },
-  { label: 'Add product', icon: 'cube-outline', route: 'products', permissions: ['product:create'] },
-];
 
 function DashboardItem({
   isActive,
@@ -269,20 +262,6 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       justifyContent: 'center',
     },
     footerPill: { alignSelf: 'center' },
-    quickBlock: { marginTop: 'auto', paddingTop: Spacing.sm },
-    quickRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      // PressableOpacity centres its children for buttons; these rows are lists.
-      justifyContent: 'flex-start',
-      alignSelf: 'stretch',
-      width: '100%',
-      minHeight: 40,
-      paddingHorizontal: Spacing.sm,
-      marginHorizontal: Spacing.xs,
-      borderRadius: Radius.md,
-    },
- quickRowText: { ...Typography.body, color: colors.text.secondary, marginLeft: Spacing.sm },
     userRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -402,25 +381,6 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
             styles={styles}
           />
         ))}
-
-        {/* Quick actions sit at the foot of the column, after the same rule that sets
-            Settings apart: they are the two things a row cannot do by itself. */}
-        <View style={styles.quickBlock}>
-          <View style={styles.divider} />
-          {QUICK_ACTIONS.filter((action) => action.permissions.some((p) => perm.can(p))).map((action) => (
-            <TouchableOpacity
-              key={action.label}
-              style={styles.quickRow}
-              onPress={() => navigate(action.route)}
-              activeOpacity={0.75}
-              accessibilityRole="button"
-              accessibilityLabel={action.label}
-            >
-              <Ionicons name={action.icon} size={17} color={colors.primary} />
-              <Text style={styles.quickRowText} numberOfLines={1}>{action.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
       </ScrollView>
 
       {/* Footer Controls */}
