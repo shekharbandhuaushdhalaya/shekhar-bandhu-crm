@@ -57,8 +57,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    borderRightWidth: 1,
-    borderRightColor: colors.border,
   },
   contentColumn: {
     flex: 1,
@@ -226,6 +224,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   scene: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   sceneFullBleed: { width: '100%' },
   colCenter: { flexDirection: 'column', justifyContent: 'center' },
-  brandWordmark: { ...Typography.caption, color: colors.primary, marginTop: 1 },
+  // The logo block and the rail's wordmark are one mark: same ink, same tracking.
+  bodyStrong: { ...Typography.caption, ...Semibold, color: colors.text.primary, letterSpacing: 1.8 },
+  brandWordmark: { ...Typography.caption, color: colors.text.primary, letterSpacing: 1.4, marginTop: 2 },
   fillMinHeight0: { flex: 1, minHeight: 0 }
 });

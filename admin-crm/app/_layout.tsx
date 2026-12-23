@@ -327,7 +327,8 @@ function MainLayout() {
             </View>
           </TouchableOpacity>
           <View style={styles.fillMinHeight0}>
-            <Sidebar isOnline={isOnline} logout={logout} />
+            {/* The logo block above already carries the mark, so the rail does not repeat it. */}
+            <Sidebar isOnline={isOnline} logout={logout} showWordmark={false} />
           </View>
         </View>
       )}

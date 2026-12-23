@@ -240,7 +240,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     },
   });
 
-function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; isOnline?: boolean; logout?: () => void }) {
+function Sidebar({ onNavigate, isOnline, logout, showWordmark = true }: { onNavigate?: () => void; isOnline?: boolean; logout?: () => void; showWordmark?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useGlobalSearchParams<{ tab?: string }>();
@@ -318,10 +318,12 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
 
   return (
     <View style={styles.sidebar}>
-      <View style={styles.brand}>
-        <Text style={styles.brandName}>SHEKHAR BANDHU</Text>
-        <Text style={styles.brandSub}>AUSHADHALAYA · CRM</Text>
-      </View>
+      {showWordmark ? (
+        <View style={styles.brand}>
+          <Text style={styles.brandName}>SHEKHAR BANDHU</Text>
+          <Text style={styles.brandSub}>AUSHADHALAYA · CRM</Text>
+        </View>
+      ) : null}
 
       <ScrollView
         showsVerticalScrollIndicator={false}
