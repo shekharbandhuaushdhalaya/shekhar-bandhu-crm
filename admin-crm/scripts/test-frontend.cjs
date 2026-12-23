@@ -12,6 +12,31 @@ function run(command, args) {
   return result.status === null ? 1 : result.status;
 }
 
+// The modules to compile are the ones the tests import, derived from the tests themselves.
+// A hand-maintained list is a trap: it silently omits the module a new test needs, and the
+// failure reads as "test file crashed" rather than "the runner was never told about this".
+function modulesUnderTest() {
+  const testsDir = path.join(root, 'tests');
+  const testFiles = fs.readdirSync(testsDir).filter(name => name.endsWith('.test.cjs'));
+  const modules = new Set();
+  const missing = new Set();
+  for (const name of testFiles) {
+    const source = fs.readFileSync(path.join(testsDir, name), 'utf8');
+    for (const match of source.matchAll(/\.test-dist\/([\w/.-]+)\.js/g)) {
+      const sourcePath = ['.ts', '.tsx'].map(ext => `${match[1]}${ext}`).find(candidate => fs.existsSync(path.join(root, candidate)));
+      if (sourcePath) modules.add(sourcePath);
+      else missing.add(`${match[1]} (imported by tests/${name})`);
+    }
+  }
+  if (missing.size > 0) {
+    throw new Error(`tests import compiled modules with no source file:\n  ${[...missing].sort().join('\n  ')}`);
+  }
+  if (modules.size === 0) {
+    throw new Error('no modules found in the tests; the .test-dist discovery is broken');
+  }
+  return [...modules].sort();
+}
+
 let exitCode = 1;
 try {
   const compileStatus = run(process.execPath, [
@@ -24,44 +49,7 @@ try {
     '--strict',
     '--skipLibCheck',
     '--outDir', outputDir,
-    'utils/gst.ts',
-    'utils/string.ts',
-    'utils/printHtmlSecurity.ts',
-    'utils/printTheme.ts',
-    'utils/webPrint.ts',
-    'utils/ayurvedicHerbs.ts',
-    'utils/status.ts',
-    'utils/dashboardDateRanges.ts',
-    'utils/dashboardValuation.ts',
-    'utils/dashboardFinancials.ts',
-    'utils/dashboardCostEstimate.ts',
-    'utils/dashboardFinancialSummary.ts',
-    'utils/avatar.ts',
-    'utils/api.ts',
-    'utils/invoiceMath.ts',
-    'utils/invoiceLineModel.ts',
-    'utils/listEnvelope.ts',
-    'utils/socket.ts',
-    'utils/format.ts',
-    'utils/lookup.ts',
-    'utils/approvalDecision.ts',
-    'utils/creditBlock.ts',
-    'constants/creditControl.ts',
-    'constants/licences.ts',
-    'utils/globalSearch.ts',
-    'utils/workspaceProfile.ts',
-    'utils/workspaceRoutePills.ts',
-    'utils/appEventNames.ts',
-    'utils/offlineQueue.ts',
-    'utils/crashReporter.ts',
-    'utils/retainedQuery.ts',
-    'features/products/productFormPayload.ts',
-    'features/manufacturing/coaResults.ts',
-    'features/accounting/accountingRange.ts',
-    'features/payments/runs/paymentRunView.ts',
-    'constants/manufacturingTabs.ts',
-    'constants/routes.ts',
-    'components/ErrorBoundary.tsx'
+    ...modulesUnderTest(),
   ]);
 
   if (compileStatus !== 0) {
@@ -76,6 +64,9 @@ try {
       .map(name => path.join('tests', name));
     exitCode = run(process.execPath, ['--test', ...testFiles]);
   }
+} catch (error) {
+  console.error(error && error.message ? error.message : error);
+  exitCode = 1;
 } finally {
   fs.rmSync(outputDir, { recursive: true, force: true });
 }
