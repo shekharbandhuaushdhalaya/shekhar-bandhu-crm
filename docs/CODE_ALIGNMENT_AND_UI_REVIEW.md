@@ -3749,3 +3749,70 @@ Two smaller defects found while walking the running build, both left open on pur
 
 - `tsc` clean · conformance 0 new (61 rules) · client suite 460/460 · web export builds · the pill
   row verified in the running build on Dashboard, Sales and Settings.
+## W69 — correction of record: what the audit claimed, and what the code does
+
+The audit behind W66–W68 ended with three follow-ups. Two of them were wrong, and acting on them would
+have cost work while making the product worse. This entry records what the code actually does, so the next
+pass does not chase the same three items.
+
+### 1. "23 DataTable screens, only 9 show a TableSkeleton" — not a gap
+
+`components/DataTable.tsx` renders the skeleton itself:
+
+```tsx
+if (isLoading && !isRefreshing) {
+  return <TableSkeleton columns={visibleColumns.length} rows={8} />;
+}
+```
+
+Every screen that renders a `DataTable` passes `isLoading`, so all of them already show the skeleton; the
+nine grep hits were files that *import* `TableSkeleton`, which is a different question. The two screens
+that render it directly are the two that do not use `DataTable` (`app/ageing/index.tsx`, which adds a
+"Calculating brackets…" note under it, and `screens/integrated/RouteScreen_audit.tsx`). The loading state
+is already one thing in one place.
+
+### 2. "82 screens render every row inside a ScrollView; only 4 use InfiniteScrollList" — a proxy, not a count
+
+42 files render a `.map()` inside a `ScrollView` without `DataTable` or `InfiniteScrollList`; of those, 8
+bound the fetch, and several of the remainder page through a hook rather than a component — `app/leads`
+gets `hasMore`/`loadMoreOnScroll` from `useContactPipeline` and hands them to each pipeline column. The
+metric counted files, not unbounded reads.
+
+The unbounded read that *was* real is `GET /api/decisions`: the route capped its answer at 100
+(`Math.min(Number(req.query.limit) || 100, 200)`) and the inbox drew that cap in a `ScrollView` with no
+total and no way forward, so request 101 was invisible to the person who had to approve it. It now pages
+through the shared `readListWindow`/`sendList` pair, answers `X-Total-Count`, counts with the same filter
+it pages with, and the screen loads 25 at a time and says how many of the total it has shown.
+
+`app/purchase-orders` has the same cap but discloses it ("Showing the first 100 matching records"), which
+is the honest minimum; converting it to a page is a candidate, not a defect.
+
+### 3. "The shell is hidden for the `mr` and `factory` profiles" — that is the design
+
+`app/mr/_layout.tsx` and `app/factory/_layout.tsx` are each a `Tabs` layout with their own four screens,
+re-checking profile and permission before rendering. `app/_layout.tsx` hides the office sidebar, header and
+tab bar for those profiles because the self-contained workspace replaces them. Adding the office shell
+back would give an MR two tab bars and a sidebar of routes their profile cannot open.
+
+### 4. "A toast raised on one screen outlives it" — true, and the obvious fix is harmful
+
+`ToastProvider` sits above the router and `components/Toast.tsx` auto-dismisses after four seconds, so a
+"Signed in" toast can float over the dashboard. Dismissing the toast on every pathname change fixes that
+and breaks the opposite, deliberate case: `app/mr/visits/new.tsx` shows `Visit logged` and then calls
+`router.back()`, and across `app/`, `screens/` and `features/` there are 447 `showToast` call sites, some of
+which navigate on purpose. A correct fix scopes a toast to a screen or to the shell (`showToast(msg, { scope })`)
+rather than guessing from navigation; that is a small design change, not a hotfix, and it is not made here.
+
+### What this pass did instead
+
+| Change | Why it was worth a PR |
+|---|---|
+| `GET /api/decisions` paged; inbox loads 25 at a time and shows `n of total` | an approver could not reach request 101 |
+| `scripts/test-frontend.cjs` derives its `tsc` roots from the tests' own imports | a new test importing a new module died as "Cannot find module", and the fix was "remember the list" |
+| `docs/task-scopes.json` extended (shell, shared utils, test runner, review log, `server/services/decision*`) | the guard failed with zero forbidden paths, so it could not be satisfied by any change |
+
+### Checks
+
+- `server`: `decisionLifecycle` 12/12 (3 new paging cases), `decision*` + ratchets + scope 94/94, `tsc` clean.
+- `client`: 455/455, including 4 paging cases and 3 runner-discovery cases; README counts refreshed.
+- Scope: the two paging/runner branches evaluate `scope ok: T6c` against the extended registry.
