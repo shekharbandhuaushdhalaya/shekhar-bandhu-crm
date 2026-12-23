@@ -90,9 +90,9 @@ export const TopHeader = memo(function TopHeader({ user, toggleSidebar }: { user
         ) : null}
       </View>
 
-      {/* Right Controls */}
-      <View style={styles.headerControls}>
-        {isDesktop ? (
+      {/* Search holds the middle of the bar, whatever the title or the user card measure. */}
+      {isDesktop ? (
+        <View style={styles.headerSearchCenter} pointerEvents="box-none">
           <TouchableOpacity
             style={styles.searchTrigger}
             onPress={() => appEvents.emit('open_global_search')}
@@ -104,7 +104,12 @@ export const TopHeader = memo(function TopHeader({ user, toggleSidebar }: { user
             <Text style={styles.searchTriggerText}>Search</Text>
             <View style={styles.searchKeycap}><Text style={styles.searchKeycapText}>{SEARCH_SHORTCUT_LABEL}</Text></View>
           </TouchableOpacity>
-        ) : (
+        </View>
+      ) : null}
+
+      {/* Right Controls */}
+      <View style={styles.headerControls}>
+        {isDesktop ? null : (
           <TouchableOpacity style={styles.headerBtn} onPress={() => appEvents.emit('open_global_search')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Global search">
             <Ionicons name="search" size={18} color={colors.text.secondary} />
           </TouchableOpacity>

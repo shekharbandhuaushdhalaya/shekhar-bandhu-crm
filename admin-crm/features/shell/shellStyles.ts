@@ -111,7 +111,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // 52 pages, so it has to look like the front door it is.
   searchTrigger: {
     height: 36,
-    minWidth: 220,
+    width: 440,
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
@@ -215,6 +216,16 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   headerInner: { flexDirection: 'row', alignItems: 'center', height: '100%', flex: 1 },
+  headerSearchCenter: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.xxl,
+  },
   brandLogo: { width: 36, height: 36, borderRadius: Radius.sm },
   maxWidth190: { maxWidth: 190 },
   // The page name sits at `display` so it reads as the head of the page, not a label
