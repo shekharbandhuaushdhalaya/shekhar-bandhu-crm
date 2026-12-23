@@ -2515,6 +2515,43 @@ decision, not a load-test fix.
 | Coverage claims | `node scripts/check-coverage-claims.js` | 18 existence and 9 absence claims hold |
 | Changed lines | `git diff --numstat` against `origin/main` | 1,365 against a cap of 1,500 |
 
+### Recheck, 2026-12-23: the kit judged a run by its length
+
+`ws/t2-perf-run-shape`.
+
+The kit was re-run on the same machine spec. It works, and the numbers hold, but the checker could
+not tell a regression from a short run. A ten-second exploratory run — 50 samples per flow instead
+of 125 — reported six breaches against the same server that a twenty-five-second run cleared with
+two, and two of those six (`stock-list` 4.74 → 3.57, `mr-visit-log` 23.42 → 8.85) crossed back
+under budget purely because the run got longer. A p95 is a position in a sorted list: with 50
+samples it is the third-worst, with 125 the seventh-worst. Warning about the route when the run is
+short teaches people to ignore the ceiling, which is the one failure mode the budget file exists to
+prevent.
+
+So the budget now records what it was measured from: `samples` per scenario, and `baselineRun`
+(duration, connections, rate, scenario count) for the file. A report that does not match is
+reported as **not judged** and does not fail — exit 0, `"not judged"` on every row, a
+`notComparable` line saying why, and `judged`/`notJudged` counts in the output so a run that judged
+nothing cannot read as a pass.
+
+One ceiling moved, and only one: `dashboard` 6ms → 8ms with `raisedBecause`. Five measurements
+bracketed it at 5.96–6.94 on the same machine, so a 6ms ceiling failed about half the time. Eight
+keeps a band of headroom and still catches a scan. `invoice-create` (15.83 in one full run, 10.34–11.35
+alone) and `mr-visit-log` (11.94 in one full run, 8.50–8.72 alone) each breached once and not twice,
+so their ceilings stayed where they were: the sequence moved, not the route.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Kit suite | `npx jest __tests__/loadTestKit.test.js` | 47 tests pass, including seven new ones for the not-judged rules |
+| Budget file | `node scripts/check-perf-budget.js` | no problems |
+| Ten-second run | `node scripts/check-perf-budget.js --results /tmp/lt-all.json` | `judged 0, notJudged 9`, refused as a 10s run |
+| Twenty-five-second run | same, on `/tmp/lt-25.json` | `judged 8`, one breach (`dashboard` 6.15 against the old 6ms ceiling, now 8ms) |
+| Repeat run | same, on `/tmp/lt-25b.json` | `judged 8`, one breach (`mr-visit-log` 11.94 against 10) |
+| Isolated repeats | `--only invoice-create` / `--only mr-visit-log` ×3 | 10.34–11.35 and 8.50–8.72, both under budget |
+| Doc links | `node scripts/check-doc-links.js` | 117 documents, every `.md` link resolves |
+
 ## T3 — the duplicate check that was already impossible
 
 `ws/t3-purchase-duplicate-index`, cut from `ws/t2-load-test-kit`.
