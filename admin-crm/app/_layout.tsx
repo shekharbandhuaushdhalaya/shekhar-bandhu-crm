@@ -22,6 +22,7 @@ import { ConfirmProvider } from '../utils/ConfirmContext';
 import LoginScreen from './login';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Sidebar, { SIDEBAR_WIDTH } from '../components/Sidebar';
+import WorkspaceSwitcher from '../components/WorkspaceSwitcher';
 import AyurvedicLoader from '../components/AyurvedicLoader';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { getSocket, resetSocket } from '../utils/socket';
@@ -326,6 +327,10 @@ function MainLayout() {
         {!isWorkspaceShell && (
           <TopHeader user={user} toggleSidebar={openSidebar} />
         )}
+        {/* One row of pages for the workspace the route belongs to. Hidden on the
+            dashboard, which has no workspace, and inside the mr/factory shells, which
+            draw their own navigation. */}
+        {!isWorkspaceShell && <WorkspaceSwitcher />}
 
         <View style={styles.mainContainer}>
         {/* Mobile Navigation Drawer Modal */}

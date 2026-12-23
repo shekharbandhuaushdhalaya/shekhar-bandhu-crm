@@ -41,13 +41,10 @@ const NAV_GROUPS = APP_NAV_GROUPS.map(group => ({
   })),
 }));
 
-// Section headings rather than more pages: the rail stays one row per workspace,
-// and the headings give the column a rhythm instead of a long run of identical rows.
-const NAV_SECTIONS: { label: string; keys: string[] }[] = [
-  { label: 'Operations', keys: ['tasks', 'approvals', 'sales', 'field', 'inventory', 'purchasing'] },
-  { label: 'Analysis', keys: ['finance', 'insights'] },
-  { label: 'Account', keys: ['settings'] },
-];
+// One column, no headings: the reference reads as a single list of workspaces with
+// Settings set apart by a rule, so the column has one shape from top to bottom.
+// Order is the registry's, which is also the order the pills and global search use.
+const NAV_ORDER = ['tasks', 'approvals', 'sales', 'field', 'inventory', 'purchasing', 'finance', 'insights'];
 
 const initialsOf = (name?: string) =>
   (name || '?')
@@ -124,7 +121,6 @@ function NavItemRow({
       <TouchableOpacity
         style={[
           styles.navItem,
-          { flex: 1, marginHorizontal: 0 },
           isActive && styles.navItemActive,
           !isActive && hovered && styles.itemHovered,
         ]}
@@ -137,13 +133,14 @@ function NavItemRow({
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
+        {isActive ? <View style={styles.activeRail} /> : null}
         <Ionicons
           name={isActive ? item.activeIcon : item.icon}
-          size={17}
-          color={isActive || hovered ? colors.primary : colors.text.secondary}
+          size={19}
+          color={isActive ? colors.text.primary : colors.text.secondary}
         />
         <Text
-          style={[styles.navItemText, (isActive || hovered) && styles.navItemTextActive]}
+          style={[styles.navItemText, isActive && styles.navItemTextActive]}
           numberOfLines={1}
           ellipsizeMode="tail"
         >
@@ -187,8 +184,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       borderColor: 'transparent',
     },
     dashboardItemActive: {
-      backgroundColor: colors.bg.card,
-      borderColor: colors.border,
+      backgroundColor: colors.bg.cardHover,
     },
     dashboardText: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginLeft: Spacing.sm },
     dashboardTextActive: {
@@ -199,6 +195,12 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     itemHovered: {
       backgroundColor: colors.bg.cardHover,
     },
+    divider: {
+      height: 1,
+      marginVertical: Spacing.md,
+      marginHorizontal: Spacing.md,
+      backgroundColor: colors.border,
+    },
 
     navItem: {
       flexDirection: 'row',
@@ -206,20 +208,31 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       minHeight: ControlHeight.buttonMd,
       paddingVertical: Spacing.sm,
       paddingHorizontal: Spacing.sm,
-      marginBottom: 2,
+      marginHorizontal: Spacing.xs,
+      marginBottom: Spacing.xs,
       borderRadius: Radius.md,
       position: 'relative',
       overflow: 'hidden',
       borderWidth: 1,
       borderColor: 'transparent',
     },
-    // A raised card with a hairline, not an accent wash that also nudged the label 3px
-    // sideways: the shift made the whole column jump as the cursor moved down it.
+    // A grey fill and a rail at the edge of the row. Drawn as a positioned view rather
+    // than a left border: a border on a 44-point row reads as a second hairline beside
+    // the row's own outline, and the accent-bar rule reserves coloured left bars for
+    // status cards.
     navItemActive: {
-      backgroundColor: colors.bg.card,
-      borderColor: colors.border,
+      backgroundColor: colors.bg.cardHover,
     },
- navItemText: { ...Typography.body, color: colors.text.secondary, marginLeft: Spacing.sm, flex: 1, flexShrink: 1 },
+    activeRail: {
+      position: 'absolute',
+      left: 0,
+      top: Spacing.sm,
+      bottom: Spacing.sm,
+      width: 3,
+      borderRadius: Radius.pill,
+      backgroundColor: colors.text.primary,
+    },
+    navItemText: { ...Typography.body, color: colors.text.secondary, marginLeft: Spacing.sm, flex: 1, flexShrink: 1 },
     navItemTextActive: {
       color: colors.text.primary,
       ...Semibold,
@@ -256,16 +269,6 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       justifyContent: 'center',
     },
     footerPill: { alignSelf: 'center' },
-    section: { marginTop: 6 },
-    sectionLabel: {
-      ...Typography.caption,
-      color: colors.text.muted,
-      textTransform: 'uppercase',
-      letterSpacing: 0.7,
-      marginTop: Spacing.md,
-      marginBottom: Spacing.xs,
-      marginLeft: Spacing.md,
-    },
     quickBlock: { marginTop: 'auto', paddingTop: Spacing.sm },
     quickRow: {
       flexDirection: 'row',
@@ -328,6 +331,38 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
     if (onNavigate) onNavigate();
   };
 
+  // A workspace row is shown only when the profile and the permissions leave at least
+  // one page open; otherwise it would land on a page the user cannot read.
+  const resolveGroup = (group: (typeof NAV_GROUPS)[number]) => {
+    const allowed = group.items.filter((item) => isRouteAllowedForProfile(profile, `/${item.route}`));
+    const visibleItems = allowed.filter((item) => !item.permission || perm.can(item.permission));
+    if (visibleItems.length === 0) return null;
+    const preferredDestination = group.defaultPath.slice(1);
+    const destination = visibleItems.some((item) => item.route === preferredDestination)
+      ? preferredDestination
+      : visibleItems[0].route;
+    return {
+      key: group.key,
+      destination,
+      active: group.items.some((item) => isActive(item.route, item.params)),
+      item: {
+        label: group.label,
+        route: destination,
+        icon: group.icon,
+        activeIcon: group.icon.replace(/-outline$/, '') as keyof typeof Ionicons.glyphMap,
+      } as NavItem,
+    };
+  };
+  const byKey = (key: string) => NAV_GROUPS.find((group) => group.key === key);
+  const ordered = NAV_ORDER
+    .map((key) => byKey(key))
+    .map((group) => (group ? resolveGroup(group) : null))
+    .filter((entry): entry is NonNullable<ReturnType<typeof resolveGroup>> => entry !== null);
+  const settingsGroup = byKey('settings');
+  const settingsEntries = settingsGroup
+    ? [resolveGroup(settingsGroup)].filter((entry): entry is NonNullable<ReturnType<typeof resolveGroup>> => entry !== null)
+    : [];
+
   return (
     <View style={styles.sidebar}>
       <ScrollView
@@ -344,71 +379,34 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
           styles={styles}
         />
 
-        {/* Nav Sections: one row per workspace. Pages inside a workspace are
-            reached from the workspace switcher in the header. */}
-        {NAV_SECTIONS.map((section) => {
-          const groups = NAV_GROUPS
-            .filter((group) => section.keys.includes(group.key))
-            .map((group) => ({
-              ...group,
-              items: group.items.filter((item) => isRouteAllowedForProfile(profile, `/${item.route}`)),
-            }))
-            .filter((group) => group.items.length > 0)
-            .map((group) => {
-              const visibleItems = group.items.filter(
-                (item) => !item.permission || perm.can(item.permission)
-              );
-              if (visibleItems.length === 0) return null;
-              const preferredDestination = group.defaultPath.slice(1);
-              const destination = visibleItems.some((item) => item.route === preferredDestination)
-                ? preferredDestination
-                : visibleItems[0].route;
-              return {
-                key: group.key,
-                group,
-                visibleItems,
-                destination,
-                active: group.items.some((item) => isActive(item.route, item.params)),
-              };
-            })
-            .filter(Boolean) as {
-              key: string;
-              group: (typeof NAV_GROUPS)[number];
-              visibleItems: NavItem[];
-              destination: string;
-              active: boolean;
-            }[];
+        {/* One row per workspace, Settings set apart by a rule. */}
+        {ordered.map((entry) => (
+          <NavItemRow
+            key={entry.key}
+            item={entry.item}
+            isActive={entry.active}
+            onPress={() => navigate(entry.destination)}
+            colors={colors}
+            styles={styles}
+          />
+        ))}
 
-          if (groups.length === 0) return null;
+        {settingsEntries.length > 0 ? <View style={styles.divider} /> : null}
+        {settingsEntries.map((entry) => (
+          <NavItemRow
+            key={entry.key}
+            item={entry.item}
+            isActive={entry.active}
+            onPress={() => navigate(entry.destination)}
+            colors={colors}
+            styles={styles}
+          />
+        ))}
 
-          return (
-            <View key={section.label} style={styles.section}>
-              <Text style={styles.sectionLabel}>{section.label}</Text>
-              {groups.map(({ key, group, destination, active }) => {
-                const workspaceItem: NavItem = {
-                  label: group.label,
-                  route: destination,
-                  icon: group.icon,
-                  activeIcon: group.icon.replace(/-outline$/, '') as keyof typeof Ionicons.glyphMap,
-                };
-                return (
-                  <NavItemRow
-                    key={key}
-                    item={workspaceItem}
-                    isActive={active}
-                    onPress={() => navigate(destination)}
-                    colors={colors}
-                    styles={styles}
-                  />
-                );
-              })}
-            </View>
-          );
-        })}
-
-        {/* Quick actions: the rail's lower half does work instead of standing empty. */}
+        {/* Quick actions sit at the foot of the column, after the same rule that sets
+            Settings apart: they are the two things a row cannot do by itself. */}
         <View style={styles.quickBlock}>
-          <Text style={styles.sectionLabel}>Quick actions</Text>
+          <View style={styles.divider} />
           {QUICK_ACTIONS.filter((action) => action.permissions.some((p) => perm.can(p))).map((action) => (
             <TouchableOpacity
               key={action.label}

@@ -1,138 +1,155 @@
+import { memo, useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useRef, useState } from 'react';
-import { AppText as Text } from './AppText';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
+import { AppModal } from './AppModal';
+import { AppText as Text } from './AppText';
 import { usePermission } from '../utils/permissions';
+import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Shadows, Spacing, Typography, Semibold } from '../constants/theme';
-import { APP_NAV_GROUPS, getRouteTitle } from '../constants/routes';
+import { LightColors, Radius, Spacing, Typography, Medium, Semibold } from '../constants/theme';
+import { routePillsFor, type RoutePill } from '../utils/workspaceRoutePills';
 
 /**
- * Page title with a menu of the other pages in the same workspace.
- * Replaces the full-width tab strip so every page keeps one primary
- * navigation surface: the sidebar.
+ * Switches pages inside the current workspace: one row of pills under the header.
+ *
+ * This used to be a caret on the page title, so the pages of a workspace had to be
+ * opened before they could be read. The row shows where you can go without a click,
+ * scrolls sideways when the workspace is wide, and folds its tail into "More" on a
+ * phone. It stays the only surface for this question: the sidebar picks the
+ * workspace, this row picks the page inside it.
  */
-export default function WorkspaceSwitcher() {
+export const WorkspaceSwitcher = memo(function WorkspaceSwitcher() {
   const pathname = usePathname();
   const router = useRouter();
-  const { colors } = useTheme();
   const { can } = usePermission();
+  const { profile } = useWorkspaceProfile();
+  const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const triggerRef = useRef<View>(null);
-  const [anchor, setAnchor] = useState<{ top: number; left: number } | null>(null);
+  const { width } = useWindowDimensions();
+  const [moreOpen, setMoreOpen] = useState(false);
 
-  const group = APP_NAV_GROUPS.find(candidate =>
-    candidate.items.some(item => pathname === item.path || pathname.startsWith(`${item.path}/`))
+  // Four pills and "More" is what a phone fits before the row becomes a swipe hunt.
+  const maxVisible = width < 520 ? 4 : Number.POSITIVE_INFINITY;
+  const bar = useMemo(
+    () => routePillsFor(pathname, { can, profile }, maxVisible),
+    [pathname, can, profile, maxVisible],
   );
-  const items = group ? group.items.filter(item => !item.permission || can(item.permission)) : [];
-  const activePath = group?.routePaths.find(path => pathname === path || pathname.startsWith(`${path}/`)) ?? pathname;
-  const title = items.find(item => item.path === activePath)?.title ?? getRouteTitle(pathname);
+  if (!bar) return null;
 
-  const openMenu = () => {
-    triggerRef.current?.measureInWindow((x, y, _width, height) => {
-      setAnchor({ top: y + height + 6, left: x });
-    });
+  const go = (pill: RoutePill) => {
+    setMoreOpen(false);
+    if (pill.params) router.push({ pathname: pill.path, params: pill.params });
+    else router.push(pill.path);
   };
 
-  if (!group || items.length < 2) {
-    return (
-      <View ref={triggerRef}>
-        <Text style={styles.title} numberOfLines={1}>{title}</Text>
-      </View>
-    );
-  }
-
   return (
-    <View ref={triggerRef}>
-      <TouchableOpacity
-        style={styles.trigger}
-        onPress={() => (anchor ? setAnchor(null) : openMenu())}
-        activeOpacity={0.7}
-        accessibilityRole="button"
-        accessibilityLabel={`${title}. Switch page within ${group.label}`}
-        accessibilityState={{ expanded: !!anchor }}
+    <View style={styles.bar}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.scroll}
+        contentContainerStyle={styles.pillRow}
+        accessibilityRole="tablist"
+        accessibilityLabel={`${bar.groupLabel} pages`}
       >
-        <Text style={styles.title} numberOfLines={1}>{title}</Text>
-        <Ionicons name="chevron-down" size={15} color={colors.text.muted} />
-      </TouchableOpacity>
-
-      <Modal transparent visible={!!anchor} animationType="fade" onRequestClose={() => setAnchor(null)}>
-        <Pressable style={styles.backdrop} onPress={() => setAnchor(null)} accessibilityLabel="Close page menu" />
-        {anchor ? (
-          <View style={[styles.panel, { top: anchor.top, left: anchor.left }]}>
-            <Text style={styles.panelLabel}>{group.label.toUpperCase()}</Text>
-            <ScrollView bounces={false} style={styles.maxHeight420}>
-              {items.map(item => {
-                const isActive = item.path === activePath;
-                return (
-                  <TouchableOpacity
-                    key={`${item.path}-${item.params?.tab ?? ''}`}
-                    style={[styles.panelItem, isActive && styles.panelItemActive]}
-                    onPress={() => {
-                      setAnchor(null);
-                      if (item.params) router.push({ pathname: item.path, params: item.params });
-                      else router.push(item.path);
-                    }}
-                    activeOpacity={0.75}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isActive }}
-                    accessibilityLabel={item.title}
-                  >
-                    <Ionicons
-                      name={(item.icon || 'ellipse-outline') as keyof typeof Ionicons.glyphMap}
-                      size={16}
-                      color={isActive ? colors.primary : colors.text.secondary}
-                    />
-                    <Text style={[styles.panelItemText, isActive && styles.panelItemTextActive]} numberOfLines={1}>
-                      {item.title}
-                    </Text>
-                    {isActive ? <Ionicons name="checkmark" size={16} color={colors.primary} /> : null}
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
+        {bar.visible.map(pill => {
+          const active = pill === bar.active;
+          return (
+            <TouchableOpacity
+              key={`${pill.path}-${pill.params?.tab ?? ''}`}
+              style={[styles.pill, active && styles.pillActive]}
+              onPress={() => go(pill)}
+              activeOpacity={0.8}
+              accessibilityRole="tab"
+              accessibilityLabel={pill.title}
+              accessibilityState={{ selected: active }}
+            >
+              <Text style={[styles.pillText, active && styles.pillTextActive]} numberOfLines={1}>
+                {pill.title}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+        {bar.overflow.length > 0 ? (
+          <TouchableOpacity
+            style={[styles.pill, styles.morePill]}
+            onPress={() => setMoreOpen(true)}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={`More ${bar.groupLabel} pages`}
+            accessibilityState={{ expanded: moreOpen }}
+          >
+            <Text style={styles.pillText}>More</Text>
+            <Ionicons name="chevron-down" size={15} color={colors.text.secondary} />
+          </TouchableOpacity>
         ) : null}
-      </Modal>
+      </ScrollView>
+
+      <AppModal visible={moreOpen} onClose={() => setMoreOpen(false)} title={bar.groupLabel} size="sm" bodyPadding="compact">
+        {[...bar.visible, ...bar.overflow].map(pill => {
+          const active = pill === bar.active;
+          return (
+            <TouchableOpacity
+              key={`more-${pill.path}-${pill.params?.tab ?? ''}`}
+              style={[styles.sheetItem, active && styles.sheetItemActive]}
+              onPress={() => go(pill)}
+              activeOpacity={0.75}
+              accessibilityRole="tab"
+              accessibilityLabel={pill.title}
+              accessibilityState={{ selected: active }}
+            >
+              <Ionicons
+                name={(active ? pill.activeIcon : pill.icon) as keyof typeof Ionicons.glyphMap}
+                size={16}
+                color={active ? colors.text.primary : colors.text.secondary}
+              />
+              <Text style={[styles.sheetItemText, active && styles.sheetItemTextActive]} numberOfLines={1}>
+                {pill.title}
+              </Text>
+              {active ? <Ionicons name="checkmark" size={16} color={colors.text.primary} /> : null}
+            </TouchableOpacity>
+          );
+        })}
+      </AppModal>
     </View>
   );
-}
+});
+
+export default WorkspaceSwitcher;
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  title: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  trigger: {
+  bar: { width: '100%', borderBottomWidth: 1, borderBottomColor: colors.border },
+  scroll: { width: '100%' },
+  // Named for its contents, not for being a row: a strip of pills is not a list row and
+  // does not take the 12-point rhythm the density rule asks of one.
+  pillRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.sm },
+  // A pill is a destination: a hairline when it is somewhere else, solid when it is the
+  // page being read. The sidebar marks the workspace with a rail; this row fills the pill.
+  pill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     minHeight: 36,
-    paddingHorizontal: 2,
-    borderRadius: Radius.md,
-  },
-  backdrop: { flex: 1 },
-  panel: {
-    position: 'absolute',
-    minWidth: 268,
-    paddingVertical: Spacing.xs,
-    borderRadius: Radius.md,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: Radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.bg.card,
-    ...Shadows.card,
   },
-  panelLabel: { ...Typography.caption, color: colors.text.muted, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: 6 },
-  panelItem: {
+  pillActive: { backgroundColor: colors.text.primary, borderColor: colors.text.primary },
+  pillText: { ...Typography.body, ...Medium, color: colors.text.secondary },
+  pillTextActive: { color: colors.bg.secondary, ...Semibold },
+  morePill: { borderStyle: 'dashed' },
+  sheetItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    minHeight: 40,
-    paddingHorizontal: Spacing.lg,
-    marginHorizontal: Spacing.xs,
+    minHeight: 44,
+    paddingHorizontal: Spacing.sm,
     borderRadius: Radius.sm,
   },
-  panelItemActive: { backgroundColor: colors.primaryLight },
-  panelItemText: { ...Typography.body, color: colors.text.secondary, flex: 1 },
-  panelItemTextActive: { color: colors.text.primary, ...Semibold },
-  maxHeight420: { maxHeight: 420 }
+  sheetItemActive: { backgroundColor: colors.bg.cardHover },
+  sheetItemText: { ...Typography.body, color: colors.text.secondary, flex: 1 },
+  sheetItemTextActive: { color: colors.text.primary, ...Semibold },
 });

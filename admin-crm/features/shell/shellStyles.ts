@@ -219,6 +219,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerInner: { flexDirection: 'row', alignItems: 'center', height: '100%', flex: 1 },
   brandLogo: { width: 36, height: 36, borderRadius: Radius.sm },
   maxWidth190: { maxWidth: 190 },
+  // The page name sits at `display` so it reads as the head of the page, not a label
+  // inside a toolbar; the pill row below it is the only navigation beside it.
+  pageTitle: { ...Typography.display, color: colors.text.primary },
   paddingHorizontalComfortable: { paddingHorizontal: Spacing.xl },
   scene: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   sceneFullBleed: { width: '100%' },

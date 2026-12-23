@@ -50,6 +50,7 @@ try {
     'constants/licences.ts',
     'utils/globalSearch.ts',
     'utils/workspaceProfile.ts',
+    'utils/workspaceRoutePills.ts',
     'utils/appEventNames.ts',
     'utils/offlineQueue.ts',
     'utils/crashReporter.ts',
