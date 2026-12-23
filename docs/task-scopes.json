@@ -37,6 +37,22 @@
         "README.md is required by scripts/update-readme-counts.js --check once a jest suite is added"
       ]
     },
+    "F1": {
+      "title": "Payment runs and three-way match behind flags",
+      "allowed": [
+        "server/utils/featureFlags.js",
+        "server/routes/finance/paymentRuns.js",
+        "server/services/threeWayMatch.js",
+        "server/services/invoicePostingService.js",
+        "server/src/app.js",
+        "server/__tests__/**",
+        "render.yaml",
+        "server/.env.example",
+        "docs/task-scopes.json",
+        "docs/PROGRAMME_LOG.md"
+      ],
+      "drafted": []
+    },
     "T1": {
       "title": "Observability gaps and session-control record",
       "allowed": [

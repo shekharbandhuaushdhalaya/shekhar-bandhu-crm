@@ -82,6 +82,33 @@ function consentEnforcementMode(env = process.env) {
 }
 
 /**
+ * Payment runs: one batch that pays every due supplier in a single action. Off unless
+ * the deployment says so, because the pilot records payments one at a time and a run
+ * posts the whole batch to the ledger and the vendor balances at once.
+ */
+function paymentRunsEnabled(env = process.env) {
+  return readFlag(env, 'PAYMENT_RUN_ENABLED');
+}
+
+/**
+ * Three-way match, as one of three modes.
+ *
+ * - off: the invoice is posted without looking at the receipt.
+ * - warn: the check runs, the mismatch codes go to the log and the audit trail, and the
+ *   bill is posted anyway. This is the default because a firm that has been posting
+ *   bills from delivery notes for years would otherwise stop dead on the first
+ *   mismatch, on a document it cannot see.
+ * - block: the check refuses the bill with the codes the routes already report.
+ *
+ * An unrecognised value is warn, never off: a typo must not silently remove a control,
+ * and must not start refusing bills either.
+ */
+function threeWayMatchMode(env = process.env) {
+  const mode = String(env?.THREE_WAY_MATCH_MODE ?? '').trim().toLowerCase();
+  return ['off', 'warn', 'block'].includes(mode) ? mode : 'warn';
+}
+
+/**
  * Client crash reporting: the app posts a crashed screen to /api/client-errors and the
  * server forwards it to the error sink.
  *
@@ -131,6 +158,8 @@ module.exports = {
   LEDGER_FLAGS,
   clientErrorReportingEnabled,
   cogsEnabled,
+  paymentRunsEnabled,
+  threeWayMatchMode,
   productionPostingEnabled,
   ledgerSafety,
   readFlag,

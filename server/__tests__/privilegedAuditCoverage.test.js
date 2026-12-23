@@ -36,6 +36,7 @@ const PRIVILEGED_ACTIONS = [
   ['MFA disabled by an admin', 'routes/auth/mfa.js', 'MFA_ADMIN_DISABLED'],
   ['MFA login', 'routes/auth/mfa.js', 'LOGIN_SUCCESS_MFA'],
   ['payment run posted', 'routes/finance/paymentRuns.js', 'PAYMENT_RUN_POSTED'],
+  ['three-way match warning', 'services/threeWayMatch.js', 'THREE_WAY_MATCH_WARNED'],
 ];
 
 describe('every privileged action writes an audit entry', () => {

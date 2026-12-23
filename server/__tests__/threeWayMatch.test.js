@@ -1,4 +1,9 @@
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-three-way-match-jwt-secret-123456789';
+// These tests describe the refusal itself, which is the block mode; the modes are
+// tested in the last block of this file.
+process.env.THREE_WAY_MATCH_MODE = 'block';
+// Warn mode logs every mismatch; the log line is asserted through the audit entry.
+process.env.LOG_LEVEL = 'error';
 
 const express = require('express');
 const request = require('supertest');
@@ -16,9 +21,10 @@ const Invoice = require('../models/Invoice');
 const PurchaseOrder = require('../models/PurchaseOrder');
 const GoodsReceivedNote = require('../models/GoodsReceivedNote');
 const RawMaterialEntry = require('../models/RawMaterialEntry');
+const AuditLog = require('../models/AuditLog');
 
 const invoicesRouter = require('../routes/sales/invoices');
-const { matchLines, rateTolerancePct } = require('../services/threeWayMatch');
+const { matchLines, rateTolerancePct, assertPurchaseInvoiceMatchesGRN } = require('../services/threeWayMatch');
 
 const USER_ID = '507f1f77bcf86cd799439011';
 
@@ -312,5 +318,134 @@ describe('finalizing a purchase invoice that names its receipt', () => {
 
     expect(finalized.status).toBe(200);
     expect(finalized.body.isFinalized).toBe(true);
+  });
+});
+
+describe('THREE_WAY_MATCH_MODE', () => {
+  const MODE = 'THREE_WAY_MATCH_MODE';
+
+  afterEach(() => { process.env[MODE] = 'block'; });
+
+  function withMode(value, work) {
+    if (value === undefined) delete process.env[MODE];
+    else process.env[MODE] = value;
+    return work();
+  }
+
+  // The invoice the check sees: ten accepted at the gate, twelve billed.
+  async function overBilledInvoice(overrides = {}) {
+    await asFirm(firm._id, () => createGRN({ qtyAccepted: 10 }));
+    return {
+      _id: new mongoose.Types.ObjectId(),
+      invoiceNo: 'PI-0001',
+      type: 'purchase',
+      vendorId: vendor._id,
+      poId: purchaseOrder._id,
+      grnNo: 'GRN-0001',
+      items: invoiceItems({ qty: 12, boxes: 12 }),
+      ...overrides,
+    };
+  }
+
+  test('warn is the default: the mismatch is recorded and the bill is not refused', async () => {
+    await withMode(undefined, async () => {
+      const invoice = await overBilledInvoice();
+      const result = await asFirm(firm._id, () => assertPurchaseInvoiceMatchesGRN(invoice, null));
+
+      expect(result.mode).toBe('warn');
+      expect(result.problems.map(problem => problem.code)).toEqual(['THREE_WAY_MATCH_QTY_EXCEEDED']);
+      expect(result.grn).toBe(null);
+    });
+  });
+
+  test('warn leaves an audit entry naming the codes', async () => {
+    await withMode('warn', async () => {
+      const invoice = await overBilledInvoice();
+      await asFirm(firm._id, () => assertPurchaseInvoiceMatchesGRN(invoice, null));
+
+      const entry = await asFirm(firm._id, () => AuditLog.findOne({ action: 'THREE_WAY_MATCH_WARNED' }).lean());
+      expect(entry).not.toBe(null);
+      expect(entry.details.codes).toEqual(['THREE_WAY_MATCH_QTY_EXCEEDED']);
+      expect(entry.details.invoiceNo).toBe('PI-0001');
+      expect(entry.details.grnNo).toBe('GRN-0001');
+    });
+  });
+
+  test('warn records a rate breach and a missing receipt the same way, without refusing', async () => {
+    await withMode('warn', async () => {
+      await asFirm(firm._id, () => createGRN({ qtyAccepted: 10 }));
+
+      const rate = await asFirm(firm._id, () => assertPurchaseInvoiceMatchesGRN({
+        _id: new mongoose.Types.ObjectId(),
+        invoiceNo: 'PI-0002',
+        vendorId: vendor._id,
+        poId: purchaseOrder._id,
+        grnNo: 'GRN-0001',
+        items: invoiceItems({ qty: 10, boxes: 10, rate: 220 }),
+      }, null));
+      expect(rate.problems.map(problem => problem.code)).toEqual(['THREE_WAY_MATCH_RATE_EXCEEDED']);
+
+      const missing = await asFirm(firm._id, () => assertPurchaseInvoiceMatchesGRN({
+        _id: new mongoose.Types.ObjectId(),
+        invoiceNo: 'PI-0003',
+        vendorId: vendor._id,
+        grnNo: 'GRN-9999',
+        items: invoiceItems(),
+      }, null));
+      expect(missing.problems.map(problem => problem.code)).toEqual(['GRN_NOT_FOUND']);
+    });
+  });
+
+  test('block refuses with the codes the routes report', async () => {
+    await withMode('block', async () => {
+      const invoice = await overBilledInvoice();
+      await expect(asFirm(firm._id, () => assertPurchaseInvoiceMatchesGRN(invoice, null)))
+        .rejects.toMatchObject({ code: 'THREE_WAY_MATCH_QTY_EXCEEDED' });
+    });
+  });
+
+  test('off never checks: a receipt that does not exist is not an error', async () => {
+    await withMode('off', async () => {
+      const result = await asFirm(firm._id, () => assertPurchaseInvoiceMatchesGRN({
+        _id: new mongoose.Types.ObjectId(),
+        invoiceNo: 'PI-0004',
+        vendorId: vendor._id,
+        grnNo: 'GRN-9999',
+        items: invoiceItems({ qty: 99 }),
+      }, null));
+
+      expect(result).toEqual({ grn: null, po: null, mode: 'off', problems: [] });
+
+      const entry = await asFirm(firm._id, () => AuditLog.findOne({ action: 'THREE_WAY_MATCH_WARNED' }).lean());
+      expect(entry).toBe(null);
+    });
+  });
+
+  test('an unknown or empty value is warn', async () => {
+    for (const value of ['garbage', '', 'BLOCKED', 'yes']) {
+      await withMode(value, async () => {
+        const invoice = await overBilledInvoice();
+        const result = await asFirm(firm._id, () => assertPurchaseInvoiceMatchesGRN(invoice, null));
+        expect(result.mode).toBe('warn');
+        expect(result.problems).toHaveLength(1);
+      });
+    }
+  });
+
+  test('a bill that names no receipt is never checked, in any mode', async () => {
+    for (const mode of [undefined, 'off', 'warn', 'block']) {
+      await withMode(mode, async () => {
+        const result = await asFirm(firm._id, () => assertPurchaseInvoiceMatchesGRN({
+          _id: new mongoose.Types.ObjectId(),
+          invoiceNo: 'PI-0005',
+          vendorId: vendor._id,
+          items: invoiceItems({ qty: 99 }),
+        }, null));
+        expect(result.grn).toBe(null);
+      });
+    }
+
+    const entry = await asFirm(firm._id, () => AuditLog.findOne({ action: 'THREE_WAY_MATCH_WARNED' }).lean());
+    expect(entry).toBe(null);
   });
 });

@@ -1,4 +1,5 @@
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-payment-run-tds-jwt-secret-123456789';
+process.env.PAYMENT_RUN_ENABLED = 'true';
 
 const express = require('express');
 const request = require('supertest');

@@ -51,6 +51,17 @@ services:
       # decide about block. Release is a Decision, so a blocked order can be cleared.
       - key: CREDIT_CONTROL_MODE
         value: "off"
+      # Payment runs pay every due supplier in one batch and post the batch to the ledger
+      # and the vendor balances together. Off: the pilot records payments one at a time,
+      # and every /api/payment-runs endpoint answers 404 PAYMENT_RUN_DISABLED.
+      - key: PAYMENT_RUN_ENABLED
+        value: "false"
+      # Three-way match on purchase invoices: off | warn | block. warn checks the invoice
+      # against its receipt, writes the mismatch codes to the log and the audit trail and
+      # posts the bill anyway; block refuses it. Move to block only after the accountant
+      # has read the warnings and the postings they came from.
+      - key: THREE_WAY_MATCH_MODE
+        value: "warn"
       # Consent enforcement: off | warn | block. warn computes the refusal, records it in
       # ConsentCheck and still sends, so the shadow report can be read before anything is
       # refused. Do not move to block until GET /api/consents/shadow-report has been reviewed
@@ -165,6 +176,17 @@ services:
       # decide about block. Release is a Decision, so a blocked order can be cleared.
       - key: CREDIT_CONTROL_MODE
         value: "off"
+      # Payment runs pay every due supplier in one batch and post the batch to the ledger
+      # and the vendor balances together. Off: the pilot records payments one at a time,
+      # and every /api/payment-runs endpoint answers 404 PAYMENT_RUN_DISABLED.
+      - key: PAYMENT_RUN_ENABLED
+        value: "false"
+      # Three-way match on purchase invoices: off | warn | block. warn checks the invoice
+      # against its receipt, writes the mismatch codes to the log and the audit trail and
+      # posts the bill anyway; block refuses it. Move to block only after the accountant
+      # has read the warnings and the postings they came from.
+      - key: THREE_WAY_MATCH_MODE
+        value: "warn"
       # Consent enforcement: off | warn | block. warn computes the refusal, records it in
       # ConsentCheck and still sends, so the shadow report can be read before anything is
       # refused. Do not move to block until GET /api/consents/shadow-report has been reviewed
