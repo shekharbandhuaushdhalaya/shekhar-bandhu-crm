@@ -113,7 +113,7 @@ export default function SalesIntelligence() {
   );
 
   return (
-    <Screen toolbar={toolbar}>
+    <Screen toolbar={toolbar} sectionNav={false}>
 
       {loading ? <WorkspaceLoading title="Loading Sales Intelligence…" message="Fetching action items, collections, customer health and profitability." /> : null}
       {!loading && error ? <WorkspaceError message={error} onRetry={load} /> : null}

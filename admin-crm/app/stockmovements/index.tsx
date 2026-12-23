@@ -47,7 +47,7 @@ export default function StockMovementsArchive() {
   ], [styles]);
 
   if (tab === 'dispatches') return (
-    <Screen>
+    <Screen sectionNav={false}>
 
       <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
       <WorkspaceTransition value={tab} style={styles.flexFill}><InventoryDispatchScreen /></WorkspaceTransition>
@@ -55,7 +55,7 @@ export default function StockMovementsArchive() {
   );
 
   return (
-    <Screen>
+    <Screen sectionNav={false}>
 
       <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
       <WorkspaceTransition value={tab} style={styles.toolbar}>

@@ -217,6 +217,7 @@ export function TasksScreen() {
 
   return (
     <Screen
+      sectionNav={false}
       header={<PageHeader title="Tasks" showTitle subtitle="Every follow-up the system raised on its own — licence renewals, overdue payments, stock decisions — plus the ones your team adds by hand." />}
     >
       <WorkspaceTabs
