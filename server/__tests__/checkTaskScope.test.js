@@ -130,6 +130,12 @@ describe('evaluating a branch', () => {
     expect(result.ok).toBe(true);
   });
 
+  test('the decision service travels with the inbox that reads it, and the ledger stays out', () => {
+    expect(evaluate({ taskId: 'T6c', files: ['server/services/decisionService.js'], scopes }).ok).toBe(true);
+    expect(evaluate({ taskId: 'T6c', files: ['server/services/ledgerPosting.js'], scopes }).forbidden)
+      .toEqual(['server/services/ledgerPosting.js']);
+  });
+
   test('the shared utils entry stays one level deep, so the API transport keeps its own entries', () => {
     const result = evaluate({ taskId: 'T6c', files: ['admin-crm/utils/api/client.ts'], scopes });
     expect(result.outside).toEqual(['admin-crm/utils/api/client.ts']);

@@ -159,7 +159,8 @@
         "admin-crm/utils/*.tsx",
         "admin-crm/scripts/test-frontend.cjs",
         "docs/CODE_ALIGNMENT_AND_UI_REVIEW.md",
-        "README.md"
+        "README.md",
+        "server/services/decision*"
       ],
       "drafted": [
         "The brief names no paths for T6c; server paths are included only for what its audit proves is missing",
