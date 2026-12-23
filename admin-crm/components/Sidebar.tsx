@@ -52,48 +52,17 @@ const rankOf = (key: string) => {
 // lift them up, and the group gives up its highlight while one of them is open.
 const PROMOTED_PATHS = [
   '/manufacturing',
-  '/compliance',
-  '/parties/customers',
-  '/campaigns',
   '/ai-analytics',
 ];
 
-function DashboardItem({
-  isActive,
-  onPress,
-  colors,
-  styles,
-}: {
-  isActive: boolean;
-  onPress: () => void;
-  colors: typeof LightColors;
-  styles: ReturnType<typeof createSidebarStyles>;
-}) {
-  const [hovered, setHovered] = useState(false);
-
-  return (
-    <TouchableOpacity
-      style={[styles.dashboardItem, (isActive || hovered) && styles.dashboardItemActive]}
-      onPress={onPress}
-      activeOpacity={0.75}
-      accessibilityRole="button"
-      accessibilityLabel="Dashboard"
-      accessibilityState={{ selected: isActive }}
-      // @ts-expect-error react-native-web accepts mouse events the Pressable type omits
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      <Ionicons
-        name={isActive ? 'grid' : 'grid-outline'}
-        size={17}
-        color={isActive || hovered ? colors.primary : colors.text.secondary}
-      />
-      <Text style={[styles.dashboardText, (isActive || hovered) && styles.dashboardTextActive]}>
-        Dashboard
-      </Text>
-    </TouchableOpacity>
-  );
-}
+// Dashboard is a destination like any other, so it takes the same row: one shape
+// and one left edge from the top of the column to the bottom.
+const DASHBOARD_ITEM: NavItem = {
+  label: 'Dashboard',
+  route: 'index',
+  icon: 'grid-outline',
+  activeIcon: 'grid',
+};
 
 function NavRow({
   item,
@@ -164,27 +133,6 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     },
     brandName: { ...Typography.caption, ...Semibold, color: colors.text.primary, letterSpacing: 1.8 },
     brandSub: { ...Typography.caption, color: colors.text.muted, letterSpacing: 1.4, marginTop: Spacing.xs },
-
-    // Dashboard keeps its own filled shape and sits centred, so the one destination
-    // every role has reads as a button rather than as the first workspace row.
-    dashboardItem: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: Spacing.sm,
-      height: ControlHeight.buttonMd,
-      marginHorizontal: Spacing.sm,
-      marginBottom: Spacing.sm,
-      borderRadius: Radius.md,
-      borderWidth: 1,
-      borderColor: 'transparent',
-    },
-    dashboardItemActive: {
-      backgroundColor: colors.bg.cardHover,
-      borderColor: colors.border,
-    },
-    dashboardText: { ...Typography.body, ...Semibold, color: colors.text.secondary },
-    dashboardTextActive: { color: colors.text.primary },
 
     row: {
       flexDirection: 'row',
@@ -331,7 +279,8 @@ function Sidebar({ onNavigate, isOnline, logout, showWordmark = true }: { onNavi
         style={styles.scrollFlex}
         bounces={false}
       >
-        <DashboardItem
+        <NavRow
+          item={DASHBOARD_ITEM}
           isActive={isActive('index')}
           onPress={() => navigate('index')}
           colors={colors}

@@ -235,8 +235,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   scene: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   sceneFullBleed: { width: '100%' },
   colCenter: { flexDirection: 'column', justifyContent: 'center' },
-  // The logo block and the rail's wordmark are one mark: same ink, same tracking.
-  bodyStrong: { ...Typography.caption, ...Semibold, color: colors.text.primary, letterSpacing: 1.8 },
-  brandWordmark: { ...Typography.caption, color: colors.text.primary, letterSpacing: 1.4, marginTop: 2 },
+  // The block beside the logo wears the logo's own colour, so the emblem and the
+  // name read as one mark rather than a picture with a caption.
+  bodyStrong: { ...Typography.caption, ...Semibold, color: colors.primary, letterSpacing: 1.8 },
+  brandWordmark: { ...Typography.caption, color: colors.primary, letterSpacing: 1.4, marginTop: 2 },
   fillMinHeight0: { flex: 1, minHeight: 0 }
 });

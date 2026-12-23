@@ -11,7 +11,7 @@ test('promoted rows are real routes, and they keep the registry gate', () => {
   const listed = sidebar.match(/const PROMOTED_PATHS = \[([\s\S]*?)\];/)[1];
   const paths = [...listed.matchAll(/'([^']+)'/g)].map(m => m[1]);
 
-  assert.ok(paths.length >= 3, 'the column promotes at least a few pages');
+  assert.ok(paths.length >= 2, 'the column promotes at least a couple of pages');
   for (const route of paths) {
     assert.match(routes, new RegExp(`path: '${route.replace(/[/]/g, '\\/')}'`), `${route} must exist in the registry`);
   }
