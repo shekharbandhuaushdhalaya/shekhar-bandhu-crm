@@ -1,15 +1,18 @@
 {
   "note": "p95 ceilings per scenario, measured on the machine described in docs/LOAD_TEST.md. A budget may be lowered whenever a measurement beats it; raising one needs raisedBecause filled in, because a ceiling that drifts upward records nothing. Checked by scripts/check-perf-budget.js, which is not wired into CI: a shared runner's timing is not the machine's timing.",
   "measuredOn": "2026-12-10, in-memory replica set of one, Node v24.22.3, 4 vCPU (AMD EPYC 9B14), 40 customers / 60 items / 400 invoices / 200 visits over 60 days, 5 requests a second, 2 connections, 25 seconds per scenario (125 samples); login measured separately as 20 requests at one a second in count mode",
+  "baselineRun": { "durationSeconds": 25, "connections": 2, "ratePerSecond": 5, "scenarios": 9 },
+  "baselineRunNote": "A report is judged only when it was run the way the ceilings were measured. A p95 cut from fifty samples is the third-worst of fifty; one cut from a hundred and twenty-five is the seventh-worst of a hundred and twenty-five, so a short run compares run length against the route. Modes are compared separately, for the same reason: a timed login measures the limiter.",
   "scenarios": {
-    "order-list": { "p95Ms": 5, "previousP95Ms": 5, "raisedBecause": "" },
-    "invoice-create": { "p95Ms": 12, "previousP95Ms": 12, "raisedBecause": "" },
-    "stock-list": { "p95Ms": 4, "previousP95Ms": 4, "raisedBecause": "" },
-    "trial-balance": { "p95Ms": 5, "previousP95Ms": 5, "raisedBecause": "" },
-    "mr-visit-log": { "p95Ms": 10, "previousP95Ms": 10, "raisedBecause": "" },
-    "dashboard": { "p95Ms": 6, "previousP95Ms": 6, "raisedBecause": "" },
-    "reports": { "p95Ms": 6, "previousP95Ms": 6, "raisedBecause": "" },
-    "consent-shadow-report": { "p95Ms": 4, "previousP95Ms": 4, "raisedBecause": "" },
-    "login": { "p95Ms": 120, "previousP95Ms": 120, "raisedBecause": "", "mode": "count" }
+    "order-list": { "p95Ms": 5, "previousP95Ms": 5, "raisedBecause": "", "samples": 125 },
+    "invoice-create": { "p95Ms": 12, "previousP95Ms": 12, "raisedBecause": "", "samples": 125 },
+    "stock-list": { "p95Ms": 4, "previousP95Ms": 4, "raisedBecause": "", "samples": 125 },
+    "trial-balance": { "p95Ms": 5, "previousP95Ms": 5, "raisedBecause": "", "samples": 125 },
+    "mr-visit-log": { "p95Ms": 10, "previousP95Ms": 10, "raisedBecause": "", "samples": 125 },
+    "dashboard": { "p95Ms": 8, "previousP95Ms": 6, "raisedBecause": "measured 5.96 to 6.94 over five runs on the same machine spec on 2026-12-23; a 6ms ceiling sat inside the route's own noise band and failed about half the time, which is how people learn to ignore ceilings. Eight still catches a scan.", "samples": 125 },
+    "reports": { "p95Ms": 6, "previousP95Ms": 6, "raisedBecause": "", "samples": 125 },
+    "consent-shadow-report": { "p95Ms": 4, "previousP95Ms": 4, "raisedBecause": "", "samples": 125 },
+    "login": { "p95Ms": 120, "previousP95Ms": 120, "raisedBecause": "", "mode": "count", "samples": 20 }
   }
 }
+

@@ -4,7 +4,7 @@ const { spawnSync } = require('node:child_process');
 
 const { DEFAULTS, assertLocalUri, parseArgs, parseMongoUri } = require('../scripts/seed-load');
 const { assertLocalBaseUrl, percentile, summarise, parseArgs: parseLoadtestArgs } = require('../scripts/loadtest');
-const { checkBudgetShape, compare } = require('../scripts/check-perf-budget');
+const { checkBudgetShape, comparability, compare } = require('../scripts/check-perf-budget');
 
 const SERVER_DIR = path.join(__dirname, '..');
 
@@ -210,5 +210,67 @@ describe('the budget only ever tightens', () => {
     const file = JSON.parse(fs.readFileSync(path.join(SERVER_DIR, 'perf-budget.json'), 'utf8'));
     expect(checkBudgetShape(file)).toEqual([]);
     expect(Object.keys(file.scenarios).length).toBeGreaterThan(0);
+    expect(file.baselineRun.durationSeconds).toBe(25);
+    for (const entry of Object.values(file.scenarios)) {
+      expect(Number.isInteger(entry.samples)).toBe(true);
+    }
+  });
+});
+
+describe('a report is judged only when it was run like the ceilings', () => {
+  const budget = {
+    baselineRun: { durationSeconds: 25, connections: 2, ratePerSecond: 5, scenarios: 1 },
+    scenarios: { 'order-list': { p95Ms: 5, samples: 125 } },
+  };
+  const report = (overrides) => ({
+    durationSeconds: 25,
+    scenarios: { 'order-list': { p95: 4, requests: 125 } },
+    ...overrides,
+  });
+
+  test('a run of the recorded duration over the recorded samples is judged', () => {
+    expect(comparability(budget, report())).toBeNull();
+    expect(compare(budget, report()).failures).toEqual([]);
+  });
+
+  test('a shorter run is not judged, and says both durations', () => {
+    const short = report({ durationSeconds: 10, scenarios: { 'order-list': { p95: 9, requests: 50 } } });
+    const why = comparability(budget, short);
+    expect(why).toMatch(/a 10s run/);
+    expect(why).toMatch(/over 25s/);
+    const result = compare(budget, short);
+    expect(result.failures).toEqual([]);
+    expect(result.rows.map((row) => row.verdict)).toEqual(['not judged']);
+    expect(result.notComparable).toBe(why);
+  });
+
+  test('a run that skipped scenarios is not judged', () => {
+    const full = { ...budget, baselineRun: { ...budget.baselineRun, scenarios: 9 } };
+    const partial = report({ scenarios: { 'order-list': { p95: 4, requests: 125 }, 'stock-list': { p95: 4, requests: 125 } } });
+    expect(comparability(full, partial)).toMatch(/2 of 9 scenarios/);
+    expect(compare(full, partial).failures).toEqual([]);
+  });
+
+  test('a scenario measured over fewer samples than its budget is not judged', () => {
+    const result = compare(budget, report({ scenarios: { 'order-list': { p95: 9, requests: 50 } } }));
+    expect(result.failures).toEqual([]);
+    expect(result.rows[0].verdict).toBe('measured over 50 samples, budget over 125');
+  });
+
+  test('a budget with no recorded run shape judges as it always did', () => {
+    const bare = { scenarios: { 'order-list': { p95Ms: 5 } } };
+    expect(comparability(bare, { durationSeconds: 3, scenarios: {} })).toBeNull();
+    expect(compare(bare, { scenarios: { 'order-list': { p95: 9 } } }).failures).toHaveLength(1);
+  });
+
+  test('a baseline that is not four positive numbers is a problem', () => {
+    const problems = checkBudgetShape({ baselineRun: { durationSeconds: 0, scenarios: 9 }, scenarios: {} });
+    expect(problems).toContain('baselineRun.durationSeconds must be a positive number');
+    expect(problems).toContain('baselineRun.connections must be a positive number');
+  });
+
+  test('samples that are not a positive whole number are a problem', () => {
+    const problems = checkBudgetShape({ scenarios: { 'order-list': { p95Ms: 5, samples: 0 } } });
+    expect(problems[0]).toMatch(/samples must be a positive whole number/);
   });
 });

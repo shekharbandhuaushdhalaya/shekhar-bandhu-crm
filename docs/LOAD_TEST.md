@@ -137,9 +137,59 @@ the same mode, because a timed run of `login` measures the limiter and would fai
 every time for a reason that is not the route's speed. `scripts/check-perf-budget.js --results <file>` compares
 a run against it and exits 1 on a breach.
 
+Each entry also records the `samples` its ceiling was cut from, and the file records the shape of
+the whole baseline run (`baselineRun`: 25 seconds, 2 connections, 5 a second, 9 scenarios). A
+report that does not match is **reported as not judged and does not fail**: exit 0, every row
+`"not judged"`, and a `notComparable` line saying why — a 10s run, or 2 of 9 scenarios. The output
+always carries `judged` and `notJudged` counts, so a run that judged nothing cannot read as a pass.
+
+Why the length is part of the number: a p95 is a position in a sorted list. With 125 samples it is
+the seventh-worst; with 50 it is the third-worst. A ten-second run therefore reports breaches that a
+longer run of the same route does not, and the ceiling gets blamed for the run's length. Measured on
+2026-12-23, same server, same seed, one run after the other:
+
+| Run | `stock-list` p95 | `mr-visit-log` p95 | Verdict |
+|---|---|---|---|
+| 10s, 50 samples | 4.74 | 23.42 | 6 breaches |
+| 25s, 125 samples | 3.57 | 8.85 | 2 breaches |
+
+The routes did not change between those rows. Two of the six breaches disappeared because the run
+got longer, which is the whole argument for refusing to judge a short one. `--only` runs are for
+exploring for the same reason: in a full run `invoice-create` measured 15.83 and 11.65; run alone it
+measured 11.35, 11.20 and 10.34. The sequence is part of the measurement.
+
 The rule: a budget may be lowered whenever a measurement beats it, and raised only with
 `raisedBecause` filled in. The checker enforces that — a `p95Ms` above `previousP95Ms` with an
 empty reason fails — because a ceiling that drifts upward records nothing.
+
+One ceiling was raised on 2026-12-23, and it is the only one: `dashboard` from 6ms to 8ms, with the
+reason in the file. Five measurements on the same machine spec bracketed it at 5.96 to 6.94
+(two in a full sequence, three alone), so a 6ms ceiling failed about half the time for a reason that
+is not a regression. Eight keeps one whole band of headroom and still catches a scan, which costs
+tens of milliseconds. Nothing else moved: the other eight ceilings held.
+
+### Rechecked on 2026-12-23
+
+The kit was run again on the machine in the table above (4 vCPU AMD EPYC 9B14, 15 GB, Node v24.22.3),
+same seed, same flags, two full 25-second runs:
+
+| Scenario | Budget | Run A | Run B |
+|---|---|---|---|
+| `order-list` | 5 | 4.00 | 4.26 |
+| `invoice-create` | 12 | 15.83 | 11.65 |
+| `stock-list` | 4 | 3.57 | 3.89 |
+| `trial-balance` | 5 | 4.72 | 3.88 |
+| `mr-visit-log` | 10 | 8.85 | 11.94 |
+| `dashboard` | 8 (was 6) | 6.15 | 6.11 |
+| `reports` | 6 | 5.55 | 5.45 |
+| `consent-shadow-report` | 4 | 3.42 | 3.47 |
+| `login` | 120 (count) | not judged | not judged |
+
+Across the two runs, `invoice-create` breached once and `mr-visit-log` once, and neither breach
+repeated: the isolated repeats put `invoice-create` at 10.34–11.35 and `mr-visit-log` at 8.50–8.72.
+A ceiling that one run misses and the next meets is measuring the sequence, not the route, and
+raising one on that evidence would record nothing. So those two stayed where they were, and what
+changed was the checker, not the number.
 
 It is deliberately not a CI gate. A shared runner's timing is not the machine's timing, and a
 budget that fails on a busy build machine is a budget people learn to ignore.
