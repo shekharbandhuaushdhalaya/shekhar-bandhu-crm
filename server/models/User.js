@@ -26,6 +26,12 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  // Per-user display choices. The simple home is off until the owner turns it on for
+  // one person, and the language is the reader's, not the firm's.
+  preferences: {
+    simpleHome: { type: Boolean, default: false },
+    uiLanguage: { type: String, enum: ['en', 'hi'], default: 'en' },
+  },
   lastActive: {
     type: Date,
     default: null,

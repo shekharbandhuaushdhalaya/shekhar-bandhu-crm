@@ -399,6 +399,78 @@ router.get('/me', authenticateToken, async (req, res) => {
   }
 });
 
+// The two display choices a person owns. Anything else in the body is refused rather
+// than ignored: a field a caller believes it saved but that nothing reads is worse
+// than a 400.
+const preferencesSchema = z.object({
+  simpleHome: z.boolean().optional(),
+  uiLanguage: z.enum(['en', 'hi']).optional(),
+  userId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'userId must be a user id').optional(),
+  reason: z.string().max(500).optional(),
+}).strict().refine(
+  value => value.simpleHome !== undefined || value.uiLanguage !== undefined,
+  { message: 'No preference to change' },
+);
+
+function preferencesOf(user) {
+  return {
+    simpleHome: Boolean(user?.preferences?.simpleHome),
+    uiLanguage: user?.preferences?.uiLanguage === 'hi' ? 'hi' : 'en',
+  };
+}
+
+// GET /api/auth/me/preferences — the caller's simple home and language
+router.get('/me/preferences', authenticateToken, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select('preferences').lean();
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json(preferencesOf(user));
+  } catch (err) {
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
+  }
+});
+
+// PATCH /api/auth/me/preferences — simpleHome and uiLanguage, one user at a time.
+// The owner turns the simple home on for a person by naming that user; the caller may
+// always change their own, and changing somebody else's needs user:edit.
+router.patch('/me/preferences', authenticateToken, validate(preferencesSchema), idempotency, async (req, res) => {
+  try {
+    const { simpleHome, uiLanguage, userId, reason } = req.body;
+    const selfId = String(req.user.id);
+    const targetId = userId && String(userId) !== selfId ? String(userId) : selfId;
+    if (targetId !== selfId) {
+      const { getRolePermissions } = require('../../middleware/authorize');
+      const { hasPermission } = require('../../utils/permissions');
+      const role = req.user.firmRole || req.user.role;
+      const granted = await getRolePermissions(role, req.user.firmId);
+      if (!granted.includes('*') && !hasPermission(granted, 'user:edit')) {
+        return res.status(403).json({ error: 'Changing another user\'s preferences requires user:edit', code: 'FORBIDDEN' });
+      }
+    }
+
+    const update = {};
+    if (simpleHome !== undefined) update['preferences.simpleHome'] = simpleHome;
+    if (uiLanguage !== undefined) update['preferences.uiLanguage'] = uiLanguage;
+
+    const user = await User.findByIdAndUpdate(targetId, { $set: update }, { returnDocument: 'after' })
+      .select('name email preferences');
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    invalidateAuthCache(targetId);
+
+    // Audit before answering, so a receipt and its record cannot disagree.
+    const { logAction } = require('../../utils/auditLogger');
+    await logAction({
+      action: 'USER_PREFERENCES_UPDATED',
+      description: `Preferences for ${user.name || user.email} set to ${JSON.stringify(update)}${reason ? `: ${reason}` : ''}`,
+      req
+    });
+
+    res.json({ ...preferencesOf(user), userId: targetId });
+  } catch (err) {
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
+  }
+});
+
 // GET /api/auth/users — List all users (requires user:view)
 router.get('/users', authenticateToken, authorize('user:view'), async (req, res) => {
   try {

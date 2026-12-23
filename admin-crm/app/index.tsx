@@ -27,6 +27,8 @@ const FullManufacturingAnalyticsTab = lazy(() => import('../features/dashboard/F
 const DashboardMarketingAnalyticsTab = lazy(() => import('../features/dashboard/DashboardMarketingAnalyticsTab'));
 import { createStyles } from '../features/dashboard/dashboardStyles';
 import * as appEvents from '../utils/appEvents';
+import { useSimpleHome } from '../hooks/useSimpleHome';
+const SimpleHomeScreen = lazy(() => import('../screens/SimpleHomeScreen').then((m) => ({ default: m.SimpleHomeScreen })));
 
 function getItemTotalPieces(item: Pick<InvoiceItem, 'qty' | 'boxes' | 'packing'>): number {
   const qty = item.qty || 0;
@@ -35,7 +37,7 @@ function getItemTotalPieces(item: Pick<InvoiceItem, 'qty' | 'boxes' | 'packing'>
   return qty === boxes * packing ? qty : qty * packing;
 }
 
-export default function DashboardScreen() {
+function WorkspaceDashboard() {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
   const chartWidth = isDesktop ? (Math.min(winWidth, 1440) - 240 - 64) * 0.5 - 20 : winWidth - 64;
@@ -411,5 +413,36 @@ export default function DashboardScreen() {
         )}
       </WorkspaceTransition></ScrollView>
     </View>
+  );
+}
+
+/**
+ * The home is one of two surfaces. A person whose simple home is on gets the large
+ * buttons; everybody else, and anybody who asks for the full workspace, gets the
+ * dashboard exactly as it was. The choice is read once per visit, not per render.
+ */
+export default function HomeScreen() {
+  const { mode, language, saving, save } = useSimpleHome();
+  const [showWorkspace, setShowWorkspace] = useState(false);
+
+  const useWorkspace = useCallback(() => {
+    setShowWorkspace(true);
+    save({ simpleHome: false }).catch(() => { /* the workspace is already on screen */ });
+  }, [save]);
+
+  const changeLanguage = useCallback((next: 'en' | 'hi') => {
+    save({ uiLanguage: next }).catch(() => { /* the label keeps its current language */ });
+  }, [save]);
+
+  if (mode === 'workspace' || showWorkspace) return <WorkspaceDashboard />;
+  return (
+    <Suspense fallback={<WorkspaceLoading title="Loading home…" message="Preparing the buttons for this role." />}>
+      <SimpleHomeScreen
+        language={language}
+        saving={saving}
+        onChangeLanguage={changeLanguage}
+        onUseWorkspace={useWorkspace}
+      />
+    </Suspense>
   );
 }
