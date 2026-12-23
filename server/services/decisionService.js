@@ -306,7 +306,9 @@ async function cancel({ decisionId, actor = {}, reason = '' }) {
   return updated;
 }
 
-async function listForUser({ user, status = 'pending', type = null, limit = 100 }) {
+// The inbox filter, shared by the page read and its count so the total can never describe
+// a different set of rows than the page does.
+function inboxFilter({ user, status = 'pending', type = null }) {
   const resolvedStatus = status == null ? 'pending' : String(status);
   const query = { status: resolvedStatus };
   if (type) query.type = String(type);
@@ -320,7 +322,19 @@ async function listForUser({ user, status = 'pending', type = null, limit = 100 
       { 'steps.userId': user ? user.id : null },
     ];
   }
-  return Decision.find(query).sort({ dueAt: 1, createdAt: 1 }).limit(limit).lean();
+  return query;
+}
+
+async function listForUser({ user, status = 'pending', type = null, limit = 100, skip = 0 }) {
+  return Decision.find(inboxFilter({ user, status, type }))
+    .sort({ dueAt: 1, createdAt: 1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+}
+
+async function countForUser({ user, status = 'pending', type = null }) {
+  return Decision.countDocuments(inboxFilter({ user, status, type }));
 }
 
 /**
@@ -401,6 +415,7 @@ module.exports = {
   expireExhausted,
   cancel,
   listForUser,
+  countForUser,
   autoApprovedSummary,
   DEFAULT_BAND,
 };

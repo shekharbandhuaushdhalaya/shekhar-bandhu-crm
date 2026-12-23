@@ -71,3 +71,13 @@ export function toPage<T>(value: ListEnvelope<T> | null | undefined, page = 1, l
 
   return { data: rows, total, page: resolvedPage, limit: resolvedLimit, totalPages };
 }
+
+/**
+ * Merge a fetched page onto the rows already on screen. A first page replaces, because the
+ * underlying record set may have changed; a later page appends, so a list that is being
+ * read top to bottom does not reshuffle while the reader is in it.
+ */
+export function mergePage<T>(current: T[] | null, page: number, rowsForPage: T[]): T[] {
+  if (page <= 1 || !current) return rowsForPage;
+  return [...current, ...rowsForPage];
+}

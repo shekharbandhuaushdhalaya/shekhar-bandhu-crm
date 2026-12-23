@@ -1,5 +1,6 @@
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey } from '../core';
+import { toPage, toRows, type NormalizedPage } from '../../listEnvelope';
 
 export type DecisionPolicyBand = {
   minAmount: number;
@@ -80,9 +81,22 @@ export type DecisionRow = {
   evidence: Record<string, unknown>;
 };
 
-export async function listDecisions(this: ApiClient, status: string, limit = 100): Promise<DecisionRow[]> {
-  const params = new URLSearchParams({ status, limit: String(limit) });
-  return (await this.request(`${API_BASE}/decisions?${params.toString()}`)).json();
+export type DecisionPage = NormalizedPage<DecisionRow>;
+
+// Without a page the endpoint answers a bare array, which is what the small callers want.
+// A caller that pages gets the envelope, including `total`, so it can tell the reader how
+// many requests are waiting rather than showing a hundred and stopping.
+export async function listDecisions(
+  this: ApiClient,
+  status: string,
+  pagination?: { page: number; limit: number },
+): Promise<DecisionRow[] | DecisionPage> {
+  const params = new URLSearchParams({ status });
+  params.set('limit', String(pagination ? pagination.limit : 100));
+  if (pagination) params.set('page', String(pagination.page));
+  const payload = await (await this.request(`${API_BASE}/decisions?${params.toString()}`)).json();
+  if (!pagination) return toRows<DecisionRow>(payload);
+  return toPage<DecisionRow>(payload, pagination.page, pagination.limit);
 }
 
 export async function listDisposals(this: ApiClient, status: string, limit = 50): Promise<StockDisposalDecision[]> {
@@ -140,7 +154,7 @@ declare module '../client' {
     getDecisionPolicies(subjectType?: string): Promise<DecisionPolicy[]>;
     getAutoApprovedSummary(days?: number): Promise<AutoApprovedSummary>;
     listDisposals(status: string, limit?: number): Promise<StockDisposalDecision[]>;
-    listDecisions(status: string, limit?: number): Promise<DecisionRow[]>;
+    listDecisions(status: string, pagination?: { page: number; limit: number }): Promise<DecisionRow[] | DecisionPage>;
     decideDecision(id: string, outcome: 'approve' | 'reject', comment: string): Promise<unknown>;
     executeDisposal(id: string, body: { qtyBoxes?: number; reason?: string; witnessName?: string }): Promise<unknown>;
     cancelDecision(id: string, reason: string): Promise<unknown>;
