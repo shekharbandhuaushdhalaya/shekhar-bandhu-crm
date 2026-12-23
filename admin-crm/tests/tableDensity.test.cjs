@@ -24,8 +24,11 @@ test('compact rows shrink vertical padding, not the 44-point minimum row height'
   assert.match(table, /minHeight: 44/);
 });
 
-test('the sidebar exposes the density switch next to the theme switch', () => {
+test('the sidebar carries the theme switch and log out, and nothing else', () => {
   const sidebar = read('components/Sidebar.tsx');
-  assert.match(sidebar, /onPress=\{toggleDensity\}/);
-  assert.match(sidebar, /accessibilityLabel=\{density === 'compact' \? 'Switch to comfortable rows' : 'Switch to compact rows'\}/);
+  assert.match(sidebar, /onPress=\{toggleTheme\}/);
+  assert.match(sidebar, /accessibilityLabel="Log out"/);
+  // The rail no longer carries a row-density switch; the stored preference still
+  // drives DataTable and DetailTable, so the setting is read, just not offered here.
+  assert.doesNotMatch(sidebar, /toggleDensity/);
 });
