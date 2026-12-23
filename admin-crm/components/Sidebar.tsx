@@ -210,6 +210,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       borderBottomRightRadius: Radius.pill,
       backgroundColor: colors.primary,
     },
+    settingsSpacer: { flex: 1, minHeight: Spacing.sm },
     divider: {
       height: 1,
       marginVertical: Spacing.sm,
@@ -360,6 +361,9 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
 
         {settingsEntry ? (
           <>
+            {/* Settings sits at the foot of the column, so whatever the list does not
+                use collects above the rule and the block keeps its distance. */}
+            <View style={styles.settingsSpacer} />
             <View style={styles.divider} />
             <NavRow
               item={settingsEntry.item}
