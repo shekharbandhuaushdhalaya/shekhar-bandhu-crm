@@ -8,9 +8,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
 import { useToast } from '../utils/ToastContext';
 import { api } from '../utils/api';
-import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha, Medium, Semibold } from '../constants/theme';
+import { Spacing, Radius, ControlHeight, Shadows, LightColors, Typography, Medium, Semibold } from '../constants/theme';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { WorkspaceButton } from '../components/WorkspaceButton';
 import { messageOf } from '../utils/errorMessage';
 
 // Ayurvedic Heritage Themes for the Left Pane
@@ -53,6 +52,36 @@ const HERITAGE_THEMES: HeritageTheme[] = [
   }
 ];
 
+function SubmitAction({ label, icon, onPress, disabled, loading }: {
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  onPress: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+}) {
+  const { colors } = useTheme();
+  const styles = useStyles(createStyles);
+  const inert = disabled || loading;
+  return (
+    <TouchableOpacity
+      style={[styles.submitRow, inert && styles.submitInert]}
+      onPress={onPress}
+      disabled={inert}
+      activeOpacity={0.85}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!inert, busy: !!loading }}
+    >
+      <Text style={styles.submitLabel}>{label}</Text>
+      <View style={styles.submitCircle}>
+        {loading
+          ? <ActivityIndicator color={colors.onPrimary} size="small" />
+          : <Ionicons name={icon} size={16} color={colors.onPrimary} />}
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 export default function LoginScreen() {
   const { login, completeMfaLogin } = useAuth();
   const { showToast } = useToast();
@@ -64,6 +93,7 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [greeting] = useState(() => {
@@ -155,14 +185,25 @@ export default function LoginScreen() {
   };
 
   const isDesktop = width >= 768;
+  const stepEyebrow = mfaStep ? 'TWO-STEP VERIFICATION'
+    : recoveryStep === 'login' ? 'SECURE SIGN-IN'
+    : 'PASSWORD RESET';
+  const stepHeading = mfaStep ? 'Two-factor authentication'
+    : recoveryStep === 'request' ? 'Reset your password'
+    : recoveryStep === 'reset' ? 'Enter reset code'
+    : greeting;
+  const stepLead = mfaStep ? 'Open Google Authenticator and enter the 6-digit code for your account.'
+    : recoveryStep === 'request' ? 'We will email a one-time code if this account exists.'
+    : recoveryStep === 'reset' ? 'Enter the 6-digit code sent to your email and choose a new password.'
+    : 'Sign in to pick up where you left off.';
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
       {Platform.OS === 'web' && (
         <style dangerouslySetInnerHTML={{__html: `
           input:-webkit-autofill,
-          input:-webkit-autofill:hover, 
-          input:-webkit-autofill:focus, 
+          input:-webkit-autofill:hover,
+          input:-webkit-autofill:focus,
           input:-webkit-autofill:active {
             -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
             -webkit-text-fill-color: ${colors.text.primary} !important;
@@ -208,12 +249,12 @@ export default function LoginScreen() {
         {/* Right Side: Login Form Panel */}
         <View style={styles.formPanel}>
           <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-            
+
             {/* Header for Mobile (Hidden on Desktop) */}
             {!isDesktop && (
               <View style={styles.mobileHeader}>
-                <Image 
-                  source={require('../assets/logo.png')} 
+                <Image
+                  source={require('../assets/logo.png')}
                   style={styles.heroLogo}
                   resizeMode="contain"
                 />
@@ -223,8 +264,9 @@ export default function LoginScreen() {
             )}
 
             <View style={styles.card}>
-              <Text style={styles.greetingText}>{greeting}</Text>
-              <Text style={styles.welcomeSub}>Please sign in to access your workspace</Text>
+              <Text style={styles.eyebrow}>{stepEyebrow}</Text>
+              <Text style={styles.heading}>{stepHeading}</Text>
+              <Text style={styles.lead}>{stepLead}</Text>
 
               {error && (
                 <View style={styles.errorAlert}>
@@ -238,16 +280,17 @@ export default function LoginScreen() {
 
               {!mfaStep && recoveryStep === 'login' ? (
                 <>
-                  {/* Email Field */}
                   <FormField label="Email address" style={styles.formGroup}>
-                    <View style={[styles.inputContainer, error ? styles.inputError : null]}>
-                      <Ionicons name="mail-outline" size={18} color={colors.primary} style={styles.inputIcon} />
+                    <View style={[styles.inputContainer, error ? styles.inputError : null, focusedField === 'email' && styles.inputFocused]}>
+                      <Ionicons name="mail-outline" size={16} color={colors.text.muted} style={styles.inputIcon} />
                       <TextInput accessibilityLabel="Email Address"
                         style={styles.input}
-                        placeholder="Enter your email address"
+                        placeholder="you@shekharbandhu.in"
                         placeholderTextColor={colors.text.muted}
                         value={email}
                         onChangeText={setEmail}
+                        onFocus={() => setFocusedField('email')}
+                        onBlur={() => setFocusedField(null)}
                         keyboardType="email-address"
                         autoCapitalize="none"
                         autoCorrect={false}
@@ -257,10 +300,9 @@ export default function LoginScreen() {
                     </View>
                   </FormField>
 
-                  {/* Password Field */}
                   <FormField label="Password" style={styles.formGroup}>
-                    <View style={[styles.inputContainer, error ? styles.inputError : null]}>
-                      <Ionicons name="lock-closed-outline" size={18} color={colors.primary} style={styles.inputIcon} />
+                    <View style={[styles.inputContainer, error ? styles.inputError : null, focusedField === 'password' && styles.inputFocused]}>
+                      <Ionicons name="lock-closed-outline" size={16} color={colors.text.muted} style={styles.inputIcon} />
                       <TextInput accessibilityLabel="Password"
                         ref={passwordRef}
                         style={styles.input}
@@ -268,6 +310,8 @@ export default function LoginScreen() {
                         placeholderTextColor={colors.text.muted}
                         value={password}
                         onChangeText={setPassword}
+                        onFocus={() => setFocusedField('password')}
+                        onBlur={() => setFocusedField(null)}
                         secureTextEntry={!showPassword}
                         autoCapitalize="none"
                         autoCorrect={false}
@@ -275,42 +319,28 @@ export default function LoginScreen() {
                         onSubmitEditing={() => handleLogin()}
                       />
                       <TouchableOpacity onPress={() => setShowPassword(!showPassword)} accessibilityRole="button" accessibilityLabel={showPassword ? 'Hide password' : 'Show password'} style={styles.passwordToggle}>
-                        <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={18} color={colors.text.muted} />
+                        <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={16} color={colors.text.muted} />
                       </TouchableOpacity>
                     </View>
                   </FormField>
 
-                  {/* Submit Action */}
-                  <TouchableOpacity style={styles.loginBtn} onPress={() => handleLogin()} disabled={loading} activeOpacity={0.9}>
-                    {loading ? (
-                      <ActivityIndicator color={colors.onPrimary} size="small" />
-                    ) : (
-                      <>
-                        <Text style={styles.loginBtnText}>Sign in</Text>
-                        <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} style={styles.marginLeftTight} />
-                      </>
-                    )}
+                  <TouchableOpacity onPress={() => { setRecoveryStep('request'); setRecoveryNotice(null); setError(null); }} style={styles.forgotRow} accessibilityRole="button" accessibilityLabel="Forgot password?">
+                    <Text style={styles.forgotLink}>Forgot password?</Text>
                   </TouchableOpacity>
-                  <WorkspaceButton label="Forgot password?" onPress={() => { setRecoveryStep('request'); setRecoveryNotice(null); setError(null); }} variant="secondary" />
+
+                  <SubmitAction label="Sign in" icon="arrow-forward" onPress={handleLogin} loading={loading} />
+                  <View style={styles.securityNote}>
+                    <Ionicons name="shield-checkmark-outline" size={14} color={colors.text.muted} />
+                    <Text style={styles.securityNoteText}>A two-factor code is requested on every new device.</Text>
+                  </View>
                 </>
               ) : mfaStep ? (
                 <>
-                  {/* MFA Step 2 — TOTP entry */}
-                  <View style={styles.mfaPanel}>
-                    <View style={styles.brandBadge}>
-                      <Ionicons name="shield-checkmark-outline" size={30} color={colors.primary} />
-                    </View>
-                    <Text style={styles.mfaTitle}>Two-Factor authentication</Text>
-                    <Text style={styles.bodyColorSecondaryTextAlignCenter}>
-                      Open Google Authenticator and enter the 6-digit code for your account.
-                    </Text>
-                  </View>
-
                   <FormField label="Authenticator code" style={styles.formGroup}>
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
-                      <Ionicons name="keypad-outline" size={18} color={colors.primary} style={styles.inputIcon} />
+                      <Ionicons name="keypad-outline" size={16} color={colors.text.muted} style={styles.inputIcon} />
                       <TextInput accessibilityLabel="Authenticator Code"
-                        style={[styles.input, { ...Typography.h2, ...Semibold }]}
+                        style={[styles.input, styles.codeInput]}
                         placeholder="000000"
                         placeholderTextColor={colors.text.muted}
                         value={totpCode}
@@ -326,44 +356,41 @@ export default function LoginScreen() {
                     </View>
                   </FormField>
 
-                  <TouchableOpacity style={styles.loginBtn} onPress={handleMfaVerify} disabled={loading || totpCode.length !== 6} activeOpacity={0.9}>
-                    {loading ? (
-                      <ActivityIndicator color={colors.onPrimary} size="small" />
-                    ) : (
-                      <>
-                        <Text style={styles.loginBtnText}>Verify & sign in</Text>
-                        <Ionicons name="shield-checkmark" size={16} color={colors.onPrimary} style={styles.marginLeftTight} />
-                      </>
-                    )}
+                  <SubmitAction label="Verify and sign in" icon="shield-checkmark" onPress={handleMfaVerify} disabled={totpCode.length !== 6} loading={loading} />
+                  <TouchableOpacity onPress={() => { setMfaStep(false); setTotpCode(''); setError(null); }} style={styles.backRow} accessibilityRole="button" accessibilityLabel="Back to sign in">
+                    <Text style={styles.backLink}>← Back to sign in</Text>
                   </TouchableOpacity>
-
-                  <WorkspaceButton label="← Back to login" onPress={() => { setMfaStep(false); setTotpCode(''); setError(null); }} variant="secondary" />
                 </>
               ) : (
-                <View>
-                  <Text style={styles.greetingText}>{recoveryStep === 'request' ? 'Reset your password' : 'Enter reset code'}</Text>
-                  <Text style={styles.welcomeSub}>{recoveryStep === 'request' ? 'We will email a one-time code if this account exists.' : 'Enter the 6-digit code sent to your email and choose a new password.'}</Text>
+                <>
                   <FormField label="Email address" style={styles.formGroup}>
-                    <TextInput accessibilityLabel="Email Address" style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="Enter your email address" />
+                    <View style={styles.inputContainer}>
+                      <Ionicons name="mail-outline" size={16} color={colors.text.muted} style={styles.inputIcon} />
+                      <TextInput accessibilityLabel="Email Address" style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="you@shekharbandhu.in" placeholderTextColor={colors.text.muted} />
+                    </View>
                   </FormField>
                   {recoveryNotice ? <Text style={styles.recoveryNoticeText}>{recoveryNotice}</Text> : null}
                   {recoveryStep === 'request' ? (
-                    <WorkspaceButton label="Send reset code" onPress={handleRequestPasswordReset} variant="primary" disabled={loading} />
+                    <SubmitAction label="Send reset code" icon="mail-outline" onPress={handleRequestPasswordReset} loading={loading} />
                   ) : (
                     <>
                       <FormField label="6-digit reset code" style={styles.formGroup}>
-                        <TextInput accessibilityLabel="6-digit reset code" style={styles.input} value={resetCode} onChangeText={v => setResetCode(v.replace(/[^0-9]/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6} placeholder="000000" />
+                        <View style={styles.inputContainer}>
+                          <TextInput accessibilityLabel="6-digit reset code" style={[styles.input, styles.codeInput]} value={resetCode} onChangeText={v => setResetCode(v.replace(/[^0-9]/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6} placeholder="000000" placeholderTextColor={colors.text.muted} />
+                        </View>
                       </FormField>
                       <FormField label="New password" style={styles.formGroup}>
-                        <TextInput accessibilityLabel="New password" style={styles.input} value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="At least 12 characters" />
+                        <View style={styles.inputContainer}>
+                          <TextInput accessibilityLabel="New password" style={styles.input} value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="At least 12 characters" placeholderTextColor={colors.text.muted} />
+                        </View>
                       </FormField>
-                      <WorkspaceButton label="Reset password" onPress={handleResetPassword} variant="primary" disabled={loading || resetCode.length !== 6 || newPassword.length < 12} />
+                      <SubmitAction label="Reset password" icon="arrow-forward" onPress={handleResetPassword} disabled={resetCode.length !== 6 || newPassword.length < 12} loading={loading} />
                     </>
                   )}
-                  <TouchableOpacity onPress={() => { setRecoveryStep('login'); setRecoveryNotice(null); setError(null); }} style={styles.recoveryBackButton}>
-                    <Text style={styles.bodyColorSecondaryFontWeight600}>← Back to Login</Text>
+                  <TouchableOpacity onPress={() => { setRecoveryStep('login'); setRecoveryNotice(null); setError(null); }} style={styles.backRow} accessibilityRole="button" accessibilityLabel="Back to sign in">
+                    <Text style={styles.backLink}>← Back to sign in</Text>
                   </TouchableOpacity>
-                </View>
+                </>
               )}
 
               {!mfaStep ? (
@@ -437,9 +464,28 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
  artDescription: { ...Typography.body, fontFamily: 'NotoSansDevanagari_400', color: colors.onBrand, opacity: 0.9 },
   artFooter: { ...Typography.caption, color: colors.onBrand, opacity: 0.7, ...Medium },
+  logoBadge: {
+    width: 140,
+    height: 140,
+    borderRadius: Radius.pill,
+    backgroundColor: colors.bg.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.xxl,
+    ...Shadows.card,
+    borderWidth: 3,
+    borderColor: 'rgba(255, 255, 255, 0.4)',
+  },
+  width100Height75: { width: 100, height: 75 },
+  logoRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
+  warningTagline: { ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', ...Semibold, color: colors.onBrand, opacity: 0.92, fontStyle: 'italic', marginBottom: Spacing.md },
+  mrSm: { marginRight: Spacing.sm },
+
+  // The form side is one column on the canvas: no card box, no border, no shadow.
+  // Hierarchy comes from the step label, the heading and one filled control.
   formPanel: {
     flex: 1,
-    backgroundColor: colors.bg.primary,
+    backgroundColor: colors.bg.secondary,
     justifyContent: 'center',
   },
   scrollContent: {
@@ -459,62 +505,68 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mobileTitle: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   mobileSubtitle: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
   card: {
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.xxxl,
-    paddingVertical: Spacing.xxl,
     width: '100%',
     maxWidth: 400,
     alignSelf: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
   },
-  greetingText: { ...Typography.h1, ...Semibold, color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.xs },
-  welcomeSub: { ...Typography.body, color: colors.text.secondary, textAlign: 'center', marginBottom: Spacing.xl },
+  eyebrow: { ...Typography.caption, ...Semibold, color: colors.primary, letterSpacing: 1.4, marginBottom: Spacing.md },
+  heading: { ...Typography.metric, color: colors.text.primary, marginBottom: Spacing.sm },
+  lead: { ...Typography.body, color: colors.text.secondary, marginBottom: Spacing.xxl },
   formGroup: {
-    marginBottom: Spacing.xxl,
+    marginBottom: Spacing.xl,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
+    borderBottomWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: Spacing.lg,
-    height: 46,
+    height: ControlHeight.input,
   },
-  inputError: {
-    borderColor: colors.danger,
-    backgroundColor: colors.dangerLight,
-  },
+  inputFocused: { borderColor: colors.primary },
+  inputError: { borderColor: colors.danger },
   inputIcon: {
-    marginRight: Spacing.md,
+    marginRight: Spacing.sm,
   },
   // borderWidth:0 + transparent bg opts this out of AppTextInput's own border/fill,
-  // which would otherwise draw a second border inside the bordered `inputContainer`.
+  // which would otherwise draw a second border inside the underlined row.
   input: { ...Typography.body, flex: 1, color: colors.text.primary, height: '100%', borderWidth: 0, backgroundColor: 'transparent' },
+  codeInput: { ...Typography.h2, ...Semibold, letterSpacing: 2 },
   passwordToggle: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: ControlHeight.input,
+    minHeight: ControlHeight.input,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  loginBtn: {
+  submitRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: Spacing.xs,
+    paddingTop: Spacing.lg,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  submitInert: { opacity: 0.5 },
+  submitLabel: { ...Typography.h2, color: colors.primary },
+  submitCircle: {
+    width: ControlHeight.buttonSm,
+    height: ControlHeight.buttonSm,
+    borderRadius: Radius.pill,
     backgroundColor: colors.primary,
-    borderRadius: Radius.md,
-    height: 46,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: Spacing.sm,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    ...Shadows.card
   },
-  loginBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
+  securityNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    marginTop: Spacing.xl,
+  },
+  securityNoteText: { ...Typography.caption, color: colors.text.muted, flex: 1 },
+  backRow: { marginTop: Spacing.lg },
+  backLink: { ...Typography.body, color: colors.text.secondary },
+  forgotRow: { alignItems: 'flex-end', marginTop: Spacing.sm },
+  forgotLink: { ...Typography.body, ...Semibold, color: colors.primary },
   errorAlert: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -523,32 +575,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderRadius: Radius.md,
     padding: Spacing.lg,
-    marginBottom: Spacing.xxl,
+    marginBottom: Spacing.xl,
   },
   errorText: { ...Typography.body, color: colors.danger, ...Semibold, flex: 1 },
-  logoBadge: {
-                  width: 140,
-                  height: 140,
-                  borderRadius: Radius.pill,
-                  backgroundColor: colors.bg.card,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: Spacing.xxl,
-                  ...Shadows.card, 
-                  borderWidth: 3,
-                  borderColor: 'rgba(255, 255, 255, 0.4)'
-                },
-  width100Height75: { width: 100, height: 75 },
-  logoRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
-  warningTagline: { ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', ...Semibold, color: colors.onBrand, opacity: 0.92, fontStyle: 'italic', marginBottom: Spacing.md },
-  mrSm: { marginRight: Spacing.sm },
-  recoveryNoticeText: { ...Typography.body, color: colors.success, marginBottom: Spacing.md, textAlign: 'center' },
-  marginLeftTight: { marginLeft: Spacing.sm },
-  mfaPanel: { alignItems: 'center', marginBottom: Spacing.xl },
-  brandBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), width: 60, height: 60, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
-  mfaTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
-  bodyColorSecondaryTextAlignCenter: { ...Typography.body, color: colors.text.secondary, textAlign: 'center' },
-  bodyColorSecondaryFontWeight600: { ...Typography.body, color: colors.text.secondary, ...Semibold },
-  recoveryBackButton: { marginTop: Spacing.lg, alignItems: 'center' },
-  loginFootnote: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.lg }
+  recoveryNoticeText: { ...Typography.body, color: colors.success, marginBottom: Spacing.md },
+  loginFootnote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xl },
 });
