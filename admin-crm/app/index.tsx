@@ -28,7 +28,7 @@ const DashboardMarketingAnalyticsTab = lazy(() => import('../features/dashboard/
 import { createStyles } from '../features/dashboard/dashboardStyles';
 import * as appEvents from '../utils/appEvents';
 import { useSimpleHome } from '../hooks/useSimpleHome';
-import { SimpleHomeScreen } from '../screens/SimpleHomeScreen';
+const SimpleHomeScreen = lazy(() => import('../screens/SimpleHomeScreen').then((m) => ({ default: m.SimpleHomeScreen })));
 
 function getItemTotalPieces(item: Pick<InvoiceItem, 'qty' | 'boxes' | 'packing'>): number {
   const qty = item.qty || 0;
@@ -436,11 +436,13 @@ export default function HomeScreen() {
 
   if (mode === 'workspace' || showWorkspace) return <WorkspaceDashboard />;
   return (
-    <SimpleHomeScreen
-      language={language}
-      saving={saving}
-      onChangeLanguage={changeLanguage}
-      onUseWorkspace={useWorkspace}
-    />
+    <Suspense fallback={<WorkspaceLoading title="Loading home…" message="Preparing the buttons for this role." />}>
+      <SimpleHomeScreen
+        language={language}
+        saving={saving}
+        onChangeLanguage={changeLanguage}
+        onUseWorkspace={useWorkspace}
+      />
+    </Suspense>
   );
 }
