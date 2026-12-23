@@ -3684,3 +3684,68 @@ counted rather than converted.
 
 - `tsc` clean · ESLint clean · conformance 0 new (61 rules; `hand-row-divider` 13 baselined, `dead-style-key`
   0 after the seven keys went) · client suite 423/423.
+
+## W68 — one row of pills, and the audit that says what is left
+
+The sidebar used to answer two questions. Each workspace row opened a landing page, and the pages
+inside that workspace were a caret menu on the page title, so a reader had to open a page to learn
+what else existed. W68 gives that second question a surface of its own: one row of pills under the
+header, mounted once in the shell, filtered by the same registry, the same profile rules and the same
+permissions as the sidebar.
+
+### Delivered
+
+| Where | Change |
+|---|---|
+| `utils/workspaceRoutePills.ts` | New pure resolver: pathname to the pills of its workspace, with the active page deepest-match first and the active page never hidden behind "More". Tested without rendering. |
+| `components/WorkspaceSwitcher.tsx` | Renders that row. Folds its tail into "More" below 520 px, because a phone fits four pills before the row becomes a swipe hunt. |
+| `components/WorkspacePrimitives.tsx` | `WorkspaceTabs` gained `variant: 'underline' \| 'pill'` and a `trailing` slot. The switcher passes its destinations to it; the page's own sections keep the underline. |
+| `components/Sidebar.tsx` | One flat row per workspace at 44 px with 4 px gaps; Settings below a rule; the three quick actions at the foot. |
+| `features/shell/TopHeader.tsx` | The title is a label again — no caret, no menu. |
+
+The first cut of the row was a second implementation of a horizontal tab strip: its own
+`ScrollView`, its own paddings, its own idea of "selected". W68 folded it into the existing
+`WorkspaceTabs`, which already measured its tabs, animated the indicator, exposed
+`role="tablist"` and scrolled with arrows. Two rows with two selection styles on one screen is
+the drift this document exists to catch, so the second copy is gone and a test now fails if a
+`<ScrollView>` or a `pillRow` style reappears in the switcher.
+
+### Measured, and still open
+
+| Signal | Count | Reproduce |
+| --- | --- | --- |
+| Screens above the 1,200-line gate | 0 (largest 583) | `node scripts/ui-conformance.cjs` |
+| Conformance deviations (non-baselined) | 0, 61 rules | same |
+| `any` occurrences | 0 | `node scripts/any-baseline.cjs` |
+| `ScrollView` files / `InfiniteScrollList` / `DataTable` / `TableSkeleton` | 82 / 4 / 23 / 9 | `grep -rl "<ScrollView"` and friends |
+| Baselined `hand-row-divider` | 13 | `node scripts/ui-conformance.cjs` |
+| Style keys named by concatenated tokens | 90 | `grep -rhoE "^ {4}[a-z][a-zA-Z0-9]*(Row|Card|Text|Col)[a-zA-Z0-9]*: \{"` |
+| Server `.find(` against `.limit(` | 551 / 229 | `grep -rc "\.find(" server/routes server/services` |
+| `sendInternalError` / raw `res.status(500)` | 529 / 1 | the one raw 500 is the Meta popup page, correct by design |
+
+Three of these are not code debt but gaps in the way work is handed out:
+
+- **Batch E is the only open UI batch.** 82 screens still render every row of an unbounded list
+  inside a `ScrollView`; only four use `InfiniteScrollList`. `TableSkeleton` is in nine of the
+  twenty-three screens that render `DataTable`, so a table's loading state is not yet one thing.
+- **`admin-crm/scripts/test-frontend.cjs` is a hand-maintained compile list.** A new module is
+  untested unless it is appended by hand — this batch had to append `utils/workspaceRoutePills.ts`.
+  A test that is not compiled is a test that cannot fail.
+- **`docs/task-scopes.json` has no home for the shell.** No task allows
+  `admin-crm/features/shell/**`, `admin-crm/utils/**` outside `utils/api/domains/**`,
+  `admin-crm/scripts/test-frontend.cjs` or `README.md`, so a navigation change cannot pass
+  `scripts/check-task-scope.js` under any task id. The registry needs a shell task, or the shell
+  files need to be named in T6c; until then the gate reports five files and no forbidden path.
+
+Two smaller defects found while walking the running build, both left open on purpose:
+
+- A toast shown on the login screen survives the navigation to the dashboard and is then painted
+  under the page's own action buttons (`app/login.tsx:105`, `utils/ToastContext.tsx`). The provider
+  never dismisses on a route change.
+- The `mr` and `factory` profiles bypass the shell entirely (`isWorkspaceShell` in
+  `app/_layout.tsx`), so the pill row, the header and the sidebar exist for administrators only.
+
+### Checks
+
+- `tsc` clean · conformance 0 new (61 rules) · client suite 460/460 · web export builds · the pill
+  row verified in the running build on Dashboard, Sales and Settings.

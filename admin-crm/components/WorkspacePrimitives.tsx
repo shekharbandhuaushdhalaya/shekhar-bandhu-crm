@@ -43,9 +43,21 @@ export function WorkspaceBreadcrumbs({ items }: { items: { label: string; onPres
   );
 }
 
-export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessibilityLabel = 'Workspace navigation' }: { tabs: { id: T; label: string; icon?: keyof typeof Ionicons.glyphMap; badge?: number }[]; value: T; onChange: (id: T) => void; accessibilityLabel?: string }) {
+interface WorkspaceTabsProps<T extends string> {
+  tabs: { id: T; label: string; icon?: keyof typeof Ionicons.glyphMap; badge?: number }[];
+  value: T;
+  onChange: (id: T) => void;
+  accessibilityLabel?: string;
+  /** `underline` marks the section being read inside a page; `pill` is a row of destinations. */
+  variant?: 'underline' | 'pill';
+  /** Rendered after the last tab, inside the same scroll area. */
+  trailing?: ReactNode;
+}
+
+export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessibilityLabel = 'Workspace navigation', variant = 'underline', trailing }: WorkspaceTabsProps<T>) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const pill = variant === 'pill';
   const scrollRef = useRef<ScrollView>(null);
   const [viewportWidth, setViewportWidth] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);
@@ -98,7 +110,7 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
         horizontal
         showsHorizontalScrollIndicator={false}
         style={[styles.tabsScrollView, { flex: 1, minWidth: 0 }]}
-        contentContainerStyle={styles.tabs}
+        contentContainerStyle={pill ? styles.pillRow : styles.tabs}
         accessibilityRole="tablist"
         accessibilityLabel={accessibilityLabel}
         onLayout={(event) => setViewportWidth(event.nativeEvent.layout.width)}
@@ -109,22 +121,25 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
         {tabs.map((tab) => {
           const active = tab.id === value;
           return (
-            <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: active }} style={[styles.tab, active && !activeLayout && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}
+            <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: active }} style={pill
+              ? [styles.tab, styles.pillTab, active && styles.pillTabActive]
+              : [styles.tab, active && !activeLayout && styles.tabActive]} onPress={() => onChange(tab.id)} activeOpacity={0.75}
               onLayout={event => {
                 const { x, width } = event.nativeEvent.layout;
                 setTabLayouts(previous => (previous[tab.id]?.x === x && previous[tab.id]?.width === width
                   ? previous
                   : { ...previous, [tab.id]: { x, width } }));
               }}>
-              {tab.icon ? <Ionicons name={selectedIcon(tab.icon, active)} size={16} color={active ? colors.primary : colors.text.muted} /> : null}
-              <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
+              {tab.icon ? <Ionicons name={selectedIcon(tab.icon, active)} size={16} color={active ? (pill ? colors.onPrimary : colors.primary) : colors.text.muted} /> : null}
+              <Text style={pill ? [styles.pillText, active && styles.pillTextActive] : [styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
               {typeof tab.badge === 'number' && tab.badge > 0 ? (
                 <View style={[styles.tabBadge, active && styles.tabBadgeActive]}><Text style={[styles.tabBadgeText, active && styles.tabBadgeTextActive]}>{tab.badge}</Text></View>
               ) : null}
             </TouchableOpacity>
           );
         })}
-        {activeLayout ? (
+        {trailing}
+        {!pill && activeLayout ? (
           <Animated.View style={[styles.tabIndicator, { backgroundColor: colors.primary, pointerEvents: 'none' }, indicatorStyle]} />
         ) : null}
       </ScrollView>
@@ -294,6 +309,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabs: { paddingHorizontal: Spacing.lg, paddingBottom: 0, gap: 6, minHeight: 44, alignItems: 'center' },
   tab: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary },
+  // A pill is a destination: a hairline when it is somewhere else, solid when it is the
+  // page being read. The underline variant keeps the indicator for sections on one page.
+  pillRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.sm },
+  pillTab: { minHeight: 36, minWidth: 0, paddingHorizontal: Spacing.lg, borderRadius: Radius.pill, borderWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
+  pillTabActive: { backgroundColor: colors.text.primary, borderColor: colors.text.primary },
+  pillText: { ...Typography.body, ...Medium, color: colors.text.secondary },
+  pillTextActive: { color: colors.onPrimary, ...Semibold },
   tabIndicator: { position: 'absolute', left: 0, bottom: 0, height: 2, borderRadius: Radius.pill },
   tabText: { ...Typography.body, ...Semibold, color: colors.text.secondary },
   tabTextActive: { color: colors.text.primary, ...Semibold },

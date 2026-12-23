@@ -1,5 +1,5 @@
 import { memo, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
@@ -10,16 +10,21 @@ import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Medium, Semibold } from '../constants/theme';
 import { routePillsFor, type RoutePill } from '../utils/workspaceRoutePills';
+import { WorkspaceTabs } from './WorkspacePrimitives';
 
 /**
  * Switches pages inside the current workspace: one row of pills under the header.
  *
  * This used to be a caret on the page title, so the pages of a workspace had to be
- * opened before they could be read. The row shows where you can go without a click,
- * scrolls sideways when the workspace is wide, and folds its tail into "More" on a
- * phone. It stays the only surface for this question: the sidebar picks the
- * workspace, this row picks the page inside it.
+ * opened before they could be read. The row shows where you can go without a click and
+ * folds its tail into "More" on a phone. It stays the only surface for this question:
+ * the sidebar picks the workspace, this row picks the page inside it. The row itself is
+ * the shared `WorkspaceTabs` in its pill variant, so a page and a destination never
+ * disagree about what "selected" looks like.
  */
+const pillKey = (pill: RoutePill): string =>
+  `${pill.path}${pill.params?.tab ? `?tab=${pill.params.tab}` : ''}`;
+
 export const WorkspaceSwitcher = memo(function WorkspaceSwitcher() {
   const pathname = usePathname();
   const router = useRouter();
@@ -44,35 +49,20 @@ export const WorkspaceSwitcher = memo(function WorkspaceSwitcher() {
     else router.push(pill.path);
   };
 
+  const activeKey = bar.active ? pillKey(bar.active) : '';
+
   return (
     <View style={styles.bar}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.scroll}
-        contentContainerStyle={styles.pillRow}
-        accessibilityRole="tablist"
+      <WorkspaceTabs
+        variant="pill"
+        tabs={bar.visible.map(pill => ({ id: pillKey(pill), label: pill.title }))}
+        value={activeKey}
+        onChange={(key) => {
+          const pill = bar.visible.find(candidate => pillKey(candidate) === key);
+          if (pill) go(pill);
+        }}
         accessibilityLabel={`${bar.groupLabel} pages`}
-      >
-        {bar.visible.map(pill => {
-          const active = pill === bar.active;
-          return (
-            <TouchableOpacity
-              key={`${pill.path}-${pill.params?.tab ?? ''}`}
-              style={[styles.pill, active && styles.pillActive]}
-              onPress={() => go(pill)}
-              activeOpacity={0.8}
-              accessibilityRole="tab"
-              accessibilityLabel={pill.title}
-              accessibilityState={{ selected: active }}
-            >
-              <Text style={[styles.pillText, active && styles.pillTextActive]} numberOfLines={1}>
-                {pill.title}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-        {bar.overflow.length > 0 ? (
+        trailing={bar.overflow.length > 0 ? (
           <TouchableOpacity
             style={[styles.pill, styles.morePill]}
             onPress={() => setMoreOpen(true)}
@@ -85,14 +75,14 @@ export const WorkspaceSwitcher = memo(function WorkspaceSwitcher() {
             <Ionicons name="chevron-down" size={15} color={colors.text.secondary} />
           </TouchableOpacity>
         ) : null}
-      </ScrollView>
+      />
 
       <AppModal visible={moreOpen} onClose={() => setMoreOpen(false)} title={bar.groupLabel} size="sm" bodyPadding="compact">
         {[...bar.visible, ...bar.overflow].map(pill => {
           const active = pill === bar.active;
           return (
             <TouchableOpacity
-              key={`more-${pill.path}-${pill.params?.tab ?? ''}`}
+              key={`more-${pillKey(pill)}`}
               style={[styles.sheetItem, active && styles.sheetItemActive]}
               onPress={() => go(pill)}
               activeOpacity={0.75}
@@ -121,12 +111,7 @@ export default WorkspaceSwitcher;
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bar: { width: '100%', borderBottomWidth: 1, borderBottomColor: colors.border },
-  scroll: { width: '100%' },
-  // Named for its contents, not for being a row: a strip of pills is not a list row and
-  // does not take the 12-point rhythm the density rule asks of one.
-  pillRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.sm },
-  // A pill is a destination: a hairline when it is somewhere else, solid when it is the
-  // page being read. The sidebar marks the workspace with a rail; this row fills the pill.
+  // The destinations are the shared row's pills; only the overflow control is drawn here.
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -137,10 +122,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  pillActive: { backgroundColor: colors.text.primary, borderColor: colors.text.primary },
-  pillText: { ...Typography.body, ...Medium, color: colors.text.secondary },
-  pillTextActive: { color: colors.bg.secondary, ...Semibold },
   morePill: { borderStyle: 'dashed' },
+  pillText: { ...Typography.body, ...Medium, color: colors.text.secondary },
   sheetItem: {
     flexDirection: 'row',
     alignItems: 'center',

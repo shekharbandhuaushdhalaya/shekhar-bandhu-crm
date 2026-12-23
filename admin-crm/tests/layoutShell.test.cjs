@@ -48,6 +48,19 @@ test('the sidebar lists one row per workspace and no child pages', () => {
   assert.match(sidebar, /NAV_GROUPS\.map/);
 });
 
+test('the pill row is the shared tab primitive, not a second copy of it', () => {
+  const switcher = read('components/WorkspaceSwitcher.tsx');
+  const primitives = read('components/WorkspacePrimitives.tsx');
+  // One row, one definition of "selected": the switcher passes its destinations to the
+  // same component that draws a page's sections, in the pill variant.
+  assert.match(switcher, /<WorkspaceTabs[\s\S]*?variant="pill"/);
+  assert.equal(/<ScrollView/.test(switcher), false, 'the switcher must not scroll its own row');
+  assert.equal(/pillRow:/.test(switcher), false, 'the row padding lives in the shared primitive');
+  assert.match(primitives, /variant\?: 'underline' \| 'pill'/);
+  assert.match(primitives, /pillTab:/);
+  assert.match(primitives, /pillTabActive:/);
+});
+
 test('on desktop the page is locked to the viewport so only the content column scrolls', () => {
   assert.match(shellStyles, /wrapperDesktop:[\s\S]*?100vh[\s\S]*?overflow: 'hidden'/);
   assert.match(shellStyles, /fixedSidebar:[\s\S]*?height: '100%'/);
