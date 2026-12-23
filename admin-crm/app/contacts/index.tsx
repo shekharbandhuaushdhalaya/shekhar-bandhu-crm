@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DetailItem } from '../../components/DetailItem';
-import { createStyles } from './contactStyles';
+import { createStyles } from '../../features/contacts/contactStyles';
 import { Spacing, STAGES, Stage, getStageColors, Semibold } from '../../constants/theme';
 import { api, Contact } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';

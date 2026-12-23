@@ -3095,3 +3095,70 @@ that belongs.
 | Audit coverage | `npx jest __tests__/privilegedAuditCoverage.test.js` | `THREE_WAY_MATCH_WARNED` is in the ratchet |
 | Server suites | `npx jest` in `server` | 426 suites, 2,738 tests, all pass |
 | Env documentation | `__tests__/envDocumentation.test.js` | both variables are in `.env.example` |
+
+## T13 — dead ends, and the screens nobody could reach
+
+### Why this task exists
+
+Not in the brief. It came out of the T3 role homes: while making a guided receipt save, three
+places turned up where the code says one thing and the server says another. Each one is a click
+that cannot work.
+
+### Built
+
+- **The sale-invoice form no longer reports a refusal as success.** Saving showed a green toast
+  ("Direct Sale Invoice creation is retired…") and returned, leaving the dialog open and nothing
+  saved. The form is edit-only now, and the empty state on `/invoices/sale` offers
+  "From challan" → `/sales-workspace?tab=challans` instead of a create button that cannot save.
+- **`createSaleInvoice` is gone.** It called `POST /api/invoices/sales`, which answers 410, and
+  nothing called it. A client method aimed at a retired route is a promise the server will not keep.
+- **`app/contacts/contactStyles.ts` moved to `features/contacts/`.** A stylesheet inside the route
+  tree is a URL that renders nothing.
+- **`app/more.tsx` deleted.** No tab registers it and nothing links to it; its only action was
+  "open navigation", which the drawer already does. `/mr/more` and `/factory/more` stay — those are
+  real tabs of their role homes.
+- **`/approval-centre/policies` is in `APP_ROUTES`.** It was reachable from the approval centre but
+  absent from the registry, so it had no page title and no global-search entry.
+- **`tests/routes.test.cjs` now holds `app/` and `APP_ROUTES` together.** Every route file must be
+  registered or listed with a written reason (shell entry points, role-home tabs, forms, aliases,
+  detail routes with a parameter). The list is checked in both directions, so a stale exception
+  fails as loudly as a missing entry, and every registered path must be a real file with a default
+  export.
+
+### Corrected in the analysis that led here
+
+**"Seventeen undeclared routes" was mostly wrong.** Of the files `app/` had but the registry did
+not, most were deliberate: `login`, `index` and `+not-found` are shell entry points; the three
+`more` screens are overflow tabs; `/factory/scan` and `/mr/visits/new` open from the screen they
+belong to; `/mr/doctors` is an alias of `/doctors`; `/pack-serialisation` and the `[id]` pages are
+detail routes with a parameter. One was a real gap and one was not a screen at all. The value is
+not the count — it is the test, which now makes the difference between deliberate and forgotten
+something a machine decides.
+
+**The repeated `/manufacturing` entry is deliberate too.** One canonical page entry, plus one per
+tab, each carrying `params.tab` for deep links and search; `tests/routes.test.cjs` already enforces
+uniqueness of path plus parameters, so it is not a shadowed duplicate.
+
+### Registered, not smuggled
+
+Adding a task means the T0 guard test notices: `server/__tests__/checkTaskScope.test.js` hard-codes
+the task ids, so T13's allow-list includes that one test file and the expectation gains `'T13'`.
+One line, and the programme still refuses to run with an unknown id.
+
+### Not here
+
+**The 78 mutating server routes with no `idempotency` middleware**, and the 54 client methods
+nothing calls. Each needs its own task and allow-list: adding idempotency to server writes is a
+behaviour change and wants contract tests of its own.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Client suites | `npm test` in `admin-crm` | 455 tests, all pass |
+| Server suites | `npm test` in `server` | 426 suites, 2724 tests |
+| Guard bites | add `app/zz-temp-check.tsx`, run `npm test` | fails: "/zz-temp-check is neither in APP_ROUTES nor explained in this test" |
+| Client types | `npx tsc --noEmit` | clean |
+| Client lint | `npm run lint` | hooks queue 0, no dead exports, eslint clean |
+| UI standard | `node admin-crm/scripts/ui-conformance.cjs` | no new deviation |
+| Scope | `node scripts/check-task-scope.js T13` | all changed files inside the T13 list |
