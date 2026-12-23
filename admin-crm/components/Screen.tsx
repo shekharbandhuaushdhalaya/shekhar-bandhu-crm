@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
 import { useStyles } from '../utils/themeContext';
+import { SectionNav } from './SectionNav';
 import { LightColors, Layout, Spacing } from '../constants/theme';
 
 /**
@@ -17,16 +18,19 @@ export type ScreenProps = {
   footer?: React.ReactNode;
   /** Body padding. Lists that manage their own insets keep "none". */
   padding?: 'none' | 'normal';
+  /** The section's sibling pages as pills. Off for screens that own their tab row. */
+  sectionNav?: boolean;
   style?: ViewStyle;
   children?: React.ReactNode;
 };
 
-export function Screen({ header, toolbar, footer, padding = 'none', style, children }: ScreenProps) {
+export function Screen({ header, toolbar, footer, padding = 'none', sectionNav = true, style, children }: ScreenProps) {
   const styles = useStyles(createStyles);
   return (
     <View style={[styles.screen, style]}>
       <View style={styles.canvas}>
         {header}
+        {sectionNav ? <View style={styles.sectionNav}><SectionNav /></View> : null}
         {toolbar ? <View style={styles.toolbar}>{toolbar}</View> : null}
         <View style={[styles.body, padding === 'normal' && styles.padded]}>{children}</View>
       </View>
@@ -38,6 +42,7 @@ export function Screen({ header, toolbar, footer, padding = 'none', style, child
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   canvas: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
+  sectionNav: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm },
   toolbar: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm },
   body: { flex: 1 },
   padded: { padding: Spacing.lg },

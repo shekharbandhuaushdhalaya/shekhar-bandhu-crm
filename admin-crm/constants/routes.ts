@@ -139,6 +139,24 @@ export const APP_NAV_GROUPS = NAVIGATION_GROUPS.map(group => ({
     }),
 }));
 
+/**
+ * The workspace a path belongs to. Longest match wins, so `/invoices/purchase`
+ * resolves to Purchasing while `/invoices/sale` stays in Sales.
+ */
+export function findNavigationGroup(pathname: string): (typeof APP_NAV_GROUPS)[number] | undefined {
+  const path = pathname.split('?')[0].replace(/\/+$/, '') || '/';
+  const ranked = APP_NAV_GROUPS
+    .map(group => ({
+      group,
+      length: group.routePaths
+        .filter(route => path === route || path.startsWith(`${route}/`))
+        .reduce((longest, route) => Math.max(longest, route.length), -1),
+    }))
+    .filter(entry => entry.length >= 0)
+    .sort((a, b) => b.length - a.length);
+  return ranked[0]?.group;
+}
+
 export function getRouteTitle(pathname: string): string {
   if (pathname === '/' || pathname === '') return 'Dashboard';
   const match = APP_ROUTES
