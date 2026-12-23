@@ -57,8 +57,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    borderRightWidth: 1,
-    borderRightColor: colors.border,
   },
   contentColumn: {
     flex: 1,
@@ -113,7 +111,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // 52 pages, so it has to look like the front door it is.
   searchTrigger: {
     height: 36,
-    minWidth: 220,
+    width: 440,
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
@@ -217,6 +216,16 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   headerInner: { flexDirection: 'row', alignItems: 'center', height: '100%', flex: 1 },
+  headerSearchCenter: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.xxl,
+  },
   brandLogo: { width: 36, height: 36, borderRadius: Radius.sm },
   maxWidth190: { maxWidth: 190 },
   // The page name sits at `display` so it reads as the head of the page, not a label
@@ -226,6 +235,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   scene: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   sceneFullBleed: { width: '100%' },
   colCenter: { flexDirection: 'column', justifyContent: 'center' },
-  brandWordmark: { ...Typography.caption, color: colors.primary, marginTop: 1 },
+  // The logo block and the rail's wordmark are one mark: same ink, same tracking.
+  bodyStrong: { ...Typography.caption, ...Semibold, color: colors.text.primary, letterSpacing: 1.8 },
+  brandWordmark: { ...Typography.caption, color: colors.text.primary, letterSpacing: 1.4, marginTop: 2 },
   fillMinHeight0: { flex: 1, minHeight: 0 }
 });
