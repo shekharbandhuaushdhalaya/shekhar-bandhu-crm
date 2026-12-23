@@ -3714,7 +3714,7 @@ the drift this document exists to catch, so the second copy is gone and a test n
 
 | Signal | Count | Reproduce |
 | --- | --- | --- |
-| Screens above the 1,200-line gate | 0 (largest 583) | `node scripts/ui-conformance.cjs` |
+| Screens above the 600-line ceiling | 0 (largest 586) | `node scripts/ui-conformance.cjs` |
 | Conformance deviations (non-baselined) | 0, 61 rules | same |
 | `any` occurrences | 0 | `node scripts/any-baseline.cjs` |
 | `ScrollView` files / `InfiniteScrollList` / `DataTable` / `TableSkeleton` | 82 / 4 / 23 / 9 | `grep -rl "<ScrollView"` and friends |

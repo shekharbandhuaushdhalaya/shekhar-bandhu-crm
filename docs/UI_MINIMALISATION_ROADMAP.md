@@ -107,7 +107,7 @@ and in which order to take it. Every number is reproducible from the repo.
 
 | Signal | Count | How to reproduce |
 | --- | --- | --- |
-| Screens above the 1,200-line gate | 0 | `node scripts/ui-conformance.cjs` |
+| Screens above the 600-line ceiling | 0 (largest 586) | `node scripts/ui-conformance.cjs` |
 | Conformance deviations (non-baselined) | 0 | same |
 | Baselined `root-level-domain-screen` | 0 | same |
 | Baselined `off-scale-spacing` | 0 | same |
