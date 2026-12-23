@@ -7,7 +7,7 @@ import { memo, useState } from 'react';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
 import { LightColors, Spacing, Radius, Typography, ControlHeight, Semibold } from '../constants/theme';
-import { APP_NAV_GROUPS } from '../constants/routes';
+import { APP_NAV_GROUPS, APP_ROUTES } from '../constants/routes';
 import { isRouteAllowedForProfile } from '../utils/workspaceProfile';
 import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { parseManufacturingTab } from '../constants/manufacturingTabs';
@@ -45,6 +45,18 @@ const rankOf = (key: string) => {
   const index = NAV_ORDER.indexOf(key);
   return index === -1 ? NAV_ORDER.length : index;
 };
+
+// Pages that earn a row of their own. Each is a whole workspace living inside a group,
+// opened often enough that reaching it through the group's pills is one click too many.
+// The registry still owns the label, icon and permission; this is only the decision to
+// lift them up, and the group gives up its highlight while one of them is open.
+const PROMOTED_PATHS = [
+  '/manufacturing',
+  '/compliance',
+  '/parties/customers',
+  '/campaigns',
+  '/ai-analytics',
+];
 
 function DashboardItem({
   isActive,
@@ -249,6 +261,29 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
     if (onNavigate) onNavigate();
   };
 
+  // A page lifted into its own row keeps the same permission and profile gate it has in
+  // the registry: if the group would not have shown it, the row does not appear either.
+  const promoted = PROMOTED_PATHS
+    .map((path) => {
+      const route = APP_ROUTES.find((entry) => entry.path === path);
+      if (!route || route.params) return null;
+      if (!isRouteAllowedForProfile(profile, path)) return null;
+      if (route.permission && !perm.can(route.permission)) return null;
+      return {
+        key: path,
+        destination: path.slice(1),
+        active: pathname === path || pathname.startsWith(`${path}/`),
+        item: {
+          label: route.title,
+          route: path.slice(1),
+          icon: route.icon as keyof typeof Ionicons.glyphMap,
+          activeIcon: (route.activeIcon || route.icon) as keyof typeof Ionicons.glyphMap,
+        } as NavItem,
+      };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+  const promotedActive = promoted.filter((entry) => entry.active).map((entry) => `/${entry.destination}`);
+
   // A workspace row is shown only when the profile and the permissions leave at least
   // one page open; otherwise it would land on a page the user cannot read.
   const resolveGroup = (group: (typeof NAV_GROUPS)[number]) => {
@@ -262,7 +297,7 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
     return {
       key: group.key,
       destination,
-      active: group.items.some((item) => isActive(item.route, item.params)),
+      active: group.items.some((item) => isActive(item.route, item.params) && !promotedActive.includes(`/${item.route}`)),
       item: {
         label: group.label,
         route: destination,
@@ -302,6 +337,17 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
 
         {/* One row per workspace, Settings set apart by a rule. */}
         {ordered.map((entry) => (
+          <NavRow
+            key={entry.key}
+            item={entry.item}
+            isActive={entry.active}
+            onPress={() => navigate(entry.destination)}
+            colors={colors}
+            styles={styles}
+          />
+        ))}
+
+        {promoted.map((entry) => (
           <NavRow
             key={entry.key}
             item={entry.item}
