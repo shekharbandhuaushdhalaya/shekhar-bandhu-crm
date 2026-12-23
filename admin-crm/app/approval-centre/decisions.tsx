@@ -12,6 +12,7 @@ import { EmptyState, Panel, StatusPill, WorkspaceError, WorkspaceLoading } from 
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { api } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
+import { mergePage } from '../../utils/listEnvelope';
 import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { usePermission } from '../../utils/permissions';
 import { useStyles } from '../../utils/themeContext';
@@ -36,6 +37,8 @@ const TABS = [
   { key: 'expired', label: 'Expired' },
 ] as const;
 
+const PAGE_SIZE = 25;
+
 type Tab = typeof TABS[number]['key'];
 type Dialog = { row: DecisionRow; mode: 'approve' | 'reject' | 'withdraw' };
 
@@ -53,6 +56,9 @@ export default function DecisionInboxScreen() {
 
   const [tab, setTab] = useState<Tab>('pending');
   const [rows, setRows] = useState<DecisionRow[] | null>(null);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [dialog, setDialog] = useState<Dialog | null>(null);
@@ -61,19 +67,27 @@ export default function DecisionInboxScreen() {
   const [dialogError, setDialogError] = useState('');
   const requestIdRef = useRef(0);
 
-  const load = useCallback(async (status: Tab) => {
+  const load = useCallback(async (status: Tab, nextPage = 1) => {
     const requestId = ++requestIdRef.current;
-    setError('');
+    if (nextPage === 1) setError('');
+    else setLoadingMore(true);
     try {
-      const next = await api.listDecisions(status, 100);
-      if (requestId === requestIdRef.current) setRows(next);
+      const result = await api.listDecisions(status, { page: nextPage, limit: PAGE_SIZE });
+      if (requestId !== requestIdRef.current) return;
+      const rowsForPage = Array.isArray(result) ? result : result.data;
+      setTotal(Array.isArray(result) ? result.length : result.total);
+      setPage(nextPage);
+      setRows(current => mergePage(current, nextPage, rowsForPage));
     } catch (loadError) {
       if (requestId === requestIdRef.current) setError(messageOf(loadError, 'Requests could not be loaded.'));
+    } finally {
+      if (requestId === requestIdRef.current) setLoadingMore(false);
     }
   }, []);
 
   useFocusEffect(useCallback(() => {
     setRows(null);
+    setPage(1);
     load(tab);
     return () => { requestIdRef.current += 1; };
   }, [load, tab]));
@@ -178,6 +192,18 @@ export default function DecisionInboxScreen() {
                 ) : null}
               </View>
             ))}
+            {rows.length < total ? (
+              <View style={styles.moreRow}>
+                <Text style={styles.cardMeta}>{`Showing ${rows.length} of ${total}`}</Text>
+                <WorkspaceButton
+                  label="Load more"
+                  onPress={() => load(tab, page + 1)}
+                  variant="secondary"
+                  loading={loadingMore}
+                  disabled={loadingMore}
+                />
+              </View>
+            ) : null}
           </Panel>
         ) : null}
       </ScrollView>
@@ -227,4 +253,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
   cardMeta: { ...Typography.body, color: colors.text.secondary },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm, flexWrap: 'wrap' },
+  moreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, paddingTop: Spacing.sm },
 });

@@ -11,6 +11,7 @@ const decisionSubjectSync = require('../../services/decisionSubjectSync');
 const policyValidation = require('../../services/decisionPolicyValidation');
 const User = require('../../models/User');
 const { respondWithError } = require('../../utils/httpErrors');
+const { readListWindow, sendList } = require('../../utils/listWindow');
 
 const router = express.Router();
 
@@ -78,13 +79,14 @@ router.get('/', authorize('decision:view'), async (req, res) => {
     if (type !== undefined && (typeof type !== 'string' || !/^[a-z_]{3,40}$/.test(type))) {
       return res.status(400).json({ error: 'type must be a single decision type', code: 'INVALID_DECISION_TYPE' });
     }
-    const decisions = await decisionService.listForUser({
-      user: { id: req.user.id, role: req.user.role },
-      status,
-      type,
-      limit: Math.min(Number(req.query.limit) || 100, 200),
-    });
-    res.json(decisions);
+    const window = readListWindow(req, res, { defaultLimit: 100, maxLimit: 200 });
+    if (!window) return;
+    const user = { id: req.user.id, role: req.user.role };
+    const [decisions, total] = await Promise.all([
+      decisionService.listForUser({ user, status, type, limit: window.limit, skip: window.skip }),
+      decisionService.countForUser({ user, status, type }),
+    ]);
+    sendList(res, { items: decisions, total, window });
   } catch (err) {
     respondWithError(res, err, req, { message: 'Unable to complete the decision request' });
   }

@@ -176,3 +176,44 @@ describe('escalation has an end', () => {
     expect(history.map((row) => String(row._id))).toEqual([String(decision._id)]);
   });
 });
+
+describe('the inbox reaches every request, not just the first page', () => {
+  async function seed(count) {
+    const p = await asFirm(() => policy());
+    for (let index = 0; index < count; index += 1) {
+      await asFirm(() => decisionService.createRequest({ ...request_(), subjectLabel: `PO-${index + 1}`, policy: p }));
+    }
+  }
+
+  test('page two holds the requests page one stopped short of, and the total is reported', async () => {
+    await seed(3);
+
+    const first = await asFirm(() => request(app).get('/api/decisions?status=pending&page=1&limit=2'));
+    expect(first.status).toBe(200);
+    expect(first.headers['x-total-count']).toBe('3');
+    expect(first.body).toMatchObject({ page: 1, limit: 2, total: 3, totalPages: 2 });
+    expect(first.body.items).toHaveLength(2);
+
+    const second = await asFirm(() => request(app).get('/api/decisions?status=pending&page=2&limit=2'));
+    expect(second.status).toBe(200);
+    expect(second.body.items).toHaveLength(1);
+
+    const seen = new Set([...first.body.items, ...second.body.items].map((row) => String(row._id)));
+    expect(seen.size).toBe(3);
+  });
+
+  test('a client that asks for no page still gets a bare array, as it always did', async () => {
+    await seed(2);
+    const bare = await asFirm(() => request(app).get('/api/decisions?status=pending'));
+    expect(bare.status).toBe(200);
+    expect(Array.isArray(bare.body)).toBe(true);
+    expect(bare.body).toHaveLength(2);
+    expect(bare.headers['x-total-count']).toBe('2');
+  });
+
+  test('a malformed page is refused instead of silently replaced', async () => {
+    const bad = await asFirm(() => request(app).get('/api/decisions?status=pending&page=0'));
+    expect(bad.status).toBe(400);
+    expect(bad.body.code).toBe('INVALID_PAGINATION');
+  });
+});
