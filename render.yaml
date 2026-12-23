@@ -38,6 +38,11 @@ services:
         value: "true"
       - key: TRUST_PROXY
         value: "true"
+      # Requests per minute allowed from one IP address. The office shares one public
+      # IP, so this is an office-wide budget, not a per-person one: raise it if users
+      # report 429s. Default 300.
+      - key: API_RATE_LIMIT_PER_MINUTE
+        value: "300"
       - key: ACCESS_TOKEN_TTL
         value: 30m
       - key: REFRESH_TOKEN_TTL_DAYS
@@ -167,6 +172,11 @@ services:
         value: "true"
       - key: TRUST_PROXY
         value: "true"
+      # Requests per minute allowed from one IP address. The office shares one public
+      # IP, so this is an office-wide budget, not a per-person one: raise it if users
+      # report 429s. Default 300.
+      - key: API_RATE_LIMIT_PER_MINUTE
+        value: "300"
       # Never mock OTP outside tests: staging must exercise the real path or it
       # proves nothing about production.
       - key: ALLOW_MOCK_OTP

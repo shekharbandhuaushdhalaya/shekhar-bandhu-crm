@@ -13,7 +13,9 @@ import NetInfo from '@react-native-community/netinfo';
 import { useLatestRef } from '../utils/useLatestRef';
 import { api } from '../utils/api';
 import { AuthProvider, useAuth } from '../utils/auth';
-import { usePermission } from '../utils/permissions';
+import { accessDenialFor, usePermission } from '../utils/permissions';
+import { PermissionProvider } from '../utils/PermissionProvider';
+import { RouteAccessDenied } from '../components/RouteAccessDenied';
 import { resolveHomePath, shouldRedirectToHome } from '../utils/workspaceProfile';
 import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { ThemeProvider, useTheme, useStyles } from '../utils/themeContext';
@@ -63,7 +65,7 @@ function MainLayout() {
   const [isDrawerMounted, setIsDrawerMounted] = useState(false);
   const drawerCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { themeMode, colors } = useTheme();
-  const { permissions } = usePermission();
+  const { permissions, status: permissionStatus } = usePermission();
   const { profile } = useWorkspaceProfile();
   const isWorkspaceShell = profile === 'mr' || profile === 'factory';
   const { width: winWidth } = useWindowDimensions();
@@ -263,6 +265,14 @@ function MainLayout() {
   // MR and factory users live in their own workspace; any other path sends them home.
   if (shouldRedirectToHome(profile, pathname)) {
     return <Redirect href={resolveHomePath(profile)} />;
+  }
+
+  // A page the registry guards but this role cannot open explains itself, instead of
+  // rendering an empty screen behind the shell. A failed read is not a refusal, so
+  // this only applies once the list has arrived.
+  const accessDenial = accessDenialFor({ pathname, status: permissionStatus, permissions });
+  if (accessDenial) {
+    return <RouteAccessDenied denial={accessDenial} />;
   }
 
   return (
@@ -480,7 +490,9 @@ export default function RootLayout() {
         <AuthProvider>
           <ToastProvider>
             <ConfirmProvider>
-              <MainLayout />
+              <PermissionProvider>
+                <MainLayout />
+              </PermissionProvider>
             </ConfirmProvider>
           </ToastProvider>
         </AuthProvider>

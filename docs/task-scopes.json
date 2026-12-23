@@ -37,6 +37,27 @@
         "README.md is required by scripts/update-readme-counts.js --check once a jest suite is added"
       ]
     },
+    "F0": {
+      "title": "Admin cannot open some pages (settings, access control, audit, pricing)",
+      "allowed": [
+        "server/routes/system/rbac.js",
+        "server/models/RolePermission.js",
+        "server/utils/permissions.js",
+        "server/__tests__/**",
+        "admin-crm/utils/permissions.ts",
+        "admin-crm/utils/PermissionProvider.tsx",
+        "admin-crm/app/_layout.tsx",
+        "admin-crm/components/RouteAccessDenied.tsx",
+        "admin-crm/components/WorkspaceProfilePanel.tsx",
+        "admin-crm/tests/**",
+        "docs/TROUBLESHOOTING_ACCESS.md",
+        "docs/task-scopes.json",
+        "README.md"
+      ],
+      "drafted": [
+        "README.md is required by scripts/update-readme-counts.js --check because the task adds one jest suite and one client test file, the same reason T0 lists it"
+      ]
+    },
     "F1": {
       "title": "Payment runs and three-way match behind flags",
       "allowed": [
