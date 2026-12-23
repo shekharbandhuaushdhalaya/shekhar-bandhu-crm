@@ -10,7 +10,6 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import type { UserProfile } from '../../utils/auth';
 import { getRouteTitle } from '../../constants/routes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import WorkspaceSwitcher from '../../components/WorkspaceSwitcher';
 import { createStyles } from './shellStyles';
 import * as appEvents from '../../utils/appEvents';
 
@@ -27,6 +26,8 @@ export const TopHeader = memo(function TopHeader({ user, toggleSidebar }: { user
   const router = useRouter();
   const pathname = usePathname();
 
+  // The title is a label, not a menu: the pages of the workspace are the pill row
+  // under this header, so a caret here would be a second way to do one thing.
   const pageName = getRouteTitle(pathname);
 
   const roleColors: { [key: string]: string } = {
@@ -76,7 +77,7 @@ export const TopHeader = memo(function TopHeader({ user, toggleSidebar }: { user
           </TouchableOpacity>
           {!isDesktop && pageName ? (
             <View style={styles.maxWidth190}>
-              <WorkspaceSwitcher />
+              <Text style={styles.pageTitle} numberOfLines={1}>{pageName}</Text>
             </View>
           ) : null}
         </View>
@@ -84,7 +85,7 @@ export const TopHeader = memo(function TopHeader({ user, toggleSidebar }: { user
 
         {isDesktop && pageName ? (
           <View style={styles.paddingHorizontalComfortable}>
-            <WorkspaceSwitcher />
+            <Text style={styles.pageTitle} numberOfLines={1}>{pageName}</Text>
           </View>
         ) : null}
       </View>

@@ -321,11 +321,13 @@ test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () =
 });
 
 
-test('mobile workspace switcher is not nested inside the dashboard press target', () => {
+test('the page title is not nested inside the dashboard press target', () => {
   const header = fs.readFileSync(path.join(__dirname, '../features/shell/TopHeader.tsx'), 'utf8');
   const dashboardLabelAt = header.indexOf('accessibilityLabel="Go to dashboard"');
   const dashboardPressStart = header.lastIndexOf('<TouchableOpacity', dashboardLabelAt);
   const dashboardPressEnd = header.indexOf('</TouchableOpacity>', dashboardLabelAt);
   assert.ok(dashboardPressStart >= 0 && dashboardPressEnd > dashboardPressStart);
-  assert.doesNotMatch(header.slice(dashboardPressStart, dashboardPressEnd), /<WorkspaceSwitcher/);
+  // The logo is the dashboard shortcut; a title inside it would read the page name as
+  // part of that button's accessible name.
+  assert.doesNotMatch(header.slice(dashboardPressStart, dashboardPressEnd), /styles\.pageTitle/);
 });

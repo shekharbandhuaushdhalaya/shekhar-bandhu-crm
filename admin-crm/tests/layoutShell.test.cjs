@@ -28,17 +28,37 @@ test('desktop shell: the sidebar is a fixed full-height column, and the top navi
   assert.match(shellStyles, /wrapperDesktop:/);
 });
 
-test('workspace pages are switched from the header, not a second navigation strip', () => {
+test('workspace pages are one pill row directly under the header', () => {
   for (const source of [layout, header, tabBar]) {
-    assert.equal(source.includes('<WorkspaceNavigation'), false, 'the standalone workspace tab strip is gone');
+    assert.equal(source.includes('<WorkspaceNavigation'), false, 'the old hand-built tab strip is gone');
   }
   assert.match(header, /export const TopHeader = memo\(/);
-  assert.ok(header.includes('<WorkspaceSwitcher'), 'the workspace switcher renders inside the header');
+  // The pages of a workspace are a visible row, not a menu on the title: the title is a
+  // label, and the row is mounted once in the shell so every screen shares it.
+  assert.equal(/WorkspaceSwitcher/.test(header), false, 'the title no longer opens a page menu');
+  assert.ok(header.includes('styles.pageTitle'), 'the header renders the page name');
+  assert.ok(layout.includes('<WorkspaceSwitcher />'), 'the pill row is mounted under the header');
+  const headerAt = layout.indexOf('<TopHeader');
+  const pillsAt = layout.indexOf('<WorkspaceSwitcher />');
+  assert.ok(headerAt > 0 && pillsAt > headerAt, 'the pills come after the header that names the page');
 });
 
 test('the sidebar lists one row per workspace and no child pages', () => {
   assert.equal(/expandedGroup|childGroup/.test(sidebar), false, 'sidebar children are gone');
   assert.match(sidebar, /NAV_GROUPS\.map/);
+});
+
+test('the pill row is the shared tab primitive, not a second copy of it', () => {
+  const switcher = read('components/WorkspaceSwitcher.tsx');
+  const primitives = read('components/WorkspacePrimitives.tsx');
+  // One row, one definition of "selected": the switcher passes its destinations to the
+  // same component that draws a page's sections, in the pill variant.
+  assert.match(switcher, /<WorkspaceTabs[\s\S]*?variant="pill"/);
+  assert.equal(/<ScrollView/.test(switcher), false, 'the switcher must not scroll its own row');
+  assert.equal(/pillRow:/.test(switcher), false, 'the row padding lives in the shared primitive');
+  assert.match(primitives, /variant\?: 'underline' \| 'pill'/);
+  assert.match(primitives, /pillTab:/);
+  assert.match(primitives, /pillTabActive:/);
 });
 
 test('on desktop the page is locked to the viewport so only the content column scrolls', () => {
