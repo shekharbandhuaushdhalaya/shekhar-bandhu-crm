@@ -3,7 +3,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import { FormField } from './../components/FormField';
 import React, { useState, useRef } from 'react';
-import { View, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Image, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Image, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
 import { useToast } from '../utils/ToastContext';
@@ -11,6 +11,7 @@ import { api } from '../utils/api';
 import { Spacing, Radius, ControlHeight, Shadows, LightColors, Typography, Medium, Semibold } from '../constants/theme';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { messageOf } from '../utils/errorMessage';
+import { LoginSubmitAction as SubmitAction } from '../components/LoginSubmitAction';
 
 // Ayurvedic Heritage Themes for the Left Pane
 interface HeritageTheme {
@@ -51,36 +52,6 @@ const HERITAGE_THEMES: HeritageTheme[] = [
     icon: 'leaf-outline'
   }
 ];
-
-function SubmitAction({ label, icon, onPress, disabled, loading }: {
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  onPress: () => void;
-  disabled?: boolean;
-  loading?: boolean;
-}) {
-  const { colors } = useTheme();
-  const styles = useStyles(createStyles);
-  const inert = disabled || loading;
-  return (
-    <TouchableOpacity
-      style={[styles.submitRow, inert && styles.submitInert]}
-      onPress={onPress}
-      disabled={inert}
-      activeOpacity={0.85}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: !!inert, busy: !!loading }}
-    >
-      <Text style={styles.submitLabel}>{label}</Text>
-      <View style={styles.submitCircle}>
-        {loading
-          ? <ActivityIndicator color={colors.onPrimary} size="small" />
-          : <Ionicons name={icon} size={16} color={colors.onPrimary} />}
-      </View>
-    </TouchableOpacity>
-  );
-}
 
 export default function LoginScreen() {
   const { login, completeMfaLogin } = useAuth();
@@ -209,6 +180,10 @@ export default function LoginScreen() {
             -webkit-text-fill-color: ${colors.text.primary} !important;
             transition: background-color 5000s ease-in-out 0s;
           }
+          [data-testid="login-form-panel"] {
+            background-image: radial-gradient(${colors.border} 1px, transparent 1px);
+            background-size: 24px 24px;
+          }
         `}} />
       )}
       <View style={[styles.mainWrapper, isDesktop && styles.desktopWrapper]}>
@@ -247,7 +222,10 @@ export default function LoginScreen() {
         )}
 
         {/* Right Side: Login Form Panel */}
-        <View style={styles.formPanel}>
+        <View style={styles.formPanel} testID="login-form-panel">
+          <View pointerEvents="none" style={styles.ghostRingOuter} />
+          <View pointerEvents="none" style={styles.ghostRingInner} />
+          <Text style={styles.stamp}>SHEKHAR BANDHU · AUSHADHALAYA · EST. 1978</Text>
           <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
 
             {/* Header for Mobile (Hidden on Desktop) */}
@@ -488,6 +466,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
     justifyContent: 'center',
   },
+  ghostRingOuter: { position: 'absolute', right: -90, bottom: -90, width: 420, height: 420, borderRadius: Radius.pill, borderWidth: 1, borderColor: colors.border },
+  ghostRingInner: { position: 'absolute', right: -30, bottom: -30, width: 300, height: 300, borderRadius: Radius.pill, borderWidth: 1, borderColor: colors.border },
+  stamp: { position: 'absolute', left: Spacing.huge, bottom: Spacing.xxl, ...Typography.caption, letterSpacing: 1.8, color: colors.text.muted },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
@@ -534,25 +515,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   passwordToggle: {
     minWidth: ControlHeight.input,
     minHeight: ControlHeight.input,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  submitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: Spacing.xs,
-    paddingTop: Spacing.lg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  submitInert: { opacity: 0.5 },
-  submitLabel: { ...Typography.h2, color: colors.primary },
-  submitCircle: {
-    width: ControlHeight.buttonSm,
-    height: ControlHeight.buttonSm,
-    borderRadius: Radius.pill,
-    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
