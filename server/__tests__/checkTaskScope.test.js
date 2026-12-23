@@ -111,6 +111,36 @@ describe('evaluating a branch', () => {
     ]);
   });
 
+  test('T6c owns the admin shell, its shared utils and the review log', () => {
+    const result = evaluate({
+      taskId: 'T6c',
+      files: [
+        'admin-crm/app/_layout.tsx',
+        'admin-crm/features/shell/TopHeader.tsx',
+        'admin-crm/features/shell/shellStyles.ts',
+        'admin-crm/utils/workspaceRoutePills.ts',
+        'admin-crm/utils/ToastContext.tsx',
+        'admin-crm/scripts/test-frontend.cjs',
+        'docs/CODE_ALIGNMENT_AND_UI_REVIEW.md',
+        'README.md',
+      ],
+      scopes,
+    });
+    expect(result.outside).toEqual([]);
+    expect(result.ok).toBe(true);
+  });
+
+  test('the decision service travels with the inbox that reads it, and the ledger stays out', () => {
+    expect(evaluate({ taskId: 'T6c', files: ['server/services/decisionService.js'], scopes }).ok).toBe(true);
+    expect(evaluate({ taskId: 'T6c', files: ['server/services/ledgerPosting.js'], scopes }).forbidden)
+      .toEqual(['server/services/ledgerPosting.js']);
+  });
+
+  test('the shared utils entry stays one level deep, so the API transport keeps its own entries', () => {
+    const result = evaluate({ taskId: 'T6c', files: ['admin-crm/utils/api/client.ts'], scopes });
+    expect(result.outside).toEqual(['admin-crm/utils/api/client.ts']);
+  });
+
   test('T0 files fail the T1 check', () => {
     const result = evaluate({
       taskId: 'T1',
