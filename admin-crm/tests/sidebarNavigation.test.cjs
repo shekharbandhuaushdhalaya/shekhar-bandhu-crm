@@ -26,3 +26,11 @@ test('the group gives up its highlight while a promoted page is open', () => {
   assert.match(sidebar, /const promotedActive = promoted\.filter\(\(entry\) => entry\.active\)/);
   assert.match(sidebar, /isActive\(item\.route, item\.params\) && !promotedActive\.includes/);
 });
+
+test('rail rows pin their own alignment', () => {
+  const sidebar = read('components/Sidebar.tsx');
+  const row = sidebar.match(/\n    row: \{([\s\S]*?)\n    \},/)[1];
+  // PressableOpacity ships `justifyContent: 'center'` as a base style, so a row that
+  // stays silent about it renders centred no matter what padding it sets.
+  assert.match(row, /justifyContent: 'flex-start'/);
+});

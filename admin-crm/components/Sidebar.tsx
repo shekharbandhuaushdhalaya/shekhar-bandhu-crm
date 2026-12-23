@@ -137,6 +137,9 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     row: {
       flexDirection: 'row',
       alignItems: 'center',
+      // PressableOpacity centres its contents by default, so the row has to say
+      // otherwise or every label floats to the middle of the column.
+      justifyContent: 'flex-start',
       gap: Spacing.md,
       height: 40,
       paddingHorizontal: Spacing.xl,
