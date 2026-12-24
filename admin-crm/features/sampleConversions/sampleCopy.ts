@@ -33,7 +33,7 @@ export function statusTone(status: SampleConversionStatus | string): 'success' |
 const DAY = 24 * 60 * 60 * 1000;
 
 /** How long ago the samples were handed over, counted in whole days. */
-export function daysSince(givenDate: string | Date, today: Date = new Date()): number {
+function daysSince(givenDate: string | Date, today: Date = new Date()): number {
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const given = new Date(givenDate);
   const end = new Date(given.getFullYear(), given.getMonth(), given.getDate()).getTime();

@@ -32,7 +32,7 @@ export function categoryLabel(category: GeneralExpenseCategory | string): string
   return EXPENSE_CATEGORIES.find((row) => row.value === category)?.label ?? 'Other';
 }
 
-export function paymentModeLabel(mode: GeneralExpensePaymentMode | string): string {
+function paymentModeLabel(mode: GeneralExpensePaymentMode | string): string {
   return EXPENSE_PAYMENT_MODES.find((row) => row.value === mode)?.label ?? 'Bank transfer';
 }
 

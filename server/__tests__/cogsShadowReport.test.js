@@ -107,6 +107,8 @@ describe('GET /api/accounting/cogs/status', () => {
       productionFlag: 'LEDGER_PRODUCTION_POSTING_ENABLED',
       safety: 'ok',
       safe: true,
+      stocktakePostingEnabled: false,
+      stocktakeFlag: 'LEDGER_STOCKTAKE_POSTING_ENABLED',
     });
   });
 });
