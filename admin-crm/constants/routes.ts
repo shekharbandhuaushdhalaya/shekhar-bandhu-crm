@@ -36,7 +36,7 @@ export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
   { key: 'tasks', label: 'Tasks', icon: 'checkbox-outline', defaultPath: '/tasks', routePaths: ['/tasks'] },
   { key: 'approvals', label: 'Approvals', icon: 'checkmark-done-outline', defaultPath: '/approval-centre', routePaths: ['/approval-centre', '/approval-centre/decisions', '/approval-centre/write-offs', '/approval-centre/policies', '/automation'] },
   { key: 'sales', label: 'Sales', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/recurring-invoices', '/sales-intelligence', '/parties/customers', '/leads', '/contacts', '/salescrm', '/pipeline'] },
-  { key: 'field', label: 'Field', icon: 'briefcase-outline', defaultPath: '/medicalreps', routePaths: ['/medicalreps', '/mr-my-day', '/doctors', '/campaigns', '/queries'] },
+  { key: 'field', label: 'Field', icon: 'briefcase-outline', defaultPath: '/medicalreps', routePaths: ['/medicalreps', '/mr-my-day', '/doctors', '/campaigns', '/queries', '/sample-conversions'] },
   { key: 'inventory', label: 'Inventory', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/stocktakes', '/manufacturing', '/compliance', '/compliance/sms-templates', '/licences'] },
   { key: 'purchasing', label: 'Purchasing', icon: 'bag-handle-outline', defaultPath: '/parties/vendors', routePaths: ['/parties/vendors', '/purchase-requisitions', '/purchase-orders', '/grn', '/invoices/purchase'] },
   { key: 'finance', label: 'Finance', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/payments/runs', '/general-expenses', '/credit-notes', '/gst-returns', '/ageing', '/accounting'] },
@@ -71,6 +71,7 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/mr/visits', title: 'MR visits', icon: 'walk-outline', activeIcon: 'walk', permission: 'mr:visits', navigationGroup: 'sales', profiles: ['mr'] },
   { path: '/doctors', title: 'Doctor directory', icon: 'medkit-outline', activeIcon: 'medkit', permission: 'mr:view', navigationGroup: 'field', profiles: ['mr'] },
   { path: '/factory', title: 'Factory tasks', icon: 'construct-outline', activeIcon: 'construct', permission: 'manufacturing:view', navigationGroup: 'inventory', profiles: ['factory'] },
+  { path: '/sample-conversions', title: 'Samples', icon: 'flask-outline', activeIcon: 'flask', permission: 'mr:view', navigationGroup: 'field' },
   { path: '/campaigns', title: 'Campaigns', icon: 'megaphone-outline', activeIcon: 'megaphone', permission: 'campaign:view', navigationGroup: 'field' },
   { path: '/queries', title: 'Web queries', icon: 'mail-outline', activeIcon: 'mail', permission: 'contact:view', navigationGroup: 'field' },
 

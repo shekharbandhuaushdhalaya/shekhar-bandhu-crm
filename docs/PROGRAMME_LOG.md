@@ -3620,3 +3620,70 @@ that only shows up when someone presses Generate.
   need a decision about which future runs the change applies to.
 - No warehouse or shipping address on Generate now. The route accepts both and defaults to
   null; choosing a warehouse is a decision the order screen already owns.
+
+## CONNECT programme C8 — sample conversions
+
+**Branch `ws/c8-sample-conversions`.** Finding F7: `server/routes/crm/sampleConversions.js`
+answers list (with per-status and per-representative filters plus its own totals), create and
+`PATCH /:id/convert`, and no client code called any of them. The samples a representative hands
+a doctor, and whether a prescription followed, were recorded nowhere a manager could see.
+
+### What changed
+
+- `admin-crm/utils/api/domains/fieldforce.ts` gains `SampleConversionRecord`,
+  `SampleConversionList`, `SampleConversionInput` and `getSampleConversions` /
+  `createSampleConversion` / `convertSample`, with `Idempotency-Key` on both writes.
+- `admin-crm/features/sampleConversions/sampleCopy.ts` holds the statuses, the age wording, the
+  headline, the row description and the two forms' validation.
+- `admin-crm/features/sampleConversions/RecordSampleModal.tsx` records samples against a
+  representative, a doctor and a product, all chosen from the CRM.
+- `admin-crm/features/sampleConversions/ConvertSampleModal.tsx` marks a record converted with
+  the prescription value and an optional invoice reference.
+- `admin-crm/screens/integrated/RouteScreen_sample-conversions.tsx` lists records with a
+  summary strip and status filter, and offers Mark converted and Record again.
+- `admin-crm/app/sample-conversions/index.tsx` and a `/sample-conversions` entry under Field,
+  gated on `mr:view`.
+
+### The screen repeats the server's rate instead of recomputing it
+
+`GET /sample-conversions` returns `conversionRatePercent`, `totalConverted`,
+`totalSamplesGiven` and `totalPrescriptionRevenue` computed over exactly the records it returns.
+The screen prints those numbers. Recomputing a rate client-side would drift the moment the
+filter changes, and two people comparing a screen with a report would argue about arithmetic
+instead of about samples.
+
+### `no_conversion` is in the model and no route sets it
+
+`models/SampleConversion.js` enumerates `pending`, `converted` and `no_conversion`. Nothing in
+`routes/crm/sampleConversions.js` writes anything but `pending` on create and `converted` on
+convert. The filter still offers "No conversion", because the server accepts it and would return
+those rows if anything ever wrote them; `sampleCopy.ts` says so, and a test asserts the route
+never mentions the status. If the business wants a "samples given, no prescription" path, that
+is a server change.
+
+### A conversion of zero is refused at the form
+
+`PATCH /:id/convert` defaults `prescriptionOrderAmount` to `0` and marks the record converted
+anyway. A zero conversion is indistinguishable from a record nobody finished filling in, so
+`convertProblem` requires a value above zero. This is a client-side guard on a server that would
+accept it: worth knowing before anyone calls the numbers exact.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Rate, ages, validation, server gap | `node --test tests/sampleConversions.test.cjs` in `admin-crm` | 8 tests |
+| Client suites | `npm test` in `admin-crm` | 564 tests in 83 files |
+| Client types and lint | `npx tsc --noEmit`, `npx eslint . --max-warnings 0` | clean |
+| UI standard | `node scripts/ui-conformance.cjs` | no new deviations |
+| Client calls answer | `tests/apiContract.test.cjs` | all three paths match their routes |
+| Unused-API document | `node scripts/list-unused-api-functions.js --check` | matches |
+| Server suites | `npx jest` in `server` | no server file changed |
+| OpenAPI | `node server/scripts/generate-openapi.cjs --check` | current |
+
+### Not here
+
+- No deletion or correction of a sample record. The server has neither route; a wrongly entered
+  quantity stays until someone changes the server.
+- No conversion linking to a real invoice picker. The route takes `resultingInvoiceId`, and the
+  form takes a typed id rather than inventing a picker for an invoice that may not exist yet.

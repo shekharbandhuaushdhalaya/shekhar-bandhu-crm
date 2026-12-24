@@ -24,6 +24,80 @@ import type {
 } from '../types';
 
 
+// ─── Sample conversions (samples given to a doctor, then the prescription they produced) ───
+export type SampleConversionStatus = 'pending' | 'converted' | 'no_conversion';
+
+export type SampleConversionRecord = {
+  _id: string;
+  mrId: string;
+  mrName: string;
+  doctorId: string;
+  doctorName: string;
+  productId: string;
+  productName: string;
+  samplesQtyGiven: number;
+  givenDate: string;
+  conversionStatus: SampleConversionStatus;
+  resultingInvoiceId?: string | null;
+  prescriptionOrderAmount: number;
+  convertedAt?: string | null;
+};
+
+export type SampleConversionList = {
+  records: SampleConversionRecord[];
+  totalSamplesGiven: number;
+  totalConverted: number;
+  conversionRatePercent: number;
+  totalPrescriptionRevenue: number;
+};
+
+export type SampleConversionInput = {
+  mrId: string;
+  mrName: string;
+  doctorId: string;
+  doctorName: string;
+  productId: string;
+  productName: string;
+  samplesQtyGiven: number;
+};
+
+export async function getSampleConversions(
+  this: ApiClient,
+  filters: { mrId?: string; doctorId?: string; status?: SampleConversionStatus } = {},
+): Promise<SampleConversionList> {
+  const params = new URLSearchParams();
+  if (filters.mrId) params.set('mrId', filters.mrId);
+  if (filters.doctorId) params.set('doctorId', filters.doctorId);
+  if (filters.status) params.set('status', filters.status);
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const res = await this.request(`${API_BASE}/sample-conversions${query}`);
+  return res.json();
+}
+
+export async function createSampleConversion(this: ApiClient, input: SampleConversionInput, idempotencyKey?: string): Promise<SampleConversionRecord> {
+  const res = await this.request(`${API_BASE}/sample-conversions`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('sample-conversion-create') },
+    body: JSON.stringify(input),
+  });
+  return res.json();
+}
+
+/** Marks the samples converted. The server sets the date and accepts a zero value without complaint. */
+export async function convertSample(
+  this: ApiClient,
+  id: string,
+  payload: { resultingInvoiceId?: string; prescriptionOrderAmount?: number } = {},
+  idempotencyKey?: string,
+): Promise<SampleConversionRecord> {
+  const res = await this.request(`${API_BASE}/sample-conversions/${id}/convert`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('sample-conversion-convert') },
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+}
+
 // ─── Doctor API Methods ───
 export async function getDoctors(this: ApiClient, search?: string, category?: string, assignedMrId?: string, page?: number, limit?: number): Promise<DoctorListResult> {
   const params = new URLSearchParams();
@@ -416,6 +490,9 @@ declare module '../client' {
     approveCommissionPolicy(id: string): Promise<{ policy: CommissionPolicy; message: string }>;
     rejectCommissionPolicy(id: string, reason: string): Promise<{ policy: CommissionPolicy; message: string }>;
     transferMedicalRep(mrId: string, data: { territory?: string; territories?: string[]; reportingTo?: string | null; reason: string; doctorAssignments?: Array<{ doctorId: string; action: 'retain' | 'assign' | 'unassign'; targetMrId?: string }> }): Promise<MrTransferResult>;
+    getSampleConversions(filters?: { mrId?: string; doctorId?: string; status?: SampleConversionStatus }): Promise<SampleConversionList>;
+    createSampleConversion(input: SampleConversionInput, idempotencyKey?: string): Promise<SampleConversionRecord>;
+    convertSample(id: string, payload?: { resultingInvoiceId?: string; prescriptionOrderAmount?: number }, idempotencyKey?: string): Promise<SampleConversionRecord>;
     getMRs(search?: string, active?: string, page?: number, limit?: number): Promise<MedicalRepresentative[] | { items: MedicalRepresentative[]; total: number; page: number; limit: number; totalPages: number }>;
     createMR(data: Partial<MedicalRepresentative>): Promise<MedicalRepresentative>;
     getMR(id: string): Promise<MedicalRepresentative>;
@@ -454,6 +531,9 @@ declare module '../client' {
 }
 
 export const fieldforceMethods = {
+  getSampleConversions,
+  createSampleConversion,
+  convertSample,
   getDoctors,
   submitDoctorForApproval,
   getDoctorApprovalInbox,
