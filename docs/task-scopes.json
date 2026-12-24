@@ -246,6 +246,20 @@
         "Not in the programme brief. T3 could not ship honestly without it: it fixes the sale-invoice form that toasted a refusal as success, deletes a client method aimed at a 410 route, moves a stylesheet out of the route tree, and adds the test that keeps app/ and APP_ROUTES from drifting apart again.",
         "server/__tests__/checkTaskScope.test.js hard-codes the task ids the programme has, so registering T13 has to add it there."
       ]
+    },
+    "F6": {
+      "title": "Drop the MrSampleStock model nothing requires",
+      "allowed": [
+        "server/models/**",
+        "server/__tests__/**",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "README.md"
+      ],
+      "drafted": [
+        "F6 is a cleanup the audit suggested, so the allow-list is drafted from the deletion itself: it permits deleting a model file and touching the comments that name it",
+        "No route, service or seed requires MrSampleStock; samples live in MrSampleBag, which the /sample-stock endpoints serve"
+      ]
     }
   }
 }

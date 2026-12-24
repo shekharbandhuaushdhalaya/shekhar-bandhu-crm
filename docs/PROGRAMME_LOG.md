@@ -3227,3 +3227,18 @@ bilingual; the workspace is English only, so `uiLanguage` is honest about what i
 | Client lint | `npm run lint` in `admin-crm` | hooks queue 0, no dead exports, eslint clean |
 | UI standard | `node admin-crm/scripts/ui-conformance.cjs` | no new deviation |
 | Scope | `node scripts/check-task-scope.js T3` | all changed files inside the T3 list |
+
+## F6 — the sample-stock model nothing required
+
+**Branch `ws/f6-drop-mrsamplestock`.** `server/models/MrSampleStock.js` declared `mrId`,
+`productId`, `qty` and `lastIssuedAt` with a unique pair index and the tenant plugin. Nothing
+required it: no route, no service, no seed, no migration. The client's `getMrSampleStock` calls
+`/api/medical-reps/:mrId/sample-stock`, which `samples.js` serves from the canonical
+`MrSampleBag` — warehouse to bag to doctor, with batch and quarantine history.
+
+Two models for one idea is how a future change gets made in the wrong one. The file is gone, and
+the two test comments that explained why the bag replaced it stay: they are the history of the
+decision.
+
+`tenantPluginCoverage.test.js` walks the model directory, so it confirms the plugin rule still
+holds over what remains and that the global-by-design exemption list names nothing absent.
