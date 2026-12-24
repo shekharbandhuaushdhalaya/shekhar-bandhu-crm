@@ -320,12 +320,15 @@
       "allowed": [
         "admin-crm/features/stocktakes/**",
         "admin-crm/screens/integrated/RouteScreen_stocktakes.tsx",
-        "admin-crm/app/*",
+        "admin-crm/app/**",
         "admin-crm/constants/routes.ts",
         "admin-crm/utils/api/domains/inventory*.ts",
         "admin-crm/utils/api/index.ts",
         "admin-crm/tests/**",
-        "docs/task-scopes.json"
+        "docs/task-scopes.json",
+        "README.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/UNUSED_API_FUNCTIONS.md"
       ]
     },
     "C6": {

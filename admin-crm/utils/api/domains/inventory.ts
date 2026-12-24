@@ -280,10 +280,87 @@ declare module '../client' {
     shipStockTransfer(id: string): Promise<StockTransfer>;
     receiveStockTransfer(id: string): Promise<StockTransfer>;
     cancelStockTransfer(id: string): Promise<StockTransfer>;
+    getStocktakes(filters?: { status?: StocktakeStatus; warehouseId?: string }): Promise<Stocktake[]>;
+    createStocktake(input: StocktakeInput, idempotencyKey?: string): Promise<Stocktake>;
+    completeStocktake(id: string): Promise<Stocktake>;
   }
 }
 
+// --- Stocktakes (cycle counts) ---
+export type StocktakeStatus = 'draft' | 'completed' | 'cancelled';
+
+export type StocktakeItem = {
+  productId: string;
+  productName: string;
+  batchNo: string;
+  expectedQty: number;
+  countedQty: number;
+  varianceQty: number;
+  notes: string;
+};
+
+export type Stocktake = {
+  _id: string;
+  stocktakeNo: string;
+  warehouseId: string;
+  warehouseName: string;
+  date: string;
+  items: StocktakeItem[];
+  totalVarianceBoxes: number;
+  status: StocktakeStatus;
+  performedBy: string;
+  notes: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type StocktakeDraftItem = {
+  productId: string;
+  productName?: string;
+  batchNo?: string;
+  expectedQty?: number;
+  countedQty?: number;
+  notes?: string;
+};
+
+export type StocktakeInput = {
+  warehouseId: string;
+  warehouseName: string;
+  items: StocktakeDraftItem[];
+  notes?: string;
+};
+
+export async function getStocktakes(this: ApiClient, filters: { status?: StocktakeStatus; warehouseId?: string } = {}): Promise<Stocktake[]> {
+  const params = new URLSearchParams();
+  if (filters.status) params.set('status', filters.status);
+  if (filters.warehouseId) params.set('warehouseId', filters.warehouseId);
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const res = await this.request(`${API_BASE}/stocktakes${query}`);
+  return res.json();
+}
+
+export async function createStocktake(this: ApiClient, input: StocktakeInput, idempotencyKey?: string): Promise<Stocktake> {
+  const res = await this.request(`${API_BASE}/stocktakes`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('stocktake-create') },
+    body: JSON.stringify(input),
+  });
+  return res.json();
+}
+
+/** Posts the variances. The server refuses when stock moved since the count was taken. */
+export async function completeStocktake(this: ApiClient, id: string): Promise<Stocktake> {
+  const res = await this.request(`${API_BASE}/stocktakes/${id}/complete`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey(`stocktake-complete-${id}`) },
+  });
+  return res.json();
+}
+
 export const inventoryMethods = {
+  getStocktakes,
+  createStocktake,
+  completeStocktake,
   getInventories,
   getConsolidatedInventory,
   getInventoryReconciliation,
