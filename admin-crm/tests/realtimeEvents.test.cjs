@@ -36,6 +36,16 @@ test('all twenty audit events are registered', () => {
   for (const event of AUDIT_EVENTS) assert.ok(names.includes(event), `${event} must be registered`);
 });
 
+test('the one registered event the server never sends is excused, and the excuse names it', () => {
+  const source = read('utils/appEventNames.ts');
+  const block = source.match(/export const NEVER_EMITTED_OK[\s\S]*?\n\];/);
+  assert.ok(block, 'NEVER_EMITTED_OK must exist so the gap has a name');
+  const excuses = [...block[0].matchAll(/name: '([a-z0-9_]+)'/g)].map((m) => m[1]);
+  assert.deepEqual(excuses, ['new_web_order']);
+  assert.match(block[0], /reason: '[^']{40,}'/);
+  assert.ok(registryNames().includes('new_web_order'));
+});
+
 test('an event without a cached dataset is named, with a reason, instead of silently dropped', () => {
   const skip = withoutDataset();
   assert.deepEqual(skip.sort(), ['retention_sample_updated', 'whatsapp_broadcast']);

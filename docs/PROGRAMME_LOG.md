@@ -3283,9 +3283,9 @@ already on; only the three that need action interrupt.
 | Check | Command | Result |
 |---|---|---|
 | Parity, client ↔ server | `npx jest __tests__/socketEventParity.test.js` in `server` | 5 tests: 56 emitted events all registered, one excuse still true, no duplicates |
-| Registry and wiring | `node --test tests/realtimeEvents.test.cjs` in `admin-crm` | 10 tests: 20 registered, every event has a dataset or a reason, banner rights match the route registry |
+| Registry and wiring | `node --test tests/realtimeEvents.test.cjs` in `admin-crm` | 11 tests: 20 registered, every event has a dataset or a reason, banner rights match the route registry |
 | Server suites | `npx jest` in `server` | 430 suites, 2777 tests |
-| Client suites | `npm test` in `admin-crm` | 519 tests in 77 files, all pass |
+| Client suites | `npm test` in `admin-crm` | 520 tests in 77 files, all pass |
 | Client types | `npx tsc --noEmit` in `admin-crm` | clean |
 | Client lint | `npx eslint . --max-warnings 0` in `admin-crm` | clean |
 | UI standard | `node admin-crm/scripts/ui-conformance.cjs` | every rule at 0 |

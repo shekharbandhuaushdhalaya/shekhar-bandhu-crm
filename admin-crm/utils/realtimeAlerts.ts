@@ -7,7 +7,6 @@
  * is shown except a document reference: a recall carries a free-text reason, a complaint
  * carries a customer, and a banner is not the place for either.
  */
-import type { SocketEventName } from './appEventNames';
 import type { Permission } from './permissionKeys';
 
 export const ALERT_EVENTS = ['recall_initiated', 'quality_alert', 'mfg_batch_released'] as const;
@@ -31,7 +30,7 @@ export interface RealtimeAlert {
 /** Document references only reach the screen, and only in this shape. */
 const REFERENCE = /^[A-Za-z0-9][A-Za-z0-9/_.#-]{0,39}$/;
 
-export function printableReference(value: unknown): string | null {
+function printableReference(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   return REFERENCE.test(trimmed) ? trimmed : null;
@@ -93,8 +92,4 @@ export function alertForEvent(event: AlertEvent, payload: unknown): RealtimeAler
     actionLabel: 'Open batch',
     permission: 'manufacturing:view',
   };
-}
-
-export function isAlertEvent(name: SocketEventName): name is AlertEvent {
-  return (ALERT_EVENTS as readonly string[]).includes(name);
 }
