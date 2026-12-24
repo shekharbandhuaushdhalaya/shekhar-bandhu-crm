@@ -376,6 +376,57 @@ async function postMrExpense({ expense, session = null, postedBy = null }) {
 }
 
 /**
+ * An approved field incentive is earned in the month it was calculated for, so it posts
+ * as commission expense against an amount owed, not against money that has left.
+ */
+async function postMrIncentiveAccrual({ payout, session = null, postedBy = null }) {
+  if (!payout) throw new PostingError('DOCUMENT_REQUIRED', 'An incentive payout is required');
+  const amountMinor = amountOrZero(payout.payoutAmount);
+  if (amountMinor <= 0) return null;
+
+  const codes = await codesFor(['commission', 'expense_payable', 'rounding'], session);
+  const period = `${payout.periodYear}-${String(payout.periodMonth).padStart(2, '0')}`;
+
+  return post({
+    sourceType: 'mr_incentive_accrual',
+    sourceId: payout._id,
+    date: payout.accrualDate || new Date(payout.periodYear, payout.periodMonth - 1, 1),
+    narration: `Field incentive ${period}`,
+    lines: [
+      { accountCode: codes.get('commission'), debitMinor: amountMinor, memo: `Field incentive ${period}` },
+      { accountCode: codes.get('expense_payable'), creditMinor: amountMinor, memo: `Incentive payable ${period}` },
+    ],
+    roundingCode: codes.get('rounding'),
+    postedBy,
+    session,
+  });
+}
+
+/** Paying an accrued incentive settles the payable from the bank; it is not a second expense. */
+async function postMrIncentivePayment({ payout, date = null, session = null, postedBy = null }) {
+  if (!payout) throw new PostingError('DOCUMENT_REQUIRED', 'An incentive payout is required');
+  const amountMinor = amountOrZero(payout.payoutAmount);
+  if (amountMinor <= 0) return null;
+
+  const codes = await codesFor(['expense_payable', 'bank', 'rounding'], session);
+  const period = `${payout.periodYear}-${String(payout.periodMonth).padStart(2, '0')}`;
+
+  return post({
+    sourceType: 'mr_incentive_payment',
+    sourceId: payout._id,
+    date: date || payout.paidAt || new Date(),
+    narration: `Field incentive payment ${period}`,
+    lines: [
+      { accountCode: codes.get('expense_payable'), debitMinor: amountMinor, memo: `Incentive payable ${period}` },
+      { accountCode: codes.get('bank'), creditMinor: amountMinor, memo: payout.paymentReference || `Incentive ${period}` },
+    ],
+    roundingCode: codes.get('rounding'),
+    postedBy,
+    session,
+  });
+}
+
+/**
  * A credit or debit note is the correction half of an earlier document.
  *
  * Customer notes move the debtor and revenue, vendor notes move the creditor and the
@@ -454,6 +505,8 @@ module.exports = {
   postSalesReturn,
   postGeneralExpense,
   postMrExpense,
+  postMrIncentiveAccrual,
+  postMrIncentivePayment,
   postNote,
   reverseDocument,
 };
