@@ -1,5 +1,5 @@
 import { toSocialPosts, type SocialPost } from '../../features/campaigns/campaignHelpers';
-import { api, Campaign, SocialAccount } from '../../utils/api';
+import { api, Campaign, CampaignSpendLine, SocialAccount } from '../../utils/api';
 import { formatDate as formatDateShared, formatMoneyAuto } from '../../utils/format';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
@@ -49,6 +49,11 @@ export function useCampaignsWorkspace() {
 
   // Detail modal
   const [detailCampaign, setDetailCampaign] = useState<Campaign | null>(null);
+  const [campaignSpend, setCampaignSpend] = useState<{ lines: CampaignSpendLine[]; totalSpent: number }>({ lines: [], totalSpent: 0 });
+  const [spendModalOpen, setSpendModalOpen] = useState(false);
+  const [spendForm, setSpendForm] = useState({ amount: '', vendorName: '', date: '', paymentMode: 'bank_transfer' as CampaignSpendLine['paymentMode'], reference: '', notes: '' });
+  const [spendError, setSpendError] = useState('');
+  const [spendSubmitting, setSpendSubmitting] = useState(false);
 
   // Social Promotions States
   const [extraPosts, setExtraPosts] = useState<SocialPost[]>([]);
@@ -116,6 +121,19 @@ export function useCampaignsWorkspace() {
     setRefreshing(true);
     void fetchCampaigns().finally(() => setRefreshing(false));
   }, [fetchCampaigns]);
+
+  const loadCampaignSpend = async (id: string) => {
+    try {
+      setCampaignSpend(await api.getCampaignSpend(id));
+    } catch {
+      setCampaignSpend({ lines: [], totalSpent: 0 });
+    }
+  };
+
+  const openDetail = (c: Campaign) => {
+    setDetailCampaign(c);
+    void loadCampaignSpend(c._id);
+  };
 
   const openCreateModal = () => {
     setEditingId(null);
@@ -265,6 +283,47 @@ export function useCampaignsWorkspace() {
     });
   };
 
+  const openSpendModal = () => {
+    setSpendForm({ amount: '', vendorName: '', date: new Date().toISOString().slice(0, 10), paymentMode: 'bank_transfer', reference: '', notes: '' });
+    setSpendError('');
+    setSpendModalOpen(true);
+  };
+
+  const closeSpendModal = () => {
+    if (!spendSubmitting) setSpendModalOpen(false);
+  };
+
+  const handleRecordSpend = async () => {
+    const campaign = detailCampaign;
+    const amount = Number(spendForm.amount);
+    if (!campaign) return;
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setSpendError('Enter an amount greater than zero.');
+      return;
+    }
+    setSpendSubmitting(true);
+    setSpendError('');
+    try {
+      const result = await api.recordCampaignSpend(campaign._id, {
+        amount,
+        date: spendForm.date || undefined,
+        vendorName: spendForm.vendorName || undefined,
+        paymentMode: spendForm.paymentMode,
+        reference: spendForm.reference || undefined,
+        notes: spendForm.notes || undefined,
+      });
+      setCampaignSpend({ lines: [result.spend, ...campaignSpend.lines], totalSpent: result.totalSpent });
+      setCampaigns(prev => prev.map(c => (c._id === campaign._id ? { ...c, spent: result.totalSpent } : c)));
+      setDetailCampaign(prev => (prev && prev._id === campaign._id ? { ...prev, spent: result.totalSpent } : prev));
+      setSpendModalOpen(false);
+      showToast('Spend recorded and posted to marketing expense', 'success');
+    } catch (err) {
+      setSpendError(messageOf(err, 'Unable to record the spend'));
+    } finally {
+      setSpendSubmitting(false);
+    }
+  };
+
   const formatCurrency = (v: number) => formatMoneyAuto(v);
   const formatDate = (d: string | null) => d ? formatDateShared(d, 'day') : '-';
 
@@ -301,6 +360,16 @@ export function useCampaignsWorkspace() {
     modalSubmitting,
     detailCampaign,
     setDetailCampaign,
+    openDetail,
+    campaignSpend,
+    spendModalOpen,
+    spendForm,
+    setSpendForm,
+    spendError,
+    spendSubmitting,
+    openSpendModal,
+    closeSpendModal,
+    handleRecordSpend,
     socialPosts,
     previewPlatform,
     setPreviewPlatform,

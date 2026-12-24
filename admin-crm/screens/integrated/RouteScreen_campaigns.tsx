@@ -56,6 +56,16 @@ export default function CampaignsScreen() {
     modalSubmitting,
     detailCampaign,
     setDetailCampaign,
+    openDetail,
+    campaignSpend,
+    spendModalOpen,
+    spendForm,
+    setSpendForm,
+    spendError,
+    spendSubmitting,
+    openSpendModal,
+    closeSpendModal,
+    handleRecordSpend,
     socialPosts,
     previewPlatform,
     setPreviewPlatform,
@@ -145,7 +155,7 @@ export default function CampaignsScreen() {
       >
 
         {campaigns.map(c => (
-          <TouchableOpacity key={c._id} style={styles.card} onPress={() => setDetailCampaign(c)} activeOpacity={0.8}>
+          <TouchableOpacity key={c._id} style={styles.card} onPress={() => openDetail(c)} activeOpacity={0.8}>
             <View style={styles.cardTop}>
               <View style={styles.cardTitleRow}>
                 <Text style={styles.cardTitle} numberOfLines={1}>{c.name}</Text>
@@ -429,10 +439,26 @@ export default function CampaignsScreen() {
                   </View>
                 </>
               ) : null}
+
+              <Text style={styles.detailSectionTitle}>Spend</Text>
+              {campaignSpend.lines.length === 0 ? (
+                <Text style={styles.detailRowLabel}>No spend recorded yet. Each payment recorded here posts to marketing expense.</Text>
+              ) : campaignSpend.lines.map(line => (
+                <View key={line._id} style={styles.detailRow}>
+                  <Text style={styles.detailRowLabel}>{formatDate(line.date)}{line.vendorName ? ` · ${line.vendorName}` : ''}</Text>
+                  <Text style={[styles.detailRowValue, line.ledgerStatus === 'reversed' && { textDecorationLine: 'line-through' }]}>
+                    {formatCurrency(line.amount)}{line.ledgerStatus === 'reversed' ? ' (reversed)' : ''}
+                  </Text>
+                </View>
+              ))}
+              <DetailRow label="Total recorded" value={formatCurrency(campaignSpend.totalSpent)} />
             </ScrollView>
             <View style={styles.modalFooter}>
               {perm.can('campaign:edit') && (
                 <WorkspaceButton label="Edit" onPress={() => { const c = detailCampaign; setDetailCampaign(null); openEditModal(c); }} variant="primary" color={colors.warning} />
+              )}
+              {perm.can('campaign:edit') && (
+                <WorkspaceButton label="Record spend" onPress={openSpendModal} variant="primary" />
               )}
               {perm.can('campaign:delete') && (
                 <WorkspaceButton label="Delete" onPress={() => { handleDelete(detailCampaign._id, detailCampaign.name); setDetailCampaign(null); }} variant="danger" />
@@ -441,6 +467,59 @@ export default function CampaignsScreen() {
             </View>
           </>
         )}
+      </AppModal>
+
+      <AppModal
+        visible={spendModalOpen}
+        onClose={closeSpendModal}
+        title="Record campaign spend"
+        size="sm"
+      >
+        <ScrollView style={styles.modalForm}>
+          <FormField label="Amount" required>
+            <TextInput
+              value={spendForm.amount}
+              onChangeText={amount => setSpendForm(prev => ({ ...prev, amount }))}
+              keyboardType="decimal-pad"
+              placeholder="0.00"
+              placeholderTextColor={colors.text.muted}
+            />
+          </FormField>
+          <FormField label="Vendor">
+            <TextInput
+              value={spendForm.vendorName}
+              onChangeText={vendorName => setSpendForm(prev => ({ ...prev, vendorName }))}
+              placeholder="Media house, printer, event agency"
+              placeholderTextColor={colors.text.muted}
+            />
+          </FormField>
+          <FormField label="Date">
+            <TextInput
+              value={spendForm.date}
+              onChangeText={date => setSpendForm(prev => ({ ...prev, date }))}
+              placeholder="YYYY-MM-DD"
+              placeholderTextColor={colors.text.muted}
+            />
+          </FormField>
+          <FormField label="Reference">
+            <TextInput
+              value={spendForm.reference}
+              onChangeText={reference => setSpendForm(prev => ({ ...prev, reference }))}
+              placeholder="Invoice or UTR"
+              placeholderTextColor={colors.text.muted}
+            />
+          </FormField>
+          {spendError ? <Text style={styles.errorAlertText}>{spendError}</Text> : null}
+        </ScrollView>
+        <View style={styles.modalFooter}>
+          <WorkspaceButton label="Keep" onPress={closeSpendModal} variant="secondary" />
+          <WorkspaceButton
+            label={spendSubmitting ? 'Recording…' : 'Record and post'}
+            onPress={handleRecordSpend}
+            variant="primary"
+            disabled={spendSubmitting}
+          />
+        </View>
       </AppModal>
     </Screen>
   );
