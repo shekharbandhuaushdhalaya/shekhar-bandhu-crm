@@ -158,7 +158,20 @@ async function closeOpenTasks({ licenceId, reason = 'licence renewed', now = new
   return open.length;
 }
 
-module.exports = {
+// What the console prints above the switch. `need` is the requirement, `because` says what
+// breaks without it. Declared rather than computed: a check here would be a query per rule
+// on every load of the screen, and a green tick that is wrong is worse than a sentence.
+const RAISES = 'a licence renewal task';
+
+const WHEN_IT_RUNS = 'Each night it reads drug licences inside the reminder windows and raises one task per licence per window, due on the expiry date.';
+
+const PREREQUISITES = [
+  { need: 'Every drug licence recorded with its expiry date', because: 'a licence that was never entered cannot lapse loudly' },
+  { need: 'Someone who owns renewal tasks', because: 'the task is created unassigned, so it lands in the general list' },
+  { need: 'Reminder windows the paperwork can meet', because: 'three months out is enough time to file; two weeks is not' },
+];
+
+module.exports = { RAISES, WHEN_IT_RUNS, PREREQUISITES,
   SUBJECT_TYPE,
   DEFAULTS,
   configSchema,

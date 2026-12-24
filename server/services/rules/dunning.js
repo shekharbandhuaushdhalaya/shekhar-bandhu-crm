@@ -107,4 +107,18 @@ async function run({ rule, now = new Date() }) {
   return summary;
 }
 
-module.exports = { SUBJECT_TYPE, DEFAULTS, configSchema, configFields, bandOf, ACTION_BY_BAND, configOf, run };
+// What the console prints above the switch. `need` is the requirement, `because` says what
+// breaks without it. Declared rather than computed: a check here would be a query per rule
+// on every load of the screen, and a green tick that is wrong is worse than a sentence.
+const RAISES = 'a collection request';
+
+const WHEN_IT_RUNS = 'Each night it reads finalized sale invoices past the grace period and raises one collection request per invoice, in the same ageing bands as the report.';
+
+const PREREQUISITES = [
+  { need: 'Due dates on finalized sale invoices', because: 'the due date is what the rule measures lateness from' },
+  { need: 'Customer credit terms that set those due dates', because: 'a term nobody recorded produces an invoice the rule cannot read' },
+  { need: 'An active policy for collection requests', because: 'a request with no policy has nobody to approve it' },
+  { need: 'A grace period that matches how the firm collects', because: 'a short grace period asks for a call before anyone would have chased' },
+];
+
+module.exports = { RAISES, WHEN_IT_RUNS, PREREQUISITES, SUBJECT_TYPE, DEFAULTS, configSchema, configFields, bandOf, ACTION_BY_BAND, configOf, run };

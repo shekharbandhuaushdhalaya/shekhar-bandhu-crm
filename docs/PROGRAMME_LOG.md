@@ -3395,3 +3395,53 @@ outside C3's allow-list, so it is recorded rather than edited.
 | Register unchanged | `npx jest __tests__/smsTemplateRegistry.test.js` | same codes and messages as before the split |
 | Server suites | `npx jest` in `server` | 432 suites, 2794 tests |
 | Environment docs | `npx jest __tests__/envTemplate __tests__/renderConfig` | `.env.example` and `render.yaml` agree |
+
+## CONNECT programme C4 — five rules say what they need
+
+**Branch `ws/c4-automation-prerequisites`.** Audit F3: five rules, all seeded `enabled:
+false`, nothing runs until a person switches one on. C4 changes no default and adds no
+enforcement. It adds the copy the console shows: what a rule reads, what it raises, and
+what has to be true before the switch.
+
+### What changed
+
+- Each `server/services/rules/*.js` exports `RAISES`, `WHEN_IT_RUNS` and `PREREQUISITES`
+  next to the code that does the reading, so the copy is written where the behaviour is.
+- `server/services/automationRules.js` passes them through a single `viewOf()` used by both
+  `listRules()` and `updateRule()`, so a save cannot return a card with the copy missing.
+- `admin-crm/app/automation/index.tsx` shows the nightly sentence, `Raises a collection
+  request` instead of the raw subject type, and a “Before you switch this on” list (headed
+  “What this rule relies on” once it is on).
+- `docs/AUTOMATION_RULES.md`: the five rules with their prerequisites, settings, defaults
+  and subject types.
+
+### Deliberate: the prerequisites are declared, not computed
+
+A computed tick would mean a query per rule on every load — a lot with no expiry date, an
+invoice with no due date, an active policy — and a green tick that is wrong is worse than a
+sentence a person can judge. The document says so, next to the code comment that says so.
+
+### The prerequisite that is a switch, not a field
+
+`payment_run` lists `PAYMENT_RUN_ENABLED` among its prerequisites: the rule raises the
+request, and that flag is what lets the request be paid. Two switches in two places are
+worth naming in the same breath, because an owner who turns on the rule and never reads the
+flag gets approvals nobody can execute.
+
+### Not here
+
+- No rule is switched on, and no default changed: the tests pin `enabled: false` on first
+  read.
+- No prerequisite is enforced. A rule with every prerequisite unmet still runs; it simply
+  raises nothing, which the nightly summary already reports.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Copy and prerequisites | `npx jest __tests__/automationPrerequisites.test.js` in `server` | 12 tests: shape, wording rules, list/update parity, defaults unchanged |
+| The card reads the registry | `node --test tests/automationCopy.test.cjs` in `admin-crm` | 4 tests |
+| Server suites | `npx jest` in `server` | 433 suites, 2806 tests |
+| Client suites | `npm test` in `admin-crm` | 529 tests in 79 files |
+| Client types and lint | `npx tsc --noEmit`, `npx eslint . --max-warnings 0` | clean |
+| UI standard | `node admin-crm/scripts/ui-conformance.cjs` | every rule at 0 |

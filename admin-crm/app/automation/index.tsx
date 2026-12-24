@@ -107,7 +107,21 @@ export default function AutomationScreen() {
               />
             </View>
             <Text style={styles.cardBody}>{rule.description}</Text>
-            <Text style={styles.muted}>Raises {rule.subjectType} requests</Text>
+            <Text style={styles.muted}>{rule.whenItRuns}</Text>
+            <Text style={styles.muted}>Raises {rule.raises}</Text>
+            {rule.prerequisites?.length ? (
+              <View style={styles.prerequisites}>
+                <Text style={styles.prerequisiteHeading}>
+                  {rule.enabled ? 'What this rule relies on' : 'Before you switch this on'}
+                </Text>
+                {rule.prerequisites.map(prerequisite => (
+                  <View key={prerequisite.need} style={styles.prerequisite}>
+                    <Text style={styles.prerequisiteNeed}>{prerequisite.need}</Text>
+                    <Text style={styles.prerequisiteBecause}>{prerequisite.because}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
             {(rule.configFields || []).map(field => (
               <FormField key={field.key} label={field.label} tight>
                 <AppTextInput
@@ -172,4 +186,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   notice: { ...Typography.body, color: colors.text.secondary },
   error: { ...Typography.body, color: colors.danger },
   muted: { ...Typography.body, color: colors.text.muted },
+  prerequisites: { gap: Spacing.xs, marginTop: Spacing.xs },
+  prerequisiteHeading: { ...Typography.body, color: colors.text.secondary, ...Semibold },
+  prerequisite: { gap: 2 },
+  prerequisiteNeed: { ...Typography.body, color: colors.text.primary },
+  prerequisiteBecause: { ...Typography.body, color: colors.text.muted },
 });

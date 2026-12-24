@@ -14,6 +14,9 @@ const REGISTRY = {
     label: 'Lots nearing expiry',
     description: 'Raises a disposal decision for every lot inside the warning window, so an expiring batch has an owner instead of a notification.',
     subjectType: expiryWatch.SUBJECT_TYPE,
+    raises: expiryWatch.RAISES,
+    whenItRuns: expiryWatch.WHEN_IT_RUNS,
+    prerequisites: expiryWatch.PREREQUISITES,
     defaults: expiryWatch.DEFAULTS,
     configSchema: expiryWatch.configSchema,
     configFields: expiryWatch.configFields,
@@ -23,6 +26,9 @@ const REGISTRY = {
     label: 'Overdue customer invoices',
     description: 'Raises a collection decision for each overdue invoice past the grace period, in the same ageing buckets as the report.',
     subjectType: dunning.SUBJECT_TYPE,
+    raises: dunning.RAISES,
+    whenItRuns: dunning.WHEN_IT_RUNS,
+    prerequisites: dunning.PREREQUISITES,
     defaults: dunning.DEFAULTS,
     configSchema: dunning.configSchema,
     configFields: dunning.configFields,
@@ -32,6 +38,9 @@ const REGISTRY = {
     label: 'Stock below its reorder point',
     description: 'Raises a decision for every material or product sitting at or under its own reorder point, with the shortfall and a suggested order quantity.',
     subjectType: reorder.SUBJECT_TYPE,
+    raises: reorder.RAISES,
+    whenItRuns: reorder.WHEN_IT_RUNS,
+    prerequisites: reorder.PREREQUISITES,
     defaults: reorder.DEFAULTS,
     configSchema: reorder.configSchema,
     configFields: reorder.configFields,
@@ -41,6 +50,9 @@ const REGISTRY = {
     label: 'Drug licences nearing expiry',
     description: 'Raises one task per licence per reminder window (60, 30 and 7 days), due on the expiry date, so a renewal has an owner before the licence lapses and a second nudge when the first was not enough.',
     subjectType: licenceRenewal.SUBJECT_TYPE,
+    raises: licenceRenewal.RAISES,
+    whenItRuns: licenceRenewal.WHEN_IT_RUNS,
+    prerequisites: licenceRenewal.PREREQUISITES,
     defaults: licenceRenewal.DEFAULTS,
     configSchema: licenceRenewal.configSchema,
     configFields: licenceRenewal.configFields,
@@ -50,6 +62,9 @@ const REGISTRY = {
     label: 'Vendor bills coming due',
     description: 'Batches the bills falling due within the horizon by vendor and raises one payment decision per vendor, so the run is approved before it is late.',
     subjectType: paymentRun.SUBJECT_TYPE,
+    raises: paymentRun.RAISES,
+    whenItRuns: paymentRun.WHEN_IT_RUNS,
+    prerequisites: paymentRun.PREREQUISITES,
     defaults: paymentRun.DEFAULTS,
     configSchema: paymentRun.configSchema,
     configFields: paymentRun.configFields,
@@ -73,15 +88,24 @@ async function ensureRules() {
   return AutomationRule.find({ type: { $in: TYPES } }).limit(TYPES.length).sort({ type: 1 }).lean();
 }
 
+/** A stored rule plus the console copy the registry owns, so the two never disagree. */
+function viewOf(type, rule) {
+  const entry = REGISTRY[type];
+  return {
+    ...rule,
+    label: entry.label,
+    description: entry.description,
+    subjectType: entry.subjectType,
+    raises: entry.raises,
+    whenItRuns: entry.whenItRuns,
+    prerequisites: entry.prerequisites,
+    configFields: entry.configFields,
+  };
+}
+
 async function listRules() {
   const rules = await ensureRules();
-  return rules.map((rule) => ({
-    ...rule,
-    label: REGISTRY[rule.type].label,
-    description: REGISTRY[rule.type].description,
-    subjectType: REGISTRY[rule.type].subjectType,
-    configFields: REGISTRY[rule.type].configFields,
-  }));
+  return rules.map((rule) => viewOf(rule.type, rule));
 }
 
 async function updateRule(type, patch) {
@@ -102,13 +126,7 @@ async function updateRule(type, patch) {
     set.config = { ...REGISTRY[type].defaults, ...parsed.data };
   }
   const rule = await AutomationRule.findOneAndUpdate({ type }, { $set: set }, { returnDocument: 'after', runValidators: true });
-  return {
-    ...rule.toObject(),
-    label: REGISTRY[type].label,
-    description: REGISTRY[type].description,
-    subjectType: REGISTRY[type].subjectType,
-    configFields: REGISTRY[type].configFields,
-  };
+  return viewOf(type, rule.toObject());
 }
 
 /**

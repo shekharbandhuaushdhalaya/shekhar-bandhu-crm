@@ -9,11 +9,22 @@ export type AutomationConfigField = {
   kind: 'integer' | 'number';
 };
 
+/** One thing that must be true before the rule is switched on, and what breaks without it. */
+export type AutomationPrerequisite = {
+  need: string;
+  because: string;
+};
+
 export type AutomationRule = {
   type: string;
   label: string;
   description: string;
   subjectType: string;
+  /** The queue entry it creates, in plain words: 'a collection request'. */
+  raises: string;
+  /** What one nightly pass reads and what it produces. */
+  whenItRuns: string;
+  prerequisites: AutomationPrerequisite[];
   enabled: boolean;
   config: AutomationRuleConfig;
   configFields: AutomationConfigField[];
