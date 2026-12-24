@@ -114,6 +114,10 @@ Status: multi-warehouse stock, ledger, movements, transfers, stocktake and recon
 exist. Bins, cycle-count planning, write-off workflow, in-transit and barcode-directed
 movement are absent.
 
+Programme note (C5): a count can now be seen and run from the app — the stocktake list, create
+and complete endpoints were wired into a screen. The variance still posts no journal; that gap
+is row four of `docs/LEDGER_COVERAGE.md`, and closing it is a server change.
+
 Done means: a physical count is scheduled, executed on a handheld, reconciled with an
 approved variance, and the ledger explains every unit difference by reason code.
 
@@ -209,6 +213,11 @@ enforcement is built but **switched off** (`CREDIT_CONTROL_MODE=off`) until the 
 questions in `docs/CREDIT_CONTROL_DESIGN.md` are answered; secondary sales, claim
 settlement, dunning, PDC, transporter and freight are absent.
 
+Programme note (C7): recurring order templates are wired into the app. The template raises a
+sales order on each run, never an invoice, so the screen is called Recurring orders and says
+that goods move when a sale challan is finalised. The customer portal entry above is the
+server side only; its future is decided in `docs/PORTAL_DECISION.md`.
+
 Done means: an order above the credit limit, or for a party with an expired licence, cannot
 be dispatched, and month-end stockist claim reconciliation is a report rather than an Excel
 exercise.
@@ -239,6 +248,11 @@ Still needed:
 - Expense settlement into accounts payable
 - CME and event spend
 - Geo-fence policy and offline conflict policy documented and enforced
+
+Programme note (C8): sample conversion now has a screen — samples given against a
+representative, doctor and product, and a convert step with the prescription value. The
+screen prints the server's own conversion rate rather than recomputing one. The model's
+`no_conversion` status is reachable by no route; the screen offers the filter and says so.
 
 Done means: a doctor's consent state is recorded and enforced on every message, and an MR's
 monthly incentive is calculated, approved, paid and visible in the ledger.
@@ -288,6 +302,11 @@ monthly incentive is calculated, approved, paid and visible in the ledger.
 - Cash flow statement. Trial balance, P&L and balance sheet exist; the third statement does not.
 - Auditor pack: ledger extract, audit-trail export, confirmations.
 - Payment execution. A payment run produces decisions; nothing writes a bank instruction.
+
+Programme note (C6, C9): general expenses are recorded from the app and posted to the ledger in
+the same transaction, so an expense entered today is in the books today. Which other documents
+post and which do not — GRN, supplier return, stocktake variance, incentives, TDS withholding —
+is the table in `docs/LEDGER_COVERAGE.md`, with a recommendation for the four that matter.
 
 Status: the general ledger, the three primary statements, costing and the statutory filings
 exist. What is missing is the controlling layer around them — cost centres, budgets, fixed

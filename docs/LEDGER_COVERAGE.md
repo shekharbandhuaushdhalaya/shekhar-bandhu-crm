@@ -1,0 +1,114 @@
+# Ledger coverage: which documents post, and which do not
+
+The answer to finding F7 in `docs/CONNECTIVITY_AUDIT.md`. It records what posts today, what does
+not, and which of the gaps must close before the books can be kept in the system rather than in
+Tally. No posting behaviour changes in this programme; this file is the decision paper.
+
+---
+
+## 1. How posting works
+
+`server/services/ledgerService.js` is the only writer of `JournalEntry` and `LedgerEntry`.
+Amounts are integer paise; the ledger refuses an entry whose debits and credits are not equal,
+and `(sourceType, sourceId)` is unique, so posting the same document twice is a no-op rather
+than a duplicate.
+
+Documents reach it through one of four services:
+
+| Service | Entry points | Used by |
+|---|---|---|
+| `documentPostingService` | `postSaleInvoice`, `postPurchaseInvoice`, `postPayment`, `postSalesReturn`, `postGeneralExpense`, `postMrExpense`, `postNote` | invoices, payments, sales returns, expenses, credit and debit notes |
+| `invoicePostingService` | `finalizeSaleInvoice`, `finalizePurchaseInvoice` | invoice finalisation |
+| `paymentPostingService` / `paymentRunService` | `postPaymentRun` | one payment per vendor inside the run's transaction |
+| `productionPostingService`, `cogsService` | material issue, batch receipt, COGS issue and relief, write-off | production and cost of sales |
+
+Two flags gate the cost side, both off unless the value is exactly `"true"`
+(`server/utils/featureFlags.js`):
+
+- `LEDGER_COGS_ENABLED` — COGS on a challan, COGS relief on a sales return, write-off.
+- `LEDGER_PRODUCTION_POSTING_ENABLED` — material issued to a batch, batch received into
+  finished goods.
+
+`LEDGER_COGS_ENABLED` without production posting is refused as unsafe: COGS credits finished
+goods that production posting is what debits, so the combination drives account 1230 negative.
+`ledgerSafety()` reports it and the production preflight fails on it.
+
+---
+
+## 2. Documents that post today
+
+| Document | Posting path | Flag |
+|---|---|---|
+| Sale invoice, finalised | `invoicePostingService.finalizeSaleInvoice` → `postSaleInvoice` | none |
+| Purchase invoice, finalised | `invoicePostingService.finalizePurchaseInvoice` → `postPurchaseInvoice` | none |
+| Payment received or made | `postPayment` | none |
+| Payment run, posted | `paymentRunService.postPaymentRun` → one `postPayment` per vendor | none |
+| Sales return | `postSalesReturn` | none |
+| General expense, recorded | `postGeneralExpense` | none |
+| MR expense, posted | `postMrExpense` | none |
+| Credit note and debit note | `postNote` (`sourceType` `credit_note` / `debit_note`) | none |
+| Opening balances | `server/services/openingBalanceService.js` | none |
+| Sale challan cost of goods | `cogsService.postChallanCogs` | `LEDGER_COGS_ENABLED` |
+| Sales return cost relief | `cogsService.postSalesReturnCogs` | `LEDGER_COGS_ENABLED` |
+| Stock write-off | `cogsService.postWriteOff` | `LEDGER_COGS_ENABLED` |
+| Material issued to a batch | `productionPostingService.postMaterialIssue` | `LEDGER_PRODUCTION_POSTING_ENABLED` |
+| Batch received into finished goods | `productionPostingService.postReceipt` | `LEDGER_PRODUCTION_POSTING_ENABLED` |
+
+Verified by reading `sourceType` at each projection: `invoice` (twice), `payment`,
+`sales_return`, `expense`, `mr_expense`, `credit_note`/`debit_note` in
+`documentPostingService.js`; `challan_cogs`, `sales_return_cogs`, `write_off_cogs` in
+`cogsService.js`; `production_material_issue`, `production_receipt` in
+`productionPostingService.js`.
+
+---
+
+## 3. Documents that do not post
+
+| Document | Where it lives | What the books are missing | Decision needed |
+|---|---|---|---|
+| Goods received note (GRN) | `server/routes/procurement/purchaseOrderGoodsReceived.js` | Raw and packing stock is received without a `Dr stock / Cr GRN accrual` entry, so stock movements and the balance sheet part company at receipt. The purchase invoice posts, which is why the gap is quiet: cost lands when the bill arrives, not when the goods do. | Yes, before go-live if stock is reported from the system |
+| Supplier return | `server/routes/procurement/purchaseOrderSupplierReturns.js` | The reverse of the above: goods leave without a debit note or an accrual reversal. | Same decision as GRN |
+| Stock transfer between warehouses | `server/models/StockTransfer.js`, `server/routes/inventory/*` | Correctly posts nothing if both warehouses map to one stock account; posts nothing and should if they map to separate accounts. | Only if per-warehouse stock accounts are wanted |
+| Stocktake variance | `server/routes/inventory/stocktakes.js` | A completed count adjusts `InventoryEntry` quantity and writes no adjustment entry. The value of the difference never reaches the P&L. | Yes — a count that changes stock without a journal is the one gap an auditor will find |
+| Batch issue and receipt, flag off | as above | Production posting is off by default, so WIP and finished goods are only right where someone posts by hand. | Owner sign-off on `docs/LEDGER_PRODUCTION_DESIGN.md` |
+| MR incentive calculated | `server/routes/crm/mrIncentives.js` | Incentive is computed and approved but never accrued or paid through the ledger. | Yes, with the M9 done-means line |
+| Cheque and PDC register | absent | No model, no register, nothing to post. | Separate scope decision |
+| TDS withheld at payment | `server/services/paymentRunService.js` computes the shortfall | The run reduces the cash paid by the withholding but writes no TDS payable line, so the liability lives outside the ledger. | Yes, if TDS is filed from the system |
+
+Two of these are worth separating from the rest. Stocktake variance and GRN are *daily* stock
+events: leave them out and the stock figure in the system is a number nobody reconciles. TDS
+withholding is a *statutory* event: leave it out and the 26Q is prepared from a spreadsheet.
+
+---
+
+## 4. Recommended decision, for the owner to accept or change
+
+1. **Post the GRN, not the purchase invoice, for stock.** One `postGoodsReceived` in
+   `documentPostingService` (Dr raw/packing stock, Cr goods-received-not-invoiced), with the
+   purchase invoice clearing the accrual. This is the change that makes stock and the balance
+   sheet agree, and it is the largest of the four.
+2. **Post the stocktake variance.** `cogsService.postWriteOff` already knows how to write stock
+   down with a reason; a completion handler that calls it per surplus/shortage line with the
+   count's id as `sourceId` is small, idempotent, and closes the auditor's question.
+3. **Decide TDS in or out before the first 26Q.** If out, say so in `docs/OPERATION_COVERAGE.md`
+   so nobody assumes the payment run is the record of account.
+4. **Leave transfers, incentives and cheques out of this programme.** Each needs a schema
+   decision (per-warehouse accounts, incentive accounting period, cheque register) that is
+   bigger than the posting code.
+
+Everything above is a server change and none of it belongs to C1–C9. This file exists so the
+next programme starts from a table rather than a surprise.
+
+---
+
+## 5. How to re-check this table
+
+```sh
+grep -n "sourceType:" server/services/documentPostingService.js server/services/cogsService.js server/services/productionPostingService.js
+grep -rn "postPurchaseInvoice\|postSaleInvoice\|postNote\b" server --include=*.js | grep -v test
+grep -n "process.env" server/utils/featureFlags.js
+```
+
+If a row here stops being true, this file is wrong and the change that made it wrong owes an
+edit. `scripts/check-coverage-claims.js` does not read this table; the four claim strings in
+`docs/OPERATION_COVERAGE.md` are what it checks, and they stay as they are.
