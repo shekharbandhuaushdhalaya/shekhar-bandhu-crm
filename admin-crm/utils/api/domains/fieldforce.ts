@@ -302,8 +302,15 @@ export async function updateMrVisit(this: ApiClient, visitId: string, data: Part
   return res.json();
 }
 
-export async function deleteMrVisit(this: ApiClient, visitId: string): Promise<void> {
-  await this.request(`${API_BASE}/medical-reps/visits/${visitId}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`mr-visit-delete-${visitId}`) } });
+export async function deleteMrVisit(this: ApiClient, visitId: string, reason: string): Promise<void> {
+  // The server cancels rather than deletes and refuses anything under ten characters, so the
+  // check happens here too: a rejected request with no explanation is worse than none.
+  if (reason.trim().length < 10) throw new Error('A cancellation reason of at least 10 characters is required');
+  await this.request(`${API_BASE}/medical-reps/visits/${visitId}`, {
+    method: 'DELETE',
+    headers: { 'Idempotency-Key': createMutationKey(`mr-visit-delete-${visitId}`) },
+    body: JSON.stringify({ reason: reason.trim() }),
+  });
 }
 
 export async function getAllMrVisits(this: ApiClient, mrId?: string, from?: string, to?: string): Promise<MrVisit[]> {
@@ -508,7 +515,7 @@ declare module '../client' {
     getMrVisits(mrId: string, from?: string, to?: string, page?: number, limit?: number): Promise<MrVisit[] | { items: MrVisit[]; total: number; page: number; limit: number; totalPages: number }>;
     createMrVisit(mrId: string, data: Partial<MrVisit>): Promise<MrVisit>;
     updateMrVisit(visitId: string, data: Partial<MrVisit>): Promise<MrVisit>;
-    deleteMrVisit(visitId: string): Promise<void>;
+    deleteMrVisit(visitId: string, reason: string): Promise<void>;
     getAllMrVisits(mrId?: string, from?: string, to?: string): Promise<MrVisit[]>;
     getMrExpenses(mrId: string, from?: string, to?: string, status?: string, page?: number, limit?: number): Promise<MrExpense[] | { items: MrExpense[]; total: number; page: number; limit: number; totalPages: number }>;
     createMrExpense(mrId: string, data: Partial<MrExpense>): Promise<MrExpense>;

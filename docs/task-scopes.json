@@ -447,6 +447,21 @@
         "F6 is a cleanup the audit suggested, so the allow-list is drafted from the deletion itself: it permits deleting a model file and touching the comments that name it",
         "No route, service or seed requires MrSampleStock; samples live in MrSampleBag, which the /sample-stock endpoints serve"
       ]
+    },
+    "F5": {
+      "title": "Reach the MR visit endpoints the client already typed",
+      "allowed": [
+        "admin-crm/**",
+        "server/__tests__/checkTaskScope.test.js",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "README.md"
+      ],
+      "drafted": [
+        "F5 is the field-force cluster of the audit, so the allow-list is the client package plus the two documents every task updates",
+        "Two typed calls stay dead until the screen uses them: getAllMrVisits for the whole team and deleteMrVisit, which also had to be corrected to send the reason the server requires",
+        "The expected-key list in checkTaskScope names every task, so it is allowed alongside the client package"
+      ]
     }
   }
 }
