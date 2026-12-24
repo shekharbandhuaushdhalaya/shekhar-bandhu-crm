@@ -97,6 +97,7 @@ services:
       - key: LEDGER_PRODUCTION_POSTING_ENABLED
         value: "false"
       - key: LEDGER_STOCKTAKE_POSTING_ENABLED
+      - key: LEDGER_GRN_ACCRUAL_ENABLED
         value: "false"
       # Error tracking stays off until both values are set: reportError returns
       # early on an empty webhook, so an unconfigured environment just logs.
@@ -235,6 +236,7 @@ services:
       - key: LEDGER_PRODUCTION_POSTING_ENABLED
         value: "false"
       - key: LEDGER_STOCKTAKE_POSTING_ENABLED
+      - key: LEDGER_GRN_ACCRUAL_ENABLED
         value: "false"
       - key: ERROR_TRACKING_WEBHOOK
         sync: false

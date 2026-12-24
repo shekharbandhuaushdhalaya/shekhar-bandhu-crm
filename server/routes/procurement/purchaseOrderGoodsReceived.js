@@ -12,6 +12,7 @@ const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
 const assertSupplierBatchCompatibility = require('../../utils/assertSupplierBatchCompatibility');
 const resolvePurchaseOrderItem = require('../../utils/resolvePurchaseOrderItem');
+const grnAccrual = require('../../services/grnAccrualService');
 const { hasBalancedGrnQuantities } = require('../../utils/grnQuantityBalance');
 const Product = require('../../models/Product');
 const InventoryEntry = require('../../models/InventoryEntry');
@@ -271,6 +272,13 @@ async function verifyGoodsReceived(req, res) {
       record.verificationNotes = verificationNotes;
       record.rejectionReason = decision === 'rejected' ? rejectionReason : '';
       await record.save({ session });
+
+      if (decision === 'verified') {
+        // The receipt exists and has passed the independent check, so the firm owes for it
+        // from this moment. Posted in the same transaction as the status change.
+        const accrualResult = await grnAccrual.postGrnAccrual({ grn: record, session, postedBy: reviewerId });
+        if (accrualResult.posted) await record.save({ session });
+      }
       return record;
     });
     await logAction({ action: 'GRN_INDEPENDENT_VERIFICATION', description: 'GRN ' + grn.grnNo + ' ' + decision + ' by independent reviewer', details: { grnId: grn._id, grnNo: grn.grnNo, poId: grn.poId, decision, verificationNotes: grn.verificationNotes, rejectionReason: grn.rejectionReason }, req });

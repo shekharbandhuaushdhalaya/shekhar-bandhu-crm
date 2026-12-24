@@ -1,4 +1,5 @@
 const LedgerAccount = require('../models/LedgerAccount');
+const GoodsReceivedNote = require('../models/GoodsReceivedNote');
 const JournalEntry = require('../models/JournalEntry');
 const ledger = require('./ledgerService');
 const { ACCOUNTS } = require('../migrations/chartOfAccounts');
@@ -168,16 +169,38 @@ async function postSaleInvoice({ invoice, session = null, postedBy = null }) {
  * The taxable amount is split across stock accounts by item type; anything the split
  * cannot explain lands on rounding.
  */
+/**
+ * The accrual a purchase invoice is allowed to clear. Only a GRN that recorded `accruedMinor`
+ * counts: a receipt that never accrued has no liability to extinguish, and the invoice debits
+ * stock as it always did.
+ */
+async function accrueAgainstGrn(invoice, session) {
+  if (!invoice?.grnId) return null;
+  const grn = await GoodsReceivedNote.findById(invoice.grnId)
+    .select('grnNo accruedMinor')
+    .session(session)
+    .lean();
+  const accruedMinor = Number(grn?.accruedMinor || 0);
+  if (!grn || !(accruedMinor > 0)) return null;
+  return { grnId: grn._id, grnNo: grn.grnNo || '', accruedMinor };
+}
+
 async function postPurchaseInvoice({ invoice, session = null, postedBy = null }) {
   if (!invoice) throw new PostingError('DOCUMENT_REQUIRED', 'A purchase invoice is required');
   const grossMinor = amountOrZero(invoice.amount);
   if (grossMinor <= 0) throw new PostingError('DOCUMENT_AMOUNT_INVALID', `Invoice ${invoice.invoiceNo || ''} has no amount to post`);
 
+  // A GRN that was accrued already put this value on the shelf. Debiting stock again here
+  // would count the goods twice, so the accrued part clears the liability instead.
+  const accrual = await accrueAgainstGrn(invoice, session);
+
   const codes = await codesFor(
-    ['creditors', 'stock_finished_goods', 'stock_raw_material', 'stock_packing_material', 'cost_raw_material', 'input_cgst', 'input_sgst', 'input_igst', 'rounding'],
+    ['creditors', 'stock_finished_goods', 'stock_raw_material', 'stock_packing_material', 'cost_raw_material', 'input_cgst', 'input_sgst', 'input_igst', 'rounding', ...(accrual ? ['grn_accrual'] : [])],
     session,
   );
   const taxableMinor = grossMinor - invoiceTaxMinor(invoice);
+  const clearedMinor = accrual ? Math.min(accrual.accruedMinor, taxableMinor) : 0;
+  const stockMinor = taxableMinor - clearedMinor;
 
   const byBucket = new Map();
   const items = Array.isArray(invoice.items) ? invoice.items : [];
@@ -192,21 +215,26 @@ async function postPurchaseInvoice({ invoice, session = null, postedBy = null })
   }
 
   const bucketTotal = [...byBucket.values()].reduce((sum, value) => sum + value, 0);
-  const stockLines = bucketTotal > 0
-    ? [...byBucket.entries()].map(([key, value]) => ({
-      accountCode: codes.get(key),
-      debitMinor: Math.round((value / bucketTotal) * taxableMinor),
-      memo: invoice.invoiceNo || '',
-    }))
-    : [{ accountCode: codes.get('stock_finished_goods'), debitMinor: taxableMinor, memo: invoice.invoiceNo || '' }];
+  const stockLines = stockMinor > 0
+    ? (bucketTotal > 0
+      ? [...byBucket.entries()].map(([key, value]) => ({
+        accountCode: codes.get(key),
+        debitMinor: Math.round((value / bucketTotal) * stockMinor),
+        memo: invoice.invoiceNo || '',
+      }))
+      : [{ accountCode: codes.get('stock_finished_goods'), debitMinor: stockMinor, memo: invoice.invoiceNo || '' }])
+    : [];
 
   const lines = [
     ...stockLines,
+    ...(clearedMinor > 0
+      ? [{ accountCode: codes.get('grn_accrual'), debitMinor: clearedMinor, memo: `Clears GRN ${accrual.grnNo || ''}`.trim() }]
+      : []),
     ...taxLines(invoice, 'input', codes, invoice.invoiceNo || ''),
     { accountCode: codes.get('creditors'), creditMinor: grossMinor, memo: invoice.invoiceNo || '' },
   ];
 
-  return post({
+  const result = await post({
     sourceType: 'invoice',
     sourceId: invoice._id,
     date: invoice.date || new Date(),
@@ -216,6 +244,17 @@ async function postPurchaseInvoice({ invoice, session = null, postedBy = null })
     postedBy,
     session,
   });
+
+  // A partial invoice leaves the rest of the accrual standing for the invoice that follows.
+  // A replay must not decrement it twice, so the update is tied to a fresh posting.
+  if (accrual && clearedMinor > 0 && !result.replayed) {
+    await GoodsReceivedNote.updateOne(
+      { _id: accrual.grnId },
+      { $inc: { accruedMinor: -clearedMinor } },
+      { session },
+    );
+  }
+  return result;
 }
 
 function bucketKeyForItem(item) {

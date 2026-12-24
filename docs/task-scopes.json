@@ -409,6 +409,30 @@
         "The service is a new file because server/services/ledger*, cogs* and production* are forbidden to every task; it reuses cogsService.lineCostMinor for valuation instead of copying the money maths",
         "server/utils/featureFlags.js carries the new LEDGER_STOCKTAKE_POSTING_ENABLED gate, and the accounting status route reports it beside the two existing ledger flags"
       ]
+    },
+    "F3": {
+      "title": "Goods received not invoiced: accrue on GRN, clear on invoice",
+      "allowed": [
+        "server/services/grnAccrualService.js",
+        "server/services/documentPostingService.js",
+        "server/routes/procurement/purchaseOrderGoodsReceived.js",
+        "server/routes/accounting/index.js",
+        "server/models/GoodsReceivedNote.js",
+        "server/migrations/chartOfAccounts.js",
+        "server/utils/featureFlags.js",
+        "server/scripts/production-preflight.js",
+        "server/__tests__/**",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "render.yaml",
+        "server/.env.example",
+        "README.md"
+      ],
+      "drafted": [
+        "F3 comes from docs/LEDGER_COVERAGE.md recommendation 1, not from the programme brief, so the list is drafted from the work",
+        "documentPostingService is allowed here although ledger*, cogs* and production* are forbidden: the clearing line has to sit inside postPurchaseInvoice, and that file is the document-to-journal seam the programme already treats as a posting entry point",
+        "The chart gains one account (2080, grn_accrual) because codesFor resolves system keys; no existing code or name changes"
+      ]
     }
   }
 }
