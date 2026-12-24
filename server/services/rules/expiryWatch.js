@@ -102,4 +102,18 @@ async function run({ rule, now = new Date() }) {
   return summary;
 }
 
-module.exports = { SUBJECT_TYPE, DEFAULTS, configSchema, configFields, configOf, valueOf, run };
+// What the console prints above the switch. `need` is the requirement, `because` says what
+// breaks without it. Declared rather than computed: a check here would be a query per rule
+// on every load of the screen, and a green tick that is wrong is worse than a sentence.
+const RAISES = 'a stock disposal request';
+
+const WHEN_IT_RUNS = 'Each night it reads every lot inside the warning window and raises one disposal request per lot, so an expiring batch has an owner instead of a notification.';
+
+const PREREQUISITES = [
+  { need: 'Lot expiry dates entered on every stock entry', because: 'a lot with no expiry date is invisible to the rule' },
+  { need: 'Quantities kept on the stock entries, not only on the item', because: 'the rule sums the lots; an aggregate stock field is not read' },
+  { need: 'An active policy for stock disposal', because: 'a request with no policy has nobody to approve it' },
+  { need: 'A warning window the firm can act in', because: 'too narrow and the lot is already expired when it appears' },
+];
+
+module.exports = { RAISES, WHEN_IT_RUNS, PREREQUISITES, SUBJECT_TYPE, DEFAULTS, configSchema, configFields, configOf, valueOf, run };

@@ -110,4 +110,18 @@ async function run({ rule, now = new Date() }) {
   return summary;
 }
 
-module.exports = { SUBJECT_TYPE, DEFAULTS, configSchema, configFields, configOf, run };
+// What the console prints above the switch. `need` is the requirement, `because` says what
+// breaks without it. Declared rather than computed: a check here would be a query per rule
+// on every load of the screen, and a green tick that is wrong is worse than a sentence.
+const RAISES = 'a payment request';
+
+const WHEN_IT_RUNS = 'Each night it reads vendor bills falling due inside the horizon and raises one payment request per vendor, so the run is approved before it is late.';
+
+const PREREQUISITES = [
+  { need: 'Vendor bills entered with their due dates', because: 'a bill with no due date is outside every horizon' },
+  { need: 'Vendor bank details recorded', because: 'a payment request the firm cannot pay is a question with no answer' },
+  { need: 'An active policy for payment requests', because: 'a request with no policy has nobody to approve it' },
+  { need: 'Payment runs switched on for the deployment', because: 'the rule raises the request; PAYMENT_RUN_ENABLED is what lets it be paid' },
+];
+
+module.exports = { RAISES, WHEN_IT_RUNS, PREREQUISITES, SUBJECT_TYPE, DEFAULTS, configSchema, configFields, configOf, run };

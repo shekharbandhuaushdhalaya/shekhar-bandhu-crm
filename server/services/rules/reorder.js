@@ -137,7 +137,21 @@ async function run({ rule }) {
   return summary;
 }
 
+// What the console prints above the switch. `need` is the requirement, `because` says what
+// breaks without it. Declared rather than computed: a check here would be a query per rule
+// on every load of the screen, and a green tick that is wrong is worse than a sentence.
+const RAISES = 'a purchase request';
+
+const WHEN_IT_RUNS = "Each night it compares approved stock against each item's own reorder point and raises one purchase request per item at or below it, with the shortfall and a suggested order quantity.";
+
+const PREREQUISITES = [
+  { need: 'A reorder point set on every material and product', because: 'an item with no reorder point is never at or below it' },
+  { need: 'Stock entered as lots with a quality status', because: 'the rule adds up approved lots; an aggregate stock field is not read' },
+  { need: 'An active policy for purchase requests', because: 'a request with no policy has nobody to approve it' },
+];
+
 module.exports = {
+  RAISES, WHEN_IT_RUNS, PREREQUISITES,
   SUBJECT_TYPE, DEFAULTS, configSchema, configFields,
   rawMaterialStock, productStock, suggestedOrder, configOf, run,
 };

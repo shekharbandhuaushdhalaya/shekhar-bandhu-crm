@@ -311,7 +311,8 @@
         "admin-crm/utils/api/domains/automation*.ts",
         "admin-crm/tests/**",
         "docs/AUTOMATION_RULES.md",
-        "docs/task-scopes.json"
+        "docs/task-scopes.json",
+        "README.md"
       ]
     },
     "C5": {
