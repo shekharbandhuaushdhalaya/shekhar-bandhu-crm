@@ -2,6 +2,7 @@
  * Multi-channel message dispatcher with automatic SMS gateway fallback
  */
 const { sendWhatsAppNotification } = require('../utils/whatsappService');
+const { dltTemplateMode } = require('../utils/featureFlags');
 const logger = require('../utils/logger');
 
 async function sendMultiChannelNotification(phone, messageBody, context = {}) {
@@ -27,14 +28,17 @@ async function sendMultiChannelNotification(phone, messageBody, context = {}) {
   // template must exist, be approved and match the purpose before anything is attempted.
   // The provider is not configured yet, so this is the gate a real provider integration
   // must call; refusing here is what stops a free-text SMS being added later by accident.
-  if (context.templateName) {
-    try {
-      const { approvedTemplateFor } = require('./smsTemplateService');
-      await approvedTemplateFor({ templateName: context.templateName, purpose: context.purpose || 'marketing' });
-    } catch (err) {
-      return { success: false, channel: 'sms_fallback', phone: cleanPhone, code: err.code, reason: err.message };
-    }
-  }
+  // DLT_TEMPLATE_MODE decides how far the gate looks: 'warn' classifies and logs every
+  // fallback, 'block' also refuses one that names no template, 'off' (the default) keeps
+  // the pre-C3 behaviour. See docs/DLT_WIRING_PLAN.md.
+  const { dltGate } = require('./smsTemplateService');
+  const refusal = await dltGate({
+    mode: dltTemplateMode(),
+    site: context.source || 'unspecified',
+    purpose: context.purpose || 'marketing',
+    templateName: context.templateName,
+  });
+  if (refusal) return { ...refusal, channel: 'sms_fallback', phone: cleanPhone };
 
   // A real SMS provider can be added here. Until then, non-production
   // environments may simulate the fallback, but production must fail closed.

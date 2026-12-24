@@ -3345,3 +3345,53 @@ with its own evidence.
 | Server suites | `npx jest` in `server` | 431 suites, 2781 tests |
 | Client suites | `npm test` in `admin-crm` | 525 tests in 78 files |
 | OpenAPI | `node scripts/generate-openapi.cjs --check` in `server` | spec regenerated with the new operation |
+
+## CONNECT programme C3 — the DLT register becomes observable, not enforced
+
+**Branch `ws/c3-dlt-observable`.** Audit F2: the register exists, enforces nothing on a
+live send, and has no provider behind it. C3 does not add a provider and does not change a
+default; it makes the gap produce a line that names the call site, the purpose and the
+template each send would need.
+
+### What changed
+
+- `server/utils/featureFlags.js` gains `dltTemplateMode()`: `off` (default, and the
+  fallback for a misspelt value), `warn`, `block`. Same shape as the other policy flags,
+  and `off` means "exactly what the code did before C3".
+- `server/services/smsTemplateService.js` splits the register's verdict into
+  `classifyTemplate()` (a value, so it can be logged without catching it) and keeps
+  `approvedTemplateFor()` throwing the same messages and codes as before. The new
+  `dltGate()` classifies, logs one line in `warn`/`block`, and returns a refusal body.
+- `server/services/smsFallbackService.js` calls `dltGate()` with `site` from the caller's
+  `context.source` — the four existing call sites already pass one, so no call site had to
+  change. A caller that passes none is logged as `unspecified`, never guessed.
+- `docs/DLT_WIRING_PLAN.md`: the four call sites with their source and purpose, the
+  input → template-field mapping, six open questions for the owner, and the rollout order.
+- `server/.env.example` and `render.yaml` carry the flag at `off`.
+
+### The finding the map produced
+
+**None of the four sites can be DLT-sent as written.** Each builds a finished sentence at
+send time; a DLT template is registered text with `{#var#}` placeholders. So the work ahead
+is not "pass a templateName" — it is "send fields, not a sentence", which is a product
+decision per site. The plan lists what each would need.
+
+**Site 4 reports `source: 'visit_summary'`** although it is the sample acknowledgement — a
+copy of site 3. The log will misattribute it until that one word changes; the file is
+outside C3's allow-list, so it is recorded rather than edited.
+
+### Not here
+
+- No provider. Production still answers `SMS provider is not configured`, in every mode.
+- No enforcement by default: with the flag unset, the gate refuses exactly what it refused
+  before, which the `off` tests pin call by call.
+- No `templateName` added to any caller: questions 1 and 2 in the plan come first.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Modes and refusals | `npx jest __tests__/dltTemplateMode.test.js` in `server` | 13 tests: flag parsing, off/warn/block, log contents, classifier parity with the throwing helper |
+| Register unchanged | `npx jest __tests__/smsTemplateRegistry.test.js` | same codes and messages as before the split |
+| Server suites | `npx jest` in `server` | 432 suites, 2794 tests |
+| Environment docs | `npx jest __tests__/envTemplate __tests__/renderConfig` | `.env.example` and `render.yaml` agree |
