@@ -433,6 +433,20 @@
         "documentPostingService is allowed here although ledger*, cogs* and production* are forbidden: the clearing line has to sit inside postPurchaseInvoice, and that file is the document-to-journal seam the programme already treats as a posting entry point",
         "The chart gains one account (2080, grn_accrual) because codesFor resolves system keys; no existing code or name changes"
       ]
+    },
+    "F6": {
+      "title": "Drop the MrSampleStock model nothing requires",
+      "allowed": [
+        "server/models/**",
+        "server/__tests__/**",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "README.md"
+      ],
+      "drafted": [
+        "F6 is a cleanup the audit suggested, so the allow-list is drafted from the deletion itself: it permits deleting a model file and touching the comments that name it",
+        "No route, service or seed requires MrSampleStock; samples live in MrSampleBag, which the /sample-stock endpoints serve"
+      ]
     }
   }
 }

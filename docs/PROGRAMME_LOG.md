@@ -3854,3 +3854,18 @@ No `poItemId` backfill, no supplier-return reversal of a posted accrual, and no 
 the GRN screen shows the receipt, and whether it accrued is a field the UI does not read yet.
 Reversing an accrual when a verified GRN is later returned is the next honest step, and it needs
 `SupplierReturn` valuation, which is a different task.
+
+## F6 — the sample-stock model nothing required
+
+**Branch `ws/f6-drop-mrsamplestock`.** `server/models/MrSampleStock.js` declared `mrId`,
+`productId`, `qty` and `lastIssuedAt` with a unique pair index and the tenant plugin. Nothing
+required it: no route, no service, no seed, no migration. The client's `getMrSampleStock` calls
+`/api/medical-reps/:mrId/sample-stock`, which `samples.js` serves from the canonical
+`MrSampleBag` — warehouse to bag to doctor, with batch and quarantine history.
+
+Two models for one idea is how a future change gets made in the wrong one. The file is gone, and
+the two test comments that explained why the bag replaced it stay: they are the history of the
+decision.
+
+`tenantPluginCoverage.test.js` walks the model directory, so it confirms the plugin rule still
+holds over what remains and that the global-by-design exemption list names nothing absent.
