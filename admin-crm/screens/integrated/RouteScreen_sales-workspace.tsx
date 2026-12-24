@@ -25,7 +25,7 @@ import { ListRow } from '../../components/ListRow';
 import { useAuth } from '../../utils/auth';
 import { EditDraftChallanModal } from '../../features/sales-workspace/EditDraftChallanModal';
 import { createStyles } from '../../features/sales-workspace/salesWorkspaceStyles';
-import type { Challan, ChallanPage, Customer, Order, Paginated, Product, SalesCommissionReport, SalesDashboard, SalesReturn, SalesReturnPage, SalesScheme, SalesWorkspaceSearch, Warehouse } from '../../utils/api';
+import type { Challan, Customer, Order, Paginated, Product, SalesCommissionReport, SalesDashboard, SalesReturn, SalesReturnPage, SalesScheme, SalesWorkspaceSearch, Warehouse } from '../../utils/api';
 import { useLatestRef } from '../../utils/useLatestRef';
 import { Screen } from '../../components/Screen';
 import { usePermission } from '../../utils/permissions';
@@ -81,13 +81,8 @@ export default function SalesWorkspace() {
   const challansList = useRetainedList<Challan>(
     'sales-workspace:challans',
     async (page) => {
-      const result = await request<Challan[] | ChallanPage>(`/challans?page=${page}&limit=${pageSize}`);
-      const items = Array.isArray(result) ? result : result.data || [];
-      return {
-        data: items,
-        page: Array.isArray(result) ? 1 : result.pagination?.page || page,
-        totalPages: Array.isArray(result) ? 1 : result.pagination?.pages || 1,
-      };
+      const result = await api.getChallansPage('', 'all', page, pageSize);
+      return { data: result.data, page: result.pagination.page, totalPages: result.pagination.pages };
     },
     'Unable to load challans',
   );
@@ -276,7 +271,7 @@ export default function SalesWorkspace() {
     viewChallanRequestRef.current = challanId;
     setTab('challans');
     let active = true;
-    request<Challan>(`/challans/${encodeURIComponent(challanId)}`).then((challan) => {
+    api.getChallan(challanId).then((challan) => {
       if (active && challan?._id) setChallans(current => [challan, ...current.filter(row => String(row._id) !== challanId)]);
     }).catch(() => {
       if (active) showToast('The linked challan could not be loaded. Check your access or refresh the workspace.', 'warning');
@@ -329,11 +324,8 @@ export default function SalesWorkspace() {
     const key = `${action}:${challan._id}`;
     setBusyAction(key);
     try {
-      if (action === 'finalize') await request(`/challans/${challan._id}/finalize`, { method: 'PATCH', headers: { 'Idempotency-Key': `ui-finalize-${challan._id}` } });
-      if (action === 'convert') await request(`/challans/${challan._id}/convert`, {
-        method: 'POST',
-        headers: { 'Idempotency-Key': `ui-convert-${challan._id}` },
-      });
+      if (action === 'finalize') await api.finalizeChallan(challan._id);
+      if (action === 'convert') await api.convertChallanToInvoice(challan._id, `ui-convert-${challan._id}`);
       if (action === 'reverse') {
         setBusyAction('');
         confirm({
@@ -342,7 +334,7 @@ export default function SalesWorkspace() {
           destructive: true,
           iconName: 'refresh',
           onConfirm: async () => {
-            await request(`/challans/${challan._id}/reverse`, { method: 'POST', headers: { 'Idempotency-Key': `ui-reverse-${challan._id}-${Date.now()}` } });
+            await api.reverseChallan(challan._id);
             await load();
           }
         });

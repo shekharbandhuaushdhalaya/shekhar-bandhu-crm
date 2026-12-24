@@ -3290,3 +3290,58 @@ already on; only the three that need action interrupt.
 | Client lint | `npx eslint . --max-warnings 0` in `admin-crm` | clean |
 | UI standard | `node admin-crm/scripts/ui-conformance.cjs` | every rule at 0 |
 | Scope | `node scripts/check-task-scope.js C1` | see the C1 PR: the gate diffs against `origin/main`, which does not carry the C list yet, so it reports C0's two files until C0 merges |
+
+## CONNECT programme C2 — a typed client, and a report instead of a shortlist
+
+**Branch `ws/c2-typed-api`.** The sales workspace held five raw calls, not four: the
+brief's grep searched for `request('/challans`, and every one of them is a template
+literal, so the check passed before and after the change. The corrected check is
+`/challans` in the screen, and it now finds nothing.
+
+### What changed
+
+- `admin-crm/utils/api/domains/sales.ts` gains `getChallan(id)`. It is the one function
+  the client needed and did not have; the four mutations already existed
+  (`finalizeChallan`, `convertChallanToInvoice`, `reverseChallan`) and were not being
+  used from the screen.
+- `admin-crm/screens/integrated/RouteScreen_sales-workspace.tsx` calls the client:
+  the paged list, the single read behind a customer-timeline deep link, and the three
+  challan actions. The `Idempotency-Key` for finalize is now the client's stable key
+  instead of a UI-built one, and reverse no longer appends `Date.now()` to its key.
+- `server/routes/sales/challans.js` gains `GET /api/challans/:id`. **The client had been
+  calling a route that did not exist**: a customer-timeline challan link fetched
+  `/challans/<id>`, the server has no such route, and the screen swallowed the 404 into
+  "The linked challan could not be loaded." Registering the read is what makes the
+  deep link work; the alternative — deleting the fetch — would have removed the feature.
+- `admin-crm/scripts/list-unused-api-functions.js` and `docs/UNUSED_API_FUNCTIONS.md`:
+  the report is generated from the code (`--check` fails on drift, the client suite runs
+  the check), not typed once and left to rot. It lists **49 of 387** exported functions
+  with the HTTP call each would make, so the next person can decide without opening
+  fifteen files.
+
+### Corrected while building it
+
+**The generator must not count itself or a build output as a caller.** The first run
+listed nothing as unused because the script's own `KNOWN` notes name
+`getMrSampleStock`, and the test runner compiles the modules into
+`admin-crm/.test-dist`, where every exported name appears in the same file. The corpus
+now skips dot-directories and `scripts/`.
+
+### Not here
+
+**No deletion of the 49.** Each is either a screen that ships later (`recurring-invoices`
+and its six siblings), the other half of a server feature nobody asked for, or the entry
+point for a model that nothing requires (`MrSampleStock`). Deleting one is its own change
+with its own evidence.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| No raw challan path | `node --test admin-crm/tests/apiTypedOnly.test.cjs` | 5 tests, 0 raw `/challans` in the screen |
+| The deep-link route answers | `npx jest __tests__/challanReadById.test.js` in `server` | 4 tests: 200, 404, 400 before the database, hardened 500 |
+| Client calls have routes | `node --test admin-crm/tests/apiContract.test.cjs` | no unmounted client path |
+| Report freshness | `node admin-crm/scripts/list-unused-api-functions.js --check` | document matches code |
+| Server suites | `npx jest` in `server` | 431 suites, 2781 tests |
+| Client suites | `npm test` in `admin-crm` | 525 tests in 78 files |
+| OpenAPI | `node scripts/generate-openapi.cjs --check` in `server` | spec regenerated with the new operation |

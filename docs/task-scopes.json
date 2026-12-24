@@ -277,7 +277,12 @@
         "admin-crm/utils/api/domains/sales*.ts",
         "admin-crm/tests/**",
         "docs/UNUSED_API_FUNCTIONS.md",
-        "docs/task-scopes.json"
+        "docs/task-scopes.json",
+        "admin-crm/scripts/list-unused-api-functions.js",
+        "README.md",
+        "server/routes/sales/challans.js",
+        "server/__tests__/**",
+        "server/docs/openapi.json"
       ]
     },
     "C3": {
