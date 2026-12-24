@@ -295,7 +295,8 @@
         "server/.env.example",
         "render.yaml",
         "docs/DLT_WIRING_PLAN.md",
-        "docs/task-scopes.json"
+        "docs/task-scopes.json",
+        "README.md"
       ]
     },
     "C4": {

@@ -1,5 +1,6 @@
 const SmsTemplate = require('../models/SmsTemplate');
 const { BusinessError } = require('../utils/httpErrors');
+const logger = require('../utils/logger');
 
 /**
  * Which template category a message purpose needs. A promotional template cannot carry an
@@ -19,22 +20,49 @@ const CATEGORY_FOR_PURPOSE = {
  * sending; guessing by body text would match the wrong template the first time two
  * messages share a sentence.
  */
-async function approvedTemplateFor({ templateName, purpose }) {
+/** The register's verdict as a value, so a caller can log it without catching it. */
+async function classifyTemplate({ templateName, purpose }) {
   const wanted = CATEGORY_FOR_PURPOSE[purpose] || 'transactional';
   if (!templateName) {
-    throw new BusinessError(`SMS requires a registered DLT template; pass the template name for a ${wanted} message`, { status: 400, code: 'DLT_TEMPLATE_REQUIRED' });
+    return { ok: false, code: 'DLT_TEMPLATE_REQUIRED', reason: `SMS requires a registered DLT template; pass the template name for a ${wanted} message` };
   }
   const template = await SmsTemplate.findOne({ name: templateName }).lean();
   if (!template) {
-    throw new BusinessError(`No DLT template named "${templateName}" is registered`, { status: 400, code: 'DLT_TEMPLATE_NOT_FOUND' });
+    return { ok: false, code: 'DLT_TEMPLATE_NOT_FOUND', reason: `No DLT template named "${templateName}" is registered` };
   }
   if (template.status !== 'approved') {
-    throw new BusinessError(`DLT template "${templateName}" is ${template.status}, not approved`, { status: 400, code: 'DLT_TEMPLATE_NOT_APPROVED' });
+    return { ok: false, code: 'DLT_TEMPLATE_NOT_APPROVED', reason: `DLT template "${templateName}" is ${template.status}, not approved` };
   }
   if (template.category !== wanted) {
-    throw new BusinessError(`DLT template "${templateName}" is a ${template.category} template and cannot carry a ${wanted} message`, { status: 400, code: 'DLT_TEMPLATE_CATEGORY_MISMATCH' });
+    return { ok: false, code: 'DLT_TEMPLATE_CATEGORY_MISMATCH', reason: `DLT template "${templateName}" is a ${template.category} template and cannot carry a ${wanted} message` };
   }
-  return template;
+  return { ok: true, template };
+}
+
+async function approvedTemplateFor({ templateName, purpose }) {
+  const verdict = await classifyTemplate({ templateName, purpose });
+  if (verdict.ok) return verdict.template;
+  throw new BusinessError(verdict.reason, { status: 400, code: verdict.code });
+}
+
+/**
+ * The gate as the fallback service runs it, and the one line that makes the gap visible.
+ *
+ * `mode` comes from `dltTemplateMode()`. In `off` a caller that names no template is not
+ * looked at, exactly as before. In `warn` every call is classified and logged, and only
+ * the refusals that already existed stand. In `block` an unnamed template is refused too.
+ *
+ * Returns a refusal body, or null when the message may go on to the provider.
+ */
+async function dltGate({ mode = 'off', site = 'unspecified', purpose = 'marketing', templateName } = {}) {
+  if (mode === 'off' && !templateName) return null;
+  const verdict = await classifyTemplate({ templateName, purpose });
+  if (mode !== 'off') {
+    logger.warn(`[DLT ${mode}] site=${site} purpose=${purpose} template=${templateName || '(none named)'} verdict=${verdict.ok ? 'ok' : verdict.code}${verdict.ok ? '' : ` reason=${verdict.reason}`}`);
+  }
+  if (verdict.ok) return null;
+  if (mode === 'block' || templateName) return { success: false, code: verdict.code, reason: verdict.reason };
+  return null;
 }
 
 /** Mark the operator's answer. Approval is the only status that lets a send through. */
@@ -59,4 +87,4 @@ async function recordOperatorDecision({ templateName, status, templateId, reject
   return template;
 }
 
-module.exports = { CATEGORY_FOR_PURPOSE, approvedTemplateFor, recordOperatorDecision };
+module.exports = { CATEGORY_FOR_PURPOSE, approvedTemplateFor, classifyTemplate, dltGate, recordOperatorDecision };

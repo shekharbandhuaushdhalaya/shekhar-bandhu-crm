@@ -56,6 +56,12 @@ services:
       # decide about block. Release is a Decision, so a blocked order can be cleared.
       - key: CREDIT_CONTROL_MODE
         value: "off"
+      # DLT template enforcement on the SMS fallback: off | warn | block. warn logs what
+      # each fallback would need and refuses nothing new; block also refuses a fallback
+      # that names no template. Off until approved templates exist:
+      # docs/DLT_WIRING_PLAN.md.
+      - key: DLT_TEMPLATE_MODE
+        value: "off"
       # Payment runs pay every due supplier in one batch and post the batch to the ledger
       # and the vendor balances together. Off: the pilot records payments one at a time,
       # and every /api/payment-runs endpoint answers 404 PAYMENT_RUN_DISABLED.
@@ -185,6 +191,12 @@ services:
       # warn logs the would-be refusal; block refuses. Turn warn on, read the log, then
       # decide about block. Release is a Decision, so a blocked order can be cleared.
       - key: CREDIT_CONTROL_MODE
+        value: "off"
+      # DLT template enforcement on the SMS fallback: off | warn | block. warn logs what
+      # each fallback would need and refuses nothing new; block also refuses a fallback
+      # that names no template. Off until approved templates exist:
+      # docs/DLT_WIRING_PLAN.md.
+      - key: DLT_TEMPLATE_MODE
         value: "off"
       # Payment runs pay every due supplier in one batch and post the batch to the ledger
       # and the vendor balances together. Off: the pilot records payments one at a time,

@@ -109,6 +109,28 @@ function threeWayMatchMode(env = process.env) {
 }
 
 /**
+ * DLT template enforcement on the SMS fallback, as one of three modes.
+ *
+ * - off (the default, and the fallback for a misspelt value): the pre-C3 behaviour. A
+ *   caller that names a template is checked against the register; a caller that names
+ *   none is not looked at.
+ * - warn: the same refusals as off, plus one log line per fallback naming the source,
+ *   the purpose, the template the caller named (or the fact that it named none) and the
+ *   verdict. Nothing that was sent before is refused, which is what makes it safe to
+ *   turn on in a pilot: it produces the map before anyone enforces the map.
+ * - block: a fallback that names no template at all is refused with
+ *   DLT_TEMPLATE_REQUIRED. Every current call site names none, so block stops every SMS
+ *   fallback — that is the point of the mode, and the reason it is not the default.
+ *
+ * An unrecognised value is off, never block: a typo in a deployment variable must not
+ * silently start refusing messages.
+ */
+function dltTemplateMode(env = process.env) {
+  const mode = String(env?.DLT_TEMPLATE_MODE ?? '').trim().toLowerCase();
+  return ['warn', 'block'].includes(mode) ? mode : 'off';
+}
+
+/**
  * Client crash reporting: the app posts a crashed screen to /api/client-errors and the
  * server forwards it to the error sink.
  *
@@ -156,6 +178,7 @@ function sessionIdleTimeoutMinutes(env = process.env) {
 
 module.exports = {
   LEDGER_FLAGS,
+  dltTemplateMode,
   clientErrorReportingEnabled,
   cogsEnabled,
   paymentRunsEnabled,
