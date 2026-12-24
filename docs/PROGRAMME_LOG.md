@@ -3227,3 +3227,66 @@ bilingual; the workspace is English only, so `uiLanguage` is honest about what i
 | Client lint | `npm run lint` in `admin-crm` | hooks queue 0, no dead exports, eslint clean |
 | UI standard | `node admin-crm/scripts/ui-conformance.cjs` | no new deviation |
 | Scope | `node scripts/check-task-scope.js T3` | all changed files inside the T3 list |
+
+## CONNECT programme C1 — the socket events that reached nobody
+
+**Goal.** The server was already announcing recalls, quality alerts and twenty other
+records over the socket, and the client was never listening. Every screen a person was
+looking at kept showing the version it fetched on open. This task connects that wire; it
+adds no feature the server cannot already do today.
+
+### Built
+
+- `admin-crm/utils/appEventNames.ts` — the twenty events the connectivity audit found
+  unregistered are now in `SOCKET_EVENTS`. Two more exports keep the gaps honest rather
+  than silent: `EVENTS_WITHOUT_DATASET` names the events whose screen does not exist yet
+  (`retention_sample_updated`, `whatsapp_broadcast`) with the reason, and
+  `NEVER_EMITTED_OK` names the one registered event the server does not send
+  (`new_web_order`), with the portal decision that explains it.
+- `admin-crm/app/_layout.tsx` — twenty cache patterns beside the existing ones, so an
+  event drops the cached list of the record it names and the next fetch on that screen is
+  fresh. `qc_hold_alert` gained the pattern it was missing (`batch-productions`). An event
+  with no pattern now refreshes nothing; it used to empty every cached list in the tab
+  through an `'__all__'` fallback.
+- `admin-crm/utils/realtimeAlerts.ts` — the three events that mean "a person must act"
+  become one banner each: a recall, a quality alert and a released batch, with the text,
+  the destination screen and the permission that screen is guarded by. Only a document
+  reference (whitelisted `[A-Za-z0-9/_.#-]`, 40 chars) ever reaches the screen — a recall
+  payload carries a free-text reason and a complaint carries a customer, and neither
+  belongs in a banner.
+- `admin-crm/components/RealtimeAlertHost.tsx`, mounted once at the end of the shell —
+  up to three banners, dismissible, non-blocking (`pointerEvents="box-none"`, only the
+  banner takes a press), lifted above the mobile tab bar, and filtered by `perm.can()` so
+  an event never tells a reader about a page they cannot open.
+
+### Corrected while building it
+
+**`quality_alert` is emitted by two different routes with two different payload shapes**
+(a complaint cluster and a label reconciliation), so the banner reads the documented
+fields and falls back to a generic sentence rather than rendering an unknown object.
+
+**The alert bar could not be a coloured left edge.** `accent-bar` in the UI standard
+exists because a left bar is a second copy of a status pill; the banner carries its state
+in the icon and the title instead.
+
+### Not here
+
+**No new screen.** Recall and quality banners open `/compliance`, batch release opens
+`/manufacturing?tab=batches` — the screens that already read those records. The two
+events with no dataset keep their gap on the record instead of gaining a screen each.
+
+**No per-event toast for the other seventeen.** They refresh the list the reader is
+already on; only the three that need action interrupt.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Parity, client ↔ server | `npx jest __tests__/socketEventParity.test.js` in `server` | 5 tests: 56 emitted events all registered, one excuse still true, no duplicates |
+| Registry and wiring | `node --test tests/realtimeEvents.test.cjs` in `admin-crm` | 11 tests: 20 registered, every event has a dataset or a reason, banner rights match the route registry |
+| Server suites | `npx jest` in `server` | 430 suites, 2777 tests |
+| Client suites | `npm test` in `admin-crm` | 520 tests in 77 files, all pass |
+| Client types | `npx tsc --noEmit` in `admin-crm` | clean |
+| Client lint | `npx eslint . --max-warnings 0` in `admin-crm` | clean |
+| UI standard | `node admin-crm/scripts/ui-conformance.cjs` | every rule at 0 |
+| Scope | `node scripts/check-task-scope.js C1` | see the C1 PR: the gate diffs against `origin/main`, which does not carry the C list yet, so it reports C0's two files until C0 merges |

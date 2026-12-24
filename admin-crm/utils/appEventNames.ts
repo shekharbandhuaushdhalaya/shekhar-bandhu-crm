@@ -29,7 +29,44 @@ export const SOCKET_EVENTS = [
   'campaign_updated',
   // System
   'rbac_updated', 'settings_updated', 'notification_updated', 'query_updated',
+  // Manufacturing quality records
+  'deviation_updated', 'equipment_updated', 'line_clearance_updated',
+  'mfg_batch_updated', 'mfg_batch_released', 'mfg_batch_qr_revoked',
+  'mfg_pack_serials_generated', 'mfg_pack_serial_revoked',
+  'recall_initiated', 'quality_alert', 'retention_sample_updated',
+  // Procurement
+  'po_updated', 'purchase_requisition_updated', 'supplier_quotation_updated',
+  'supplier_return_updated', 'grn_updated', 'vendor_qualification_updated',
+  // Finance
+  'payment_run_updated',
+  // CRM
+  'lead_updated',
+  // Marketing
+  'whatsapp_broadcast',
 ] as const;
+
+/**
+ * Events the client hears but has no cached dataset to refresh, with the reason kept next
+ * to them so the gap stays visible instead of looking like an oversight. Both are listed
+ * as unconnected mounts in docs/CONNECTIVITY_AUDIT.md (F4).
+ */
+export const EVENTS_WITHOUT_DATASET: Partial<Record<(typeof SOCKET_EVENTS)[number], string>> = {
+  retention_sample_updated: 'No screen reads /api/retention-samples yet, so there is no list to refresh.',
+  whatsapp_broadcast: 'No screen reads /api/whatsapp-campaigns yet, so there is no campaign list to refresh.',
+};
+
+/**
+ * Registered events the server does not send. Each needs a reason, and the reason has to
+ * be true today: the parity test fails if the server starts emitting one of these.
+ */
+export const NEVER_EMITTED_OK: ReadonlyArray<{ name: (typeof SOCKET_EVENTS)[number]; reason: string }> = [
+  {
+    name: 'new_web_order',
+    // The customer portal is the only thing that would place one, and it has no client
+    // at all. Kept registered so the day it exists the client already listens.
+    reason: 'The customer portal does not exist yet; docs/CONNECTIVITY_AUDIT.md section 3 holds the decision.',
+  },
+];
 
 export type SocketEventName = (typeof SOCKET_EVENTS)[number];
 export type SocketEventKey = `${SocketEventName}_event`;

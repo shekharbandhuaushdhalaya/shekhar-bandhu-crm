@@ -45,6 +45,7 @@ enableScreens(true);
 import { TopHeader } from '../features/shell/TopHeader';
 import { MobileTabBar } from '../features/shell/MobileTabBar';
 import { createStyles } from '../features/shell/shellStyles';
+import { RealtimeAlertHost } from '../components/RealtimeAlertHost';
 import * as appEvents from '../utils/appEvents';
 import { SOCKET_EVENTS, socketEventKey } from '../utils/appEvents';
 import { reportCrash } from '../utils/crashReporter';
@@ -152,6 +153,28 @@ function MainLayout() {
       settings_updated: 'settings',
       notification_updated: 'notifications',
       query_updated: 'queries',
+      // The audit found these emitted by the server and registered nowhere. Each pattern is
+      // the request path the screen for that record already uses, so the cache entry it
+      // holds is the one dropped.
+      qc_hold_alert: 'batch-productions',
+      deviation_updated: 'manufacturing/deviations',
+      equipment_updated: 'manufacturing/equipment',
+      line_clearance_updated: 'batch-productions',
+      mfg_batch_updated: 'batch-productions',
+      mfg_batch_released: 'batch-productions',
+      mfg_batch_qr_revoked: 'batch-productions',
+      mfg_pack_serials_generated: 'batch-productions',
+      mfg_pack_serial_revoked: 'batch-productions',
+      po_updated: 'purchase-orders',
+      purchase_requisition_updated: 'purchase-requisitions',
+      supplier_quotation_updated: 'purchase-requisitions',
+      supplier_return_updated: 'supplier-returns',
+      grn_updated: 'purchase-orders/grn',
+      vendor_qualification_updated: 'vendor-qualifications',
+      payment_run_updated: 'payment-runs',
+      lead_updated: 'leads',
+      recall_initiated: 'recalls',
+      quality_alert: 'complaints',
     };
 
     const socketHandlers: Record<string, (data: unknown) => void> = {};
@@ -163,13 +186,17 @@ function MainLayout() {
       activeSocket = nextSocket;
       socketEvents.forEach(eventName => {
         const handler = (data: unknown) => {
+          // An event whose dataset is not on the client yet has no pattern, and there is
+          // nothing to drop for it; the honest answer is to refresh nothing rather than
+          // to empty every cached list in the tab.
           const pattern = socketEventCachePatterns[eventName];
-          const cacheKey = pattern || '__all__';
-          if (cacheInvalidationTimers[cacheKey]) clearTimeout(cacheInvalidationTimers[cacheKey]);
-          cacheInvalidationTimers[cacheKey] = setTimeout(() => {
-            api.clearCache(pattern);
-            delete cacheInvalidationTimers[cacheKey];
-          }, 500);
+          if (pattern) {
+            if (cacheInvalidationTimers[pattern]) clearTimeout(cacheInvalidationTimers[pattern]);
+            cacheInvalidationTimers[pattern] = setTimeout(() => {
+              api.clearCache(pattern);
+              delete cacheInvalidationTimers[pattern];
+            }, 500);
+          }
           appEvents.emit(socketEventKey(eventName), data);
         };
         socketHandlers[eventName] = handler;
@@ -474,6 +501,10 @@ function MainLayout() {
         </View>
       </View>
       </View>
+
+      {/* Recalls, quality alerts and batch releases arrive as a banner over the shell, so a
+          reader on any page learns about them without leaving the page. */}
+      <RealtimeAlertHost />
     </View>
   );
 }
