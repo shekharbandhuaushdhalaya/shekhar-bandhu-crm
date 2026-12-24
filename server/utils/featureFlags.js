@@ -24,9 +24,19 @@ function productionPostingEnabled(env = process.env) {
   return readFlag(env, 'LEDGER_PRODUCTION_POSTING_ENABLED');
 }
 
+/**
+ * Goods received but not invoiced: accrues a liability when a GRN is verified, so stock and
+ * the payable arrive together. The purchase invoice that names the GRN clears the accrual
+ * instead of debiting stock a second time.
+ */
+function grnAccrualEnabled(env = process.env) {
+  return readFlag(env, 'LEDGER_GRN_ACCRUAL_ENABLED');
+}
+
 const LEDGER_FLAGS = {
   cogs: 'LEDGER_COGS_ENABLED',
   production: 'LEDGER_PRODUCTION_POSTING_ENABLED',
+  grnAccrual: 'LEDGER_GRN_ACCRUAL_ENABLED',
 };
 
 /**
@@ -158,6 +168,7 @@ module.exports = {
   LEDGER_FLAGS,
   clientErrorReportingEnabled,
   cogsEnabled,
+  grnAccrualEnabled,
   paymentRunsEnabled,
   threeWayMatchMode,
   productionPostingEnabled,

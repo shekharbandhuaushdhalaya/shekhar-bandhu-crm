@@ -3227,3 +3227,49 @@ bilingual; the workspace is English only, so `uiLanguage` is honest about what i
 | Client lint | `npm run lint` in `admin-crm` | hooks queue 0, no dead exports, eslint clean |
 | UI standard | `node admin-crm/scripts/ui-conformance.cjs` | no new deviation |
 | Scope | `node scripts/check-task-scope.js T3` | all changed files inside the T3 list |
+
+## F3 — goods received, not invoiced
+
+**Branch `ws/f3-grn-accrual`.** A verified GRN put stock on the shelf. The payable appeared only
+when the supplier's invoice arrived, days later, so between the two the balance sheet showed
+inventory with nobody owed for it. `docs/LEDGER_COVERAGE.md` called this the first thing to fix.
+
+### The two halves
+
+Verification (`PATCH /api/purchase-orders/grn/:id/verify` with `decision: 'verified'`) now accrues
+`Dr stock / Cr 2080 goods received not invoiced` at the **purchase order's** `unitPrice` for the
+accepted quantity, inside the same transaction as the status change. Only accepted quantity
+accrues: rejected boxes never became stock, so they never became a liability.
+
+The purchase invoice that names the GRN (`invoice.grnId`) clears the accrual: `Dr 2080` for the
+accrued amount, and only the remainder of the net value goes to stock, so the goods are counted
+once. A price difference between order and invoice stays in stock, which is where it belongs
+under this scheme. A partial invoice decrements `grn.accruedMinor` and leaves the rest standing.
+A replay does not decrement twice.
+
+An invoice that names no GRN posts exactly as before. So does one whose GRN never accrued, which
+is every GRN today: `LEDGER_GRN_ACCRUAL_ENABLED` is off.
+
+### Valuation
+
+The GRN carries no price of its own — `poItemId` is declared on the model and written by nobody —
+so lines are priced by matching the order line **by name**, and a line the order cannot price is
+reported as `uncosted` in the projection rather than accrued at zero. Matching by name is weak;
+making `poItemId` real is the follow-up, and until then an unmatched line simply does not accrue.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| New suite | `npx jest __tests__/grnAccrualPosting.test.js` | 14 tests pass |
+| GRN route guards | `npx jest __tests__/grnVerification.test.js` | 16 tests pass |
+| Posting neighbours | `documentPosting`, `invoicePosting`, `ledger`, `cogsPosting`, `productionPosting`, `accountingRoutes` | 123 tests pass |
+| Lint on changed files | `eslint` | clean |
+| Docs | `check-doc-links`, `check-coverage-claims` | 118 documents, 20 + 9 claims hold |
+
+### Deliberately not done
+
+No `poItemId` backfill, no supplier-return reversal of a posted accrual, and no client surface:
+the GRN screen shows the receipt, and whether it accrued is a field the UI does not read yet.
+Reversing an accrual when a verified GRN is later returned is the next honest step, and it needs
+`SupplierReturn` valuation, which is a different task.

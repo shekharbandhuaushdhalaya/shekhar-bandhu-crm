@@ -246,6 +246,30 @@
         "Not in the programme brief. T3 could not ship honestly without it: it fixes the sale-invoice form that toasted a refusal as success, deletes a client method aimed at a 410 route, moves a stylesheet out of the route tree, and adds the test that keeps app/ and APP_ROUTES from drifting apart again.",
         "server/__tests__/checkTaskScope.test.js hard-codes the task ids the programme has, so registering T13 has to add it there."
       ]
+    },
+    "F3": {
+      "title": "Goods received not invoiced: accrue on GRN, clear on invoice",
+      "allowed": [
+        "server/services/grnAccrualService.js",
+        "server/services/documentPostingService.js",
+        "server/routes/procurement/purchaseOrderGoodsReceived.js",
+        "server/routes/accounting/index.js",
+        "server/models/GoodsReceivedNote.js",
+        "server/migrations/chartOfAccounts.js",
+        "server/utils/featureFlags.js",
+        "server/scripts/production-preflight.js",
+        "server/__tests__/**",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "render.yaml",
+        "server/.env.example",
+        "README.md"
+      ],
+      "drafted": [
+        "F3 comes from docs/LEDGER_COVERAGE.md recommendation 1, not from the programme brief, so the list is drafted from the work",
+        "documentPostingService is allowed here although ledger*, cogs* and production* are forbidden: the clearing line has to sit inside postPurchaseInvoice, and that file is the document-to-journal seam the programme already treats as a posting entry point",
+        "The chart gains one account (2080, grn_accrual) because codesFor resolves system keys; no existing code or name changes"
+      ]
     }
   }
 }

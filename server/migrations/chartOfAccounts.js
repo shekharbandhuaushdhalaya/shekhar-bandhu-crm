@@ -29,6 +29,7 @@ const ACCOUNTS = [
   { code: '2050', name: 'Expense payable', type: 'liability', systemKey: 'expense_payable' },
   { code: '2060', name: 'Customer advances', type: 'liability', systemKey: 'customer_advances' },
   { code: '2070', name: 'TCS payable', type: 'liability', systemKey: 'tcs_payable', parentCode: '2000' },
+  { code: '2080', name: 'Goods received not invoiced', type: 'liability', systemKey: 'grn_accrual', parentCode: '2000' },
 
   // Equity
   { code: '3000', name: "Owner's capital", type: 'equity', systemKey: 'capital' },

@@ -60,7 +60,11 @@ const goodsReceivedNoteSchema = new mongoose.Schema({
   // Serializes replacement-GRN quantity allocations across concurrent supplier-return closures.
   replacementReservationVersion: { type: Number, default: 0, min: 0 },
   notes: { type: String, default: '', trim: true },
-  receivedBy: { type: String, default: 'System' }
+  receivedBy: { type: String, default: 'System' },
+  // Net value accrued when the receipt was independently verified, in paise. A purchase
+  // invoice that names this GRN clears that amount instead of debiting stock twice.
+  accruedMinor: { type: Number, default: 0, min: 0 },
+  accruedAt: { type: Date, default: null }
 }, { timestamps: true });
 
 goodsReceivedNoteSchema.index({ grnNo: 'text', poNo: 'text', vendorName: 'text' });
