@@ -144,6 +144,16 @@ export function MrTabViews({ ws }: { ws: Workspace }) {
           loadVisits={ws.loadVisits}
           mrSelector={mrSelector}
           onRefresh={ws.onRefresh}
+          visitsScope={ws.visitsScope}
+          setVisitsScope={ws.setVisitsScope}
+          openVisitCancellation={ws.openVisitCancellation}
+          closeVisitCancellation={ws.closeVisitCancellation}
+          confirmVisitCancellation={ws.confirmVisitCancellation}
+          visitCancellationId={ws.visitCancellationId}
+          visitCancellationReason={ws.visitCancellationReason}
+          setVisitCancellationReason={ws.setVisitCancellationReason}
+          cancellingVisit={ws.cancellingVisit}
+          perm={ws.perm}
           products={ws.products}
           refreshing={ws.refreshing}
           sampleProdId={ws.sampleProdId}

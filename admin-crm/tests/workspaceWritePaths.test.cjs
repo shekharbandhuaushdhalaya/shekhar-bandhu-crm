@@ -36,3 +36,16 @@ test('the MR doctor screen shows the call history the API returns', () => {
   assert.match(source, /promotedProducts/);
   assert.match(source, /No calls logged yet/);
 });
+
+test('the visit log reads the whole field team and can cancel a visit with a reason', () => {
+  const tab = read('features/medicalreps/tabs/MrVisitsTab.tsx');
+  assert.match(tab, /VISIT_SCOPES/);
+  assert.match(tab, /Whole field team/);
+  assert.match(tab, /openVisitCancellation/);
+  assert.match(tab, /A reason of at least ten characters is required/);
+
+  const hook = read('features/medicalreps/useMrActivity.ts');
+  assert.match(hook, /api\.getAllMrVisits\(/);
+  assert.match(hook, /api\.deleteMrVisit\(/);
+  assert.match(hook, /reason\.length < 10/);
+});

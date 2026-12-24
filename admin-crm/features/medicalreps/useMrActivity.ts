@@ -40,6 +40,11 @@ export function useMrActivity({ selectedMrId, activeTab, products, showToast }: 
   const [showDoctorSuggestions, setShowDoctorSuggestions] = useState(false);
   const [sampleProdId, setSampleProdId] = useState('');
   const [sampleQty, setSampleQty] = useState<string>('1');
+  // The visit log answers two questions: what this representative did, and what the field did.
+  const [visitsScope, setVisitsScope] = useState<'mr' | 'all'>('mr');
+  const [visitCancellationId, setVisitCancellationId] = useState<string | null>(null);
+  const [visitCancellationReason, setVisitCancellationReason] = useState('');
+  const [cancellingVisit, setCancellingVisit] = useState(false);
 
   // Expenses
   const [expenseFilter, setExpenseFilter] = useState('all');
@@ -85,8 +90,15 @@ export function useMrActivity({ selectedMrId, activeTab, products, showToast }: 
     'Unable to load attendance records',
   );
   const visitsList = useRetainedList<MrVisit>(
-    sliceKey('visits'),
+    visitsScope === 'all'
+      ? (activeTab === 'visits' ? 'mr:all:visits' : 'mr:idle:all:visits')
+      : sliceKey('visits'),
     async (page) => {
+      if (visitsScope === 'all') {
+        // The organisation-wide log is a single report, not a page: the server returns the
+        // window's visits whole, so there is no second page to ask for.
+        return { data: toPage<MrVisit>(await api.getAllMrVisits()).items, page: 1, totalPages: 1 };
+      }
       const result = toPage<MrVisit>(await api.getMrVisits(selectedMrId, undefined, undefined, page, PAGE_SIZE));
       return { data: result.items, page: result.page, totalPages: result.totalPages };
     },
@@ -332,6 +344,36 @@ export function useMrActivity({ selectedMrId, activeTab, products, showToast }: 
     }
   };
 
+  const openVisitCancellation = (visitId: string) => {
+    setVisitCancellationId(visitId);
+    setVisitCancellationReason('');
+  };
+
+  const closeVisitCancellation = () => {
+    setVisitCancellationId(null);
+    setVisitCancellationReason('');
+  };
+
+  const confirmVisitCancellation = async () => {
+    if (!visitCancellationId) return;
+    const reason = visitCancellationReason.trim();
+    if (reason.length < 10) {
+      showToast('A cancellation reason of at least 10 characters is required', 'info');
+      return;
+    }
+    setCancellingVisit(true);
+    try {
+      await api.deleteMrVisit(visitCancellationId, reason);
+      showToast('Doctor visit cancelled', 'success');
+      closeVisitCancellation();
+      await loadVisits(selectedMrId);
+    } catch (error: unknown) {
+      showToast(messageOf(error, 'Unable to cancel the visit'), 'error');
+    } finally {
+      setCancellingVisit(false);
+    }
+  };
+
   const handleSaveExpense = async () => {
     if (expenseForm.amount <= 0) {
       showToast('Valid expense amount is required', 'info');
@@ -454,6 +496,15 @@ export function useMrActivity({ selectedMrId, activeTab, products, showToast }: 
     handleDoctorNameChange,
     handleSelectDoctorSuggestion,
     handleSaveVisit,
+    visitsScope,
+    setVisitsScope,
+    openVisitCancellation,
+    closeVisitCancellation,
+    confirmVisitCancellation,
+    visitCancellationId,
+    visitCancellationReason,
+    setVisitCancellationReason,
+    cancellingVisit,
 
     expenses,
     expenseFilter,

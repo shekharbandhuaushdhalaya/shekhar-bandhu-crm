@@ -3227,3 +3227,33 @@ bilingual; the workspace is English only, so `uiLanguage` is honest about what i
 | Client lint | `npm run lint` in `admin-crm` | hooks queue 0, no dead exports, eslint clean |
 | UI standard | `node admin-crm/scripts/ui-conformance.cjs` | no new deviation |
 | Scope | `node scripts/check-task-scope.js T3` | all changed files inside the T3 list |
+
+## F5 — the visit log reaches the endpoints the client already typed
+
+**Branch `ws/f5-mr-insight`.** The field-force audit found typed client calls that nothing
+invoked. Two of them are about visits, and one of those was broken.
+
+`deleteMrVisit(visitId)` sent a bare `DELETE` to `/medical-reps/visits/:visitId`. The route
+cancels rather than deletes, and refuses anything without `reason` of at least ten characters
+(`VISIT_CANCELLATION_REASON_REQUIRED`). Every call the client could make would have failed with
+a 400 that explained nothing the operator could act on. The function now takes the reason,
+checks its length before spending a request, trims it, and sends it as the body.
+
+With the call working, the visits tab gets the two things it was missing:
+
+| Before | After |
+|---|---|
+| The log was only ever one representative's, chosen from a selector | A scope toggle: this representative, or the whole field team (`getAllMrVisits`, one report, no second page) |
+| A visit recorded against the wrong doctor stayed forever | **Cancel visit** on the card, guarded by `mr:delete`, opening a reason dialog; the server releases the journey-plan check-off |
+
+Cancelled visits are drawn as a `Cancelled` pill instead of offering the action again. A visit
+that handed over samples is still refused by the server with `SAMPLE_RETURN_REQUIRED`; the toast
+carries that message rather than inventing a client-side guess.
+
+`admin-crm/tests/mrVisitCancellation.test.cjs` stubs `fetch` and asserts the body, the trimming
+and that a short reason never leaves the client. `workspaceWritePaths.test.cjs` asserts the
+screen still wires both calls, so removing the wiring removes a test.
+
+The rest of the unused-call list is unchanged and stays on the ledger: the CRM contact and lead
+helpers, cheque clearing, sample issuance, and the older MR performance calls the dashboard
+already answers from `getMrDashboard`.

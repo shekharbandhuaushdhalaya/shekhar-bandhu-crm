@@ -8,6 +8,10 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 const VISIT_PURPOSES = ['promotion', 'sampling', 'collection', 'followup', 'meeting']
   .map(id => ({ id, label: id.toUpperCase() }));
+const VISIT_SCOPES = [
+  { id: 'mr', label: 'This representative' },
+  { id: 'all', label: 'Whole field team' },
+];
 import { AppModal } from '../../../components/AppModal';
 import { FilterChipGroup } from '../../../components/FilterChip';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
@@ -29,12 +33,16 @@ interface Props extends Pick<Workspace,
   | 'products' | 'refreshing' | 'sampleProdId' | 'sampleQty' | 'selectedMrId'
   | 'setSampleProdId' | 'setSampleQty' | 'setSelectedMrId' | 'setShowDoctorSuggestions'
   | 'setVisitForm' | 'setVisitModal' | 'showDoctorSuggestions' | 'visitForm'
-  | 'visitModal' | 'visits'> {
+  | 'visitModal' | 'visits'
+  | 'visitsScope' | 'setVisitsScope' | 'openVisitCancellation' | 'closeVisitCancellation'
+  | 'confirmVisitCancellation' | 'visitCancellationId' | 'visitCancellationReason'
+  | 'setVisitCancellationReason' | 'cancellingVisit' | 'perm'> {
   mrSelector: (onSelect: (id: string) => void, selectedId?: string) => React.ReactNode;
 }
 
 export default function MrVisitsTab({
-activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, handleDoctorNameChange, handleLogVisitLocation, handleRemoveSampleProduct, handleSaveVisit, handleSelectDoctorSuggestion, handleUpdateSampleQty, loadMoreMrActivity, loadVisits, mrSelector, onRefresh, products, refreshing, sampleProdId, sampleQty, selectedMrId, setSampleProdId, setSampleQty, setSelectedMrId, setShowDoctorSuggestions, setVisitForm, setVisitModal, showDoctorSuggestions, visitForm, visitModal, visits
+activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, handleDoctorNameChange, handleLogVisitLocation, handleRemoveSampleProduct, handleSaveVisit, handleSelectDoctorSuggestion, handleUpdateSampleQty, loadMoreMrActivity, loadVisits, mrSelector, onRefresh, products, refreshing, sampleProdId, sampleQty, selectedMrId, setSampleProdId, setSampleQty, setSelectedMrId, setShowDoctorSuggestions, setVisitForm, setVisitModal, showDoctorSuggestions, visitForm, visitModal, visits,
+visitsScope, setVisitsScope, openVisitCancellation, closeVisitCancellation, confirmVisitCancellation, visitCancellationId, visitCancellationReason, setVisitCancellationReason, cancellingVisit, perm
 }: Props) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -44,11 +52,23 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
     <View style={styles.fill}>
       <View style={styles.headerRow}>
         <View style={styles.fill}>
-          {mrSelector(setSelectedMrId, selectedMrId)}
+          {visitsScope === 'mr' ? mrSelector(setSelectedMrId, selectedMrId) : null}
         </View>
       </View>
 
-      {selectedMrId ? (
+      <View style={styles.heroFilterBar}>
+        <Text style={styles.bodyStrong}>Visit log</Text>
+        <FilterChipGroup
+          options={VISIT_SCOPES}
+          selectedIds={[visitsScope]}
+          onSelect={id => setVisitsScope(id as 'mr' | 'all')}
+          tone="solid"
+          size="sm"
+          accessibilityLabel="Visit log scope"
+        />
+      </View>
+
+      {(visitsScope === 'all' || selectedMrId) ? (
         <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
           onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
             const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
@@ -120,11 +140,22 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                     <Text style={styles.feedbackBody}>{v.feedback}</Text>
                   </View>
                 ) : null}
+
+                {v.status === 'cancelled' ? (
+                  <StatusPill label="Cancelled" textStyle={{ ...Typography.caption, color: colors.text.muted }} />
+                ) : perm.can('mr:delete') ? (
+                  <WorkspaceButton label="Cancel visit" icon="close-circle-outline" variant="secondary" onPress={() => openVisitCancellation(v._id)} />
+                ) : null}
               </View>
             ))}
 
             {visits.length === 0 && !activityErrors.visits && (
-              <EmptyState title={<>No doctor visits recorded</>} message={<>No doctor calls or clinic visits logged for this Medical representative.</>} />
+              <EmptyState
+                title={<>No doctor visits recorded</>}
+                message={<>{visitsScope === 'all'
+                  ? 'No doctor calls or clinic visits logged by the field team in this window.'
+                  : 'No doctor calls or clinic visits logged for this Medical representative.'}</>}
+              />
             )}
           </View>
           {activityLoadingMore ? <WorkspaceLoading title="Loading more visits…" /> : null}
@@ -300,6 +331,35 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
           <View style={styles.formField}>
             <Text style={styles.fieldLabelText}>Doctor feedback</Text>
             <TextInput style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }]} value={visitForm.feedback} onChangeText={v => setVisitForm({ ...visitForm, feedback: v })} placeholder="Doctor response / product feedback..." placeholderTextColor={colors.text.muted} multiline />
+          </View>
+        </View>
+      </AppModal>
+
+      <AppModal
+        visible={Boolean(visitCancellationId)}
+        onClose={closeVisitCancellation}
+        title="Cancel doctor visit"
+        size="sm"
+        footer={[
+          { label: 'Keep visit', variant: 'secondary', onPress: closeVisitCancellation },
+          { label: 'Cancel visit', variant: 'danger', onPress: confirmVisitCancellation, loading: cancellingVisit },
+        ]}
+      >
+        <View style={styles.formBody}>
+          <Text style={styles.body}>
+            The visit stays on record as cancelled and its journey-plan check-off is released.
+            A reason of at least ten characters is required.
+          </Text>
+          <View style={styles.formField}>
+            <Text style={styles.fieldLabelText}>Reason *</Text>
+            <TextInput
+              style={[styles.fieldInput, { height: 60, textAlignVertical: 'top', paddingTop: Spacing.sm }]}
+              value={visitCancellationReason}
+              onChangeText={setVisitCancellationReason}
+              placeholder="e.g. Recorded against the wrong doctor"
+              placeholderTextColor={colors.text.muted}
+              multiline
+            />
           </View>
         </View>
       </AppModal>
