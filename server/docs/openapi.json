@@ -4127,6 +4127,62 @@
         "x-permission": "mr:view"
       }
     },
+    "/mr-incentives/payouts": {
+      "get": {
+        "tags": [
+          "mr-incentives"
+        ],
+        "summary": "every payout, newest period first.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "commission:view"
+      }
+    },
+    "/mr-incentives/payouts/:id/approve": {
+      "post": {
+        "tags": [
+          "mr-incentives"
+        ],
+        "summary": "when LEDGER_MR_INCENTIVE_ENABLED is on.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "commission:approve"
+      }
+    },
+    "/mr-incentives/payouts/:id/pay": {
+      "post": {
+        "tags": [
+          "mr-incentives"
+        ],
+        "summary": "settle an approved payout, quoting the reference.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "commission:approve"
+      }
+    },
+    "/mr-incentives/payouts/draft": {
+      "post": {
+        "tags": [
+          "mr-incentives"
+        ],
+        "summary": "draft one payout per active representative.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "commission:manage"
+      }
+    },
     "/notifications": {
       "get": {
         "tags": [

@@ -3899,3 +3899,36 @@ screen still wires both calls, so removing the wiring removes a test.
 The rest of the unused-call list is unchanged and stays on the ledger: the CRM contact and lead
 helpers, cheque clearing, sample issuance, and the older MR performance calls the dashboard
 already answers from `getMrDashboard`.
+
+## F7 — the incentive payout exists before the journal does
+
+**Branch `ws/g1-mr-incentive-payout`.** The audit row said incentives are "computed and approved
+but never accrued". Reading the code showed the first half was wrong: `calculateMrIncentive`
+returned a null slab and a null payout, because `calculateCommissionSlabPercent` was a stub that
+refused to price anything. So the order of work was a payout record first, posting second.
+
+**What now prices a month.** `resolveCommissionPolicy` takes the approved, active, in-force rule
+that covers the period, preferring a representative-specific rule over the firm-wide one and
+refusing rules scoped to a product or a customer, which cannot price a month. The slab that
+contains the achieved net invoiced sales sets the rate. With no approved policy the answer is
+still null and `policy_not_configured` — a rate nobody approved is never presented as earned.
+
+**What now records it.** `MrIncentivePayout` holds one row per representative per month:
+target, achieved, achievement percent, slab percent, payout, and the approval and payment trail.
+`draftPeriod` drafts the whole month and reports each skip with its reason
+(`policy_not_configured`, `no_slab_for_achievement`, `nothing_earned`). A second draft of the
+same month replaces the draft; an approved or paid row is never rewritten.
+
+**What now posts it.** Approving accrues commission expense (5220) against expense payable
+(2050); paying settles that payable from the bank, so it is not a second expense. Both are behind
+`LEDGER_MR_INCENTIVE_ENABLED`, off in `.env.example` and in both `render.yaml` services. With the
+flag off the payout is still approved and paid and says why nothing posted
+(`ledgerNote`), because the accounting question — is an incentive earned in the month it is
+calculated for — is the accountant's, not the code's.
+
+Maker-checker applies: the person who drafted a payout cannot approve it.
+
+`server/__tests__/mrIncentivePayout.test.js` covers pricing (slab, person-specific override, no
+policy), drafting (skip reasons, replace-not-duplicate), the self-approval refusal, and both
+postings with their account codes on a replica set, since the approval and payment are
+transactional.

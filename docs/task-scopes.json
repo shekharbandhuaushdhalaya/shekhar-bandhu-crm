@@ -462,6 +462,25 @@
         "Two typed calls stay dead until the screen uses them: getAllMrVisits for the whole team and deleteMrVisit, which also had to be corrected to send the reason the server requires",
         "The expected-key list in checkTaskScope names every task, so it is allowed alongside the client package"
       ]
+    },
+    "F7": {
+      "title": "Field incentive payout: draft, approve, pay",
+      "allowed": [
+        "server/models/MrIncentivePayout.js",
+        "server/services/mrIncentiveService.js",
+        "server/services/mrIncentivePayoutService.js",
+        "server/services/documentPostingService.js",
+        "server/routes/crm/mrIncentives.js",
+        "server/utils/featureFlags.js",
+        "server/__tests__/**",
+        "server/docs/openapi.json",
+        "docs/task-scopes.json",
+        "README.md"
+      ],
+      "drafted": [
+        "Not in the programme brief. The audit row said the incentive was computed and never accrued; the computation was a stub, so the payout record had to exist before any posting could be honest.",
+        "checkTaskScope.test.js hard-codes the task ids the programme has, so registering F7 has to add it there."
+      ]
     }
   }
 }

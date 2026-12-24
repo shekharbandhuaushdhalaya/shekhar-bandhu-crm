@@ -16,9 +16,17 @@ const {
   calculateMRLeaderboard
 } = require('../../services/medicalRepService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const mrIncentivePayoutService = require('../../services/mrIncentivePayoutService');
 
 const incentiveSchemas = {
   commissionPolicy: z.object({}).passthrough(),
+  payoutDraft: z.object({
+    year: z.coerce.number().int().min(2000).max(2199),
+    month: z.coerce.number().int().min(1).max(12),
+  }),
+  payoutPay: z.object({
+    reference: z.string().trim().min(4).max(120),
+  }),
   reject: z.object({
     reason: z.string().optional(),
   }).passthrough().default({}),
@@ -95,6 +103,56 @@ router.get('/calculate', authorize('mr:view'), requireMrQueryScope('mrId', { req
   } catch (err) {
     sendInternalError(err, req, res);
   }
+});
+
+// GET /api/mr-incentives/payouts — every payout, newest period first.
+router.get('/payouts', authorize('commission:view'), async (req, res) => {
+  try {
+    const payouts = await mrIncentivePayoutService.listPayouts({
+      year: req.query.year, month: req.query.month, status: req.query.status,
+    });
+    res.json({ payouts });
+  } catch (err) { sendInternalError(err, req, res); }
+});
+
+// POST /api/mr-incentives/payouts/draft — draft one payout per active representative.
+router.post('/payouts/draft', authorize('commission:manage'), validate(incentiveSchemas.payoutDraft), async (req, res) => {
+  try {
+    const actor = policyActor(req);
+    if (!actor) return res.status(403).json({ error: 'Authenticated draftsman identity is required' });
+    const result = await mrIncentivePayoutService.draftPeriod({
+      year: req.body?.year, month: req.body?.month, actor,
+    });
+    res.status(201).json({
+      ...result,
+      message: result.drafted.length
+        ? `${result.drafted.length} payout(s) drafted; each needs approval by someone else`
+        : 'No payout could be drafted for this period',
+    });
+  } catch (err) { sendInternalError(err, req, res); }
+});
+
+// POST /api/mr-incentives/payouts/:id/approve — approve a draft; the accrual posts only
+// when LEDGER_MR_INCENTIVE_ENABLED is on.
+router.post('/payouts/:id/approve', authorize('commission:approve'), async (req, res) => {
+  try {
+    const actor = policyActor(req);
+    if (!actor) return res.status(403).json({ error: 'Authenticated approver identity is required' });
+    const payout = await mrIncentivePayoutService.approvePayout({ payoutId: req.params.id, actor });
+    res.json({ payout });
+  } catch (err) { sendInternalError(err, req, res); }
+});
+
+// POST /api/mr-incentives/payouts/:id/pay — settle an approved payout, quoting the reference.
+router.post('/payouts/:id/pay', authorize('commission:approve'), validate(incentiveSchemas.payoutPay), async (req, res) => {
+  try {
+    const actor = policyActor(req);
+    if (!actor) return res.status(403).json({ error: 'Authenticated payer identity is required' });
+    const payout = await mrIncentivePayoutService.payPayout({
+      payoutId: req.params.id, reference: req.body?.reference, actor,
+    });
+    res.json({ payout });
+  } catch (err) { sendInternalError(err, req, res); }
 });
 
 // GET /api/mr-incentives/:mrId/scorecard — field coverage and invoice-backed achievement.

@@ -42,11 +42,21 @@ function grnAccrualEnabled(env = process.env) {
   return readFlag(env, 'LEDGER_GRN_ACCRUAL_ENABLED');
 }
 
+/**
+ * Field incentive accrual and payment. Off until the accountant has agreed that an
+ * incentive is earned in the month it is calculated for, which is the assumption the
+ * accrual makes. The payout record itself is created either way.
+ */
+function mrIncentivePostingEnabled(env = process.env) {
+  return readFlag(env, 'LEDGER_MR_INCENTIVE_ENABLED');
+}
+
 const LEDGER_FLAGS = {
   cogs: 'LEDGER_COGS_ENABLED',
   production: 'LEDGER_PRODUCTION_POSTING_ENABLED',
   stocktake: 'LEDGER_STOCKTAKE_POSTING_ENABLED',
   grnAccrual: 'LEDGER_GRN_ACCRUAL_ENABLED',
+  mrIncentive: 'LEDGER_MR_INCENTIVE_ENABLED',
 };
 
 /**
@@ -207,6 +217,7 @@ module.exports = {
   threeWayMatchMode,
   productionPostingEnabled,
   ledgerSafety,
+  mrIncentivePostingEnabled,
   readFlag,
   creditControlMode,
   consentEnforcementMode,

@@ -244,7 +244,11 @@ Still needed:
   register of past wordings or a re-consent run when the wording changes
 - **DLT entity and sender-id registration** — templates carry the ids but nothing checks
   them against the operator's records
-- Incentive payout ledger with approval and settlement, not just calculation
+- **Incentive payout posting is switched off** — the payout record, the maker-checker
+  approval and the payment now exist (`server/services/mrIncentivePayoutService.js`,
+  `server/models/MrIncentivePayout.js`), and approving or paying posts when
+  `LEDGER_MR_INCENTIVE_ENABLED=true`. The flag is off, so a deployment still records
+  payouts without journal entries; no screen drives the payout yet either
 - Expense settlement into accounts payable
 - CME and event spend
 - Geo-fence policy and offline conflict policy documented and enforced
