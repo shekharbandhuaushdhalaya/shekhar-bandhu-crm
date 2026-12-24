@@ -39,7 +39,7 @@ export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
   { key: 'field', label: 'Field', icon: 'briefcase-outline', defaultPath: '/medicalreps', routePaths: ['/medicalreps', '/mr-my-day', '/doctors', '/campaigns', '/queries'] },
   { key: 'inventory', label: 'Inventory', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/stocktakes', '/manufacturing', '/compliance', '/compliance/sms-templates', '/licences'] },
   { key: 'purchasing', label: 'Purchasing', icon: 'bag-handle-outline', defaultPath: '/parties/vendors', routePaths: ['/parties/vendors', '/purchase-requisitions', '/purchase-orders', '/grn', '/invoices/purchase'] },
-  { key: 'finance', label: 'Finance', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/payments/runs', '/credit-notes', '/gst-returns', '/ageing', '/accounting'] },
+  { key: 'finance', label: 'Finance', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/payments/runs', '/general-expenses', '/credit-notes', '/gst-returns', '/ageing', '/accounting'] },
   { key: 'insights', label: 'Insights', icon: 'bar-chart-outline', defaultPath: '/reports', routePaths: ['/reports', '/ai-analytics'] },
   { key: 'settings', label: 'Settings', icon: 'settings-outline', defaultPath: '/profile', routePaths: ['/profile', '/rbac', '/audit', '/pricing'] },
 ];
@@ -107,6 +107,7 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/accounting', title: 'Books', icon: 'book-outline', activeIcon: 'book', permission: 'accounting:view', navigationGroup: 'finance', profiles: ['accounts'] },
   { path: '/gst-returns', title: 'GST returns', icon: 'document-attach-outline', activeIcon: 'document-attach', permission: 'report:view', navigationGroup: 'finance', profiles: ['accounts'] },
   { path: '/accounts', title: 'Finance cockpit', icon: 'speedometer-outline', activeIcon: 'speedometer', permission: 'payment:view', navigationGroup: 'finance', profiles: ['accounts'] },
+  { path: '/general-expenses', title: 'General expenses', icon: 'receipt-outline', activeIcon: 'receipt', permission: 'report:view', navigationGroup: 'finance', profiles: ['accounts'] },
   { path: '/ageing', title: 'Receivable ageing', icon: 'hourglass-outline', activeIcon: 'hourglass', permission: 'payment:view', navigationGroup: 'finance', profiles: ['accounts'] },
   { path: '/payments', title: 'Payments', icon: 'cash-outline', activeIcon: 'cash', permission: 'payment:view', navigationGroup: 'finance', profiles: ['accounts'] },
   { path: '/payments/runs', title: 'Payment runs', icon: 'albums-outline', activeIcon: 'albums', permission: 'payment:view', navigationGroup: 'finance', profiles: ['accounts'] },
