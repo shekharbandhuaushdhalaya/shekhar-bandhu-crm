@@ -3557,3 +3557,66 @@ where "an expense of nothing" is stopped.
   owns the accounting model, not a screen to bolt on.
 - No attachment of the bill image. `receiptUrl` exists on the model and the form does not set
   it; uploads are a separate piece of work.
+
+## CONNECT programme C7 — recurring orders
+
+**Branch `ws/c7-recurring-invoices`.** Finding F6: `server/routes/sales/recurringInvoices.js`
+answers list, create, `generate-now` and `PATCH /:id/status`, and no client code called any of
+them. A repeat order could be created and run only by hand.
+
+### What changed
+
+- `admin-crm/utils/api/domains/sales.ts` gains `RecurringInvoiceTemplate`,
+  `RecurringInvoiceInput`, `RecurringGenerationResult` and `getRecurringInvoices` /
+  `createRecurringInvoice` / `generateRecurringNow` / `setRecurringInvoiceStatus`, with an
+  `Idempotency-Key` on all three writes.
+- `admin-crm/features/recurringInvoices/recurringCopy.ts` holds the labels, the day countdown,
+  the run order, the counts, the line pricing the server will do, and `draftProblem`.
+- `admin-crm/features/recurringInvoices/StartRecurringTemplateModal.tsx` creates a template:
+  name, customer (searched against the CRM), frequency, first run, and product lines with qty,
+  rate and GST.
+- `admin-crm/screens/integrated/RouteScreen_recurring-invoices.tsx` lists templates in run
+  order with a countdown, and offers Generate now, Pause/Resume and Cancel.
+- `admin-crm/app/recurring-invoices/index.tsx` and a `/recurring-invoices` entry under Sales,
+  gated on `invoice:view`.
+
+### It raises an order, not an invoice, and the screen says so
+
+`generate-now` calls `createSalesOrder` and its own comment says "never a physical-goods
+invoice directly". The heading is "Recurring orders", the confirmation says goods move when a
+sale challan is finalised, and a test asserts the screen never claims to generate an invoice.
+The alternative — a screen called "recurring invoices" — would teach the wrong model of how
+stock leaves the building.
+
+### Cancelling is one-way, and the confirmation says that
+
+The server has `active`/`paused`/`cancelled` and tests any status transition the same way, but
+the client only offers Pause → Resume and → Cancel. A cancelled template is not offered a
+resume, because resuming would silently restart orders for a customer who asked for them to
+stop. If the business wants a resume path, that is a server decision.
+
+### A template without a customer is refused at the form
+
+`generate-now` answers `CUSTOMER_LINK_REQUIRED` for a template with no CRM customer, so
+`draftProblem` refuses one before it is saved. Saving a template that can never run is a trap
+that only shows up when someone presses Generate.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Countdown, run order, pricing, validation | `node --test tests/recurringInvoices.test.cjs` in `admin-crm` | 11 tests |
+| Client suites | `npm test` in `admin-crm` | 556 tests in 82 files |
+| Client types and lint | `npx tsc --noEmit`, `npx eslint . --max-warnings 0` | clean |
+| UI standard | `node scripts/ui-conformance.cjs` | no new deviations |
+| Client calls answer | `tests/apiContract.test.cjs` | all four paths match their routes |
+| Unused-API document | `node scripts/list-unused-api-functions.js --check` | matches |
+| Server suites | `npx jest` in `server` | no server file changed |
+| OpenAPI | `node server/scripts/generate-openapi.cjs --check` | current |
+
+### Not here
+
+- No edit of a template. The server has no update route; changing a running template would
+  need a decision about which future runs the change applies to.
+- No warehouse or shipping address on Generate now. The route accepts both and defaults to
+  null; choosing a warehouse is a decision the order screen already owns.

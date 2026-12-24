@@ -328,6 +328,99 @@ export async function updateSalesHierarchy(this: ApiClient, userId: string, data
   return res.json();
 }
 
+// --- Recurring invoices (templates that raise a sales order on a schedule) ---
+export type RecurringFrequency = 'weekly' | 'monthly' | 'quarterly';
+export type RecurringStatus = 'active' | 'paused' | 'cancelled';
+
+export type RecurringInvoiceItem = {
+  productId?: string | null;
+  name: string;
+  packing: number;
+  qty: number;
+  rate: number;
+  gstRate: number;
+  amount: number;
+};
+
+export type RecurringInvoiceTemplate = {
+  _id: string;
+  templateName: string;
+  customerId?: string | null;
+  customerName: string;
+  frequency: RecurringFrequency;
+  nextRunDate: string;
+  lastRunDate?: string | null;
+  items: RecurringInvoiceItem[];
+  totalAmount: number;
+  status: RecurringStatus;
+  generatedOrdersCount?: number;
+  lastGeneratedOrderId?: string | null;
+  createdBy?: string;
+  createdAt?: string;
+};
+
+export type RecurringInvoiceInput = {
+  templateName: string;
+  customerId: string;
+  customerName: string;
+  frequency: RecurringFrequency;
+  startDate: string;
+  items: Array<{ productId?: string | null; name: string; packing?: number; qty: number; rate: number; gstRate?: number }>;
+};
+
+export type RecurringGenerationResult = {
+  message: string;
+  order: { _id: string; orderNo: string };
+  approvalRequired?: boolean;
+  recurringTemplate: RecurringInvoiceTemplate;
+};
+
+export async function getRecurringInvoices(
+  this: ApiClient,
+  filters: { status?: RecurringStatus; search?: string } = {},
+): Promise<RecurringInvoiceTemplate[]> {
+  const params = new URLSearchParams();
+  if (filters.status) params.set('status', filters.status);
+  if (filters.search) params.set('search', filters.search);
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const res = await this.request(`${API_BASE}/recurring-invoices${query}`);
+  const payload = await res.json();
+  return Array.isArray(payload) ? (payload as RecurringInvoiceTemplate[]) : ((payload as { items?: RecurringInvoiceTemplate[] }).items ?? []);
+}
+
+export async function createRecurringInvoice(this: ApiClient, input: RecurringInvoiceInput, idempotencyKey?: string): Promise<RecurringInvoiceTemplate> {
+  const res = await this.request(`${API_BASE}/recurring-invoices`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('recurring-invoice-create') },
+    body: JSON.stringify(input),
+  });
+  return res.json();
+}
+
+/** Raises a sales order from the template and advances the next run date. Never an invoice. */
+export async function generateRecurringNow(
+  this: ApiClient,
+  id: string,
+  options: { warehouseId?: string | null; shippingAddress?: string } = {},
+  idempotencyKey?: string,
+): Promise<RecurringGenerationResult> {
+  const res = await this.request(`${API_BASE}/recurring-invoices/${id}/generate-now`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('recurring-invoice-generate') },
+    body: JSON.stringify(options),
+  });
+  return res.json();
+}
+
+export async function setRecurringInvoiceStatus(this: ApiClient, id: string, status: RecurringStatus): Promise<RecurringInvoiceTemplate> {
+  const res = await this.request(`${API_BASE}/recurring-invoices/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey('recurring-invoice-status') },
+    body: JSON.stringify({ status }),
+  });
+  return res.json();
+}
+
 declare module '../client' {
   interface ApiClient {
     getChallans(search?: string, modeFilter?: string, customerId?: string): Promise<Challan[]>;
@@ -370,12 +463,20 @@ declare module '../client' {
     deleteCustomerPricing(customerId: string, itemType: 'product' | 'rawMaterial' | 'rule', itemId: string): Promise<boolean>;
     getTradeDiscountMatrix(): Promise<Record<string, number>>;
     updateTradeDiscountMatrix(matrix: Record<string, number>): Promise<TradeDiscountMatrixUpdateResult>;
+    getRecurringInvoices(filters?: { status?: RecurringStatus; search?: string }): Promise<RecurringInvoiceTemplate[]>;
+    createRecurringInvoice(input: RecurringInvoiceInput, idempotencyKey?: string): Promise<RecurringInvoiceTemplate>;
+    generateRecurringNow(id: string, options?: { warehouseId?: string | null; shippingAddress?: string }, idempotencyKey?: string): Promise<RecurringGenerationResult>;
+    setRecurringInvoiceStatus(id: string, status: RecurringStatus): Promise<RecurringInvoiceTemplate>;
     getSalesHierarchy(): Promise<SalesHierarchyNode[]>;
     updateSalesHierarchy(userId: string, data: { title: string; levelKey: string; levelOrder: number; parentUserId?: string | null; region?: string; zone?: string; territories?: string[] }): Promise<SalesHierarchyNode>;
   }
 }
 
 export const salesMethods = {
+  getRecurringInvoices,
+  createRecurringInvoice,
+  generateRecurringNow,
+  setRecurringInvoiceStatus,
   getChallans,
   getChallan,
   getChallansPage,
