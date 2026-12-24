@@ -9,6 +9,7 @@ const reconciliationService = require('../../services/ledgerReconciliationServic
 const openingBalanceService = require('../../services/openingBalanceService');
 const cogsService = require('../../services/cogsService');
 const productionPosting = require('../../services/productionPostingService');
+const stocktakeVariance = require('../../services/stocktakeVarianceService');
 const { ledgerSafety } = require('../../utils/featureFlags');
 const Challan = require('../../models/Challan');
 const SalesReturn = require('../../models/SalesReturn');
@@ -302,6 +303,8 @@ router.get('/cogs/status', authorize('accounting:view'), (req, res) => {
     flag: 'LEDGER_COGS_ENABLED',
     productionPostingEnabled: productionPosting.isEnabled(),
     productionFlag: 'LEDGER_PRODUCTION_POSTING_ENABLED',
+    stocktakePostingEnabled: stocktakeVariance.isEnabled(),
+    stocktakeFlag: 'LEDGER_STOCKTAKE_POSTING_ENABLED',
     safety: safety.verdict,
     safe: safety.safe,
     ...(safety.reason ? { safetyReason: safety.reason } : {}),

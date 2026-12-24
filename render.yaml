@@ -90,11 +90,13 @@ services:
       # they are today. 480 would sign a counter machine out after eight idle hours.
       - key: SESSION_IDLE_TIMEOUT_MINUTES
         value: "0"
-      # Ledger flags, both off. LEDGER_COGS_ENABLED must stay off until production
+      # Ledger flags, all off. LEDGER_COGS_ENABLED must stay off until production
       # posting is on as well; preflight:production fails on the unsafe combination.
       - key: LEDGER_COGS_ENABLED
         value: "false"
       - key: LEDGER_PRODUCTION_POSTING_ENABLED
+        value: "false"
+      - key: LEDGER_STOCKTAKE_POSTING_ENABLED
         value: "false"
       # Error tracking stays off until both values are set: reportError returns
       # early on an empty webhook, so an unconfigured environment just logs.
@@ -226,11 +228,13 @@ services:
       # they are today. 480 would sign a counter machine out after eight idle hours.
       - key: SESSION_IDLE_TIMEOUT_MINUTES
         value: "0"
-      # Ledger flags, both off. LEDGER_COGS_ENABLED must stay off until production
+      # Ledger flags, all off. LEDGER_COGS_ENABLED must stay off until production
       # posting is on as well; preflight:production fails on the unsafe combination.
       - key: LEDGER_COGS_ENABLED
         value: "false"
       - key: LEDGER_PRODUCTION_POSTING_ENABLED
+        value: "false"
+      - key: LEDGER_STOCKTAKE_POSTING_ENABLED
         value: "false"
       - key: ERROR_TRACKING_WEBHOOK
         sync: false

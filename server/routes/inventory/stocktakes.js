@@ -12,6 +12,7 @@ const { withTransaction } = require('../../utils/withTransaction');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { normalizeStocktakeInput, assertStocktakeCanComplete } = require('../../utils/stocktakeLifecycle');
+const stocktakeVariance = require('../../services/stocktakeVarianceService');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { safeMessage } = require('../../utils/httpErrors');
 
@@ -121,6 +122,7 @@ router.post('/', authorize('inventory:create'), idempotency, validate(stocktakeS
 // otherwise the operator must refresh/recount instead of overwriting newer movements.
 router.patch('/:id/complete', authorize('inventory:edit'), idempotency, async (req, res) => {
   try {
+    let ledgerPosting = null;
     const completed = await withTransaction(async session => {
       const stocktake = await Stocktake.findById(req.params.id).session(session);
       assertStocktakeCanComplete(stocktake);
@@ -146,6 +148,8 @@ router.patch('/:id/complete', authorize('inventory:edit'), idempotency, async (r
           : Promise.resolve([])
       ]);
       const productsById = new Map(products.map(product => [String(product._id), product]));
+      // Each adjusted slot, with the lot's own cost basis, is what the ledger entry values.
+      const varianceLines = [];
 
       for (let idx = 0; idx < (stocktake.items || []).length; idx += 1) {
         const item = stocktake.items[idx];
@@ -190,15 +194,39 @@ router.patch('/:id/complete', authorize('inventory:edit'), idempotency, async (r
           note: `Cycle count variance adjustment (${varianceQty > 0 ? '+' : ''}${varianceQty} boxes)`,
           createdBy: req.user ? req.user.name : 'Stock Counter', batchNo: item.batchNo || '',
         }], { session });
+        varianceLines.push({
+          name: item.productName || product.name,
+          batchNo: item.batchNo || '',
+          qty: varianceQty,
+          packing: entry.packing,
+          purchaseRate: entry.purchaseRate,
+          purchaseRateBasis: entry.purchaseRateBasis,
+        });
       }
 
       stocktake.status = 'completed';
       stocktake.completedAt = new Date();
       await stocktake.save({ session });
+
+      // The count changed stock, so it changed value. Posted in the same transaction: a
+      // count that adjusts quantities and fails to post its value leaves the two apart.
+      ledgerPosting = await stocktakeVariance.postStocktakeVariance({
+        stocktake,
+        lines: varianceLines,
+        date: stocktake.completedAt,
+        session,
+        postedBy: req.user?._id || null,
+      });
       return stocktake;
     });
     if (req.io) req.io.emit('inventory_updated', { type: 'stocktake_completed', stocktakeId: completed._id });
-    res.json({ message: `Stocktake ${completed.stocktakeNo} completed and inventory levels adjusted successfully`, stocktake: completed });
+    res.json({
+      message: `Stocktake ${completed.stocktakeNo} completed and inventory levels adjusted successfully`,
+      stocktake: completed,
+      ledger: ledgerPosting
+        ? { posted: Boolean(ledgerPosting.posted), reason: ledgerPosting.reason || (ledgerPosting.replayed ? 'REPLAYED' : 'POSTED') }
+        : { posted: false, reason: 'NOTHING_TO_POST' },
+    });
   } catch (err) {
     res.status(err.status || 500).json({ error: safeMessage(err, 'Unable to complete the stocktake'), code: err.code || 'STOCKTAKE_COMPLETE_FAILED' });
   }
