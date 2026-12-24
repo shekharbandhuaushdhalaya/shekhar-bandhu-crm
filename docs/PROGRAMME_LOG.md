@@ -3687,3 +3687,69 @@ accept it: worth knowing before anyone calls the numbers exact.
   quantity stays until someone changes the server.
 - No conversion linking to a real invoice picker. The route takes `resultingInvoiceId`, and the
   form takes a typed id rather than inventing a picker for an invoice that may not exist yet.
+
+## CONNECT programme C9 — decisions on paper
+
+**Branch `ws/c9-decisions`.** No code changes. Three questions in
+`docs/CONNECTIVITY_AUDIT.md` section 3 had no answer, and a fourth set of facts had no home:
+which documents reach the ledger. This task writes the answers down so the next programme reads
+a table instead of rediscovering a gap.
+
+### `docs/LEDGER_COVERAGE.md` (F7)
+
+Fifteen posting paths, listed with the entry point and the flag that gates them, and seven
+business documents that post nothing, listed with what the books lose by it. The
+recommendation: post the GRN rather than the purchase invoice for stock, post the stocktake
+variance, and build the 26Q from the ledger lines TDS already writes. Transfers, incentives and
+cheques are left out with a reason each.
+
+Two things the first draft got wrong and this commit fixes. A payment run *does* post:
+`paymentRunService.postPaymentRun` creates one payment per vendor inside the run's transaction
+and each of those posts through `postPayment`. And TDS *does* post: `postPayment` credits
+`tds_payable` for `payment.tdsAmount`, which the run fills from `planRunWithholding`. The gap is
+the quarterly file, not the liability.
+
+### `docs/PORTAL_DECISION.md` (F8)
+
+What the server offers (eleven portal routes, a scope-specific JWT, `portalEnabled` re-checked
+per call, prices from the shared pricing service) and what is missing (no front end, no
+activation or reset, `new_web_order` emitted by nobody). Three options with costs, and a
+recommendation: keep the routes, build no UI here, and retire them if no portal programme starts
+within six months. Two cheap changes make that a checkable decision rather than a belief —
+emit `new_web_order` from the portal order route, and count portal-channel orders monthly.
+
+### `docs/MARKETING_FEATURES.md`
+
+Five marketing surfaces, three wired and two waiting, and the reason the two wait is not a
+missing screen. Drip campaigns have no step runner: `DripCampaign` appears only in its model and
+its route, so a screen would create campaigns that never send. WhatsApp broadcast has a working
+job and a consent-checked send primitive, but the route takes pasted phone numbers, so a screen
+would need a consent-granted recipient query and template ids before it is safe. Both waits are
+recorded as server work, not UI work.
+
+### `docs/OPERATION_COVERAGE.md`
+
+Programme notes added to M3, M8, M9 and M10 recording what C5 to C8 connected, each pointing at
+the file that owns the remaining gap. No status changed: a screen over an existing endpoint
+does not move a module, and pretending it does is how a coverage document starts lying.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Coverage claims still hold | `node scripts/check-coverage-claims.js` | 20 existence, 9 absence |
+| Links | `node scripts/check-doc-links.js` | 125 documents, all resolve |
+| README counts unchanged | `node scripts/update-readme-counts.js --check` | current |
+| Client and server untouched | `git diff --stat` | docs only |
+
+### Correction: MR incentives do not post because they are not computed
+
+The C9 table said incentive "is computed and approved but never accrued or paid through the
+ledger". Reading `mrIncentiveService.calculateMrIncentive` shows the second half is right and the
+first half is wrong: `slabCommissionPercent` and `incentivePayoutAmount` are hard-coded `null`,
+with `commissionStatus: 'policy_not_configured'`, because no default slab may be presented as
+earned. There is no payout entity, so there is nothing for the ledger to accrue.
+
+That moves the incentive row from "posting gap" to "missing calculation", and it changes the
+order of work: a payout record has to exist before an accrual can. Posting it now would be
+inventing money the system has not decided anyone is owed.
