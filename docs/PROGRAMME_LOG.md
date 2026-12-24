@@ -3445,3 +3445,57 @@ flag gets approvals nobody can execute.
 | Client suites | `npm test` in `admin-crm` | 529 tests in 79 files |
 | Client types and lint | `npx tsc --noEmit`, `npx eslint . --max-warnings 0` | clean |
 | UI standard | `node admin-crm/scripts/ui-conformance.cjs` | every rule at 0 |
+
+## CONNECT programme C5 — the stocktake screen
+
+**Branch `ws/c5-stocktakes`.** Audit finding F4: `server/routes/inventory/stocktakes.js`
+answers `GET /api/stocktakes`, `POST /api/stocktakes` and `PATCH /api/stocktakes/:id/complete`
+and nothing in the client called any of them. A cycle count could only be started with curl,
+so the shelf count the reconciliation report is built on had no way in.
+
+### What changed
+
+- `admin-crm/utils/api/domains/inventory.ts` gains `Stocktake`, `StocktakeItem`,
+  `StocktakeInput` and `getStocktakes` / `createStocktake` / `completeStocktake`. Every call
+  carries an `Idempotency-Key`: the two writes are guarded by `requiredIdempotency` on the
+  server and a double tap must not start two counts.
+- `admin-crm/features/stocktakes/stocktakeCopy.ts` holds the arithmetic and the sentences —
+  variance with its sign, the headline, the per-run line, and `draftProblem`, which is the
+  form's opinion about what is still missing.
+- `admin-crm/features/stocktakes/StartStocktakeModal.tsx` starts a count: warehouse, note,
+  and one line per product+batch with the quantity in the books and the quantity counted.
+- `admin-crm/screens/integrated/RouteScreen_stocktakes.tsx` lists counts, filters by status,
+  and completes a draft behind a confirmation that says what completing does.
+- `admin-crm/app/stocktakes/index.tsx` and a `/stocktakes` entry in `constants/routes.ts`
+  under Inventory, guarded by `inventory:view`.
+
+### The two server rules the screen is built around
+
+1. **The count is a snapshot.** `complete` compares each counted slot with the live quantity
+   and refuses with `STOCKTAKE_CONCURRENT_MOVEMENT` when stock moved after the count started.
+   The screen therefore offers completion only on drafts and shows the server's message as
+   it comes; it does not retry, because retrying a stale count is how the wrong number gets
+   posted.
+2. **A zero is a count.** The form's validation accepts `0` and rejects only an empty box, and
+   `toStocktakeInput` keeps `0` rather than falling back to the expected quantity. A shelf
+   that is empty is the most important thing a stocktake can find.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Copy and validation | `node --test tests/stocktakes.test.cjs` in `admin-crm` | 8 tests |
+| Client suites | `npm test` in `admin-crm` | 537 tests in 80 files |
+| Client types and lint | `npx tsc --noEmit`, `npx eslint . --max-warnings 0` | clean |
+| UI standard | `node scripts/ui-conformance.cjs` | no new deviations |
+| Client calls answer | `node --test tests/apiContract.test.cjs` | the three new paths match their routes |
+| Unused-API document | `node scripts/list-unused-api-functions.js --check` | matches (390 exported, 49 unused) |
+| Server suites | `npx jest` in `server` | 433 suites, 2806 tests (no server file changed) |
+| OpenAPI | `node server/scripts/generate-openapi.cjs --check` | current |
+
+### Not here
+
+- No bulk import of a count sheet: the modal takes one line at a time. A CSV of 400 lines is
+  the next obvious step and it belongs with the rest of the import work, not here.
+- No edit of a draft after it is started. The server has no route for it; adding one would be
+  new capability, which is not what CONNECT is for.
