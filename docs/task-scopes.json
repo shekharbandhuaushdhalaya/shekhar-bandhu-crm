@@ -1,5 +1,5 @@
 {
-  "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such.",
+  "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed.",
   "base": "origin/main",
   "always": [
     "docs/PROGRAMME_LOG.md",
@@ -245,6 +245,129 @@
       "drafted": [
         "Not in the programme brief. T3 could not ship honestly without it: it fixes the sale-invoice form that toasted a refusal as success, deletes a client method aimed at a 410 route, moves a stylesheet out of the route tree, and adds the test that keeps app/ and APP_ROUTES from drifting apart again.",
         "server/__tests__/checkTaskScope.test.js hard-codes the task ids the programme has, so registering T13 has to add it there."
+      ]
+    },
+    "C0": {
+      "title": "Audit snapshot and scope entries",
+      "allowed": [
+        "docs/CONNECTIVITY_AUDIT.md",
+        "docs/task-scopes.json",
+        "docs/PROGRAMME_LOG.md"
+      ]
+    },
+    "C1": {
+      "title": "Realtime events reach the client",
+      "allowed": [
+        "admin-crm/utils/appEventNames.ts",
+        "admin-crm/utils/socket.ts",
+        "admin-crm/utils/retainedQuery.ts",
+        "admin-crm/utils/realtimeAlerts.ts",
+        "admin-crm/components/RealtimeAlertHost.tsx",
+        "admin-crm/app/_layout.tsx",
+        "admin-crm/tests/**",
+        "server/__tests__/socketEventParity.test.js",
+        "docs/CONNECTIVITY_AUDIT.md"
+      ]
+    },
+    "C2": {
+      "title": "Typed API only, and a report of unused functions",
+      "allowed": [
+        "admin-crm/screens/integrated/RouteScreen_sales-workspace.tsx",
+        "admin-crm/utils/api/domains/sales*.ts",
+        "admin-crm/tests/**",
+        "docs/UNUSED_API_FUNCTIONS.md",
+        "docs/task-scopes.json"
+      ]
+    },
+    "C3": {
+      "title": "DLT registry: make it observable, not enforced",
+      "allowed": [
+        "server/utils/featureFlags.js",
+        "server/services/smsFallbackService.js",
+        "server/services/smsTemplateService.js",
+        "server/__tests__/**",
+        "server/.env.example",
+        "render.yaml",
+        "docs/DLT_WIRING_PLAN.md",
+        "docs/task-scopes.json"
+      ]
+    },
+    "C4": {
+      "title": "Automation rules: say what each needs before it is switched on",
+      "allowed": [
+        "server/routes/system/automation.js",
+        "server/services/automationRules.js",
+        "server/services/rules/**",
+        "server/__tests__/**",
+        "admin-crm/app/automation*",
+        "admin-crm/features/automation/**",
+        "admin-crm/utils/api/domains/automation*.ts",
+        "admin-crm/tests/**",
+        "docs/AUTOMATION_RULES.md",
+        "docs/task-scopes.json"
+      ]
+    },
+    "C5": {
+      "title": "Stocktake screen",
+      "allowed": [
+        "admin-crm/features/stocktakes/**",
+        "admin-crm/screens/integrated/RouteScreen_stocktakes.tsx",
+        "admin-crm/app/*",
+        "admin-crm/constants/routes.ts",
+        "admin-crm/utils/api/domains/inventory*.ts",
+        "admin-crm/utils/api/index.ts",
+        "admin-crm/tests/**",
+        "docs/task-scopes.json"
+      ]
+    },
+    "C6": {
+      "title": "General expenses screen",
+      "allowed": [
+        "admin-crm/features/generalExpenses/**",
+        "admin-crm/screens/integrated/RouteScreen_general-expenses.tsx",
+        "admin-crm/app/*",
+        "admin-crm/constants/routes.ts",
+        "admin-crm/utils/api/domains/finance*.ts",
+        "admin-crm/utils/api/index.ts",
+        "admin-crm/tests/**",
+        "docs/task-scopes.json"
+      ]
+    },
+    "C7": {
+      "title": "Recurring invoices screen",
+      "allowed": [
+        "admin-crm/features/recurringInvoices/**",
+        "admin-crm/screens/integrated/RouteScreen_recurring-invoices.tsx",
+        "admin-crm/app/*",
+        "admin-crm/constants/routes.ts",
+        "admin-crm/utils/api/domains/sales*.ts",
+        "admin-crm/utils/api/index.ts",
+        "admin-crm/tests/**",
+        "docs/task-scopes.json"
+      ]
+    },
+    "C8": {
+      "title": "Sample conversions screen",
+      "allowed": [
+        "admin-crm/features/sampleConversions/**",
+        "admin-crm/screens/integrated/RouteScreen_sample-conversions.tsx",
+        "admin-crm/app/*",
+        "admin-crm/constants/routes.ts",
+        "admin-crm/utils/api/domains/fieldforce*.ts",
+        "admin-crm/utils/api/index.ts",
+        "admin-crm/tests/**",
+        "docs/task-scopes.json"
+      ]
+    },
+    "C9": {
+      "title": "Decisions on paper",
+      "allowed": [
+        "docs/LEDGER_COVERAGE.md",
+        "docs/PORTAL_DECISION.md",
+        "docs/MARKETING_FEATURES.md",
+        "docs/OPERATION_COVERAGE.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json"
       ]
     }
   }
