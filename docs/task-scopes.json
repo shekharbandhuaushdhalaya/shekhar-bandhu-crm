@@ -368,12 +368,15 @@
       "allowed": [
         "admin-crm/features/sampleConversions/**",
         "admin-crm/screens/integrated/RouteScreen_sample-conversions.tsx",
-        "admin-crm/app/*",
+        "admin-crm/app/**",
         "admin-crm/constants/routes.ts",
         "admin-crm/utils/api/domains/fieldforce*.ts",
         "admin-crm/utils/api/index.ts",
         "admin-crm/tests/**",
-        "docs/task-scopes.json"
+        "docs/task-scopes.json",
+        "README.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/UNUSED_API_FUNCTIONS.md"
       ]
     },
     "C9": {
