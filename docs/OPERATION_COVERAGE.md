@@ -295,8 +295,8 @@ monthly incentive is calculated, approved, paid and visible in the ledger.
   an accounting budget.
 - Fixed assets, depreciation and disposal.
 - Cash book, petty cash, loans and interest.
-- TDS withholding at payment. The schedule exists and says what a run would deduct; posting
-  writes no TDS line and produces no 26Q file.
+- The 26Q file. TDS withholds and posts (`Dr creditors / Cr tds_payable`, `tdsTcsEnabled` per
+  firm); nothing assembles the quarterly return from those lines.
 - GSTR-2B reconciliation and the statutory filing calendar.
 - Multi-bank and PDC registers, cheque printing.
 - Cash flow statement. Trial balance, P&L and balance sheet exist; the third statement does not.

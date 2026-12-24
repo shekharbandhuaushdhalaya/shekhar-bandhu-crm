@@ -3697,16 +3697,17 @@ a table instead of rediscovering a gap.
 
 ### `docs/LEDGER_COVERAGE.md` (F7)
 
-Fourteen posting paths, listed with the entry point and the flag that gates them, and eight
+Fifteen posting paths, listed with the entry point and the flag that gates them, and seven
 business documents that post nothing, listed with what the books lose by it. The
 recommendation: post the GRN rather than the purchase invoice for stock, post the stocktake
-variance, and decide TDS in or out before the first 26Q. Transfers, incentives and cheques are
-left out with a reason each.
+variance, and build the 26Q from the ledger lines TDS already writes. Transfers, incentives and
+cheques are left out with a reason each.
 
-While writing it, one thing the audit's count got wrong surfaced: a payment run *does* post.
+Two things the first draft got wrong and this commit fixes. A payment run *does* post:
 `paymentRunService.postPaymentRun` creates one payment per vendor inside the run's transaction
-and each of those posts through `postPayment`, so the run is covered by the payment row rather
-than by an entry point of its own.
+and each of those posts through `postPayment`. And TDS *does* post: `postPayment` credits
+`tds_payable` for `payment.tdsAmount`, which the run fills from `planRunWithholding`. The gap is
+the quarterly file, not the liability.
 
 ### `docs/PORTAL_DECISION.md` (F8)
 

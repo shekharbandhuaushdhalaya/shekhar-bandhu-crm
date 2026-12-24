@@ -43,6 +43,7 @@ goods that production posting is what debits, so the combination drives account 
 | Purchase invoice, finalised | `invoicePostingService.finalizePurchaseInvoice` → `postPurchaseInvoice` | none |
 | Payment received or made | `postPayment` | none |
 | Payment run, posted | `paymentRunService.postPaymentRun` → one `postPayment` per vendor | none |
+| TDS withheld on a payment | `postPayment` writes `Dr creditors / Cr tds_payable` for `payment.tdsAmount`; a payment run fills that field from `planRunWithholding` | `tdsTcsEnabled` (firm setting) |
 | Sales return | `postSalesReturn` | none |
 | General expense, recorded | `postGeneralExpense` | none |
 | MR expense, posted | `postMrExpense` | none |
@@ -73,11 +74,11 @@ Verified by reading `sourceType` at each projection: `invoice` (twice), `payment
 | Batch issue and receipt, flag off | as above | Production posting is off by default, so WIP and finished goods are only right where someone posts by hand. | Owner sign-off on `docs/LEDGER_PRODUCTION_DESIGN.md` |
 | MR incentive calculated | `server/routes/crm/mrIncentives.js` | Incentive is computed and approved but never accrued or paid through the ledger. | Yes, with the M9 done-means line |
 | Cheque and PDC register | absent | No model, no register, nothing to post. | Separate scope decision |
-| TDS withheld at payment | `server/services/paymentRunService.js` computes the shortfall | The run reduces the cash paid by the withholding but writes no TDS payable line, so the liability lives outside the ledger. | Yes, if TDS is filed from the system |
 
 Two of these are worth separating from the rest. Stocktake variance and GRN are *daily* stock
-events: leave them out and the stock figure in the system is a number nobody reconciles. TDS
-withholding is a *statutory* event: leave it out and the 26Q is prepared from a spreadsheet.
+events: leave them out and the stock figure in the system is a number nobody reconciles. TDS is
+the counter-example: it posts (`Dr creditors / Cr tds_payable`) whenever the payment carries
+`tdsAmount`, and it is the tax filing that has not caught up — see the note below the table.
 
 ---
 
@@ -90,8 +91,9 @@ withholding is a *statutory* event: leave it out and the 26Q is prepared from a 
 2. **Post the stocktake variance.** `cogsService.postWriteOff` already knows how to write stock
    down with a reason; a completion handler that calls it per surplus/shortage line with the
    count's id as `sourceId` is small, idempotent, and closes the auditor's question.
-3. **Decide TDS in or out before the first 26Q.** If out, say so in `docs/OPERATION_COVERAGE.md`
-   so nobody assumes the payment run is the record of account.
+3. **Build the 26Q from the ledger.** TDS already posts; what is missing is the quarterly file.
+   The data is there — `tds_payable` lines with the section and PAN in the memo, and
+   `vendorTdsService` for the vendor view — so this is a report, not a posting change.
 4. **Leave transfers, incentives and cheques out of this programme.** Each needs a schema
    decision (per-warehouse accounts, incentive accounting period, cheque register) that is
    bigger than the posting code.
