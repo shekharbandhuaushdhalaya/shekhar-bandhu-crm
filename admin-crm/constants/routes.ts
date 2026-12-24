@@ -35,7 +35,7 @@ export interface NavigationGroupMetadata {
 export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
   { key: 'tasks', label: 'Tasks', icon: 'checkbox-outline', defaultPath: '/tasks', routePaths: ['/tasks'] },
   { key: 'approvals', label: 'Approvals', icon: 'checkmark-done-outline', defaultPath: '/approval-centre', routePaths: ['/approval-centre', '/approval-centre/decisions', '/approval-centre/write-offs', '/approval-centre/policies', '/automation'] },
-  { key: 'sales', label: 'Sales', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/sales-intelligence', '/parties/customers', '/leads', '/contacts', '/salescrm', '/pipeline'] },
+  { key: 'sales', label: 'Sales', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/recurring-invoices', '/sales-intelligence', '/parties/customers', '/leads', '/contacts', '/salescrm', '/pipeline'] },
   { key: 'field', label: 'Field', icon: 'briefcase-outline', defaultPath: '/medicalreps', routePaths: ['/medicalreps', '/mr-my-day', '/doctors', '/campaigns', '/queries'] },
   { key: 'inventory', label: 'Inventory', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/stocktakes', '/manufacturing', '/compliance', '/compliance/sms-templates', '/licences'] },
   { key: 'purchasing', label: 'Purchasing', icon: 'bag-handle-outline', defaultPath: '/parties/vendors', routePaths: ['/parties/vendors', '/purchase-requisitions', '/purchase-orders', '/grn', '/invoices/purchase'] },
@@ -54,6 +54,7 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/compliance/sms-templates', title: 'SMS templates', icon: 'chatbox-ellipses-outline', activeIcon: 'chatbox-ellipses', permission: 'sms:view', navigationGroup: 'inventory' },
   { path: '/automation', title: 'Automation', icon: 'flash-outline', activeIcon: 'flash', permission: 'decision:view', navigationGroup: 'approvals' },
   // Sales & Orders
+  { path: '/recurring-invoices', title: 'Recurring orders', icon: 'repeat-outline', activeIcon: 'repeat', permission: 'invoice:view', navigationGroup: 'sales', profiles: ['accounts'] },
   { path: '/sales-returns', title: 'Sales returns', icon: 'return-up-back-outline', activeIcon: 'return-up-back', permission: 'invoice:view', navigationGroup: 'sales', profiles: ['accounts'] },
   { path: '/invoices/sale', title: 'Sales invoices', icon: 'receipt-outline', activeIcon: 'receipt', permission: 'invoice:view', navigationGroup: 'sales', profiles: ['accounts'] },
   { path: '/orders', title: 'Orders', icon: 'globe-outline', activeIcon: 'globe', permission: 'order:view', navigationGroup: 'sales', profiles: ['accounts'] },
