@@ -309,7 +309,7 @@ async function requestSupplierReturn(req, res) {
       const returnTypeFilter = returnType === 'rejected_quantity'
         ? { $or: [{ returnType: 'rejected_quantity' }, { returnType: { $exists: false } }] }
         : { returnType };
-      const prior = await SupplierReturn.find({ grnId: grn._id, itemIndex: b.itemIndex, ...returnTypeFilter }).session(session);
+      const prior = await SupplierReturn.find({ grnId: grn._id, itemIndex: Number(b.itemIndex), ...returnTypeFilter }).session(session);
       const outstanding = prior.filter(x => !['rejected','cancelled'].includes(x.status)).reduce((sum,x) => sum + Number(x.qty || 0), 0);
       const quantityLimit = returnType === 'accepted_stock' ? Number(item.qtyAccepted || 0) : Number(item.qtyRejected || 0);
       if (outstanding + Number(b.qty) > quantityLimit) throw Object.assign(new Error('Return quantity exceeds remaining GRN quantity for the selected source'), { statusCode: 409, code: 'SUPPLIER_RETURN_QTY_EXCEEDED' });

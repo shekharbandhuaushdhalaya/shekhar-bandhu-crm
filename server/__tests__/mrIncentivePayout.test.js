@@ -249,3 +249,48 @@ describe('posting follows the flag', () => {
     expect(await asFirm(() => JournalEntry.countDocuments({}))).toBe(2);
   });
 });
+
+describe('reading the payout list', () => {
+  test('a status filter returns only that status', async () => {
+    const mr = await asFirm(() => makeMr());
+    await asFirm(() => approvedPolicy());
+    salesFor(mr._id, 600000);
+    const { drafted } = await asFirm(() => payoutService.draftPeriod({ year: YEAR, month: MONTH, actor: draftsman }));
+    await asFirm(() => payoutService.approvePayout({ payoutId: drafted[0]._id, actor: approver }));
+
+    expect((await asFirm(() => payoutService.listPayouts({ status: 'approved' }))).map((p) => p.status)).toEqual(['approved']);
+    expect(await asFirm(() => payoutService.listPayouts({ status: 'draft' }))).toEqual([]);
+  });
+
+  test('a filter value that is not one of the four statuses is refused before it reaches the driver', async () => {
+    await expect(asFirm(() => payoutService.listPayouts({ status: { $ne: null } })))
+      .rejects.toMatchObject({ code: 'MR_INCENTIVE_PAYOUT_STATUS_INVALID', status: 400 });
+    await expect(asFirm(() => payoutService.listPayouts({ status: ['draft', 'paid'] })))
+      .rejects.toMatchObject({ code: 'MR_INCENTIVE_PAYOUT_STATUS_INVALID' });
+    await expect(asFirm(() => payoutService.listPayouts({ status: 'settled' })))
+      .rejects.toMatchObject({ code: 'MR_INCENTIVE_PAYOUT_STATUS_INVALID' });
+  });
+
+  test('year and month filters take text, and refuse a repeated or non-numeric value', async () => {
+    const mr = await asFirm(() => makeMr());
+    await asFirm(() => approvedPolicy());
+    salesFor(mr._id, 600000);
+    await asFirm(() => payoutService.draftPeriod({ year: YEAR, month: MONTH, actor: draftsman }));
+
+    expect(await asFirm(() => payoutService.listPayouts({ year: String(YEAR), month: String(MONTH) }))).toHaveLength(1);
+    expect(await asFirm(() => payoutService.listPayouts({ year: String(YEAR + 1) }))).toEqual([]);
+    await expect(asFirm(() => payoutService.listPayouts({ year: ['2026', '2025'] })))
+      .rejects.toMatchObject({ code: 'MR_INCENTIVE_PAYOUT_FILTER_INVALID' });
+    await expect(asFirm(() => payoutService.listPayouts({ month: 'april' })))
+      .rejects.toMatchObject({ code: 'MR_INCENTIVE_PAYOUT_FILTER_INVALID' });
+  });
+
+  test('no filter at all returns every payout', async () => {
+    const mr = await asFirm(() => makeMr());
+    await asFirm(() => approvedPolicy());
+    salesFor(mr._id, 600000);
+    await asFirm(() => payoutService.draftPeriod({ year: YEAR, month: MONTH, actor: draftsman }));
+
+    expect(await asFirm(() => payoutService.listPayouts())).toHaveLength(1);
+  });
+});

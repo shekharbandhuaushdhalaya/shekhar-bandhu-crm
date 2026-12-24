@@ -16,6 +16,7 @@ const {
   calculateMRLeaderboard
 } = require('../../services/medicalRepService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 const mrIncentivePayoutService = require('../../services/mrIncentivePayoutService');
 
 const incentiveSchemas = {
@@ -112,7 +113,7 @@ router.get('/payouts', authorize('commission:view'), async (req, res) => {
       year: req.query.year, month: req.query.month, status: req.query.status,
     });
     res.json({ payouts });
-  } catch (err) { sendInternalError(err, req, res); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Could not list payouts' }); }
 });
 
 // POST /api/mr-incentives/payouts/draft — draft one payout per active representative.

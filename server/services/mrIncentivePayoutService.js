@@ -163,11 +163,41 @@ async function payPayout({ payoutId, reference, actor, env = process.env }) {
   });
 }
 
+const PAYOUT_STATUSES = Object.freeze(['draft', 'approved', 'paid', 'cancelled']);
+
+// Query strings can arrive repeated (`?status=a&status=b`), so a filter value is
+// only ever taken from a constant and never from whatever shape the request had.
+function periodFilterValue(raw, label) {
+  if (raw === undefined || raw === null || raw === '') return null;
+  if (typeof raw !== 'string' && typeof raw !== 'number') {
+    throw new BusinessError(`${label} must be a single value`, {
+      status: 400, code: 'MR_INCENTIVE_PAYOUT_FILTER_INVALID',
+    });
+  }
+  const parsed = Number.parseInt(String(raw), 10);
+  if (!Number.isInteger(parsed)) {
+    throw new BusinessError(`${label} must be a whole number`, {
+      status: 400, code: 'MR_INCENTIVE_PAYOUT_FILTER_INVALID',
+    });
+  }
+  return parsed;
+}
+
 async function listPayouts({ year, month, status } = {}) {
   const filter = {};
-  if (year) filter.periodYear = Number.parseInt(year, 10);
-  if (month) filter.periodMonth = Number.parseInt(month, 10);
-  if (status) filter.status = status;
+  const periodYear = periodFilterValue(year, 'Year');
+  const periodMonth = periodFilterValue(month, 'Month');
+  if (periodYear !== null) filter.periodYear = periodYear;
+  if (periodMonth !== null) filter.periodMonth = periodMonth;
+  if (status !== undefined && status !== null && status !== '') {
+    const requested = typeof status === 'string' ? PAYOUT_STATUSES.find((candidate) => candidate === status) : undefined;
+    if (!requested) {
+      throw new BusinessError('Unknown payout status filter', {
+        status: 400, code: 'MR_INCENTIVE_PAYOUT_STATUS_INVALID',
+      });
+    }
+    filter.status = requested;
+  }
   return MrIncentivePayout.find(filter)
     .sort({ periodYear: -1, periodMonth: -1, createdAt: -1 })
     .limit(500)

@@ -5,6 +5,7 @@ const MedicalRepresentative = require('../models/MedicalRepresentative');
 const Doctor = require('../models/Doctor');
 const MrVisit = require('../models/MrVisit');
 const CommissionRule = require('../models/CommissionRule');
+const MrIncentivePayout = require('../models/MrIncentivePayout');
 const {
   getMRInvoicedSalesSummary,
   calculateMRLeaderboard
@@ -14,6 +15,7 @@ jest.mock('../models/MedicalRepresentative');
 jest.mock('../models/Doctor');
 jest.mock('../models/MrVisit');
 jest.mock('../models/CommissionRule');
+jest.mock('../models/MrIncentivePayout');
 jest.mock('../services/medicalRepService', () => ({
   getMRInvoicedSalesSummary: jest.fn(),
   calculateMRLeaderboard: jest.fn()
@@ -201,6 +203,38 @@ describe('MR invoice-backed achievement and incentive reporting', () => {
     expect(res.status).toBe(403);
     expect(res.body.error).toMatch(/cannot approve their own/i);
     expect(CommissionRule.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  describe('payout list filters', () => {
+    function payoutQuery(rows) {
+      return {
+        sort() { return this; },
+        limit() { return this; },
+        lean: jest.fn().mockResolvedValue(rows),
+      };
+    }
+
+    test('passes a known status through and returns the rows', async () => {
+      MrIncentivePayout.find.mockReturnValue(payoutQuery([{ _id: 'p1', status: 'paid' }]));
+      const res = await request(app).get('/api/mr-incentives/payouts?status=paid');
+      expect(res.status).toBe(200);
+      expect(res.body.payouts).toHaveLength(1);
+      expect(MrIncentivePayout.find).toHaveBeenCalledWith({ status: 'paid' });
+    });
+
+    test('answers 400, not 500, for a status that is not one of the four', async () => {
+      const res = await request(app).get('/api/mr-incentives/payouts?status=settled');
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe('MR_INCENTIVE_PAYOUT_STATUS_INVALID');
+      expect(MrIncentivePayout.find).not.toHaveBeenCalled();
+    });
+
+    test('answers 400 for a repeated query parameter instead of building an array filter', async () => {
+      const res = await request(app).get('/api/mr-incentives/payouts?status=draft&status=paid');
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe('MR_INCENTIVE_PAYOUT_STATUS_INVALID');
+      expect(MrIncentivePayout.find).not.toHaveBeenCalled();
+    });
   });
 
 });

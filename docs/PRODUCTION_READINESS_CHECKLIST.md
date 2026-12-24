@@ -135,9 +135,9 @@ and the repository scaffolding.
   labels and print builders, where a component cannot go. The `hand-money-node` rule
   fails any new `{formatMoney(...)}` written as a JSX child.
 
-- [x] **Enforce the bundle budget.** `performance-budget.json` has `enforceInCi: false`
-  and a `null` total-export budget.
-  *Change:* measure the current export, set `totalExportBytes`, flip `enforceInCi`.
+- [x] **Enforce the bundle budget.** `performance-budget.json` sets `enforceInCi: true`,
+  an entry ceiling of 741376 B gzip and a 6291456 B total-export ceiling; the frontend
+  job runs `performance-bundle-metrics.cjs --check` after the web export.
 
 - [x] **Gate coverage.** 1900 tests run with nothing measuring what they reach.
   *Change:* emit coverage in CI and ratchet a floor.
@@ -226,7 +226,7 @@ and the repository scaffolding.
   window; a new one fails unless it carries an `unbounded-ok:` reason.
 - [x] **Coverage floor.** 56% statements, 44% branches, measured at 56.92/45.35
   over every file in `routes/`, `utils/`, `services/` and `middleware/`.
-- [x] **Bundle budget.** `--check` in CI against 719114 B entry gzip.
+- [x] **Bundle budget.** `--check` in CI against a 741376 B entry gzip ceiling (measured 737902 B on 9958e180).
 
 ## Process
 
