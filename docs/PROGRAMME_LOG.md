@@ -3227,3 +3227,58 @@ bilingual; the workspace is English only, so `uiLanguage` is honest about what i
 | Client lint | `npm run lint` in `admin-crm` | hooks queue 0, no dead exports, eslint clean |
 | UI standard | `node admin-crm/scripts/ui-conformance.cjs` | no new deviation |
 | Scope | `node scripts/check-task-scope.js T3` | all changed files inside the T3 list |
+
+## F2 — the stocktake posts what it changed
+
+**Branch `ws/f2-stocktake-variance`.** A count that finds two boxes missing adjusts
+`InventoryEntry` and `Product.stockLevel` and writes a `StockLedger` row. Nothing reached the
+ledger, so the warehouse said one number and the balance sheet said another, and no report
+reconciled them. The auditor finds that, not the shrinkage.
+
+### What was built
+
+`server/services/stocktakeVarianceService.js` posts one entry per completed count:
+`Dr stock written off / Cr finished goods stock` for what is missing, the other way round for
+what is extra. Both directions appear as their own pair of lines, because "we lost twelve and
+found three" is not the same fact as "we lost nine".
+
+Valuation is the lot's own rate through `cogsService.lineCostMinor`, the helper cost of sales
+already uses, so a per-piece rate is multiplied by packing and a rate with no unit basis returns
+null. An uncosted line is named in the entry projection and never priced at zero: a stocktake
+that invented a cost would be worse than one that posted nothing.
+
+The call sits inside the completing transaction, after the stock rows are saved and before the
+transaction returns, so a failure to post rolls the quantities back too. The response now carries
+`ledger: { posted, reason }` — `POSTED`, `FLAG_OFF`, `NOTHING_TO_POST` or `REPLAYED` — so the
+screen can say which happened instead of implying success.
+
+### The flag
+
+`LEDGER_STOCKTAKE_POSTING_ENABLED`, off by default, beside the two existing ledger flags in
+`render.yaml` and `server/.env.example`, and reported by `GET /api/accounting/cogs/status` as
+`stocktakePostingEnabled` with its flag name. Off is the right default: a count is an operational
+event, and whether its value should hit the P&L before the accountant has seen a month of them is
+the owner's decision, not a deploy's.
+
+### Why a new service rather than an entry point in `documentPostingService`
+
+`server/services/ledger*`, `cogs*` and `production*` are forbidden to every task in
+`docs/task-scopes.json` — they are the money paths under audit. A new file that requires the
+forbidden ones is the pattern `productionPostingService` already follows.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| New suite | `npx jest __tests__/stocktakeVariancePosting.test.js` | 11 tests pass |
+| Neighbours | `checkTaskScope`, `accountingRoutes`, `stocktakeLifecycle`, `ledgerFlagSafety` | 67 tests pass |
+| Lint on changed files | `eslint` with `--max-warnings 0` | clean |
+| Docs | `check-doc-links`, `check-coverage-claims` | 118 documents, 20 + 9 claims hold |
+| Counts | `update-readme-counts.js` | 430 server suites |
+
+### Not done here
+
+`docs/LEDGER_COVERAGE.md` still lists this as an open recommendation; its table is corrected on
+the C9 branch, which owns that file, once both merge. The client still shows the count result
+without the new `ledger` field — the stocktake screen reports quantities, and a "posted to
+ledger" chip is a screen task, not this one.

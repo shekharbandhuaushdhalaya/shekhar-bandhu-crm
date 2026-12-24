@@ -24,9 +24,19 @@ function productionPostingEnabled(env = process.env) {
   return readFlag(env, 'LEDGER_PRODUCTION_POSTING_ENABLED');
 }
 
+/**
+ * Stocktake variance postings: the value of what a count found missing or extra, against
+ * the stock account. Off until the accountant accepts that a count is a posting event and
+ * not only a quantity correction.
+ */
+function stocktakePostingEnabled(env = process.env) {
+  return readFlag(env, 'LEDGER_STOCKTAKE_POSTING_ENABLED');
+}
+
 const LEDGER_FLAGS = {
   cogs: 'LEDGER_COGS_ENABLED',
   production: 'LEDGER_PRODUCTION_POSTING_ENABLED',
+  stocktake: 'LEDGER_STOCKTAKE_POSTING_ENABLED',
 };
 
 /**
@@ -158,6 +168,7 @@ module.exports = {
   LEDGER_FLAGS,
   clientErrorReportingEnabled,
   cogsEnabled,
+  stocktakePostingEnabled,
   paymentRunsEnabled,
   threeWayMatchMode,
   productionPostingEnabled,

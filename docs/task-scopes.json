@@ -246,6 +246,26 @@
         "Not in the programme brief. T3 could not ship honestly without it: it fixes the sale-invoice form that toasted a refusal as success, deletes a client method aimed at a 410 route, moves a stylesheet out of the route tree, and adds the test that keeps app/ and APP_ROUTES from drifting apart again.",
         "server/__tests__/checkTaskScope.test.js hard-codes the task ids the programme has, so registering T13 has to add it there."
       ]
+    },
+    "F2": {
+      "title": "Stocktake variance posts to the ledger",
+      "allowed": [
+        "server/services/stocktakeVarianceService.js",
+        "server/routes/inventory/stocktakes.js",
+        "server/routes/accounting/index.js",
+        "server/utils/featureFlags.js",
+        "server/__tests__/**",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "render.yaml",
+        "server/.env.example",
+        "README.md"
+      ],
+      "drafted": [
+        "F2 was raised by docs/LEDGER_COVERAGE.md rather than by the programme brief, so this list is drafted from the work it describes",
+        "The service is a new file because server/services/ledger*, cogs* and production* are forbidden to every task; it reuses cogsService.lineCostMinor for valuation instead of copying the money maths",
+        "server/utils/featureFlags.js carries the new LEDGER_STOCKTAKE_POSTING_ENABLED gate, and the accounting status route reports it beside the two existing ledger flags"
+      ]
     }
   }
 }
