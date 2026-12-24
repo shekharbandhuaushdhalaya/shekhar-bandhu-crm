@@ -316,3 +316,8 @@ written, so they need a decision before that task starts.
 
 `docs/task-scopes.json` now carries C0 and C1 to C9 with the allow-lists exactly as the brief
 writes them, so `node scripts/check-task-scope.js C<N>` can gate each branch.
+
+One file had to be added to C0's list, with the owner's approval, because it pinned the old task
+set: `server/__tests__/checkTaskScope.test.js` asserted that the scope file held exactly
+`T0` to `T13`. Its `expected` array now lists `C0` to `C9` as well. Without that one line the
+whole server suite fails on a file the programme itself created.

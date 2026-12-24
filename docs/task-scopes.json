@@ -252,7 +252,8 @@
       "allowed": [
         "docs/CONNECTIVITY_AUDIT.md",
         "docs/task-scopes.json",
-        "docs/PROGRAMME_LOG.md"
+        "docs/PROGRAMME_LOG.md",
+        "server/__tests__/checkTaskScope.test.js"
       ]
     },
     "C1": {
