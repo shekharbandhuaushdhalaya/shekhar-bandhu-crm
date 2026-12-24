@@ -211,6 +211,70 @@ export async function recordGstFiling(this: ApiClient, payload: { period: string
   return res.json();
 }
 
+// --- General expenses (office running costs) ---
+export type GeneralExpenseCategory =
+  | 'rent' | 'utilities' | 'office_supplies' | 'logistics'
+  | 'salaries' | 'maintenance' | 'marketing' | 'other';
+
+export type GeneralExpensePaymentMode = 'cash' | 'bank_transfer' | 'upi' | 'cheque';
+
+export type GeneralExpense = {
+  _id: string;
+  expenseNo: string;
+  category: GeneralExpenseCategory;
+  title: string;
+  amount: number;
+  date: string;
+  vendorName: string;
+  paymentMode: GeneralExpensePaymentMode;
+  receiptUrl: string;
+  notes: string;
+  createdBy: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type GeneralExpenseList = {
+  expenses: GeneralExpense[];
+  totalAmount: number;
+  categorySummary: Partial<Record<GeneralExpenseCategory, number>>;
+};
+
+export type GeneralExpenseInput = {
+  title: string;
+  category: GeneralExpenseCategory;
+  amount: number;
+  date?: string;
+  vendorName?: string;
+  paymentMode: GeneralExpensePaymentMode;
+  receiptUrl?: string;
+  notes?: string;
+};
+
+export async function getGeneralExpenses(
+  this: ApiClient,
+  filters: { category?: GeneralExpenseCategory | 'all'; search?: string; dateFrom?: string; dateTo?: string } = {},
+): Promise<GeneralExpenseList> {
+  const params = new URLSearchParams();
+  if (filters.category) params.set('category', filters.category);
+  if (filters.search) params.set('search', filters.search);
+  if (filters.dateFrom) params.set('dateFrom', filters.dateFrom);
+  if (filters.dateTo) params.set('dateTo', filters.dateTo);
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const res = await this.request(`${API_BASE}/general-expenses${query}`);
+  return res.json();
+}
+
+/** Records the expense and posts it to the ledger in one transaction on the server. */
+export async function createGeneralExpense(this: ApiClient, input: GeneralExpenseInput, idempotencyKey?: string): Promise<GeneralExpense> {
+  const res = await this.request(`${API_BASE}/general-expenses`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('general-expense-create') },
+    body: JSON.stringify(input),
+  });
+  return res.json();
+}
+
 declare module '../client' {
   interface ApiClient {
     getGstReturn(view: 'gstr1', month: number, year: number): Promise<Gstr1Summary>;
@@ -239,10 +303,14 @@ declare module '../client' {
     getGstFilingStatus(period: string, returnType: 'gstr1' | 'gstr3b'): Promise<GstFilingStatus>;
     getGstFilingQueue(months?: number): Promise<{ months: number; periods: string[]; rows: GstFilingQueueRow[] }>;
     recordGstFiling(payload: { period: string, returnType: 'gstr1' | 'gstr3b', arn: string, url?: string, name?: string }): Promise<GstFilingStatus>;
+    getGeneralExpenses(filters?: { category?: GeneralExpenseCategory | 'all'; search?: string; dateFrom?: string; dateTo?: string }): Promise<GeneralExpenseList>;
+    createGeneralExpense(input: GeneralExpenseInput, idempotencyKey?: string): Promise<GeneralExpense>;
   }
 }
 
 export const financeMethods = {
+  getGeneralExpenses,
+  createGeneralExpense,
   getGstReturn,
   getGstFilingQueue,
   getPayments,

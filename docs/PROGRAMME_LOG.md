@@ -3499,3 +3499,61 @@ so the shelf count the reconciliation report is built on had no way in.
   the next obvious step and it belongs with the rest of the import work, not here.
 - No edit of a draft after it is started. The server has no route for it; adding one would be
   new capability, which is not what CONNECT is for.
+
+## CONNECT programme C6 — the general expenses screen
+
+**Branch `ws/c6-general-expenses`.** Finding F5: `server/routes/finance/generalExpenses.js`
+answers `GET /api/general-expenses` and `POST /api/general-expenses`, posts each expense to the
+ledger inside the same transaction, and no client code called either. Rent, electricity and
+salaries were being recorded nowhere in the app, so the expense side of the books existed only
+for whoever could reach the API.
+
+### What changed
+
+- `admin-crm/utils/api/domains/finance.ts` gains `GeneralExpense`, `GeneralExpenseList`,
+  `GeneralExpenseInput` and `getGeneralExpenses` / `createGeneralExpense`, the write carrying
+  an `Idempotency-Key`.
+- `admin-crm/features/generalExpenses/expenseCopy.ts` holds the labels (copied from the model's
+  enum, so a label cannot invent a category), the category breakdown with shares, the
+  headline sentence and `expenseProblem`.
+- `admin-crm/features/generalExpenses/RecordExpenseModal.tsx` records an expense: title,
+  amount, date, category, how it was paid, payee, note.
+- `admin-crm/screens/integrated/RouteScreen_general-expenses.tsx` shows the running-cost list,
+  a category bar breakdown, a category filter and a search box.
+- `admin-crm/app/general-expenses/index.tsx` and a `/general-expenses` entry in
+  `constants/routes.ts` under Finance, gated on `report:view` (the permission the server's
+  list route asks for), with the record button gated on `payment:create`.
+
+### Read and write ask for different permissions
+
+The server lists expenses under `report:view` and creates them under `payment:create`. The
+screen keeps that split rather than inventing one permission for both: an accountant who can
+only read the expense report still sees it, and someone without payment rights does not get a
+button that would 403.
+
+### The amount is checked as a number, and zero is refused
+
+`expenseProblem` rejects an empty amount and `0`, and `toExpenseInput` sends a number, not a
+string. The server accepts any `amount` field the zod schema passes through, so the form is
+where "an expense of nothing" is stopped.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Copy, breakdown and validation | `node --test tests/generalExpenses.test.cjs` in `admin-crm` | 9 tests |
+| Client suites | `npm test` in `admin-crm` | 546 tests in 81 files |
+| Client types and lint | `npx tsc --noEmit`, `npx eslint . --max-warnings 0` | clean |
+| UI standard | `node scripts/ui-conformance.cjs` | no new deviations |
+| Client calls answer | `tests/apiContract.test.cjs` | both new paths match their routes |
+| Unused-API document | `node scripts/list-unused-api-functions.js --check` | matches |
+| Server suites | `npx jest` in `server` | no server file changed |
+| OpenAPI | `node server/scripts/generate-openapi.cjs --check` | current |
+
+### Not here
+
+- No edit or void of a recorded expense. The server has no route for either, and a ledger
+  posting is reversed by a correcting entry, not by an update — that is a decision for whoever
+  owns the accounting model, not a screen to bolt on.
+- No attachment of the bill image. `receiptUrl` exists on the model and the form does not set
+  it; uploads are a separate piece of work.
