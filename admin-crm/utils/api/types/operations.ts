@@ -428,6 +428,22 @@ export type Campaign = {
   updatedAt: string;
 };
 
+// A campaign payment. `spent` on the campaign is the sum of the posted lines.
+export type CampaignSpendLine = {
+  _id: string;
+  campaignId: string;
+  amount: number;
+  date: string;
+  vendorName: string;
+  paymentMode: 'cash' | 'bank_transfer' | 'upi' | 'cheque';
+  reference: string;
+  notes: string;
+  journalEntryId: string | null;
+  ledgerStatus: 'posted' | 'reversed';
+  reversalReason: string;
+  createdAt: string;
+};
+
 export type MrSampleStock = {
   _id: string;
   mrId: string;

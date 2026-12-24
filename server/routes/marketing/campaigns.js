@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const Campaign = require('../../models/Campaign');
 const { authorize } = require('../../middleware/authorize');
@@ -9,6 +10,22 @@ const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { canSeeCampaignAnalytics, stripCampaignAnalytics } = require('../../utils/campaignAnalytics');
 const { getFirmId } = require('../../utils/tenantContext');
+const campaignSpendService = require('../../services/campaignSpendService');
+const { respondWithError } = require('../../utils/httpErrors');
+
+const spendSchemas = {
+  record: z.object({
+    amount: z.coerce.number().positive().max(100000000),
+    date: z.coerce.date().optional(),
+    vendorName: z.string().trim().max(200).optional(),
+    paymentMode: z.enum(['cash', 'bank_transfer', 'upi', 'cheque']).optional(),
+    reference: z.string().trim().max(120).optional(),
+    notes: z.string().trim().max(1000).optional(),
+  }),
+  reverse: z.object({
+    reason: z.string().trim().min(10).max(1000),
+  }),
+};
 
 const router = express.Router();
 
@@ -137,7 +154,10 @@ router.post('/', authorize('campaign:create'), validate(schemas.campaignSchema),
 // PUT /api/campaigns/:id — Update campaign
 router.put('/:id', authorize('campaign:edit'), validate(schemas.campaignSchema.partial()), idempotency, async (req, res) => {
   try {
-    const allowed = ['name', 'platform', 'status', 'startDate', 'endDate', 'budget', 'spent', 'targetAudience', 'content', 'notes', 'analytics'];
+    // `spent` is not here: it is the sum of the campaign's spend lines, which each carry a
+    // date, a vendor and a journal entry. A number typed into this field was the expense
+    // nobody could find in the books.
+    const allowed = ['name', 'platform', 'status', 'startDate', 'endDate', 'budget', 'targetAudience', 'content', 'notes', 'analytics'];
     const updates = {};
     for (const key of allowed) {
       if (req.body[key] !== undefined) updates[key] = req.body[key];
@@ -193,6 +213,41 @@ router.post('/:id/pause', authorize('campaign:publish'), idempotency, transition
 
 // POST /api/campaigns/:id/complete — Mark campaign as completed
 router.post('/:id/complete', authorize('campaign:publish'), idempotency, transition('complete'));
+
+// GET /api/campaigns/:id/spend — the payments recorded against this campaign.
+router.get('/:id/spend', authorize('campaign:view'), async (req, res) => {
+  try {
+    res.json(await campaignSpendService.listSpend({ campaignId: req.params.id }));
+  } catch (err) { sendInternalError(err, req, res); }
+});
+
+// POST /api/campaigns/:id/spend — record a payment; it posts to marketing expense.
+router.post('/:id/spend', authorize('campaign:edit'), validate(spendSchemas.record), idempotency, async (req, res) => {
+  try {
+    const { amount, date, vendorName, paymentMode, reference, notes } = req.body;
+    const spend = await campaignSpendService.recordSpend({
+      campaignId: req.params.id,
+      amount, date, vendorName, paymentMode, reference, notes,
+      actor: { id: req.user?.id || req.user?._id, name: req.user?.name || '' },
+    });
+    const { totalSpent } = await campaignSpendService.listSpend({ campaignId: req.params.id });
+    res.status(201).json({ spend, totalSpent });
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to record the campaign spend' }); }
+});
+
+// POST /api/campaigns/:id/spend/:spendId/reverse — reverse a line and its journal entry.
+router.post('/:id/spend/:spendId/reverse', authorize('campaign:edit'), validate(spendSchemas.reverse), idempotency, async (req, res) => {
+  try {
+    const spend = await campaignSpendService.reverseSpend({
+      campaignId: req.params.id,
+      spendId: req.params.spendId,
+      reason: req.body.reason,
+      actor: { id: req.user?.id || req.user?._id, name: req.user?.name || '' },
+    });
+    const { totalSpent } = await campaignSpendService.listSpend({ campaignId: req.params.id });
+    res.json({ spend, totalSpent });
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to reverse the campaign spend' }); }
+});
 
 // DELETE /api/campaigns/:id — Delete campaign
 router.delete('/:id', authorize('campaign:delete'), idempotency, async (req, res) => {

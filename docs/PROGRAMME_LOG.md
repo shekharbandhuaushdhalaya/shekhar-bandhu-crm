@@ -3227,3 +3227,58 @@ bilingual; the workspace is English only, so `uiLanguage` is honest about what i
 | Client lint | `npm run lint` in `admin-crm` | hooks queue 0, no dead exports, eslint clean |
 | UI standard | `node admin-crm/scripts/ui-conformance.cjs` | no new deviation |
 | Scope | `node scripts/check-task-scope.js T3` | all changed files inside the T3 list |
+
+## F8 — campaign spend becomes a payment, not a number
+
+`ws/g2-promo-spend`, cut from `origin/main`.
+
+A campaign carried `budget` and `spent`, and `spent` was a field anyone with `campaign:edit`
+could write. No date, no vendor, no voucher, no journal entry: the same rupee appeared on the
+campaign card and nowhere in the books. Marketing spend was therefore not mis-posted — it was
+invisible.
+
+`spent` is now derived. Each payment against a campaign is a `CampaignSpend` line that carries
+the amount, the date, the vendor, the payment mode and a reference, and each line posts to
+marketing expense in the same transaction that records it.
+
+| Route | Permission | Effect |
+|---|---|---|
+| `GET /api/campaigns/:id/spend` | `campaign:view` | the lines, and the posted total |
+| `POST /api/campaigns/:id/spend` | `campaign:edit` | records a line, posts Dr 5380 Marketing and advertising / Cr bank or cash, rebuilds `Campaign.spent` |
+| `POST /api/campaigns/:id/spend/:spendId/reverse` | `campaign:edit` | reverses the journal and drops the line out of the total; needs a reason of ten characters or more |
+
+Four decisions worth naming:
+
+- **The money moves when the payment is recorded**, not when someone edits a total. The generic
+  expense route already posts category `marketing` to 5380; this is the same posting, driven by
+  a document that has a date and a vendor.
+- **A reversal is a reversal, not a delete.** The line stays with its reason and its struck-through
+  journal, and the campaign total is rebuilt from the posted lines only.
+- **`spent` left the update allow-list.** A client that sends it is ignored rather than obeyed,
+  because the only honest source is the lines.
+- **No feature flag.** Recording an expense is core accounting, not a new posting policy; a firm
+  that does not want campaign spend booked simply does not record a line.
+
+### What this does not cover
+
+**Free goods on a sales scheme** (`SalesScheme.freeQty`) are still unvalued. Putting a cost on
+them needs the COGS posting policy, so that stays with the costing workstream.
+
+**Budget versus actual.** `Campaign.budget` is a marketing plan and now the spend beside it is
+measured, but nothing compares the two or reports the variance.
+
+**No reversal button in the app.** The endpoint exists and is tested; the screen records spend
+and lists it. Reversal is a finance action and will be placed with the finance screens.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Campaign spend | `npx jest __tests__/campaignSpend.test.js` | 5 tests: posts to 5380, lines add up, reversal drops the line and reverses the journal, reason and double-reversal refused, zero refused |
+| Server suites | `npx jest` in `server` | 430 suites, 2777 tests, all pass |
+| Client suites | `npm test` in `admin-crm` | 509 tests, all pass |
+| Client types | `npm run typecheck` in `admin-crm` | clean |
+| UI standard | `npm test` in `admin-crm` | `uiConformance` unchanged; the four spend inputs use `FormField` |
+| OpenAPI | `npx jest __tests__/openapiSpec.test.js` | spec regenerated, three new operations described and tagged |
+| Coverage claims | `node scripts/check-coverage-claims.js` | 20 existence and 9 absence claims hold |
+| Scope | `node scripts/check-task-scope.js F8` | all changed files inside the F8 list |

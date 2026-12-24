@@ -2,6 +2,7 @@ import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type {
   Campaign,
+  CampaignSpendLine,
   CommissionPolicy,
   CommissionPolicyInput,
   Doctor,
@@ -352,6 +353,22 @@ export async function completeCampaign(this: ApiClient, id: string): Promise<Cam
   return res.json();
 }
 
+export async function getCampaignSpend(this: ApiClient, id: string): Promise<{ lines: CampaignSpendLine[]; totalSpent: number }> {
+  const res = await this.request(`${API_BASE}/campaigns/${id}/spend`);
+  return res.json();
+}
+
+export async function recordCampaignSpend(
+  this: ApiClient,
+  id: string,
+  data: { amount: number; date?: string; vendorName?: string; paymentMode?: CampaignSpendLine['paymentMode']; reference?: string; notes?: string }
+): Promise<{ spend: CampaignSpendLine; totalSpent: number }> {
+  const res = await this.request(`${API_BASE}/campaigns/${id}/spend`, {
+    method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`campaign-spend-${id}`) }, body: JSON.stringify(data)
+  });
+  return res.json();
+}
+
 export async function deleteCampaign(this: ApiClient, id: string): Promise<void> {
   await this.request(`${API_BASE}/campaigns/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`campaign-delete-${id}`) } });
 }
@@ -449,11 +466,15 @@ declare module '../client' {
     launchCampaign(id: string): Promise<Campaign>;
     pauseCampaign(id: string): Promise<Campaign>;
     completeCampaign(id: string): Promise<Campaign>;
+    getCampaignSpend(id: string): Promise<{ lines: CampaignSpendLine[]; totalSpent: number }>;
+    recordCampaignSpend(id: string, data: { amount: number; date?: string; vendorName?: string; paymentMode?: CampaignSpendLine['paymentMode']; reference?: string; notes?: string }): Promise<{ spend: CampaignSpendLine; totalSpent: number }>;
     deleteCampaign(id: string): Promise<void>;
   }
 }
 
 export const fieldforceMethods = {
+  getCampaignSpend,
+  recordCampaignSpend,
   getDoctors,
   submitDoctorForApproval,
   getDoctorApprovalInbox,

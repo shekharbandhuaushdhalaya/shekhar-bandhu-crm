@@ -221,7 +221,8 @@ Present: MR master and hierarchy, territory assignment, doctor and chemist maste
 matrix and coverage targets, daily call report, geo-tagged visits, tour programme and
 permanent journey plan with approval, leaves, expenses, sample bag, issuance, OTP
 confirmation, return and stock, gifts and inputs, commission rules, targets and leaderboard,
-field intelligence, sample conversion, campaigns, and consent: per-doctor, per-channel
+field intelligence, sample conversion, campaigns with spend lines that post to marketing
+expense (`server/models/CampaignSpend.js`), and consent: per-doctor, per-channel
 marketing and service consent recorded on the doctor's own record and enforced inside the
 single outbound message primitive (`server/utils/whatsappService.js`), so no caller can send
 marketing to a person who has not agreed. SMS goes out on a DLT template that must be
@@ -277,8 +278,9 @@ monthly incentive is calculated, approved, paid and visible in the ledger.
 
 **Absent**
 
-- Cost centres, budgets and budget-versus-actual. `Campaign.budget` is marketing spend, not
-  an accounting budget.
+- Cost centres, budgets and budget-versus-actual. A campaign budget is a marketing plan, not
+  an accounting budget: the spend that posts is measured, the plan it is measured against is
+  not.
 - Fixed assets, depreciation and disposal.
 - Cash book, petty cash, loans and interest.
 - TDS withholding at payment. The schedule exists and says what a run would deduct; posting

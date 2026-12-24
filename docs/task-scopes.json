@@ -246,6 +246,26 @@
         "Not in the programme brief. T3 could not ship honestly without it: it fixes the sale-invoice form that toasted a refusal as success, deletes a client method aimed at a 410 route, moves a stylesheet out of the route tree, and adds the test that keeps app/ and APP_ROUTES from drifting apart again.",
         "server/__tests__/checkTaskScope.test.js hard-codes the task ids the programme has, so registering T13 has to add it there."
       ]
+    },
+    "F8": {
+      "title": "Campaign spend recorded as payments that post",
+      "allowed": [
+        "server/models/CampaignSpend.js",
+        "server/services/campaignSpendService.js",
+        "server/routes/marketing/campaigns.js",
+        "server/docs/openapi.json",
+        "server/__tests__/**",
+        "admin-crm/utils/api/domains/fieldforce.ts",
+        "admin-crm/utils/api/types/operations.ts",
+        "admin-crm/features/campaigns/useCampaignsWorkspace.tsx",
+        "admin-crm/screens/integrated/RouteScreen_campaigns.tsx",
+        "docs/task-scopes.json",
+        "README.md"
+      ],
+      "drafted": [
+        "Not in the programme brief. The audit found marketing spend had no schema at all, so there was nothing to mis-post.",
+        "checkTaskScope.test.js hard-codes the task ids, so registering F8 has to add it there."
+      ]
     }
   }
 }

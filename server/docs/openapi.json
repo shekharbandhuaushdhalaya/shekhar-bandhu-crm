@@ -1093,6 +1093,46 @@
         "x-permission": "campaign:publish"
       }
     },
+    "/campaigns/:id/spend": {
+      "get": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "the payments recorded against this campaign.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "campaign:view"
+      },
+      "post": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "record a payment; it posts to marketing expense.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "campaign:edit"
+      }
+    },
+    "/campaigns/:id/spend/:spendId/reverse": {
+      "post": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "reverse a line and its journal entry.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "campaign:edit"
+      }
+    },
     "/campaigns/analytics": {
       "get": {
         "tags": [
