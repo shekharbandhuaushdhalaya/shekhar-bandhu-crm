@@ -1134,6 +1134,18 @@
       }
     },
     "/challans/:id": {
+      "get": {
+        "tags": [
+          "challans"
+        ],
+        "summary": "One challan, for a deep link that has not paged to it yet",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "challan:view"
+      },
       "put": {
         "tags": [
           "challans"

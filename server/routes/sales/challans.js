@@ -102,6 +102,20 @@ router.get('/', authorize('challan:view'), async (req, res) => {
   }
 });
 
+// GET /api/challans/:id — One challan, for a deep link that has not paged to it yet
+router.get('/:id', authorize('challan:view'), async (req, res) => {
+  try {
+    if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid Challan identifier', code: 'INVALID_CHALLAN_ID' });
+    }
+    const challan = await Challan.findById(req.params.id).lean();
+    if (!challan) return res.status(404).json({ error: 'Challan not found', code: 'CHALLAN_NOT_FOUND' });
+    res.json(challan);
+  } catch (err) {
+    sendInternalError(err, req, res);
+  }
+});
+
 // POST /api/challans — Create new challan in DRAFT status (no inventory deduction yet)
 router.post('/', authorize('challan:create'), validate(schemas.challanSchema), idempotency, async (req, res) => {
   try {

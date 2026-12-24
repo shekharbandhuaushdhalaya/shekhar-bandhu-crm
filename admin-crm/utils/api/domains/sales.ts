@@ -50,6 +50,12 @@ export async function getChallansPage(this: ApiClient,
   };
 }
 
+/** One challan by id. The workspace deep-links to a challan it has not paged to yet. */
+export async function getChallan(this: ApiClient, id: string): Promise<Challan> {
+  const res = await this.request(`${API_BASE}/challans/${id}`);
+  return res.json();
+}
+
 export async function createChallan(this: ApiClient, data: Partial<Challan>): Promise<Challan> {
   const res = await this.request(`${API_BASE}/challans`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('challan-create') }, body: JSON.stringify(data) });
   return res.json();
@@ -326,6 +332,7 @@ declare module '../client' {
   interface ApiClient {
     getChallans(search?: string, modeFilter?: string, customerId?: string): Promise<Challan[]>;
     getChallansPage(search?: string, modeFilter?: string, page?: number, limit?: number, filters?: { challanType?: string; status?: string; inventoryPostingStatus?: string }): Promise<{ data: Challan[]; pagination: { page: number; limit: number; total: number; pages: number } }>;
+    getChallan(id: string): Promise<Challan>;
     createChallan(data: Partial<Challan>): Promise<Challan>;
     updateChallan(id: string, data: Partial<Challan>): Promise<Challan>;
     finalizeChallan(id: string): Promise<Challan>;
@@ -370,6 +377,7 @@ declare module '../client' {
 
 export const salesMethods = {
   getChallans,
+  getChallan,
   getChallansPage,
   createChallan,
   updateChallan,
