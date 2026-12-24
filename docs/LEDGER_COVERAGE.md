@@ -72,8 +72,13 @@ Verified by reading `sourceType` at each projection: `invoice` (twice), `payment
 | Stock transfer between warehouses | `server/models/StockTransfer.js`, `server/routes/inventory/*` | Correctly posts nothing if both warehouses map to one stock account; posts nothing and should if they map to separate accounts. | Only if per-warehouse stock accounts are wanted |
 | Stocktake variance | `server/routes/inventory/stocktakes.js` | A completed count adjusts `InventoryEntry` quantity and writes no adjustment entry. The value of the difference never reaches the P&L. | Yes — a count that changes stock without a journal is the one gap an auditor will find |
 | Batch issue and receipt, flag off | as above | Production posting is off by default, so WIP and finished goods are only right where someone posts by hand. | Owner sign-off on `docs/LEDGER_PRODUCTION_DESIGN.md` |
-| MR incentive calculated | `server/routes/crm/mrIncentives.js` | Incentive is computed and approved but never accrued or paid through the ledger. | Yes, with the M9 done-means line |
+| MR incentive | `server/services/mrIncentiveService.js` | Nothing is computed to accrue: `calculateMrIncentive` returns `incentivePayoutAmount: null` and `commissionStatus: 'policy_not_configured'` until an approved commission policy supplies a slab. The screen shows achievement, not money owed. | A payout entity first, posting second — the ledger gap is downstream of a missing calculation |
 | Cheque and PDC register | absent | No model, no register, nothing to post. | Separate scope decision |
+
+Two rows here have since moved. Stocktake variance posts on its own branch (F2,
+`LEDGER_STOCKTAKE_POSTING_ENABLED`) and the GRN accrual on another (F3,
+`LEDGER_GRN_ACCRUAL_ENABLED`, with the purchase invoice clearing it). The rows above describe the
+state this document was written against, and stay until those branches merge.
 
 Two of these are worth separating from the rest. Stocktake variance and GRN are *daily* stock
 events: leave them out and the stock figure in the system is a number nobody reconciles. TDS is

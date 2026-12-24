@@ -3741,3 +3741,15 @@ does not move a module, and pretending it does is how a coverage document starts
 | Links | `node scripts/check-doc-links.js` | 125 documents, all resolve |
 | README counts unchanged | `node scripts/update-readme-counts.js --check` | current |
 | Client and server untouched | `git diff --stat` | docs only |
+
+### Correction: MR incentives do not post because they are not computed
+
+The C9 table said incentive "is computed and approved but never accrued or paid through the
+ledger". Reading `mrIncentiveService.calculateMrIncentive` shows the second half is right and the
+first half is wrong: `slabCommissionPercent` and `incentivePayoutAmount` are hard-coded `null`,
+with `commissionStatus: 'policy_not_configured'`, because no default slab may be presented as
+earned. There is no payout entity, so there is nothing for the ledger to accrue.
+
+That moves the incentive row from "posting gap" to "missing calculation", and it changes the
+order of work: a payout record has to exist before an accrual can. Posting it now would be
+inventing money the system has not decided anyone is owed.
