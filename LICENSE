@@ -1,0 +1,18 @@
+Copyright (c) 2026 Shekhar Bandhu Ayurvedic Aushdhalaya. All rights reserved.
+
+This repository and everything in it — source, schema, documentation, copy and
+assets — is proprietary. No licence is granted to copy, modify, distribute,
+sublicense or use it in production, in whole or in part, without a written
+agreement signed by the copyright holder.
+
+Access to the repository is not a licence. Contractors and employees may read and
+change it only as their engagement permits, and must not retain copies after it
+ends.
+
+Third-party components keep their own licences, recorded in each package's
+`package.json` and in `docs/THIRD_PARTY_LICENCES.md`. The two typefaces are
+distributed under the SIL Open Font License 1.1, and the font build step in
+`scripts/requirements-fonts.txt` reproduces them from the upstream release.
+
+If the intent is an open-source release, replace this file: it is written to state
+the current position, not to be negotiated in code review.

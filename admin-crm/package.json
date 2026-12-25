@@ -2,6 +2,10 @@
   "name": "shekhar-bandhu-crm",
   "version": "1.0.0",
   "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11 <12"
+  },
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",

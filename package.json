@@ -1,0 +1,21 @@
+{
+  "name": "shekhar-bandhu-crm-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Root scripts for the two packages. No dependencies live here: server/ and admin-crm/ install their own.",
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11 <12"
+  },
+  "scripts": {
+    "docs:check": "node scripts/check-doc-links.js && node scripts/check-coverage-claims.js && node scripts/update-readme-counts.js --check && node scripts/docs-index.cjs --check && node scripts/third-party-licences.cjs --check",
+    "client:typecheck": "npm --prefix admin-crm run typecheck",
+    "client:lint": "npm --prefix admin-crm run lint",
+    "client:test": "npm --prefix admin-crm run test",
+    "conformance": "node admin-crm/scripts/ui-conformance.cjs",
+    "contract": "node admin-crm/scripts/api-contract.cjs",
+    "server:lint": "npm --prefix server run lint",
+    "server:test": "npm --prefix server run test",
+    "verify": "npm run docs:check && npm run client:typecheck && npm run client:lint && npm run client:test && npm run conformance && npm run contract && npm run server:lint && npm run server:test"
+  }
+}

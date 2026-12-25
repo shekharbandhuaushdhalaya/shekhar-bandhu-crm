@@ -1,5 +1,9 @@
 # Shekhar Bandhu CRM - Comprehensive Feature List
 
+> **Archived.** This file records how the product was planned at the time and is kept for
+> history, not for guidance. The current entry point is [docs/INDEX.md](docs/INDEX.md);
+> the open work is tracked in [docs/PROFESSIONALISATION.md](docs/PROFESSIONALISATION.md).
+
 ## 1. Customer Relationship Management (CRM)
 - **Contact & Lead Management:** Track contacts, companies, leads, and deal values. Log calls, emails, and meetings.
 - **Sales Targets & Incentives:** Set and track targets for sales representatives, calculate incentives and bonuses automatically.

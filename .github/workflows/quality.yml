@@ -75,6 +75,10 @@ jobs:
         run: node scripts/update-readme-counts.js --check
       - name: Every file a current doc cites exists, and every link resolves
         run: node scripts/check-doc-links.js
+      - name: The index lists every document
+        run: node scripts/docs-index.cjs --check
+      - name: The licence inventory matches the manifests
+        run: node scripts/third-party-licences.cjs --check
 
   pr-size:
     timeout-minutes: 5
