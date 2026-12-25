@@ -1,0 +1,38 @@
+name: Change request
+description: A behaviour the product does not have yet
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Who is stuck, doing what, and what it costs them today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: The smallest thing that solves it
+      description: Not the whole vision. The smallest change that removes the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you considered and rejected
+    validations:
+      required: false
+  - type: textarea
+    id: proof
+    attributes:
+      label: How we would know it works
+      description: The test, the report, the number, or the screen that proves it.
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Which side
+      options: [Server, Client, Both, Documents only]
+    validations:
+      required: true

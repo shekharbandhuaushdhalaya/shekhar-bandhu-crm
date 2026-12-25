@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/shekharbandhuaushdhalaya/shekhar-bandhu-crm/security/advisories/new
+    about: Report privately. Do not open an issue for a vulnerability.
+  - name: Being a contributor
+    url: https://github.com/shekharbandhuaushdhalaya/shekhar-bandhu-crm/blob/main/CONTRIBUTING.md
+    about: The workflow, the gates, and the conventions.

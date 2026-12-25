@@ -10,6 +10,19 @@ Two packages:
 | `server/` | Express 5 + Mongoose 9 API, MongoDB Atlas, JWT auth | Render (Docker) |
 | `admin-crm/` | Expo / React Native Web client, Expo Router | Vercel (static export) |
 
+## Where to start
+
+| If you want to… | Read |
+|---|---|
+| See the product running | [`docs/DEMO.md`](docs/DEMO.md) |
+| Know what this is and is not | [`docs/SCOPE_OF_WORK.md`](docs/SCOPE_OF_WORK.md) |
+| Find any document | [`docs/INDEX.md`](docs/INDEX.md) — the only entry point |
+| Change code | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| Know what is still missing | [`docs/PROFESSIONALISATION.md`](docs/PROFESSIONALISATION.md) |
+| Report something quietly | [`SECURITY.md`](SECURITY.md) |
+
+Everything CI runs, both sides, in CI's order: `npm run verify` at the repository root.
+
 ## Running it locally
 
 Requirements: Node 24, npm, MongoDB (local or Atlas), and Python 3 for the web

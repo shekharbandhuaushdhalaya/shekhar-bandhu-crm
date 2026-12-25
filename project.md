@@ -25,6 +25,10 @@ The finance reconciliation API now provides bounded suggestion-only matching (2,
 
 # Shekhar Bandhu CRM — Project Status
 
+> **Archived.** This file records how the product was planned at the time and is kept for
+> history, not for guidance. The current entry point is [docs/INDEX.md](docs/INDEX.md);
+> the open work is tracked in [docs/PROFESSIONALISATION.md](docs/PROFESSIONALISATION.md).
+
 **Working branch:** `project/production-readiness`  
 **Status date:** 2026-12-09  
 **Current milestone:** Production-readiness consolidation PR #145 has been merged to `main` at `a93cf564adc50487d884540478669467efab321e`. The long-lived `project/production-readiness` branch has been recreated from that merged baseline for the next improvement cycle. Future implementation belongs on this branch; `main` remains the release baseline. The post-merge commit passed Project Quality, CodeQL and Dependency/Secret Security workflows. Staging, field, finance, physical-label and production-operations acceptance gates remain distinct from CI and are not claimed complete.

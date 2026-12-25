@@ -1,0 +1,260 @@
+# Professionalisation: the open work between this codebase and a finished one
+
+The codebase is further along than its front door suggests. The server has validation,
+rate limits, structured logs, migrations, backups and a restore drill; the client has a
+typed permission model, one table vocabulary and 62 conformance rules. What is missing is
+the middle of the test pyramid, the material a reviewer reads before trusting any of it,
+and a handful of assumptions that only break when the deployment grows.
+
+This file is the tracker for closing that gap. Every item names the evidence it came from,
+the plan, and the check that proves it is finished — an item is not done because it feels
+done. Items are ordered by what a reviewer notices first, not by effort.
+
+Rule for every item: **no new meta-gate replaces the fix.** If the only change is a rule
+that counts the problem, the item stays open.
+
+## Baseline at the start of this programme
+
+Measured on `main` at `a508f905`, not remembered.
+
+| Measure | Value |
+|---|---|
+| Server suites / tests | 439 / 2,888 |
+| Client test files | 91 (`node:test`, compiled from TypeScript) |
+| Client test files that assert on source text | 52 |
+| Client tests that render a component | 0 |
+| End-to-end tests | 0 |
+| UI conformance rules | 62, all at 0 offenders |
+| Duplicated style bodies (ratcheted) | 406 families / 1,973 entries |
+| Text roles carrying a third weight (ratcheted) | 389 |
+| `any` in client source | 0 |
+| Server routes / client calls / unmatched | 669 / 384 / 0 |
+| Documents in `docs/` | 58, plus six root markdown files |
+| Remote branches / tags | 36 / 8 |
+
+## Tier 1 — what a reviewer notices in ten minutes
+
+### P-01 No test renders a component — **open**
+
+- **Evidence.** 91 client test files; 52 read source text with `readFileSync`; neither
+  `react-test-renderer` nor `@testing-library/react-native` was a dependency, so no test
+  could have mounted anything.
+- **Plan.** Add `jest-expo` + `@testing-library/react-native` as a second, deliberately
+  separate runner (`npm run test:ui`) so the 91 `node:test` files keep running unchanged.
+  Render the primitives everything else is built from (`Money`, `DataTable`, `DetailTable`,
+  `TableHeader`, `EmptyState`, `ModalFormDialog`) and the money flows that decide what a
+  user is told (sale invoice totals, payment receipt, stock adjustment).
+- **Acceptance.** `npm run test:ui` renders N components with 0 failures and runs in CI as
+  its own job; a deliberately broken prop fails it.
+
+### P-02 No end-to-end test — **open**
+
+- **Evidence.** No Detox, Maestro, Playwright or Cypress anywhere.
+- **Plan.** Maestro flows against the Expo web export: login → create a sale invoice →
+  dispatch → receive payment → open the P&L. The export already runs in CI for the bundle
+  budget, so the flows reuse that artefact instead of inventing a second build.
+- **Acceptance.** `maestro test .maestro/` passes against the exported build on a clean
+  database seeded by `npm run reset:dev`; the job is required, not optional.
+
+### P-03 Frontend errors reach a webhook and stop there — **open**
+
+- **Evidence.** `utils/crashReporter.ts` posted a report and nothing else: no release tag,
+  no grouping, no alert, no global handler, so a crash inside an event handler or a
+  rejected promise never reached it at all.
+- **Plan.** Add release/app-version and a stable signature (name + first stack frame +
+  screen), wire `ErrorUtils.setGlobalHandler` and `unhandledrejection`, and alert once per
+  new signature through the existing health-alert channel. No third-party account is
+  required; a Sentry DSN, if the owner adds one, plugs into the same reporter.
+- **Acceptance.** `node --test` covers the signature and the once-per-session rule; a
+  thrown error in a handler, and a rejected promise, both produce exactly one report.
+
+### P-04 The repository front door — **done**
+
+- **Evidence.** No `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue
+  templates, `.editorconfig`, git hooks or `engines` field, while `CODEOWNERS`, dependabot
+  and a PR template already existed.
+- **Plan.** Add all of them, plus a root `package.json` so `npm run verify` runs both sides
+  the way CI does.
+- **Acceptance.** Each file exists and states a real process; `node scripts/check-doc-links.js`
+  and the package-manager pin check still pass.
+
+### P-05 Documents with no authority — **done**
+
+- **Evidence.** Six root markdown files (README 107 lines, `project.md` 711,
+  `PROJECT_ROADMAP.md` 149, `FEATURES.md` 51, `CHANGELOG.md` 492, `AGENTS.md` 373), 58
+  documents in `docs/`, 143 linked documents, no index and no decision records.
+- **Plan.** `docs/INDEX.md` is the only entry point, `docs/adr/` holds the decisions that
+  keep being re-litigated, and the overlapping root files carry an archive banner pointing
+  at the index.
+- **Acceptance.** Every document in `docs/` appears in the index; every link resolves; a new
+  document without an index row fails review.
+
+## Tier 2 — risks nobody sees until they do
+
+### P-06 Rate limits and sockets assume one process — **open**
+
+- **Evidence.** `render.yaml` pins `numInstances: 1` with the comment that the limiter's
+  MemoryStore multiplies budgets per instance; Socket.IO uses no adapter.
+- **Plan.** Own the decision instead of relying on a pinned instance count: read
+  `REDIS_URL`; when it is set, use a Redis store for the limiter and the Socket.IO adapter;
+  when it is not set and `WEB_CONCURRENCY > 1`, refuse to start with a message that names
+  the variable. The single-instance deployment keeps working untouched.
+- **Acceptance.** Server tests cover both branches (single process, and multi-process
+  without Redis → the boot fails with the named reason).
+
+### P-07 No client coverage floor — **open**
+
+- **Evidence.** `quality.yml` runs coverage only for `server`.
+- **Plan.** Measure the render-test run with `c8`, floor the tested modules (client
+  primitives and money logic), and fail CI below it.
+- **Acceptance.** `npm run test:ui:coverage` reports a number and CI fails when it drops.
+
+### P-08 Design-system drift is ratcheted, not fixed — **open**
+
+- **Evidence.** 406 style bodies carry two or more names (1,973 entries); 389 spread a
+  heavier weight onto a text role.
+- **Plan.** Decide the roles once: `Typography` gains `bodyStrong` and `captionStrong`
+  (Inter, 600) as the emphasised text roles, so a screen stops composing weight by hand;
+  the old inline compositions are then mechanical replacements. The change to the
+  seven-role paragraph in `docs/UI_STANDARDS.md` is an owner edit that this plan records
+  rather than performs.
+- **Acceptance.** The ratchets fall to 0 and the conformance rules that replaced them stay
+  at 0.
+
+### P-09 No privacy or retention posture — **open**
+
+- **Evidence.** `docs/SECURITY_REVIEW_PACK.md` covers auth and access, but nothing covers
+  a data map, retention, or erasure for customer, doctor and medical-rep personal data.
+- **Plan.** `docs/DATA_RETENTION_AND_PRIVACY.md`: what is collected, where it lives, how
+  long, who can read it, how a person's record is erased or anonymised, and what the app
+  tells the user. Include the DPDP Act 2023 mapping in plain terms.
+- **Acceptance.** Every collection that holds personal data is named with a retention rule
+  and the endpoint or script that acts on it.
+
+### P-10 `console.*` is still the error path — **open**
+
+- **Evidence.** 34 `console.warn`/`console.error` calls in client source; ESLint allows
+  them, so nothing routes them anywhere.
+- **Plan.** One `utils/logger.ts` that keeps the console line in development, redacts
+  tokens, and forwards `error` to the crash reporter with screen context. Replace the call
+  sites, and make `no-console` an error outside the logger.
+- **Acceptance.** `grep -rn "console\." admin-crm --include=*.tsx` returns only
+  `utils/logger.ts`; a test asserts the redaction.
+
+## Tier 3 — the difference between "works" and "feels finished"
+
+### P-11 i18n stops at the phone home — **open**
+
+- **Evidence.** `UiLanguage` is stored per user and the Simple Home screen translates its
+  own copy; no other screen reads it, and there is no translation layer.
+- **Plan.** `utils/i18n.ts` with a typed dictionary for shared chrome (navigation, common
+  actions, empty states) in `en` and `hi`, `useTranslation()` over the stored preference,
+  and the Simple Home moved onto it. Screen bodies migrate as their screens are touched.
+- **Acceptance.** Switching the preference changes the rendered chrome; a missing key falls
+  back to English and is listed by a test, so a half-translated dictionary is visible.
+
+### P-12 88 `ScrollView` against 8 `FlatList` — **open**
+
+- **Evidence.** `grep -rl "<ScrollView"` → 88 files; `grep -rl "<FlatList"` → 8.
+- **Plan.** Convert only the lists whose row count is data-driven and unbounded; record the
+  rest in `docs/LIST_WINDOW_AUDIT.md` with the reason they are bounded.
+- **Acceptance.** The audit names every remaining `ScrollView` and its bound; no new
+  unbounded list is added as a `ScrollView`.
+
+### P-13 Dialog and picker vocabulary — **open**
+
+- **Evidence.** 24 of ~78 dialogs hand-roll a footer; 13 in-dialog product pickers hand-roll
+  their own search field.
+- **Plan.** Move the remaining dialogs to `ModalFormDialog` and the pickers to the shared
+  product picker, one screen per commit.
+- **Acceptance.** `ModalFormDialog` adoption count rises to all dialogs that have a
+  confirm/cancel pair; the picker count falls to 0.
+
+### P-14 No screenshots, no five-minute demo — **done**
+
+- **Evidence.** README documents install and tests, but a new reader cannot see the product
+  or reach a working screen in minutes.
+- **Plan.** `docs/DEMO.md`: seed with `reset:dev` + `bootstrap:admin`, log in, and the five
+  screens worth seeing. Screenshots live in `docs/screenshots/` and are captured from the
+  web export by the E2E job, so they cannot go stale silently.
+- **Acceptance.** A person who has never seen the repo can follow `docs/DEMO.md` to a
+  populated dashboard.
+
+### P-15 No single command for both sides — **done**
+
+- **Evidence.** No root `package.json`; the workflow is only knowable by reading CI.
+- **Plan.** Root `package.json` with `verify` (both sides, the same order as CI), `test`,
+  `lint`, `typecheck`, `ui` and `e2e`.
+- **Acceptance.** `npm run verify` at the root reproduces a green CI locally.
+
+### P-16 No `engines` — **done**
+
+- **Evidence.** Both manifests lack `engines`; CI enforces npm 11 while a machine with
+  npm 12 fails the pin check with a confusing message.
+- **Plan.** `engines` in both manifests and the root, matching `.nvmrc` (Node 24).
+- **Acceptance.** `node scripts/check-package-manager.cjs` accepts the manifest pins.
+
+### P-17 Repository hygiene — **open**
+
+- **Evidence.** 36 remote branches for 45 registered tasks; 8 tags; PRs opened as drafts and
+  merged by pushing merge commits, so no PR ever showed "ready for review".
+- **Plan.** Reusable workflow that deletes the head branch after a merge; PRs open ready for
+  review; releases tagged `vX.Y.Z` from `CHANGELOG.md`; branch protection documented in
+  `CONTRIBUTING.md` as a required setting.
+- **Acceptance.** 0 head branches remain after a merge; `git tag --sort=-v:refname | head -1`
+  matches the newest changelog entry.
+
+### P-18 `main` accepts direct pushes — **open**
+
+- **Evidence.** A merge commit was pushed straight to `main` in the previous session; either
+  protection is absent or admin-bypassable.
+- **Plan.** Documented as a required repository setting in `CONTRIBUTING.md` (protection is
+  configuration, not code), with the exact toggles: required PR, required checks, no bypass.
+- **Acceptance.** The setting is named in `CONTRIBUTING.md`; the next merge goes through a
+  PR rather than a push.
+
+### P-19 Loose ends — **open**
+
+- **Evidence.** 2 TODOs, 1 `eslint-disable-line`, 1 `@ts-expect-error`, 1 `res.status(500)`
+  on an HTML popup page.
+- **Plan.** Fix the hook dependency and delete the disable, justify or type the `expect-error`
+  properly, and either convert or narrow the 500 rule to JSON responses.
+- **Acceptance.** `grep -rn "TODO\|FIXME\|eslint-disable\|@ts-ignore"` returns nothing
+  unexplained.
+
+### P-21 No demo dataset
+
+- **Evidence.** `server/scripts` has a load-test seed and a role seed, but nothing that
+  produces a demo firm with products, batches, customers and invoices; `docs/DEMO.md` has to
+  say "create one by hand".
+- **Plan.** `npm run seed:demo`: one firm, twelve products with batches, eight customers, six
+  months of invoices and a payment run, refused outside a loopback database like `reset:dev`.
+- **Acceptance.** A fresh clone plus `seed:demo` shows a dashboard with a trend, and the E2E
+  job can run against it.
+
+### P-20 One-file integration with no owner — **open**
+
+- **Evidence.** `integration/customerPortalClient.js` exists with no document and no
+  mention in the index.
+- **Plan.** Describe it in `docs/PORTAL_DECISION.md` and name the owner in `CODEOWNERS`.
+- **Acceptance.** The file is referenced by a document and covered by a CODEOWNERS rule.
+
+## Sequencing
+
+| Phase | Items | Why this order |
+|---|---|---|
+| 1 | P-04, P-05, P-14, P-15, P-16 | Visible, cheap, and they make the rest reviewable |
+| 2 | P-03, P-10, P-19, P-20 | Small code changes that remove embarrassment |
+| 3 | P-01, P-07, P-02 | The test pyramid: the claim every other item rests on |
+| 4 | P-06, P-09, P-18, P-17 | Operational and compliance posture |
+| 5 | P-08, P-11, P-12, P-13 | Steady paydown, one screen per commit |
+
+## Progress log
+
+| Date | Item | Commit | What changed |
+|---|---|---|---|
+| 2026-12-10 | P-04 | P1 | Front door: licence, contributing, security, conduct, issue templates, editorconfig, engines, root scripts |
+| 2026-12-10 | P-05 | P1 | `docs/INDEX.md` (generated), `docs/adr/` (five records), archive banners, `docs/THIRD_PARTY_LICENCES.md` (generated) |
+| 2026-12-10 | P-14 | P1 | `docs/DEMO.md`; the missing demo seed is now its own item, P-21 |
+| 2026-12-10 | P-15 | P1 | Root `package.json` with `verify` and seven sub-scripts |
+| 2026-12-10 | P-16 | P1 | `engines` in both manifests and the root |

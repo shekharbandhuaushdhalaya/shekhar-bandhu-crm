@@ -1,5 +1,9 @@
 # Project Improvement Roadmap
 
+> **Archived.** This file records how the product was planned at the time and is kept for
+> history, not for guidance. The current entry point is [docs/INDEX.md](docs/INDEX.md);
+> the open work is tracked in [docs/PROFESSIONALISATION.md](docs/PROFESSIONALISATION.md).
+
 This roadmap is the implementation backlog for Shekhar Bandhu CRM. Work is delivered incrementally, with each phase reviewed and tested before moving on. Existing features are not assumed to be broken merely because they appear in this list; each item must be audited before changing it.
 
 > **Status note (2026-12-21).** This file is a delivery log: each section records what was

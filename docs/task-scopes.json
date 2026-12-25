@@ -520,6 +520,38 @@
         "checkTaskScope.test.js hard-codes the task ids, so registering F8 has to add it there."
       ]
     },
+    "P1": {
+      "title": "The front door: licence, contributing, security, index, decision records",
+      "allowed": [
+        ".editorconfig",
+        ".github/ISSUE_TEMPLATE/**",
+        ".github/workflows/quality.yml",
+        ".gitignore",
+        "CODE_OF_CONDUCT.md",
+        "CONTRIBUTING.md",
+        "FEATURES.md",
+        "LICENSE",
+        "PROJECT_ROADMAP.md",
+        "README.md",
+        "SECURITY.md",
+        "admin-crm/package.json",
+        "docs/DEMO.md",
+        "docs/INDEX.md",
+        "docs/PROFESSIONALISATION.md",
+        "docs/THIRD_PARTY_LICENCES.md",
+        "docs/adr/**",
+        "docs/task-scopes.json",
+        "package.json",
+        "project.md",
+        "scripts/docs-index.cjs",
+        "scripts/third-party-licences.cjs",
+        "server/__tests__/checkTaskScope.test.js",
+        "server/package.json"
+      ],
+      "drafted": [
+        "Not in the programme brief. The repository had CODEOWNERS, dependabot and a pull-request template but no licence, contributing guide, security policy, issue templates, editorconfig, engines field or documentation index: the material a reviewer reads before trusting the tests."
+      ]
+    },
     "T0": {
       "title": "Scope guard",
       "allowed": [
