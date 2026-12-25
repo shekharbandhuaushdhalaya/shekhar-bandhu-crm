@@ -294,6 +294,23 @@
         "docs/**"
       ]
     },
+    "E1": {
+      "title": "Party statements read the whole payment history",
+      "allowed": [
+        "admin-crm/utils/api/domains/finance.ts",
+        "admin-crm/features/parties/customers/modals/CustomerLedgerModal.tsx",
+        "admin-crm/features/parties/vendors/modals/VendorLedgerModal.tsx",
+        "admin-crm/tests/**",
+        "docs/PARTY_LEDGER_STATEMENT.md",
+        "docs/UNUSED_API_FUNCTIONS.md",
+        "docs/task-scopes.json",
+        "README.md",
+        "server/__tests__/checkTaskScope.test.js"
+      ],
+      "drafted": [
+        "Not in the programme brief. The D9 list audit found the ledger read a first page of payments and derived an opening balance from it."
+      ]
+    },
     "F0": {
       "title": "Admin cannot open some pages (settings, access control, audit, pricing)",
       "allowed": [
