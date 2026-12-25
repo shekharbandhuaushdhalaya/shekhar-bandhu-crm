@@ -73,6 +73,11 @@ services:
       # has read the warnings and the postings they came from.
       - key: THREE_WAY_MATCH_MODE
         value: "warn"
+      # How far above the purchase order's rate a supplier's bill may go before the
+      # match refuses it. Applies only to purchase invoices that name their GRN; 0
+      # requires the exact ordered rate.
+      - key: THREE_WAY_RATE_TOLERANCE_PCT
+        value: "2"
       # Consent enforcement: off | warn | block. warn computes the refusal, records it in
       # ConsentCheck and still sends, so the shadow report can be read before anything is
       # refused. Do not move to block until GET /api/consents/shadow-report has been reviewed
@@ -97,7 +102,9 @@ services:
       - key: LEDGER_PRODUCTION_POSTING_ENABLED
         value: "false"
       - key: LEDGER_STOCKTAKE_POSTING_ENABLED
+        value: "false"
       - key: LEDGER_GRN_ACCRUAL_ENABLED
+        value: "false"
       - key: LEDGER_MR_INCENTIVE_ENABLED
         value: "false"
       # Error tracking stays off until both values are set: reportError returns
@@ -213,6 +220,11 @@ services:
       # has read the warnings and the postings they came from.
       - key: THREE_WAY_MATCH_MODE
         value: "warn"
+      # How far above the purchase order's rate a supplier's bill may go before the
+      # match refuses it. Applies only to purchase invoices that name their GRN; 0
+      # requires the exact ordered rate.
+      - key: THREE_WAY_RATE_TOLERANCE_PCT
+        value: "2"
       # Consent enforcement: off | warn | block. warn computes the refusal, records it in
       # ConsentCheck and still sends, so the shadow report can be read before anything is
       # refused. Do not move to block until GET /api/consents/shadow-report has been reviewed
@@ -237,7 +249,9 @@ services:
       - key: LEDGER_PRODUCTION_POSTING_ENABLED
         value: "false"
       - key: LEDGER_STOCKTAKE_POSTING_ENABLED
+        value: "false"
       - key: LEDGER_GRN_ACCRUAL_ENABLED
+        value: "false"
       - key: LEDGER_MR_INCENTIVE_ENABLED
         value: "false"
       - key: ERROR_TRACKING_WEBHOOK
