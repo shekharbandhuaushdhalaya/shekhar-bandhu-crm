@@ -312,7 +312,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // A pill is a destination: a hairline when it is somewhere else, solid when it is the
   // page being read. The underline variant keeps the indicator for sections on one page.
   pillRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.sm },
-  pillTab: { minHeight: 36, minWidth: 0, paddingHorizontal: Spacing.lg, borderRadius: Radius.pill, borderWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
+  pillTab: { minHeight: 44, minWidth: 0, paddingHorizontal: Spacing.lg, borderRadius: Radius.pill, borderWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
   pillTabActive: { backgroundColor: colors.text.primary, borderColor: colors.text.primary },
   pillText: { ...Typography.body, ...Medium, color: colors.text.secondary },
   pillTextActive: { color: colors.onPrimary, ...Semibold },
@@ -359,8 +359,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   marginHorizontal6: { marginHorizontal: 6 },
     tabBar: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center', paddingHorizontal: Spacing.xxl, paddingTop: Spacing.md },
   rowCenterWidth100: { flexDirection: 'row', alignItems: 'center', width: '100%' },
-  scrollButtonRight: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.bg.secondary },
-  scrollButtonLeft: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: colors.bg.secondary },
+  scrollButtonRight: { width: 44, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.bg.secondary },
+  scrollButtonLeft: { width: 44, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: colors.bg.secondary },
   mtSm: { marginTop: Spacing.sm },
     emptyStateAction: { marginTop: Spacing.lg, minHeight: 44 },
   loadingPanel: { width: '100%', maxWidth: 680, gap: Spacing.lg },

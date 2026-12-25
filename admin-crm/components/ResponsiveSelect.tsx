@@ -287,7 +287,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   triggerInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
   searchBlock: { padding: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
   searchField: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm },
-  searchInput: { flex: 1, height: 40, marginLeft: Spacing.sm, ...Typography.body, color: colors.text.primary, borderWidth: 0, ...suppressFocusRing } as unknown as TextStyle,
+  searchInput: { flex: 1, height: 44, marginLeft: Spacing.sm, ...Typography.body, color: colors.text.primary, borderWidth: 0, ...suppressFocusRing } as unknown as TextStyle,
   groupHeader: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm, marginBottom: Spacing.xs },
   optionInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
 });

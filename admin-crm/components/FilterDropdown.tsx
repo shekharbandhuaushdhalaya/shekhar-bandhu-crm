@@ -89,7 +89,7 @@ export function FilterDropdown<T extends string = string>({
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   anchor: { position: 'relative', zIndex: 1 },
   anchorRaised: { zIndex: 1000 },
-  trigger: { flexDirection: 'row', alignItems: 'center', height: 36, gap: Spacing.sm, paddingHorizontal: Spacing.xs },
+  trigger: { flexDirection: 'row', alignItems: 'center', height: 44, gap: Spacing.sm, paddingHorizontal: Spacing.xs },
   triggerBordered: {
     minHeight: 44,
     backgroundColor: colors.bg.secondary,

@@ -48,7 +48,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardReadOnly: { opacity: 0.85 },
   editable: { pointerEvents: 'auto' },
   locked: { pointerEvents: 'none' },
-  inputMultiline: { minHeight: 40 },
+  inputMultiline: { minHeight: 44 },
   inputInvalid: { borderColor: colors.danger },
   inputWithSpinner: { paddingRight: 36 },
   inputNoSpinner: { paddingRight: 12 },

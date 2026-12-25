@@ -42,8 +42,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarText: { ...Typography.h3, ...Semibold, color: colors.primary },
   specText: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   iconBtn: {
-    width: 28,
-    height: 28,
+    width: 44,
+    height: 44,
     borderRadius: Radius.sm,
     alignItems: 'center',
     justifyContent: 'center',

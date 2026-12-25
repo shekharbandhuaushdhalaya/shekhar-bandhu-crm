@@ -36,7 +36,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   orderFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, marginTop: Spacing.sm, flexWrap: 'wrap' },
   fulfillmentText: { ...Typography.caption, color: colors.text.muted },
   rowActions: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
-  primarySmallButton: { minHeight: 32, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', gap: 5 },
+  primarySmallButton: { minHeight: 44, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', gap: 5 },
  primarySmallButtonText: { ...Typography.caption, color: colors.onPrimary },
   formRow: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginBottom: Spacing.sm, alignItems: 'center' },
   input: { ...Typography.body, minWidth: 145, flexGrow: 1, flexShrink: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.card },

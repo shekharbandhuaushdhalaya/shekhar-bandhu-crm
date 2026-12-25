@@ -282,7 +282,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   weekdayRow: { flexDirection: 'row', marginBottom: Spacing.sm },
  weekdayLabel: { ...Typography.caption, flex: 1, textAlign: 'center', color: colors.text.muted },
   dayGrid: { flexDirection: 'row', flexWrap: 'wrap' },
-  dayCell: { width: '14.28%', height: 32 },
+  dayCell: { width: '14.28%', height: 44 },
   dayCellCentered: { justifyContent: 'center', alignItems: 'center', borderRadius: Radius.sm },
   daySelected: { backgroundColor: colors.primary },
   dayToday: { borderWidth: 1, borderColor: colors.primary },

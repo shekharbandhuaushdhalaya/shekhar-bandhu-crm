@@ -141,7 +141,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       // otherwise or every label floats to the middle of the column.
       justifyContent: 'flex-start',
       gap: Spacing.md,
-      height: 40,
+      height: 44,
       paddingHorizontal: Spacing.xl,
       position: 'relative',
     },
