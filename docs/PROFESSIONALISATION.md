@@ -205,8 +205,10 @@ Measured on `main` at `a508f905`, not remembered.
 
 ### P-17 Repository hygiene — **open**
 
-- **Evidence.** 36 remote branches for 45 registered tasks; 8 tags; PRs opened as drafts and
-  merged by pushing merge commits, so no PR ever showed "ready for review".
+- **Evidence.** 51 remote branches for 47 registered tasks; 8 tags; PRs opened as drafts and
+  merged by pushing merge commits, so no PR ever showed "ready for review". P1 landed the
+  editor config, the issue templates, `.gitignore` and the ready-for-review convention in
+  `CONTRIBUTING.md`; what remains is the branch cleanup and the tag discipline.
 - **Plan.** Reusable workflow that deletes the head branch after a merge; PRs open ready for
   review; releases tagged `vX.Y.Z` from `CHANGELOG.md`; branch protection documented in
   `CONTRIBUTING.md` as a required setting.
@@ -219,6 +221,7 @@ Measured on `main` at `a508f905`, not remembered.
   protection is absent or admin-bypassable.
 - **Plan.** Documented as a required repository setting in `CONTRIBUTING.md` (protection is
   configuration, not code), with the exact toggles: required PR, required checks, no bypass.
+  P1 wrote the section; the setting itself is still to be applied in repository settings.
 - **Acceptance.** The setting is named in `CONTRIBUTING.md`; the next merge goes through a
   PR rather than a push.
 
@@ -235,7 +238,14 @@ Measured on `main` at `a508f905`, not remembered.
   loader is called from a button, never an effect); the hover suppression became
   `utils/webHover.ts`. The `res.status(500)` on the HTML popup page is still open under P-23.
 
-### P-21 No demo dataset
+### P-20 One-file integration with no owner — **open**
+
+- **Evidence.** `integration/customerPortalClient.js` exists with no document and no
+  mention in the index.
+- **Plan.** Describe it in `docs/PORTAL_DECISION.md` and name the owner in `CODEOWNERS`.
+- **Acceptance.** The file is referenced by a document and covered by a CODEOWNERS rule.
+
+### P-21 No demo dataset — **open**
 
 - **Evidence.** `server/scripts` has a load-test seed and a role seed, but nothing that
   produces a demo firm with products, batches, customers and invoices; `docs/DEMO.md` has to
@@ -245,7 +255,7 @@ Measured on `main` at `a508f905`, not remembered.
 - **Acceptance.** A fresh clone plus `seed:demo` shows a dashboard with a trend, and the E2E
   job can run against it.
 
-### P-22 Client crash alerts need a shared dedupe store
+### P-22 Client crash alerts need a shared dedupe store — **open**
 
 - **Evidence.** P-03 gives every report a signature, and the server passes it to the webhook
   as the fingerprint. What is still missing is the alert on a *new* signature: doing it in
@@ -255,7 +265,7 @@ Measured on `main` at `a508f905`, not remembered.
   raise one alert per signature per hour through `utils/healthAlerts.js`.
 - **Acceptance.** A new fingerprint alerts once; a repeated one does not; two processes agree.
 
-### P-23 One 500 on an HTML popup page
+### P-23 One 500 on an HTML popup page — **open**
 
 - **Evidence.** One handler answers `res.status(500)` on a page the app opens in a popup, not
   on a JSON route. It is not wrong, but the contract script counts it as an inconsistency.
@@ -264,12 +274,6 @@ Measured on `main` at `a508f905`, not remembered.
 - **Acceptance.** The contract reports zero unmatched 500s, with the exception written down
   rather than implied.
 
-### P-20 One-file integration with no owner — **open**
-
-- **Evidence.** `integration/customerPortalClient.js` exists with no document and no
-  mention in the index.
-- **Plan.** Describe it in `docs/PORTAL_DECISION.md` and name the owner in `CODEOWNERS`.
-- **Acceptance.** The file is referenced by a document and covered by a CODEOWNERS rule.
 
 ## Sequencing
 
