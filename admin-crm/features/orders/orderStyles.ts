@@ -43,7 +43,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     backgroundColor: colors.bg.secondary,
                     borderColor: colors.border,
                     borderRadius: Radius.sm,
-                    height: 38,
+                    height: 44,
                     paddingHorizontal: Spacing.md,
                   },
   screenBody: { flex: 1, padding: Spacing.xxl, paddingBottom: Spacing.xxxl },

@@ -154,8 +154,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
   },
   circleActionBtn: {
-    width: 30,
-    height: 30,
+    width: 44,
+    height: 44,
     borderRadius: Radius.md,
     backgroundColor: 'transparent',
     alignItems: 'center',
@@ -268,7 +268,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   fieldLabelText: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.xs },
-  fieldInput: { ...Typography.body, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, minHeight: 42, color: colors.text.primary },
+  fieldInput: { ...Typography.body, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, minHeight: 44, color: colors.text.primary },
   chipPill: {
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,

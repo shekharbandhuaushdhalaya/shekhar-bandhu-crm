@@ -191,8 +191,8 @@ test('dashboard expiry navigation and retry controls expose names and 44-point t
   assert.match(buttonSource, /md: \{ minHeight: 44/);
 });
 
-test('the icon-only button keeps a 32-point target and names itself', () => {
-  assert.match(buttonSource, /icon: \{ minHeight: 32, paddingHorizontal: 0, icon: 15, width: 32 \}/);
+test('the icon-only button keeps a 44-point target and names itself', () => {
+  assert.match(buttonSource, /icon: \{ minHeight: 44, paddingHorizontal: 0, icon: 15, width: 44 \}/);
 });
 
 test('global header search and profile controls meet minimum touch target dimensions', () => {

@@ -246,7 +246,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   reportCellEmphasis: { ...Typography.body, flex: 2.5, ...Semibold, color: colors.primary },
   width56: { width: 56 },
   reportMetaRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.xs },
-  height38BorderColorPrimary: { height: 38, borderColor: colors.primary },
+  height38BorderColorPrimary: { height: 44, borderColor: colors.primary },
 
   dropdownAnchor: { position: 'relative', zIndex: 1 },
   filterPanel: { width: '100%', minWidth: 190 },

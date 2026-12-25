@@ -10,9 +10,9 @@ export type WorkspaceButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger
 export type WorkspaceButtonSize = 'sm' | 'md' | 'icon';
 
 const SIZES: Record<WorkspaceButtonSize, { minHeight: number; paddingHorizontal: number; icon: number; width?: number }> = {
-  sm: { minHeight: 36, paddingHorizontal: Spacing.md, icon: 14 },
+  sm: { minHeight: 44, paddingHorizontal: Spacing.md, icon: 14 },
   md: { minHeight: 44, paddingHorizontal: Spacing.lg, icon: 16 },
-  icon: { minHeight: 32, paddingHorizontal: 0, icon: 15, width: 32 },
+  icon: { minHeight: 44, paddingHorizontal: 0, icon: 15, width: 44 },
 };
 
 export function WorkspaceButton({ label, icon, onPress, variant = 'primary', size = 'md', disabled, loading, color, style, labelStyle, accessibilityLabel, testID }: {

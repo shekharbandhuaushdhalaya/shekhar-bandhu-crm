@@ -222,6 +222,16 @@
         "README.md"
       ]
     },
+    "D4": {
+      "title": "Nothing interactive under 44 by 44",
+      "allowed": [
+        "admin-crm/components/**",
+        "admin-crm/features/**",
+        "admin-crm/app/**",
+        "admin-crm/tests/workspaceAccessibility.test.cjs",
+        "docs/**"
+      ]
+    },
     "D5": {
       "title": "Write the nine documents and the baseline",
       "allowed": [

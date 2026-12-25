@@ -110,7 +110,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // A labelled trigger rather than a bare glyph: the palette is the fastest way through
   // 52 pages, so it has to look like the front door it is.
   searchTrigger: {
-    height: 36,
+    height: 44,
     width: 440,
     maxWidth: '100%',
     flexDirection: 'row',

@@ -212,7 +212,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   queueDescription: { ...Typography.caption, color: colors.text.secondary, lineHeight: 18 },
   recordCard: { gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   recordActions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  actionButton: { minHeight: 36, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  actionButton: { minHeight: 44, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
   actionText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
   rejectButton: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
   rejectText: { color: colors.text.primary },

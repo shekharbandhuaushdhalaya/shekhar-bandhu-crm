@@ -123,7 +123,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
   },
   chipPill: { borderRadius: Radius.pill },
-  chipSm: { minHeight: 32, paddingVertical: Spacing.xs },
+  chipSm: { minHeight: 44, minWidth: 44, paddingVertical: Spacing.xs },
   chipMd: { minHeight: 44, minWidth: 44 },
   chipSolid: { backgroundColor: colors.bg.card, borderColor: colors.border },
   chipSolidSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
