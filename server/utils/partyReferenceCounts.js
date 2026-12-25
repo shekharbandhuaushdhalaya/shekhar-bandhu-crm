@@ -1,10 +1,10 @@
+const mongoose = require('mongoose');
 const Invoice = require('../models/Invoice');
 const Order = require('../models/Order');
 const Challan = require('../models/Challan');
 const Quotation = require('../models/Quotation');
 const Payment = require('../models/Payment');
 const CreditNote = require('../models/CreditNote');
-const DebitNote = require('../models/DebitNote');
 const SalesReturn = require('../models/SalesReturn');
 const PurchaseOrder = require('../models/PurchaseOrder');
 const GoodsReceivedNote = require('../models/GoodsReceivedNote');
@@ -12,6 +12,22 @@ const RawMaterialEntry = require('../models/RawMaterialEntry');
 const SupplierReturn = require('../models/SupplierReturn');
 const SupplierQuotation = require('../models/SupplierQuotation');
 const VendorQualification = require('../models/VendorQualification');
+
+// Debit notes were a collection of their own until the model and router were removed in
+// favour of CreditNote.type === 'debit_note'. Nothing can write one now, but rows from
+// before that retirement still name a party, so a party delete has to keep seeing them.
+async function countLegacyDebitNotes(partyType, partyId) {
+  const db = mongoose.connection.db;
+  if (!db) return 0;
+  const id = mongoose.Types.ObjectId.isValid(String(partyId))
+    ? new mongoose.Types.ObjectId(String(partyId))
+    : partyId;
+  try {
+    return await db.collection('debitnotes').countDocuments({ partyType, partyId: id });
+  } catch {
+    return 0;
+  }
+}
 
 async function getCustomerReferenceCounts(customerId) {
   const entries = await Promise.all([
@@ -21,7 +37,7 @@ async function getCustomerReferenceCounts(customerId) {
     ['quotations', Quotation.countDocuments({ customerId })],
     ['payments', Payment.countDocuments({ partyType: 'Customer', partyId: customerId })],
     ['creditNotes', CreditNote.countDocuments({ partyType: 'Customer', partyId: customerId })],
-    ['debitNotes', DebitNote.countDocuments({ partyType: 'customer', partyId: customerId })],
+    ['debitNotes', countLegacyDebitNotes('customer', customerId)],
     ['salesReturns', SalesReturn.countDocuments({ customerId })],
   ].map(async ([key, query]) => [key, await query]));
   return Object.fromEntries(entries);
@@ -32,7 +48,7 @@ async function getVendorReferenceCounts(vendorId) {
     ['purchaseInvoices', Invoice.countDocuments({ vendorId })],
     ['payments', Payment.countDocuments({ partyType: 'Vendor', partyId: vendorId })],
     ['creditNotes', CreditNote.countDocuments({ partyType: 'Vendor', partyId: vendorId })],
-    ['debitNotes', DebitNote.countDocuments({ partyType: 'vendor', partyId: vendorId })],
+    ['debitNotes', countLegacyDebitNotes('vendor', vendorId)],
     ['purchaseOrders', PurchaseOrder.countDocuments({ vendorId })],
     ['goodsReceivedNotes', GoodsReceivedNote.countDocuments({ vendorId })],
     ['rawMaterialLots', RawMaterialEntry.countDocuments({ vendorId })],

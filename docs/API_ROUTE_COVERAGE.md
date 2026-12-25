@@ -16,11 +16,11 @@ kept out of the gap list, so the gap list stays a list of decisions.
 
 | | Count |
 | --- | --- |
-| Server routes mounted | 676 |
+| Server routes mounted | 669 |
 | Typed client calls | 384 |
-| App surface | 653 |
+| App surface | 646 |
 | App surface reached by the client | 377 (58%) |
-| **App surface never called** | **276** (42%) |
+| **App surface never called** | **269** (42%) |
 | Off-app surface (by design) | 23 |
 
 ## Off-app surface
@@ -46,7 +46,6 @@ kept out of the gap list, so the gap list stays a list of decisions.
 | inventories | 9 | 1 | 8 | 89% |
 | orders | 12 | 4 | 8 | 67% |
 | system | 11 | 3 | 8 | 73% |
-| debit-notes | 7 | 0 | 7 | 100% |
 | inventory | 17 | 10 | 7 | 41% |
 | mr-field | 7 | 0 | 7 | 100% |
 | mr-incentives | 11 | 4 | 7 | 64% |
@@ -286,16 +285,6 @@ and each line is a small decision: build the screen, or delete the route.
 - POST /api/system/restore
 - GET /api/system/settings/public
 - POST /api/system/upload
-
-### debit-notes — 7 unreached of 7
-
-- GET /api/debit-notes
-- POST /api/debit-notes
-- DELETE /api/debit-notes/:id
-- GET /api/debit-notes/:id
-- PUT /api/debit-notes/:id
-- PATCH /api/debit-notes/:id/cancel
-- PATCH /api/debit-notes/:id/finalize
 
 ### inventory — 7 unreached of 17
 

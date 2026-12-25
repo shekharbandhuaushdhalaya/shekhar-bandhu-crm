@@ -29,9 +29,9 @@ client. They belong beside the webhooks and the portal in the report's off-app t
 Leaving them in the gap list overstates the gap by two and invites someone to "build a
 screen" for a crash reporter.
 
-### A duplicate document — `debit-notes`, 7 routes
+### A duplicate document — `debit-notes`, 7 routes — **decided: deleted**
 
-Two representations of the same document exist:
+Two representations of the same document existed:
 
 | | `CreditNote` with `type: 'debit_note'` | `DebitNote` |
 | --- | --- | --- |
@@ -42,29 +42,27 @@ Two representations of the same document exist:
 | Written by anything | yes, from the notes screen | **no caller writes it** |
 | Routes | `/api/credit-notes` — reached | `/api/debit-notes` — 7 routes, none reached |
 
-`DebitNote` has a model, a full CRUD router, a finalize and a cancel, and a test
-(`backlogPhaseA.test.js`) that creates one directly. Nothing in the server creates one,
-nothing reads one, and the two places that report debit notes read the other model. The
-only live reference is `partyReferenceCounts.js`, which counts them to block deleting a
-party — a guard against a document that cannot exist.
+The owner chose to keep one representation: `CreditNote` with `type: 'debit_note'`. What
+went with the decision:
 
-Two answers are defensible and they are not compatible:
+- `models/DebitNote.js` and `routes/finance/debitNotes.js`, with the mount in `app.js`
+- the Phase A test that built one directly, and the pagination test for its router
+- the two `partyReferenceCounts.js` counters that asked the model how many existed
 
-1. **Delete** `models/DebitNote.js`, `routes/finance/debitNotes.js`, its mount, the two
-   counter lines and the Phase A test. Seven routes, one model, one false reference
-   count. The document stays where the money already reads it.
-2. **Adopt** it: move the notes screen onto `/api/debit-notes`, and teach the ledger, GST
-   table 9B and the COGS summary to read it. That is a second source of truth for a
-   document that already has one, and it costs three reports.
-
-The evidence favours the first, but it removes work someone did on purpose, so it needs a
-decision from the owner rather than a cleanup commit.
+The last of those was a guard against a document nothing could create. It was not
+pointless, though: rows written before the router's writes were retired still name a
+party. The guard now counts the `debitnotes` collection directly, so deleting a party
+still fails while legacy rows exist, and `server/scripts/legacy-debit-notes-report.js`
+reports what is there. Nothing converts those rows: the old documents carry one
+`taxTotal` where the unified model carries `cgst`, `sgst` and `igst`, so a conversion
+needs a tax-split decision rather than a script's guess. See
+[DEBIT_NOTE_CONSOLIDATION.md](DEBIT_NOTE_CONSOLIDATION.md).
 
 ## Group 1 — delete or merge, once decided
 
 | Module | Routes | Evidence |
 | --- | --- | --- |
-| `debit-notes` | 7 | Duplicate of `CreditNote.type`; nothing writes it (above) |
+| ~~`debit-notes`~~ | ~~7~~ | **Done** — deleted; `CreditNote.type` is the only representation |
 | `tally` | 1 | An export stub. Nothing in the app exports to Tally, and no screen offers it |
 | `eway-bills` | 1 | One route, no client call, no screen. GST e-way bill generation is otherwise absent |
 | `logistics` | 1 | One route, no client call. Dispatch tracking lives in `dispatches`, which is fully reached |
@@ -134,8 +132,8 @@ Two reporting changes fall out of this review:
 
 ## Order of work
 
-1. **Answer the `debit-notes` question.** It is seven routes and one model, and the
-   answer decides whether the ledger and GST get a second source of truth.
+1. ~~**Answer the `debit-notes` question.**~~ Done: the duplicate is deleted and
+   `CreditNote.type` is the only representation.
 2. **`auth`, 9 routes.** Smallest group with the highest cost of being absent.
 3. **`sales-workflow`, 21 routes.** The largest group and the only one where unreachable
    write paths touch money.

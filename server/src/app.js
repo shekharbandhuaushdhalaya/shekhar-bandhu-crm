@@ -322,7 +322,6 @@ app.use('/api/manufacturing/quality-specifications', authenticateJWT, qualitySpe
 app.use('/api/manufacturing/raw-material-quality-specifications', authenticateJWT, rawMaterialQualitySpecificationRoutes);
 app.use('/api/manufacturing/coa', authenticateJWT, coaRoutes);
 app.use('/api/manufacturing/quarantine', authenticateJWT, quarantineRoutes);
-const debitNoteRoutes = require('../routes/finance/debitNotes');
 const recurringInvoiceRoutes = require('../routes/sales/recurringInvoices');
 const recallRoutes = require('../routes/manufacturing/recalls');
 const stocktakeRoutes = require('../routes/inventory/stocktakes');
@@ -347,7 +346,6 @@ const courierTrackingRoutes = require('../routes/operations/courierTracking');
 const ewayBillRoutes = require('../routes/finance/ewayBills');
 const tallySyncRoutes = require('../routes/finance/tallySync');
 app.use('/api/credit-notes', authenticateJWT, creditNoteRoutes);
-app.use('/api/debit-notes', authenticateJWT, debitNoteRoutes);
 app.use('/api/recurring-invoices', authenticateJWT, recurringInvoiceRoutes);
 app.use('/api/recalls', authenticateJWT, recallRoutes);
 app.use('/api/stocktakes', authenticateJWT, stocktakeRoutes);
