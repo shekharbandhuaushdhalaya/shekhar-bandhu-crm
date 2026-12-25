@@ -501,6 +501,16 @@
         "Not in the programme brief. The audit found marketing spend had no schema at all, so there was nothing to mis-post.",
         "checkTaskScope.test.js hard-codes the task ids, so registering F8 has to add it there."
       ]
+    },
+    "D4": {
+      "title": "Nothing interactive under 44 by 44",
+      "allowed": [
+        "admin-crm/components/**",
+        "admin-crm/features/**",
+        "admin-crm/app/**",
+        "admin-crm/tests/workspaceAccessibility.test.cjs",
+        "docs/**"
+      ]
     }
   }
 }
