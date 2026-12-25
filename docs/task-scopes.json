@@ -238,6 +238,29 @@
         "docs/**"
       ]
     },
+    "D6": {
+      "title": "Feedback that reaches a human",
+      "allowed": [
+        "server/models/Feedback.js",
+        "server/routes/system/feedback.js",
+        "server/src/app.js",
+        "server/__tests__/feedback.test.js",
+        "admin-crm/app/feedback/**",
+        "admin-crm/screens/integrated/RouteScreen_feedback.tsx",
+        "admin-crm/screens/integrated/RouteScreen_profile.tsx",
+        "admin-crm/features/feedback/**",
+        "admin-crm/utils/api/domains/feedback.ts",
+        "admin-crm/utils/api/registry.ts",
+        "admin-crm/constants/routes.ts",
+        "README.md",
+        "docs/**",
+        "admin-crm/tests/feedbackScreen.test.cjs",
+        "server/validation/schemas.js",
+        "server/scripts/route-auth-allowlist.js",
+        "server/__tests__/routeAuthAllowlist.json",
+        "server/docs/openapi.json"
+      ]
+    },
     "F0": {
       "title": "Admin cannot open some pages (settings, access control, audit, pricing)",
       "allowed": [

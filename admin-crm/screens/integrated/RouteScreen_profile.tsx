@@ -15,6 +15,7 @@ import { createStyles } from '../../features/profile/profileStyles';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { useCallback } from 'react';
 import { Screen } from '../../components/Screen';
+import { useRouter } from 'expo-router';
 
 export default function ProfileScreen() {
   const { user } = useAuth();
@@ -46,6 +47,7 @@ export default function ProfileScreen() {
 }
 
 function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
+  const router = useRouter();
   const {
     colors,
     styles,
@@ -103,6 +105,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
       <PageHeader 
         title="Settings & profile" 
         subtitle="Manage credentials, workspace preferences, and application settings."
+        actions={[{ key: 'feedback', label: 'Send feedback', icon: 'chatbubble-ellipses-outline', variant: 'secondary', onPress: () => router.push('/feedback') }]}
       />
       {/* Tabs */}
       <WorkspaceTabs

@@ -41,7 +41,7 @@ export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
   { key: 'purchasing', label: 'Purchasing', icon: 'bag-handle-outline', defaultPath: '/parties/vendors', routePaths: ['/parties/vendors', '/purchase-requisitions', '/purchase-orders', '/grn', '/invoices/purchase'] },
   { key: 'finance', label: 'Finance', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/payments/runs', '/general-expenses', '/credit-notes', '/gst-returns', '/ageing', '/accounting'] },
   { key: 'insights', label: 'Insights', icon: 'bar-chart-outline', defaultPath: '/reports', routePaths: ['/reports', '/ai-analytics'] },
-  { key: 'settings', label: 'Settings', icon: 'settings-outline', defaultPath: '/profile', routePaths: ['/profile', '/rbac', '/audit', '/pricing'] },
+  { key: 'settings', label: 'Settings', icon: 'settings-outline', defaultPath: '/profile', routePaths: ['/profile', '/feedback', '/rbac', '/audit', '/pricing'] },
 ];
 
 /** Known application routes, with the longest/specific paths listed first. */
@@ -122,6 +122,7 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/rbac', title: 'Access control', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark', permission: 'user:view', navigationGroup: 'settings' },
   { path: '/audit', title: 'System audit logs', icon: 'shield-outline', activeIcon: 'shield', permission: 'audit:view', navigationGroup: 'settings' },
   { path: '/profile', title: 'My details', icon: 'person-outline', activeIcon: 'person', navigationGroup: 'settings', profiles: ['mr', 'factory', 'accounts'] },
+  { path: '/feedback', title: 'Send feedback', icon: 'chatbubble-ellipses-outline', activeIcon: 'chatbubble-ellipses', navigationGroup: 'settings' },
   { path: '/pricing', title: 'Pricing', icon: 'pricetag-outline', activeIcon: 'pricetag', permission: 'pricing:view', navigationGroup: 'settings' },
   { path: '/salescrm', title: 'Sales CRM', icon: 'briefcase-outline', activeIcon: 'briefcase', permission: 'contact:view', navigationGroup: 'sales' },
   { path: '/pipeline', title: 'Sales pipeline', icon: 'git-branch-outline', activeIcon: 'git-branch', permission: 'contact:view', navigationGroup: 'sales' },
