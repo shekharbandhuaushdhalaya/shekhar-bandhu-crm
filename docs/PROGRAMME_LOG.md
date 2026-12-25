@@ -3987,3 +3987,37 @@ and lists it. Reversal is a finance action and will be placed with the finance s
 | OpenAPI | `npx jest __tests__/openapiSpec.test.js` | spec regenerated, three new operations described and tagged |
 | Coverage claims | `node scripts/check-coverage-claims.js` | 20 existence and 9 absence claims hold |
 | Scope | `node scripts/check-task-scope.js F8` | all changed files inside the F8 list |
+
+## E3 — one representation for debit notes
+
+**Branch `ws/e3-debit-note-consolidation`.** E2 listed `debit-notes` as a duplicate and left the
+choice to the owner: delete the standalone model, or move the ledger, GST table 9B and the COGS
+summary onto it. The owner chose delete, so `CreditNote` with `type: 'debit_note'` is the only
+representation of a debit adjustment.
+
+`models/DebitNote.js`, `routes/finance/debitNotes.js` and the mount in `app.js` are gone. The
+router's writes had already answered `410 LEGACY_DEBIT_NOTE_RETIRED`; the two surviving reads were
+called by nothing. The client never called `/api/debit-notes`, so no screen changed.
+
+The guard in `partyReferenceCounts.js` was the one live reference, and it was not pointless: rows
+written before the retirement still name a party. It now counts the `debitnotes` collection
+directly, so a party delete still fails while legacy rows exist, and
+`server/scripts/legacy-debit-notes-report.js` reports what is there. Nothing converts those rows —
+the old document carries one `taxTotal`, the unified model carries `cgst`, `sgst` and `igst`, and
+the old schema never recorded the place of supply needed to split it. A guess would put invented
+numbers into GST table 9B.
+
+The router held one `Model.find`, but the ratchet counts awaited finds and this one was awaited
+through a variable, so the pin stays at 156 and no ratchet file was touched. `docs/openapi.json`
+lost the seven operations, and the route-coverage document fell from 276 unreached of 653 to 269
+of 646.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Consolidation | `npx jest __tests__/debitNoteConsolidation.test.js` | 5 tests: files gone, no mount, one representation counted, legacy rows still block a delete, report totals |
+| Server suites | `npx jest` in `server` | see the merge run below |
+| Client suites | `npm test` in `admin-crm` | `routeDecisions` and `apiRouteCoverage` updated and passing |
+| Route coverage | `node admin-crm/scripts/api-route-coverage.cjs --check` | 269 unreached of 646, regenerated |
+| Scope | `node scripts/check-task-scope.js E3` | every changed file inside the E3 list |

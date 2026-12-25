@@ -1,24 +1,26 @@
-const DebitNote = require('../models/DebitNote');
+const CreditNote = require('../models/CreditNote');
 const Quotation = require('../models/Quotation');
 const Customer = require('../models/Customer');
 const BatchProduction = require('../models/BatchProduction');
 
 describe('Backlog Phase A — Sales, Quality & Security Suite', () => {
-  it('creates and finalizes DebitNote correctly', async () => {
-    const dn = new DebitNote({
-      debitNoteNo: 'DN/26-27/0001',
-      partyType: 'customer',
+  it('creates a debit adjustment on the unified credit-note model', () => {
+    const note = new CreditNote({
+      noteNo: 'DN/26-27/0001',
+      type: 'debit_note',
+      partyType: 'Customer',
       partyId: '507f1f77bcf86cd799439011',
       partyName: 'Test Medical Stores',
       totalAmount: 1500,
       reason: 'Price difference correction'
     });
 
-    expect(dn.status).toBe('draft');
-    expect(dn.debitNoteNo).toBe('DN/26-27/0001');
+    expect(note.status).toBe('draft');
+    expect(note.type).toBe('debit_note');
+    expect(note.noteNo).toBe('DN/26-27/0001');
 
-    dn.status = 'finalized';
-    expect(dn.status).toBe('finalized');
+    note.status = 'finalized';
+    expect(note.status).toBe('finalized');
   });
 
   it('updates Quotation with conversion tracking fields', () => {

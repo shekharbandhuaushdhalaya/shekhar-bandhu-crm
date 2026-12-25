@@ -662,6 +662,36 @@
         "docs/PROGRAMME_LOG.md",
         "docs/pilots/**"
       ]
+    },
+    "E3": {
+      "title": "Delete the duplicate debit-note model and routes",
+      "allowed": [
+        "admin-crm/tests/apiRouteCoverage.test.cjs",
+        "admin-crm/tests/routeDecisions.test.cjs",
+        "docs/API_ROUTE_COVERAGE.md",
+        "docs/DEBIT_NOTE_CONSOLIDATION.md",
+        "docs/PERFORMANCE_QUERY_INVENTORY.md",
+        "docs/PERFORMANCE_SOURCE_INVENTORY.md",
+        "docs/ROUTE_DECISIONS.md",
+        "docs/UNUSED_API_FUNCTIONS.md",
+        "docs/task-scopes.json",
+        "server/__tests__/backlogPhaseA.test.js",
+        "server/__tests__/checkTaskScope.test.js",
+        "server/__tests__/debitNoteConsolidation.test.js",
+        "server/__tests__/debitNotesPagination.test.js",
+        "server/__tests__/partyReferenceCounts.test.js",
+        "server/docs/openapi.json",
+        "server/models/DebitNote.js",
+        "server/routes/finance/debitNotes.js",
+        "server/scripts/legacy-debit-notes-report.js",
+        "server/src/app.js",
+        "server/utils/partyReferenceCounts.js",
+        "README.md"
+      ],
+      "drafted": [
+        "E2 asked the owner to choose between deleting and adopting the debit-note duplicate; the owner chose delete. The list is drafted from the files that removal touches.",
+        "The deleted router held one Model.find, but the ratchet counts awaited finds only and this one was awaited through a variable, so the pin stays at 156 and the forbidden list is not touched."
+      ]
     }
   }
 }

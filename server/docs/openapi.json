@@ -60,9 +60,6 @@
       "name": "dashboard"
     },
     {
-      "name": "debit-notes"
-    },
-    {
       "name": "decisions"
     },
     {
@@ -1804,98 +1801,6 @@
           }
         },
         "x-permission": "analytics:query"
-      }
-    },
-    "/debit-notes": {
-      "get": {
-        "tags": [
-          "debit-notes"
-        ],
-        "summary": "whose unified model is the source used by GST returns and customer/vendor balances.",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "invoice:view"
-      },
-      "post": {
-        "tags": [
-          "debit-notes"
-        ],
-        "summary": "POST /debit-notes",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "invoice:create"
-      }
-    },
-    "/debit-notes/:id": {
-      "get": {
-        "tags": [
-          "debit-notes"
-        ],
-        "summary": "GET /debit-notes/:id",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "invoice:view"
-      },
-      "put": {
-        "tags": [
-          "debit-notes"
-        ],
-        "summary": "PUT /debit-notes/:id",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "invoice:edit"
-      },
-      "delete": {
-        "tags": [
-          "debit-notes"
-        ],
-        "summary": "DELETE /debit-notes/:id",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "invoice:delete"
-      }
-    },
-    "/debit-notes/:id/cancel": {
-      "patch": {
-        "tags": [
-          "debit-notes"
-        ],
-        "summary": "PATCH /debit-notes/:id/cancel",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "invoice:delete"
-      }
-    },
-    "/debit-notes/:id/finalize": {
-      "patch": {
-        "tags": [
-          "debit-notes"
-        ],
-        "summary": "PATCH /debit-notes/:id/finalize",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "invoice:edit"
       }
     },
     "/decisions": {

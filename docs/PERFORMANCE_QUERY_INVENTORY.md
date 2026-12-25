@@ -9,7 +9,7 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 
 | Measure | Count |
 |---|---:|
-| Server source files scanned | 239 |
+| Server source files scanned | 238 |
 | Awaited Model.find calls | 260 |
 | With limit() | 104 |
 | Without limit() | 156 |

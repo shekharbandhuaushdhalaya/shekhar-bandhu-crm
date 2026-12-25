@@ -44,3 +44,11 @@ test('the debit-note duplicate is named with the evidence that decides it', () =
   assert.match(doc, /nothing in the server creates one|no caller writes it/i);
   assert.match(doc, /gstReturnService/);
 });
+
+test('the debit-note decision is recorded as taken, and the code agrees', () => {
+  assert.match(doc, /decided: deleted/i);
+  const routeFile = path.join(__dirname, '..', '..', 'server', 'routes', 'finance', 'debitNotes.js');
+  const modelFile = path.join(__dirname, '..', '..', 'server', 'models', 'DebitNote.js');
+  assert.equal(fs.existsSync(routeFile), false, 'the legacy debit-note router is still on disk');
+  assert.equal(fs.existsSync(modelFile), false, 'the legacy debit-note model is still on disk');
+});

@@ -24,13 +24,17 @@ describe('customer and vendor deletion integrity', () => {
 
   test('reference guard includes the key linked models and party-type discriminators', () => {
     const helper = fs.readFileSync(path.join(__dirname, '../utils/partyReferenceCounts.js'), 'utf8');
-    for (const model of ['Invoice', 'Order', 'Challan', 'Quotation', 'Payment', 'CreditNote', 'DebitNote', 'SalesReturn',
+    for (const model of ['Invoice', 'Order', 'Challan', 'Quotation', 'Payment', 'CreditNote', 'SalesReturn',
       'PurchaseOrder', 'GoodsReceivedNote', 'RawMaterialEntry', 'SupplierReturn', 'SupplierQuotation', 'VendorQualification']) {
       expect(helper).toContain(`require('../models/${model}')`);
     }
     expect(helper).toContain("partyType: 'Customer'");
     expect(helper).toContain("partyType: 'Vendor'");
-    expect(helper).toContain("partyType: 'customer'");
-    expect(helper).toContain("partyType: 'vendor'");
+    // Debit notes have no model any more, so the guard reads their legacy collection and
+    // keeps the lower-case discriminators those documents were written with.
+    expect(helper).not.toContain('models/DebitNote');
+    expect(helper).toMatch(/collection\('debitnotes'\)/);
+    expect(helper).toContain("countLegacyDebitNotes('customer'");
+    expect(helper).toContain("countLegacyDebitNotes('vendor'");
   });
 });
