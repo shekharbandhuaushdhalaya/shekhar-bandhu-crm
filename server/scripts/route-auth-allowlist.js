@@ -44,6 +44,9 @@ function reason(file, method, routePath) {
   if (file === 'routes/system/notifications.js') {
     return 'per-recipient read: identity comes from authenticateJWT at the mount and the query is scoped to the caller';
   }
+  if (file === 'routes/system/feedback.js') {
+    return 'per-user report: identity comes from authenticateJWT at the mount, reads and writes are scoped to the caller, and the admin paths check req.user.role inside the handler';
+  }
   if (routePath === '/my-permissions') {
     return 'self-service: returns the caller\'s own permission set, nothing else';
   }

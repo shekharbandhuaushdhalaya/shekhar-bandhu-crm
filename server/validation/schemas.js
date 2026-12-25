@@ -1196,6 +1196,19 @@ const salesTargetSchema = z.object({
   targetAmount: z.number().positive(),
 });
 
+// ── Feedback ──────────────────────────────────────────────────
+const feedbackCreateSchema = z.object({
+  screen: z.string().trim().min(1, 'Say which screen you were on.').max(200),
+  category: z.enum(['bug', 'idea', 'question']).default('bug'),
+  severity: z.enum(['low', 'medium', 'high']).default('medium'),
+  message: z.string().trim().min(10, 'Tell us a little more — at least 10 characters.').max(4000, 'Keep it under 4000 characters.'),
+});
+
+const feedbackUpdateSchema = z.object({
+  status: z.enum(['open', 'triaged', 'resolved', 'closed']).optional(),
+  reply: z.string().trim().max(4000, 'Keep the reply under 4000 characters.').optional(),
+});
+
 // ── Verification ─────────────────────────────────────────────
 const gstinVerifySchema = z.object({
   // Trim first so a padded value reaches the handler's uppercase/format check
@@ -1325,6 +1338,8 @@ module.exports = {
   querySubmitSchema,
   queryConvertSchema,
   salesTargetSchema,
+  feedbackCreateSchema,
+  feedbackUpdateSchema,
   gstinVerifySchema,
   batchStageUpdateSchema,
   batchCancelSchema,

@@ -81,6 +81,9 @@
       "name": "eway-bills"
     },
     {
+      "name": "feedback"
+    },
+    {
       "name": "finance"
     },
     {
@@ -2325,6 +2328,43 @@
           }
         },
         "x-permission": "invoice:create"
+      }
+    },
+    "/feedback": {
+      "get": {
+        "tags": [
+          "feedback"
+        ],
+        "summary": "your own reports; an admin asking for scope=all reads everyone's.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "feedback"
+        ],
+        "summary": "anyone signed in can say what went wrong, from the screen they were on.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/feedback/:id": {
+      "patch": {
+        "tags": [
+          "feedback"
+        ],
+        "summary": "an admin triages: a status and one reply.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
       }
     },
     "/finance/export/tally": {
