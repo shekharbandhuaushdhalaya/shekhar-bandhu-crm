@@ -56,7 +56,7 @@ Measured on `main` at `a508f905`, not remembered.
 - **Acceptance.** `maestro test .maestro/` passes against the exported build on a clean
   database seeded by `npm run reset:dev`; the job is required, not optional.
 
-### P-03 Frontend errors reach a webhook and stop there — **open**
+### P-03 Frontend errors reach a webhook and stop there — **done**
 
 - **Evidence.** `utils/crashReporter.ts` posted a report and nothing else: no release tag,
   no grouping, no alert, no global handler, so a crash inside an event handler or a
@@ -65,6 +65,11 @@ Measured on `main` at `a508f905`, not remembered.
   screen), wire `ErrorUtils.setGlobalHandler` and `unhandledrejection`, and alert once per
   new signature through the existing health-alert channel. No third-party account is
   required; a Sentry DSN, if the owner adds one, plugs into the same reporter.
+- **Landed.** `utils/crashSignature.ts` (line and column dropped, so a rebuild does not split
+  a group), `utils/globalErrorHandlers.ts` (both platforms, with a teardown), `appVersion`
+  from `app.json`, and one report per signature per session so a render loop cannot spend the
+  budget on its own bug. The server takes `signature` as the webhook `fingerprint` when a
+  report carries it. The alert half is P-22.
 - **Acceptance.** `node --test` covers the signature and the once-per-session rule; a
   thrown error in a handler, and a rejected promise, both produce exactly one report.
 
@@ -131,7 +136,7 @@ Measured on `main` at `a508f905`, not remembered.
 - **Acceptance.** Every collection that holds personal data is named with a retention rule
   and the endpoint or script that acts on it.
 
-### P-10 `console.*` is still the error path — **open**
+### P-10 `console.*` is still the error path — **done**
 
 - **Evidence.** 34 `console.warn`/`console.error` calls in client source; ESLint allows
   them, so nothing routes them anywhere.
@@ -140,6 +145,10 @@ Measured on `main` at `a508f905`, not remembered.
   sites, and make `no-console` an error outside the logger.
 - **Acceptance.** `grep -rn "console\." admin-crm --include=*.tsx` returns only
   `utils/logger.ts`; a test asserts the redaction.
+- **Landed.** 34 call sites in 21 files now go through `utils/logger.ts`; `no-console` is an
+  error everywhere except that file. `utils/logRedaction.ts` redacts by key, bearer token,
+  JWT and connection string, and `logger.error` forwards to the reporter through a forwarder
+  injected at the root layout, so the transport modules do not import the reporter.
 
 ## Tier 3 — the difference between "works" and "feels finished"
 
@@ -196,8 +205,10 @@ Measured on `main` at `a508f905`, not remembered.
 
 ### P-17 Repository hygiene — **open**
 
-- **Evidence.** 36 remote branches for 45 registered tasks; 8 tags; PRs opened as drafts and
-  merged by pushing merge commits, so no PR ever showed "ready for review".
+- **Evidence.** 51 remote branches for 47 registered tasks; 8 tags; PRs opened as drafts and
+  merged by pushing merge commits, so no PR ever showed "ready for review". P1 landed the
+  editor config, the issue templates, `.gitignore` and the ready-for-review convention in
+  `CONTRIBUTING.md`; what remains is the branch cleanup and the tag discipline.
 - **Plan.** Reusable workflow that deletes the head branch after a merge; PRs open ready for
   review; releases tagged `vX.Y.Z` from `CHANGELOG.md`; branch protection documented in
   `CONTRIBUTING.md` as a required setting.
@@ -210,10 +221,11 @@ Measured on `main` at `a508f905`, not remembered.
   protection is absent or admin-bypassable.
 - **Plan.** Documented as a required repository setting in `CONTRIBUTING.md` (protection is
   configuration, not code), with the exact toggles: required PR, required checks, no bypass.
+  P1 wrote the section; the setting itself is still to be applied in repository settings.
 - **Acceptance.** The setting is named in `CONTRIBUTING.md`; the next merge goes through a
   PR rather than a push.
 
-### P-19 Loose ends — **open**
+### P-19 Loose ends — **partly done**
 
 - **Evidence.** 2 TODOs, 1 `eslint-disable-line`, 1 `@ts-expect-error`, 1 `res.status(500)`
   on an HTML popup page.
@@ -221,8 +233,19 @@ Measured on `main` at `a508f905`, not remembered.
   properly, and either convert or narrow the 500 rule to JSON responses.
 - **Acceptance.** `grep -rn "TODO\|FIXME\|eslint-disable\|@ts-ignore"` returns nothing
   unexplained.
+- **Landed.** No `TODO`, `FIXME`, `eslint-disable`, `@ts-ignore` or `@ts-expect-error` is left
+  in client source. The hook suppression went away with the `useCallback` that needed it (the
+  loader is called from a button, never an effect); the hover suppression became
+  `utils/webHover.ts`. The `res.status(500)` on the HTML popup page is still open under P-23.
 
-### P-21 No demo dataset
+### P-20 One-file integration with no owner — **open**
+
+- **Evidence.** `integration/customerPortalClient.js` exists with no document and no
+  mention in the index.
+- **Plan.** Describe it in `docs/PORTAL_DECISION.md` and name the owner in `CODEOWNERS`.
+- **Acceptance.** The file is referenced by a document and covered by a CODEOWNERS rule.
+
+### P-21 No demo dataset — **open**
 
 - **Evidence.** `server/scripts` has a load-test seed and a role seed, but nothing that
   produces a demo firm with products, batches, customers and invoices; `docs/DEMO.md` has to
@@ -232,12 +255,25 @@ Measured on `main` at `a508f905`, not remembered.
 - **Acceptance.** A fresh clone plus `seed:demo` shows a dashboard with a trend, and the E2E
   job can run against it.
 
-### P-20 One-file integration with no owner — **open**
+### P-22 Client crash alerts need a shared dedupe store — **open**
 
-- **Evidence.** `integration/customerPortalClient.js` exists with no document and no
-  mention in the index.
-- **Plan.** Describe it in `docs/PORTAL_DECISION.md` and name the owner in `CODEOWNERS`.
-- **Acceptance.** The file is referenced by a document and covered by a CODEOWNERS rule.
+- **Evidence.** P-03 gives every report a signature, and the server passes it to the webhook
+  as the fingerprint. What is still missing is the alert on a *new* signature: doing it in
+  memory would alert once per process and thrash across restarts, which is the same
+  single-process assumption P-06 names.
+- **Plan.** Keep the last-seen time per signature in the Redis store P-06 introduces, and
+  raise one alert per signature per hour through `utils/healthAlerts.js`.
+- **Acceptance.** A new fingerprint alerts once; a repeated one does not; two processes agree.
+
+### P-23 One 500 on an HTML popup page — **open**
+
+- **Evidence.** One handler answers `res.status(500)` on a page the app opens in a popup, not
+  on a JSON route. It is not wrong, but the contract script counts it as an inconsistency.
+- **Plan.** Either send the JSON error envelope from the popup too, or teach
+  `scripts/api-contract.cjs` that `text/html` responses are outside the rule.
+- **Acceptance.** The contract reports zero unmatched 500s, with the exception written down
+  rather than implied.
+
 
 ## Sequencing
 
@@ -258,3 +294,6 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-14 | P1 | `docs/DEMO.md`; the missing demo seed is now its own item, P-21 |
 | 2026-12-10 | P-15 | P1 | Root `package.json` with `verify` and seven sub-scripts |
 | 2026-12-10 | P-16 | P1 | `engines` in both manifests and the root |
+| 2026-12-10 | P-03 | P2 | Signatures, global handlers, app version, one report per signature; the server uses the signature as the fingerprint |
+| 2026-12-10 | P-10 | P2 | 34 call sites in 21 files through `utils/logger.ts`; `no-console` an error outside it |
+| 2026-12-10 | P-19 | P2 | No `TODO`, `eslint-disable`, `@ts-ignore` or `@ts-expect-error` left in client source |

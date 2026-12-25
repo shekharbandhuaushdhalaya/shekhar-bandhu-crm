@@ -21,6 +21,7 @@ import { createStyles } from '../customerStyles';
 import { buildPrintDocument, openPrintDocument } from '../../../../utils/printTheme';
 import { messageOf } from '../../../../utils/errorMessage';
 import { WebDateInput } from '../../../../components/WebDateInput';
+import { logger } from '../../../../utils/logger';
 
 /** One line of the ledger: an invoice, a posted challan or a payment, signed by direction. */
 type LedgerRow = {
@@ -192,7 +193,7 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
       setInitialBalance(periodInitialBalance);
       setClosingBalance(periodClosingBalance);
     } catch (err) {
-      console.error("Error loading customer ledger:", err);
+      logger.error("Error loading customer ledger:", err);
       setRows([]);
       showToast(messageOf(err, 'Failed to load customer ledger. Please retry.'), 'error');
     } finally {

@@ -10,6 +10,7 @@ import {
   buildParentBomPayload,
   buildProductPayload,
 } from './productFormPayload';
+import { logger } from '../../utils/logger';
 
 export interface ProductSaveInput {
   fields: ProductFormFields;
@@ -82,7 +83,7 @@ export async function saveProductForm(input: ProductSaveInput): Promise<Product>
 
   for (const child of existingChildren) {
     if (!activeChildIds.has(child._id)) {
-      await api.deleteProduct(child._id).catch(e => console.error('Failed to delete removed variant:', e));
+      await api.deleteProduct(child._id).catch(e => logger.error('Failed to delete removed variant:', e));
     }
   }
 

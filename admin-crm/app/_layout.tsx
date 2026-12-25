@@ -49,6 +49,14 @@ import { RealtimeAlertHost } from '../components/RealtimeAlertHost';
 import * as appEvents from '../utils/appEvents';
 import { SOCKET_EVENTS, socketEventKey } from '../utils/appEvents';
 import { reportCrash } from '../utils/crashReporter';
+import { installGlobalErrorHandlers } from '../utils/globalErrorHandlers';
+import { setCrashForwarder } from '../utils/logger';
+import { signatureOf } from '../utils/crashSignature';
+import appConfig from '../app.json';
+
+// Everything the client logs reaches the reporter from here on, including the errors it
+// catches instead of throwing.
+setCrashForwarder(reportCrash);
 
 function MainLayout() {
   const { user, loading, logout } = useAuth();
@@ -76,6 +84,21 @@ function MainLayout() {
 
   const [globalLoading, setGlobalLoading] = useState(false);
   const [isSearchVisible, setIsSearchVisible] = useState(false);
+  // The error boundary only sees render errors. A throw inside a press handler, a rejected
+  // promise or a web script error is heard here or nowhere.
+  const screenRef = useLatestRef(pathname);
+  useEffect(() => installGlobalErrorHandlers({
+    errorUtils: (globalThis as { ErrorUtils?: never }).ErrorUtils,
+    window: typeof window === 'undefined' ? undefined : (window as never),
+    screen: () => screenRef.current || undefined,
+    onError: report => {
+      void reportCrash({
+        ...report,
+        appVersion: appConfig.expo?.version,
+        signature: signatureOf(report),
+      });
+    },
+  }), [screenRef]);
 
   useEffect(() => {
     const unsubscribeNetInfo = NetInfo.addEventListener(state => {

@@ -34,8 +34,14 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-require-imports': 'off',
       'no-empty': ['error', { allowEmptyCatch: true }],
-      'no-console': ['error', { allow: ['warn', 'error'] }],
+      'no-console': 'error',
       'react-hooks/exhaustive-deps': 'warn',
     },
+  },
+  {
+    // The logger is the one place allowed to write to the console; every other file goes
+    // through it so a caught error also reaches the crash reporter.
+    files: ['utils/logger.ts'],
+    rules: { 'no-console': 'off' },
   },
 );

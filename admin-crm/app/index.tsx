@@ -22,6 +22,7 @@ import { MetricTile, QuickActionGrid, Panel, WorkspaceLoading, WorkspaceTabs, Wo
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
 import { LowStockAlerts, ExpiryAlerts } from './../components/dashboard/DashboardOverviewWidgets';
 import { MonthlySalesWidget } from './../components/dashboard/DashboardFinancialWidgets';
+import { logger } from '../utils/logger';
 const FullMrAnalyticsTab = lazy(() => import('../features/dashboard/FullMrAnalyticsTab'));
 const FullManufacturingAnalyticsTab = lazy(() => import('../features/dashboard/FullManufacturingAnalyticsTab'));
 const DashboardMarketingAnalyticsTab = lazy(() => import('../features/dashboard/DashboardMarketingAnalyticsTab'));
@@ -234,7 +235,7 @@ function WorkspaceDashboard() {
       await api.checkConnection();
       await reloadAll();
     } catch (error) {
-      console.error('Error refreshing dashboard:', error);
+      logger.error('Error refreshing dashboard:', error);
     } finally {
       refreshInFlightRef.current = false;
       setRefreshing(false);

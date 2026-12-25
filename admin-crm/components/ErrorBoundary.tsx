@@ -6,6 +6,7 @@ import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemeContext } from '../utils/themeContext';
 import type { ThemeContextValue } from '../utils/themeContext';
+import { logger } from '../utils/logger';
 
 
 interface Props {
@@ -35,9 +36,9 @@ export class ErrorBoundary extends Component<Props, State> {
     // Keep a sanitized diagnostic in the host logs until a remote crash
     // reporting provider is configured. Avoid logging the error message or
     // stack here because they can contain request data or other user content.
-    console.error('[ErrorBoundary] Unhandled render error', {
-      name: error.name,
-      componentStack: errorInfo.componentStack || '',
+    logger.report(error, {
+      label: '[ErrorBoundary] unhandled render error',
+      extra: { name: error.name, componentStack: errorInfo.componentStack || '' },
     });
     this.props.onError?.(error, errorInfo);
   }

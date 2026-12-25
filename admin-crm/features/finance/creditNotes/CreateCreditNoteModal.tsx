@@ -13,6 +13,7 @@ import { formatDate, formatMoneyAuto, formatMoneyCompact } from '../../../utils/
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { useNow } from '../../../utils/useNow';
 import { ResponsiveSelect, type SelectOption } from '../../../components/ResponsiveSelect';
+import { logger } from '../../../utils/logger';
 
 type PartyOption = {
   _id?: string;
@@ -86,7 +87,7 @@ function CreateCreditNoteBody({ visible, onClose }: CreateCreditNoteProps) {
         const res = partyType === 'Customer' ? await api.getCustomers() : await api.getVendors();
         if (requestId === partyRequestRef.current) setParties((res || []) as PartyOption[]);
       } catch (err) {
-        if (requestId === partyRequestRef.current) console.error(err);
+        if (requestId === partyRequestRef.current) logger.error(err);
       }
     };
     loadParties();
@@ -127,7 +128,7 @@ function CreateCreditNoteBody({ visible, onClose }: CreateCreditNoteProps) {
           setTotalAmount((matched[0].baseAmount || matched[0].amount || 0).toString());
         }
       } catch (err) {
-        if (requestId === invoiceRequestRef.current) console.error('Failed to load customer invoices:', err);
+        if (requestId === invoiceRequestRef.current) logger.error('Failed to load customer invoices:', err);
       } finally {
         if (requestId === invoiceRequestRef.current) setLoadingInvoices(false);
       }

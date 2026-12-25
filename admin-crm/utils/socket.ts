@@ -2,6 +2,7 @@ import { io, Socket } from 'socket.io-client';
 import { Platform } from 'react-native';
 import { getApiBaseUrl, api } from './api';
 import { authStorage } from './storage';
+import { logger } from './logger';
 
 export const getSocketUrl = (): string | null => {
   const baseUrl = getApiBaseUrl()?.trim();
@@ -44,7 +45,7 @@ export const getSocket = (): Socket | null => {
 
   const socketUrl = getSocketUrl();
   if (!socketUrl) {
-    console.warn('Socket.IO is disabled until a valid server URL is configured.');
+    logger.warn('Socket.IO is disabled until a valid server URL is configured.');
     return null;
   }
 

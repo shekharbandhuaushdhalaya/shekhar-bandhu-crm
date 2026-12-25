@@ -1,4 +1,5 @@
 import { authStorage } from '../utils/storage';
+import { logger } from '../utils/logger';
 
 // Storage key used to persist the last-known firm/company configuration
 // so it's available immediately on app boot, before the API call resolves.
@@ -121,7 +122,7 @@ export const updateActiveFirmDetails = (config: FirmDetailsInput): void => {
   });
 
   authStorage.setItem(FIRM_DETAILS_STORAGE_KEY, JSON.stringify(FIRM_DETAILS)).catch((err) => {
-    console.error('Failed to persist firm details to storage:', err);
+    logger.error('Failed to persist firm details to storage:', err);
   });
 };
 
@@ -139,6 +140,6 @@ export const loadFirmDetailsFromStorage = async (): Promise<void> => {
       Object.assign(FIRM_DETAILS, DEFAULT_FIRM_DETAILS, parsed);
     }
   } catch (err) {
-    console.error('Failed to load firm details from storage:', err);
+    logger.error('Failed to load firm details from storage:', err);
   }
 };

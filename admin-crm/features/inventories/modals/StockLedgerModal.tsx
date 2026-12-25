@@ -16,6 +16,7 @@ import { createStyles } from '../inventoryStyles';
 import { formatStock } from '../inventoryFormat';
 import { messageOf } from '../../../utils/errorMessage';
 import { WebDateInput } from '../../../components/WebDateInput';
+import { logger } from '../../../utils/logger';
 
 const LEDGER_PAGE_SIZE = 100;
 // The ledger endpoint answers with at most this many of the newest rows.
@@ -41,7 +42,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
         setLedger(history);
         setShowAllRows(false);
       } catch (err) {
-        console.error('Error fetching ledger:', err);
+        logger.error('Error fetching ledger:', err);
         if (!cancelled) showToast(messageOf(err, 'Unable to load stock ledger. Please retry.'), 'error');
       } finally {
         if (!cancelled) setLoading(false);

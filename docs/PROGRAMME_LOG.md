@@ -4177,3 +4177,55 @@ each, pointing at the index, gets the same authority with none of the breakage.
 | Licences | `node scripts/third-party-licences.cjs --check` | current, 26 + server runtime dependencies |
 | Scope | `node scripts/check-task-scope.js P1` | every changed file inside the P1 list |
 | Task ids | `npx jest __tests__/checkTaskScope.test.js` | P1 present in the catalogue |
+
+## P2 — the crashes nobody was told about
+
+**Branch `ws/p2-error-path`.** The client reported one kind of failure: a render error caught
+by the boundary. A throw inside a press handler, a rejected promise and a web script error all
+died in a console nobody was holding, and the 34 `console.error`/`console.warn` call sites in
+21 files had the same destination.
+
+### Four pieces
+
+| File | Why it exists |
+|---|---|
+| `utils/crashSignature.ts` | The identity of a crash: name, message, first frame and screen, with line and column dropped so a rebuild does not split a group |
+| `utils/globalErrorHandlers.ts` | `ErrorUtils.setGlobalHandler` on React Native, `error` and `unhandledrejection` on web, with a teardown and an injected environment so it is testable without faking a global |
+| `utils/logRedaction.ts` | Values that must never be printed: anything keyed like a credential, bearer tokens, JWTs, connection strings |
+| `utils/logger.ts` | The only file allowed to touch `console`; `error` also forwards to the reporter |
+
+### Why the reporter is injected instead of imported
+
+`utils/api/client.ts` and `utils/socket.ts` log, and the reporter imports the API transport.
+A static import from the logger to the reporter is a cycle, and the first attempt at a lazy
+`require` proved the point by failing silently inside a `catch`. The root layout calls
+`setCrashForwarder(reportCrash)` once, so the dependency points one way and the logger has no
+transport at all.
+
+### Grouping, end to end
+
+The client sends `signature`; the server takes it as the webhook `fingerprint` when present and
+falls back to its own when a report predates the field. The reporter also refuses a second
+report with the same signature in one session, so a crash inside a render loop cannot spend the
+five-report budget on its own bug and hide the one that comes after it.
+
+### Loose ends
+
+`useProfileWorkspace` kept an `eslint-disable-line` for a `useCallback` whose loader is only
+ever called from a refresh button: the memo was unnecessary, so the suppression and the
+`useCallback` both went. `Sidebar` kept a `@ts-expect-error` for react-native-web's mouse
+events; `utils/webHover.ts` now returns them only on web. There is no `TODO`, `FIXME`,
+`eslint-disable` or `@ts-expect-error` left in client source.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Client suites | `node scripts/test-frontend.cjs` in `admin-crm` | 624 tests, all pass (19 new) |
+| Client types | `npx tsc --noEmit` | clean |
+| ESLint | `npx eslint .` | clean, with `no-console` now an error outside `utils/logger.ts` |
+| UI conformance | `node scripts/ui-conformance.cjs` | 0 deviations |
+| Server suites | `npx jest` in `server` | 439 suites, 2,890 tests, all pass (2 new) |
+| Crash route | `npx jest __tests__/observabilityWiring.test.js` | 21 tests, including the signature fingerprint |
+| Doc links | `node scripts/check-doc-links.js` | every link resolves |
+| Scope | `node scripts/check-task-scope.js P2` | every changed file inside the P2 list |

@@ -15,6 +15,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { isTaxableInvoiceMode, money, rawMaterialRef, type ReportTab } from './reportHelpers';
 import { buildPrintDocument, openPrintDocument } from '../../utils/printTheme';
+import { logger } from '../../utils/logger';
 
 export function useReportsWorkspace() {
   const { showToast } = useToast();
@@ -331,7 +332,7 @@ export function useReportsWorkspace() {
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri);
       }
     } catch (e: unknown) {
-      console.error('Failed to export report:', e);
+      logger.error('Failed to export report:', e);
       showToast(`Report export failed: ${messageOf(e, 'Unable to generate or share the report. Please retry.')}`, 'error');
     }
   };
@@ -471,7 +472,7 @@ export function useReportsWorkspace() {
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri);
       }
     } catch (e: unknown) {
-      console.error('Failed to export report:', e);
+      logger.error('Failed to export report:', e);
       showToast(`Report export failed: ${messageOf(e, 'Unable to generate or share the report. Please retry.')}`, 'error');
     }
   };

@@ -21,6 +21,7 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { AppModal } from '../../components/AppModal';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useLatestRef } from '../../utils/useLatestRef';
+import { logger } from '../../utils/logger';
 
 export default function AuditLogsScreen() {
   const params = useLocalSearchParams<{ search?: string }>();
@@ -85,7 +86,7 @@ export default function AuditLogsScreen() {
       setTotalItems(data.total || 0);
     } catch (err) {
       if (requestId === requestSequence.current) {
-        console.error('Failed to fetch audit logs:', err);
+        logger.error('Failed to fetch audit logs:', err);
         setLoadError(err instanceof Error ? err.message : 'Failed to load audit records. Please retry.');
       }
     } finally {

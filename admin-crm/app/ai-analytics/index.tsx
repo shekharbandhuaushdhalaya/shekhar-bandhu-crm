@@ -13,6 +13,7 @@ import { usePermission } from '../../utils/permissions';
 import { rowKey } from '../../utils/listKey';
 import { messageOf } from '../../utils/errorMessage';
 import { Screen } from '../../components/Screen';
+import { logger } from '../../utils/logger';
 
 export default function AiAnalyticsPage() {
   const { showToast } = useToast();
@@ -48,7 +49,7 @@ export default function AiAnalyticsPage() {
         if (active && config?.geminiApiKey) setApiKey(config.geminiApiKey);
       } catch (err) {
         if (active) {
-          console.error('Failed to load system settings:', err);
+          logger.error('Failed to load system settings:', err);
           showToast(`AI settings unavailable: ${messageOf(err, 'Could not load the saved AI configuration. Please retry.')}`, 'error');
         }
       }

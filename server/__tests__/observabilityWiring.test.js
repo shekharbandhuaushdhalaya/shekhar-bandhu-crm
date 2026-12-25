@@ -174,6 +174,27 @@ describe('crash reports from a screen', () => {
     expect(received[0].componentStack).toContain('in DoctorList');
   });
 
+  test('the screen signature becomes the fingerprint, so the same crash groups across sessions', async () => {
+    const res = await request(app).post('/api/client-errors').send({
+      message: 'boom',
+      screen: '/doctors',
+      signature: 'TypeError | x is not a function | at DoctorList (bundle.js) | /doctors',
+    });
+
+    expect(res.status).toBe(204);
+    await settle(1);
+    expect(received[0].fingerprint).toBe('TypeError | x is not a function | at DoctorList (bundle.js) | /doctors');
+  });
+
+  test('a report without a signature falls back to the server fingerprint', async () => {
+    const res = await request(app).post('/api/client-errors').send({ message: 'boom', name: 'Error' });
+
+    expect(res.status).toBe(204);
+    await settle(1);
+    expect(received[0].fingerprint).toBeTruthy();
+    expect(received[0].fingerprint).not.toBe('');
+  });
+
   test('refuses a report with no message, and stores nothing', async () => {
     const res = await request(app).post('/api/client-errors').send({ name: 'Error' });
     expect(res.status).toBe(400);

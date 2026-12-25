@@ -36,6 +36,7 @@ router.post('/', clientErrorLimiter, validate(clientErrorSchema), (req, res) => 
     screen: body.screen,
     platform: body.platform,
     appVersion: body.appVersion,
+    signature: body.signature,
     requestId: req.requestId,
   }));
 
@@ -47,6 +48,7 @@ router.post('/', clientErrorLimiter, validate(clientErrorSchema), (req, res) => 
     componentStack: body.componentStack,
     platform: body.platform,
     appVersion: body.appVersion,
+    signature: body.signature,
   });
 
   res.status(204).end();

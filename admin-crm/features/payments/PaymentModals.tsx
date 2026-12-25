@@ -19,6 +19,7 @@ import { unwrapList } from '../../utils/api/core';
 import { messageOf } from '../../utils/errorMessage';
 import { useLatestRef } from '../../utils/useLatestRef';
 import { WebDateInput } from '../../components/WebDateInput';
+import { logger } from '../../utils/logger';
 
 /** The picker draws from customers, vendors and these fixed clearing accounts; it reads only
  *  these fields, so the three sources meet on this shape. */
@@ -122,7 +123,7 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
           if (found) setPartyName(found.company || found.name);
         }
       } catch (err) {
-        console.error(err);
+        logger.error(err);
       }
     };
     loadParties();

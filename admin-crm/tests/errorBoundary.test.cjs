@@ -102,7 +102,7 @@ test('logs sanitized diagnostics when an error is caught', () => {
     boundary.componentDidCatch(new Error('sensitive request detail'), {
       componentStack: '\n    in InvoiceScreen'
     });
-    assert.equal(logged[0], '[ErrorBoundary] Unhandled render error');
+    assert.equal(logged[0], '[ErrorBoundary] unhandled render error');
     assert.deepEqual(logged[1], {
       name: 'Error',
       componentStack: '\n    in InvoiceScreen'
