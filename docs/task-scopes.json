@@ -283,6 +283,17 @@
         "docs/**"
       ]
     },
+    "D9": {
+      "title": "List window audit and the payment party read",
+      "allowed": [
+        "admin-crm/scripts/list-window-audit.cjs",
+        "admin-crm/tests/listWindowAudit.test.cjs",
+        "admin-crm/features/payments/PaymentModals.tsx",
+        "server/__tests__/checkTaskScope.test.js",
+        "README.md",
+        "docs/**"
+      ]
+    },
     "F0": {
       "title": "Admin cannot open some pages (settings, access control, audit, pricing)",
       "allowed": [
