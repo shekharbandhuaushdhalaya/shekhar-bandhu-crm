@@ -4225,7 +4225,7 @@ events; `utils/webHover.ts` now returns them only on web. There is no `TODO`, `F
 | Client types | `npx tsc --noEmit` | clean |
 | ESLint | `npx eslint .` | clean, with `no-console` now an error outside `utils/logger.ts` |
 | UI conformance | `node scripts/ui-conformance.cjs` | 0 deviations |
-| Server suites | `npx jest` in `server` | see the merge note below |
+| Server suites | `npx jest` in `server` | 439 suites, 2,890 tests, all pass (2 new) |
 | Crash route | `npx jest __tests__/observabilityWiring.test.js` | 21 tests, including the signature fingerprint |
 | Doc links | `node scripts/check-doc-links.js` | every link resolves |
 | Scope | `node scripts/check-task-scope.js P2` | every changed file inside the P2 list |
