@@ -24,7 +24,9 @@ function buildEvent(err, req) {
     level: 'error',
     release: process.env.APP_VERSION || process.env.RENDER_GIT_COMMIT || 'unknown',
     environment: process.env.NODE_ENV || 'development',
-    fingerprint: fingerprintOf(err),
+    // The screen's own signature wins: it is the same string across sessions, so a crash
+    // groups even when its stack differs by a minified frame.
+    fingerprint: req?.signature ? String(req.signature).slice(0, 200) : fingerprintOf(err),
     name: err?.name || 'Error',
     message: err?.message || String(err),
     stack: String(err?.stack || '').split('\n').slice(1, 11).join('\n'),

@@ -12,6 +12,7 @@ import { APP_ROUTES } from '../constants/routes';
 import { api } from '../utils/api';
 import { useLatestRef } from '../utils/useLatestRef';
 import { SEARCH_SOURCE_PERMISSIONS, searchTarget, type SearchItem } from '../utils/globalSearch';
+import { logger } from '../utils/logger';
 
 function useDebounceValue<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
@@ -191,7 +192,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
         }
       } catch (err) {
         if (active && requestId === requestSequence.current) {
-          console.error('Global search error:', err);
+          logger.error('Global search error:', err);
           setSearchError('Search could not be completed. Please try again.');
           setSections([]);
         }

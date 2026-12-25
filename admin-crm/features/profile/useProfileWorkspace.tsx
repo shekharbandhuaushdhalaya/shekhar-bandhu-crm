@@ -22,6 +22,7 @@ import { useCompanyConfig } from './useCompanyConfig';
 import { useManufacturingUnits } from './useManufacturingUnits';
 import { useProfileAccount } from './useProfileAccount';
 import { messageOf } from '../../utils/errorMessage';
+import { logger } from '../../utils/logger';
 
 type SocialAccount = {
   id: string;
@@ -255,7 +256,7 @@ export function useProfileWorkspace({ prefill }: { prefill: ProfileWorkspacePref
     try {
       setSocialAccounts(mergeSocialAccounts(await api.getSocialAccounts()));
     } catch (err) {
-      console.error('Failed to fetch social integrations:', err);
+      logger.error('Failed to fetch social integrations:', err);
     }
   }, []);
 
@@ -298,13 +299,14 @@ export function useProfileWorkspace({ prefill }: { prefill: ProfileWorkspacePref
   };
 
 
-  const loadAll = useCallback(async () => {
+  // Called from the refresh button only, never from an effect, so identity does not matter
+  // and the loaders do not need to be memoised.
+  const loadAll = async () => {
     await Promise.all([
       loadFirmsList(), fetchSocialAccounts(),
       company.loadCompanyConfig(), units.loadManufacturingUnits(),
     ]);
-    // Loaders are plain closures recreated per render; listing them would refetch on every render.
-  }, [fetchSocialAccounts]); // eslint-disable-line react-hooks/exhaustive-deps
+  };
 
   const handleRefresh = async () => {
     setRefreshing(true);

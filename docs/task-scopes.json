@@ -552,6 +552,31 @@
         "Not in the programme brief. The repository had CODEOWNERS, dependabot and a pull-request template but no licence, contributing guide, security policy, issue templates, editorconfig, engines field or documentation index: the material a reviewer reads before trusting the tests."
       ]
     },
+    "P2": {
+      "title": "The crashes nobody was told about: signatures, global handlers, one logger",
+      "allowed": [
+        "README.md",
+        "admin-crm/app/**",
+        "admin-crm/components/**",
+        "admin-crm/constants/firm.ts",
+        "admin-crm/eslint.config.mjs",
+        "admin-crm/features/**",
+        "admin-crm/screens/**",
+        "admin-crm/tests/**",
+        "admin-crm/utils/**",
+        "docs/PROFESSIONALISATION.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js",
+        "server/__tests__/observabilityWiring.test.js",
+        "server/routes/security/clientErrors.js",
+        "server/utils/errorTracking.js",
+        "server/validation/schemas.js"
+      ],
+      "drafted": [
+        "Not in the programme brief. Only render errors reached the reporter: a throw in an event handler, a rejected promise or a web script error had nowhere to go, and the 34 console calls in 21 files had the same problem."
+      ]
+    },
     "T0": {
       "title": "Scope guard",
       "allowed": [

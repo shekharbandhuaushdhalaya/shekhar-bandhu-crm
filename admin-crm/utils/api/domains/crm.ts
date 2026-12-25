@@ -4,6 +4,7 @@ import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type { Activity, Contact, ContactSummary, Paginated, Task, DashboardStats, Customer, Vendor, Product, ProductQuery, Order, AiAnalyticsAnswer, SupplierScorecardResponse, SocialAccount, SocialPublishError, SocialPublishResult, DocumentAttachment, OrderUpdatePayload, ManuallyAssignableOrderStatus, VendorActivityTimeline } from '../types';
 import * as appEvents from '../../../utils/appEvents';
+import { logger } from '../../logger';
 
 
 // --- Contacts ---
@@ -525,7 +526,7 @@ export async function uploadFile(this: ApiClient, fileUri: string, filename = 'd
         img.onerror = () => resolve(fileUri);
       });
     } catch (e) {
-      console.warn('Failed to compress image client-side:', e);
+      logger.warn('Failed to compress image client-side:', e);
     }
   }
 

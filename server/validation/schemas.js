@@ -1272,6 +1272,9 @@ const clientErrorSchema = z.object({
   appVersion: z.string().trim().max(60).optional(),
   platform: z.enum(['ios', 'android', 'web', 'windows', 'macos', 'unknown']).optional(),
   userId: z.string().trim().max(64).optional(),
+  // The client computes this so the same failure groups across sessions; the server falls
+  // back to its own fingerprint when a report predates the field.
+  signature: z.string().trim().max(200).optional(),
 }).strict();
 
 module.exports = {

@@ -21,6 +21,7 @@ import { createStyles } from '../vendorStyles';
 import { buildPrintDocument, openPrintDocument } from '../../../../utils/printTheme';
 import { messageOf } from '../../../../utils/errorMessage';
 import { WebDateInput } from '../../../../components/WebDateInput';
+import { logger } from '../../../../utils/logger';
 
 /** One line of the vendor ledger: a bill or a payment, signed by direction. */
 type LedgerRow = {
@@ -160,7 +161,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
       setInitialBalance(periodInitialBalance);
       setClosingBalance(periodClosingBalance);
     } catch (err) {
-      console.error("Error loading vendor ledger:", err);
+      logger.error("Error loading vendor ledger:", err);
       setRows([]);
       showToast(messageOf(err, 'Failed to load vendor ledger. Please retry.'), 'error');
     } finally {

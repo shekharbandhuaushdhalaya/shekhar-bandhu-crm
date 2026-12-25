@@ -10,6 +10,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { createStyles } from './campaignStyles';
 import { messageOf } from '../../utils/errorMessage';
+import { logger } from '../../utils/logger';
 
 type CampaignForm = {
   name: string;
@@ -77,7 +78,7 @@ export function useCampaignsWorkspace() {
         if (requestId === socialAccountsRequestRef.current) setSocialAccounts(accounts);
       })
       .catch(err => {
-        if (requestId === socialAccountsRequestRef.current) console.error('Failed to load accounts:', err);
+        if (requestId === socialAccountsRequestRef.current) logger.error('Failed to load accounts:', err);
       });
     return () => { socialAccountsRequestRef.current += 1; };
   }, []);

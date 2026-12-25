@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { authStorage } from './storage';
 import { api, setApiBaseUrl } from './api';
 import { loadFirmDetailsFromStorage, updateActiveFirmDetails } from '../constants/firm';
+import { logger } from './logger';
 
 export type UserProfile = {
   id: string;
@@ -46,7 +47,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           try {
             setApiBaseUrl(storedApiUrl);
           } catch (apiUrlError) {
-            console.warn('Ignoring invalid saved server URL:', apiUrlError);
+            logger.warn('Ignoring invalid saved server URL:', apiUrlError);
             await authStorage.removeItem('vp_crm_api_url');
           }
         }
@@ -72,7 +73,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 await authStorage.setItem('vp_crm_user', storedUser);
               }
             } catch (meError) {
-              console.warn('Restored session without profile details:', meError);
+              logger.warn('Restored session without profile details:', meError);
             }
           }
         }
@@ -88,11 +89,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               if (config) updateActiveFirmDetails(config);
             })
             .catch((err) => {
-              console.error('Failed to refresh firm details on boot:', err);
+              logger.error('Failed to refresh firm details on boot:', err);
             });
         }
       } catch (err) {
-        console.error('Failed to load auth state:', err);
+        logger.error('Failed to load auth state:', err);
       } finally {
         setLoading(false);
       }
@@ -123,7 +124,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     
     api.getSystemSettings().then(config => {
       if (config) updateActiveFirmDetails(config);
-    }).catch(console.error);
+    }).catch(error => logger.error(error));
 
     return response.mfaEnrollmentRequired
       ? { user: response.user, mfaEnrollmentRequired: true }
@@ -143,7 +144,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     api.setToken(response.token);
     api.getSystemSettings().then(config => {
       if (config) updateActiveFirmDetails(config);
-    }).catch(console.error);
+    }).catch(error => logger.error(error));
     return response.user;
   };
 
@@ -157,7 +158,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(null);
       api.setToken(null);
     } catch (err) {
-      console.error('Failed to logout:', err);
+      logger.error('Failed to logout:', err);
     }
   };
 
@@ -179,7 +180,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Synchronize in API client as well
       api.setToken(token);
     } catch (err) {
-      console.error('Failed to update stored user:', err);
+      logger.error('Failed to update stored user:', err);
     }
   };
 

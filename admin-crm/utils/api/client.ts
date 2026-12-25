@@ -3,6 +3,7 @@ import { authStorage } from '../storage';
 import { API_BASE, ApiError } from './core';
 import * as appEvents from '../../utils/appEvents';
 import { LIST_PAGE_LIMIT, rowsFrom, type PagedPayload } from './rows';
+import { logger } from '../logger';
 
 const REQUEST_TIMEOUT_MS = 30000;
 
@@ -52,7 +53,7 @@ async function toApiError(res: Response): Promise<ApiError> {
   } catch {
     errMsg = res.statusText;
   }
-  if (errRequestId) console.error(`API error ${res.status} (${errCode || 'no code'}) requestId=${errRequestId}`);
+  if (errRequestId) logger.error(`API error ${res.status} (${errCode || 'no code'}) requestId=${errRequestId}`);
   return new ApiError(errMsg, { status: res.status, code: errCode, requestId: errRequestId, issues: errIssues });
 }
 

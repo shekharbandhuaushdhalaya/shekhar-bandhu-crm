@@ -3,6 +3,7 @@ import { StyleSheet, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LightColors, DarkColors } from '../constants/theme';
 import { createCommonStyles, CommonStyles } from '../constants/commonStyles';
+import { logger } from './logger';
 
 type ThemeMode = 'dark' | 'light';
 
@@ -34,13 +35,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           setChosenMode(storedTheme);
         }
       } catch (err) {
-        console.error('Failed to load theme preference:', err);
+        logger.error('Failed to load theme preference:', err);
       }
     }
     loadTheme();
     AsyncStorage.getItem('vp_crm_density')
       .then(stored => { if (stored === 'compact' || stored === 'comfortable') setDensity(stored); })
-      .catch(err => console.error('Failed to load density preference:', err));
+      .catch(err => logger.error('Failed to load density preference:', err));
   }, []);
 
   const themeMode: ThemeMode = chosenMode ?? (systemScheme === 'dark' ? 'dark' : 'light');
@@ -51,7 +52,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setChosenMode(newTheme);
       await AsyncStorage.setItem('vp_crm_theme', newTheme);
     } catch (err) {
-      console.error('Failed to save theme preference:', err);
+      logger.error('Failed to save theme preference:', err);
     }
   };
 
@@ -61,7 +62,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     try {
       await AsyncStorage.setItem('vp_crm_density', next);
     } catch (err) {
-      console.error('Failed to save density preference:', err);
+      logger.error('Failed to save density preference:', err);
     }
   };
 

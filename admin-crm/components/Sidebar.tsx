@@ -11,6 +11,7 @@ import { APP_NAV_GROUPS, APP_ROUTES } from '../constants/routes';
 import { isRouteAllowedForProfile } from '../utils/workspaceProfile';
 import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { parseManufacturingTab } from '../constants/manufacturingTabs';
+import { hoverHandlers } from '../utils/webHover';
 
 export const SIDEBAR_WIDTH = 264;
 
@@ -87,9 +88,7 @@ function NavRow({
       accessibilityRole="button"
       accessibilityLabel={item.label}
       accessibilityState={{ selected: isActive }}
-      // @ts-expect-error react-native-web accepts mouse events the Pressable type omits
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      {...hoverHandlers(setHovered)}
     >
       {isActive ? <View style={styles.activeRail} /> : null}
       <Ionicons

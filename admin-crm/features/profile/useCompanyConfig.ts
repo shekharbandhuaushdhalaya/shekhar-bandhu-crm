@@ -4,6 +4,7 @@ import { authStorage } from '../../utils/storage';
 import { isCompleteIfsc, lookupIfsc } from '../../utils/lookup';
 import { updateActiveFirmDetails } from '../../constants/firm';
 import type { ShowToast } from '../../utils/ToastContext';
+import { logger } from '../../utils/logger';
 
 export type CompanyConfig = Partial<{
   firmName: string; firmAddress: string; firmEmail: string; firmPhone: string; firmGstin: string;
@@ -102,7 +103,7 @@ export function useCompanyConfig({ showToast, initial }: Params) {
 
       updateActiveFirmDetails(config as Parameters<typeof updateActiveFirmDetails>[0]);
     } catch (error) {
-      console.error('Failed to load company configuration:', error);
+      logger.error('Failed to load company configuration:', error);
     }
   };
 
