@@ -311,6 +311,21 @@
         "Not in the programme brief. The D9 list audit found the ledger read a first page of payments and derived an opening balance from it."
       ]
     },
+    "E2": {
+      "title": "Decide what happens to the 275 routes the app never calls",
+      "allowed": [
+        "admin-crm/scripts/list-unused-api-functions.js",
+        "admin-crm/tests/**",
+        "docs/ROUTE_DECISIONS.md",
+        "docs/UNUSED_API_FUNCTIONS.md",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js",
+        "README.md"
+      ],
+      "drafted": [
+        "Not in the programme brief. The D8 coverage count left 275 unreached routes and no decision about any of them."
+      ]
+    },
     "F0": {
       "title": "Admin cannot open some pages (settings, access control, audit, pricing)",
       "allowed": [
