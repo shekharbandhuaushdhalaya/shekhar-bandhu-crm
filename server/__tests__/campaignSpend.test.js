@@ -15,6 +15,9 @@ let replSet;
 const firmId = new mongoose.Types.ObjectId();
 const asFirm = (fn) => runWithTenant({ firmId }, fn);
 const actor = { id: new mongoose.Types.ObjectId().toString(), name: 'Marketing Lead' };
+// These cases describe the posting path, so they name the flag the accountant would turn on.
+const POSTING_ON = { LEDGER_CAMPAIGN_SPEND_POSTING_ENABLED: 'true' };
+const POSTING_OFF = { LEDGER_CAMPAIGN_SPEND_POSTING_ENABLED: 'false' };
 
 beforeAll(async () => {
   replSet = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: 'wiredTiger' } });
@@ -39,7 +42,7 @@ describe('campaign spend', () => {
     const c = await asFirm(() => campaign());
 
     const spend = await asFirm(() => campaignSpendService.recordSpend({
-      campaignId: c._id, amount: 12500.5, vendorName: 'Meta Ads', actor,
+      campaignId: c._id, amount: 12500.5, vendorName: 'Meta Ads', actor, env: POSTING_ON,
     }));
 
     expect(spend.journalEntryId).toBeTruthy();
@@ -57,8 +60,8 @@ describe('campaign spend', () => {
 
   test('several lines add up, and a reversal takes one back out and reverses its journal', async () => {
     const c = await asFirm(() => campaign());
-    const first = await asFirm(() => campaignSpendService.recordSpend({ campaignId: c._id, amount: 10000, actor }));
-    await asFirm(() => campaignSpendService.recordSpend({ campaignId: c._id, amount: 4000, actor }));
+    const first = await asFirm(() => campaignSpendService.recordSpend({ campaignId: c._id, amount: 10000, actor, env: POSTING_ON }));
+    await asFirm(() => campaignSpendService.recordSpend({ campaignId: c._id, amount: 4000, actor, env: POSTING_ON }));
 
     expect((await asFirm(() => Campaign.findById(c._id).lean())).spent).toBe(14000);
 
@@ -77,7 +80,7 @@ describe('campaign spend', () => {
 
   test('a reversal needs a substantive reason and cannot run twice', async () => {
     const c = await asFirm(() => campaign());
-    const spend = await asFirm(() => campaignSpendService.recordSpend({ campaignId: c._id, amount: 5000, actor }));
+    const spend = await asFirm(() => campaignSpendService.recordSpend({ campaignId: c._id, amount: 5000, actor, env: POSTING_ON }));
 
     await expect(asFirm(() => campaignSpendService.reverseSpend({
       campaignId: c._id, spendId: spend._id, reason: 'wrong', actor,
@@ -102,5 +105,66 @@ describe('campaign spend', () => {
     await expect(asFirm(() => campaignSpendService.recordSpend({
       campaignId: new mongoose.Types.ObjectId(), amount: 100, actor,
     }))).rejects.toMatchObject({ code: 'CAMPAIGN_NOT_FOUND' });
+  });
+});
+
+describe('posting follows the flag', () => {
+  test('with the flag off the line is recorded and counted, and no journal is written', async () => {
+    const c = await asFirm(() => campaign());
+
+    const spend = await asFirm(() => campaignSpendService.recordSpend({
+      campaignId: c._id, amount: 3000, vendorName: 'Print shop', reference: 'INV-9',
+      paymentMode: 'cash', actor, env: POSTING_OFF,
+    }));
+
+    expect(spend.journalEntryId).toBeNull();
+    expect(spend.posted).toBe(false);
+    expect(await asFirm(() => JournalEntry.countDocuments({}))).toBe(0);
+    expect((await asFirm(() => Campaign.findById(c._id).lean())).spent).toBe(3000);
+
+    const { lines, totalSpent } = await asFirm(() => campaignSpendService.listSpend({ campaignId: c._id }));
+    expect(lines[0].posted).toBe(false);
+    expect(lines[0].vendorName).toBe('Print shop');
+    expect(lines[0].reference).toBe('INV-9');
+    expect(lines[0].paymentMode).toBe('cash');
+    expect(totalSpent).toBe(3000);
+  });
+
+  test('with the flag on the line posts, exactly as before', async () => {
+    const c = await asFirm(() => campaign());
+    const spend = await asFirm(() => campaignSpendService.recordSpend({
+      campaignId: c._id, amount: 2000, actor, env: POSTING_ON,
+    }));
+
+    expect(spend.posted).toBe(true);
+    expect(spend.journalEntryId).toBeTruthy();
+    expect(await asFirm(() => JournalEntry.countDocuments({}))).toBe(1);
+    const { lines } = await asFirm(() => campaignSpendService.listSpend({ campaignId: c._id }));
+    expect(lines[0].posted).toBe(true);
+  });
+
+  test('an unposted line reverses without a journal, and drops out of the total', async () => {
+    const c = await asFirm(() => campaign());
+    const spend = await asFirm(() => campaignSpendService.recordSpend({
+      campaignId: c._id, amount: 1500, actor, env: POSTING_OFF,
+    }));
+
+    await asFirm(() => campaignSpendService.reverseSpend({
+      campaignId: c._id, spendId: spend._id, reason: 'paid from the wrong campaign budget', actor,
+    }));
+
+    expect(await asFirm(() => JournalEntry.countDocuments({}))).toBe(0);
+    expect((await asFirm(() => Campaign.findById(c._id).lean())).spent).toBe(0);
+  });
+
+  test('both modes keep every line, so the count does not depend on the flag', async () => {
+    const c = await asFirm(() => campaign());
+    await asFirm(() => campaignSpendService.recordSpend({ campaignId: c._id, amount: 1000, actor, env: POSTING_OFF }));
+    await asFirm(() => campaignSpendService.recordSpend({ campaignId: c._id, amount: 2000, actor, env: POSTING_ON }));
+
+    const { lines, totalSpent } = await asFirm(() => campaignSpendService.listSpend({ campaignId: c._id }));
+    expect(lines).toHaveLength(2);
+    expect(lines.map((line) => line.posted).sort()).toEqual([false, true]);
+    expect(totalSpent).toBe(3000);
   });
 });

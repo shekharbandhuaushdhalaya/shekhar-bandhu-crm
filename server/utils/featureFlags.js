@@ -51,12 +51,24 @@ function mrIncentivePostingEnabled(env = process.env) {
   return readFlag(env, 'LEDGER_MR_INCENTIVE_ENABLED');
 }
 
+/**
+ * Campaign spend postings: a marketing payment posts Dr 5380 Marketing and advertising
+ * against bank or cash as it is recorded. Off means the line is still stored, still counts
+ * against the campaign budget, and still can be reversed; no journal is written, and the
+ * screen says so. Off until the accountant accepts that a campaign payment is a posting
+ * event on the day it is paid.
+ */
+function campaignSpendPostingEnabled(env = process.env) {
+  return readFlag(env, 'LEDGER_CAMPAIGN_SPEND_POSTING_ENABLED');
+}
+
 const LEDGER_FLAGS = {
   cogs: 'LEDGER_COGS_ENABLED',
   production: 'LEDGER_PRODUCTION_POSTING_ENABLED',
   stocktake: 'LEDGER_STOCKTAKE_POSTING_ENABLED',
   grnAccrual: 'LEDGER_GRN_ACCRUAL_ENABLED',
   mrIncentive: 'LEDGER_MR_INCENTIVE_ENABLED',
+  campaignSpend: 'LEDGER_CAMPAIGN_SPEND_POSTING_ENABLED',
 };
 
 /**
@@ -211,6 +223,7 @@ module.exports = {
   dltTemplateMode,
   clientErrorReportingEnabled,
   cogsEnabled,
+  campaignSpendPostingEnabled,
   stocktakePostingEnabled,
   grnAccrualEnabled,
   paymentRunsEnabled,

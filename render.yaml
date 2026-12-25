@@ -100,6 +100,8 @@ services:
       - key: LEDGER_GRN_ACCRUAL_ENABLED
       - key: LEDGER_MR_INCENTIVE_ENABLED
         value: "false"
+      - key: LEDGER_CAMPAIGN_SPEND_POSTING_ENABLED
+        value: "false"
       # Error tracking stays off until both values are set: reportError returns
       # early on an empty webhook, so an unconfigured environment just logs.
       - key: ERROR_TRACKING_WEBHOOK
@@ -239,6 +241,8 @@ services:
       - key: LEDGER_STOCKTAKE_POSTING_ENABLED
       - key: LEDGER_GRN_ACCRUAL_ENABLED
       - key: LEDGER_MR_INCENTIVE_ENABLED
+        value: "false"
+      - key: LEDGER_CAMPAIGN_SPEND_POSTING_ENABLED
         value: "false"
       - key: ERROR_TRACKING_WEBHOOK
         sync: false
