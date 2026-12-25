@@ -11,6 +11,7 @@ import { MrpResponse, MrpSuggestion } from '../../../utils/api/types';
 import { createMrpPlanStyles } from './mrpPlanStyles';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { TableHeader } from '../../../components/TableHeader';
+import { DetailRow } from '../../../components/DetailTable';
 
 interface MRPPlanTabProps {
   mrpData: MrpResponse | null;
@@ -96,8 +97,7 @@ export default function MRPPlanTab({
             <View style={styles.tableMinWidth}>
               {/* Table Header */}
               <TableHeader
-                style={styles.tableHeader}
-                textStyle={styles.th}
+                banded
                 columns={[
                   { key: 'material', title: 'Raw material', flex: 2.5, columnStyle: { paddingLeft: 0 } },
                   { key: 'need', title: 'Prod need', flex: 1.3, align: 'right' },
@@ -116,7 +116,7 @@ export default function MRPPlanTab({
 
                 return (
                   <View key={item.rawMaterialId} style={styles.divider}>
-                    <View style={[styles.tableRow, idx % 2 === 1 && { backgroundColor: colors.bg.primary }]}>
+                    <DetailRow banded striped={idx % 2 === 1}>
                       {/* Raw Material Name & Details */}
                       <View style={styles.colWide}>
                         <Text style={styles.bodyStrong}>{item.rawMaterialName}</Text>
@@ -178,7 +178,7 @@ export default function MRPPlanTab({
                           <WorkspaceButton label="Plan production" onPress={() => onCreateProductionPlans(productIds)} variant="secondary" disabled={creatingPlan} />
                         )}
                       </View>
-                    </View>
+                    </DetailRow>
 
                     {/* Expandable Accordion: Driven-By Products */}
                     {isExpanded && item.drivenByProducts.length > 0 && (

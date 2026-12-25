@@ -662,6 +662,25 @@
         "docs/PROGRAMME_LOG.md",
         "docs/pilots/**"
       ]
+    },
+    "W70": {
+      "title": "UI plan: one banded report table, one zebra, no local cell chrome",
+      "allowed": [
+        "admin-crm/components/DetailTable.tsx",
+        "admin-crm/components/TableHeader.tsx",
+        "admin-crm/features/reports/RawMaterialsReportTab.tsx",
+        "admin-crm/features/reports/reportStyles.ts",
+        "admin-crm/features/manufacturing/components/MRPPlanTab.tsx",
+        "admin-crm/features/manufacturing/components/mrpPlanStyles.ts",
+        "admin-crm/screens/integrated/RouteScreen_salescrm.tsx",
+        "admin-crm/tests/uiConformance.test.cjs",
+        "docs/CODE_ALIGNMENT_AND_UI_REVIEW.md",
+        "admin-crm/components/Money.tsx",
+        "admin-crm/components/WorkspacePrimitives.tsx",
+        "admin-crm/app/accounts/index.tsx",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js"
+      ]
     }
   }
 }

@@ -12,6 +12,8 @@ import { StatusPill } from '../../components/WorkspacePrimitives';
 import { isIntegerQty } from '../reports/isIntegerQty';
 import { useNow } from '../../utils/useNow';
 import { FilterChipGroup } from '../../components/FilterChip';
+import { DetailRow } from '../../components/DetailTable';
+import { TableHeader, type TableHeaderColumn } from '../../components/TableHeader';
 
 const RM_VIEW_MODES: { id: 'summary' | 'batches'; label: string; icon: 'list-outline' | 'layers-outline' }[] = [
   { id: 'summary', label: 'Stock summary', icon: 'list-outline' },
@@ -194,14 +196,7 @@ export default function RawMaterialsReportTab({
                 {/* -------- Stock Summary View -------- */}
                 {rmViewMode === 'summary' && (
                   <View>
-                    {/* Table header */}
-                    <View style={styles.rmTableHeader}>
-                      <Text style={[styles.rmTh, { flex: 2.5 }]}>Material</Text>
-                      <Text style={[styles.rmTh, { flex: 1, textAlign: 'right' }]}>STOCK</Text>
-                      <Text style={[styles.rmTh, { flex: 1, textAlign: 'right' }]}>MIN</Text>
-                      <Text style={[styles.rmTh, { flex: 1.3, textAlign: 'right' }]}>VALUE (₹)</Text>
-                      <Text style={[styles.rmTh, { width: 56, textAlign: 'center' }]}>Status</Text>
-                    </View>
+                    <TableHeader banded columns={SUMMARY_COLUMNS} />
 
                     {filteredMaterials.length === 0 ? (
                       <View style={styles.centerPaddingLoose}>
@@ -220,29 +215,26 @@ export default function RawMaterialsReportTab({
                         const batchCount = matEntries.length;
 
                         return (
-                          <View
+                          <DetailRow
                             key={rm._id}
-                            style={[
-                              styles.rmSummaryRow,
-                              i % 2 === 1 && { backgroundColor: colors.bg.secondary },
-                              isLow && { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), backgroundColor: colors.bg.secondary },
-                              i < filteredMaterials.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }
-                            ]}
+                            banded
+                            striped={i % 2 === 1}
+                            style={isLow ? styles.rmLowRow : undefined}
                           >
                             <View style={styles.flex25}>
                               <Text style={styles.rmMaterialName} numberOfLines={1}>{rm.name}</Text>
                               <Text style={styles.rmSkuLabel}>{rm.sku} · {batchCount} batch{batchCount !== 1 ? 'es' : ''}</Text>
                             </View>
-                            <Text style={[styles.rmTd, { flex: 1, textAlign: 'right', color: isLow ? colors.danger : colors.text.primary, ...Semibold }]}>
+                            <Text style={[styles.reportCellSecondary, { flex: 1, textAlign: 'right', color: isLow ? colors.danger : colors.text.primary, ...Semibold }]}>
                               {isIntegerQty(rm.unit, rm.category) ? formatNumber(stock, { maxDecimals: 0 }) : formatNumber(stock, { minDecimals: 2, maxDecimals: 2 })} {rm.unit}
                             </Text>
-                            <Text style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}>
+                            <Text style={[styles.reportCellSecondary, { flex: 1, textAlign: 'right' }]}>
                               {rm.minReorder} {rm.unit}
                             </Text>
                             <Money
                               value={value}
                               decimals={{ min: 0, max: 0 }}
-                              style={[styles.rmTd, { flex: 1.3, textAlign: 'right', color: colors.success, ...Semibold }]}
+                              style={[styles.reportCellSecondary, { flex: 1.3, textAlign: 'right', color: colors.success, ...Semibold }]}
                             />
                             <View style={styles.width56Center}>
                               {isLow ? (
@@ -251,24 +243,24 @@ export default function RawMaterialsReportTab({
                                 <Ionicons name="checkmark-circle" size={18} color={colors.success} />
                               )}
                             </View>
-                          </View>
+                          </DetailRow>
                         );
                       })
                     )}
 
                     {/* Total row */}
                     {filteredMaterials.length > 0 && (
-                      <View style={[styles.rmSummaryRow, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), borderTopWidth: 2, borderTopColor: colors.primary }]}>
+                      <DetailRow banded style={styles.rmTotalRow}>
                         <Text style={styles.reportCellEmphasis}>TOTAL</Text>
                         <Text style={styles.flexFill} />
                         <Text style={styles.flexFill} />
                         <Money
                           value={totalStockValue}
                           decimals={{ min: 0, max: 0 }}
-                          style={[styles.rmTd, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, ...Semibold }]}
+                          style={[styles.reportCellSecondary, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, ...Semibold }]}
                         />
                         <View style={styles.width56} />
-                      </View>
+                      </DetailRow>
                     )}
                   </View>
                 )}
@@ -285,14 +277,7 @@ export default function RawMaterialsReportTab({
 
                   return (
                     <View>
-                      {/* Table header */}
-                      <View style={styles.rmTableHeader}>
-                        <Text style={[styles.rmTh, { flex: 2 }]}>Material / batch</Text>
-                        <Text style={[styles.rmTh, { flex: 1, textAlign: 'right' }]}>QTY</Text>
-                        <Text style={[styles.rmTh, { flex: 1, textAlign: 'right' }]}>RATE</Text>
-                        <Text style={[styles.rmTh, { flex: 1.2, textAlign: 'right' }]}>VALUE</Text>
-                        <Text style={[styles.rmTh, { flex: 1 }]}>Expiry</Text>
-                      </View>
+                      <TableHeader banded columns={BATCH_COLUMNS} />
 
                       {activeBatches.length === 0 ? (
                         <View style={styles.centerPaddingLoose}>
@@ -310,14 +295,11 @@ export default function RawMaterialsReportTab({
                           const batchValue = entry.qty * (entry.purchaseRate || 0);
 
                           return (
-                            <View
+                            <DetailRow
                               key={entry._id}
-                              style={[
-                                styles.rmBatchRow,
-                                i % 2 === 1 && { backgroundColor: colors.bg.secondary },
-                                isNearExpiry && { backgroundColor: isCritical ? withAlpha(colors.danger, 0.031) : withAlpha(colors.warning, 0.031) },
-                                i < activeBatches.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }
-                              ]}
+                              banded
+                              striped={i % 2 === 1}
+                              style={isNearExpiry ? (isCritical ? styles.rmCriticalRow : styles.rmNearExpiryRow) : undefined}
                             >
                               <View style={styles.flex2}>
                                 <Text style={styles.rmMaterialName} numberOfLines={1}>{rmName}</Text>
@@ -328,22 +310,22 @@ export default function RawMaterialsReportTab({
                                   ) : null}
                                 </View>
                               </View>
-                              <Text style={[styles.rmTd, { flex: 1, textAlign: 'right', ...Semibold, color: colors.text.primary }]}>
+                              <Text style={[styles.reportCellSecondary, { flex: 1, textAlign: 'right', ...Semibold, color: colors.text.primary }]}>
                                 {entry.rawMaterialId && typeof entry.rawMaterialId === 'object' && isIntegerQty(entry.rawMaterialId.unit, entry.rawMaterialId.category) ? formatNumber(entry.qty, { maxDecimals: 0 }) : formatNumber(entry.qty, { minDecimals: 2, maxDecimals: 2 })} {rmUnit}
                               </Text>
                               <Money
                                 value={entry.purchaseRate || 0}
-                                style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}
+                                style={[styles.reportCellSecondary, { flex: 1, textAlign: 'right' }]}
                               />
                               <Money
                                 value={batchValue}
                                 decimals={{ min: 0, max: 0 }}
-                                style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]}
+                                style={[styles.reportCellSecondary, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]}
                               />
                               <View style={styles.flexFill}>
                                 {expDate ? (
                                   <>
-                                    <Text style={[styles.rmTd, { color: isCritical ? colors.danger : isNearExpiry ? colors.warning : colors.text.muted, ...(isNearExpiry ? Bold : Regular) }]}>
+                                    <Text style={[styles.reportCellSecondary, { color: isCritical ? colors.danger : isNearExpiry ? colors.warning : colors.text.muted, ...(isNearExpiry ? Bold : Regular) }]}>
                                       {formatDate(expDate, 'dayShortYear')}
                                     </Text>
                                     {daysLeft !== null && isNearExpiry && (
@@ -353,10 +335,10 @@ export default function RawMaterialsReportTab({
                                     )}
                                   </>
                                 ) : (
-                                  <Text style={[styles.rmTd, { color: colors.text.muted }]}>—</Text>
+                                  <Text style={[styles.reportCellSecondary, { color: colors.text.muted }]}>—</Text>
                                 )}
                               </View>
-                            </View>
+                            </DetailRow>
                           );
                         })
                       )}
@@ -367,3 +349,21 @@ export default function RawMaterialsReportTab({
             </View>
           );
 }
+
+// Declared once: the header is the same on every render, and its last column is a figure,
+// so the columns sit next to the rows that render them rather than inside the JSX.
+const SUMMARY_COLUMNS: TableHeaderColumn[] = [
+  { key: 'material', title: 'Material', flex: 2.5 },
+  { key: 'stock', title: 'Stock', flex: 1, align: 'right' },
+  { key: 'min', title: 'Min', flex: 1, align: 'right' },
+  { key: 'value', title: 'Value (₹)', flex: 1.3, align: 'right' },
+  { key: 'status', title: 'Status', width: 56, align: 'center' },
+];
+
+const BATCH_COLUMNS: TableHeaderColumn[] = [
+  { key: 'material', title: 'Material / batch', flex: 2 },
+  { key: 'qty', title: 'Qty', flex: 1, align: 'right' },
+  { key: 'rate', title: 'Rate', flex: 1, align: 'right' },
+  { key: 'value', title: 'Value', flex: 1.2, align: 'right' },
+  { key: 'expiry', title: 'Expiry', flex: 1 },
+];

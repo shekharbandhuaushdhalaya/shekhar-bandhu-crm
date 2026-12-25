@@ -3,6 +3,7 @@ import { StyleProp, TextProps, TextStyle } from 'react-native';
 import { AppText } from './AppText';
 import { useTheme } from '../utils/themeContext';
 import { formatMoney, formatMoneyAuto, formatMoneyCompact } from '../utils/format';
+import { NumericText } from '../constants/theme';
 
 export type MoneyProps = Omit<TextProps, 'style' | 'children'> & {
   value: number | null | undefined;
@@ -41,5 +42,5 @@ export function Money({ value, compact = false, abbreviate = false, decimals, si
 }
 
 const styles = {
-  figure: { fontVariant: ['tabular-nums' as const] },
+  figure: NumericText,
 } satisfies Record<string, TextStyle>;

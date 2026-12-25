@@ -4,7 +4,7 @@ import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { DimensionValue, StyleProp, StyleSheet, TextStyle, View, ViewStyle } from 'react-native';
 import { useStyles, useTheme } from '../utils/themeContext';
-import { LightColors, Spacing, Typography } from '../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 
 export interface TableHeaderColumn {
   key: string;
@@ -36,17 +36,20 @@ export function TableHeader({
   style,
   textStyle,
   cellStyle,
+  banded = false,
 }: {
   columns: TableHeaderColumn[];
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   /** The table's own cell inset, so a header lines up with the rows beneath it. */
   cellStyle?: StyleProp<ViewStyle>;
+  /** Rounded band with no rule, for the report tables that sit inside a card. */
+  banded?: boolean;
 }) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
   return (
-    <View style={[styles.row, style]}>
+    <View style={[styles.row, banded && styles.bandedRow, style]}>
       {columns.map((column) => {
         const align = alignment[column.align || 'left'];
         return (
@@ -96,6 +99,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     backgroundColor: colors.bg.primary,
     borderBottomColor: colors.border,
+  },
+  bandedRow: {
+    backgroundColor: colors.bg.secondary,
+    borderRadius: Radius.sm,
+    borderBottomWidth: 0,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: Spacing.md,
+    marginBottom: Spacing.xs,
   },
   cell: { paddingHorizontal: Spacing.sm, justifyContent: 'center' },
   // Column titles are labels, not data: uppercase at caption size, muted, with enough

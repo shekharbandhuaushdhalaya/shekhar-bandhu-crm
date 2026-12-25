@@ -2502,6 +2502,20 @@ decision, not a load-test fix.
 - **A seed that writes orders and stock rows**, so `order-list` and `stock-list` measure a
   populated collection rather than the empty one.
 
+### The list, now with teeth
+
+Each line of the plan's "modern and minimal" list names its check, and two counts that the
+earlier text implied were finished are stated instead:
+
+- `fontVariant: ['tabular-nums']` was written in four places (`Money`, the two KPI values in
+  `WorkspacePrimitives`, the accounts row); all four spread `NumericText`, and a test fails on
+  any other one.
+- The zebra is painted by `DetailRow.striped`; a scan fails on a hand-written `% 2` row tint.
+- 406 style bodies still carry two or more names (1,973 entries) and 389 styles still put a
+  third weight on a text role. Both are ratcheted in `tests/uiConformance.test.cjs`: the
+  counts may fall, never rise. Naming them is a token-layer change; converting the weights is
+  a design decision across 114 files.
+
 ### Verified
 
 | Check | Command | Result |
@@ -3987,3 +4001,46 @@ and lists it. Reversal is a finance action and will be placed with the finance s
 | OpenAPI | `npx jest __tests__/openapiSpec.test.js` | spec regenerated, three new operations described and tagged |
 | Coverage claims | `node scripts/check-coverage-claims.js` | 20 existence and 9 absence claims hold |
 | Scope | `node scripts/check-task-scope.js F8` | all changed files inside the F8 list |
+
+## W70 — the last three tables, and three props that end the argument
+
+The UI plan ended with five moves and a delete list. Four of the five were already shipped by
+the passes between; what was left was the tables that built the same rows under their own
+names, which the conformance rule could not see because it only knew the four shared keys.
+
+### What changed
+
+- `DetailRow` takes `striped` and `banded`; `TableHeader` takes `banded`. The zebra, the
+  rounded band and the padded body row are now one decision each.
+- Three read-only tables moved onto them and deleted ten local keys: the raw-material stock
+  summary and batch register (`reportStyles.rmTableHeader/rmTh/rmSummaryRow/rmBatchRow`), the
+  sales-CRM commission report and the MRP plan (`tableHeader`, `th`, `tableRow` each).
+- Two of the three zebras painted `colors.bg.secondary`, which is `#FFFFFF` in the light
+  palette, the same as the card beneath it: the stripes were invisible. One tint, `bg.primary`.
+- The batch register's expiry wash (`withAlpha(colors.danger, 0.03)` per row) became a border,
+  matching the low-stock row beside it. `tinted-surface` stays at zero.
+
+### What this is not
+
+A shared invoice line editor. The sale and purchase rows share their arithmetic and their
+totals and differ in every field: stock search and MRP against batch number and expiry. A
+component with a prop per difference is the duplication wearing a hat.
+
+### Why the rule did not catch it, and what does now
+
+`admin-crm/scripts/ui-conformance.cjs` and `docs/UI_STANDARDS.md` are on the forbidden list, so
+the hole is closed in `admin-crm/tests/uiConformance.test.cjs`: a style named `*Th` or `*Td`
+fails unless the opening tag is a shared primitive, and a whole-tree scan asserts the tree is
+clean. The gate can only get stronger; a task cannot edit it to pass itself.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Client suites | `node scripts/test-frontend.cjs` in `admin-crm` | 603 tests, all pass |
+| Server suites | `npx jest` in `server` | 439 suites, 2,887 tests, all pass |
+| Client types | `npx tsc --noEmit` | clean |
+| UI standard | `node scripts/ui-conformance.cjs` | every rule 0 |
+| Adoption tests | `node --test tests/uiConformance.test.cjs` | 38 pass, 7 new |
+| Client lint | `npx eslint .` | clean |
+| Scope | `node scripts/check-task-scope.js W70` | all changed files inside the W70 list |

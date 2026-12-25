@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { AppText as Text } from './AppText';
-import { Spacing, Typography, LightColors, Semibold } from '../constants/theme';
+import { Radius, Spacing, Typography, LightColors, Semibold } from '../constants/theme';
 
 /**
  * The chrome of a dense, non-paged table: a header row, body rows and the cells
@@ -23,13 +23,27 @@ export interface DetailRowProps {
   header?: boolean;
   /** Drops the bottom border, for the final row of a table. */
   last?: boolean;
+  /** Alternating row tint. Screens pass `index % 2 === 1`; the colour is decided here. */
+  striped?: boolean;
+  /**
+   * The banded rhythm a printed report uses: rounded, padded, no vertical rules,
+   * sitting inside a card rather than filling it edge to edge.
+   */
+  banded?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
-export const DetailRow: React.FC<DetailRowProps> = ({ children, header, last, style }) => {
+export const DetailRow: React.FC<DetailRowProps> = ({ children, header, last, striped, banded, style }) => {
   const styles = useDetailTableStyles();
   return (
-    <View style={[styles.row, header && styles.headerRow, last && styles.lastRow, style]}>
+    <View style={[
+      styles.row,
+      banded && styles.bandedRow,
+      striped && !header && styles.stripedRow,
+      header && styles.headerRow,
+      last && styles.lastRow,
+      style,
+    ]}>
       {children}
     </View>
   );
@@ -111,6 +125,15 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   headerRow: {
     backgroundColor: colors.bg.secondary,
+  },
+  stripedRow: {
+    backgroundColor: colors.bg.primary,
+  },
+  bandedRow: {
+    borderBottomWidth: 0,
+    borderRadius: Radius.sm,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: Spacing.md,
   },
   lastRow: {
     borderBottomWidth: 0,

@@ -330,3 +330,133 @@ test('the dialog and the tab bar honour reduced motion', () => {
     assert.equal(RULES['motion-without-reduced-motion'].count(read(file)), 0, `${file} animates without reading reduced motion`);
   }
 });
+
+// The conformance script is on the forbidden list, so the next hole in `hand-table-chrome`
+// is closed here instead: a cell style named `*Th` / `*Td` is a table built by hand, and the
+// rule could only see the four shared keys. rmTh, rmTd, th and td were the names that got
+// through; all four are gone from the tree.
+const LOCAL_CELL = /styles\.\w*(?:Th|Td)\b/g;
+const SHARED_TAG = /<(?:TableHeader|DetailRow|DetailCell|DetailHeaderCell|DataTable)\b/;
+
+function localCellChrome(text) {
+  const hits = [];
+  for (const match of text.matchAll(LOCAL_CELL)) {
+    const open = text.slice(text.lastIndexOf('<', match.index));
+    const tag = (open.match(/^<[A-Z]\w*/) || [''])[0];
+    if (!SHARED_TAG.test(tag)) hits.push(match[0]);
+  }
+  return hits;
+}
+
+test('a local cell name is table chrome, unless it is handed to a shared primitive', () => {
+  assert.deepEqual(localCellChrome('<Text style={styles.rmTh}>STOCK</Text>'), ['styles.rmTh']);
+  assert.deepEqual(localCellChrome('<Text style={[styles.rmTd, { flex: 1 }]}>1,200</Text>'), ['styles.rmTd']);
+  assert.deepEqual(localCellChrome('<TableHeader textStyle={styles.th} columns={[]} />'), []);
+  assert.deepEqual(localCellChrome('<DetailRow style={styles.tableRow}>{row}</DetailRow>'), []);
+  // A column width is not a cell: colWide95Right names a width in the editable grid.
+  assert.deepEqual(localCellChrome('<Text style={styles.colWide95Right}>Rate (₹)</Text>'), []);
+});
+
+test('no screen builds its own table chrome, under any name', () => {
+  const offenders = [];
+  const walk = dir => fs.readdirSync(path.join(__dirname, '..', dir), { withFileTypes: true })
+    .forEach(entry => {
+      const rel = `${dir}/${entry.name}`;
+      if (entry.name === 'node_modules' || entry.name.startsWith('.')) return;
+      if (entry.isDirectory()) return walk(rel);
+      if (!/\.tsx?$/.test(entry.name) || /\/(DetailTable|DataTable|TableHeader)\.tsx$/.test(rel)) return;
+      const hits = localCellChrome(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
+      if (hits.length) offenders.push(`${rel}: ${hits.join(', ')}`);
+    });
+  ['app', 'features', 'screens', 'components'].forEach(walk);
+  assert.deepEqual(offenders, [], `Hand-built table chrome:\n${offenders.join('\n')}`);
+});
+
+test('the banded report rhythm and the zebra tint are decided in one place', () => {
+  const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  const detailTable = read('components/DetailTable.tsx');
+  assert.match(detailTable, /stripedRow:\s*\{\s*backgroundColor:\s*colors\.bg\.primary/,
+    'DetailRow.striped paints the zebra with bg.primary so it reads in both themes');
+  for (const file of ['features/reports/RawMaterialsReportTab.tsx', 'screens/integrated/RouteScreen_salescrm.tsx', 'features/manufacturing/components/MRPPlanTab.tsx']) {
+    const text = read(file);
+    assert.doesNotMatch(text, /i % 2 === 1 && \{ backgroundColor/, `${file} still tints its own zebra row`);
+    assert.match(text, /<DetailRow[^>]*striped=/, `${file} should stripe through DetailRow`);
+    assert.match(text, /<TableHeader[\s\S]{0,40}banded/, `${file} should take the banded header`);
+  }
+});
+
+// The three props and the one numeric token are the "modern and minimal" list's teeth: each
+// bullet below is a check, so the claim in docs/CODE_ALIGNMENT_AND_UI_REVIEW.md is measured
+// on every commit rather than restated by whoever reads it next.
+const SOURCE_DIRS = ['app', 'features', 'screens', 'components', 'constants', 'utils'];
+
+function sourceFiles() {
+  const out = [];
+  const walk = dir => fs.readdirSync(path.join(__dirname, '..', dir), { withFileTypes: true })
+    .forEach(entry => {
+      if (entry.name === 'node_modules' || entry.name.startsWith('.')) return;
+      const rel = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) return walk(rel);
+      if (/\.tsx?$/.test(entry.name)) out.push(rel);
+    });
+  SOURCE_DIRS.forEach(walk);
+  return out;
+}
+
+test('tabular figures are declared once, in constants/theme.ts', () => {
+  const offenders = sourceFiles()
+    .filter(file => /fontVariant\s*:/.test(fs.readFileSync(path.join(__dirname, '..', file), 'utf8')))
+    .filter(file => file !== 'constants/theme.ts');
+  assert.deepEqual(offenders, [],
+    'spread NumericText instead: Money, KPI tiles and ledger columns must share one definition');
+});
+
+test('the zebra is painted by DetailRow.striped and nowhere else', () => {
+  const offenders = [];
+  for (const file of sourceFiles()) {
+    const text = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    text.split('\n').forEach((line, i) => {
+      if (!/%\s*2\s*===/.test(line)) return;
+      if (/striped=\{/.test(line)) return;
+      // A zebra that only picks between two named keys still hands the colour to the row.
+      if (/backgroundColor/.test(line) || /backgroundColor/.test(text.split('\n')[i + 1] || '')) {
+        offenders.push(`${file}:${i + 1}`);
+      }
+    });
+  }
+  assert.deepEqual(offenders, [], 'Row zebra belongs to DetailRow.striped: bg.secondary is the card colour, so a light-theme stripe there is invisible');
+});
+
+test('a second name for the same style body does not grow', () => {
+  // 406 bodies carry two or more names across the source tree, led by
+  // `{ ...Typography.body, ...Semibold, color: colors.text.primary }` at 84. They are ratcheted,
+  // not rewritten in one pass: each screen pays its own down when it is next touched.
+  const bodies = new Map();
+  for (const file of sourceFiles()) {
+    for (const line of fs.readFileSync(path.join(__dirname, '..', file), 'utf8').split('\n')) {
+      const m = line.match(/^\s{2,}([A-Za-z0-9_]+):\s*(\{[^\n]*\}),?\s*$/);
+      if (!m) continue;
+      const body = m[2].replace(/\s+/g, ' ').trim();
+      if (body === '{}' || body.length < 12) continue;
+      bodies.set(body, (bodies.get(body) || 0) + 1);
+    }
+  }
+  const families = [...bodies.values()].filter(count => count > 1).length;
+  assert.ok(families <= 406, `${families} duplicated style bodies (was 406): name the body in constants/commonStyles.ts instead of copying it`);
+  const entries = [...bodies.values()].filter(count => count > 1).reduce((sum, count) => sum + count, 0);
+  assert.ok(entries <= 1973, `${entries} style entries (was 1,973): a shared body is one name, not a copy per screen`);
+});
+
+test('the third weight on a text role does not spread further', () => {
+  // The scale declares two weights: Manrope 700 for display roles, Inter 500 for text roles.
+  // 389 sites spread `...Semibold`/`...Bold` on `Typography.body`/`caption`, which renders Inter
+  // at 600 — a weight the scale does not name. They are ratcheted: converting them to `h3` is a
+  // visual change for the design owner, not a mechanical edit.
+  let count = 0;
+  for (const file of sourceFiles()) {
+    for (const line of fs.readFileSync(path.join(__dirname, '..', file), 'utf8').split('\n')) {
+      if (/\.\.\.Typography\.(body|caption)/.test(line) && /\.\.\.(Semibold|Bold|Heavy)/.test(line)) count += 1;
+    }
+  }
+  assert.ok(count <= 389, `${count} text roles carry a third weight (was 389): use Typography.h3 for an emphasised line, or ask for a named role`);
+});

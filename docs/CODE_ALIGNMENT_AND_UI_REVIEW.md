@@ -91,7 +91,7 @@ green before writing it: frontend `npm test` 247 pass / 0 fail, server
 | 3 | Raw `res.status(500)` responses bypass `sendInternalError`, so those failures never reach the log with a `requestId`. Down from 82 to **1**; the last one is the only place left to convert. | `grep -rc "res.status(500)" server/routes` | Replace it with `sendInternalError(req, res, error, { code })`, keeping the existing user-facing message where tests assert it. |
 | 4 | **Closed.** The `screen-too-long` gate is at 600 lines and **0 files** exceed it; the largest is `features/invoices/purchase/modals/AddInvoiceModal.tsx` at 599. The twelve files that did — `RouteScreen_salescrm` (841) down to `app/ageing` (601) — were split into a hook plus section components, one file per pass. | `node scripts/ui-conformance.cjs` | Nothing left. A new file over 600 lines fails the gate on the commit that adds it. |
 | 5 | **Closed.** Screen-level `any` is **0 across 0 files**; `tests/any-baseline.json` is `{}` and `node scripts/any-baseline.cjs` regenerates that from a live scan. The 921-across-119-files figure was one pass away from done, not nine hundred separate fixes: almost every file needed a payload the server already sends to be declared once. | `node scripts/any-baseline.cjs` | Nothing left. A new `: any` or `as any` fails the ratchet on the commit that adds it. |
-| 6 | 78 files render inside a `ScrollView` and 8 use `FlatList`. Most of the 78 are forms or bounded panels, and a `DataTable` is already a `FlatList`, so the count overstates the problem; the honest rule is that an unbounded, data-driven list must not be a `ScrollView`. | `grep -rl "<ScrollView"` vs `grep -rl "<FlatList"` | Convert only where the row count is data-driven and unbounded. No bulk edit: nesting a `FlatList` in a `ScrollView` is the failure mode this rule exists to prevent. |
+| 6 | **Measured again 2026-12-10: 88 files render inside a `ScrollView`, 8 use `FlatList`** (the 78 above was the count before the split pass added section files; the screen count did not grow). Most of the 88 are forms or bounded panels, and a `DataTable` is already a `FlatList`, so the count overstates the problem; the honest rule is that an unbounded, data-driven list must not be a `ScrollView`. | `grep -rl "<ScrollView" --include=*.tsx app features screens components` vs the same for `<FlatList` | Convert only where the row count is data-driven and unbounded. No bulk edit: nesting a `FlatList` in a `ScrollView` is the failure mode this rule exists to prevent. |
 
 ### UI: what still reads as dated, with counts
 
@@ -161,7 +161,7 @@ they are recorded here as such so nobody re-does them.
 
 | 16 | `utils/api/types.ts` held every record shape in one 1,290-line file. | Fixed: `utils/api/types/{commercial,manufacturing,operations}.ts` at roughly 450 lines each, with `types.ts` left as a three-line barrel so existing imports are unchanged. |
 | 18 | Nothing enforced the frontend's own standards in CI: no ESLint config, so unused imports, conditional hooks and implicit `any` reached review. | Fixed: `admin-crm/eslint.config.mjs` with typescript-eslint, react-hooks and unused-imports; `npm run lint`, a CI step and `tests/lintGate.test.cjs`. The first run found five hooks called after an early `return` in the manufacturing screen and 471 unused imports. The 2,386 pre-existing violations are suppressed per file so the count can only fall. |
-| 19 | Dashboard widgets `PipelineChart`, `ActivityFeed` and `RadialOverviewChart` are exported but rendered nowhere, and the dashboard still fetches activities into state it never shows. Two tests passed only because the route imported them. | Flagged, not decided: either the overview shows them again or the fetch, the state and the components go. The tests now assert the component layer exports them instead of asserting a dead import. |
+| 19 | Dashboard widgets `PipelineChart`, `ActivityFeed` and `RadialOverviewChart` were exported but rendered nowhere, and the dashboard fetched activities into state it never showed. | **Closed 2026-12-10: the components, the fetch and the state are gone.** `grep -rn "PipelineChart\|ActivityFeed\|RadialOverviewChart" app features components screens` returns nothing; `components/dashboard/DashboardOverviewWidgets.tsx` exports `LowStockAlerts` and `ExpiryAlerts`, both rendered by `app/index.tsx`. `tests/dashboardDrilldowns.test.cjs` now asserts the old names are *absent*, so a widget cannot come back as dead code. |
 | 17 | Record search. | Largely already built: `GlobalSearchModal` queries 13 entity sources plus routes, permission-gated per source, debounced and capped at 20 rows each, and `ListToolbar` is the shared search box on 25 screens. The residual inconsistency is 13 in-dialog product pickers that hand-roll their own search input. |
 
 ## What "minimal" means here
@@ -3816,3 +3816,110 @@ rather than guessing from navigation; that is a small design change, not a hotfi
 - `server`: `decisionLifecycle` 12/12 (3 new paging cases), `decision*` + ratchets + scope 94/94, `tsc` clean.
 - `client`: 455/455, including 4 paging cases and 3 runner-discovery cases; README counts refreshed.
 - Scope: the two paging/runner branches evaluate `scope ok: T6c` against the extended registry.
+
+## W70 — the plan's last three tables, and what "complete" actually meant
+
+The five moves below were written as a to-do list on `1a30757d`. Measured on `main` at
+`72081d97`, four of the five were already done — the plan had been executed by the passes
+between, and the section kept reading as open work, which invites someone to do it twice.
+This pass measured each move, recorded where it now lives, and finished the one place the
+plan still had residue: the tables that built their own chrome under a local name.
+
+### The five moves, measured
+
+| Move | Measured on `main` | Where it lives | Rule that holds it at zero |
+|---|---|---|---|
+| 1. One table, two densities | 23 screens render `<DataTable>`; 20 render `DetailRow`/`DetailCell`; `row-density-drift` 0 | `components/DataTable.tsx` (paged ledger, mobile card), `components/DetailTable.tsx` (embedded grid), both read `density` from `useTheme()` | `hand-table-chrome`, `row-density-drift` |
+| 2. One input, one label, one footer | `formInput:` copies in sheets: 0; `InputShell` in 30 files; `ModalFormDialog` in 24 | `InputShell`, `FormField`, `ModalFormDialog` over `AppModal` | `hand-form-shell`, `hand-form-label`, `hand-modal-body-padding` |
+| 3. Numbers that do not move | `<Money>` in 65 screens; `Money` sets `fontVariant: ['tabular-nums']` once | `components/Money.tsx` over `utils/format.ts` | `hand-money-node`, `money-in-jsx`, `money-column-not-right` |
+| 4. Colour that survives theming | 162 `withAlpha(` sites, 0 alpha concatenations; `useColorScheme` read in `utils/themeContext.tsx`, which yields to the OS until the user picks | `withAlpha`, `ThemeProvider` | `alpha-concat`, `direct-palette`, `hard-coded-colour`, `tinted-surface` |
+| 5. Motion with one vocabulary | 9 `Motion.fast`/`Motion.base` call sites, every one behind `useReducedMotion` | `Motion` in `constants/theme.ts`; `AppModal`, `Toast`, `PressableOpacity`, shell transition | `motion-without-reduced-motion` |
+
+The `2 px` spacing note, the second input shell and the duplicated cell keys are also gone:
+`grep -rn "tableCellContainer"` returns nothing outside `DetailTable.tsx`'s own history
+comment. Two counts do **not** go away in this pass, and are now written down instead of
+being described as done:
+
+- **406 style bodies carry two or more names** (1,973 entries), led by
+  `{ ...Typography.body, ...Semibold, color: colors.text.primary }` at 84 sites,
+  `{ ...Typography.caption, color: colors.text.muted }` at 83 and
+  `{ ...Typography.caption, color: colors.text.secondary }` at 68. Naming them means a colour
+  parameter on the token layer; rewriting 1,973 entries in one diff is the bulk edit this
+  document argues against. Ratcheted in `tests/uiConformance.test.cjs`: the number may fall,
+  never rise.
+- **389 styles spread a heavier weight onto a text role** — `...Typography.body` plus
+  `...Semibold` renders Inter at 600, which is the third weight the scale says it does not
+  have. Converting them to `Typography.h3` (Manrope 700 at 14/20) is a visual change across
+  114 files, so it is a design decision, not a cleanup: also ratcheted, and named here so the
+  next pass does not rediscover it as new work.
+
+### What was left, and what this pass did
+
+`hand-table-chrome` was at 0, but it only knew four shared keys plus a `<View>` wrapping two
+`<Text>`s. Three read-only tables built the same rows under their own names and slipped
+through:
+
+| File | Its own chrome | Now |
+|---|---|---|
+| `features/reports/RawMaterialsReportTab.tsx` | `rmTableHeader`, `rmTh`, `rmSummaryRow`, `rmBatchRow` (19 uses, two tables) | `TableHeader banded` + `DetailRow banded striped`; four keys deleted |
+| `screens/integrated/RouteScreen_salescrm.tsx` | `tableHeader`, `th`, `tableRow` (commission report) | `TableHeader banded` + `DetailRow banded striped`; three keys deleted |
+| `features/manufacturing/components/MRPPlanTab.tsx` | `tableHeader`, `th`, `tableRow` passed as props to `TableHeader` and used on its rows | `TableHeader banded` + `DetailRow banded striped`; three keys deleted |
+
+Three props carry the whole rhythm, so the next report does not re-decide it:
+
+- `DetailRow striped` — the zebra. It was the same decision made three times with two
+  different colours, and the two that used `colors.bg.secondary` were invisible in the light
+  palette, where `bg.secondary` and `bg.card` are both `#FFFFFF`. One tint, `bg.primary`,
+  decided in `DetailTable.tsx`.
+- `DetailRow banded` — rounded, padded, no rule, for a table that sits inside a card.
+- `TableHeader banded` — the matching column band.
+
+The expiry wash on the batch register (`withAlpha(colors.danger, 0.03)` per row) became a
+one-pixel border, the same signal as the low-stock row beside it. `tinted-surface` was at 0
+and stays there: a state is a pill, an icon or a border.
+
+### What was deliberately not done
+
+- **`admin-crm/scripts/ui-conformance.cjs` is on the forbidden list.** The hole that let
+  `rmTh`/`rmTd`/`th`/`td` through is closed in `admin-crm/tests/uiConformance.test.cjs`
+  instead: a local cell name fails unless it is handed to a shared primitive as a prop. The
+  gate is stronger, and no task can weaken the script to pass itself.
+- **`docs/UI_STANDARDS.md` is on the forbidden list too**, so the vocabulary is recorded here
+  and in the components' own docstrings.
+- **The sale and purchase invoice line editors stay separate.** They share the arithmetic
+  (`utils/invoiceMath.ts`, `invoiceLineModel.ts`) and the totals (`InvoiceTotals`), and they
+  differ where it counts: the sale row searches warehouse stock and carries MRP/discount, the
+  purchase row carries batch number and expiry against a material master. A shared editor
+  would need a prop for every difference, which is the definition of the duplication it
+  claims to remove.
+- **Seventy-eight per-dialog footers are not one shell yet.** `ModalFormDialog` covers 24
+  screens; the rest pass their own `footer`, which is one element, not an anatomy.
+
+### Verified
+
+| Check | Result |
+|---|---|
+| `node scripts/test-frontend.cjs` in `admin-crm` | 603 tests pass |
+| `npx jest` in `server` | 439 suites, 2,887 tests pass |
+| `npx tsc --noEmit` | clean |
+| `node scripts/ui-conformance.cjs` | every rule 0, including `hand-table-chrome`, `tinted-surface`, `row-density-drift` |
+| `node --test tests/uiConformance.test.cjs` | 38 pass, 7 new: the local-cell heuristic, the whole-tree scan, the banded/zebra adoption, the `fontVariant` rule, the zebra scan, and the two ratchets |
+| `npx eslint .` | clean |
+
+### Each bullet, and the check that holds it
+
+The plan's list read as intent. Every line below now fails the client suite on the commit that
+breaks it — the rule name is where to look, and all of them are in
+`admin-crm/tests/uiConformance.test.cjs` or `admin-crm/scripts/ui-conformance.cjs`.
+
+| Bullet | Check | Measured |
+|---|---|---|
+| One table, two densities | `hand-table-chrome` + the local-cell scan + `row-density-drift` | 0 |
+| A state is a pill, an icon or a border | `tinted-surface`, `second-accent`, `accent-bar` | 0 (`purple` in the marketing chart is the recorded exception) |
+| Figures align: `Money`, tabular, right edge | `hand-money-node`, `money-in-jsx`, `money-column-not-right`, plus the `fontVariant` rule | 0; `fontVariant` is written only in `constants/theme.ts` |
+| One zebra tent | `DetailRow.striped` and the zebra scan | 0 by hand |
+| One header anatomy | `hand-table-chrome`, the banded adoption test | 0 |
+| Two weights | `heavy-weight`, `font-weight-literal`, the scale test | 0 declared roles outside the scale; 389 inline third weights ratcheted |
+| Motion with one vocabulary | `motion-without-reduced-motion` | 0 |
+| Colour survives theming | `direct-palette`, `alpha-concat`, `hard-coded-colour` | 0 |
+| One name per style body | the duplicate-body ratchet | 406 families / 1,973 entries, may only fall |
