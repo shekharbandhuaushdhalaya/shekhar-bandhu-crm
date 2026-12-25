@@ -45,6 +45,7 @@ export const createStyles = (colors: typeof LightColors) =>
     detailRow: { flexDirection: 'row', paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314) },
     detailRowLabel: { ...Typography.body, flex: 0.35, ...Semibold, color: colors.text.secondary },
     detailRowValue: { ...Typography.body, flex: 0.65, color: colors.text.primary },
+    spendNote: { ...Typography.caption, color: colors.text.secondary, paddingBottom: Spacing.sm },
     platformRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginBottom: Spacing.lg },
     platformChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary },
     platformChipText: { ...Typography.caption, color: colors.text.secondary },

@@ -439,6 +439,8 @@ export type CampaignSpendLine = {
   reference: string;
   notes: string;
   journalEntryId: string | null;
+  /** True when a journal entry exists; false when the line is recorded but not posted. */
+  posted: boolean;
   ledgerStatus: 'posted' | 'reversed';
   reversalReason: string;
   createdAt: string;
