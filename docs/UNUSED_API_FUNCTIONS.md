@@ -8,12 +8,12 @@ Totals: **15** domain files, **401** exported functions, **47** unused, of which
 
 | Domain | Function | Calls | Section | Callers |
 | --- | --- | --- | --- | --- |
-| `accounting.ts` | `getUnpostedDocuments` | `GET /accounting/unposted:id` | — | none |
+| `accounting.ts` | `getUnpostedDocuments` | `GET /accounting/unposted` | — | none |
 | `crm.ts` | `getContact` | `GET /contacts/:id` | Contacts | none |
 | `crm.ts` | `toggleTask` | `PUT /tasks/:id/toggle` | Tasks | none |
 | `crm.ts` | `getActivities` | `GET /dashboard/activities` | Dashboard | test |
 | `crm.ts` | `uploadProductImage` | `POST /products/:id/image` | Products | none |
-| `crm.ts` | `getLeads` | `GET /leads:id` | Leads | none |
+| `crm.ts` | `getLeads` | `GET /leads` | Leads | none |
 | `fieldforce.ts` | `getDoctorRxAnalytics` | `GET /doctors/:id/rx-analytics` | — | none |
 | `fieldforce.ts` | `getMrSampleStock` | `GET /medical-reps/:id/sample-stock` | — | none |
 | `fieldforce.ts` | `issueMrSampleStock` | `POST /medical-reps/:id/sample-stock/issue` | — | none |
@@ -25,7 +25,7 @@ Totals: **15** domain files, **401** exported functions, **47** unused, of which
 | `fieldforce.ts` | `getAllMrExpenses` | `GET /medical-reps/expenses/all` | — | none |
 | `fieldforce.ts` | `getCampaign` | `GET /campaigns/:id` | — | none |
 | `finance.ts` | `deletePayment` | `DELETE /payments/:id` | Payment runs | none |
-| `inventory.ts` | `getInventories` | `GET /inventories?search=:id` | Inventories (Consolidated) | test |
+| `inventory.ts` | `getInventories` | `GET /inventories?search` | Inventories (Consolidated) | test |
 | `inventory.ts` | `createInventoryEntry` | `POST /inventory-entries` | Inventory Entries (Direct Stock adjustments) | none |
 | `inventory.ts` | `getStockMovement` | `GET /stock-movements/:id` | Stock Movements | none |
 | `inventory.ts` | `approveStockTransfer` | `PATCH /inventory/transfers/:id/approve` | Stock Movements | none |
@@ -35,7 +35,7 @@ Totals: **15** domain files, **401** exported functions, **47** unused, of which
 | `manufacturing.ts` | `deleteBOM` | `DELETE /bom/:id` | Bill of Materials (BOM) | none |
 | `manufacturing.ts` | `getBatchGenealogy` | `GET /batch-productions/:id/genealogy` | Batch Production | none |
 | `manufacturing.ts` | `getRawMaterialGenealogy` | `GET /raw-materials/:id/genealogy` | Batch Production | none |
-| `manufacturing.ts` | `searchGenealogy` | `GET /batch-productions/genealogy/search?q=:id` | Batch Production | none |
+| `manufacturing.ts` | `searchGenealogy` | `GET /batch-productions/genealogy/search?q` | Batch Production | none |
 | `manufacturing.ts` | `createQualitySpecification` | `POST /manufacturing/quality-specifications` | Batch Production | none |
 | `manufacturing.ts` | `approveQualitySpecification` | `PATCH /manufacturing/quality-specifications/:id/approve` | Batch Production | none |
 | `manufacturing.ts` | `issueSampleToDoctor` | `POST /medical-reps/sample-stock/issue-to-doctor` | Batch Production | none |

@@ -65,15 +65,18 @@ function cleanPath(raw) {
         if (raw[close] === '{') depth += 1;
         else if (raw[close] === '}' && --depth === 0) break;
       }
+      // An interpolation is a path segment only when it follows a slash. After a letter or
+      // an '=' it is a query helper (`/leads${query}`), and printing `:id` there invents a
+      // route that does not exist.
       const before = out.slice(-1);
-      if (before === '?' || before === '&') out = out.slice(0, -1);
-      else if (!out.endsWith(':id')) out += ':id';
+      if (before === '/') out += ':id';
+      else if (before === '?' || before === '&' || before === '=') out = out.slice(0, -1);
       index = close;
       continue;
     }
     out += raw[index];
   }
-  return out.replace(/[?&]+$/, '');
+  return out.replace(/[?&=]+$/, '');
 }
 
 /** The HTTP call the body makes, so the document says what the function would do. */

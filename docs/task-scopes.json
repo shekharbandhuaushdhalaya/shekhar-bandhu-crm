@@ -501,6 +501,21 @@
         "Not in the programme brief. The audit found marketing spend had no schema at all, so there was nothing to mis-post.",
         "checkTaskScope.test.js hard-codes the task ids, so registering F8 has to add it there."
       ]
+    },
+    "E2": {
+      "title": "Decide what happens to the 275 routes the app never calls",
+      "allowed": [
+        "admin-crm/scripts/list-unused-api-functions.js",
+        "admin-crm/tests/**",
+        "docs/ROUTE_DECISIONS.md",
+        "docs/UNUSED_API_FUNCTIONS.md",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js",
+        "README.md"
+      ],
+      "drafted": [
+        "Not in the programme brief. The D8 coverage count left 275 unreached routes and no decision about any of them."
+      ]
     }
   }
 }
