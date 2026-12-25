@@ -13,11 +13,12 @@ import { InputShell } from '../../../../components/InputShell';
 import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { FormField } from '../../../../components/FormField';
 import { FieldLayout } from '../../../../constants/layout';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { unwrapList } from '../../../../utils/api/core';
 import { useRetainedQuery } from '../../../../utils/useRetainedQuery';
 import { InlineAlert } from '../../../../components/InlineAlert';
 import { PurchaseInvoiceItemsCard } from './PurchaseInvoiceItemsCard';
+import { MoreOptionsPanel } from '../../../../components/MoreOptionsPanel';
 
 type AddInvoiceModalProps = {
   visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null;
@@ -122,6 +123,13 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
     totalGstAmount,
     handleSave,
   } = form;
+
+  // Transport, GRN and freight are optional. The panel opens itself when one of them already
+  // carries a value, so a closed panel never hides what the user typed.
+  const transportFilled = [transport, vehicleNo, ewayBillNo, internalFreightExpense, grnNo]
+    .filter(value => String(value ?? '').trim() !== '').length;
+  const [transportOpen, setTransportOpen] = useState(false);
+  const showTransport = transportOpen || transportFilled > 0;
 
   return (
     <AppModal
@@ -298,30 +306,34 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
           </FormField>
         </View>
 
-        <Text style={styles.fieldLabelSpaced}>
-          External Transport Details
-        </Text>
-        <View style={styles.fieldRow}>
-          <FormField label="Transporter name" tight style={styles.cellWide}>
-            <InputShell placeholder="Transport name" value={transport} onChangeText={setTransport} />
-          </FormField>
-          <FormField label="Vehicle no." tight style={styles.fill}>
-            <InputShell placeholder="UP65..." value={vehicleNo} onChangeText={setVehicleNo} />
-          </FormField>
-        </View>
+        <MoreOptionsPanel
+          label="Transport, GRN & freight"
+          expanded={showTransport}
+          onToggle={() => setTransportOpen(open => !open)}
+          filledCount={transportFilled}
+        >
+          <View style={styles.fieldRow}>
+            <FormField label="Transporter name" tight style={styles.cellWide}>
+              <InputShell placeholder="Transport name" value={transport} onChangeText={setTransport} />
+            </FormField>
+            <FormField label="Vehicle no." tight style={styles.fill}>
+              <InputShell placeholder="UP65..." value={vehicleNo} onChangeText={setVehicleNo} />
+            </FormField>
+          </View>
 
-        <View style={styles.formRow}>
-          <FormField label="E-way bill / GR No." tight style={styles.fill}>
-            <InputShell placeholder="Doc No." value={ewayBillNo} onChangeText={setEwayBillNo} />
-          </FormField>
-          <FormField label="Freight expense (paid us)" tight style={styles.fill}>
-            <InputShell placeholder="0.00" keyboardType="numeric" value={internalFreightExpense} onChangeText={setInternalFreightExpense} />
-          </FormField>
-        </View>
+          <View style={styles.formRow}>
+            <FormField label="E-way bill / GR No." tight style={styles.fill}>
+              <InputShell placeholder="Doc No." value={ewayBillNo} onChangeText={setEwayBillNo} />
+            </FormField>
+            <FormField label="Freight expense (paid us)" tight style={styles.fill}>
+              <InputShell placeholder="0.00" keyboardType="numeric" value={internalFreightExpense} onChangeText={setInternalFreightExpense} />
+            </FormField>
+          </View>
 
-        <FormField label="Supplier receipt (GRN)" tight>
-          <InputShell placeholder="GRN-0001 — leave blank if this bill names no receipt" value={grnNo} onChangeText={setGrnNo} />
-        </FormField>
+          <FormField label="Supplier receipt (GRN)" tight>
+            <InputShell placeholder="GRN-0001 — leave blank if this bill names no receipt" value={grnNo} onChangeText={setGrnNo} />
+          </FormField>
+        </MoreOptionsPanel>
       </View>
 
       {/* Totals Summary */}
