@@ -211,6 +211,12 @@
         "docs/**"
       ]
     },
+    "D5": {
+      "title": "Write the nine documents and the baseline",
+      "allowed": [
+        "docs/**"
+      ]
+    },
     "F0": {
       "title": "Admin cannot open some pages (settings, access control, audit, pricing)",
       "allowed": [

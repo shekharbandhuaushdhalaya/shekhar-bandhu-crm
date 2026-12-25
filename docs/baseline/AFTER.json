@@ -1,0 +1,65 @@
+{
+  "measuredAt": "2026-12-24",
+  "base": "origin/main cd146a37",
+  "server": {
+    "suites": 437,
+    "tests": 2853
+  },
+  "client": {
+    "testFiles": 84,
+    "tests": 568
+  },
+  "screens": 51,
+  "permissions": {
+    "resources": 30,
+    "total": 120
+  },
+  "roles": [
+    "admin",
+    "manager",
+    "agent",
+    "mr"
+  ],
+  "ledgerFlags": [
+    {
+      "name": "LEDGER_COGS_ENABLED",
+      "default": "false"
+    },
+    {
+      "name": "LEDGER_PRODUCTION_POSTING_ENABLED",
+      "default": "false"
+    },
+    {
+      "name": "LEDGER_STOCKTAKE_POSTING_ENABLED",
+      "default": "false"
+    },
+    {
+      "name": "LEDGER_GRN_ACCRUAL_ENABLED",
+      "default": "false"
+    },
+    {
+      "name": "LEDGER_MR_INCENTIVE_POSTING_ENABLED",
+      "default": "false"
+    },
+    {
+      "name": "LEDGER_CAMPAIGN_SPEND_POSTING_ENABLED",
+      "default": "false",
+      "addedBy": "D1"
+    }
+  ],
+  "bundle": {
+    "entryBudgetBytes": 741376,
+    "targetBytes": 737280
+  },
+  "documents": [
+    "SCOPE_OF_WORK.md",
+    "IMPLEMENTATION_PLAN.md",
+    "CHARTERED_ACCOUNTS.md",
+    "SIGN_OFF_MATRIX.md",
+    "FEATURE_MATRIX.md",
+    "ACCESS_MATRIX.md",
+    "SLA.md",
+    "SUPPORT_MATRIX.md",
+    "REMAINING_ROADMAP.md"
+  ]
+}
