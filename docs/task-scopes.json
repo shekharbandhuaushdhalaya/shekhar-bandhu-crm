@@ -501,6 +501,22 @@
         "Not in the programme brief. The audit found marketing spend had no schema at all, so there was nothing to mis-post.",
         "checkTaskScope.test.js hard-codes the task ids, so registering F8 has to add it there."
       ]
+    },
+    "D1": {
+      "title": "Put every new money path behind a flag",
+      "allowed": [
+        "render.yaml",
+        "server/utils/featureFlags.js",
+        "server/services/campaignSpendService.js",
+        "server/models/CampaignSpend.js",
+        "server/routes/marketing/campaigns.js",
+        "admin-crm/utils/api/types/operations.ts",
+        "admin-crm/utils/api/domains/fieldforce.ts",
+        "admin-crm/screens/integrated/RouteScreen_campaigns.tsx",
+        "admin-crm/features/campaigns/**",
+        "server/__tests__/**",
+        "docs/**"
+      ]
     }
   }
 }
