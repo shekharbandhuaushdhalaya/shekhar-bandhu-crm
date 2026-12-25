@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AppModal } from '../../../../components/AppModal';
 import { AppText as Text } from '../../../../components/AppText';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
@@ -21,6 +21,7 @@ import { InvoiceTermsOverride } from './InvoiceTermsOverride';
 import { rowKey } from '../../../../utils/listKey';
 import { WebDateInput } from '../../../../components/WebDateInput';
 import { InlineAlert } from '../../../../components/InlineAlert';
+import { MoreOptionsPanel } from '../../../../components/MoreOptionsPanel';
 
 type AddInvoiceModalProps = {
   visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null;
@@ -100,6 +101,13 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
     totalMrpValue,
     totalDiscountSaved,
   } = useAddSaleInvoiceForm({ onClose, onSaved, invoiceToEdit });
+
+  // Transport and e-way details are optional and rarely filled. They stay collapsed unless one
+  // already carries a value: a closed panel must never hide something the user typed.
+  const transportFilled = [transport, vehicleNo, ewayBillNo, irn, internalFreightExpense]
+    .filter(value => String(value ?? '').trim() !== '').length;
+  const [transportOpen, setTransportOpen] = useState(false);
+  const showTransport = transportOpen || transportFilled > 0;
 
   // Sale invoices are intentionally derived from posted Sale Challans. Keep
   // the edit modal for legacy corrections, but remove the unsafe standalone
@@ -242,29 +250,35 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
         <InputShell icon="bus-outline" placeholder="Enter shipping address..." placeholderTextColor={colors.text.muted} accessibilityLabel="Shipping address" value={shippingAddress} onChangeText={setShippingAddress} multiline />
       </FormField>
 
-      {/* Transport Details Row */}
-      <View style={styles.transportRow}>
-        <FormField label="Transport" style={FieldLayout.grow}>
-          <InputShell icon="bus-outline" placeholder="Transport name..." placeholderTextColor={colors.text.muted} accessibilityLabel="Transport name" value={transport} onChangeText={setTransport} />
-        </FormField>
-        <FormField label="Vehicle no." style={FieldLayout.grow}>
-          <InputShell icon="car-outline" placeholder="UP65..." placeholderTextColor={colors.text.muted} accessibilityLabel="Vehicle number" value={vehicleNo} onChangeText={setVehicleNo} />
-        </FormField>
-      </View>
-      <View style={styles.transportRow}>
-        <FormField label="E-Way bill no." style={FieldLayout.grow}>
-          <InputShell icon="document-text-outline" placeholder="E-way bill..." placeholderTextColor={colors.text.muted} accessibilityLabel="E-Way Bill number" value={ewayBillNo} onChangeText={setEwayBillNo} keyboardType="numeric" />
-        </FormField>
-        <FormField label="IRN" style={FieldLayout.grow}>
-          <InputShell icon="qr-code-outline" placeholder="IRN..." placeholderTextColor={colors.text.muted} accessibilityLabel="Invoice reference number (IRN)" value={irn} onChangeText={setIrn} />
-        </FormField>
-      </View>
-      <View style={styles.transportRow}>
-        <FormField label="Internal freight exp." style={FieldLayout.grow}>
-          <InputShell icon="cube" placeholder="Paid by us..." placeholderTextColor={colors.text.muted} accessibilityLabel="Internal freight expense" value={internalFreightExpense} onChangeText={setInternalFreightExpense} keyboardType="numeric" />
-        </FormField>
-        <View style={[styles.formGroup, { flex: 1 }]} />
-      </View>
+      <MoreOptionsPanel
+        label="Transport & e-way bill"
+        expanded={showTransport}
+        onToggle={() => setTransportOpen(open => !open)}
+        filledCount={transportFilled}
+      >
+        <View style={styles.transportRow}>
+          <FormField label="Transport" style={FieldLayout.grow}>
+            <InputShell icon="bus-outline" placeholder="Transport name..." placeholderTextColor={colors.text.muted} accessibilityLabel="Transport name" value={transport} onChangeText={setTransport} />
+          </FormField>
+          <FormField label="Vehicle no." style={FieldLayout.grow}>
+            <InputShell icon="car-outline" placeholder="UP65..." placeholderTextColor={colors.text.muted} accessibilityLabel="Vehicle number" value={vehicleNo} onChangeText={setVehicleNo} />
+          </FormField>
+        </View>
+        <View style={styles.transportRow}>
+          <FormField label="E-Way bill no." style={FieldLayout.grow}>
+            <InputShell icon="document-text-outline" placeholder="E-way bill..." placeholderTextColor={colors.text.muted} accessibilityLabel="E-Way Bill number" value={ewayBillNo} onChangeText={setEwayBillNo} keyboardType="numeric" />
+          </FormField>
+          <FormField label="IRN" style={FieldLayout.grow}>
+            <InputShell icon="qr-code-outline" placeholder="IRN..." placeholderTextColor={colors.text.muted} accessibilityLabel="Invoice reference number (IRN)" value={irn} onChangeText={setIrn} />
+          </FormField>
+        </View>
+        <View style={styles.transportRow}>
+          <FormField label="Internal freight exp." style={FieldLayout.grow}>
+            <InputShell icon="cube" placeholder="Paid by us..." placeholderTextColor={colors.text.muted} accessibilityLabel="Internal freight expense" value={internalFreightExpense} onChangeText={setInternalFreightExpense} keyboardType="numeric" />
+          </FormField>
+          <View style={[styles.formGroup, { flex: 1 }]} />
+        </View>
+      </MoreOptionsPanel>
 
       <View style={styles.sectionHeaderRow}>
         <Text style={styles.sectionTitle}>Invoice items</Text>

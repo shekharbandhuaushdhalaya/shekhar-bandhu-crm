@@ -261,6 +261,18 @@
         "server/docs/openapi.json"
       ]
     },
+    "D7": {
+      "title": "Progressive disclosure in transaction forms",
+      "allowed": [
+        "admin-crm/components/MoreOptionsPanel.tsx",
+        "admin-crm/constants/moreOptionsPanelStyles.ts",
+        "admin-crm/features/invoices/**",
+        "admin-crm/tests/moreOptionsPanel.test.cjs",
+        "server/__tests__/checkTaskScope.test.js",
+        "README.md",
+        "docs/**"
+      ]
+    },
     "F0": {
       "title": "Admin cannot open some pages (settings, access control, audit, pricing)",
       "allowed": [

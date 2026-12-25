@@ -70,7 +70,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   panelTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
   fieldLabelStrong: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
   fieldRowWide: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
-  fieldLabelSpaced: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm, marginTop: Spacing.xs },
   fieldRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
   formRow: { flexDirection: 'row', gap: Spacing.md },
   headingSpaced: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
