@@ -333,6 +333,7 @@
         "admin-crm/tests/**",
         "admin-crm/utils/dashboardFinancialSummary.ts",
         "docs/LEDGER_COSTING_DESIGN.md",
+        "docs/ENHANCEMENT_LOG.md",
         "docs/task-scopes.json",
         "server/__tests__/checkTaskScope.test.js"
       ],
