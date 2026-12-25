@@ -211,6 +211,17 @@
         "docs/**"
       ]
     },
+    "D3": {
+      "title": "Bring the entry bundle under 720 KiB",
+      "allowed": [
+        "admin-crm/app/parties/customers.tsx",
+        "admin-crm/package.json",
+        "performance-budget.json",
+        "server/__tests__/clientBundleBudget.test.js",
+        "docs/**",
+        "README.md"
+      ]
+    },
     "D5": {
       "title": "Write the nine documents and the baseline",
       "allowed": [

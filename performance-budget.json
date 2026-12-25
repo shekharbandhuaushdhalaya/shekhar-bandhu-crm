@@ -2,13 +2,18 @@
   "version": 2,
   "enforceInCi": true,
   "budgets": {
-    "initialJavaScriptGzipBytes": 741376,
+    "initialJavaScriptGzipBytes": 737280,
     "totalExportBytes": 6291456
   },
+  "measured": {
+    "at": "cd146a37 + D3",
+    "entryJavaScriptGzipBytes": 731927,
+    "totalExportBytes": 5656201
+  },
   "notes": [
-    "Measured on 2026-12-24 on 9958e180, the tip of the #311-#326 merge train, with `node scripts/performance-bundle-metrics.cjs --check`: entry JavaScript 737902 B gzip, total export 5655937 B.",
-    "The entry ceiling moved from 720 KiB (737280 B) to 724 KiB (741376 B) for that train, and nothing else. The 3106 B of entry growth it brought is itemised: RealtimeAlertHost 1987 B and realtimeAlerts 1397 B mount in the shell, four new screens add a ~240 B route stub each, and the shared client domain modules grew 2781 B. The 2484 B of headroom at 69409aee could not absorb it. The ceiling now sits 3474 B above the measurement, so the build can still only shrink.",
+    "Baseline before D3, on cd146a37: entry 737897 B gzip, total export 5655961 B, measured with `node scripts/performance-bundle-metrics.cjs`.",
+    "The ceiling is 720 KiB (737280 B). It was 724 KiB (741376 B) for the #311-#326 train; the train's growth is now absorbed by loading the customer 360 dialog on first open instead of in the shell, which took the entry to 731927 B gzip. The ceiling sits 5353 B above that measurement.",
     "The 600 KiB entry target from the master performance prompt is not met yet. Closing that gap is real work, not a config change, so the budget records the honest number instead of a target that fails on every build.",
-    "CI runs the check in the frontend job after `npm run build -- --source-maps`."
+    "CI runs the check in the frontend job after `npm run build -- --source-maps`, through `npm run budget`."
   ]
 }

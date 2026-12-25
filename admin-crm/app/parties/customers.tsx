@@ -12,7 +12,9 @@ import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { getAvatarColor } from '../../utils/avatar';
 import { createStyles } from '../../features/parties/customers/customerStyles';
-import CustomerDetailModal from '../../features/parties/customers/modals/CustomerDetailModal';
+// Loaded on first open: the customer 360 is the heaviest dialog on the screen and
+// nothing needs it until someone taps a row.
+const CustomerDetailModal = React.lazy(() => import('../../features/parties/customers/modals/CustomerDetailModal'));
 import AddEditCustomerModal from '../../features/parties/customers/modals/AddEditCustomerModal';
 import CustomerLedgerModal from '../../features/parties/customers/modals/CustomerLedgerModal';
 
@@ -302,17 +304,21 @@ export default function CustomersScreen() {
           )}
         </View>
 
-      <CustomerDetailModal
-        customer={selectedCust}
-        visible={detailVisible}
-        onClose={() => { setDetailVisible(false); void load(); }}
-        onDeleted={load}
-        onEdit={() => {
-          setDetailVisible(false);
-          setIsEditing(true);
-          setAddVisible(true);
-        }}
-      />
+      {detailVisible && (
+        <React.Suspense fallback={null}>
+          <CustomerDetailModal
+            customer={selectedCust}
+            visible={detailVisible}
+            onClose={() => { setDetailVisible(false); void load(); }}
+            onDeleted={load}
+            onEdit={() => {
+              setDetailVisible(false);
+              setIsEditing(true);
+              setAddVisible(true);
+            }}
+          />
+        </React.Suspense>
+      )}
 
       <CustomerLedgerModal
         customer={selectedCust}
