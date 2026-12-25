@@ -211,15 +211,26 @@ function scanTree() {
   const rows = files.flatMap(scanFile).sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
   return { files, rows };
 }
+const DESTINATION = path.resolve(__dirname, '..', '..', 'docs', 'PERFORMANCE_QUERY_INVENTORY.md');
+
 function main() {
   const { files, rows } = scanTree();
-  const report = makeMarkdown(rows, files.length);
-  process.stdout.write(report + '\\n');
+  const report = makeMarkdown(rows, files.length) + '\n';
+  if (process.argv.includes('--check')) {
+    const committed = fs.existsSync(DESTINATION) ? fs.readFileSync(DESTINATION, 'utf8') : '';
+    if (committed !== report) {
+      process.stderr.write('docs/PERFORMANCE_QUERY_INVENTORY.md does not match the tree; '
+        + 'run: node scripts/performance-query-inventory.js --write\n');
+      process.exit(1);
+    }
+    process.stderr.write('docs/PERFORMANCE_QUERY_INVENTORY.md matches the tree\n');
+    return;
+  }
+  process.stdout.write(report);
   if (process.argv.includes('--write')) {
-    const destination = path.resolve(__dirname, '..', '..', 'docs', 'PERFORMANCE_QUERY_INVENTORY.md');
-    fs.mkdirSync(path.dirname(destination), { recursive: true });
-    fs.writeFileSync(destination, report + '\\n');
-    process.stderr.write('Wrote ' + destination + '\\n');
+    fs.mkdirSync(path.dirname(DESTINATION), { recursive: true });
+    fs.writeFileSync(DESTINATION, report);
+    process.stderr.write('Wrote ' + DESTINATION + '\n');
   }
 }
 if (require.main === module) main();

@@ -281,4 +281,4 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | services/salesPricingService.js | 58 | Invoice | no | yes | yes | no |
 | services/uomService.js | 19 | Uom | yes | yes | no | no |
 | services/vendorTdsService.js | 200 | Vendor | yes | yes | yes | no |
-\n
+

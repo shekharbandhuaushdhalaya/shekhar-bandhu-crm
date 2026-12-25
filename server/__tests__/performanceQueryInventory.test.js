@@ -1,5 +1,6 @@
 'use strict';
 
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -53,5 +54,10 @@ describe('performance query inventory', () => {
     expect(report).toContain('server/routes/** and server/services/**');
     expect(report).toContain('| Server source files scanned | 1 |');
     expect(report).toContain('| services/productionPlanReadService.js | 12 |');
+  });
+
+  test('the committed inventory matches the tree, so drift fails the suite', () => {
+    const script = path.resolve(__dirname, '..', 'scripts', 'performance-query-inventory.js');
+    expect(() => execFileSync(process.execPath, [script, '--check'], { stdio: 'pipe' })).not.toThrow();
   });
 });
