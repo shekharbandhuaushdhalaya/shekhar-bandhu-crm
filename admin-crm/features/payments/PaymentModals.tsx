@@ -31,6 +31,8 @@ type PaymentParty = Pick<Customer, '_id' | 'name'> & {
   cashBalance?: number;
 };
 
+const PARTY_PAGE_SIZE = 50;
+
 const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_razorpay', name: 'Razorpay Online Gateway Clearing Account', code: 'RAZORPAY', type: 'online_gateway' },
   { _id: 'clearing_cod_courier', name: 'Courier COD Clearing Account (Delhivery/Shiprocket)', code: 'COD_COURIER', type: 'cod_courier' },
@@ -77,32 +79,55 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
 
   const methods: PaymentMethod[] = ['Cash', 'Bank Transfer', 'Cheque', 'UPI'];
 
+  // The picker shows eight rows. Loading every customer and vendor to fill it put the whole
+  // party master on the wire for a list nobody reads past, so the server is asked for a page and
+  // the typed name travels with the request instead of filtering a copy of the master here.
+  const [partySearch, setPartySearch] = useState('');
   useEffect(() => {
-    if (visible) {
-      const loadParties = async () => {
-        try {
-          let res: PaymentParty[] = [];
-          if (partyType === 'Customer') {
-            res = unwrapList(await api.getCustomers());
-          } else if (partyType === 'Vendor') {
-            res = unwrapList(await api.getVendors());
-          } else {
-            res = GATEWAY_CLEARING_ACCOUNTS;
-          }
-          setParties(res);
+    if (!visible) return;
+    const timer = setTimeout(() => setPartySearch(partyName.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [visible, partyName]);
 
-          // Auto-populate partyName if fixedPartyId was passed without name
-          if (fixedPartyId && !partyNameRef.current) {
-            const found = res.find(p => p._id === fixedPartyId);
-            if (found) setPartyName(found.company || found.name);
-          }
-        } catch (err) {
-          console.error(err);
+  useEffect(() => {
+    if (!visible) return;
+    let cancelled = false;
+    const loadParties = async () => {
+      try {
+        let res: PaymentParty[] = [];
+        if (partyType === 'Customer') {
+          res = unwrapList(await api.getCustomers(partySearch, 'all', 1, PARTY_PAGE_SIZE));
+        } else if (partyType === 'Vendor') {
+          res = unwrapList(await api.getVendors(partySearch, 1, PARTY_PAGE_SIZE));
+        } else {
+          res = GATEWAY_CLEARING_ACCOUNTS;
         }
-      };
-      loadParties();
-    }
-  }, [visible, partyType, fixedPartyId, partyNameRef]);
+        if (cancelled) return;
+
+        // A fixed party is known by id, not by name: if the page did not bring it back, read
+        // that one record rather than widening the page.
+        if (fixedPartyId && !res.some(p => p._id === fixedPartyId)) {
+          try {
+            const party = await api.requestJson<PaymentParty>(`/${partyType === 'Customer' ? 'customers' : 'vendors'}/${encodeURIComponent(fixedPartyId)}`);
+            if (party) res = [party, ...res];
+          } catch {
+            // The page still works without the pinned row; the user can type the name.
+          }
+        }
+        if (cancelled) return;
+        setParties(res);
+
+        if (fixedPartyId && !partyNameRef.current) {
+          const found = res.find(p => p._id === fixedPartyId);
+          if (found) setPartyName(found.company || found.name);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    loadParties();
+    return () => { cancelled = true; };
+  }, [visible, partyType, fixedPartyId, partyNameRef, partySearch]);
 
   const filteredParties = partyName
     ? parties.filter(p => (p.company || p.name).toLowerCase().includes(partyName.toLowerCase()))

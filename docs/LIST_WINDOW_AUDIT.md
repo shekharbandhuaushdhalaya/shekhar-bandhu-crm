@@ -1,0 +1,82 @@
+# List window audit
+
+Batch E of `docs/UI_MINIMALISATION_ROADMAP.md` said: convert the lists whose row count is
+unbounded, and leave bounded ones alone. This is what that sentence means after measuring
+the tree.
+
+Reproduce: `node admin-crm/scripts/list-window-audit.cjs`. The script reports every file that
+renders inside a `ScrollView` (no `FlatList`, no `DataTable`) and calls a read without naming a
+window — no page, no limit, no date range, no filter argument.
+
+That flag is a question, not a verdict: `getDoctor(id)` and `getGstReturn('gstr1', month, year)`
+also arrive with no "window" in the argument list, and both are bounded by construction. Each
+row below carries the verdict, so a reader can check the reasoning rather than trust a count.
+
+## What the audit found
+
+**25 sites, 10 of them unbounded.** The other 15 are a single document, a period, or a curated
+table that does not grow with usage.
+
+The larger finding: the conversion Batch E expected is mostly unnecessary. Where a list really
+is unbounded, the screens already virtualise (`FlatList`) or page (`DataTable`) — `payments`,
+`orders`, `leads`, `contacts`, `quotations`, `purchase-requisitions`, `stockmovements`, `grn`,
+`credit-notes`, `inventorydispatch` all pass a page and a limit today. What is left is not a
+rendering problem. It is a **read** problem: ten places ask the server for every row and then
+render a summary of it.
+
+## Unbounded — ask the server for a window
+
+| File | Read | Why it grows | Fix |
+| --- | --- | --- | --- |
+| `admin-crm/app/index.tsx` | `getContacts()`, `getProducts()`, `getCustomers()`, `getVendors()`, `getChallans('', 'all')`, `getSaleInvoices('', 'all')`, `getPurchaseInvoices('', 'all')`, `getCreditNotes()`, `getCampaigns()`, `getConsolidatedInventory()` | The landing screen pulls every master to count them | A server-side dashboard aggregate; the counts are all the screen shows |
+| `admin-crm/app/mr/doctors/[id].tsx` | `getDoctorCalls(id)` | One doctor's call history, unbounded over time | Date range on the read; the screen already shows a recent window |
+| `admin-crm/features/parties/customers/modals/CustomerLedgerModal.tsx` | `getSaleInvoices(name)`, `getChallans('', mode, customerId)` | Every invoice and challan the customer ever had | The modal has a date range control — send it to the server |
+| `admin-crm/features/parties/vendors/modals/VendorLedgerModal.tsx` | `getPurchaseInvoices(name)`, `getPayments(vendorId, 'all', 'Vendor')` | Same, on the vendor side | Same |
+| `admin-crm/screens/integrated/RouteScreen_compliance.tsx` | `getManufacturingDeviations()`, `getStabilityStudies()`, `getRecalls()`, `getVendorQualifications()`, `getQualitySpecifications()` | Compliance registers only ever grow | Page each register; the screen already has a tab per register |
+| `admin-crm/screens/integrated/RouteScreen_incoming-qc.tsx` | `getRawMaterials(undefined, true)` | The full raw-material master | The screen filters by name already — send the filter and a page |
+| `admin-crm/screens/integrated/RouteScreen_rbac.tsx` | `getUsers()` | Every user account | Page the user table |
+| `admin-crm/screens/integrated/RouteScreen_salescrm.tsx` | `getUsers()` | Same read, to label a picker | Reuse the paged user list or a search endpoint |
+| `admin-crm/screens/integrated/RouteScreen_sample-conversions.tsx` | `getSampleConversions({ status })` | Grows with every sample | Page it |
+| `admin-crm/screens/integrated/RouteScreen_stocktakes.tsx` | `getStocktakes({ status })` | Grows with every stocktake | Page it |
+
+## Bounded — leave alone
+
+| File | Read | Why it is bounded |
+| --- | --- | --- |
+| `admin-crm/app/accounts/index.tsx` | `getGstFilingStatus(month, 'gstr3b')` | One period |
+| `admin-crm/app/ai-analytics/index.tsx` | `getSystemSettings()` | One settings document |
+| `admin-crm/app/approval-centre/index.tsx` | `getWorkspaceApprovalSummary()` | A server-computed summary |
+| `admin-crm/app/approval-centre/policies.tsx` | `getDecisionPolicies()` | A curated policy table |
+| `admin-crm/app/automation/index.tsx` | `getAutomationRules()` | A curated rule table |
+| `admin-crm/app/mr/visits/index.tsx` | `getMrVisits(mrId, today, today)` | One day |
+| `admin-crm/app/purchase-requisitions/index.tsx` | `getSupplierQuotations(requisitionId)` | One requisition |
+| `admin-crm/features/compliance/SmsTemplateRegister.tsx` | `getSmsTemplates()` | A curated template table |
+| `admin-crm/features/inventories/modals/StockLedgerModal.tsx` | `getStockLedger(product, warehouse, packing, vendor, from, to)` | Product, warehouse and date range |
+| `admin-crm/features/payments/runs/PaymentRunDetailModal.tsx` | `getPaymentRun(runId)`, `getPaymentRunAdvice(runId)` | One run |
+| `admin-crm/features/payments/runs/VendorTdsModal.tsx` | `getVendorTds({ financialYear })` | One vendor, one year |
+| `admin-crm/screens/integrated/RouteScreen_doctors.tsx` | `getDoctorSampleROI(doctorId)` | One doctor |
+| `admin-crm/screens/integrated/RouteScreen_gst-returns.tsx` | `getGstReturn(kind, month, year)`, `getGstFilingStatus(period, view)` | One period |
+| `admin-crm/screens/integrated/RouteScreen_licences.tsx` | `getDrugLicences()` | A handful of licences per firm |
+| `admin-crm/screens/integrated/RouteScreen_profile.tsx` | `getSystemSettings()`, `getManufacturingUnits()`, `getFirms()`, `getSocialAccounts()` | Settings and small masters |
+
+## Fixed by this change
+
+`admin-crm/features/payments/PaymentModals.tsx` loaded the entire customer or vendor master to
+fill a picker that shows eight rows, and did it again on every open. It now asks for a page of
+50 with the typed name attached, and reads the one pinned party by id when a caller passes
+`fixedPartyId`. This is the only site where the defect was unambiguous enough to fix without a
+product decision.
+
+## Order of work
+
+1. `app/index.tsx` — the dashboard is the first screen every user sees, and it currently pulls
+   ten masters to display counts. A server aggregate removes the most traffic for the least
+   risk.
+2. The two ledger modals — the date range control already exists on screen; the request does
+   not use it.
+3. The five registers in `RouteScreen_compliance` and the two masters in `RouteScreen_rbac`,
+   `RouteScreen_incoming-qc`, `RouteScreen_salescrm`, `RouteScreen_sample-conversions`,
+   `RouteScreen_stocktakes` — page each one; none of them needs a design change.
+
+Nothing here is a `FlatList` conversion. If a screen must show many rows at once after the read
+is bounded, that is a rendering decision for that screen, not a programme-wide one.
