@@ -501,6 +501,22 @@
         "Not in the programme brief. The audit found marketing spend had no schema at all, so there was nothing to mis-post.",
         "checkTaskScope.test.js hard-codes the task ids, so registering F8 has to add it there."
       ]
+    },
+    "E1": {
+      "title": "Party statements read the whole payment history",
+      "allowed": [
+        "admin-crm/utils/api/domains/finance.ts",
+        "admin-crm/features/parties/customers/modals/CustomerLedgerModal.tsx",
+        "admin-crm/features/parties/vendors/modals/VendorLedgerModal.tsx",
+        "admin-crm/tests/**",
+        "docs/PARTY_LEDGER_STATEMENT.md",
+        "docs/UNUSED_API_FUNCTIONS.md",
+        "docs/task-scopes.json",
+        "README.md"
+      ],
+      "drafted": [
+        "Not in the programme brief. The D9 list audit found the ledger read a first page of payments and derived an opening balance from it."
+      ]
     }
   }
 }

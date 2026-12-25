@@ -61,6 +61,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
   const [showPaymentModal, setShowPaymentModal] = useState(false);
 
   const [refreshKey, setRefreshKey] = useState(0);
+  const [statementTruncated, setStatementTruncated] = useState(false);
 
   // The fetch lives in the effect rather than a callback the effect calls: the rows it
   // sets arrive after the await, and a refresh is a new key rather than a direct call.
@@ -69,10 +70,14 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
     try {
       const name = vendor.displayName || vendor.name || vendor.company || '';
 
-      const [allInvoices, allPayments] = await Promise.all([
+      const [allInvoices, paymentStatement] = await Promise.all([
         api.getPurchaseInvoices(name),
-        api.getPayments(vendor._id, 'all', 'Vendor')
+        // The opening balance is derived by subtracting what was loaded from the party's
+        // stored balance, so a first page of 50 payments would silently misstate it.
+        api.getPartyPayments(vendor._id, 'Vendor')
       ]);
+      const allPayments = paymentStatement.items;
+      setStatementTruncated(paymentStatement.truncated);
 
       const filteredInvoices = unwrapList(allInvoices).filter((i) =>
         i.isFinalized && (i.supplierName || '').toLowerCase().includes(name.toLowerCase()) && i.mode === activeLedgerMode
@@ -367,6 +372,11 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
           </>
         )}
       >
+            {statementTruncated ? (
+              <Text style={styles.vendorLedgerLoading}>
+                This party has more payments than one statement can show. Balances below cover the most recent ones only.
+              </Text>
+            ) : null}
             <ScrollView horizontal showsHorizontalScrollIndicator style={styles.flexFill}>
               <View style={styles.ledgerTable}>
                 {/* Column headers */}

@@ -54,6 +54,25 @@ export async function getPayments(this: ApiClient, partyId?: string, mode?: stri
   return { ...normalizePaginatedArray<Payment>(payload, page, limit || 50), summary };
 }
 
+/** Pages a party's payments until the statement is complete, or the cap is reached. */
+export const PARTY_PAYMENT_PAGE_SIZE = 100;
+export const PARTY_PAYMENT_MAX_PAGES = 10;
+
+export async function getPartyPayments(
+  this: ApiClient,
+  partyId: string,
+  partyType: 'Customer' | 'Vendor',
+): Promise<{ items: Payment[]; total: number; truncated: boolean }> {
+  const first = await this.getPayments(partyId, 'all', partyType, undefined, undefined, 1, PARTY_PAYMENT_PAGE_SIZE);
+  const items = [...first.items];
+  const lastPage = Math.min(first.totalPages, PARTY_PAYMENT_MAX_PAGES);
+  for (let page = 2; page <= lastPage; page += 1) {
+    const next = await this.getPayments(partyId, 'all', partyType, undefined, undefined, page, PARTY_PAYMENT_PAGE_SIZE);
+    items.push(...next.items);
+  }
+  return { items, total: first.total, truncated: first.totalPages > PARTY_PAYMENT_MAX_PAGES };
+}
+
 // --- Payment runs ---
 export async function getPaymentRuns(this: ApiClient, status?: string): Promise<PaymentRunSummaryRow[]> {
   const query = status ? `?status=${encodeURIComponent(status)}` : '';
@@ -282,6 +301,7 @@ declare module '../client' {
     getPayments(partyId?: string, mode?: string, partyType?: string, type?: string, search?: string): Promise<Payment[]>;
     getPayments(partyId: string | undefined, mode: string | undefined, partyType: string | undefined, type: string | undefined, search: string | undefined, page: number, limit: number): Promise<{ items: Payment[]; total: number; page: number; limit: number; totalPages: number; summary: { receive: number; make: number } }>;
     getPayments(partyId?: string, mode?: string, partyType?: string, type?: string, search?: string, page?: number, limit?: number): Promise<Payment[] | { items: Payment[]; total: number; page: number; limit: number; totalPages: number; summary: { receive: number; make: number } }>;
+    getPartyPayments(partyId: string, partyType: 'Customer' | 'Vendor'): Promise<{ items: Payment[]; total: number; truncated: boolean }>;
     getPaymentRuns(status?: string): Promise<PaymentRunSummaryRow[]>;
     getPaymentRun(id: string): Promise<PaymentRun>;
     buildPaymentRun(data: { dueOnOrBefore: string; asOfDate?: string; mode?: 'regular' | 'cash'; vendorIds?: string[]; notes?: string }): Promise<{ run: PaymentRun; skippedClaimed: number }>;
@@ -314,6 +334,7 @@ export const financeMethods = {
   getGstReturn,
   getGstFilingQueue,
   getPayments,
+  getPartyPayments,
   getPaymentRuns,
   getPaymentRun,
   buildPaymentRun,
