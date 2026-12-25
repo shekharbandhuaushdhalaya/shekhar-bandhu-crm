@@ -501,6 +501,12 @@
         "Not in the programme brief. The audit found marketing spend had no schema at all, so there was nothing to mis-post.",
         "checkTaskScope.test.js hard-codes the task ids, so registering F8 has to add it there."
       ]
+    },
+    "D5": {
+      "title": "Write the nine documents and the baseline",
+      "allowed": [
+        "docs/**"
+      ]
     }
   }
 }
