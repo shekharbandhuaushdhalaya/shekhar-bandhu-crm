@@ -1,6 +1,7 @@
 # Route decisions
 
-`docs/API_ROUTE_COVERAGE.md` counts the routes the admin app never calls: 275 of 650.
+`docs/API_ROUTE_COVERAGE.md` counts the routes the admin app never calls: 275 of 650
+when this review was written, 276 of 653 after the D-series merged.
 That is a fact, not a verdict. This document is the verdict — what happens to each of
 them, and why.
 

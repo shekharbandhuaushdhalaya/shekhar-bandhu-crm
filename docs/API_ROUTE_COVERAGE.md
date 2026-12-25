@@ -16,11 +16,11 @@ kept out of the gap list, so the gap list stays a list of decisions.
 
 | | Count |
 | --- | --- |
-| Server routes mounted | 673 |
-| Typed client calls | 382 |
-| App surface | 650 |
-| App surface reached by the client | 375 (58%) |
-| **App surface never called** | **275** (42%) |
+| Server routes mounted | 676 |
+| Typed client calls | 384 |
+| App surface | 653 |
+| App surface reached by the client | 377 (58%) |
+| **App surface never called** | **276** (42%) |
 | Off-app surface (by design) | 23 |
 
 ## Off-app surface
@@ -84,6 +84,7 @@ kept out of the gap list, so the gap list stays a list of decisions.
 | customer-pricing | 6 | 5 | 1 | 17% |
 | decisions | 10 | 9 | 1 | 10% |
 | eway-bills | 1 | 0 | 1 | 100% |
+| feedback | 3 | 2 | 1 | 33% |
 | inventory-entries | 8 | 7 | 1 | 13% |
 | logistics | 1 | 0 | 1 | 100% |
 | mr-governance | 10 | 9 | 1 | 10% |
@@ -531,6 +532,10 @@ and each line is a small decision: build the screen, or delete the route.
 ### eway-bills — 1 unreached of 1
 
 - POST /api/eway-bills/generate
+
+### feedback — 1 unreached of 3
+
+- PATCH /api/feedback/:id
 
 ### inventory-entries — 1 unreached of 8
 
