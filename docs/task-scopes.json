@@ -501,6 +501,28 @@
         "Not in the programme brief. The audit found marketing spend had no schema at all, so there was nothing to mis-post.",
         "checkTaskScope.test.js hard-codes the task ids, so registering F8 has to add it there."
       ]
+    },
+    "D2b": {
+      "title": "Close the one-off writes the audit found",
+      "allowed": [
+        "server/routes/finance/generalExpenses.js",
+        "server/routes/inventory/compliance.js",
+        "server/routes/inventory/inventory-entries.js",
+        "server/routes/inventory/products.js",
+        "server/routes/inventory/stocktakes.js",
+        "server/routes/manufacturing/batchProductions/corrections.js",
+        "server/routes/manufacturing/batchProductions/create.js",
+        "server/routes/manufacturing/materialDispensing.js",
+        "server/routes/manufacturing/productionPlans.js",
+        "server/routes/manufacturing/quarantine.js",
+        "server/routes/manufacturing/rawMaterials.js",
+        "server/routes/marketing/campaigns.js",
+        "server/routes/procurement/purchaseOrders.js",
+        "server/routes/procurement/purchaseRequisitions.js",
+        "server/routes/sales/salesIntelligence.js",
+        "server/__tests__/**",
+        "docs/**"
+      ]
     }
   }
 }
