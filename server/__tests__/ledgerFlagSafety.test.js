@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const request = require('supertest');
 
@@ -123,5 +125,112 @@ describe('the production preflight', () => {
     });
     expect(failures).toEqual([]);
     expect(warnings.join('\n')).toMatch(/unsafe ledger flag combination/);
+  });
+});
+
+const SERVER_ROOT = path.resolve(__dirname, '..');
+const SCAN_ROOTS = ['services', 'routes'].map((dir) => path.join(SERVER_ROOT, dir));
+
+// The document is the posting event and there is no flag to turn it off.
+const ALWAYS_POSTS = {
+  invoice: 'a finalised sale or purchase invoice is why the ledger exists',
+  payment: 'a recorded payment has already moved money',
+  sales_return: 'a credit note against a delivered invoice posts in the same transaction',
+  expense: 'a general expense is paid when it is recorded',
+  mr_expense: 'a field expense is reimbursed on approval',
+  reversal: 'a reversal exists only to undo a journal that already posted',
+  year_close: 'the closing entries are the year-end posting itself',
+};
+
+// A manual journal entry has no source document: the accountant types the lines, so there is
+// no "recorded but not posted" state to keep.
+const NOT_A_SOURCE_DOCUMENT = {
+  manual: 'the journal entry is the document; nothing earlier is being posted',
+};
+
+// Types that post only behind a flag, and the reader that decides.
+const FLAGGED = {
+  mr_incentive_accrual: 'mrIncentivePostingEnabled',
+  mr_incentive_payment: 'mrIncentivePostingEnabled',
+};
+
+const JOURNAL_SERVICE = /require\(['"][^'"]*(ledgerService|documentPostingService|paymentPostingService|invoicePostingService|productionPostingService|cogsService)['"]\)/;
+const SOURCE_TYPE = /sourceType:\s*'([a-z_]+)'/g;
+
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : walk(full);
+    return entry.name.endsWith('.js') ? [full] : [];
+  });
+}
+
+function relative(file) {
+  return path.relative(SERVER_ROOT, file).split(path.sep).join('/');
+}
+
+/** Files that write a journal, and the source types each one names. */
+function postingFiles() {
+  return SCAN_ROOTS.flatMap(walk)
+    .map((file) => ({ file, text: fs.readFileSync(file, 'utf8') }))
+    .filter(({ file, text }) => path.basename(file) === 'ledgerService.js' || JOURNAL_SERVICE.test(text))
+    .map(({ file, text }) => ({ path: relative(file), types: [...text.matchAll(SOURCE_TYPE)].map((match) => match[1]) }));
+}
+
+const POSTING_FILES = postingFiles();
+const FOUND = [...new Set(POSTING_FILES.flatMap((entry) => entry.types))].sort();
+
+/** Which helper in the shared poster declares a type, and who calls it. */
+function callersOf(type) {
+  const poster = path.join(SERVER_ROOT, 'services', 'documentPostingService.js');
+  const text = fs.readFileSync(poster, 'utf8');
+  const chunks = text.split(/\nasync function /).slice(1);
+  const declaring = chunks.find((chunk) => chunk.includes(`sourceType: '${type}'`));
+  if (!declaring) return [];
+  const helper = declaring.slice(0, declaring.indexOf('(')).trim();
+  const callers = SCAN_ROOTS.flatMap(walk)
+    .filter((file) => path.basename(file) !== 'documentPostingService.js')
+    .filter((file) => fs.readFileSync(file, 'utf8').includes(`documentPostingService.${helper}(`))
+    .map(relative);
+  return callers.map((caller) => ({ helper, caller }));
+}
+
+describe('ledger posting parity', () => {
+  test('every source type that writes a journal is classified', () => {
+    const known = new Set([...Object.keys(ALWAYS_POSTS), ...Object.keys(FLAGGED), ...Object.keys(NOT_A_SOURCE_DOCUMENT)]);
+    const unclassified = POSTING_FILES.flatMap((entry) => entry.types
+      .filter((type) => !known.has(type))
+      .map((type) => `${entry.path}: sourceType '${type}' posts a journal with no flag`));
+    expect(unclassified).toEqual([]);
+  });
+
+  test('no always-posts entry has gone stale', () => {
+    const stale = Object.keys(ALWAYS_POSTS).filter((type) => !FOUND.includes(type));
+    expect(stale).toEqual([]);
+  });
+
+  test('no manual-entry exemption has gone stale', () => {
+    const stale = Object.keys(NOT_A_SOURCE_DOCUMENT).filter((type) => !FOUND.includes(type));
+    expect(stale).toEqual([]);
+  });
+
+  test('a type is never in two lists at once', () => {
+    const always = Object.keys(ALWAYS_POSTS);
+    expect(Object.keys(FLAGGED).filter((type) => always.includes(type))).toEqual([]);
+    expect(Object.keys(NOT_A_SOURCE_DOCUMENT).filter((type) => always.includes(type))).toEqual([]);
+  });
+
+  test('each flagged type is posted only from a file that reads its flag', () => {
+    const problems = [];
+    for (const [type, reader] of Object.entries(FLAGGED)) {
+      const callers = callersOf(type);
+      if (callers.length === 0) problems.push(`${type}: no caller of its posting helper was found`);
+      for (const { helper, caller } of callers) {
+        const text = fs.readFileSync(path.join(SERVER_ROOT, caller), 'utf8');
+        if (!text.includes('featureFlags')) problems.push(`${type}: ${caller} calls ${helper} without reading a flag`);
+        else if (!text.includes(reader)) problems.push(`${type}: ${caller} does not read ${reader}`);
+      }
+    }
+    expect(problems).toEqual([]);
   });
 });

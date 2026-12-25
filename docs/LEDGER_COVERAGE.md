@@ -119,3 +119,22 @@ grep -n "process.env" server/utils/featureFlags.js
 If a row here stops being true, this file is wrong and the change that made it wrong owes an
 edit. `scripts/check-coverage-claims.js` does not read this table; the four claim strings in
 `docs/OPERATION_COVERAGE.md` are what it checks, and they stay as they are.
+
+---
+
+## 5. Posting paths added since this paper was written
+
+Each of these posts only when its flag is exactly `"true"`; the default is `"false"` in
+`render.yaml` for both services and in `server/.env.example`. Turning one on is the accountant's
+decision, not a deployment task.
+
+| Document | Posting path | Flag | Default | The accountant's question |
+|---|---|---|---|---|
+| Campaign spend | `campaignSpendService.recordSpend` → `documentPostingService.postGeneralExpense` (`sourceType` `expense`) | `LEDGER_CAMPAIGN_SPEND_POSTING_ENABLED` | `"false"` | Is a marketing payment a posting event on the day it is paid, or only when the media invoice arrives? With the flag off the line is still recorded, still counts against the campaign budget, and can still be reversed — it just is not in the books yet. |
+| Stocktake variance | `stocktakeVarianceService` → `cogsService` write-down | `LEDGER_STOCKTAKE_POSTING_ENABLED` | `"false"` | Should a count that finds stock missing write the loss off in the month of the count, against the same stock account production posting uses? |
+| Goods received not invoiced | `grnAccrualService.postGrnAccrual` on verification, cleared by the purchase invoice | `LEDGER_GRN_ACCRUAL_ENABLED` | `"false"` | Do we owe the supplier when the goods arrive, or when the bill arrives? The accrual says the former, and the purchase invoice then clears it instead of debiting stock twice. |
+| Field incentive accrual and payment | `mrIncentivePayoutService.approvePayout` → `postMrIncentiveAccrual`; `payPayout` → `postMrIncentivePayment` | `LEDGER_MR_INCENTIVE_ENABLED` | `"false"` | Is field commission earned in the month it is calculated for, and paid against that accrual rather than expensed twice? The payout record itself is created either way. |
+
+`server/__tests__/ledgerFlagSafety.test.js` holds the tree to this: a source type that
+writes a journal must be one of the seven documents that always post, a manual entry, or a type
+whose posting path reads a flag. A new posting path with no flag fails that test.

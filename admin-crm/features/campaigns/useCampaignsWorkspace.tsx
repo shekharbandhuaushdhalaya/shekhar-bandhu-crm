@@ -316,7 +316,12 @@ export function useCampaignsWorkspace() {
       setCampaigns(prev => prev.map(c => (c._id === campaign._id ? { ...c, spent: result.totalSpent } : c)));
       setDetailCampaign(prev => (prev && prev._id === campaign._id ? { ...prev, spent: result.totalSpent } : prev));
       setSpendModalOpen(false);
-      showToast('Spend recorded and posted to marketing expense', 'success');
+      showToast(
+        result.spend.posted
+          ? 'Spend recorded and posted to marketing expense'
+          : 'Recorded. Not posted to the ledger yet.',
+        'success',
+      );
     } catch (err) {
       setSpendError(messageOf(err, 'Unable to record the spend'));
     } finally {

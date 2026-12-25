@@ -444,11 +444,16 @@ export default function CampaignsScreen() {
               {campaignSpend.lines.length === 0 ? (
                 <Text style={styles.detailRowLabel}>No spend recorded yet. Each payment recorded here posts to marketing expense.</Text>
               ) : campaignSpend.lines.map(line => (
-                <View key={line._id} style={styles.detailRow}>
-                  <Text style={styles.detailRowLabel}>{formatDate(line.date)}{line.vendorName ? ` · ${line.vendorName}` : ''}</Text>
-                  <Text style={[styles.detailRowValue, line.ledgerStatus === 'reversed' && { textDecorationLine: 'line-through' }]}>
-                    {formatCurrency(line.amount)}{line.ledgerStatus === 'reversed' ? ' (reversed)' : ''}
-                  </Text>
+                <View key={line._id}>
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailRowLabel}>{formatDate(line.date)}{line.vendorName ? ` · ${line.vendorName}` : ''}</Text>
+                    <Text style={[styles.detailRowValue, line.ledgerStatus === 'reversed' && { textDecorationLine: 'line-through' }]}>
+                      {formatCurrency(line.amount)}{line.ledgerStatus === 'reversed' ? ' (reversed)' : ''}
+                    </Text>
+                  </View>
+                  {line.posted ? null : (
+                    <Text style={styles.spendNote}>Recorded. Not posted to the ledger yet.</Text>
+                  )}
                 </View>
               ))}
               <DetailRow label="Total recorded" value={formatCurrency(campaignSpend.totalSpent)} />
@@ -509,6 +514,9 @@ export default function CampaignsScreen() {
               placeholderTextColor={colors.text.muted}
             />
           </FormField>
+          <Text style={styles.spendNote}>
+            The line counts against the campaign as soon as it is recorded. If posting to the ledger is switched off, it stays recorded and is not posted yet.
+          </Text>
           {spendError ? <Text style={styles.errorAlertText}>{spendError}</Text> : null}
         </ScrollView>
         <View style={styles.modalFooter}>

@@ -3,6 +3,7 @@ const Campaign = require('../models/Campaign');
 const CampaignSpend = require('../models/CampaignSpend');
 const documentPostingService = require('./documentPostingService');
 const { BusinessError } = require('../utils/httpErrors');
+const { campaignSpendPostingEnabled } = require('../utils/featureFlags');
 const { withTransaction } = require('../utils/withTransaction');
 
 /**
@@ -17,6 +18,15 @@ async function campaignOrThrow(campaignId, session = null) {
   const campaign = await Campaign.findById(campaignId).session(session);
   if (!campaign) throw new BusinessError('Campaign not found', { status: 404, code: 'CAMPAIGN_NOT_FOUND' });
   return campaign;
+}
+
+/**
+ * A line is posted when it carries a journal entry. The flag decides whether one is
+ * written, so the reader never has to know which mode recorded the line.
+ */
+function withPostedFlag(line) {
+  const plain = typeof line.toObject === 'function' ? line.toObject() : line;
+  return { ...plain, posted: Boolean(plain.journalEntryId) };
 }
 
 /** Reversed lines drop out; the firm filter is added by the tenant plugin. */
@@ -35,7 +45,7 @@ async function rebuildSpent(campaignId, session = null) {
   return spent;
 }
 
-async function recordSpend({ campaignId, amount, date, vendorName, paymentMode, reference, notes, actor }) {
+async function recordSpend({ campaignId, amount, date, vendorName, paymentMode, reference, notes, actor, env }) {
   const value = Number(amount);
   if (!Number.isFinite(value) || value <= 0) {
     throw new BusinessError('A positive spend amount is required', { status: 400, code: 'CAMPAIGN_SPEND_AMOUNT_INVALID' });
@@ -56,25 +66,30 @@ async function recordSpend({ campaignId, amount, date, vendorName, paymentMode, 
       createdByName: actor?.name || '',
     }], { session });
 
-    const posting = await documentPostingService.postGeneralExpense({
-      expense: {
-        _id: spend._id,
-        amount: spend.amount,
-        category: 'marketing',
-        paymentMode: spend.paymentMode,
-        date: spend.date,
-        expenseNo: `CMP/${String(campaign._id).slice(-6)}`,
-        title: campaign.name,
-        vendorName: spend.vendorName,
-      },
-      session,
-      postedBy: actor?.id || null,
-    });
+    // The line is the evidence of the payment either way. The flag only decides whether
+    // the ledger hears about it now, or when the accountant turns posting on.
+    if (campaignSpendPostingEnabled(env)) {
+      const posting = await documentPostingService.postGeneralExpense({
+        expense: {
+          _id: spend._id,
+          amount: spend.amount,
+          category: 'marketing',
+          paymentMode: spend.paymentMode,
+          date: spend.date,
+          expenseNo: `CMP/${String(campaign._id).slice(-6)}`,
+          title: campaign.name,
+          vendorName: spend.vendorName,
+        },
+        session,
+        postedBy: actor?.id || null,
+      });
 
-    spend.journalEntryId = posting?.entry?._id || null;
-    await spend.save({ session });
+      spend.journalEntryId = posting?.entry?._id || null;
+      await spend.save({ session });
+    }
+
     await rebuildSpent(campaign._id, session);
-    return spend;
+    return withPostedFlag(spend);
   });
 }
 
@@ -91,13 +106,16 @@ async function reverseSpend({ campaignId, spendId, reason, actor }) {
       throw new BusinessError('This spend line is already reversed', { status: 409, code: 'CAMPAIGN_SPEND_ALREADY_REVERSED' });
     }
 
-    await documentPostingService.reverseDocument({
-      sourceType: 'expense',
-      sourceId: spend._id,
-      reason: trimmed,
-      postedBy: actor?.id || null,
-      session,
-    });
+    // A line recorded while posting was off has no journal to reverse.
+    if (spend.journalEntryId) {
+      await documentPostingService.reverseDocument({
+        sourceType: 'expense',
+        sourceId: spend._id,
+        reason: trimmed,
+        postedBy: actor?.id || null,
+        session,
+      });
+    }
 
     spend.ledgerStatus = 'reversed';
     spend.reversedAt = new Date();
@@ -106,13 +124,13 @@ async function reverseSpend({ campaignId, spendId, reason, actor }) {
     await spend.save({ session });
 
     await rebuildSpent(spend.campaignId, session);
-    return spend;
+    return withPostedFlag(spend);
   });
 }
 
 async function listSpend({ campaignId }) {
   const [lines, totals] = await Promise.all([
-    CampaignSpend.find({ campaignId }).sort({ date: -1, createdAt: -1 }).limit(200).lean(),
+    CampaignSpend.find({ campaignId }).sort({ date: -1, createdAt: -1 }).limit(200).lean().then(rows => rows.map(withPostedFlag)),
     CampaignSpend.aggregate(postedSpendMatch(campaignId)),
   ]);
   return { lines, totalSpent: Math.round((totals[0]?.total || 0) * 100) / 100 };
