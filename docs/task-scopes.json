@@ -326,6 +326,20 @@
         "Not in the programme brief. The D8 coverage count left 275 unreached routes and no decision about any of them."
       ]
     },
+    "E4": {
+      "title": "One profit figure: the dashboard stops publishing its own margin",
+      "allowed": [
+        "admin-crm/app/index.tsx",
+        "admin-crm/tests/**",
+        "admin-crm/utils/dashboardFinancialSummary.ts",
+        "docs/LEDGER_COSTING_DESIGN.md",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js"
+      ],
+      "drafted": [
+        "Not in the programme brief. The dashboard priced cost of sales in the client from purchase rates on the sale invoices while the ledger and the margin report price it from the issued lot, so the app stated two profit figures."
+      ]
+    },
     "F0": {
       "title": "Admin cannot open some pages (settings, access control, audit, pricing)",
       "allowed": [

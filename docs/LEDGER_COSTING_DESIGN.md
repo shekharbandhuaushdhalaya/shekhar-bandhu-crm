@@ -37,10 +37,13 @@ inventory accounts.
 2. **A write-off relieves no inventory.** `POST /api/inventory/compliance/write-off`
    reduces `InventoryEntry` and writes a `StockLedger` OUT row, and posts nothing. The
    loss never reaches the P&L.
-3. **Two profit figures.** `routes/sales/salesIntelligence.js#/margin-report` computes
-   its own cost as `purchaseRate || rate || costPrice` averaged across every lot of a
-   product, ignoring `purchaseRateBasis`. The ledger, once costed, would disagree with
-   it — and the dashboard number is the wrong one of the two.
+3. **Two profit figures.** `routes/sales/salesIntelligence.js#/margin-report` used to
+   compute its own cost as `purchaseRate || rate || costPrice` averaged across every lot
+   of a product, ignoring `purchaseRateBasis`. That was retired: the report now costs
+   through `cogsService.productCostIndex`. The second figure was the dashboard's
+   "Estimated invoice margin", priced in the client from purchase rates held on the sale
+   invoices; it was removed in E4. Profit is now read in one place only — see
+   "Where profit is read" below.
 4. **A GRN exists, and it creates stock before the invoice.** This section used to claim
    that there was no GRN model, route or posting. That was wrong.
    `models/GoodsReceivedNote.js` exists and is written by
@@ -154,6 +157,28 @@ posting service parks any residue on `Rounding differences`.
    material type is added, or those sales are accepted as finished-goods relief.
 5. **Write-off reasons.** Which reason codes may be used, and whether a write-off above a
    value threshold needs a second approver (the Decision engine can hold that later).
+
+## 7a. Where profit is read (decided in E4)
+
+The platform now states one profit figure, and it is the accounting statement:
+
+| Surface | What it shows | Cost basis |
+|---|---|---|
+| Accounting → Profit & loss | `GET /api/accounting/profit-and-loss` | Posted journals, once the costing postings are on |
+| Accounting → Cost of sales | `GET /api/accounting/cogs/summary` | The ledger when `LEDGER_COGS_ENABLED` is on, the shadow projection when it is off |
+| Sales intelligence → Margin report | `GET /api/sales/margin-report` | `cogsService.productCostIndex`, uncosted lines counted |
+| Dashboard | Revenue, collections, receivables, payables, stock value | No profit figure |
+
+The dashboard's "Estimated invoice margin" tile was removed. It priced cost of sales in
+the client from purchase rates held on the sale invoices — a second policy that could not
+agree with the ledger by construction, and that priced a missing rate at zero. The tile's
+own helper text said "not reconciled to stock ledger".
+
+What the dashboard still estimates is stock value ("Net purchase-cost estimate":
+finalized purchase invoices less `getFinalizedSalesCostEstimate`). That is an inventory
+valuation, not a profit figure, and it keeps its limitation text. The AI analytics
+endpoint keeps answering `422 METRIC_NOT_GOVERNED` to profit questions, which is the same
+policy stated for a surface that cannot show a number.
 
 ## 8. What is deliberately not done
 

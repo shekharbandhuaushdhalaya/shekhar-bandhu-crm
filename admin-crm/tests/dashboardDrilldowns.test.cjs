@@ -32,7 +32,7 @@ test('dashboard pulse metrics expose accessible drilldowns for permitted destina
   assert.match(source, /onPress=\{canViewOrders \? \(\) => router\.push\('\/orders'\) : undefined\}/);
   assert.match(source, /onPress=\{canViewContacts \? \(\) => router\.push\('\/salescrm'\) : undefined\}/);
   assert.match(source, /onPress=\{canViewInventory \? \(\) => router\.push\('\/inventories'\) : undefined\}/);
-  assert.match(source, /onPress=\{\(\) => router\.push\('\/reports'\)\}/);
+  assert.match(source, /onPress=\{\(\) => router\.push\('\/invoices\/sale'\)\}/);
 });
 
 test('MR analytics date-window controls announce their selected state', () => {
@@ -50,24 +50,29 @@ test('monthly sales financial-year selector exposes expanded and selected access
   assert.match(filterDropdownSource, /accessibilityState=\{\{ selected: isSelected \}\}/);
 });
 
-test('dashboard COGS uses date-effective finalized purchase rates for each sale', () => {
-  assert.match(source, /getFinalizedSalesCostEstimate\(sales, purchs\)/);
+test('the invoice-derived cost estimate survives only on the stock-value figure', () => {
+  assert.match(source, /assetValue: Math\.max\(0, purchaseInvoiceSum - getFinalizedSalesCostEstimate\(sales, purchs\)\)/);
   assert.match(source, /dashboardCostEstimate/);
   assert.doesNotMatch(source, /getLatestPurchaseRates\(purchs\)/);
 });
 
-test('overview sales revenue and margin filters expose selected period state', () => {
+test('overview sales revenue filter exposes selected period state', () => {
   assert.match(source, /const \[salesDateRange, setSalesDateRange\] = useState<DashboardDateRange>\('thisMonth'\)/);
-  assert.match(source, /getDashboardFinancialSummary\(allSales, allPurchases, allCreditNotes, salesDateRange\)/);
+  assert.match(source, /getDashboardFinancialSummary\(allSales, allCreditNotes, salesDateRange\)/);
   assert.match(source, /accessibilityLabel=\{\`\$\{option\.label\} sales performance window\`\}/);
   assert.match(source, /selected=\{salesDateRange === option\.id\}/);
   assert.match(filterChipSource, /accessibilityState=\{\{ selected, disabled: Boolean\(disabled\) \}\}/);
   assert.match(source, /helper=\{\`Finalized sales invoices · \$\{salesPeriodLabel\}\`\}/);
 });
 
-test('dashboard labels gross profit as an estimate when COGS uses invoice-derived rates', () => {
-  assert.match(source, /label="Estimated invoice margin"/);
-  assert.match(source, /accessibilityLabel=\{\`Estimated invoice margin/);
+test('the dashboard publishes no profit figure of its own', () => {
+  assert.doesNotMatch(source, /Estimated invoice margin/);
+  assert.doesNotMatch(source, /grossProfit|grossMargin/);
+  const accounting = fs.readFileSync(
+    path.join(__dirname, '../screens/integrated/RouteScreen_accounting.tsx'),
+    'utf8',
+  );
+  assert.match(accounting, /ProfitAndLossView/);
 });
 
 test('overlapping dashboard refreshes cannot overwrite newer results', () => {
@@ -78,8 +83,8 @@ test('overlapping dashboard refreshes cannot overwrite newer results', () => {
   assert.match(retained, /if \(requestId !== requestRef\.current\) return/);
 });
 
-test('dashboard revenue and COGS use the period-scoped financial summary while stock value remains disclosed as an estimate', () => {
-  assert.match(source, /getDashboardFinancialSummary\(allSales, allPurchases, allCreditNotes, salesDateRange\)/);
+test('dashboard revenue is period-scoped while stock value remains disclosed as an estimate', () => {
+  assert.match(source, /getDashboardFinancialSummary\(allSales, allCreditNotes, salesDateRange\)/);
   assert.match(source, /getFinalizedSalesCostEstimate\(sales, purchs\)/);
   assert.match(source, /label="Net purchase-cost estimate"/);
   assert.match(source, /All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption/);
@@ -91,21 +96,21 @@ test('dashboard receivables and payables use maintained regular and cash ledger 
   assert.doesNotMatch(source, /\.pakkaBalance/);
 });
 
-test('invoice-derived dashboard estimates are hidden when invoice permission is absent', () => {
-  assert.equal((source.match(/perm\.can\('report:view'\) && canViewInvoices \? <MetricTile/g) || []).length, 2);
+test('the invoice-derived stock-value estimate is hidden when invoice permission is absent', () => {
+  assert.equal((source.match(/perm\.can\('report:view'\) && canViewInvoices \? <MetricTile/g) || []).length, 1);
 });
 
-test('dashboard financial estimates display their calculation limitations', () => {
-  assert.match(source, /Taxable sales less date-effective invoice-derived purchase-rate cost/);
+test('the remaining dashboard estimate displays its calculation limitations', () => {
+  assert.doesNotMatch(source, /date-effective invoice-derived purchase-rate cost/);
   assert.match(source, /helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption"/);
 });
 
-test('period summary applies finalized taxable-base credit/debit note adjustments', () => {
+test('period revenue applies finalized customer note adjustments only', () => {
   const summary = fs.readFileSync(path.join(__dirname, '../utils/dashboardFinancialSummary.ts'), 'utf8');
   assert.match(summary, /sumFinalizedNoteAdjustments\(periodNotes, 'Customer', 'credit_note'\)/);
   assert.match(summary, /sumFinalizedNoteAdjustments\(periodNotes, 'Customer', 'debit_note'\)/);
-  assert.match(summary, /sumFinalizedNoteAdjustments\(periodNotes, 'Vendor', 'credit_note'\)/);
-  assert.match(summary, /sumFinalizedNoteAdjustments\(periodNotes, 'Vendor', 'debit_note'\)/);
+  // Vendor notes adjusted the retired cost estimate, not revenue.
+  assert.doesNotMatch(summary, /'Vendor'/);
 });
 
 test('dashboard collections and vendor payments use the selected period and payment permission', () => {

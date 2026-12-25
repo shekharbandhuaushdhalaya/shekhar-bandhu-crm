@@ -1,7 +1,5 @@
 import { getDashboardDateBounds } from './dashboardDateRanges';
 import type { DashboardDateRange } from './dashboardDateRanges';
-import type { InvoiceItem } from './api/types';
-import { getFinalizedSalesCostEstimate } from './dashboardCostEstimate';
 import { getFinalizedSalesRevenue, sumFinalizedNoteAdjustments } from './dashboardFinancials';
 
 type DatedRecord = { date?: string | Date | null; createdAt?: string | Date | null };
@@ -12,14 +10,19 @@ function inDateRange(record: DatedRecord, from: number, to: number): boolean {
   return Number.isFinite(timestamp) && timestamp >= from && timestamp <= to;
 }
 
-/** Period-scoped invoice-derived revenue and margin. Balances and stock remain current-state metrics. */
+/**
+ * Period-scoped invoice revenue, net of finalized customer credit and debit notes.
+ *
+ * This used to return a margin too, priced from purchase rates held on the sale
+ * invoices. That was a second profit policy beside the ledger's P&L, so the margin is
+ * gone: profit is read in Accounting, and this function answers revenue only.
+ */
 export function getDashboardFinancialSummary(
-  sales: Array<DatedRecord & { isFinalized?: boolean; baseAmount?: number | string | null; amount?: number | string | null; items?: InvoiceItem[] }>,
-  purchases: Array<DatedRecord & { isFinalized?: boolean; items?: InvoiceItem[] }>,
+  sales: Array<DatedRecord & { isFinalized?: boolean; baseAmount?: number | string | null; amount?: number | string | null }>,
   notes: Array<DatedRecord & { status?: string; partyType?: string; type?: string; baseAmount?: number | string | null; totalAmount?: number | string | null }>,
   range: DashboardDateRange,
   now = new Date()
-): { revenue: number; cogs: number; grossProfit: number; from: string; to: string } {
+): { revenue: number; from: string; to: string } {
   const { from, to } = getDashboardDateBounds(range, now);
   const fromTimestamp = Date.parse(from!);
   const toTimestamp = Date.parse(to!);
@@ -29,9 +32,6 @@ export function getDashboardFinancialSummary(
   const revenue = getFinalizedSalesRevenue(periodSales)
     - sumFinalizedNoteAdjustments(periodNotes, 'Customer', 'credit_note')
     + sumFinalizedNoteAdjustments(periodNotes, 'Customer', 'debit_note');
-  const cogs = getFinalizedSalesCostEstimate(periodSales, purchases)
-    - sumFinalizedNoteAdjustments(periodNotes, 'Vendor', 'credit_note')
-    + sumFinalizedNoteAdjustments(periodNotes, 'Vendor', 'debit_note');
 
-  return { revenue, cogs, grossProfit: revenue - cogs, from: from!, to: to! };
+  return { revenue, from: from!, to: to! };
 }

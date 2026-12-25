@@ -3987,3 +3987,64 @@ and lists it. Reversal is a finance action and will be placed with the finance s
 | OpenAPI | `npx jest __tests__/openapiSpec.test.js` | spec regenerated, three new operations described and tagged |
 | Coverage claims | `node scripts/check-coverage-claims.js` | 20 existence and 9 absence claims hold |
 | Scope | `node scripts/check-task-scope.js F8` | all changed files inside the F8 list |
+
+---
+
+## E4 — one profit figure: the dashboard stops publishing its own margin
+
+**Goal.** Stop the app stating two different answers to "what did we make". The dashboard
+priced cost of sales in the client, from the purchase rates written on the sale invoices.
+The ledger and the sales margin report price it from the lot that was issued. The two could
+not agree, and the dashboard number was the one with no audit trail behind it.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `admin-crm/app/index.tsx` | The "Estimated invoice margin" tile is gone; the panel it lived in is now titled "Website". `allPurchases` and `grossProfit` are gone with it |
+| `admin-crm/utils/dashboardFinancialSummary.ts` | Returns `{ revenue, from, to }`. The `cogs` and `grossProfit` fields and the `purchases` parameter were removed, and with them the vendor note adjustments that only ever moved cost |
+| `admin-crm/tests/dashboardFinancialSummary.test.cjs` | Revenue-only assertions, plus one that the returned keys are exactly `from`, `revenue`, `to` |
+| `admin-crm/tests/dashboardDrilldowns.test.cjs` | The tile assertions became negative ones: no `Estimated invoice margin`, no `grossProfit`, and Accounting still renders `ProfitAndLossView` |
+| `docs/LEDGER_COSTING_DESIGN.md` | Gap item 3 rewritten and a new section 7a, "Where profit is read", naming the three statements and what the dashboard shows instead |
+
+**Where profit is read now.** Accounting → Profit & loss (posted journals) and Accounting →
+Cost of sales (`/api/accounting/cogs/summary`: the ledger when the flag is on, the shadow
+projection when it is off), plus the sales margin report, which costs through
+`cogsService.productCostIndex`. The dashboard shows revenue, collections, receivables,
+payables and stock value, and no profit figure.
+
+**What survives, and why it is not the same thing.** The dashboard still shows "Net
+purchase-cost estimate": finalized purchase invoices less `getFinalizedSalesCostEstimate`.
+That is an inventory valuation, not a profit statement, it is already labelled as an
+estimate with its limitations, and it is hidden without `invoice:view`. It was left alone.
+
+**What a person must do.** Nothing. Users with `report:view` and `invoice:view` lose a tile
+that said "not reconciled to stock ledger"; the figure they were reading is on the
+profit-and-loss statement in Accounting.
+
+### What this does not cover
+
+**The ordering between invoice revenue and dispatched cost.** Nothing reconciles an
+invoice to the challans that served it, so no dashboard margin could be built from the
+ledger's cost of sales and invoice revenue without mixing two document sets. That is why
+the tile is removed rather than re-pointed at `/api/accounting/cogs/summary`.
+
+**The AI analytics refusal.** `POST /api/analytics/ask` still answers `422
+METRIC_NOT_GOVERNED` to profit questions. That is the same policy stated for a surface that
+can only answer in prose; it was not changed.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Server suites | `npx jest` in `server` | 439 suites, 2887 tests, all pass |
+| Client suites | `node scripts/test-frontend.cjs` in `admin-crm` | 597 tests, all pass |
+| Client types | `npx tsc --noEmit` in `admin-crm` | clean |
+| ESLint | `npx eslint . --max-warnings 0` in `admin-crm` | 0 errors, 0 warnings |
+| Hooks queue, dead exports | `node scripts/check-hooks-queue.cjs`, `node scripts/dead-exports.cjs` | 0 queued, none dead |
+| UI conformance | `node scripts/ui-conformance.cjs` | 0 in 0 files on every rule |
+| API contract | `node scripts/api-contract.cjs` | 676 server routes, 384 client calls, 0 unmatched |
+| README counts | `node scripts/update-readme-counts.js --check` | current, 439 suites and 91 client test files |
+| Coverage claims | `node scripts/check-coverage-claims.js` | 20 existence and 9 absence claims hold |
+| Doc links | `node scripts/check-doc-links.js` | 142 documents, every link resolves |
+| Scope | `node scripts/check-task-scope.js E4` | all changed files inside the E4 list |
