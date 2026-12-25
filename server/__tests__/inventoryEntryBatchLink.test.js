@@ -59,7 +59,7 @@ describe('finished-goods receipt to production batch linkage', () => {
       plannedYields: [], yields: []
     }) });
     const response = await request(app).post('/api/inventory-entries').send({
-      warehouseId, productId, qtyBoxes: 10, packing: 6, batchNo: 'AY-2026-001'
+      warehouseId, productId, qtyBoxes: 10, packing: 6, batchNo: 'AY-2026-001', reference: 'BATCH-LINK-TEST'
     });
     expect(response.status).toBe(201);
     expect(response.body.productionBatchId).toBe(batchId);
@@ -75,7 +75,7 @@ describe('finished-goods receipt to production batch linkage', () => {
       plannedYields: [], yields: []
     }) });
     const response = await request(app).post('/api/inventory-entries').send({
-      warehouseId, productId, qtyBoxes: 10, packing: 6, batchNo: 'AY-2026-001'
+      warehouseId, productId, qtyBoxes: 10, packing: 6, batchNo: 'AY-2026-001', reference: 'BATCH-LINK-TEST'
     });
     expect(response.status).toBe(201);
     expect(response.body.productionBatchId).toBe(batchId);
@@ -93,7 +93,7 @@ describe('finished-goods receipt to production batch linkage', () => {
     }) });
     Recall.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue({ _id: 'recall-1', status: 'closed' }) });
     const response = await request(app).post('/api/inventory-entries').send({
-      warehouseId, productId, qtyBoxes: 5, packing: 6, batchNo: 'AY-2026-001'
+      warehouseId, productId, qtyBoxes: 5, packing: 6, batchNo: 'AY-2026-001', reference: 'BATCH-LINK-TEST'
     });
     expect(response.status).toBe(409);
     expect(response.body.code).toBe('RECALLED_BATCH_RECEIPT_BLOCKED');
@@ -105,7 +105,7 @@ describe('finished-goods receipt to production batch linkage', () => {
       _id: batchId, productId: '65a000000000000000000099', status: 'completed', plannedYields: [], yields: []
     }) });
     const response = await request(app).post('/api/inventory-entries').send({
-      warehouseId, productId, qtyBoxes: 10, packing: 6, batchNo: 'AY-2026-001'
+      warehouseId, productId, qtyBoxes: 10, packing: 6, batchNo: 'AY-2026-001', reference: 'BATCH-LINK-TEST'
     });
     expect(response.status).toBe(409);
     expect(response.body.code).toBe('PRODUCTION_BATCH_PRODUCT_MISMATCH');
