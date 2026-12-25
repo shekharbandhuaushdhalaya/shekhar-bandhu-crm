@@ -172,6 +172,15 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
       );
     }
     const qcStatus = 'under_test';
+    // A receipt with nothing behind it is the one-off write this route used to allow: stock
+    // appears, no purchase document exists, and the ledger note says only "manual receipt".
+    const receiptSource = String(req.body.reference || '').trim() || String(req.body.note || '').trim();
+    if (receiptSource.length < 10) {
+      throw Object.assign(
+        new Error('A manual stock receipt needs the document it came from: a reference, or a note of at least ten characters'),
+        { statusCode: 400, code: 'INVENTORY_RECEIPT_SOURCE_REQUIRED' }
+      );
+    }
     const result = await withTransaction(async (session) => {
       const { warehouseId, productId, note, reference, createdBy, vendorId, vendorName, batchNo, mfgDate, expiryDate } = req.body;
       const qtyBoxes = Number(req.body.qtyBoxes);
@@ -243,7 +252,7 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
       await applyProductStockDelta({ productId: productObjectId, boxes: qtyBoxes, packing, session });
       await StockLedger.create([{
         productId, warehouseId, warehouseName: warehouse.name, type: 'IN', qtyBoxes, balanceBoxes: entry.qtyBoxes,
-        reference: reference || '', note: note || 'Manual stock receipt', createdBy: createdBy || req.user?.name || '', packing,
+        reference: reference || '', note: note || 'Manual stock receipt', createdBy: req.user?.name || createdBy || '', packing,
         vendorId: resolvedVendorId, vendorName: resolvedVendorName, batchNo: resolvedBatchNo, mfgDate: entry.mfgDate, expiryDate: entry.expiryDate,
         movementKey: req.headers['idempotency-key'] ? `${getFirmId() || 'firm'}:inventory-entry:${req.headers['idempotency-key']}` : undefined,
         createdAt: req.body.createdAt ? new Date(req.body.createdAt) : undefined,
@@ -259,8 +268,16 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
 // PUT /api/inventory-entries/:id — Manual adjustment. Slot, aggregate stock and ledger post atomically.
 router.put('/:id', authorize('inventory:edit'), validate(schemas.inventoryEntrySchema.partial()), idempotency, async (req, res) => {
   try {
+    // The quantity is set outright here, so the reason is the only record of why it moved.
+    const adjustmentReason = String(req.body.note || '').trim();
+    if (adjustmentReason.length < 10) {
+      throw Object.assign(
+        new Error('A manual stock adjustment needs a reason of at least ten characters'),
+        { statusCode: 400, code: 'INVENTORY_ADJUSTMENT_REASON_REQUIRED' }
+      );
+    }
     const result = await withTransaction(async (session) => {
-      const { type, note, reference, createdBy, createdAt } = req.body;
+      const { type, reference, createdBy, createdAt } = req.body;
       const entry = await InventoryEntry.findById(req.params.id).session(session);
       if (!entry) throw Object.assign(new Error('Inventory entry not found'), { code: 'INVENTORY_ENTRY_NOT_FOUND' });
       const oldBalance = Number(entry.qtyBoxes || 0);
@@ -280,8 +297,8 @@ router.put('/:id', authorize('inventory:edit'), validate(schemas.inventoryEntryS
       if (aggregate.conflict) throw Object.assign(new Error('Aggregate product stock is lower than this adjustment. Run inventory reconciliation before retrying.'), { code: 'AGGREGATE_STOCK_MISMATCH' });
       await StockLedger.create([{
         productId: entry.productId, warehouseId: entry.warehouseId, warehouseName: entry.warehouseName, type: movementType,
-        qtyBoxes: delta, balanceBoxes: newBalance, reference: reference || '', note: note || 'Manual stock adjustment',
-        createdBy: createdBy || req.user?.name || '', packing: entry.packing, vendorId: entry.vendorId || '', vendorName: entry.vendorName || '', batchNo: entry.batchNo || '',
+        qtyBoxes: delta, balanceBoxes: newBalance, reference: reference || '', note: adjustmentReason,
+        createdBy: req.user?.name || createdBy || '', packing: entry.packing, vendorId: entry.vendorId || '', vendorName: entry.vendorName || '', batchNo: entry.batchNo || '',
         movementKey: req.headers['idempotency-key'] ? `${getFirmId() || 'firm'}:inventory-adjust:${req.headers['idempotency-key']}` : undefined,
         createdAt: createdAt ? new Date(createdAt) : undefined,
       }], { session });
