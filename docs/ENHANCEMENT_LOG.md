@@ -40,7 +40,7 @@ Status of each item, with the evidence:
 | 1.1 costing design doc | done | `docs/LEDGER_COSTING_DESIGN.md` |
 | 1.2 COGS behind `LEDGER_COGS_ENABLED` | done, default off | `server/services/cogsService.js`; hooks in `services/challanInventoryService.js`, `services/salesReturnService.js`, `routes/inventory/compliance.js`; accounts 5040/5050 in `migrations/chartOfAccounts.js` |
 | 1.3 shadow report, no journals | done | `GET /api/accounting/cogs/shadow-report`, `GET /api/accounting/cogs/status`; `__tests__/cogsShadowReport.test.js` (7 tests) |
-| 1.4 one profit figure | done at document level; order margin stays an estimate by construction | `routes/sales/salesIntelligence.js#/margin-report` now costs through `cogsService.productCostIndex` and reports `uncostedLines`; `GET /api/accounting/cogs/summary` reads the ledger when the flag is on and the projection when it is off |
+| 1.4 one profit figure | done; order margin stays an estimate by construction | `routes/sales/salesIntelligence.js#/margin-report` now costs through `cogsService.productCostIndex` and reports `uncostedLines`; `GET /api/accounting/cogs/summary` reads the ledger when the flag is on and the projection when it is off; the dashboard publishes no profit figure of its own (E4) |
 | 1.5 property tests | done, DB suite runs here | `__tests__/cogsPosting.test.js` (14 tests, mongodb-memory-server) |
 | 1.6 money alignment, `toMinor` | done | `__tests__/ledgerMoneyAlignment.test.js` (8 tests) |
 

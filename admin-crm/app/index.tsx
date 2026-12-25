@@ -142,7 +142,6 @@ function WorkspaceDashboard() {
   const payInvoice = setupQuery.data?.payInvoice ?? 0;
   const assetValue = setupQuery.data?.assetValue ?? 0;
   const allSales = useMemo(() => setupQuery.data?.sales ?? [], [setupQuery.data]);
-  const allPurchases = useMemo(() => setupQuery.data?.purchases ?? [], [setupQuery.data]);
   const allCreditNotes = useMemo(() => setupQuery.data?.creditNotes ?? [], [setupQuery.data]);
   const allChallans = useMemo(() => setupQuery.data?.challans ?? [], [setupQuery.data]);
   const hasLoadedInitialData = overviewQuery.data !== null;
@@ -250,10 +249,9 @@ function WorkspaceDashboard() {
   ];
 
   const financialSummary = useMemo(
-    () => getDashboardFinancialSummary(allSales, allPurchases, allCreditNotes, salesDateRange),
-    [allSales, allPurchases, allCreditNotes, salesDateRange]
+    () => getDashboardFinancialSummary(allSales, allCreditNotes, salesDateRange),
+    [allSales, allCreditNotes, salesDateRange]
   );
-  const grossProfit = financialSummary.grossProfit;
   const salesPeriodLabel = salesDateRange === 'thisMonth' ? 'this month' : salesDateRange === 'lastMonth' ? 'last month' : 'this quarter';
   const greetingName = user?.name?.split(' ')[0] || 'Team';
   const todayLabel = formatDate(new Date(), 'longWeekday');
@@ -341,12 +339,11 @@ function WorkspaceDashboard() {
               {canQueryAnalytics && canViewOrders ? <MetricTile label="Active web orders" value={String(stats.activeWebOrdersCount || 0)} helper="Awaiting sales processing" icon="cart-outline" tone={stats.activeWebOrdersCount ? 'info' : 'success'} onPress={() => router.push('/orders')} quiet /> : null}
             </View>
 
-            {canQueryAnalytics ? <Panel title="Website & margin">
+            {canQueryAnalytics ? <Panel title="Website">
               <View style={styles.quietGrid}>
                 <MetricTile quiet flat label="Website sales" value={formatMoneyAuto(Number(stats.totalWebSales || 0))} accessibilityLabel={`Website sales ${formatMoneyAuto(Number(stats.totalWebSales || 0))}`} onPress={canViewOrders ? () => router.push('/orders') : undefined} />
                 <MetricTile quiet flat label="Completed deliveries" value={String(stats.completedWebOrdersCount || 0)} accessibilityLabel={`Completed website deliveries ${stats.completedWebOrdersCount || 0}`} onPress={canViewOrders ? () => router.push('/orders') : undefined} />
                 <MetricTile quiet flat label="Website enquiries" value={String(stats.webQueriesCount || 0)} accessibilityLabel={`Website enquiries ${stats.webQueriesCount || 0}`} onPress={canViewContacts ? () => router.push('/salescrm') : undefined} />
-                {perm.can('report:view') && canViewInvoices ? <MetricTile quiet flat label="Estimated invoice margin" value={formatMoneyAuto(grossProfit)} accessibilityLabel={`Estimated invoice margin ${formatMoneyAuto(grossProfit)} for ${salesPeriodLabel}. Taxable sales less date-effective invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper={`Taxable sales less date-effective invoice-derived purchase-rate cost · ${salesPeriodLabel} · not reconciled to stock ledger`} onPress={() => router.push('/reports')} /> : null}
                 {perm.can('report:view') && canViewInvoices ? <MetricTile quiet flat label="Net purchase-cost estimate" value={formatMoneyAuto(assetValue)} accessibilityLabel={`Net purchase-cost estimate ${formatMoneyAuto(assetValue)}. All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption.`} helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption" onPress={canViewInventory ? () => router.push('/inventories') : undefined} /> : null}
               </View>
             </Panel> : null}
