@@ -10,6 +10,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "build": "python3 -m venv /tmp/shekhar-bandhu-font-venv && /tmp/shekhar-bandhu-font-venv/bin/python -m pip install --disable-pip-version-check -r scripts/requirements-fonts.txt && /tmp/shekhar-bandhu-font-venv/bin/python scripts/generate-web-fonts.py && npx expo export --platform web",
+    "bundle": "node scripts/performance-bundle-metrics.cjs",
+    "budget": "node scripts/performance-bundle-metrics.cjs --check",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-frontend.cjs",
     "lint": "node scripts/check-hooks-queue.cjs && node scripts/dead-exports.cjs && eslint . --max-warnings 0"
