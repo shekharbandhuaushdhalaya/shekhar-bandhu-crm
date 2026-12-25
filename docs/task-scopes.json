@@ -512,7 +512,8 @@
         "docs/PARTY_LEDGER_STATEMENT.md",
         "docs/UNUSED_API_FUNCTIONS.md",
         "docs/task-scopes.json",
-        "README.md"
+        "README.md",
+        "server/__tests__/checkTaskScope.test.js"
       ],
       "drafted": [
         "Not in the programme brief. The D9 list audit found the ledger read a first page of payments and derived an opening balance from it."
