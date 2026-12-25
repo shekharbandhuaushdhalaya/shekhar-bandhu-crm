@@ -273,6 +273,16 @@
         "docs/**"
       ]
     },
+    "D8": {
+      "title": "Server routes the app never calls",
+      "allowed": [
+        "admin-crm/scripts/api-route-coverage.cjs",
+        "admin-crm/tests/apiRouteCoverage.test.cjs",
+        "server/__tests__/checkTaskScope.test.js",
+        "README.md",
+        "docs/**"
+      ]
+    },
     "F0": {
       "title": "Admin cannot open some pages (settings, access control, audit, pricing)",
       "allowed": [
