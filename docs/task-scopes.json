@@ -1,5 +1,5 @@
 {
-  "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed.",
+  "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed. The D0 entry was added by D0 from the go-live brief; its list is copied from that brief.",
   "base": "origin/main",
   "always": [
     "docs/PROGRAMME_LOG.md",
@@ -500,6 +500,14 @@
       "drafted": [
         "Not in the programme brief. The audit found marketing spend had no schema at all, so there was nothing to mis-post.",
         "checkTaskScope.test.js hard-codes the task ids, so registering F8 has to add it there."
+      ]
+    },
+    "D0": {
+      "title": "Make the Render blueprint valid and keep it valid",
+      "allowed": [
+        "render.yaml",
+        "server/__tests__/renderBlueprint.test.js",
+        "docs/task-scopes.json"
       ]
     }
   }
