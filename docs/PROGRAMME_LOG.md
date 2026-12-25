@@ -2502,6 +2502,20 @@ decision, not a load-test fix.
 - **A seed that writes orders and stock rows**, so `order-list` and `stock-list` measure a
   populated collection rather than the empty one.
 
+### The list, now with teeth
+
+Each line of the plan's "modern and minimal" list names its check, and two counts that the
+earlier text implied were finished are stated instead:
+
+- `fontVariant: ['tabular-nums']` was written in four places (`Money`, the two KPI values in
+  `WorkspacePrimitives`, the accounts row); all four spread `NumericText`, and a test fails on
+  any other one.
+- The zebra is painted by `DetailRow.striped`; a scan fails on a hand-written `% 2` row tint.
+- 406 style bodies still carry two or more names (1,973 entries) and 389 styles still put a
+  third weight on a text role. Both are ratcheted in `tests/uiConformance.test.cjs`: the
+  counts may fall, never rise. Naming them is a token-layer change; converting the weights is
+  a design decision across 114 files.
+
 ### Verified
 
 | Check | Command | Result |
@@ -4057,20 +4071,56 @@ the tile is removed rather than re-pointed at `/api/accounting/cogs/summary`.
 METRIC_NOT_GOVERNED` to profit questions. That is the same policy stated for a surface that
 can only answer in prose; it was not changed.
 
+## W70 — the last three tables, and three props that end the argument
+
+The UI plan ended with five moves and a delete list. Four of the five were already shipped by
+the passes between; what was left was the tables that built the same rows under their own
+names, which the conformance rule could not see because it only knew the four shared keys.
+
+### What changed
+
+- `DetailRow` takes `striped` and `banded`; `TableHeader` takes `banded`. The zebra, the
+  rounded band and the padded body row are now one decision each.
+- Three read-only tables moved onto them and deleted ten local keys: the raw-material stock
+  summary and batch register (`reportStyles.rmTableHeader/rmTh/rmSummaryRow/rmBatchRow`), the
+  sales-CRM commission report and the MRP plan (`tableHeader`, `th`, `tableRow` each).
+- Two of the three zebras painted `colors.bg.secondary`, which is `#FFFFFF` in the light
+  palette, the same as the card beneath it: the stripes were invisible. One tint, `bg.primary`.
+- The batch register's expiry wash (`withAlpha(colors.danger, 0.03)` per row) became a border,
+  matching the low-stock row beside it. `tinted-surface` stays at zero.
+
+### What this is not
+
+A shared invoice line editor. The sale and purchase rows share their arithmetic and their
+totals and differ in every field: stock search and MRP against batch number and expiry. A
+component with a prop per difference is the duplication wearing a hat.
+
+### Why the rule did not catch it, and what does now
+
+`admin-crm/scripts/ui-conformance.cjs` and `docs/UI_STANDARDS.md` are on the forbidden list, so
+the hole is closed in `admin-crm/tests/uiConformance.test.cjs`: a style named `*Th` or `*Td`
+fails unless the opening tag is a shared primitive, and a whole-tree scan asserts the tree is
+clean. The gate can only get stronger; a task cannot edit it to pass itself.
+
 ### Verified
 
 | Check | Command | Result |
 |---|---|---|
 | Consolidation | `npx jest __tests__/debitNoteConsolidation.test.js` | 5 tests: files gone, no mount, one representation counted, legacy rows still block a delete, report totals |
-| Server suites | `npx jest` in `server` | see the merge run below |
-| Client suites | `npm test` in `admin-crm` | `routeDecisions` and `apiRouteCoverage` updated and passing |
-| Route coverage | `node admin-crm/scripts/api-route-coverage.cjs --check` | 269 unreached of 646, regenerated |
-| Scope | `node scripts/check-task-scope.js E3` | every changed file inside the E3 list |
+| Server suites | `npx jest` in `server` | 439 suites, 2,888 tests, all pass |
+| Client suites | `node scripts/test-frontend.cjs` in `admin-crm` | 605 tests, all pass |
 | Client types | `npx tsc --noEmit` in `admin-crm` | clean |
-| ESLint | `npx eslint . --max-warnings 0` in `admin-crm` | 0 errors, 0 warnings |
+| ESLint | `npx eslint .` in `admin-crm` | clean |
 | Hooks queue, dead exports | `node scripts/check-hooks-queue.cjs`, `node scripts/dead-exports.cjs` | 0 queued, none dead |
-| UI conformance | `node scripts/ui-conformance.cjs` | 0 in 0 files on every rule |
-| API contract | `node scripts/api-contract.cjs` | 676 server routes, 384 client calls, 0 unmatched |
+| UI conformance | `node scripts/ui-conformance.cjs` | 0 in 0 files on every one of the 62 rules |
+| Adoption tests | `node --test tests/uiConformance.test.cjs` in `admin-crm` | 38 pass, 7 of them added by W70 |
+| API contract | `node scripts/api-contract.cjs` | 669 server routes, 384 client calls, 0 unmatched |
+| Route coverage | `node admin-crm/scripts/api-route-coverage.cjs --check` | current: 269 unreached of 646 app routes |
 | README counts | `node scripts/update-readme-counts.js --check` | current, 439 suites and 91 client test files |
 | Coverage claims | `node scripts/check-coverage-claims.js` | 20 existence and 9 absence claims hold |
-| Doc links | `node scripts/check-doc-links.js` | 142 documents, every link resolves |
+| Doc links | `node scripts/check-doc-links.js` | 143 documents, every link resolves |
+| Scope | `node scripts/check-task-scope.js E3 / E4 / W70` | every changed file inside its own list |
+
+Ran on the merged tree, not on each branch: the three changes touch the same three files
+(`docs/PROGRAMME_LOG.md`, `docs/task-scopes.json`, `server/__tests__/checkTaskScope.test.js`),
+so the only numbers worth recording are the ones main runs.

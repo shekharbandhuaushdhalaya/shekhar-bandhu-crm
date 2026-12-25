@@ -18,6 +18,8 @@ import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { Money } from '../../components/Money';
+import { DetailRow } from '../../components/DetailTable';
+import { TableHeader } from '../../components/TableHeader';
 import { rowKey } from '../../utils/listKey';
 import { ComplaintModal } from '../../features/sales-crm/ComplaintModal';
 import { ResolveComplaintModal } from '../../features/sales-crm/ResolveComplaintModal';
@@ -373,18 +375,20 @@ export default function SalesCRMScreen() {
               <View style={styles.card}>
                 <Text style={styles.sectionTitle}>Commission Report — {MONTHS_FULL[targetMonth - 1]} {targetYear}</Text>
                 <Text style={styles.reportCaption}>Commission Rate: {commission.commissionRate}% on finalized invoices</Text>
-                {/* Table header */}
-                <View style={[styles.tableHeader]}>
-                  <Text style={[styles.th, { flex: 2 }]}>AGENT</Text>
-                  <Text style={[styles.th, { flex: 1, textAlign: 'right' }]}>Invoices</Text>
-                  <Text style={[styles.th, { flex: 1.2, textAlign: 'right' }]}>Total sales</Text>
-                  <Text style={[styles.th, { flex: 1.2, textAlign: 'right' }]}>Commission</Text>
-                </View>
+                <TableHeader
+                  banded
+                  columns={[
+                    { key: 'agent', title: 'Agent', flex: 2 },
+                    { key: 'invoices', title: 'Invoices', flex: 1, align: 'right' },
+                    { key: 'sales', title: 'Total sales', flex: 1.2, align: 'right' },
+                    { key: 'commission', title: 'Commission', flex: 1.2, align: 'right' },
+                  ]}
+                />
                 {commission.agents.map((ag, i) => {
                   const target = targets.find(t => t.agentName === ag.agentName);
                   const pct = target ? Math.min(100, Math.round((ag.totalSales / target.targetAmount) * 100)) : null;
                   return (
-                    <View key={rowKey(ag, i)} style={[styles.tableRow, i % 2 === 1 && { backgroundColor: colors.bg.secondary }]}>
+                    <DetailRow key={rowKey(ag, i)} banded striped={i % 2 === 1}>
                       <View style={styles.flex2}>
                         <Text style={styles.bodyStrong}>{ag.agentName}</Text>
                         {pct !== null && (
@@ -399,15 +403,15 @@ export default function SalesCRMScreen() {
                       <Text style={[styles.bodySecondary, { flex: 1, textAlign: 'right' }]}>{ag.invoiceCount}</Text>
                       <Money value={ag.totalSales} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', color: colors.primary, ...Semibold }]} />
                       <Money value={ag.commission} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]} />
-                    </View>
+                    </DetailRow>
                   );
                 })}
-                <View style={[styles.tableRow, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), borderTopWidth: 2, borderTopColor: colors.primary }]}>
+                <DetailRow banded style={styles.commissionTotalRow}>
                   <Text style={styles.totalLabel}>TOTAL</Text>
                   <Text style={[styles.bodySecondary, { flex: 1, textAlign: 'right', ...Semibold, color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
                   <Money value={commission.agents.reduce((s, a) => s + a.totalSales, 0)} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.primary }]} />
                   <Money value={commission.agents.reduce((s, a) => s + a.commission, 0)} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.success }]} />
-                </View>
+                </DetailRow>
               </View>
             )}
             {commission && commission.agents.length === 0 && (
@@ -466,6 +470,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, color: colors.text.secondary },
   cardSubTitle: { ...Typography.body, ...Semibold, color: colors.text.secondary },
+  commissionTotalRow: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.25), borderTopWidth: 2, borderTopColor: colors.primary },
   metaText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   descriptionText: { ...Typography.body, color: colors.text.secondary, marginTop: Spacing.xs },
   badgeText: { ...Typography.caption },
@@ -473,9 +478,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   resolutionBox: { padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, marginTop: Spacing.sm },
   iconBtn: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
-  tableHeader: { flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.xs },
-  th: { ...Typography.caption, color: colors.text.muted },
-  tableRow: { flexDirection: 'row', paddingVertical: Spacing.md, paddingHorizontal: Spacing.xs, alignItems: 'center', borderRadius: Radius.sm },
     smallInput: { ...Typography.body, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, color: colors.text.primary, width: 100 },
   // Modal styles
   fill: { flex: 1 },

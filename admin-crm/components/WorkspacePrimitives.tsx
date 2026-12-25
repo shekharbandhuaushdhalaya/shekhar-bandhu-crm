@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useReducedMotionPreference } from '../utils/useReducedMotionPreference';
-import { Layout, LightColors, Motion, Radius, Spacing, withAlpha, Typography, Medium, Semibold } from '../constants/theme';
+import { Layout, LightColors, Motion, NumericText, Radius, Spacing, withAlpha, Typography, Medium, Semibold } from '../constants/theme';
 import { getStatusTone, StatusTone } from '../utils/status';
 import { rowKey } from '../utils/listKey';
 
@@ -328,8 +328,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricLabel: { ...Typography.caption, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
   metricIcon: { width: 28, height: 28, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   metricIconQuiet: { width: 24, height: 24 },
-  metricValue: { ...Typography.metric, color: colors.text.primary, fontVariant: ['tabular-nums'] },
-  metricValueQuiet: { ...Typography.h1, color: colors.text.primary, fontVariant: ['tabular-nums'] },
+  metricValue: { ...Typography.metric, ...NumericText, color: colors.text.primary },
+  metricValueQuiet: { ...Typography.h1, ...NumericText, color: colors.text.primary },
   metricHelper: { ...Typography.caption, color: colors.text.muted, marginTop: 6, ...Medium },
   metricHelperQuiet: { marginTop: 2 },
   metricQuiet: { minHeight: 96, maxWidth: 520, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg },

@@ -18,19 +18,6 @@ export const createMrpPlanStyles = (colors: typeof LightColors) =>
   },
   title: { ...Typography.h2, ...Semibold },
   subtitle: { ...Typography.body, marginTop: Spacing.xs },
-  tableHeader: {
-    flexDirection: 'row',
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-    borderBottomWidth: 1,
-  },
-  th: { ...Typography.caption, color: colors.text.muted },
-  tableRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-  },
   btnAction: {
     flexDirection: 'row',
     alignItems: 'center',
