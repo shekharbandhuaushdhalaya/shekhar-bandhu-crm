@@ -199,15 +199,27 @@ Measured on `main` at `a508f905`, not remembered.
 
 ## Tier 3 — the difference between "works" and "feels finished"
 
-### P-11 i18n stops at the phone home — **open**
+### P-11 i18n stops at the phone home — **done (P17)**
 
-- **Evidence.** `UiLanguage` is stored per user and the Simple Home screen translates its
-  own copy; no other screen reads it, and there is no translation layer.
-- **Plan.** `utils/i18n.ts` with a typed dictionary for shared chrome (navigation, common
-  actions, empty states) in `en` and `hi`, `useTranslation()` over the stored preference,
-  and the Simple Home moved onto it. Screen bodies migrate as their screens are touched.
-- **Acceptance.** Switching the preference changes the rendered chrome; a missing key falls
-  back to English and is listed by a test, so a half-translated dictionary is visible.
+- **Evidence.** `UiLanguage` was stored per user and `SimpleHomeScreen` translated its own three
+  strings with a ternary; no other screen read the preference, and there was no layer to read it
+  from.
+- **What landed.** `utils/i18n.ts` holds a typed dictionary of shared chrome (`common.*`,
+  `empty.*`, `home.*`) in `en` and `hi`, `translate()` with an English fallback, and
+  `untranslatedKeys(language)` — a list, so a half-translated dictionary is a failing assertion
+  rather than a suspicion. `hooks/useTranslation(language)` is the read side; `useSimpleHome`
+  already owns the stored preference, so the hook takes the language rather than fetching it per
+  label.
+- **What migrated.** `SimpleHomeScreen` (greeting, prompt, the workspace button) and the toggle's
+  accessibility label. Role-button labels stay in `constants/roleHome` where the roles are defined;
+  screen bodies migrate as their screens are touched, which is what the item asked for.
+- **Three behaviours worth stating.** A key missing one language falls back to English; a key that
+  is not in the dictionary renders as the key itself, so a typo is visible in review; and the
+  language toggle's options come from `LANGUAGES`, so the control cannot offer a language the
+  dictionary does not know.
+- **Acceptance.** `tests/i18n.test.cjs` (6 tests): both languages render, no key is untranslated,
+  a half-translated dictionary is listed by name, an unknown key is visible, an unknown language
+  falls back to English, and the toggle offers exactly `en`/`hi`.
 
 ### P-12 88 `ScrollView` against 8 `FlatList` — **open**
 

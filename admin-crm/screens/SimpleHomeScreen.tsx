@@ -11,6 +11,7 @@ import { useAuth } from '../utils/auth';
 import { useStyles } from '../utils/themeContext';
 import { LightColors, Semibold, Spacing, Typography } from '../constants/theme';
 import { flowForButton, homeProfileFor, roleHomeFor, type HomeButton, type HomeFlow } from '../constants/roleHome';
+import { useTranslation } from '../hooks/useTranslation';
 import type { UiLanguage } from '../utils/api';
 
 /**
@@ -30,9 +31,7 @@ export function SimpleHomeScreen({ language, saving, onChangeLanguage, onUseWork
   const [active, setActive] = useState<HomeFlow | null>(null);
 
   const buttons = roleHomeFor(homeProfileFor(user));
-  const copy = language === 'hi'
-    ? { greeting: 'नमस्ते', ask: 'आज क्या करना है?', full: 'पूरा सिस्टम खोलें' }
-    : { greeting: 'Hello', ask: 'What would you like to do?', full: 'Open the full workspace' };
+  const { t } = useTranslation(language);
 
   const open = (button: HomeButton) => {
     const flow = flowForButton(button);
@@ -49,8 +48,8 @@ export function SimpleHomeScreen({ language, saving, onChangeLanguage, onUseWork
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.header}>
           <View style={styles.greeting}>
-            <Text style={styles.hello}>{`${copy.greeting}${user?.name ? `, ${user.name}` : ''}`}</Text>
-            <Text style={styles.ask}>{copy.ask}</Text>
+            <Text style={styles.hello}>{`${t('home.greeting')}${user?.name ? `, ${user.name}` : ''}`}</Text>
+            <Text style={styles.ask}>{t('home.ask')}</Text>
           </View>
           <SimpleHomeLanguageToggle value={language} onChange={onChangeLanguage} disabled={saving} />
         </View>
@@ -67,7 +66,7 @@ export function SimpleHomeScreen({ language, saving, onChangeLanguage, onUseWork
           ))}
         </View>
 
-        <WorkspaceButton label={copy.full} variant="ghost" onPress={onUseWorkspace} disabled={saving} />
+        <WorkspaceButton label={t('home.openWorkspace')} variant="ghost" onPress={onUseWorkspace} disabled={saving} />
       </ScrollView>
     </Screen>
   );
