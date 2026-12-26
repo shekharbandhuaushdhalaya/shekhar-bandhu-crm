@@ -2,6 +2,10 @@
 # entries as the team grows.
 * @shekharbandhuaushdhalaya
 
+# The customer portal's only client. One file, hand-written, and its drift is a broken public
+# site rather than a failing screen — see docs/PORTAL_DECISION.md for why it is separate.
+/integration/ @shekharbandhuaushdhalaya
+
 # Security-relevant surfaces: auth, tenancy, payments, deploy config.
 /server/routes/auth/ @shekharbandhuaushdhalaya
 /server/middleware/ @shekharbandhuaushdhalaya

@@ -4610,3 +4610,27 @@ object and prints `PASS`/`FAIL` per rule — required pull request, one approval
 | `__tests__/branchProtection.test.js` | 8 tests: the described settings pass; admin exemption, zero approvals, missing protection, 403 read and no-delete all fail |
 | `quality.yml` | new `release-tag` job, gated to `push` on `main` |
 | `npm run release:check` today | fails with "No vX.Y.Z tag exists … Run `npm run release -- 1.0.0`", which is the true state |
+
+## P13 — The portal client stops being an orphan
+
+**Item:** P-20. `integration/customerPortalClient.js` was a hand-written `fetch` client for the
+separate customer website: no document, no CODEOWNERS entry, no test. A hand-written client drifts
+in exactly one way — the server renames a route and the client keeps calling the old one — and
+nothing was watching for it.
+
+**The document.** `docs/PORTAL_DECISION.md` already answered "does a portal exist" — routes, options,
+recommendation. It gains a §6 that names the client, its owner and its test, and records what the
+file deliberately omits, so a future reader does not "fix" it by adding a cache.
+
+**The owner and the test.** `/integration/` is a CODEOWNERS entry, and
+`__tests__/portalClientContract.test.js` evaluates the real source text, stubs `fetch`, calls every
+method and matches each call against the routes declared in `routes/portal/portal.js` under the
+`/api/portal` mount. It also pins the two behaviours the portal depends on: the bearer token after
+login, and `{ error }` becoming the thrown message.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `__tests__/portalClientContract.test.js` | 6 tests: mount paths, every client call answered, token flow, error message, non-JSON body, documented and owned |
+| `docs/INDEX.md` | lists `PORTAL_DECISION.md` |

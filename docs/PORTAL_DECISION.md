@@ -96,3 +96,34 @@ belief checkable, and both are cheap:
   resolved for the signed-in customer.
 - Payment inside the portal. Razorpay appears only in staff screens; a portal would need its own
   key handling and reconciliation.
+
+---
+
+## 6. The integration client, and who owns it
+
+Option B needs a client the portal application can copy or depend on. That is
+`integration/customerPortalClient.js`: about forty lines of `fetch`, no SDK, no generated types, and
+the same `/api/portal/*` routes listed in §1. It is not used by `admin-crm/` and it is not on the
+server's code path — it exists so the public portal can be built without importing the admin app's
+React tree, router or theme.
+
+**Owner.** `/integration/` is an entry in `.github/CODEOWNERS`, so a change to the portal client is
+a reviewed change like any other. It should stay one file; if the portal grows past the calls it
+carries, the right move is a second module in the same directory with its own owner entry.
+
+**What keeps it honest.** `server/__tests__/portalClientContract.test.js` evaluates the real source
+text (the file is an ES module for the portal's bundler, and `integration/` is outside both
+packages, so it cannot be `require`d), stubs `fetch`, calls every method, and matches each
+`method + path` against the routes declared in `server/routes/portal/portal.js` under the
+`/api/portal` mount in `server/src/app.js`. The failure mode a hand-written client actually has is
+a route renamed on one side only, and that is now a red test rather than a broken customer page.
+The same test pins the bearer-token flow after login and the `{ error }` → thrown-message contract.
+
+**What the client deliberately does not do.**
+
+- **No retry or caching.** A portal page showing a stale balance is worse than one showing an
+  error.
+- **No token storage.** It takes a `tokenStore`; localStorage versus memory is the portal app's
+  decision.
+- **No pricing.** Totals come from the server, for the same reason the staff app lets the server
+  compute them: two implementations of a price is one implementation of a dispute.

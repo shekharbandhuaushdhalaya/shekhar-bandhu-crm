@@ -285,12 +285,20 @@ Measured on `main` at `a508f905`, not remembered.
   loader is called from a button, never an effect); the hover suppression became
   `utils/webHover.ts`. The `res.status(500)` on the HTML popup page is still open under P-23.
 
-### P-20 One-file integration with no owner — **open**
+### P-20 One-file integration with no owner — **done (P13)**
 
-- **Evidence.** `integration/customerPortalClient.js` exists with no document and no
-  mention in the index.
-- **Plan.** Describe it in `docs/PORTAL_DECISION.md` and name the owner in `CODEOWNERS`.
-- **Acceptance.** The file is referenced by a document and covered by a CODEOWNERS rule.
+- **Evidence.** `integration/customerPortalClient.js` existed with no document and no mention in
+  the index, and nothing checked that its paths still existed on the server.
+- **The decision, written down.** `docs/PORTAL_DECISION.md` already recorded the portal routes, the
+  three options and the recommendation; it gains §6, which names the client, its owner, its test
+  and what it deliberately does not do (retry, caching, token storage, pricing).
+- **Owner.** `/integration/` is a CODEOWNERS entry.
+- **The drift, tested.** `__tests__/portalClientContract.test.js` stubs `fetch`, calls every method
+  on the client and matches each `method + path` against the routes declared in
+  `server/routes/portal/portal.js` under the `/api/portal` mount — so renaming a portal route
+  without the client fails a test rather than a customer's browser.
+- **Acceptance.** The file is cited by a document, owned by a CODEOWNERS rule, and its seven calls
+  (plus login) are proven against the routers.
 
 ### P-21 No demo dataset — **done (P5)**
 
@@ -435,4 +443,5 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-27 | P10 | Withdrawal says what stops and what is kept, and the trail records it as an event |
 | 2026-12-10 | P-25 | P11 | A portal erasure request waits in a queue until a second person agrees |
 | 2026-12-10 | P-17, P-18 | P12 | A merge deletes its branch, a release is a tag, and the protection is read back |
+| 2026-12-10 | P-20 | P13 | The portal client has an owner and a test that its calls still exist |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a dry-run purge, an erasure that keeps the books, and the data map |
