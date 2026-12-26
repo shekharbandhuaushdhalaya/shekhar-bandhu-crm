@@ -4732,3 +4732,33 @@ logged. Silence is the failure this item exists to remove.
 | `__tests__/healthAlerts.test.js` | 8 tests: first/second, hour boundary via a fake clock, distinct keys, a second instance reading the record, throwing store, real HTTP delivery with token, no URL, unreachable endpoint |
 | `__tests__/errorTracking.test.js` | 4 → 8 tests: same signature once, two signatures twice, screen signature across different stacks, throwing store still delivers |
 | `npm test` | see the PR: full suite green |
+
+## P17 — Translation becomes a dictionary, and its gaps become a list
+
+**Item:** P-11. `UiLanguage` was stored per user and exactly one screen used it, through a ternary
+that repeated the copy in two arms. Every other screen was English-only by construction, and
+nothing could tell you which strings had been translated.
+
+**What landed.** `admin-crm/utils/i18n.ts`: a typed dictionary of shared chrome in `en` and `hi`,
+`translate()` that falls back to English, and `untranslatedKeys(language)`. `hooks/useTranslation`
+is the read side, and it takes the language rather than fetching it — `useSimpleHome` already holds
+the stored preference, and a hook that fetched would put a preferences request behind every label.
+
+**The three behaviours that make it safe to grow.**
+
+1. A key missing one language falls back to English, so a half-done translation is readable.
+2. A key that is not in the dictionary renders as the key itself. A visible `home.greting` in a
+   screenshot is a bug report; an empty label is a support ticket.
+3. `untranslatedKeys('hi')` is asserted empty, so adding a key without its Hindi text fails a test
+   instead of shipping.
+
+**What did not move, on purpose.** Role-button labels live in `constants/roleHome` next to the roles
+that define them; moving them would have split one table across two files for no gain. Screen bodies
+migrate as their screens are touched — the item's own plan.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `tests/i18n.test.cjs` | 6 tests: both languages, no untranslated key, a half-translated dictionary listed by name, unknown key visible, unknown language falls back, the toggle offers exactly `en`/`hi` |
+| Client suite | 671 tests pass |

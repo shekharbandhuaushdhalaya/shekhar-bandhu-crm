@@ -1,11 +1,9 @@
 import React from 'react';
 import { FilterChipGroup } from './FilterChip';
+import { LANGUAGES, translate } from '../utils/i18n';
 import type { UiLanguage } from '../utils/api';
 
-const OPTIONS = [
-  { id: 'en' as const, label: 'English' },
-  { id: 'hi' as const, label: 'हिंदी' },
-];
+const OPTIONS = LANGUAGES.map(({ id, label }) => ({ id, label }));
 
 /**
  * The two languages, side by side, with the current one filled. A person who cannot
@@ -22,7 +20,7 @@ export function SimpleHomeLanguageToggle({ value, onChange, disabled = false }: 
       options={disabled ? OPTIONS.map(option => ({ ...option, disabled: true })) : OPTIONS}
       selectedIds={[value]}
       onSelect={onChange}
-      accessibilityLabel="Language"
+      accessibilityLabel={translate('common.language', value)}
     />
   );
 }
