@@ -84,6 +84,11 @@ A single transient 503 should be visible but need not automatically page. Route 
 error storm cannot become a webhook storm. That cap is the reason this alert is
 counted on the collector, not on the sender.
 
+A repeated signature is sent once per minute: the last-seen time per fingerprint is
+kept in the shared store (`REDIS_URL`), so two instances do not alert twice for the
+same crash. Without `REDIS_URL` the window is per process, which is the same
+single-instance assumption the server refuses above one worker.
+
 Configure one alert on the collector that receives those events:
 
 | Field | Value |

@@ -1,6 +1,6 @@
 {
   "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed. The D0 entry was added by D0 from the go-live brief; its list is copied from that brief.",
-  "base": "origin/ws/p14-client-coverage",
+  "base": "origin/ws/p15-shared-store",
   "always": [
     "docs/PROGRAMME_LOG.md",
     "docs/OPERATION_COVERAGE.md",
@@ -1065,6 +1065,25 @@
       ],
       "drafted": [
         "P-06 from the programme brief: own the multi-instance decision with a shared store and a refused boot."
+      ]
+    },
+    "P16": {
+      "title": "One crash signature alerts once, whichever instance saw it",
+      "allowed": [
+        "README.md",
+        "docs/PROFESSIONALISATION.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/operations-health-monitoring-runbook.md",
+        "docs/task-scopes.json",
+        "server/.env.example",
+        "server/__tests__/envDocumentation.test.js",
+        "server/__tests__/errorTracking.test.js",
+        "server/__tests__/healthAlerts.test.js",
+        "server/utils/errorTracking.js",
+        "server/utils/healthAlerts.js"
+      ],
+      "drafted": [
+        "P-22 from the programme brief: one alert per new signature per hour, recorded in the shared store."
       ]
     }
   }

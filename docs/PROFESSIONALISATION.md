@@ -341,15 +341,22 @@ Measured on `main` at `a508f905`, not remembered.
 - **Acceptance.** A fresh clone plus `seed:demo` shows a dashboard with a trend: met, and the
   seed writes no ledger entries, which `docs/DEMO.md` states rather than hides.
 
-### P-22 Client crash alerts need a shared dedupe store — **open**
+### P-22 Client crash alerts need a shared dedupe store — **done (P16)**
 
-- **Evidence.** P-03 gives every report a signature, and the server passes it to the webhook
-  as the fingerprint. What is still missing is the alert on a *new* signature: doing it in
-  memory would alert once per process and thrash across restarts, which is the same
-  single-process assumption P-06 names.
-- **Plan.** Keep the last-seen time per signature in the Redis store P-06 introduces, and
-  raise one alert per signature per hour through `utils/healthAlerts.js`.
-- **Acceptance.** A new fingerprint alerts once; a repeated one does not; two processes agree.
+- **Evidence.** P-03 gave every report a signature and the server sends it as the fingerprint, but
+  the 20-events-a-minute cap in `utils/errorTracking.js` was process state: two instances meant two
+  alerts for one crash, and a restart forgot everything.
+- **Two windows, two jobs.** `utils/healthAlerts.js` raises one alert per signature per *hour*
+  through `ALERT_WEBHOOK_URL` (or at error level when it is unset), with the record in the shared
+  store; `reportError` keeps its 60-second per-signature delivery dedupe as the storm guard. The
+  alert channel is deliberately not `ERROR_TRACKING_WEBHOOK`: an alert is a different shape from an
+  error event, and sharing the endpoint made the runbook's event counts meaningless.
+- **Fail-open in both places.** A store that cannot answer raises the alert and delivers the event,
+  because a duplicate is better than a silence.
+- **Acceptance.** `__tests__/healthAlerts.test.js` (8 tests: first-then-second, the hour boundary,
+  distinct keys, a record read by a second instance, a throwing store, real HTTP delivery, no URL,
+  unreachable endpoint) and `errorTracking.test.js` grows to 8 (same signature once, two signatures
+  twice, a screen signature across different stacks, a store that throws still delivering).
 
 ### P-23 One 500 on an HTML popup page — **done (P7)**
 
