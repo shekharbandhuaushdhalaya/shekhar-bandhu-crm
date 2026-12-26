@@ -4282,6 +4282,39 @@ returning the shapes the screens expect, then `app/index.tsx` and the five money
 | UI conformance | `node scripts/ui-conformance.cjs` | 0 deviations |
 | README counts | `node scripts/update-readme-counts.js` | 97 client test files |
 
+## P7 — The exceptions a 500 has
+
+**Item:** P-23. "One 500 on an HTML popup page." The audit was half right: there was one popup page,
+and there were two more 500s the audit had not counted, in `authorize()` and `authorizeAny()`.
+
+**What they answered.** `{ error: 'Authorization check failed', requestId }` — JSON, so a browser
+could read it, but without `code`. `utils/sendInternalError` exists precisely so a client can tell
+"the permission store is unreachable, retry" from "you sent a bad request"; those two branches
+called `logServerError` by hand and then wrote a body of their own. Both now call
+`sendInternalError(error, req, res)`, which logs the same fields and answers the envelope.
+
+**The popup stays a page.** The OAuth callback is the one handler that cannot use the envelope,
+because Meta redirects a browser into it: JSON there is a raw object in a popup window with no
+control to close it. Rather than teach the contract script a rule about `text/html` (which it does
+not currently check at all — the item's premise), the repository now says it in one place:
+`server/__tests__/internalErrorEnvelope.test.js` scans `routes/`, `middleware/` and `services/` for
+`res.status(500)` and fails on a file that is not listed, on a second occurrence in a listed file,
+and on a listing whose code has been fixed. Each entry carries the sentence that justifies it.
+
+**The branch nobody tests.** The popup's 400 branches were covered; its 500 branch was not, which is
+the branch a reviewer never sees. `socialCallbackPopup.test.js` now drives the token exchange to
+throw and asserts three things: the status, that the body is HTML with the close control, and that
+the provider's message ("invalid code") does not reach the browser.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `res.status(500)` in `routes/`, `middleware/`, `services/` | 1, in `routes/marketing/social.js`, listed with its reason |
+| Middleware catch branches | `sendInternalError`, envelope with `code` and `requestId` |
+| New tests | `internalErrorEnvelope.test.js` (4), the popup 500 case in `socialCallbackPopup.test.js` |
+| Server suite | 442 suites, 2,915 tests, all passing |
+
 ## P6 — The dialog vocabulary, measured
 
 **Item:** P-13. The evidence in the brief read "24 of ~78 dialogs hand-roll a footer; 13 in-dialog

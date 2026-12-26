@@ -302,15 +302,21 @@ Measured on `main` at `a508f905`, not remembered.
   raise one alert per signature per hour through `utils/healthAlerts.js`.
 - **Acceptance.** A new fingerprint alerts once; a repeated one does not; two processes agree.
 
-### P-23 One 500 on an HTML popup page — **open**
+### P-23 One 500 on an HTML popup page — **done (P7)**
 
-- **Evidence.** One handler answers `res.status(500)` on a page the app opens in a popup, not
-  on a JSON route. It is not wrong, but the contract script counts it as an inconsistency.
-- **Plan.** Either send the JSON error envelope from the popup too, or teach
-  `scripts/api-contract.cjs` that `text/html` responses are outside the rule.
-- **Acceptance.** The contract reports zero unmatched 500s, with the exception written down
-  rather than implied.
-
+- **Evidence.** `routes/marketing/social.js` answered `res.status(500)` on the OAuth callback,
+  because the provider redirects a browser into that route and a JSON envelope there is a raw
+  object in a popup window with no way to close it.
+- **What the audit had missed.** The same scan found two more: `authorize()` and
+  `authorizeAny()` answered their catch branch with `{ error, requestId }` — JSON, but not the
+  envelope, so the client's `code` lookup saw nothing and could not tell a permission-store
+  failure from a request it had made badly. Both now call `sendInternalError`.
+- **Written down rather than implied.** `server/__tests__/internalErrorEnvelope.test.js` scans
+  `routes/`, `middleware/` and `services/` for `res.status(500)` and fails on any file that is not
+  in its allow-list, on a second occurrence in an allowed file, and on an exception that no longer
+  exists. The popup is the only entry, with its reason. `socialCallbackPopup.test.js` covers the
+  remaining branch behaviourally: the exchange throws, the answer is still a page, the provider's
+  message does not reach the browser.
 
 ### P-24 `contacts` is not an erasure target — **open**
 
@@ -372,5 +378,6 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-01 | P3 | 16 tests mount real components through react-native-web; no new dependency |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a purge job and an erasure job, both dry by default |
 | 2026-12-10 | P-21 | P5 | `npm run seed:demo`: six months of data a reviewer can open, removable by its marks |
-| 2026-12-10 | P-13 | P6 | `own-dialog-footer` rule; the last two hand-rolled dialog footers moved to the `footer` list |
+| 2026-12-10 | P-13 | P6 | The dialog-footer check; the last two hand-rolled footers moved to the `footer` list |
+| 2026-12-10 | P-23 | P7 | One written exception for the popup page; the two middleware 500s join the envelope |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a dry-run purge, an erasure that keeps the books, and the data map |
