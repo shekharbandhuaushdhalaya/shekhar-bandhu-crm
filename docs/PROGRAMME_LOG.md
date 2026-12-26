@@ -4666,3 +4666,41 @@ a low number — a URL and a method name per function — but it is now visible 
 | `npm run test:ui:coverage` | 109 modules, 43.4% overall, all five tiers met |
 | `tests/coverageReport.test.cjs` | 6 tests: nested-range painting, `.test-dist` filter, double load, tier under floor, empty tier, green report |
 | `quality.yml` | frontend job runs the coverage step after the unit tests |
+
+## P15 — The three things that only worked because there was one of them
+
+**Item:** P-06. `render.yaml` pinned one instance and a comment explained why: the rate limiter's
+store was a `Map`, Socket.IO had no adapter, and the alert window lived in memory. That is not a
+design, it is a coincidence with a comment attached.
+
+**What landed.** `server/utils/sharedStore.js` speaks RESP2 over `net`/`tls` — the server uses
+INCR, PEXPIRE, PTTL, SET NX PX, GET, PUBLISH, SUBSCRIBE and PING and nothing else, so a Redis client
+library would have been a large dependency for eight commands. On top of it:
+`utils/rateLimitStore.js` (one `EVAL` does the increment and the window), `utils/realtime.js` (one
+place every emit passes through, publishing to the shared channel when a store is configured), and
+`src/processMode.js` (refuse `WEB_CONCURRENCY > 1` without `REDIS_URL`).
+
+**Why refuse rather than warn.** `singleInstanceAudit` already logged what the count costs, and the
+log was ignored for as long as the item was open. A boot that fails with
+`MULTI_PROCESS_WITHOUT_REDIS` and the two ways out is a decision; a warning is a suggestion.
+
+**Two misalignments the item uncovered.**
+
+1. `routes/system/notifications.js` emitted the read-state change behind
+   `typeof req.io.to === 'function'`, but `req.io` (from `src/app.js`) exposes `emit`, `toFirm` and
+   `toUser` — never `to`. The event was never sent in production, and its test passed because the
+   test built its own fake with `to`.
+2. `__tests__/socketEventParity.test.js` only recognised `.emit('event'`, so the same refactor could
+   have hidden an event from the server/client contract without failing anything. The scan now reads
+   `toFirm(...)`/`toUser(...)` too.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `__tests__/processMode.test.js` | 7 tests: single worker, two workers refused with the named code, two with `REDIS_URL`, legacy `INSTANCE_COUNT`, precedence, invalid value, empty value |
+| `__tests__/sharedStore.test.js` | 13 tests: RESP encoding/parsing incl. partial frames and multi-byte, memory semantics, and the Redis store against a real TCP server (EVAL, SET NX PX, error replies, push frames) |
+| `__tests__/rateLimitStore.test.js` | 6 tests: totals, namespacing, decrement/reset, window change, `null` for a memory deployment |
+| `__tests__/realtimeFanout.test.js` | 5 tests: local emit, published-then-replayed emit, envelope shape, non-JSON dropped, no-room ignored |
+| `__tests__/singleInstanceAudit.test.js` | 5 tests, including "the same count with a shared store is not a warning" |
+| `npm test` | 451 suites / 2,984 tests |

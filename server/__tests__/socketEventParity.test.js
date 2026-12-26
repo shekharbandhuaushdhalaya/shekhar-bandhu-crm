@@ -28,6 +28,9 @@ function emittedEvents() {
   for (const file of walk(SERVER_ROOT)) {
     const text = fs.readFileSync(file, 'utf8');
     for (const match of text.matchAll(/\.emit\(\s*'([a-z0-9_]+)'/g)) names.add(match[1]);
+    // The request-scoped emitter in app.js sends through toFirm/toUser, whose second argument is
+    // the event name; a scan that only knew `.emit('name'` stopped seeing those the day they moved.
+    for (const match of text.matchAll(/\.(?:toFirm|toUser)\(\s*[^,]+,\s*'([a-z0-9_]+)'/g)) names.add(match[1]);
   }
   return names;
 }

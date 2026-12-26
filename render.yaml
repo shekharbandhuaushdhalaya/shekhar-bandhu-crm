@@ -16,7 +16,9 @@ services:
     # guard is a no-op unless REQUIRE_RECENT_BACKUP=true, so enabling it is a
     # dashboard change rather than a redeploy.
     preDeployCommand: node scripts/pre-deploy-guard.js && npm run migrate:production && npm run verify:indexes
-    # Rate limits live in MemoryStore; more than one instance multiplies the budget.
+    # One instance keeps every in-process store honest: rate limits, realtime rooms and alert
+    # de-duplication. Above one instance the server refuses to boot unless REDIS_URL is set, which
+    # moves those three to a shared store; `numInstances` is the other half of that decision.
     numInstances: 1
     healthCheckPath: /api/ready
     envVars:
@@ -25,6 +27,11 @@ services:
       - key: TZ
         value: Asia/Kolkata
       - key: MONGODB_URI
+        sync: false
+      - key: WEB_CONCURRENCY
+        value: "1"
+      # Set to a redis:// URL only when running more than one instance.
+      - key: REDIS_URL
         sync: false
       - key: JWT_SECRET
         sync: false
@@ -203,6 +210,12 @@ services:
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET
+        sync: false
+      - key: WEB_CONCURRENCY
+        value: "1"
+      # Staging runs one instance too; the key is declared so the blueprint has one shape and
+      # turning on a second instance here exercises the same guard production would.
+      - key: REDIS_URL
         sync: false
       - key: ALLOWED_ORIGINS
         sync: false

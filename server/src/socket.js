@@ -9,8 +9,9 @@ const jwt = require('jsonwebtoken');
 const UserFirm = require('../models/UserFirm');
 const config = require('./config');
 const logger = require('../utils/logger');
+const { sharedStore } = require('../utils/sharedStore');
 
-function createSocket(httpServer, { corsOptions }) {
+function createSocket(httpServer, { corsOptions, store = sharedStore() }) {
   const io = new Server(httpServer, { cors: corsOptions });
 
   io.use(async (socket, next) => {
@@ -42,6 +43,9 @@ function createSocket(httpServer, { corsOptions }) {
     }
   });
 
+  // Cross-instance emits are wired by the caller through utils/realtime (app.js `setIo`);
+  // this only owns authentication and room membership.
+  io.sharedStore = store;
   return io;
 }
 

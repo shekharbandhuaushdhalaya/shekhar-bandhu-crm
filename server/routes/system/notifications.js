@@ -37,10 +37,10 @@ router.patch('/:id/read', async (req, res) => {
     if (notification.userId) notification.isRead = true;
     else if (userId && !(notification.readBy || []).some(id => String(id) === String(userId))) notification.readBy.push(userId);
     await notification.save();
-    if (req.io) {
-      if (userId && typeof req.io.to === 'function') {
-        req.io.to(`user:${String(userId)}`).emit('notification_updated', { type: 'read', id: notification._id });
-      }
+    // `req.io` is the request-scoped emitter from app.js, which exposes toUser/toFirm/emit and
+    // never `to`; the old guard therefore emitted nothing at all.
+    if (req.io && userId && typeof req.io.toUser === 'function') {
+      req.io.toUser(userId, 'notification_updated', { type: 'read', id: notification._id });
     }
     res.json(notification);
   } catch (err) {
