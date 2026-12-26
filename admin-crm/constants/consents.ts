@@ -23,3 +23,23 @@ export function consentStanding(record?: { marketingStatus: string; serviceStatu
   if (record.marketingStatus === 'withdrawn') return { label: 'Withdrawn', tone: 'danger' };
   return { label: 'Not asked', tone: 'neutral' };
 }
+
+/**
+ * What a withdrawal does, said where the withdrawal happens.
+ *
+ * Both halves are true and neither is obvious: messages stop, and the record of what the person
+ * agreed to stays, because it is the evidence that the messages already sent were allowed.
+ * Deleting it would look like a complete erasure and would make the firm unable to answer "who
+ * said you could message me?".
+ */
+export function withdrawalCopy(channelLabel: string): { title: string; description: string; confirmLabel: string } {
+  return {
+    title: `Stop ${channelLabel} marketing messages?`,
+    description:
+      `${channelLabel} messages about products, offers and campaigns stop from now on. ` +
+      'The record of what this doctor agreed to — the wording, the date and who recorded it — stays, ' +
+      'because it is the proof that the messages already sent were allowed. ' +
+      'Messages about a visit that already happened, or samples already handed over, are separate and are not affected.',
+    confirmLabel: 'Withdraw agreement',
+  };
+}

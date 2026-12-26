@@ -1,6 +1,6 @@
 {
   "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed. The D0 entry was added by D0 from the go-live brief; its list is copied from that brief.",
-  "base": "origin/ws/p8-contact-erasure",
+  "base": "origin/ws/p9-scheduled-purge",
   "always": [
     "docs/PROGRAMME_LOG.md",
     "docs/OPERATION_COVERAGE.md",
@@ -916,6 +916,27 @@
       ],
       "drafted": [
         "P-26 from the programme brief, including the alert half the brief asked for in one line."
+      ]
+    },
+    "P10": {
+      "title": "Withdrawal says what it stops and what it keeps, on screen and in the trail",
+      "allowed": [
+        "README.md",
+        "admin-crm/constants/consents.ts",
+        "admin-crm/features/doctors/DoctorConsentPanel.tsx",
+        "admin-crm/tests/consentWithdrawalCopy.test.cjs",
+        "docs/CONSENT_DESIGN.md",
+        "docs/DATA_RETENTION_AND_PRIVACY.md",
+        "docs/PROFESSIONALISATION.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js",
+        "server/__tests__/consentRoutes.test.js",
+        "server/routes/crm/consents.js",
+        "server/services/consentService.js"
+      ],
+      "drafted": [
+        "P-27 from the programme brief: the screen half and the audit-event half it asked for."
       ]
     }
   }

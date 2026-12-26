@@ -87,6 +87,10 @@ alarm. Render's own notification on a failed cron run covers the other half.
 
 - The consent capture flow records the channel, the wording and the time, and a message is only
   sent on a channel with a live consent (`consents`, `consentchecks`).
+- Withdrawing consent says what it does before it does it: messages stop on that channel, and the
+  record of what was agreed to stays as evidence. The screen says both, the confirmation asks
+  before acting, and the audit trail records the withdrawal as an event naming the purposes it
+  ended and the wording version it kept.
 - A customer's own portal shows their invoices, not their stored profile fields.
 - Nothing in the interface asks for data it does not use: the customer form is a billing form,
   the doctor form is a visit form.
@@ -96,9 +100,9 @@ alarm. Render's own notification on a failed cron run covers the other half.
 | The Act asks for | Where it is answered |
 |---|---|
 | Notice of what is collected and why | the consent wording recorded per channel, and this page |
-| Consent, specific and withdrawable | `consents` and the consent check on every outbound message |
 | Purpose limitation | each collection has one job; the data map above is the list |
 | Data minimisation | the forms ask for billing and delivery details, not more |
+| Consent, specific and withdrawable | `consents` and the consent check on every outbound message; withdrawal names what stops and what is kept on screen, and lands in the audit trail as an event |
 | Erasure on request | `npm run erase:personal-data -- --apply` |
 | Correction | the customer, vendor and doctor forms edit the record in place |
 | Breach intimation | `docs/OPERATIONS.md` and the health alerts; the audit log is the record of what happened |
@@ -112,6 +116,3 @@ These are written down rather than implied, and each has a home in
 1. **A customer cannot ask the app to erase them** (P-25). The request arrives by phone or in
    person and an admin runs the script. A portal request with a two-person approval is the
    next step.
-2. **Consent withdrawal deletes nothing** (P-27). Withdrawing consent stops messages; it does
-   not touch the proof of the original consent, on purpose, but the distinction is not yet
-   visible in the interface.

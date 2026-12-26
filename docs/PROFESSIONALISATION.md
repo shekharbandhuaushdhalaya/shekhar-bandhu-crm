@@ -359,14 +359,23 @@ Measured on `main` at `a508f905`, not remembered.
 - **Acceptance.** The deployment names the schedule, a missed run reads `late` on the readiness
   probe, and `scheduledPurge.test.js` fails if either is removed from the blueprint.
 
-### P-27 Withdrawing consent deletes nothing, and the interface does not say so — **open**
+### P-27 Withdrawing consent deletes nothing, and the interface does not say so — **done (P10)**
 
-- **Evidence.** Withdrawal stops outbound messages; the consent record stays as evidence. Both
-  are correct, and neither is visible to the person withdrawing.
-- **Plan.** Say what withdrawal does on the screen that performs it, and record the withdrawal
-  as its own consent event.
-- **Acceptance.** The withdrawal screen names what is kept and why, and the audit trail shows
-  the withdrawal as an event rather than a status flip.
+- **Evidence.** Withdrawal stopped outbound messages and left the consent record in place. Both
+  were correct; neither was said anywhere the person withdrawing could see it, and the audit
+  entry was `CONSENT_WITHDRAWN` with the statuses attached — a status flip wearing an event's
+  name.
+- **On the screen.** The Withdraw control now opens a confirmation instead of acting on the first
+  tap, and the words live in `admin-crm/constants/consents.ts` so a test can read them: messages
+  stop on that channel, the record of what was agreed to stays because it is the proof the
+  messages already sent were allowed, and service messages about a visit that already happened are
+  a separate thing. The toast after the write repeats the second claim.
+- **In the trail.** The route reads the row before writing it, so the entry names what changed:
+  `purposes`, `from`/`to`, `withdrawnAt`, and `kept` — the wording version that survives. A grant
+  carries none of the withdrawal fields, so the two events cannot be confused.
+- **Acceptance.** `consentWithdrawalCopy.test.cjs` holds the copy and the confirm-before-acting
+  wiring (and cross-checks the server's words); `consentRoutes.test.js` holds the audit entry,
+  including that the record still exists afterwards.
 
 ## Sequencing
 
@@ -397,4 +406,5 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-23 | P7 | One written exception for the popup page; the two middleware 500s join the envelope |
 | 2026-12-10 | P-24 | P8 | `contact` joins the erasure entities; the free-text notes go with the identity |
 | 2026-12-10 | P-26 | P9 | The purge runs weekly from the blueprint, and a missed week reads `late` on `/api/ready` |
+| 2026-12-10 | P-27 | P10 | Withdrawal says what stops and what is kept, and the trail records it as an event |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a dry-run purge, an erasure that keeps the books, and the data map |

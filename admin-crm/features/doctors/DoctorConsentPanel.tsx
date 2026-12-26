@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { StatusPill } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { api, type ConsentChannel, type ConsentRecord } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
 import { useToast } from '../../utils/ToastContext';
@@ -10,7 +11,7 @@ import { usePermission } from '../../utils/permissions';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { LightColors, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
 import { useStyles } from '../../utils/themeContext';
-import { CONSENT_CHANNELS, MARKETING_CONSENT_WORDING, consentStanding } from '../../constants/consents';
+import { CONSENT_CHANNELS, MARKETING_CONSENT_WORDING, consentStanding, withdrawalCopy } from '../../constants/consents';
 
 /**
  * Consent is captured where the doctor says it: in front of the representative, on the
@@ -22,6 +23,9 @@ export default function DoctorConsentPanel({ doctorId }: { doctorId: string }) {
   const { showToast } = useToast();
   const { can } = usePermission();
   const [busy, setBusy] = useState<ConsentChannel | null>(null);
+  // A withdrawal is asked for, not done on the first tap: the confirmation is where the screen
+  // can say what stops and what is kept, at the moment the person is deciding.
+  const [withdrawing, setWithdrawing] = useState<ConsentChannel | null>(null);
 
   const { data, error, reload } = useRetainedQuery(
     `consents-Doctor-${doctorId}`,
@@ -42,7 +46,12 @@ export default function DoctorConsentPanel({ doctorId }: { doctorId: string }) {
         source: 'verbal',
       });
       await reload();
-      showToast(marketingStatus === 'granted' ? 'Agreement recorded' : 'Withdrawal recorded', 'success');
+      showToast(
+        marketingStatus === 'granted'
+          ? 'Agreement recorded'
+          : 'Withdrawal recorded. The agreement itself is kept as evidence of what was allowed.',
+        'success',
+      );
     } catch (err) {
       showToast(messageOf(err, 'Unable to record the consent decision'), 'error');
     } finally {
@@ -81,7 +90,7 @@ export default function DoctorConsentPanel({ doctorId }: { doctorId: string }) {
                   size="sm"
                   variant="ghost"
                   label="Withdraw"
-                  onPress={() => save(key, 'withdrawn')}
+                  onPress={() => setWithdrawing(key)}
                   disabled={Boolean(busy)}
                   testID={`consent-withdraw-${key}`}
                 />
@@ -90,6 +99,20 @@ export default function DoctorConsentPanel({ doctorId }: { doctorId: string }) {
           </View>
         );
       })}
+
+      <ConfirmDialog
+        visible={withdrawing !== null}
+        destructive
+        iconName="close-circle-outline"
+        {...withdrawalCopy(CONSENT_CHANNELS.find(channel => channel.key === withdrawing)?.label ?? 'Marketing')}
+        loading={busy !== null && busy === withdrawing}
+        onCancel={() => setWithdrawing(null)}
+        onConfirm={async () => {
+          if (!withdrawing) return;
+          await save(withdrawing, 'withdrawn');
+          setWithdrawing(null);
+        }}
+      />
     </View>
   );
 }

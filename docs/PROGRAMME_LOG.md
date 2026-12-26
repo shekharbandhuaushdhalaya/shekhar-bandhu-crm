@@ -4282,6 +4282,34 @@ returning the shapes the screens expect, then `app/index.tsx` and the five money
 | UI conformance | `node scripts/ui-conformance.cjs` | 0 deviations |
 | README counts | `node scripts/update-readme-counts.js` | 97 client test files |
 
+## P10 — What withdrawal says, and what it leaves behind
+
+**Item:** P-27. Withdrawal stopped messages and kept the consent record. Both correct, both
+invisible: the Withdraw button acted on the first tap, and the audit entry was
+`CONSENT_WITHDRAWN` with two statuses attached — a status flip wearing an event's name.
+
+**The copy is the feature.** The withdrawal now asks first, and the question carries the answer:
+messages stop on that channel, the record of what was agreed to stays because it is the proof that
+the messages already sent were allowed, and service messages about a visit that already happened
+are a separate thing. The words live in `constants/consents.ts` as `withdrawalCopy(channel)`, not
+inside the JSX, so a test asserts on the sentence rather than on a snapshot of it. The toast
+repeats the second claim: the last thing read should also be true.
+
+**The trail names the change.** The route now reads the row before writing it, which is what makes
+an event out of a flip: `purposes` (marketing, service, or both), `from` and `to`, `withdrawnAt`,
+and `kept` — the wording version that survives the withdrawal. A grant carries none of those
+fields. The description says the record is kept, so a reader of the audit trail does not conclude
+that the erasure was half done.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `consentWithdrawalCopy.test.cjs` | 7 tests: the copy, the confirm-before-acting wiring, and the server's words |
+| `consentRoutes.test.js` | the audit entry names purposes, from/to, moment and kept version; the record still exists after |
+| Client suite | 649 tests, all passing |
+| Server suite | 443 suites, 2,923 tests, all passing |
+
 ## P9 — A purge that runs, and a purge that stopped
 
 **Item:** P-26. `npm run purge:retention` existed and nothing called it. "A cron job in the
