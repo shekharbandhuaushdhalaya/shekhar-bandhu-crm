@@ -13,7 +13,7 @@ const scopes = loadScopes();
 
 describe('task scope lists', () => {
   test('every task in the programme has a non-empty allow-list', () => {
-    const expected = ['C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'D0', 'D1', 'D2b', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'E1', 'E2', 'E3', 'E4', 'F0', 'F1', 'F2', 'F3', 'F5', 'F6', 'F7', 'F8', 'T0', 'T1', 'T13', 'T2', 'T3', 'T4', 'T5', 'T6a', 'T6b', 'T6c', 'T6d', 'T7', 'W70', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9'];
+    const expected = ['C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'D0', 'D1', 'D2b', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'E1', 'E2', 'E3', 'E4', 'F0', 'F1', 'F2', 'F3', 'F5', 'F6', 'F7', 'F8', 'T0', 'T1', 'T13', 'T2', 'T3', 'T4', 'T5', 'T6a', 'T6b', 'T6c', 'T6d', 'T7', 'W70', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10'];
     expect(Object.keys(scopes.tasks).sort()).toEqual(expected.sort());
     for (const [id, task] of Object.entries(scopes.tasks)) {
       expect({ id, allowed: Array.isArray(task.allowed) && task.allowed.length > 0 }).toEqual({ id, allowed: true });

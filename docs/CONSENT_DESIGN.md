@@ -158,6 +158,41 @@ every row it would skip and why, so the spreadsheet gets fixed rather than the d
 runs inside the firm's tenant scope, so a row cannot land in another firm, and it refuses to
 run at all if the firm id does not exist.
 
+## Withdrawing, on the screen and in the trail
+
+Withdrawal is the one consent action a person performs against the firm, so it is the one that
+has to explain itself at the moment it happens.
+
+**On the screen.** The Withdraw control on a doctor's record opens a confirmation rather than
+acting on the first tap. Its words are in `admin-crm/constants/consents.ts`
+(`withdrawalCopy`), so the sentence can be read in a test:
+
+> WhatsApp messages about products, offers and campaigns stop from now on. The record of what
+> this doctor agreed to — the wording, the date and who recorded it — stays, because it is the
+> proof that the messages already sent were allowed. Messages about a visit that already
+> happened, or samples already handed over, are separate and are not affected.
+
+Three claims, each true of the code: sending stops (`marketingStatus: withdrawn` on that
+channel), the record survives (it is the evidence, and nothing expires it), and service messages
+are a different field (`serviceStatus` is untouched by a marketing withdrawal). The toast after
+the write repeats the second claim, because the last thing read should also be true.
+
+**In the trail.** `PUT /api/consents/:party/:id/:channel` reads the row before writing it, so the
+audit entry can describe a change instead of restating a value:
+
+| Field | Withdrawal | Grant |
+|---|---|---|
+| `action` | `CONSENT_WITHDRAWN` | `CONSENT_RECORDED` |
+| `description` | `marketing consent withdrawn for Doctor … on whatsapp; the record of what they agreed to is kept as evidence` | `Doctor … on whatsapp` |
+| `details.purposes` | `['marketing']` (or `['service']`, or both) | absent |
+| `details.from` / `details.to` | the status before and after | `to` only |
+| `details.withdrawnAt` | the moment | absent |
+| `details.kept` | `the consent record and the wording version it agreed to` | absent |
+
+A status field answers "what is true now". The trail has to answer "what happened, to what, and
+what was deliberately left alone", which is why the withdrawal carries the purposes that were
+withdrawn and the wording version of the agreement that is being kept.
+
 ## Owner and lawyer must confirm
 
 The code enforces a shape; it does not decide what the law requires. Everything below is a

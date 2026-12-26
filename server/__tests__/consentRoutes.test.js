@@ -86,6 +86,42 @@ describe('consent routes', () => {
     expect(await Consent.countDocuments({})).toBe(1);
   });
 
+  test('records the withdrawal as an event that names what stopped and what was kept', async () => {
+    await request(app)
+      .put(`/api/consents/Doctor/${doctorId}/whatsapp`)
+      .send({ marketingStatus: 'granted', wordingVersion: 'v1-2026-12' });
+
+    await request(app)
+      .put(`/api/consents/Doctor/${doctorId}/whatsapp`)
+      .send({ marketingStatus: 'withdrawn' });
+
+    const entry = await AuditLog.findOne({ action: 'CONSENT_WITHDRAWN' }).lean();
+
+    expect(entry).toBeTruthy();
+    expect(entry.description).toContain('marketing consent withdrawn');
+    expect(entry.description).toContain('kept as evidence');
+    expect(entry.details.purposes).toEqual(['marketing']);
+    expect(entry.details.from).toMatchObject({ marketingStatus: 'granted' });
+    expect(entry.details.to).toMatchObject({ marketingStatus: 'withdrawn' });
+    expect(entry.details.withdrawnAt).toBeTruthy();
+    expect(entry.details.wordingVersion).toBe('v1-2026-12');
+    expect(entry.details.kept).toContain('wording version');
+
+    // The record itself survives: the withdrawal is an event about it, not its deletion.
+    expect(await Consent.countDocuments({ partyType: 'Doctor', partyId: doctorId })).toBe(1);
+  });
+
+  test('a grant is recorded as the grant it is, not as a withdrawal', async () => {
+    await request(app)
+      .put(`/api/consents/Doctor/${doctorId}/sms`)
+      .send({ marketingStatus: 'granted', wordingVersion: 'v1-2026-12' });
+
+    const entry = await AuditLog.findOne({}).lean();
+    expect(entry.action).toBe('CONSENT_RECORDED');
+    expect(entry.details.purposes).toBeUndefined();
+    expect(entry.details.kept).toBeUndefined();
+  });
+
   test('rejects an unknown party type and an unknown channel', async () => {
     const badParty = await request(app).get(`/api/consents/Patient/${doctorId}`);
     expect(badParty.status).toBe(400);

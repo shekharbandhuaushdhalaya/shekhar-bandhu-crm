@@ -125,6 +125,10 @@ router.put('/:partyType/:partyId/:channel', authorize('consent:manage'), idempot
       return res.status(400).json({ error: `channel must be one of ${consentService.CHANNELS.join(', ')}`, code: 'CONSENT_BAD_CHANNEL' });
     }
 
+    // Read the row before writing it: a withdrawal is an event about a change, and the audit
+    // entry can only say what changed if it knows what was there.
+    const before = await consentService.getOne({ ...party, channel });
+
     const record = await consentService.setStatus({
       ...party,
       channel,
@@ -137,12 +141,24 @@ router.put('/:partyType/:partyId/:channel', authorize('consent:manage'), idempot
     });
 
     const withdrawn = req.body.marketingStatus === 'withdrawn' || req.body.serviceStatus === 'withdrawn';
+    const purposes = [
+      req.body.marketingStatus === 'withdrawn' ? 'marketing' : null,
+      req.body.serviceStatus === 'withdrawn' ? 'service' : null,
+    ].filter(Boolean);
     await logAction({
       action: withdrawn ? 'CONSENT_WITHDRAWN' : 'CONSENT_RECORDED',
-      description: `${party.partyType} ${party.partyId} on ${channel}`,
+      // What a withdrawal stops and what it keeps, in the entry rather than in a status field:
+      // the consent row is evidence of what the person agreed to, so it stays, and the entry has
+      // to say so or a reader will think the erasure was incomplete.
+      description: withdrawn
+        ? `${purposes.join(' and ')} consent withdrawn for ${party.partyType} ${party.partyId} on ${channel}; the record of what they agreed to is kept as evidence`
+        : `${party.partyType} ${party.partyId} on ${channel}`,
       details: {
-        marketingStatus: record.marketingStatus,
-        serviceStatus: record.serviceStatus,
+        purposes: withdrawn ? purposes : undefined,
+        from: withdrawn && before ? { marketingStatus: before.marketingStatus, serviceStatus: before.serviceStatus } : undefined,
+        to: { marketingStatus: record.marketingStatus, serviceStatus: record.serviceStatus },
+        withdrawnAt: withdrawn ? record.withdrawnAt : undefined,
+        kept: withdrawn ? 'the consent record and the wording version it agreed to' : undefined,
         wordingVersion: record.wordingVersion,
         source: record.source,
       },

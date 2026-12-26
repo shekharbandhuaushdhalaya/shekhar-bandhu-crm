@@ -286,6 +286,11 @@ async function setStatus({ partyType, partyId, channel, marketingStatus, service
   );
 }
 
+/** One row, for the caller that has to describe what changed when it writes the next one. */
+async function getOne({ partyType, partyId, channel }) {
+  return Consent.findOne({ partyType, partyId, channel }).lean();
+}
+
 /** Everything held for one party, for the screen that shows and withdraws it. */
 async function listForParty({ partyType, partyId }) {
   return Consent.find({ partyType, partyId }).sort({ channel: 1 }).lean();
@@ -302,5 +307,6 @@ module.exports = {
   gate,
   shadowReport,
   setStatus,
+  getOne,
   listForParty,
 };
