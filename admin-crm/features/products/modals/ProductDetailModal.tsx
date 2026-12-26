@@ -9,10 +9,9 @@ import { usePermission } from '../../../utils/permissions';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../productsStyles';
-import { AppModal } from '../../../components/AppModal';
+import { AppModal, type AppModalAction } from '../../../components/AppModal';
 import { formatMoneyAuto } from '../../../utils/format';
 import { Money } from '../../../components/Money';
-import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { rowKey } from '../../../utils/listKey';
 import { messageOf } from '../../../utils/errorMessage';
 import { EntityHeader } from '../../../components/EntityHeader';
@@ -49,6 +48,18 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
     }
   };
 
+  const footer: AppModalAction[] = [
+    ...(!product.parentId && perm.can('product:edit')
+      ? [{ key: 'add-size', label: 'Add size', icon: 'git-branch-outline' as const, onPress: () => onAddSizeVariant(product._id) }]
+      : []),
+    ...(perm.can('product:edit')
+      ? [{ key: 'edit', label: 'Edit details', icon: 'create-outline' as const, onPress: onEdit, primary: true }]
+      : []),
+    ...(perm.can('product:delete')
+      ? [{ key: 'delete', label: 'Delete', icon: 'trash-outline' as const, onPress: handleDelete, variant: 'danger' as const }]
+      : []),
+  ];
+
   const children = products.filter(p => p.parentId === product._id);
   const allVariants = [product, ...children];
 
@@ -61,6 +72,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
       size="lg"
       scrollable={false}
       dismissOnBackdrop={false}
+      footer={footer}
     >
       <ScrollView contentContainerStyle={{ padding: Spacing.xxl }}>
           {/* Image Gallery */}
@@ -190,17 +202,6 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             </View>
           </View>
 
-          <View style={styles.footerActions}>
-            {!product.parentId && perm.can('product:edit') && (
-              <WorkspaceButton label="Add size" onPress={() => onAddSizeVariant(product._id)} variant="primary" color={colors.info} icon="git-branch-outline" />
-            )}
-            {perm.can('product:edit') && (
-              <WorkspaceButton label="Edit details" onPress={onEdit} variant="primary" icon="create-outline" />
-            )}
-            {perm.can('product:delete') && (
-              <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" icon="trash-outline" />
-            )}
-          </View>
       </ScrollView>
     </AppModal>
   );

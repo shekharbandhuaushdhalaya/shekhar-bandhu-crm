@@ -188,14 +188,31 @@ Measured on `main` at `a508f905`, not remembered.
 - **Acceptance.** The audit names every remaining `ScrollView` and its bound; no new
   unbounded list is added as a `ScrollView`.
 
-### P-13 Dialog and picker vocabulary — **open**
+### P-13 Dialog and picker vocabulary — **done (P6)**
 
-- **Evidence.** 24 of ~78 dialogs hand-roll a footer; 13 in-dialog product pickers hand-roll
-  their own search field.
-- **Plan.** Move the remaining dialogs to `ModalFormDialog` and the pickers to the shared
-  product picker, one screen per commit.
-- **Acceptance.** `ModalFormDialog` adoption count rises to all dialogs that have a
-  confirm/cancel pair; the picker count falls to 0.
+- **Evidence.** When the item was written, 24 of ~78 dialogs hand-rolled a footer and 13 in-dialog
+  product pickers hand-rolled their own search field.
+- **What the measurement said.** Most of it had already been paid down without the roadmap being
+  told: 54 call sites use `SearchableSelect`, and the conformance rule that forbids a hand-built
+  search panel (`hand-search-panel`) reads 0. What remained was dialog footers, which no rule
+  covered because a footer is structural — a button row that is a dialog's last element — and a
+  per-line scan cannot tell that from a button row inside a table.
+- **What landed.** `admin-crm/scripts/dialog-vocabulary.cjs`, run by `npm run dialogs` as part of
+  `verify`: it reads each `<AppModal>` block, finds the action row, and counts it only when nothing
+  but closing tags follows it. It found exactly two dialogs, and both now pass `footer` as a list of
+  `AppModalAction`s:
+  `InvoiceDetailModal` (finalize, edit draft, record payment, pay online, print, delete — order and
+  busy state now come from one place) and `ProductDetailModal` (add size, edit, delete — the row was
+  inside the `ScrollView`, so the buttons scrolled away on a long product). A fixture test keeps the
+  scanner honest; the real tree reports 0, which alone would not prove the rule works.
+- **Why a second checker.** `docs/task-scopes.json` forbids every task from touching
+  `admin-crm/scripts/ui-conformance.cjs`, its baseline and `docs/UI_STANDARDS.md`, so that a task
+  cannot loosen the ratchet that measures it. Adding a rule there is exactly that kind of edit, so
+  the rule lives beside the conformance scan rather than inside it. The conformance scanner is
+  line-based and could not read a footer anyway; noting the sentence in `docs/UI_STANDARDS.md`
+  is left to a human, for the same reason.
+- **Acceptance.** Zero hand-rolled footers and zero hand-rolled product pickers, both enforced by
+  the conformance check rather than by an audit.
 
 ### P-14 No screenshots, no five-minute demo — **done**
 
@@ -355,4 +372,5 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-01 | P3 | 16 tests mount real components through react-native-web; no new dependency |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a purge job and an erasure job, both dry by default |
 | 2026-12-10 | P-21 | P5 | `npm run seed:demo`: six months of data a reviewer can open, removable by its marks |
+| 2026-12-10 | P-13 | P6 | `own-dialog-footer` rule; the last two hand-rolled dialog footers moved to the `footer` list |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a dry-run purge, an erasure that keeps the books, and the data map |
