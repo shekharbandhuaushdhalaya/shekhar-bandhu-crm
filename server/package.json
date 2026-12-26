@@ -20,6 +20,7 @@
     "restore:database": "node scripts/restore-database.js",
     "drill:restore": "node scripts/drill-restore.js",
     "reset:dev": "node scripts/reset-dev-db.js",
+    "seed:demo": "node scripts/seed-demo.js",
     "purge:retention": "node scripts/purge-expired-data.js",
     "erase:personal-data": "node scripts/erase-personal-data.js",
     "bootstrap:admin": "node scripts/seed-admin.js",

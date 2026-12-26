@@ -4282,6 +4282,57 @@ returning the shapes the screens expect, then `app/index.tsx` and the five money
 | UI conformance | `node scripts/ui-conformance.cjs` | 0 deviations |
 | README counts | `node scripts/update-readme-counts.js` | 97 client test files |
 
+## P5 — A dataset worth opening the app for
+
+**Item:** P-21, no demo dataset. The acceptance line was "a fresh clone plus `seed:demo` shows a
+dashboard with a trend".
+
+**What was built.** `server/services/demoDataset.js` composes the dataset and
+`server/scripts/seed-demo.js` is the command; `npm run seed:demo` runs it. Twelve AYUSH products
+with two batches each, eight chemists across Maharashtra with one in Mumbai so IGST appears,
+six months of invoices and a receipt against every invoice that has money on it.
+
+**Decisions.**
+
+- **Deterministic.** A seeded PRNG (mulberry32, fixed seed) and a `now` parameter, so two runs
+  with the same date produce the same money. The tests depend on it, and so does a reviewer
+  comparing screenshots between branches.
+- **Marked, not tagged.** The models are strict, so a `demo: true` flag would have been dropped.
+  Paperwork marks carry the identity instead: `DEMO-` SKUs and invoice numbers, `DEMO-B` batch
+  numbers, `@demo.example` addresses, one warehouse called `Demo Warehouse`. `--reset` deletes by
+  those marks; a test proves a real customer called "Ravi Traders" survives it.
+- **Refuse to double.** A second run without `--force` is skipped with a message, because the
+  usual way a demo dataset becomes embarrassing is being seeded three times into the same
+  database.
+- **Reuse the app's arithmetic.** Invoice totals come from `calculateInvoiceTotals`, and status
+  from `invoicePaymentStatus`, both of which the routes use. A test recomputes every invoice from
+  its items and fails if the two disagree.
+
+**What the tests caught.** Three real defects, none of which a screenshot would have shown:
+
+1. `Payment` stores allocations in `allocations[]`, not a top-level `invoiceId`. The first version
+   wrote receipts that pointed nowhere: 43 payments, zero linked to an invoice.
+2. `calculateInvoiceTotals` treats `qty` as a count of *boxes* and multiplies by `packing` and the
+   per-piece rate. Filling `qty` with pieces inflated the six-month book to ₹1.98 crore from 27
+   invoices in a three-month run. The fix is one field, and there is now a test that the average
+   invoice lands between ₹5,000 and ₹1,00,000.
+3. `--force` originally attempted a second copy, which the unique `firmId + sku` index refused. It
+   now replaces: reset, then seed.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `npx jest __tests__/demoDataset.test.js` | 8 tests pass |
+| `npm run seed:demo` against a memory database | 12 products, 24 batches, 8 customers, 53 invoices, ₹19.85 lakh |
+| `npm run seed:demo -- --reset` | removes 12 products, 8 customers, 53 invoices, 43 receipts, 1 warehouse |
+| `--months 99` | refused with exit code 2 |
+| Full server suite | 441 suites, all pass |
+
+**What it does not do.** No ledger entries, no challans, no purchase orders: the accounting
+screens stay empty until something is posted through the app. `docs/DEMO.md` says so rather than
+implying a closed set of books.
+
 ## P4 — say how long personal data is kept, and mean it
 
 **Branch `ws/p4-retention`.** P-09 asked for a privacy and retention posture. A page of prose

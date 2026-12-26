@@ -33,6 +33,7 @@ font build step.
 cd server
 cp .env.example .env      # fill in MONGODB_URI and JWT_SECRET at minimum
 npm install
+npm run seed:demo         # a firm, six months of sales, receipts to match
 npm run dev               # http://localhost:5000
 
 # Client
@@ -52,7 +53,7 @@ cd admin-crm && npm run typecheck && npm test
 ```
 
 <!-- test-counts:start -->
-- Server: **440** jest suites (`server/__tests__/**/*.test.js`)
+- Server: **441** jest suites (`server/__tests__/**/*.test.js`)
 - Client: **97** test files (`admin-crm/tests/*.test.cjs`)
 <!-- test-counts:end -->
 
