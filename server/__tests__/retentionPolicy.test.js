@@ -14,6 +14,7 @@ const EmailLog = require('../models/EmailLog');
 const AuditLog = require('../models/AuditLog');
 const Lead = require('../models/Lead');
 const Customer = require('../models/Customer');
+const Contact = require('../models/Contact');
 
 let mongoServer;
 
@@ -33,6 +34,7 @@ beforeEach(async () => {
     AuditLog.deleteMany({}),
     Lead.deleteMany({}),
     Customer.deleteMany({}),
+    Contact.deleteMany({}),
   ]);
 });
 
@@ -181,6 +183,37 @@ describe('erasing a person', () => {
     const audit = await AuditLog.findOne({ action: 'PERSONAL_DATA_ERASED' }).lean();
     expect(audit).toBeTruthy();
     expect(audit.resourceId).toBe(String(customer._id));
+  });
+
+  test('a contact loses its identity and its free-text notes, and keeps the deal', async () => {
+    const contact = await Contact.create({
+      name: 'Rakesh Patil',
+      company: 'Patil Medical',
+      email: 'rakesh@example.com',
+      phone: '9822011223',
+      city: 'Nashik',
+      areaName: 'Panchavati',
+      latitude: 20.0056,
+      stage: 'negotiation',
+      dealValue: 84000,
+      leadSource: 'IndiaMart',
+      interactions: [{ type: 'call', note: 'met him at the clinic, prefers morning visits' }],
+    });
+
+    await erasePersonalData('contact', contact._id, { apply: true });
+
+    const reloaded = await Contact.findById(contact._id).lean();
+    expect(reloaded.name).toBe(ERASED);
+    expect(reloaded.company).toBe('');
+    expect(reloaded.email).toBe('');
+    expect(reloaded.phone).toBe('');
+    expect(reloaded.city).toBe('');
+    expect(reloaded.areaName).toBe('');
+    expect(reloaded.latitude).toBeNull();
+    expect(reloaded.interactions).toEqual([]);
+    expect(reloaded.stage).toBe('negotiation');
+    expect(reloaded.dealValue).toBe(84000);
+    expect(reloaded.leadSource).toBe('IndiaMart');
   });
 
   test('a production run needs an explicit yes, and a development run does not', () => {

@@ -318,15 +318,21 @@ Measured on `main` at `a508f905`, not remembered.
   remaining branch behaviourally: the exchange throws, the answer is still a page, the provider's
   message does not reach the browser.
 
-### P-24 `contacts` is not an erasure target — **open**
+### P-24 `contacts` is not an erasure target — **done (P8)**
 
-- **Evidence.** `models/Contact.js` holds a name, phone, email and notes, and the erasure
-  script does not map it. The model has no owner-facing screen, so the shape of a "contact"
-  is not settled.
-- **Plan.** Decide whether a contact belongs to a customer or stands alone, then add it to
-  `TARGETS` in `server/services/personalDataErasure.js` with the same tests.
-- **Acceptance.** `npm run erase:personal-data -- --entity contact --id <id>` clears the
-  contact and keeps whatever it is attached to.
+- **Evidence.** `models/Contact.js` holds a name, company, phone, email, city, area, coordinates
+  and free-text interaction notes, and the erasure script did not map it. The blocker was the
+  question the item left open: does a contact belong to a customer, or stand alone?
+- **The answer, from the schema.** It stands alone. There is no customer reference on the record,
+  and the fields it does carry — stage, deal value, lead source — are the sales pipeline's. So
+  there is nothing to cascade into and nothing to orphan, which is what made the customers case
+  delicate in the first place.
+- **What lands.** A `contact` target in `server/services/personalDataErasure.js`: name becomes
+  the erased marker, company, phone, email, city, area and coordinates are blanked, and the
+  interaction notes are dropped, because "met him at the clinic" describes the person rather than
+  the deal. Stage, deal value, lead source and dates survive, as they do for a lead.
+- **Acceptance.** `npm run erase:personal-data -- --entity contact --id <id> --apply` clears the
+  contact and keeps the commercial record; `retentionPolicy.test.js` proves both halves.
 
 ### P-25 A customer cannot ask the app to erase them — **open**
 
@@ -380,4 +386,5 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-21 | P5 | `npm run seed:demo`: six months of data a reviewer can open, removable by its marks |
 | 2026-12-10 | P-13 | P6 | The dialog-footer check; the last two hand-rolled footers moved to the `footer` list |
 | 2026-12-10 | P-23 | P7 | One written exception for the popup page; the two middleware 500s join the envelope |
+| 2026-12-10 | P-24 | P8 | `contact` joins the erasure entities; the free-text notes go with the identity |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a dry-run purge, an erasure that keeps the books, and the data map |

@@ -1,6 +1,6 @@
 {
   "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed. The D0 entry was added by D0 from the go-live brief; its list is copied from that brief.",
-  "base": "origin/ws/p6-dialogs",
+  "base": "origin/ws/p7-envelope",
   "always": [
     "docs/PROGRAMME_LOG.md",
     "docs/OPERATION_COVERAGE.md",
@@ -877,6 +877,23 @@
       ],
       "drafted": [
         "P-23 from the programme brief; the scan it asked for found a second pair of 500s the brief had not counted."
+      ]
+    },
+    "P8": {
+      "title": "A contact is a person, and a deal: erasure reaches the person",
+      "allowed": [
+        "README.md",
+        "docs/DATA_RETENTION_AND_PRIVACY.md",
+        "docs/PROFESSIONALISATION.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js",
+        "server/__tests__/retentionPolicy.test.js",
+        "server/scripts/erase-personal-data.js",
+        "server/services/personalDataErasure.js"
+      ],
+      "drafted": [
+        "P-24 from the programme brief, answering the shape question the brief left open."
       ]
     }
   }
