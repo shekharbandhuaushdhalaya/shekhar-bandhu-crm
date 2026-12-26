@@ -1,0 +1,4 @@
+{
+  "handRolledFooters": 0,
+  "note": "Dialogs that draw their own footer button row. Lower is the only direction; the count is zero because every dialog hands AppModal its buttons."
+}

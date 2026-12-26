@@ -1,5 +1,5 @@
 import { formatDate, formatMoney } from '../../../../utils/format';
-import { AppModal } from '../../../../components/AppModal';
+import { AppModal, type AppModalAction } from '../../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
 import { View, Platform } from 'react-native';
@@ -33,6 +33,72 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
   if (!invoice) return null;
 
+  const canFinalize = !invoice.isFinalized && perm.can('invoice:finalize');
+
+  const finalizeInvoice = async () => {
+    try {
+      const value = invoice.amount || invoice.baseAmount || 0;
+      if (value > 49999 && !invoice.ewayBillNo) {
+        showToast(`GST Compliance Error: E-Way Bill No. is mandatory for invoices exceeding ${formatMoney(49999, { minDecimals: 0 })}.`, 'error');
+        return;
+      }
+      await api.finalizeSaleInvoice(invoice._id);
+      onDeleted();
+      onClose();
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to finalize invoice'), 'error');
+    }
+  };
+
+  const payOnline = async () => {
+    try {
+      const orderData = await api.createPaymentOrder(invoice._id);
+      if (Platform.OS !== 'web' || typeof window === 'undefined') {
+        showToast('Online payment is available on web. Use Record payment for manual receipts.', 'info');
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => {
+        const options: RazorpayCheckoutOptions = {
+          key: orderData.keyId, amount: orderData.amount, currency: orderData.currency,
+          name: 'Shekhar Bandhu Aushadhalaya', description: `Invoice ${orderData.invoiceNo}`, order_id: orderData.orderId,
+          prefill: { name: orderData.customerName, email: orderData.customerEmail, contact: orderData.customerPhone },
+          handler: async (response) => {
+            const verify = await api.verifyPayment({
+              razorpay_order_id: response.razorpay_order_id, razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature, invoiceId: invoice._id,
+            });
+            if (verify.success) { showToast('Payment recorded successfully.', 'success'); onDeleted(); onClose(); }
+          },
+          modal: { ondismiss: () => { } },
+        };
+        const checkout = new (razorpayCheckout())(options);
+        checkout.open();
+      };
+      document.body.appendChild(script);
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to initiate payment'), 'error');
+    }
+  };
+
+  const footer: AppModalAction[] = [
+    ...(canFinalize ? [{ key: 'finalize', label: 'Finalize invoice', icon: 'checkmark-done-circle' as const, onPress: finalizeInvoice, primary: true }] : []),
+    ...(!invoice.isFinalized && perm.can('invoice:edit')
+      ? [{ key: 'edit', label: 'Edit draft', icon: 'create-outline' as const, onPress: () => { onClose(); onEdit(invoice); } }]
+      : []),
+    ...(invoice.isFinalized && invoice.status?.toLowerCase() !== 'paid'
+      ? [
+          { key: 'record-payment', label: 'Record payment', icon: 'cash-outline' as const, onPress: () => { onClose(); router.push('/payments'); } },
+          { key: 'pay-online', label: 'Pay online', icon: 'globe-outline' as const, onPress: payOnline },
+        ]
+      : []),
+    { key: 'print', label: 'Print invoice', icon: 'print-outline' as const, onPress: () => printInvoice(invoice), primary: !canFinalize },
+    ...(perm.can('invoice:delete') && invoice.status !== 'Cancelled'
+      ? [{ key: 'delete', label: 'Delete', icon: 'trash-outline' as const, onPress: deleteInvoice, variant: 'danger' as const }]
+      : []),
+  ];
+
   const isOutstanding = invoice.status !== 'paid';
   const dispatch = invoice.dispatch;
 
@@ -44,6 +110,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       subtitle={invoice.invoiceNo}
       size="full"
       bodyPadding="normal"
+      footer={footer}
     >
       <EntityHeader
         icon="receipt"
@@ -230,87 +297,6 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       </View>
 
       {/* Action Buttons Row (Single row layout for Desktop) */}
-      <View style={styles.actionRow}>
-        {/* Finalize Button */}
-        {!invoice.isFinalized && perm.can('invoice:finalize') && (
-          <TouchableOpacity
-            style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.success }]}
-            onPress={async () => {
-              try {
-                const val = invoice.amount || invoice.baseAmount || 0;
-                if (val > 49999 && !invoice.ewayBillNo) {
-                  showToast(`GST Compliance Error: E-Way Bill No. is mandatory for invoices exceeding ${formatMoney(49999, { minDecimals: 0 })}.`, 'error');
-                  return;
-                }
-                await api.finalizeSaleInvoice(invoice._id);
-                onDeleted(); // Reload parent
-                onClose();
-              } catch (err) {
-                showToast(messageOf(err, 'Failed to finalize invoice'), 'error');
-              }
-            }}
-          >
-            <Ionicons name="checkmark-done-circle" size={18} color={colors.onPrimary} />
-            <Text style={styles.printBtnText}>Finalize invoice</Text>
-          </TouchableOpacity>
-        )}
-
-        {/* Edit Button */}
-        {!invoice.isFinalized && perm.can('invoice:edit') && (
-          <WorkspaceButton label="Edit draft" onPress={() => {
-              onClose();
-              onEdit(invoice);
-            }} variant="primary" color={colors.info} icon="create-outline" />
-        )}
-
-        {/* Payments must be recorded through the Payments workflow so invoice and customer ledgers remain consistent. */}
-        {invoice.isFinalized && invoice.status?.toLowerCase() !== 'paid' && (
-          <>
-            <WorkspaceButton label="Record payment" onPress={() => { onClose(); router.push('/payments'); }} variant="primary" color={colors.success} icon="cash-outline" />
-            <TouchableOpacity
-              style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.primary }]}
-              onPress={async () => {
-                try {
-                  const orderData = await api.createPaymentOrder(invoice._id);
-                  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-                    const script = document.createElement('script');
-                    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-                    script.onload = () => {
-                      const options: RazorpayCheckoutOptions = {
-                        key: orderData.keyId, amount: orderData.amount, currency: orderData.currency,
-                        name: 'Shekhar Bandhu Aushadhalaya', description: `Invoice ${orderData.invoiceNo}`, order_id: orderData.orderId,
-                        prefill: { name: orderData.customerName, email: orderData.customerEmail, contact: orderData.customerPhone },
-                        handler: async (response) => {
-                          const verify = await api.verifyPayment({
-                            razorpay_order_id: response.razorpay_order_id, razorpay_payment_id: response.razorpay_payment_id,
-                            razorpay_signature: response.razorpay_signature, invoiceId: invoice._id,
-                          });
-                          if (verify.success) { showToast('Payment recorded successfully.', 'success'); onDeleted(); onClose(); }
-                        },
-                        modal: { ondismiss: () => { } },
-                      };
-                      const rzp = new (razorpayCheckout())(options);
-                      rzp.open();
-                    };
-                    document.body.appendChild(script);
-                  } else {
-                    showToast('Online payment is available on web. Use Record payment for manual receipts.', 'info');
-                  }
-                } catch (err) { showToast(messageOf(err, 'Failed to initiate payment'), 'error'); }
-              }}
-            >
-              <Ionicons name="globe-outline" size={18} color={colors.onPrimary} />
-              <Text style={styles.printBtnText}>Pay online</Text>
-            </TouchableOpacity>
-          </>
-        )}
-
-        <WorkspaceButton label="Print invoice" onPress={() => printInvoice(invoice)} variant="primary" icon="print-outline" />
-
-        {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
-          <WorkspaceButton label="Delete" onPress={deleteInvoice} variant="danger" icon="trash-outline" />
-        )}
-      </View>
     </AppModal>
   );
 }

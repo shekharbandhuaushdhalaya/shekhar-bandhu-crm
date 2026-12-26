@@ -4282,6 +4282,55 @@ returning the shapes the screens expect, then `app/index.tsx` and the five money
 | UI conformance | `node scripts/ui-conformance.cjs` | 0 deviations |
 | README counts | `node scripts/update-readme-counts.js` | 97 client test files |
 
+## P6 — The dialog vocabulary, measured
+
+**Item:** P-13. The evidence in the brief read "24 of ~78 dialogs hand-roll a footer; 13 in-dialog
+product pickers hand-roll their own search field". Both numbers were stale, and finding that out
+was most of the work.
+
+**What the measurement said.** 54 call sites already use `SearchableSelect`, and the conformance
+rule that forbids a hand-built type-ahead (`hand-search-panel`) reads 0. The picker half of P-13
+had been paid down screen by screen without the roadmap being told. The footer half had no rule at
+all, which is why it had survived: `styles.footerActions` is also the name a widget uses for a
+segmented control, so a per-line scan counts false positives (the first attempt reported seven
+files, five of which were button rows inside tables and a tier picker), and a rule that cries
+wolf gets baselined into silence.
+
+**What was built.** A structural rule, not a text rule, in `admin-crm/scripts/dialog-vocabulary.cjs`
+(`npm run dialogs`, part of `verify`). It reads each `<AppModal>…</AppModal>` block, finds a `<View>`
+whose style name is one of the seven the app uses for action rows, and counts it only when
+everything after its closing tag is closing tags and comments. It sits beside the conformance scan
+rather than inside it because `docs/task-scopes.json` forbids any task from editing
+`ui-conformance.cjs`, its baseline or `docs/UI_STANDARDS.md` — the guard that stops a task from
+loosening its own ratchet. That guard was right: this branch tried to edit all three, and the scope
+check refused it. That is what makes a footer a footer: it is last. A fixture test pins the four shapes
+(footer prop, last-element row, mid-body row, nested row), because the real tree reports zero and a
+rule that always reports zero is indistinguishable from a broken one.
+
+**The two dialogs it found.**
+
+- `InvoiceDetailModal` drew six actions in a row: finalize, edit draft, record payment, pay online,
+  print, delete — two of them as hand-built pressables with their own icon, colour and height. They
+  are now `AppModalAction`s with one order (secondaries left, primary right), one inset and the
+  shared disabled-while-busy rule. The two large async handlers (finalize, Razorpay checkout) moved
+  out of the JSX into named functions, which is why the diff removes more lines than it adds.
+- `ProductDetailModal` drew add-size / edit / delete at the bottom of its `ScrollView`, so on a
+  product with many sizes the buttons scrolled out of reach. They are the dialog footer now.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `npm run dialogs` | 0 hand-rolled footers, pinned at 0 |
+| The same scanner against the two files before the change | 2 found: "Product specifications" (`footerActions`), "Sale invoice" (`actionRow`) |
+| `hand-search-panel` (the picker half) | 0 |
+| Client suite | 642 tests pass |
+| `npm run verify` | green, both sides, 441 server suites / 2,910 tests |
+
+**What this does not do.** No visual restyle. The dialog vocabulary was already the right one —
+`AppModal` for chrome, `ModalFormDialog` for fields, `ConfirmDialog` for decisions, `SearchableSelect`
+for picks. What was missing was a check that says so, and two dialogs that had not been converted.
+
 ## P5 — A dataset worth opening the app for
 
 **Item:** P-21, no demo dataset. The acceptance line was "a fresh clone plus `seed:demo` shows a
