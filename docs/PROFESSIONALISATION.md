@@ -334,14 +334,28 @@ Measured on `main` at `a508f905`, not remembered.
 - **Acceptance.** `npm run erase:personal-data -- --entity contact --id <id> --apply` clears the
   contact and keeps the commercial record; `retentionPolicy.test.js` proves both halves.
 
-### P-25 A customer cannot ask the app to erase them — **open**
+### P-25 A customer cannot ask the app to erase them — **done (P11)**
 
-- **Evidence.** Erasure is a script an admin runs. A DPDP request arrives by phone and ends up
-  as a database id someone has to find.
-- **Plan.** A portal request for erasure, with two-person approval, that queues the same
-  service call and records who approved it.
-- **Acceptance.** A request raised in the portal appears in an approval queue and, once
-  approved, the record is erased with the requester's name in the audit row.
+- **Evidence.** Erasure was a script an admin ran. A DPDP request arrived by phone and ended up as
+  a database id somebody had to be told about, with no deadline and no record of who agreed.
+- **The request.** `POST /api/portal/erasure-request` (customer portal, `confirm: true` required)
+  writes an `ErasureRequest`: the party and the name as it read at that moment, the requester, the
+  reason in their own words, and a `dueAt` thirty days out. Nothing is erased by asking — erasing a
+  customer cascades through balances and history, so a portal session that could do it alone would
+  be a session worth stealing.
+- **The queue.** `/privacy/erasure-requests` lists requests newest first with the days left (or how
+  late), what each one asks for, and only the actions its status allows. A request raised by a
+  signed-in user cannot be approved by that same user (`ERASURE_NEEDS_SECOND_PERSON`); a portal
+  request is decided by any holder of `privacy:manage`. Approving and executing are separate steps,
+  so the person who agreed and the person who ran it are both in the trail.
+- **The erasure.** Executing calls `erasePersonalData` — the same service the script uses — with
+  the requester's name in the reason, so `PERSONAL_DATA_ERASED` answers "who asked for this?"
+  without a join. The request row is kept, and `ERASURE_REQUEST_EXECUTED` names the requester and
+  the approver.
+- **Acceptance.** `__tests__/erasureRequests.test.js` (9 tests) drives portal request → queue →
+  approval → erasure and asserts the erased record, the audit rows and the request that survives;
+  `admin-crm/tests/erasureRequests.test.cjs` (11 tests) holds the deadline arithmetic, the
+  action-per-status rule and the screen's copy.
 
 ### P-26 The purge job has no scheduler — **done (P9)**
 
@@ -407,4 +421,5 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-24 | P8 | `contact` joins the erasure entities; the free-text notes go with the identity |
 | 2026-12-10 | P-26 | P9 | The purge runs weekly from the blueprint, and a missed week reads `late` on `/api/ready` |
 | 2026-12-10 | P-27 | P10 | Withdrawal says what stops and what is kept, and the trail records it as an event |
+| 2026-12-10 | P-25 | P11 | A portal erasure request waits in a queue until a second person agrees |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a dry-run purge, an erasure that keeps the books, and the data map |

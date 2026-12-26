@@ -239,8 +239,10 @@ registered, approved and of a matching category (`server/models/SmsTemplate.js`)
 
 Still needed:
 
-- **DPDP data-principal rights beyond withdrawal** — consent is captured, withdrawn and
-  enforced, but access, correction and erasure requests have no workflow or deadline
+- **DPDP data-principal rights: access and correction** — consent is captured, withdrawn and
+  enforced, and erasure now has a workflow (`server/models/ErasureRequest.js`,
+  `server/services/erasureRequestService.js`, the queue at `/privacy/erasure-requests`), but
+  access and correction requests still have no queue or deadline
 - **Consent notice versions** — the wording version is stored with each grant; there is no
   register of past wordings or a re-consent run when the wording changes
 - **DLT entity and sender-id registration** — templates carry the ids but nothing checks

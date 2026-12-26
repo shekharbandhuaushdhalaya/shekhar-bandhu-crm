@@ -87,6 +87,12 @@ alarm. Render's own notification on a failed cron run covers the other half.
 
 - The consent capture flow records the channel, the wording and the time, and a message is only
   sent on a channel with a live consent (`consents`, `consentchecks`).
+- A customer can ask to be erased from the portal (`POST /api/portal/erasure-request`). The
+  request is recorded with the name it arrived with, a thirty-day deadline, and the requester's
+  own words; it erases nothing by itself. A second person approves it in the queue at
+  `/privacy/erasure-requests`, and only an approved request can be carried out. The request row
+  survives the erasure — it is the evidence that the erasure was asked for, by whom, and with
+  whose agreement.
 - Withdrawing consent says what it does before it does it: messages stop on that channel, and the
   record of what was agreed to stays as evidence. The screen says both, the confirmation asks
   before acting, and the audit trail records the withdrawal as an event naming the purposes it
@@ -113,6 +119,3 @@ alarm. Render's own notification on a failed cron run covers the other half.
 These are written down rather than implied, and each has a home in
 `docs/PROFESSIONALISATION.md`.
 
-1. **A customer cannot ask the app to erase them** (P-25). The request arrives by phone or in
-   person and an admin runs the script. A portal request with a two-person approval is the
-   next step.

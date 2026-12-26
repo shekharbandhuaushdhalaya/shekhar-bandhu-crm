@@ -81,6 +81,8 @@ export const PERMISSION_KEYS = [
   'pricing:delete',
   'pricing:edit',
   'pricing:view',
+  'privacy:manage',
+  'privacy:view',
   'product:create',
   'product:delete',
   'product:edit',

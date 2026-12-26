@@ -16,8 +16,15 @@ const { sendInternalError } = require('../../utils/sendInternalError');
 const { parsePagination } = require('../../utils/pagination');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 const { getInvoiceAgeMetrics } = require('../../services/invoiceAgingService');
+const erasureRequestService = require('../../services/erasureRequestService');
 
 const portalSchemas = {
+  // A person asking to be forgotten has to say yes to the sentence above the button; a request
+  // that arrives without that acknowledgement is refused rather than guessed at.
+  erasureRequest: z.object({
+    reason: z.string().max(500).optional(),
+    confirm: z.literal(true),
+  }).strict(),
   orderCreate: z.object({
     clientOrderRef: z.string().optional(),
   }).passthrough(),
@@ -224,6 +231,46 @@ router.post('/orders/:id/repeat', idempotency, validate(portalSchemas.repeat), a
     const result = await createSalesOrder({ ...body, customerId: req.customer._id, orderChannel: 'website', sourceType: 'existing_customer' }, { customer: req.customer, orderChannel: 'website', sourceType: 'existing_customer', fallbackEmail: 'portal@customer.invalid', notePrefix: `Website repeat of ${prior.orderNo}. ` });
     res.status(201).json(result);
   } catch (error) { res.status(error.code === 'PRODUCT_NOT_FOUND' ? 404 : 400).json({ error: safeMessage(error, 'Unable to complete the request'), code: error.code || 'PORTAL_REPEAT_FAILED' }); }
+});
+
+// POST /api/portal/erasure-request — the customer asks the firm to forget them.
+//
+// The request goes into the firm's approval queue and is carried out by a person, not by this
+// call: erasing a customer cascades through balances and history, so a portal session that could
+// do it alone would be a portal session that could be stolen. What this route promises is that
+// the request is recorded, attributed and timestamped.
+router.post('/erasure-request', idempotency, validate(portalSchemas.erasureRequest), async (req, res) => {
+  try {
+    const request = await erasureRequestService.raiseRequest({
+      partyType: 'customer',
+      partyId: req.customer._id,
+      requestedVia: 'portal',
+      requestedByName: req.customer.name || '',
+      reason: req.body.reason || '',
+      req,
+    });
+    res.status(201).json({
+      _id: request._id,
+      status: request.status,
+      requestedAt: request.requestedAt,
+      dueAt: request.dueAt,
+      message: 'Your request has been recorded. The office will act on it and keep the record of what was erased.',
+    });
+  } catch (err) {
+    respondWithError(res, err, req, { message: 'Unable to record the erasure request' });
+  }
+});
+
+// GET /api/portal/erasure-request — what the customer was told, so a repeat visit shows the state
+// rather than inviting a second request.
+router.get('/erasure-request', async (req, res) => {
+  try {
+    const rows = await erasureRequestService.listRequests({});
+    const mine = rows.filter(row => String(row.partyId) === String(req.customer._id));
+    res.json(mine.slice(0, 5));
+  } catch (err) {
+    respondWithError(res, err, req, { message: 'Unable to read the erasure request' });
+  }
 });
 
 router.get('/dashboard', async (req, res) => {

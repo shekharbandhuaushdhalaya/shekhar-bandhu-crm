@@ -14,6 +14,7 @@ import { accountingMethods } from './domains/accounting';
 import { consentMethods } from './domains/consent';
 import { taskMethods } from './domains/tasks';
 import { feedbackMethods } from './domains/feedback';
+import { privacyMethods } from './domains/privacy';
 
 // Each domain module owns a slice of the client and augments its interface;
 // the prototype merge keeps `api.<method>()` a single flat surface for callers.
@@ -34,4 +35,5 @@ Object.assign(
   consentMethods,
   taskMethods,
   feedbackMethods,
+  privacyMethods,
 );

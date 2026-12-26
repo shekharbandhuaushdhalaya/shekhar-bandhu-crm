@@ -16,18 +16,18 @@ kept out of the gap list, so the gap list stays a list of decisions.
 
 | | Count |
 | --- | --- |
-| Server routes mounted | 669 |
-| Typed client calls | 384 |
-| App surface | 646 |
-| App surface reached by the client | 377 (58%) |
-| **App surface never called** | **269** (42%) |
-| Off-app surface (by design) | 23 |
+| Server routes mounted | 674 |
+| Typed client calls | 387 |
+| App surface | 649 |
+| App surface reached by the client | 380 (59%) |
+| **App surface never called** | **269** (41%) |
+| Off-app surface (by design) | 25 |
 
 ## Off-app surface
 
 | Surface | Routes | What it is |
 | --- | --- | --- |
-| portal | 12 | The customer portal app, a separate surface |
+| portal | 14 | The customer portal app, a separate surface |
 | public | 8 | No session — customer-facing links and public verification |
 | webhook | 2 | Called by a third party; the app has nothing to send |
 | operations | 1 | Health, metrics and spec endpoints read by tooling |
@@ -99,6 +99,7 @@ kept out of the gap list, so the gap list stays a list of decisions.
 | dispatches | 5 | 5 | 0 | 0% |
 | doctors | 10 | 10 | 0 | 0% |
 | drug-licenses | 3 | 3 | 0 | 0% |
+| erasure-requests | 3 | 3 | 0 | 0% |
 | general-expenses | 2 | 2 | 0 | 0% |
 | manufacturing-units | 4 | 4 | 0 | 0% |
 | parties | 1 | 1 | 0 | 0% |
