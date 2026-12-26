@@ -4229,3 +4229,55 @@ events; `utils/webHover.ts` now returns them only on web. There is no `TODO`, `F
 | Crash route | `npx jest __tests__/observabilityWiring.test.js` | 21 tests, including the signature fingerprint |
 | Doc links | `node scripts/check-doc-links.js` | every link resolves |
 | Scope | `node scripts/check-task-scope.js P2` | every changed file inside the P2 list |
+
+## P3 — mount the components before the screens
+
+**Branch `ws/p3-render-tests`.** P-01 assumed a second test runner: `jest-expo` plus
+`@testing-library/react-native`, kept apart from the 640 `node:test` assertions. Before adding
+two dependencies and a second way to run tests, the question was whether the existing runner
+could mount anything. It could.
+
+### The harness
+
+`react-native-web` and `react-dom` are already dependencies of the app. `tests/renderHarness.cjs`
+points `react-native` at the web implementation, stubs the native-only modules, and renders to
+static HTML through `react-dom/server`:
+
+| Stub | Why |
+|---|---|
+| `expo-font` | reports the bundled faces as unloaded, which is the state a fresh browser is in |
+| `@expo/vector-icons` | renders a `span` carrying the icon name, so an icon can be asserted |
+| `react-native-reanimated` | ships ES modules that resolve through a bundler, not Node |
+| `expo-router` | a static render needs the router to stand still, not to navigate |
+| `utils/themeContext` | the provider reads a colour scheme and a stored preference; components only need its output |
+
+The aliases install when the harness module loads, before any component is required: a component
+that imports `react-native` at module scope would otherwise reach the Flow source and fail with
+`Unexpected token 'typeof'`.
+
+### One runner change
+
+The test compile used `--jsx react`, the classic runtime. Metro builds with the automatic one, so
+`InvoiceTotals` — which does not import `React`, and does not need to — was valid source that only
+the test compiler rejected. The runner now passes `--jsx react-jsx`, which is what the app does.
+
+### What renders now
+
+16 tests across two files, all mounting the real components: `AppText`, `Money` (grouping, the
+em dash for a missing amount, the sign), `InvoiceTotals`, `DataTable` (header, row, empty state),
+`InlineAlert` (announced to assistive tech, retry offered), `FilterChip`, `Panel`, `MetricTile`,
+`StatusPill`, `EmptyState`, `PageHeader`, `ListRow`, `DetailItem`.
+
+### What is left
+
+A screen also needs auth, toast, confirm and the api client. The next step is a fake `utils/api`
+returning the shapes the screens expect, then `app/index.tsx` and the five money screens.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| Client suites | `node scripts/test-frontend.cjs` in `admin-crm` | 640 tests, all pass (16 new) |
+| Client types | `npx tsc --noEmit` | clean |
+| UI conformance | `node scripts/ui-conformance.cjs` | 0 deviations |
+| README counts | `node scripts/update-readme-counts.js` | 97 client test files |

@@ -34,7 +34,7 @@ Measured on `main` at `a508f905`, not remembered.
 
 ## Tier 1 — what a reviewer notices in ten minutes
 
-### P-01 No test renders a component — **open**
+### P-01 No test renders a component — **partly done**
 
 - **Evidence.** 91 client test files; 52 read source text with `readFileSync`; neither
   `react-test-renderer` nor `@testing-library/react-native` was a dependency, so no test
@@ -46,6 +46,17 @@ Measured on `main` at `a508f905`, not remembered.
   user is told (sale invoice totals, payment receipt, stock adjustment).
 - **Acceptance.** `npm run test:ui` renders N components with 0 failures and runs in CI as
   its own job; a deliberately broken prop fails it.
+- **What landed instead.** The plan assumed a second runner was needed. It was not:
+  `react-native-web` and `react-dom` are already dependencies, so `tests/renderHarness.cjs`
+  points `react-native` at them, stubs the native-only modules (fonts, icons, reanimated,
+  the router) and renders through `react-dom/server`. No package was added and the existing
+  `node:test` runner is unchanged. The test compile also moved to the automatic JSX runtime,
+  which is what Metro uses, so a component that does not import `React` is no longer
+  rejected by the test compiler alone.
+- **What is left.** Screen-level mounts. A screen needs auth, toast, confirm and the api
+  client standing behind it; the harness carries the theme, the router and the animation
+  stubs already, and the next step is a fake `utils/api` so `app/index.tsx` and the five
+  money screens render with data.
 
 ### P-02 No end-to-end test — **open**
 
