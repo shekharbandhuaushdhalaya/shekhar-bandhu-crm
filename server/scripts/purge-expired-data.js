@@ -14,6 +14,7 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const { purge, policyTable } = require('../services/retentionPolicy');
 const { requireApplyConsent } = require('./destructive-script-guard');
+const { recordRun, RETENTION_PURGE } = require('../utils/scheduledJobRun');
 
 function printPolicy() {
   console.log('Collection            Action      Window  Holds');
@@ -49,6 +50,7 @@ async function main(argv = process.argv.slice(2)) {
   }
 
   await mongoose.connect(uri);
+  const startedAt = new Date();
   try {
     const results = await purge({ apply });
     const verb = apply ? 'changed' : 'would change';
@@ -60,7 +62,22 @@ async function main(argv = process.argv.slice(2)) {
       );
     }
     if (!apply) console.log('\nNothing was changed. Run with --apply to act on these rows.');
+    // A dry run is a rehearsal, not the job: recording it would hide a stopped schedule behind a
+    // green run. Only --apply writes the row the readiness probe reads.
+    if (apply) {
+      await recordRun({
+        name: RETENTION_PURGE,
+        startedAt,
+        summary: { rules: results.map(row => ({ collection: row.collection, action: row.action, matched: row.matched, changed: row.changed })) },
+      });
+    }
     return 0;
+  } catch (error) {
+    if (apply) {
+      await recordRun({ name: RETENTION_PURGE, startedAt, status: 'failed', summary: { error: error.message } })
+        .catch(() => {});
+    }
+    throw error;
   } finally {
     await mongoose.disconnect();
   }
