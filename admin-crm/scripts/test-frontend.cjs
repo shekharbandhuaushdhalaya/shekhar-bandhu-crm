@@ -44,7 +44,9 @@ try {
     '--target', 'ES2020',
     '--module', 'commonjs',
     '--moduleResolution', 'node',
-    '--jsx', 'react',
+    // The app is built by Metro with the automatic runtime, so a component that does not
+    // import React is valid source; the test compile has to agree or it rejects real files.
+    '--jsx', 'react-jsx',
     '--esModuleInterop',
     '--strict',
     '--skipLibCheck',

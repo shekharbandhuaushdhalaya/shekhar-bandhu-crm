@@ -783,6 +783,21 @@
         "docs/task-scopes.json",
         "server/__tests__/checkTaskScope.test.js"
       ]
+    },
+    "P3": {
+      "title": "Mount the components: a render harness the existing runner can use",
+      "allowed": [
+        "README.md",
+        "admin-crm/scripts/test-frontend.cjs",
+        "admin-crm/tests/**",
+        "docs/PROFESSIONALISATION.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js"
+      ],
+      "drafted": [
+        "P-01 from the programme brief, which planned a second test runner; this does the work with the runner already in place and no new package."
+      ]
     }
   }
 }
