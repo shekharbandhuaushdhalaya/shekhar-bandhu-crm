@@ -18,7 +18,8 @@
     "budget": "node scripts/performance-bundle-metrics.cjs --check",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-frontend.cjs",
-    "lint": "node scripts/check-hooks-queue.cjs && node scripts/dead-exports.cjs && eslint . --max-warnings 0"
+    "lint": "node scripts/check-hooks-queue.cjs && node scripts/dead-exports.cjs && eslint . --max-warnings 0",
+    "test:ui:coverage": "node scripts/test-coverage.cjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

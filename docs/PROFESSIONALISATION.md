@@ -118,12 +118,25 @@ Measured on `main` at `a508f905`, not remembered.
 - **Acceptance.** Server tests cover both branches (single process, and multi-process
   without Redis → the boot fails with the named reason).
 
-### P-07 No client coverage floor — **open**
+### P-07 No client coverage floor — **done (P14)**
 
-- **Evidence.** `quality.yml` runs coverage only for `server`.
-- **Plan.** Measure the render-test run with `c8`, floor the tested modules (client
-  primitives and money logic), and fail CI below it.
-- **Acceptance.** `npm run test:ui:coverage` reports a number and CI fails when it drops.
+- **Evidence.** `quality.yml` ran coverage only for `server`; the client suite ran 659 tests with
+  nothing measuring which modules they reach.
+- **Why not `c8`.** The suite is `node:test` over a `tsc` build rather than Jest, and `c8` would be
+  a new dependency whose only job is to re-read what Node already writes. `NODE_V8_COVERAGE` on the
+  existing runner needs no dependency and no second build.
+- **The measurement.** `admin-crm/scripts/test-coverage.cjs` runs `test-frontend.cjs` with V8
+  coverage on, counts only modules compiled into `.test-dist/` (exactly the modules some test
+  imports), and paints V8's nested ranges so a skipped branch reads as uncovered rather than as
+  covered by its enclosing function.
+- **The floors.** `admin-crm/coverage-floors.json`, five tiers a few points under the measured
+  numbers: `features/` 93% (was 95.6), `components/` 58% (60.9), `utils/` 62% (64.3),
+  `utils/api/domains/` 19% (20.9), everything imported 41% (43.4). A tier with no matching files
+  fails rather than passing vacuously.
+- **Acceptance.** `npm run test:ui:coverage` prints the five rows and the thinnest modules, and
+  exits 1 under a floor; the frontend job runs it. `tests/coverageReport.test.cjs` (6 tests) covers
+  nested-range painting, the `.test-dist` filter, double loading, a tier under its floor, an empty
+  tier and a green report.
 
 ### P-08 Design-system drift is ratcheted, not fixed — **open**
 
@@ -444,4 +457,5 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-25 | P11 | A portal erasure request waits in a queue until a second person agrees |
 | 2026-12-10 | P-17, P-18 | P12 | A merge deletes its branch, a release is a tag, and the protection is read back |
 | 2026-12-10 | P-20 | P13 | The portal client has an owner and a test that its calls still exist |
+| 2026-12-10 | P-07 | P14 | The client suite is measured, and five tiers have floors |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a dry-run purge, an erasure that keeps the books, and the data map |

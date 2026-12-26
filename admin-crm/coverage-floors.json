@@ -1,0 +1,10 @@
+{
+  "_comment": "Byte coverage of every module a test imports, measured by scripts/test-coverage.cjs. Floors sit a few points under the number at the time they were set: they are a ratchet against regression, not a target. Raise them in the same pull request that raises the coverage.",
+  "tiers": [
+    { "name": "features/ (money and view logic)", "match": "^features/", "floor": 93 },
+    { "name": "components/", "match": "^components/", "floor": 58 },
+    { "name": "utils/ excluding api/domains", "match": "^utils/(?!api/domains)", "floor": 62 },
+    { "name": "utils/api/domains/ (thin fetch wrappers)", "match": "^utils/api/domains/", "floor": 19 },
+    { "name": "everything a test imports", "match": ".", "floor": 41 }
+  ]
+}

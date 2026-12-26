@@ -12,6 +12,7 @@
     "client:typecheck": "npm --prefix admin-crm run typecheck",
     "client:lint": "npm --prefix admin-crm run lint",
     "client:test": "npm --prefix admin-crm run test",
+    "client:test:coverage": "npm --prefix admin-crm run test:ui:coverage",
     "conformance": "node admin-crm/scripts/ui-conformance.cjs",
     "contract": "node admin-crm/scripts/api-contract.cjs",
     "server:lint": "npm --prefix server run lint",
