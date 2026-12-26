@@ -1,6 +1,6 @@
 {
   "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed. The D0 entry was added by D0 from the go-live brief; its list is copied from that brief.",
-  "base": "origin/ws/p9-scheduled-purge",
+  "base": "origin/ws/p10-consent-withdrawal",
   "always": [
     "docs/PROGRAMME_LOG.md",
     "docs/OPERATION_COVERAGE.md",
@@ -937,6 +937,41 @@
       ],
       "drafted": [
         "P-27 from the programme brief: the screen half and the audit-event half it asked for."
+      ]
+    },
+    "P11": {
+      "title": "A portal erasure request waits in a queue until a second person agrees",
+      "allowed": [
+        "README.md",
+        "admin-crm/app/privacy/erasure-requests.tsx",
+        "admin-crm/constants/routes.ts",
+        "admin-crm/features/privacy/erasureQueue.ts",
+        "admin-crm/screens/integrated/RouteScreen_erasureRequests.tsx",
+        "admin-crm/tests/erasureRequests.test.cjs",
+        "admin-crm/utils/api/domains/privacy.ts",
+        "admin-crm/utils/api/registry.ts",
+        "admin-crm/utils/permissionKeys.ts",
+        "docs/API_ROUTE_COVERAGE.md",
+        "docs/DATA_RETENTION_AND_PRIVACY.md",
+        "docs/LIST_WINDOW_AUDIT.md",
+        "docs/OPERATION_COVERAGE.md",
+        "docs/PERFORMANCE_QUERY_INVENTORY.md",
+        "docs/PROFESSIONALISATION.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/UNUSED_API_FUNCTIONS.md",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js",
+        "server/__tests__/erasureRequests.test.js",
+        "server/docs/openapi.json",
+        "server/models/ErasureRequest.js",
+        "server/routes/portal/portal.js",
+        "server/routes/privacy/erasureRequests.js",
+        "server/services/erasureRequestService.js",
+        "server/src/app.js",
+        "server/utils/permissions.js"
+      ],
+      "drafted": [
+        "P-25 from the programme brief: portal request, two-person approval, and the queue the acceptance names."
       ]
     }
   }

@@ -75,6 +75,9 @@
       "name": "drug-licenses"
     },
     {
+      "name": "erasure-requests"
+    },
+    {
       "name": "eway-bills"
     },
     {
@@ -2219,6 +2222,48 @@
           }
         },
         "x-permission": "manufacturing:create"
+      }
+    },
+    "/erasure-requests": {
+      "get": {
+        "tags": [
+          "erasure-requests"
+        ],
+        "summary": "The queue: what was asked for, by whom, and whether the firm has answered inside its deadline.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "privacy:view"
+      }
+    },
+    "/erasure-requests/:id/decide": {
+      "post": {
+        "tags": [
+          "erasure-requests"
+        ],
+        "summary": "and the service refuses both when the decider is the person who raised the request.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "privacy:manage"
+      }
+    },
+    "/erasure-requests/:id/execute": {
+      "post": {
+        "tags": [
+          "erasure-requests"
+        ],
+        "summary": "always the person who runs the deletion, and the trail keeps both names.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "privacy:manage"
       }
     },
     "/eway-bills/generate": {
@@ -4769,6 +4814,30 @@
           "portal"
         ],
         "summary": "GET /portal/dashboard",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/portal/erasure-request": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "rather than inviting a second request.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "the request is recorded, attributed and timestamped.",
         "responses": {
           "200": {
             "description": "OK"

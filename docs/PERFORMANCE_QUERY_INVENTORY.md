@@ -9,7 +9,7 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 
 | Measure | Count |
 |---|---:|
-| Server source files scanned | 241 |
+| Server source files scanned | 243 |
 | Awaited Model.find calls | 260 |
 | With limit() | 104 |
 | Without limit() | 156 |
@@ -164,12 +164,12 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/operations/complaints.js | 124 | Complaint | no | yes | yes | no |
 | routes/operations/courierTracking.js | 72 | Dispatch.collection | no | no | no | no |
 | routes/operations/samples.js | 47 | InventoryEntry | no | no | no | no |
-| routes/portal/portal.js | 72 | Invoice | yes | yes | no | no |
-| routes/portal/portal.js | 108 | Invoice | no | yes | no | no |
-| routes/portal/portal.js | 137 | Order | yes | yes | no | no |
-| routes/portal/portal.js | 148 | Challan | yes | yes | yes | no |
-| routes/portal/portal.js | 149 | Dispatch | yes | yes | no | no |
-| routes/portal/portal.js | 175 | InventoryEntry | no | yes | yes | no |
+| routes/portal/portal.js | 79 | Invoice | yes | yes | no | no |
+| routes/portal/portal.js | 115 | Invoice | no | yes | no | no |
+| routes/portal/portal.js | 144 | Order | yes | yes | no | no |
+| routes/portal/portal.js | 155 | Challan | yes | yes | yes | no |
+| routes/portal/portal.js | 156 | Dispatch | yes | yes | no | no |
+| routes/portal/portal.js | 182 | InventoryEntry | no | yes | yes | no |
 | routes/procurement/purchaseOrderGoodsReceived.js | 291 | SupplierReturn | no | yes | no | no |
 | routes/procurement/purchaseOrderGoodsReceived.js | 312 | SupplierReturn | no | no | no | no |
 | routes/procurement/purchaseOrders.js | 92 | PurchaseOrder | yes | yes | no | no |

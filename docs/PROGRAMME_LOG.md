@@ -4282,6 +4282,44 @@ returning the shapes the screens expect, then `app/index.tsx` and the five money
 | UI conformance | `node scripts/ui-conformance.cjs` | 0 deviations |
 | README counts | `node scripts/update-readme-counts.js` | 97 client test files |
 
+## P11 — A request to be forgotten gets a queue, a clock and a second name
+
+**Item:** P-25. Erasure existed as `npm run erase:personal-data -- --apply`, run by whoever read the
+email. A DPDP request arrived by phone, was written on paper, and became a database id somebody had
+to be told about. No deadline, no record of who agreed, nothing a regulator could read.
+
+**Asking cannot erase.** `POST /api/portal/erasure-request` needs the customer to send
+`confirm: true` and writes an `ErasureRequest`: the party, the name *as it read at that moment*, the
+reason in their own words, and `dueAt` thirty days out. It erases nothing. A portal session that
+could delete a customer on its own would cascade through balances and invoice history, and a stolen
+session would be a stolen erasure — so the portal records, and a person decides.
+
+**Two people.** Approving and executing are separate calls. A request raised by a signed-in user
+cannot be decided by that user (`ERASURE_NEEDS_SECOND_PERSON`); a portal request is decided by any
+holder of the new `privacy:manage` permission. Executing then calls `erasePersonalData` — the same
+service the script uses — with the requester in the reason, so the `PERSONAL_DATA_ERASED` row
+answers "who asked?" without a join, and `ERASURE_REQUEST_EXECUTED` carries the requester and the
+approver.
+
+**What stays.** The request row outlives the erasure, deliberately: it is the only place that still
+says who asked, when, and with whose agreement. The erasure clears the customer's identity and
+keeps balances, invoices and payments, exactly as the script always did.
+
+**The screen** (`/privacy/erasure-requests`, gated on `privacy:view`) shows the days left or how
+late, and only the actions the status allows — approving and erasing cannot be reached from a
+pending row. The erasure has its own destructive confirmation, because the words before the tap are
+the only place the operator learns that the invoices stay.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `__tests__/erasureRequests.test.js` | 9 tests: portal request, queue, approve, execute, self-approval refused, execute-before-approve refused, double decision refused, rejection erases nothing |
+| `admin-crm/tests/erasureRequests.test.cjs` | 11 tests: deadline arithmetic, action-per-status, the copy, the route's own permission |
+| New `privacy:view` / `privacy:manage` | manager reads the queue; only admin decides (`privacy:manage`) |
+| Client suite | 659 tests, all passing |
+| Server suite | 444 suites, 2,932 tests, all passing |
+
 ## P10 — What withdrawal says, and what it leaves behind
 
 **Item:** P-27. Withdrawal stopped messages and kept the consent record. Both correct, both

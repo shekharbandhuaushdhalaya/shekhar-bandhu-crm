@@ -14,8 +14,8 @@ row below carries the verdict, so a reader can check the reasoning rather than t
 
 ## What the audit found
 
-**25 sites, 10 of them unbounded.** The other 15 are a single document, a period, or a curated
-table that does not grow with usage.
+**26 sites, 10 of them unbounded.** The other 16 are a single document, a period, a capped queue,
+or a curated table that does not grow with usage.
 
 The larger finding: the conversion Batch E expected is mostly unnecessary. Where a list really
 is unbounded, the screens already virtualise (`FlatList`) or page (`DataTable`) — `payments`,
@@ -45,6 +45,7 @@ render a summary of it.
 | --- | --- | --- |
 | `admin-crm/app/accounts/index.tsx` | `getGstFilingStatus(month, 'gstr3b')` | One period |
 | `admin-crm/app/ai-analytics/index.tsx` | `getSystemSettings()` | One settings document |
+| `admin-crm/screens/integrated/RouteScreen_erasureRequests.tsx` | `getErasureRequests()` | The route caps the queue at 200 and sorts newest first; a request older than the newest 200 is still reachable by id |
 | `admin-crm/app/approval-centre/index.tsx` | `getWorkspaceApprovalSummary()` | A server-computed summary |
 | `admin-crm/app/approval-centre/policies.tsx` | `getDecisionPolicies()` | A curated policy table |
 | `admin-crm/app/automation/index.tsx` | `getAutomationRules()` | A curated rule table |
