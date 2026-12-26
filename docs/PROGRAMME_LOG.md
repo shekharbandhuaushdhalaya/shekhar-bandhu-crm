@@ -4282,6 +4282,32 @@ returning the shapes the screens expect, then `app/index.tsx` and the five money
 | UI conformance | `node scripts/ui-conformance.cjs` | 0 deviations |
 | README counts | `node scripts/update-readme-counts.js` | 97 client test files |
 
+## P8 — A contact is a person, and a deal
+
+**Item:** P-24. `models/Contact.js` holds a name, phone, email and notes; the erasure script did not
+map it. The item left the shape open — "decide whether a contact belongs to a customer or stands
+alone" — and that question was the whole task.
+
+**The answer was in the schema.** A contact carries no customer reference at all. What it carries
+besides the identity is stage, deal value, lead source and interaction notes: the sales pipeline's
+facts about a prospect who has not become a customer. So it stands alone, and there is nothing to
+cascade into — which is precisely what makes the customers case delicate and this one simple.
+
+**What was erased.** Name to the erased marker; company, phone, email, city, area and coordinates
+blanked; and the interaction notes dropped. That last one is the judgement call worth recording: a
+note like "met him at the clinic, prefers morning visits" is about the person, and a request to
+forget must reach it, even though the note is not a typed field anywhere. Stage, deal value, lead
+source and dates stay, so a report that counts the funnel still adds up.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `npm run erase:personal-data -- --entity contact --id <id>` | names the eight fields it would clear |
+| `retentionPolicy.test.js` | the contact case asserts both halves: identity and notes gone, stage and deal value intact |
+| Entities the script accepts | `customer`, `vendor`, `doctor`, `medicalRepresentative`, `contact`, `lead` |
+| `docs/DATA_RETENTION_AND_PRIVACY.md` | the contacts row no longer says "not yet mapped", and the gap list is one shorter |
+
 ## P7 — The exceptions a 500 has
 
 **Item:** P-23. "One 500 on an HTML popup page." The audit was half right: there was one popup page,

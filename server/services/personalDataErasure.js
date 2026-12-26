@@ -13,6 +13,7 @@ const Vendor = require('../models/Vendor');
 const Doctor = require('../models/Doctor');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const Lead = require('../models/Lead');
+const Contact = require('../models/Contact');
 
 const ERASED = 'Erased record';
 
@@ -62,6 +63,24 @@ const TARGETS = {
     label: 'medical representative',
     fields: () => ({ name: ERASED, phone: '', email: '', address: '' }),
     kept: 'visit and expense records',
+  },
+  // A contact stands alone: it holds no customer reference, and its stage and deal value are the
+  // pipeline's. The interactions go with the identity, because a note like "met him at the clinic"
+  // is about the person, not about the deal.
+  contact: {
+    model: Contact,
+    label: 'contact',
+    fields: () => ({
+      name: ERASED,
+      company: '',
+      email: '',
+      phone: '',
+      city: '',
+      areaName: '',
+      latitude: null,
+      interactions: [],
+    }),
+    kept: 'stage, deal value, lead source and dates, so the pipeline still adds up',
   },
   lead: {
     model: Lead,

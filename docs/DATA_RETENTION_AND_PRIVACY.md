@@ -19,7 +19,7 @@ acts on it.
 | `doctors` | name, clinic, phone, email, address, birthday, anniversary | field work, sample allocation, visit planning | while the doctor is on the list | erased on request by the same script |
 | `medicalrepresentatives` | name, phone, email, address | visits, expenses, targets | while employed or contracted | erased on request by the same script |
 | `leads` | prospect name, phone, email, free-text notes | pipeline, follow-up | 730 days after the lead is won or lost | anonymised by `npm run purge:retention -- --apply` |
-| `contacts` | name, phone, email, notes | who to call about what | while the business relationship lasts | erased on request by the same script (entity `contact` is not yet mapped — see gaps) |
+| `contacts` | name, company, phone, email, city, area, coordinates, free-text interaction notes | who to call about what | while the business relationship lasts | erased on request by the same script (entity `contact`) |
 | `emaillogs` | recipient address, subject, delivery status | did the invoice reach the customer | 180 days (`RETENTION_EMAIL_LOG_DAYS`) | deleted by the purge |
 | `auditlogs` | user name, user email, IP address, device string | who changed what, and from where | 365 days (`RETENTION_AUDIT_LOG_DAYS`) | deleted by the purge |
 | `otps` | phone number, code or code hash | one-time sign-in | until expiry | deleted by Mongo's TTL index, and by the purge as a second pass |
@@ -48,7 +48,13 @@ The dry run is the default because the first answer to a request is usually "whi
 Applying the erasure clears name, company, contact person, phone, email, GSTIN, PAN and both
 addresses, keeps balances and history, and writes an `PERSONAL_DATA_ERASED` row to the audit
 log naming only the identifier and the reason — no copy of the erased values. Entities:
-`customer`, `vendor`, `doctor`, `medicalRepresentative`, `lead`.
+`customer`, `vendor`, `doctor`, `medicalRepresentative`, `contact`, `lead`.
+
+A `contact` is a sales-CRM record rather than a customer: it carries no customer reference, so
+there is nothing to cascade into and nothing to leave behind. Erasing one clears the name,
+company, phone, email, city, area and coordinates, and the free-text interaction notes — a line
+like "met him at the clinic" is about the person, not the deal — while the stage, the deal value,
+the lead source and the dates stay, so the pipeline still adds up.
 
 In production the script also needs `ALLOW_DESTRUCTIVE_DATA_SCRIPT=YES`, so a copied `.env`
 cannot erase a customer on its own.
@@ -91,13 +97,11 @@ endpoint, so nothing on the internet can trigger it.
 These are written down rather than implied, and each has a home in
 `docs/PROFESSIONALISATION.md`.
 
-1. **`contacts` is not in the erasure entities** (P-24). The model holds names and phone
-   numbers but has no owner-facing screen, so it was left out rather than guessed at.
-2. **A customer cannot ask the app to erase them** (P-25). The request arrives by phone or in
+1. **A customer cannot ask the app to erase them** (P-25). The request arrives by phone or in
    person and an admin runs the script. A portal request with a two-person approval is the
    next step.
-3. **The purge has no scheduler in this repository** (P-26). `render.yaml` runs the API; a cron
+2. **The purge has no scheduler in this repository** (P-26). `render.yaml` runs the API; a cron
    job has to be added where the deployment lives.
-4. **Consent withdrawal deletes nothing** (P-27). Withdrawing consent stops messages; it does
+3. **Consent withdrawal deletes nothing** (P-27). Withdrawing consent stops messages; it does
    not touch the proof of the original consent, on purpose, but the distinction is not yet
    visible in the interface.

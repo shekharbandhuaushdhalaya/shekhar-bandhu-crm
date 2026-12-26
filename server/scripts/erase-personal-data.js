@@ -5,7 +5,7 @@
  *   node scripts/erase-personal-data.js --entity customer --id <id>            # show the plan
  *   node scripts/erase-personal-data.js --entity customer --id <id> --apply    # do it
  *
- * Entities: customer, vendor, doctor, medicalRepresentative, lead. In production --apply also
+ * Entities: customer, vendor, doctor, medicalRepresentative, contact, lead. In production --apply also
  * needs ALLOW_DESTRUCTIVE_DATA_SCRIPT=YES.
  */
 require('dotenv').config();
