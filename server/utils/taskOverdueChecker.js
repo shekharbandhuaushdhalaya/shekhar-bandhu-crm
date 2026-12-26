@@ -8,6 +8,7 @@ const { runWithTenant } = require('./tenantContext');
 const { resolveTaskOverduePolicy } = require('../services/taskOverduePolicy');
 const { withSchedulerLock } = require('./schedulerLock');
 const logger = require('./logger');
+const { emitUser, isConfigured } = require('./realtime');
 
 /**
  * Checks for overdue uncompleted tasks that have an assignee and haven't been notified yet.
@@ -37,8 +38,12 @@ async function loadTaskViewRecipients(userIds, firmId) {
 }
 
 function emitToRecipient(io, userId, event, payload) {
-  if (!io || !userId || typeof io.to !== 'function') return;
-  io.to(`user:${String(userId)}`).emit(event, payload);
+  if (!userId) return;
+  if (isConfigured()) return emitUser(userId, event, payload);
+  // Called with its own `io` (the scheduler passes one, tests pass a fake); the global emitter is
+  // only authoritative once the HTTP server has attached the socket server.
+  if (io && typeof io.to === 'function') io.to(`user:${String(userId)}`).emit(event, payload);
+  return undefined;
 }
 
 async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {

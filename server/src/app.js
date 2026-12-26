@@ -115,10 +115,12 @@ const corsOptions = {
 };
 
 // The socket server is created after the HTTP server, which is created from this
-// app, so the emitter resolves it lazily at request time instead of at boot.
-let ioRef = () => null;
+// app, so the emitter resolves it lazily at request time instead of at boot. Emits go through
+// utils/realtime so a second instance receives them when a shared store is configured.
+const { sharedStore } = require('../utils/sharedStore');
+const { emitFirm, emitUser, setRealtime } = require('../utils/realtime');
 function setIo(io) {
-  ioRef = () => io;
+  setRealtime(io, { store: sharedStore() });
 }
 
 // Expose a request-scoped emitter. Existing req.io.emit(...) calls are automatically
@@ -128,17 +130,17 @@ app.use((req, res, next) => {
     emit(event, payload) {
       const firmId = getFirmId() || req.publicFirmId || req.portalFirmId;
       if (!firmId) return false;
-      ioRef().to(`firm:${String(firmId)}`).emit(event, payload);
+      emitFirm(firmId, event, payload);
       return true;
     },
     toFirm(firmId, event, payload) {
       if (!firmId) return false;
-      ioRef().to(`firm:${String(firmId)}`).emit(event, payload);
+      emitFirm(firmId, event, payload);
       return true;
     },
     toUser(userId, event, payload) {
       if (!userId) return false;
-      ioRef().to(`user:${String(userId)}`).emit(event, payload);
+      emitUser(userId, event, payload);
       return true;
     },
   };
@@ -168,12 +170,18 @@ app.use((req, res, next) => {
 
 // Apply the edge limiter before body parsing and route work. CORS preflight
 // requests are handled above and do not consume the API request budget.
+// A shared store when one is configured: the default Map is per process, so two workers would
+// allow twice the budget. `assertProcessMode` refuses that shape at boot.
+const sharedRateLimitStore = require('../utils/rateLimitStore').sharedLimiterStore(sharedStore());
+const limiterOptions = sharedRateLimitStore ? { store: sharedRateLimitStore } : {};
+
 app.use(rateLimit({
   windowMs: 60 * 1000,
   limit: config.apiRateLimitPerMinute,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' },
+  ...limiterOptions,
 }));
 // CSP reports are unauthenticated browser telemetry: mounted before the 2 MB JSON
 // parser so a report cannot spend that budget, and capped at 16 kB of its own.
@@ -218,6 +226,7 @@ const authLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many auth attempts, please try again later.' },
+  ...limiterOptions,
 });
 
 // ─── Try MongoDB connection & start server ───

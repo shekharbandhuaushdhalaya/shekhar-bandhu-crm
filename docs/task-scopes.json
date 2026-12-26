@@ -1,6 +1,6 @@
 {
   "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed. The D0 entry was added by D0 from the go-live brief; its list is copied from that brief.",
-  "base": "origin/ws/p13-portal-owner",
+  "base": "origin/ws/p14-client-coverage",
   "always": [
     "docs/PROGRAMME_LOG.md",
     "docs/OPERATION_COVERAGE.md",
@@ -1032,6 +1032,39 @@
       ],
       "drafted": [
         "P-07 from the programme brief: measure the client render tests and ratchet a floor."
+      ]
+    },
+    "P15": {
+      "title": "Rate limits, realtime rooms and alert de-duplication move out of the process",
+      "allowed": [
+        "README.md",
+        "docs/PROFESSIONALISATION.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "render.yaml",
+        "server/.env.example",
+        "server/__tests__/envDocumentation.test.js",
+        "server/__tests__/notificationSocketPrivacy.test.js",
+        "server/__tests__/processMode.test.js",
+        "server/__tests__/rateLimitStore.test.js",
+        "server/__tests__/realtimeFanout.test.js",
+        "server/__tests__/sharedStore.test.js",
+        "server/__tests__/singleInstanceAudit.test.js",
+        "server/__tests__/socketEventParity.test.js",
+        "server/routes/system/notifications.js",
+        "server/server.js",
+        "server/src/app.js",
+        "server/src/processMode.js",
+        "server/src/socket.js",
+        "server/utils/rateLimitStore.js",
+        "server/utils/realtime.js",
+        "server/utils/sharedStore.js",
+        "server/utils/singleInstanceAudit.js",
+        "server/utils/socketFanout.js",
+        "server/utils/taskOverdueChecker.js"
+      ],
+      "drafted": [
+        "P-06 from the programme brief: own the multi-instance decision with a shared store and a refused boot."
       ]
     }
   }

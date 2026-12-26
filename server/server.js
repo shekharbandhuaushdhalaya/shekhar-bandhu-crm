@@ -11,6 +11,15 @@ const { app, setIo, corsOptions } = require('./src/app');
 const { createSocket } = require('./src/socket');
 const logger = require('./utils/logger');
 
+const { assertProcessMode } = require('./src/processMode');
+const sharedMode = assertProcessMode(process.env);
+if (sharedMode.invalid) {
+  logger.warn(`⚠️ WEB_CONCURRENCY="${sharedMode.declared}" is not a positive integer; assuming 1`);
+}
+if (sharedMode.concurrency > 1) {
+  logger.info(`ℹ️ ${sharedMode.concurrency} workers with REDIS_URL: rate limits, realtime and alert de-duplication are shared`);
+}
+
 const PORT = config.port;
 const MONGODB_URI = config.mongoUri;
 if (!config.jwtSecret) {

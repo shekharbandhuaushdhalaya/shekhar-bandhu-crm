@@ -107,16 +107,32 @@ Measured on `main` at `a508f905`, not remembered.
 
 ## Tier 2 — risks nobody sees until they do
 
-### P-06 Rate limits and sockets assume one process — **open**
+### P-06 Rate limits and sockets assume one process — **done (P15)**
 
-- **Evidence.** `render.yaml` pins `numInstances: 1` with the comment that the limiter's
-  MemoryStore multiplies budgets per instance; Socket.IO uses no adapter.
-- **Plan.** Own the decision instead of relying on a pinned instance count: read
-  `REDIS_URL`; when it is set, use a Redis store for the limiter and the Socket.IO adapter;
-  when it is not set and `WEB_CONCURRENCY > 1`, refuse to start with a message that names
-  the variable. The single-instance deployment keeps working untouched.
-- **Acceptance.** Server tests cover both branches (single process, and multi-process
-  without Redis → the boot fails with the named reason).
+- **Evidence.** `render.yaml` pinned `numInstances: 1` with a comment that the limiter's MemoryStore
+  multiplies budgets per instance, and Socket.IO ran without an adapter. The pin was the whole
+  argument: nothing stopped a second instance, it only made one unnecessary.
+- **No new dependency.** The surface the server needs is INCR, PEXPIRE, PTTL, SET NX PX, GET,
+  PUBLISH, SUBSCRIBE and PING, so `utils/sharedStore.js` speaks RESP2 over `net`/`tls` directly. A
+  Redis client library would have been a large dependency whose other commands are unused, and the
+  RESP client is 200 lines of testable code.
+- **The three stores.** `utils/rateLimitStore.js` gives express-rate-limit a store backed by one
+  atomic `EVAL` (increment and window in one round trip); `utils/realtime.js` routes every emit
+  through one place, and with a shared store publishes the emit for every instance to replay into
+  its own rooms; the alert de-duplication window (P-22) reads the same store.
+- **The shape refused at boot.** `src/processMode.js` reads `WEB_CONCURRENCY` (or the legacy
+  `INSTANCE_COUNT`) and throws `MULTI_PROCESS_WITHOUT_REDIS` naming `REDIS_URL` and
+  `WEB_CONCURRENCY=1` — the copy-pasteable fix, not a log line nobody reads. `server.js` calls it
+  before anything listens.
+- **Two misalignments the work found.** `routes/system/notifications.js` guarded on
+  `typeof req.io.to === 'function'`, but the request-scoped emitter exposes `toUser`/`toFirm` and
+  never `to`, so the read-state event was never sent — its test had passed a fake with `to`, which
+  is why it survived. And the socket-event parity scan only recognised `.emit('name'`, so moving
+  the emit into `toUser` hid the event from the contract; the scan now reads both forms.
+- **Acceptance.** `processMode.test.js` (7), `rateLimitStore.test.js` (6), `sharedStore.test.js`
+  (13, including a real TCP server speaking RESP), `realtimeFanout.test.js` (5) and
+  `singleInstanceAudit.test.js` (5) cover both branches: one worker untouched, and two workers
+  without Redis refusing to boot.
 
 ### P-07 No client coverage floor — **done (P14)**
 
@@ -458,4 +474,5 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-17, P-18 | P12 | A merge deletes its branch, a release is a tag, and the protection is read back |
 | 2026-12-10 | P-20 | P13 | The portal client has an owner and a test that its calls still exist |
 | 2026-12-10 | P-07 | P14 | The client suite is measured, and five tiers have floors |
+| 2026-12-10 | P-06 | P15 | Rate limits, realtime rooms and alert de-duplication move out of the process |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a dry-run purge, an erasure that keeps the books, and the data map |
