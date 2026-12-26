@@ -1,6 +1,6 @@
 # Documentation index
 
-There are 62 documents in `docs/` and five markdown files at the repository root
+There are 63 documents in `docs/` and five markdown files at the repository root
 (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`).
 This page is the only entry point: if a document is not listed here, it is history, not guidance.
 
@@ -59,6 +59,7 @@ A generated or refreshed document says so in its own first paragraph, and CI fai
 | [PORTAL_DECISION.md](PORTAL_DECISION.md) | The answer to finding F8 in docs/CONNECTIVITY_AUDIT.md. The server carries a customer portal; |
 | [PROGRESSIVE_DISCLOSURE.md](PROGRESSIVE_DISCLOSURE.md) | Batch D of docs/UI_MINIMALISATION_ROADMAP.md. The goal is less on screen without |
 | [QUERY_BOUNDS.md](QUERY_BOUNDS.md) | server/scripts/measure-unbounded-reads.js counts find() calls on collections that gain |
+| [RELEASES.md](RELEASES.md) | A release is a git tag vX.Y.Z whose message is the newest heading in CHANGELOG.md, and the |
 | [RELEASE_AND_ROLLBACK.md](RELEASE_AND_ROLLBACK.md) | This procedure applies to the Render API and Vercel admin frontend described by render.yaml and admin-crm/vercel.json. It is an operator checklist; a… |
 | [REMAINING_ROADMAP.md](REMAINING_ROADMAP.md) | Two tables. The first is what changed, with the evidence. The second is what is still open, with |
 | [RESTORE_DRILL.md](RESTORE_DRILL.md) | The backup workflow (encrypted-database-backup.yml) runs daily at 02:17 UTC, |

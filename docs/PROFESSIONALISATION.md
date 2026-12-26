@@ -238,27 +238,39 @@ Measured on `main` at `a508f905`, not remembered.
 - **Plan.** `engines` in both manifests and the root, matching `.nvmrc` (Node 24).
 - **Acceptance.** `node scripts/check-package-manager.cjs` accepts the manifest pins.
 
-### P-17 Repository hygiene — **open**
+### P-17 Repository hygiene — **done (P12)**
 
 - **Evidence.** 51 remote branches for 47 registered tasks; 8 tags; PRs opened as drafts and
   merged by pushing merge commits, so no PR ever showed "ready for review". P1 landed the
   editor config, the issue templates, `.gitignore` and the ready-for-review convention in
-  `CONTRIBUTING.md`; what remains is the branch cleanup and the tag discipline.
-- **Plan.** Reusable workflow that deletes the head branch after a merge; PRs open ready for
-  review; releases tagged `vX.Y.Z` from `CHANGELOG.md`; branch protection documented in
-  `CONTRIBUTING.md` as a required setting.
-- **Acceptance.** 0 head branches remain after a merge; `git tag --sort=-v:refname | head -1`
-  matches the newest changelog entry.
+  `CONTRIBUTING.md`; what remained was the branch cleanup and the tag discipline.
+- **Branches.** `.github/workflows/branch-hygiene.yml` deletes the head branch when a pull
+  request is merged, for same-repository branches only. It runs whether or not the merge dialog's
+  checkbox was ticked, which was the part a convention could not hold.
+- **Tags.** `scripts/release-tag.cjs` cuts `vX.Y.Z` from the newest `CHANGELOG.md` heading — the
+  tag message *is* that heading, so the two cannot drift — and `--check` fails while the changelog
+  has an entry no tag closes. The check runs in `quality.yml` on pushes to `main`, not on pull
+  requests: an uncut release must not block the work feeding it. `docs/RELEASES.md` states the
+  scheme and the semver rule.
+- **Acceptance.** A merged pull request leaves no head branch (workflow), and
+  `npm run release:check` compares the newest tag's message with the newest changelog heading
+  (`__tests__/releaseTag.test.js`, 7 tests).
 
-### P-18 `main` accepts direct pushes — **open**
+### P-18 `main` accepts direct pushes — **done (P12)**
 
 - **Evidence.** A merge commit was pushed straight to `main` in the previous session; either
-  protection is absent or admin-bypassable.
-- **Plan.** Documented as a required repository setting in `CONTRIBUTING.md` (protection is
-  configuration, not code), with the exact toggles: required PR, required checks, no bypass.
-  P1 wrote the section; the setting itself is still to be applied in repository settings.
-- **Acceptance.** The setting is named in `CONTRIBUTING.md`; the next merge goes through a
-  PR rather than a push.
+  protection was absent or admin-bypassable.
+- **What a repository cannot do from code.** Protection is a setting, so the honest deliverable is
+  a way to *read the setting back* rather than another paragraph promising it.
+  `npm run branch-protection` reads `GET /repos/{owner}/{repo}` and the branch protection object
+  and prints `PASS`/`FAIL` for required pull request, one approval, required checks,
+  `enforce_admins`, force pushes, deletions and `delete_branch_on_merge`. Without a token it exits
+  2 — an unchecked setting is not a passing one.
+- **Written down.** `CONTRIBUTING.md` now carries the five toggles as a table with where each one
+  lives in repository settings, and names the checker.
+- **Acceptance.** `__tests__/branchProtection.test.js` (8 tests) proves the checker fails an
+  admin-exempt rule, a zero-approval rule, a missing protection object and a 403 read, and passes
+  the described settings.
 
 ### P-19 Loose ends — **partly done**
 
@@ -422,4 +434,5 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-26 | P9 | The purge runs weekly from the blueprint, and a missed week reads `late` on `/api/ready` |
 | 2026-12-10 | P-27 | P10 | Withdrawal says what stops and what is kept, and the trail records it as an event |
 | 2026-12-10 | P-25 | P11 | A portal erasure request waits in a queue until a second person agrees |
+| 2026-12-10 | P-17, P-18 | P12 | A merge deletes its branch, a release is a tag, and the protection is read back |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a dry-run purge, an erasure that keeps the books, and the data map |

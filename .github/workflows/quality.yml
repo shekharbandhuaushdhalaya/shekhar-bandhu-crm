@@ -164,3 +164,22 @@ jobs:
         run: npm ci
       - name: Jest with coverage
         run: npm run test:coverage
+
+  # Tag discipline is checked where a release is cut, not on the pull request that feeds it.
+  # `main` carries the red until somebody runs `npm run release -- <version>`.
+  release-tag:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    timeout-minutes: 5
+    name: Release tag closes the changelog
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository with tags
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: The newest tag matches the newest changelog entry
+        run: node scripts/release-tag.cjs --check

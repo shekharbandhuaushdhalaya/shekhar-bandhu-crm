@@ -17,6 +17,9 @@
     "server:lint": "npm --prefix server run lint",
     "server:test": "npm --prefix server run test",
     "verify": "npm run docs:check && npm run client:typecheck && npm run client:lint && npm run client:test && npm run conformance && npm run dialogs && npm run contract && npm run server:lint && npm run server:test",
-    "dialogs": "node admin-crm/scripts/dialog-vocabulary.cjs --check"
+    "dialogs": "node admin-crm/scripts/dialog-vocabulary.cjs --check",
+    "release": "node scripts/release-tag.cjs",
+    "release:check": "node scripts/release-tag.cjs --check",
+    "branch-protection": "node scripts/check-branch-protection.cjs"
   }
 }
