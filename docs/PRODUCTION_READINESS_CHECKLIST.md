@@ -139,8 +139,12 @@ and the repository scaffolding.
   an entry ceiling of 741376 B gzip and a 6291456 B total-export ceiling; the frontend
   job runs `performance-bundle-metrics.cjs --check` after the web export.
 
-- [x] **Gate coverage.** 1900 tests run with nothing measuring what they reach.
-  *Change:* emit coverage in CI and ratchet a floor.
+- [x] **Gate coverage.** 1900 tests ran with nothing measuring what they reach.
+  *Change:* emit coverage in CI and ratchet a floor. The server floor is in
+  `server/package.json`; the client's is `admin-crm/coverage-floors.json`, measured by
+  `scripts/test-coverage.cjs` from Node's own V8 coverage over the `tsc` build, with a tier each
+  for `features/`, `components/`, `utils/` and the whole imported set. The frontend job runs
+  `npm run test:ui:coverage` after the unit tests.
 
 ## Medium
 

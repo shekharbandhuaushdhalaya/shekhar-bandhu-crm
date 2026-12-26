@@ -1,6 +1,6 @@
 {
   "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed. The D0 entry was added by D0 from the go-live brief; its list is copied from that brief.",
-  "base": "origin/ws/p12-branch-hygiene",
+  "base": "origin/ws/p13-portal-owner",
   "always": [
     "docs/PROGRAMME_LOG.md",
     "docs/OPERATION_COVERAGE.md",
@@ -1012,6 +1012,26 @@
       ],
       "drafted": [
         "P-20 from the programme brief: describe the portal client, name its owner, and prove its calls exist."
+      ]
+    },
+    "P14": {
+      "title": "The client suite is measured, and five tiers have floors",
+      "allowed": [
+        ".github/workflows/quality.yml",
+        "README.md",
+        "admin-crm/coverage-floors.json",
+        "admin-crm/package.json",
+        "admin-crm/scripts/test-coverage.cjs",
+        "admin-crm/tests/coverageReport.test.cjs",
+        "docs/PRODUCTION_READINESS_CHECKLIST.md",
+        "docs/PROFESSIONALISATION.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "package.json",
+        "server/__tests__/checkTaskScope.test.js"
+      ],
+      "drafted": [
+        "P-07 from the programme brief: measure the client render tests and ratchet a floor."
       ]
     }
   }

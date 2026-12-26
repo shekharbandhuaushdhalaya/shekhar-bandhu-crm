@@ -4634,3 +4634,35 @@ login, and `{ error }` becoming the thrown message.
 |---|---|
 | `__tests__/portalClientContract.test.js` | 6 tests: mount paths, every client call answered, token flow, error message, non-JSON body, documented and owned |
 | `docs/INDEX.md` | lists `PORTAL_DECISION.md` |
+
+## P14 — The client suite finally measures what it reaches
+
+**Item:** P-07. The server had a Jest coverage floor; the client ran 659 tests over a `tsc` build
+with nothing saying which modules they touch. "We have tests" and "the money logic is tested" are
+different claims and only the first was checkable.
+
+**Why V8 and not `c8`.** The suite is `node:test`, not Jest. `c8` would add a dependency whose only
+work is to read what Node already emits. `NODE_V8_COVERAGE` on the existing runner costs no
+dependency, no second build, and no second configuration file that can disagree with the runner.
+
+**The measurement.** `admin-crm/scripts/test-coverage.cjs` runs `scripts/test-frontend.cjs` with
+coverage on, keeps only modules under `.test-dist/` — precisely the modules some test imports — and
+paints V8's nested ranges from widest to narrowest, so a skipped branch reads as uncovered instead
+of inheriting its enclosing function's count.
+
+**The floors.** `admin-crm/coverage-floors.json`, each a few points under what the tree measured
+when the floor was set: `features/` 93 (95.6), `components/` 58 (60.9), `utils/` 62 (64.3),
+`utils/api/domains/` 19 (20.9), everything imported 41 (43.4). A tier that matches no file fails,
+because a floor that measures nothing passes forever.
+
+**What the number says about the tree.** The money and view logic in `features/` is genuinely well
+covered (95.6%); the thin `utils/api/domains/` wrappers are not (20.9%), which is the right place for
+a low number — a URL and a method name per function — but it is now visible instead of assumed.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `npm run test:ui:coverage` | 109 modules, 43.4% overall, all five tiers met |
+| `tests/coverageReport.test.cjs` | 6 tests: nested-range painting, `.test-dist` filter, double load, tier under floor, empty tier, green report |
+| `quality.yml` | frontend job runs the coverage step after the unit tests |

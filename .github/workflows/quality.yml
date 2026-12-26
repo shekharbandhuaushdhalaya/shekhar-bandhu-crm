@@ -47,6 +47,8 @@ jobs:
         run: npm run lint
       - name: Frontend unit tests
         run: npm run test
+      - name: Client coverage floor
+        run: npm run test:ui:coverage
       - name: UI conformance report
         run: node scripts/ui-conformance.cjs
       - name: Frontend source inventory
