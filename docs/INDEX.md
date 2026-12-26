@@ -1,6 +1,6 @@
 # Documentation index
 
-There are 61 documents in `docs/` and five markdown files at the repository root
+There are 62 documents in `docs/` and five markdown files at the repository root
 (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`).
 This page is the only entry point: if a document is not listed here, it is history, not guidance.
 
@@ -36,6 +36,7 @@ A generated or refreshed document says so in its own first paragraph, and CI fai
 | [CONSENT_DESIGN.md](CONSENT_DESIGN.md) | A pharmaceutical distributor messages doctors and chemists on WhatsApp, by SMS and by |
 | [CREDIT_CONTROL_DESIGN.md](CREDIT_CONTROL_DESIGN.md) | Credit control stops a sale leaving the gate when the party is a credit risk. It is built |
 | [CSP_ENFORCEMENT_RUNBOOK.md](CSP_ENFORCEMENT_RUNBOOK.md) | The product serves a report-only CSP today. Nothing is blocked; the header's only job is |
+| [DATA_RETENTION_AND_PRIVACY.md](DATA_RETENTION_AND_PRIVACY.md) | This is how the application behaves today. It is not legal advice: an owner still has to |
 | [DEBIT_NOTE_CONSOLIDATION.md](DEBIT_NOTE_CONSOLIDATION.md) | Debit adjustments have a single home: CreditNote with type: 'debit_note', at |
 | [DECISION_COVERAGE.md](DECISION_COVERAGE.md) | The goal this document works towards: the owner or admin makes every decision inside the |
 | [DLT_WIRING_PLAN.md](DLT_WIRING_PLAN.md) | India's DLT regime does not allow a free-text SMS to a mobile number. Every text must be |

@@ -4281,3 +4281,48 @@ returning the shapes the screens expect, then `app/index.tsx` and the five money
 | Client types | `npx tsc --noEmit` | clean |
 | UI conformance | `node scripts/ui-conformance.cjs` | 0 deviations |
 | README counts | `node scripts/update-readme-counts.js` | 97 client test files |
+
+## P4 — say how long personal data is kept, and mean it
+
+**Branch `ws/p4-retention`.** P-09 asked for a privacy and retention posture. A page of prose
+would have satisfied the letter of it and rotted within a month, so the policy went into code
+and the document quotes the code.
+
+### The policy is one module
+
+`server/services/retentionPolicy.js` holds five rules — `otps`, `idempotencykeys`, `emaillogs`,
+`auditlogs`, closed `leads` — each with the window, what it holds, why, and whether it deletes
+the row or anonymises it. The purge job, the `--policy` report and the tests all read it, so
+they cannot disagree. Financial collections are absent from it on purpose: the purge cannot
+delete an invoice because there is no rule that names one.
+
+### Two jobs, both dry by default
+
+| Command | What it does |
+|---|---|
+| `npm run purge:retention` | counts what is past its window and changes nothing |
+| `npm run purge:retention -- --apply` | deletes or anonymises it, rule by rule, reporting `matched` and `changed` |
+| `npm run purge:retention -- --policy` | prints the windows from the code |
+| `npm run erase:personal-data -- --entity customer --id <id>` | shows the fields an erasure would clear |
+| `npm run erase:personal-data -- --entity customer --id <id> --apply` | clears them and writes one audit row |
+
+Erasure keeps the money: balances, invoices and payments stay, and the invoice keeps the name
+it printed. In production both jobs need `ALLOW_DESTRUCTIVE_DATA_SCRIPT=YES`, so a copied
+`.env` cannot erase a customer or empty a log table on its own.
+
+### The document
+
+`docs/DATA_RETENTION_AND_PRIVACY.md` maps twelve collections to their window and their actor,
+states the 72-month GST window that keeps the books out of the purge, maps the DPDP Act 2023
+requirements to where each is answered, and lists four gaps as their own roadmap items (P-24 to
+P-27) rather than pretending they are closed.
+
+### Verified
+
+| Check | Command | Result |
+|---|---|---|
+| New tests | `npx jest __tests__/retentionPolicy.test.js` | 11 tests, all pass |
+| Dry run changes nothing | included above | asserted against the database |
+| Server suites | `npm test` | see the row below |
+| Doc gates | `check-doc-links`, `docs-index` | 154 documents, every link resolves |
+| README counts | `update-readme-counts.js` | 440 server suites |
