@@ -1,6 +1,6 @@
 {
   "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed. The D0 entry was added by D0 from the go-live brief; its list is copied from that brief.",
-  "base": "origin/ws/p11-erasure-requests",
+  "base": "origin/ws/p12-branch-hygiene",
   "always": [
     "docs/PROGRAMME_LOG.md",
     "docs/OPERATION_COVERAGE.md",
@@ -995,6 +995,23 @@
       ],
       "drafted": [
         "P-17 and P-18 from the programme brief: delete the merged branch, tag releases from the changelog, and read the protection back."
+      ]
+    },
+    "P13": {
+      "title": "The portal client has an owner and a test that its calls still exist",
+      "allowed": [
+        ".github/CODEOWNERS",
+        "README.md",
+        "docs/INDEX.md",
+        "docs/PORTAL_DECISION.md",
+        "docs/PROFESSIONALISATION.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js",
+        "server/__tests__/portalClientContract.test.js"
+      ],
+      "drafted": [
+        "P-20 from the programme brief: describe the portal client, name its owner, and prove its calls exist."
       ]
     }
   }
