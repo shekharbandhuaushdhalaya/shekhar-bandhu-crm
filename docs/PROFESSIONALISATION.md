@@ -263,15 +263,17 @@ Measured on `main` at `a508f905`, not remembered.
 - **Plan.** Describe it in `docs/PORTAL_DECISION.md` and name the owner in `CODEOWNERS`.
 - **Acceptance.** The file is referenced by a document and covered by a CODEOWNERS rule.
 
-### P-21 No demo dataset — **open**
+### P-21 No demo dataset — **done (P5)**
 
-- **Evidence.** `server/scripts` has a load-test seed and a role seed, but nothing that
-  produces a demo firm with products, batches, customers and invoices; `docs/DEMO.md` has to
-  say "create one by hand".
-- **Plan.** `npm run seed:demo`: one firm, twelve products with batches, eight customers, six
-  months of invoices and a payment run, refused outside a loopback database like `reset:dev`.
-- **Acceptance.** A fresh clone plus `seed:demo` shows a dashboard with a trend, and the E2E
-  job can run against it.
+- **Evidence.** `server/scripts` had a load-test seed and a role seed, but nothing producing a
+  demo firm, and `docs/DEMO.md` told the reader to create a record by hand.
+- **What landed.** `npm run seed:demo` builds a firm, 12 products with 24 batches, 8 chemists,
+  ~53 invoices over six months and the receipts against them, from a seeded random source so
+  two runs agree. Every document is marked (`DEMO-` SKUs and invoice numbers, `@demo.example`
+  addresses, `DEMO-B` batch numbers) and `--reset` removes exactly the marks. A second run is
+  refused unless `--force`, which replaces rather than doubles.
+- **Acceptance.** A fresh clone plus `seed:demo` shows a dashboard with a trend: met, and the
+  seed writes no ledger entries, which `docs/DEMO.md` states rather than hides.
 
 ### P-22 Client crash alerts need a shared dedupe store — **open**
 
@@ -351,4 +353,6 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-10 | P2 | 34 call sites in 21 files through `utils/logger.ts`; `no-console` an error outside it |
 | 2026-12-10 | P-19 | P2 | No `TODO`, `eslint-disable`, `@ts-ignore` or `@ts-expect-error` left in client source |
 | 2026-12-10 | P-01 | P3 | 16 tests mount real components through react-native-web; no new dependency |
+| 2026-12-10 | P-09 | P4 | Retention policy in code, a purge job and an erasure job, both dry by default |
+| 2026-12-10 | P-21 | P5 | `npm run seed:demo`: six months of data a reviewer can open, removable by its marks |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a dry-run purge, an erasure that keeps the books, and the data map |

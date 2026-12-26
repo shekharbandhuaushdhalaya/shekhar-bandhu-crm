@@ -1,8 +1,8 @@
 # Ten minutes from clone to a populated screen
 
-The honest version: there is no demo dataset script yet (tracked as P-21 in
-`docs/PROFESSIONALISATION.md`), so this path creates one product, one customer and one
-invoice by hand. It is the shortest route to a screen worth looking at.
+One command builds a firm worth looking at: twelve AYUSH products with batches, eight
+chemists across Maharashtra, six months of invoices and the receipts against them. The
+dashboard then has a trend instead of a single point, and the stock table has rows.
 
 ## 1. Database
 
@@ -16,10 +16,12 @@ MONGODB_URI=mongodb://127.0.0.1:27017/sb_crm_dev npm run reset:dev   # types the
 BOOTSTRAP_ADMIN_EMAIL=owner@example.com \
 BOOTSTRAP_ADMIN_PASSWORD='a-twelve-character-password' \
   npm run bootstrap:admin
+npm run seed:demo          # six months of data
 npm run dev                # http://localhost:5000
 ```
 
-The bootstrap user is created with `mustChangePassword`, so the first login changes it.
+The bootstrap user is created with `mustChangePassword`, so the first login changes it. The
+seed does not create a user: it fills the firm the bootstrap user already belongs to.
 
 ## 2. Client
 
@@ -39,13 +41,37 @@ EXPO_PUBLIC_API_URL=http://localhost:5000 npm run web   # http://localhost:8081
 | Purchase → receive goods | The batch/expiry capture that feeds the stock screen |
 | Reports → day book | One zebra, banded groups, printed layout |
 
-## 4. What "seeded" looks like once P-21 lands
+## 4. What the seed builds
 
-`npm run seed:demo` will produce a firm, twelve products with batches, eight customers, six
-months of invoices and a payment run, so the dashboard has a trend instead of one data point.
-Until then, the first invoice you create is the seed.
+| Rows | Count | Marked by |
+|---|---|---|
+| Products | 12 | SKU `DEMO-001` onwards |
+| Batches | 24, two per product | `batchNo` `DEMO-B001` onwards |
+| Customers | 8, one in Mumbai so IGST appears | email `@demo.example` |
+| Invoices | roughly 53 over six months | `invoiceNo` `DEMO-0001` onwards |
+| Receipts | one per paid or part-paid invoice | allocation to a `DEMO-` invoice |
+
+Every fifth invoice is left unpaid and every fifth is part-paid, so the receivables screens
+have something to chase. Two runs with the same date produce the same money: the random
+source is seeded.
+
+```bash
+npm run seed:demo                      # six months
+npm run seed:demo -- --months 12       # a year
+npm run seed:demo -- --force           # replace an existing demo dataset
+npm run seed:demo -- --reset           # remove it
+```
+
+The seed refuses to run twice, so a copy of `.env` pointing at a populated database cannot
+silently double the dashboard. `--reset` removes exactly the marked documents and leaves a
+real customer who happens to be called "Ravi Traders" where they are.
+
+What the seed does not do: it writes no ledger entries, no challans and no purchase orders, so
+the accounting screens stay quiet until you post something through the app yourself. The
+invoices are the sales history, not a closed set of books.
 
 ## 5. Resetting
 
-`npm run reset:dev` empties the development database and refuses production outright. A
-`delete-seed-data.js` script exists for removing load-test data specifically.
+`npm run seed:demo -- --reset` removes the demo rows and nothing else. `npm run reset:dev`
+empties the development database and refuses production outright. A `delete-seed-data.js`
+script exists for removing load-test data specifically.

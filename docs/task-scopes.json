@@ -822,6 +822,26 @@
       "drafted": [
         "P-09 from the programme brief: the document it asked for, plus the mechanism that makes the document true."
       ]
+    },
+    "P5": {
+      "title": "A demo dataset a reviewer can open, marked so it can be removed",
+      "allowed": [
+        "README.md",
+        "docs/DEMO.md",
+        "docs/INDEX.md",
+        "docs/PERFORMANCE_QUERY_INVENTORY.md",
+        "docs/PROFESSIONALISATION.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js",
+        "server/__tests__/demoDataset.test.js",
+        "server/package.json",
+        "server/scripts/seed-demo.js",
+        "server/services/demoDataset.js"
+      ],
+      "drafted": [
+        "P-21 from the programme brief: six months of plausible data, deterministic, and removable by its marks."
+      ]
     }
   }
 }
