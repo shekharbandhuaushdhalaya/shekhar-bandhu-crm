@@ -49,11 +49,21 @@ describe('render blueprint', () => {
     expect(env.MONGODB_URI.sync).toBe(false);
   });
 
-  test('both services gate the deploy on migrations', () => {
-    for (const service of services) {
+  test('both web services gate the deploy on migrations', () => {
+    const webServices = services.filter(service => service.type === 'web');
+    expect(webServices.map(service => service.name).sort()).toEqual(['shekhar-bandhu-crm-api', 'shekhar-bandhu-crm-api-staging']);
+    for (const service of webServices) {
       expect(service.preDeployCommand).toMatch(/migrate:production/);
       expect(service.preDeployCommand).toMatch(/verify:indexes/);
     }
+  });
+
+  test('the only service outside type web is the retention cron, which runs no migrations', () => {
+    // A cron job has no deploy to gate: it runs on the image the web service already migrated.
+    // Listing it explicitly keeps a web service from hiding here to skip the gate.
+    const others = services.filter(service => service.type !== 'web');
+    expect(others.map(service => [service.name, service.type])).toEqual([['shekhar-bandhu-crm-retention-purge', 'cron']]);
+    expect(others[0].preDeployCommand).toBeUndefined();
   });
 
   test('production runs the backup guard before migrating', () => {

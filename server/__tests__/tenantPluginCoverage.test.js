@@ -10,7 +10,9 @@ const { runWithTenant } = require('../utils/tenantContext');
 // is the tenant, User and UserFirm are the identity and the membership that resolves a
 // tenant, Otp and RefreshSession are looked up before one exists, Job is the shared
 // queue and SchedulerLock is a single document guarding the cron.
-const GLOBAL_BY_DESIGN = ['Firm', 'User', 'UserFirm', 'Otp', 'RefreshSession', 'Job', 'SchedulerLock'];
+// ScheduledJobRun is the schedule's own heartbeat, not a firm's record: the cron job in
+// render.yaml writes it before any tenant is known, and /api/ready reads it with none.
+const GLOBAL_BY_DESIGN = ['Firm', 'User', 'UserFirm', 'Otp', 'RefreshSession', 'Job', 'SchedulerLock', 'ScheduledJobRun'];
 
 const modelsDir = path.join(__dirname, '..', 'models');
 const models = fs.readdirSync(modelsDir)

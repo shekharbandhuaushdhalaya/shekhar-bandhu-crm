@@ -1,6 +1,7 @@
 const AutomationRule = require('../models/AutomationRule');
 const Job = require('../models/Job');
 const { TYPES: AUTOMATION_RULE_TYPES } = require('../services/automationRules');
+const { latestRunPerName, RETENTION_PURGE } = require('./scheduledJobRun');
 
 const QUERY_BUDGET_MS = 1500;
 const HOUR_MS = 60 * 60 * 1000;
@@ -18,6 +19,9 @@ const MAX_RULE_ROWS = 5000;
 const SCHEDULER_INTERVALS_MS = Object.freeze({
   'expiry-watch': 6 * HOUR_MS,
   'daily-digest': 24 * HOUR_MS,
+  // Weekly, from the cron job in render.yaml. A missed run is invisible from inside the process,
+  // so the job writes a row and this entry turns a stale row into 'late'.
+  [RETENTION_PURGE]: 7 * 24 * HOUR_MS,
   ...Object.fromEntries(AUTOMATION_RULE_TYPES.map(type => [`automation:${type}`, 24 * HOUR_MS])),
 });
 
@@ -42,15 +46,21 @@ async function readWorkload(now = new Date()) {
 // digest and expiry sweeps leave no trace after their lease is released, so they read null
 // rather than a guessed value.
 async function readSchedulerRuns() {
-  const rows = await AutomationRule.find({ lastRunAt: { $ne: null } })
-    .select('type lastRunAt')
-    .limit(MAX_RULE_ROWS)
-    .maxTimeMS(QUERY_BUDGET_MS)
-    .lean();
+  const [rows, jobs] = await Promise.all([
+    AutomationRule.find({ lastRunAt: { $ne: null } })
+      .select('type lastRunAt')
+      .limit(MAX_RULE_ROWS)
+      .maxTimeMS(QUERY_BUDGET_MS)
+      .lean(),
+    // A job recorded outside the API process keeps its own trail; a failure on the way to that
+    // write must not turn the readiness probe unready, so it reports as no runs.
+    latestRunPerName({ budgetMs: QUERY_BUDGET_MS }).catch(() => ({})),
+  ]);
   const runs = {};
   for (const row of rows) {
     if (!runs[row.type] || row.lastRunAt > runs[row.type]) runs[row.type] = row.lastRunAt;
   }
+  for (const [name, run] of Object.entries(jobs)) runs[name] = run.lastRunAt;
   return runs;
 }
 

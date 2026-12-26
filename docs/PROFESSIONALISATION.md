@@ -343,12 +343,21 @@ Measured on `main` at `a508f905`, not remembered.
 - **Acceptance.** A request raised in the portal appears in an approval queue and, once
   approved, the record is erased with the requester's name in the audit row.
 
-### P-26 The purge job has no scheduler — **open**
+### P-26 The purge job has no scheduler — **done (P9)**
 
-- **Evidence.** `render.yaml` runs the API process. `npm run purge:retention` exists and
-  nothing calls it on a schedule.
-- **Plan.** A cron job in the deployment that runs the purge weekly and alerts if it fails.
-- **Acceptance.** The deployment names the schedule, and a missed run raises an alert.
+- **Evidence.** `render.yaml` ran the API and the staging API; `npm run purge:retention` existed
+  and nothing called it on a schedule.
+- **What lands.** A `cron` service in the blueprint,
+  `shekhar-bandhu-crm-retention-purge`, running `node scripts/purge-expired-data.js --apply` at
+  03:30 IST every Sunday with `ALLOW_DESTRUCTIVE_DATA_SCRIPT=YES` set explicitly. It is the only
+  service in the blueprint that deletes.
+- **The alert half.** A weekly job that stops is invisible from inside the process, so each
+  `--apply` run writes a `ScheduledJobRun` row (name, times, status, per-collection counts — never
+  which records). `/api/ready` reads it, and the existing `schedulers` probe marks it `late` once
+  the newest row is older than two intervals. `render.yaml`'s cron failure notification covers the
+  run that fails rather than the run that never happens.
+- **Acceptance.** The deployment names the schedule, a missed run reads `late` on the readiness
+  probe, and `scheduledPurge.test.js` fails if either is removed from the blueprint.
 
 ### P-27 Withdrawing consent deletes nothing, and the interface does not say so — **open**
 
@@ -387,4 +396,5 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-13 | P6 | The dialog-footer check; the last two hand-rolled footers moved to the `footer` list |
 | 2026-12-10 | P-23 | P7 | One written exception for the popup page; the two middleware 500s join the envelope |
 | 2026-12-10 | P-24 | P8 | `contact` joins the erasure entities; the free-text notes go with the identity |
+| 2026-12-10 | P-26 | P9 | The purge runs weekly from the blueprint, and a missed week reads `late` on `/api/ready` |
 | 2026-12-10 | P-09 | P4 | Retention policy in code, a dry-run purge, an erasure that keeps the books, and the data map |

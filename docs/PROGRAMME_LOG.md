@@ -4282,6 +4282,35 @@ returning the shapes the screens expect, then `app/index.tsx` and the five money
 | UI conformance | `node scripts/ui-conformance.cjs` | 0 deviations |
 | README counts | `node scripts/update-readme-counts.js` | 97 client test files |
 
+## P9 — A purge that runs, and a purge that stopped
+
+**Item:** P-26. `npm run purge:retention` existed and nothing called it. "A cron job in the
+deployment" is one line in a blueprint; the acceptance also asks that a *missed* run raises an
+alert, and that is the half with the design in it.
+
+**The schedule.** A `cron` service in `render.yaml`, `shekhar-bandhu-crm-retention-purge`, runs
+`node scripts/purge-expired-data.js --apply` at 03:30 IST every Sunday. It carries
+`ALLOW_DESTRUCTIVE_DATA_SCRIPT=YES` explicitly, which is the guard the script already had: a
+copied environment cannot begin deleting because someone copied a blueprint. It is the only
+service in that file that deletes anything, so "what can erase production data" is one block.
+
+**The alert.** Render notifies on a cron run that fails. A run that never happens produces no
+event at all, so the job now writes one `ScheduledJobRun` row per `--apply` run: name, start,
+finish, status, and the per-collection counts. Deliberately not the identifiers — a log of what was
+erased would defeat the erasure. `/api/ready` already had a `schedulers` probe, built for the
+automation rules; the purge joins it with a seven-day interval, so `late` means older than fourteen
+days. A dry run writes nothing, because a rehearsal recorded as a run would hide a stopped schedule
+behind a green line.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `render.yaml` | one `cron` service, weekly, `--apply`, `ALLOW_DESTRUCTIVE_DATA_SCRIPT=YES`, `autoDeployTrigger: off` |
+| `/api/ready` | `schedulers` includes `retention-purge`; 15 days old reads `late`, 10 days reads `ok` |
+| `scheduledPurge.test.js` | reads the blueprint and fails if the schedule, the consent flag or the probe entry is removed |
+| Server suite | 443 suites, 2,921 tests, all passing |
+
 ## P8 — A contact is a person, and a deal
 
 **Item:** P-24. `models/Contact.js` holds a name, phone, email and notes; the erasure script did not

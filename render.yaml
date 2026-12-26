@@ -159,6 +159,29 @@ services:
       - key: META_REDIRECT_URI
         sync: false
 
+  # The retention purge: the only scheduled job this blueprint runs, and the only one that
+  # deletes. Weekly, and the script demands ALLOW_DESTRUCTIVE_DATA_SCRIPT=YES before it will
+  # delete anything, so a copied environment cannot start erasing on its own. It writes a
+  # ScheduledJobRun row per run, which /api/ready reports as 'late' after two missed weeks, and
+  # Render notifies on a failed run. See docs/DATA_RETENTION_AND_PRIVACY.md.
+  - type: cron
+    name: shekhar-bandhu-crm-retention-purge
+    runtime: docker
+    branch: main
+    schedule: "30 3 * * 0"
+    dockerfilePath: ./server/Dockerfile
+    dockerCommand: node scripts/purge-expired-data.js --apply
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: Asia/Kolkata
+      - key: MONGODB_URI
+        sync: false
+      - key: ALLOW_DESTRUCTIVE_DATA_SCRIPT
+        value: "YES"
+
   - type: web
     name: shekhar-bandhu-crm-api-staging
     env: docker

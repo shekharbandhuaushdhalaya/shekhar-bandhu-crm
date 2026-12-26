@@ -68,8 +68,20 @@ npm run purge:retention -- --policy # print the windows from the code
 ```
 
 The dry run is the default here too. Each rule reports `matched` and `changed`, so a scheduled
-run leaves a line that says what it did. Run it from a scheduler you already trust; there is no
-endpoint, so nothing on the internet can trigger it.
+run leaves a line that says what it did. There is no endpoint, so nothing on the internet can
+trigger it.
+
+The schedule lives in `render.yaml`: a `cron` service (`shekhar-bandhu-crm-retention-purge`) runs
+`node scripts/purge-expired-data.js --apply` at 03:30 IST every Sunday, and nothing else in the
+blueprint deletes. The job needs `ALLOW_DESTRUCTIVE_DATA_SCRIPT=YES`, which the blueprint sets
+explicitly, so a copied environment cannot start erasing on its own.
+
+A schedule nobody watches is a schedule that stops quietly, so every `--apply` run writes one
+`ScheduledJobRun` row — the job name, when it started and finished, whether it succeeded, and the
+per-collection counts. It never records which records were touched: a log of erased identifiers
+would undo the erasure. `/api/ready` reports the job under `schedulers` and marks it `late` once
+its newest row is older than two intervals (fourteen days); one missed week is information, not an
+alarm. Render's own notification on a failed cron run covers the other half.
 
 ## What the app tells the user
 
@@ -100,8 +112,6 @@ These are written down rather than implied, and each has a home in
 1. **A customer cannot ask the app to erase them** (P-25). The request arrives by phone or in
    person and an admin runs the script. A portal request with a two-person approval is the
    next step.
-2. **The purge has no scheduler in this repository** (P-26). `render.yaml` runs the API; a cron
-   job has to be added where the deployment lives.
-3. **Consent withdrawal deletes nothing** (P-27). Withdrawing consent stops messages; it does
+2. **Consent withdrawal deletes nothing** (P-27). Withdrawing consent stops messages; it does
    not touch the proof of the original consent, on purpose, but the distinction is not yet
    visible in the interface.
