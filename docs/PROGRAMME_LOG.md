@@ -4704,3 +4704,31 @@ log was ignored for as long as the item was open. A boot that fails with
 | `__tests__/realtimeFanout.test.js` | 5 tests: local emit, published-then-replayed emit, envelope shape, non-JSON dropped, no-room ignored |
 | `__tests__/singleInstanceAudit.test.js` | 5 tests, including "the same count with a shared store is not a warning" |
 | `npm test` | 451 suites / 2,984 tests |
+
+## P16 — A crash is announced once, by whichever instance saw it first
+
+**Item:** P-22. `reportError` capped delivery at 20 events a minute, per process, and the runbook
+described that ceiling as though it were a property of the system. The item's plan asked for one
+alert per *new* signature per hour through `utils/healthAlerts.js` — a module that did not exist.
+
+**What landed.** `utils/healthAlerts.js`: `raiseOnceOncePerHour` asks the shared store
+`setIfAbsent('alert:<key>', ..., 1 hour)` before delivering, so a restart, or a second instance,
+does not announce the same crash twice. `reportError` calls it with `new-signature:<fingerprint>`
+and keeps its 60-second per-signature delivery dedupe as the storm guard — two windows, two jobs:
+one says "this is news", the other says "stop shouting".
+
+**A deliberate non-fallback.** The alert does not post to `ERROR_TRACKING_WEBHOOK` when
+`ALERT_WEBHOOK_URL` is unset; it logs at error level instead. Sharing the endpoint would put alert
+payloads into the stream the runbook counts as error events, and an alert is a different shape from
+an error.
+
+**Both failure modes are fail-open.** A throwing store raises the alert; an unreachable webhook is
+logged. Silence is the failure this item exists to remove.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `__tests__/healthAlerts.test.js` | 8 tests: first/second, hour boundary via a fake clock, distinct keys, a second instance reading the record, throwing store, real HTTP delivery with token, no URL, unreachable endpoint |
+| `__tests__/errorTracking.test.js` | 4 → 8 tests: same signature once, two signatures twice, screen signature across different stacks, throwing store still delivers |
+| `npm test` | see the PR: full suite green |

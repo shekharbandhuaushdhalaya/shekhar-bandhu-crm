@@ -1,5 +1,6 @@
 const http = require('http');
-const { reportError, buildEvent } = require('../utils/errorTracking');
+const { reportError, buildEvent, resetDeliveryWindow } = require('../utils/errorTracking');
+const { resetSharedStore, sharedStore } = require('../utils/sharedStore');
 
 describe('error tracking', () => {
   let server;
@@ -68,6 +69,54 @@ describe('error tracking', () => {
     for (let i = 0; i < 30; i += 1) await reportError(new Error(`storm ${i}`), { requestId: `r${i}` });
     await settle(21);
     expect(received.length).toBeLessThanOrEqual(20);
+  });
+
+  test('the same signature twice in the window is delivered once, and the store says it was seen', async () => {
+    resetSharedStore();
+    resetDeliveryWindow();
+    const before = received.length;
+    const err = new Error('same signature');
+    await reportError(err, { requestId: 'dup-1' });
+    await reportError(err, { requestId: 'dup-2' });
+    await settle(before + 1);
+    expect(received.length).toBe(before + 1);
+    const { fingerprint } = received.at(-1).event;
+    expect(await sharedStore().get(`error-alert:${fingerprint}`)).not.toBeNull();
+  });
+
+  test('two different signatures are two alerts', async () => {
+    resetSharedStore();
+    resetDeliveryWindow();
+    const before = received.length;
+    await reportError(new Error('first signature'), { requestId: 'a' });
+    await reportError(new Error('second signature'), { requestId: 'b' });
+    await settle(before + 2);
+    expect(received.length).toBe(before + 2);
+  });
+
+  test('a screen signature de-duplicates even when the stack differs', async () => {
+    resetSharedStore();
+    resetDeliveryWindow();
+    const before = received.length;
+    await reportError(new Error('crash one'), { signature: 'CheckoutScreen:TypeError', requestId: 's1' });
+    await reportError(new Error('crash two'), { signature: 'CheckoutScreen:TypeError', requestId: 's2' });
+    await settle(before + 1);
+    expect(received.length).toBe(before + 1);
+  });
+
+  test('a store that cannot answer loses the de-duplication, not the alert', async () => {
+    resetSharedStore();
+    resetDeliveryWindow();
+    const before = received.length;
+    const realSet = sharedStore().setIfAbsent;
+    sharedStore().setIfAbsent = async () => { throw new Error('store down'); };
+    try {
+      await reportError(new Error('store down signature'), { requestId: 'down' });
+    } finally {
+      sharedStore().setIfAbsent = realSet;
+    }
+    await settle(before + 1);
+    expect(received.length).toBe(before + 1);
   });
 
   test('buildEvent tolerates a thrown non-error', () => {
