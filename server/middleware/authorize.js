@@ -1,6 +1,6 @@
 const RolePermission = require('../models/RolePermission');
 const { hasPermission } = require('../utils/permissions');
-const { logServerError } = require('../utils/sendInternalError');
+const { sendInternalError } = require('../utils/sendInternalError');
 const { runWithTenant } = require('../utils/tenantContext');
 
 const permissionCache = new Map();
@@ -66,8 +66,7 @@ function authorize(...requiredPermissions) {
 
       next();
     } catch (error) {
-      logServerError(error, req);
-      return res.status(500).json({ error: 'Authorization check failed', requestId: req.requestId });
+      return sendInternalError(error, req, res);
     }
   };
 }
@@ -100,8 +99,7 @@ function authorizeAny(...anyOfPermissions) {
         missing: anyOfPermissions,
       });
     } catch (error) {
-      logServerError(error, req);
-      return res.status(500).json({ error: 'Authorization check failed', requestId: req.requestId });
+      return sendInternalError(error, req, res);
     }
   };
 }
