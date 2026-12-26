@@ -70,15 +70,36 @@ Open the pull request **ready for review**, not as a draft, against `main`. The 
 what changed, why, what was verified, and what is deliberately not done. One pull request
 per task; push fixes to the same branch rather than opening another.
 
-Branch protection is a repository setting rather than a file, and it is expected to be:
+Branch protection is a repository setting rather than a file. The repository must have:
 
-- require a pull request before merging, with at least one approval;
-- require the `quality` checks to pass;
-- disallow bypass for administrators;
-- delete the head branch on merge.
+| Setting | Where |
+| --- | --- |
+| require a pull request before merging, with at least one approval | Branches → `main` → protection |
+| require the `quality` checks to pass | same, "Require status checks" |
+| do not allow administrators to bypass | same, "Do not allow bypassing" |
+| delete the head branch on merge | Settings → General → "Automatically delete head branches" |
+| no force pushes, no deletions | Branches → `main` → protection |
+
+`npm run branch-protection` reads those settings back from the GitHub API and prints a
+`PASS`/`FAIL` per rule; without `GITHUB_TOKEN` it exits 2 rather than pretending. The
+delete-on-merge branch is also deleted by `.github/workflows/branch-hygiene.yml`, so a merge
+clicked without the checkbox still leaves no head branch behind.
 
 If a merge has to happen without those, say so in the pull request — the exception is the
 information, not the silence.
+
+## Releases
+
+A release is a tag, and the tag's message is the newest heading in `CHANGELOG.md`. See
+[`docs/RELEASES.md`](docs/RELEASES.md); the short version:
+
+```
+npm run release -- 1.2.0     # tag the current head v1.2.0 with the changelog's newest entry
+git push origin v1.2.0
+```
+
+`npm run release:check` fails while the changelog has an entry that no tag closes. It runs
+in CI on `main` only — a release that has not been cut must not block the work feeding it.
 
 ## Code conventions that are not negotiable
 

@@ -4580,3 +4580,33 @@ P-27) rather than pretending they are closed.
 | Server suites | `npm test` | see the row below |
 | Doc gates | `check-doc-links`, `docs-index` | 154 documents, every link resolves |
 | README counts | `update-readme-counts.js` | 440 server suites |
+
+## P12 — A merge deletes its own branch, and a release is a tag somebody had to write
+
+**Items:** P-17, P-18. Two hygiene items that shared one shape: a rule that lived in
+`CONTRIBUTING.md` and nowhere the machine could see it.
+
+**Branches.** 51 remote branches for 47 registered tasks, because deleting the head branch was a
+checkbox. `.github/workflows/branch-hygiene.yml` deletes it on merge, for same-repository branches
+only, and warns instead of failing if the branch is already gone.
+
+**Tags.** Eight tags, none of them releases. `scripts/release-tag.cjs` makes a release a tag whose
+message is the newest `CHANGELOG.md` heading — not a summary of it, the heading itself, so the two
+cannot drift apart — and `--check` fails while the changelog is ahead of the newest `vX.Y.Z`. The
+check runs on pushes to `main`, never on a pull request, because a release nobody has cut must not
+be able to block the work that will go into it.
+
+**Protection, read back.** P-18's honest version is not another paragraph: it is
+`npm run branch-protection`, which reads `GET /repos/{owner}/{repo}` and the branch protection
+object and prints `PASS`/`FAIL` per rule — required pull request, one approval, required checks,
+`enforce_admins`, force pushes, deletions, delete-branch-on-merge. Without a token it exits 2.
+`CONTRIBUTING.md` now carries the five toggles as a table with where each lives.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `__tests__/releaseTag.test.js` | 7 tests: heading parsing, numeric version order, stale tag, no tags, empty changelog, a real annotated tag in a temp repo, bad version |
+| `__tests__/branchProtection.test.js` | 8 tests: the described settings pass; admin exemption, zero approvals, missing protection, 403 read and no-delete all fail |
+| `quality.yml` | new `release-tag` job, gated to `push` on `main` |
+| `npm run release:check` today | fails with "No vX.Y.Z tag exists … Run `npm run release -- 1.0.0`", which is the true state |
