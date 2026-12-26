@@ -20,6 +20,8 @@
     "restore:database": "node scripts/restore-database.js",
     "drill:restore": "node scripts/drill-restore.js",
     "reset:dev": "node scripts/reset-dev-db.js",
+    "purge:retention": "node scripts/purge-expired-data.js",
+    "erase:personal-data": "node scripts/erase-personal-data.js",
     "bootstrap:admin": "node scripts/seed-admin.js",
     "preflight:production": "node scripts/production-preflight.js",
     "verify:indexes": "node scripts/verify-indexes.js",

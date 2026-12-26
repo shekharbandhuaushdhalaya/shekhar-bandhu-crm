@@ -798,6 +798,30 @@
       "drafted": [
         "P-01 from the programme brief, which planned a second test runner; this does the work with the runner already in place and no new package."
       ]
+    },
+    "P4": {
+      "title": "Retention policy in code, a purge job, and an erasure that keeps the books",
+      "allowed": [
+        "README.md",
+        "docs/DATA_RETENTION_AND_PRIVACY.md",
+        "docs/INDEX.md",
+        "docs/PERFORMANCE_QUERY_INVENTORY.md",
+        "docs/PROFESSIONALISATION.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "server/.env.example",
+        "server/__tests__/checkTaskScope.test.js",
+        "server/__tests__/retentionPolicy.test.js",
+        "server/package.json",
+        "server/scripts/destructive-script-guard.js",
+        "server/scripts/erase-personal-data.js",
+        "server/scripts/purge-expired-data.js",
+        "server/services/personalDataErasure.js",
+        "server/services/retentionPolicy.js"
+      ],
+      "drafted": [
+        "P-09 from the programme brief: the document it asked for, plus the mechanism that makes the document true."
+      ]
     }
   }
 }

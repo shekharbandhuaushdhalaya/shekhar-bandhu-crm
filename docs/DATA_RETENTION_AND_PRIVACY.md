@@ -1,0 +1,103 @@
+# Personal data: what is held, for how long, and how it is erased
+
+This is how the application behaves today. It is not legal advice: an owner still has to
+decide, with their adviser, whether the windows below fit their business.
+
+The policy lives in code — `server/services/retentionPolicy.js` — so the purge job, the report
+and the tests cannot drift apart. `npm run purge:retention -- --policy` prints it from the
+running code, which is the copy to trust if this page and the code ever disagree.
+
+## The data map
+
+Every collection that holds something about a person, what it holds, why, how long, and what
+acts on it.
+
+| Collection | Personal data | Why it is held | Window | Action |
+|---|---|---|---|---|
+| `customers` | name, company, contact person, phone, email, GSTIN, PAN, billing and shipping address | billing, delivery, GST returns, statements | while the account is live, then the financial window below | erased on request by `npm run erase:personal-data` |
+| `vendors` | name, contact person, phone, email, GSTIN | purchase orders, payments, input credit | as above | erased on request by the same script |
+| `doctors` | name, clinic, phone, email, address, birthday, anniversary | field work, sample allocation, visit planning | while the doctor is on the list | erased on request by the same script |
+| `medicalrepresentatives` | name, phone, email, address | visits, expenses, targets | while employed or contracted | erased on request by the same script |
+| `leads` | prospect name, phone, email, free-text notes | pipeline, follow-up | 730 days after the lead is won or lost | anonymised by `npm run purge:retention -- --apply` |
+| `contacts` | name, phone, email, notes | who to call about what | while the business relationship lasts | erased on request by the same script (entity `contact` is not yet mapped — see gaps) |
+| `emaillogs` | recipient address, subject, delivery status | did the invoice reach the customer | 180 days (`RETENTION_EMAIL_LOG_DAYS`) | deleted by the purge |
+| `auditlogs` | user name, user email, IP address, device string | who changed what, and from where | 365 days (`RETENTION_AUDIT_LOG_DAYS`) | deleted by the purge |
+| `otps` | phone number, code or code hash | one-time sign-in | until expiry | deleted by Mongo's TTL index, and by the purge as a second pass |
+| `idempotencykeys` | request fingerprint, stored response body | a retried write must not post twice | 30 days | deleted by the purge |
+| `consents` | phone number, channel, consent wording, timestamp | proof that a message was allowed | as long as the proof is needed | never purged: a consent that has expired is still evidence |
+| `invoices`, `payments`, `creditnotes`, `ledgerentries` | the party name and address **as printed at the time** | GST and accounting records | statutory period, with margin | never purged, never editable; the identity can be erased from the party record, and the printed copy stays with the document |
+
+## The financial window
+
+The GST rules require records to be kept for 72 months from the due date of the annual return
+for the year the document belongs to. The application does not purge invoices, payments, credit
+notes or ledger entries at all — they are the books. An erasure request clears the person from
+`customers`; the invoice keeps the name it printed, because the tax record is not the shop's to
+delete.
+
+## Erasure, in practice
+
+Someone asks the shop to forget them.
+
+```bash
+npm run erase:personal-data -- --entity customer --id <id>          # what would be cleared
+npm run erase:personal-data -- --entity customer --id <id> --apply  # clear it
+```
+
+The dry run is the default because the first answer to a request is usually "which record?".
+Applying the erasure clears name, company, contact person, phone, email, GSTIN, PAN and both
+addresses, keeps balances and history, and writes an `PERSONAL_DATA_ERASED` row to the audit
+log naming only the identifier and the reason — no copy of the erased values. Entities:
+`customer`, `vendor`, `doctor`, `medicalRepresentative`, `lead`.
+
+In production the script also needs `ALLOW_DESTRUCTIVE_DATA_SCRIPT=YES`, so a copied `.env`
+cannot erase a customer on its own.
+
+## The purge job
+
+```bash
+npm run purge:retention             # report only: what is past its window, nothing changes
+npm run purge:retention -- --apply  # delete or anonymise
+npm run purge:retention -- --policy # print the windows from the code
+```
+
+The dry run is the default here too. Each rule reports `matched` and `changed`, so a scheduled
+run leaves a line that says what it did. Run it from a scheduler you already trust; there is no
+endpoint, so nothing on the internet can trigger it.
+
+## What the app tells the user
+
+- The consent capture flow records the channel, the wording and the time, and a message is only
+  sent on a channel with a live consent (`consents`, `consentchecks`).
+- A customer's own portal shows their invoices, not their stored profile fields.
+- Nothing in the interface asks for data it does not use: the customer form is a billing form,
+  the doctor form is a visit form.
+
+## The DPDP Act 2023, in plain terms
+
+| The Act asks for | Where it is answered |
+|---|---|
+| Notice of what is collected and why | the consent wording recorded per channel, and this page |
+| Consent, specific and withdrawable | `consents` and the consent check on every outbound message |
+| Purpose limitation | each collection has one job; the data map above is the list |
+| Data minimisation | the forms ask for billing and delivery details, not more |
+| Erasure on request | `npm run erase:personal-data -- --apply` |
+| Correction | the customer, vendor and doctor forms edit the record in place |
+| Breach intimation | `docs/OPERATIONS.md` and the health alerts; the audit log is the record of what happened |
+| Grievance | the owner is the contact; the application has no consumer-facing grievance channel |
+
+## Known gaps
+
+These are written down rather than implied, and each has a home in
+`docs/PROFESSIONALISATION.md`.
+
+1. **`contacts` is not in the erasure entities** (P-24). The model holds names and phone
+   numbers but has no owner-facing screen, so it was left out rather than guessed at.
+2. **A customer cannot ask the app to erase them** (P-25). The request arrives by phone or in
+   person and an admin runs the script. A portal request with a two-person approval is the
+   next step.
+3. **The purge has no scheduler in this repository** (P-26). `render.yaml` runs the API; a cron
+   job has to be added where the deployment lives.
+4. **Consent withdrawal deletes nothing** (P-27). Withdrawing consent stops messages; it does
+   not touch the proof of the original consent, on purpose, but the distinction is not yet
+   visible in the interface.

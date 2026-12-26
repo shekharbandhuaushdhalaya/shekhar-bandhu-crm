@@ -137,7 +137,7 @@ Measured on `main` at `a508f905`, not remembered.
 - **Acceptance.** The ratchets fall to 0 and the conformance rules that replaced them stay
   at 0.
 
-### P-09 No privacy or retention posture — **open**
+### P-09 No privacy or retention posture — **done**
 
 - **Evidence.** `docs/SECURITY_REVIEW_PACK.md` covers auth and access, but nothing covers
   a data map, retention, or erasure for customer, doctor and medical-rep personal data.
@@ -146,6 +146,13 @@ Measured on `main` at `a508f905`, not remembered.
   tells the user. Include the DPDP Act 2023 mapping in plain terms.
 - **Acceptance.** Every collection that holds personal data is named with a retention rule
   and the endpoint or script that acts on it.
+- **Landed.** `docs/DATA_RETENTION_AND_PRIVACY.md` names twelve collections with their window
+  and their actor. The policy is code (`server/services/retentionPolicy.js`), so the purge
+  job, `--policy` report and tests read the same numbers; `npm run purge:retention` is a dry
+  run unless `--apply`; `npm run erase:personal-data` clears the identity from a customer,
+  vendor, doctor, rep or lead and keeps the money, writing one audit row that holds the
+  identifier and no erased value. Eleven tests cover the dry run, the window, the
+  anonymisation of a closed lead and the erasure.
 
 ### P-10 `console.*` is still the error path — **done**
 
@@ -286,6 +293,41 @@ Measured on `main` at `a508f905`, not remembered.
   rather than implied.
 
 
+### P-24 `contacts` is not an erasure target — **open**
+
+- **Evidence.** `models/Contact.js` holds a name, phone, email and notes, and the erasure
+  script does not map it. The model has no owner-facing screen, so the shape of a "contact"
+  is not settled.
+- **Plan.** Decide whether a contact belongs to a customer or stands alone, then add it to
+  `TARGETS` in `server/services/personalDataErasure.js` with the same tests.
+- **Acceptance.** `npm run erase:personal-data -- --entity contact --id <id>` clears the
+  contact and keeps whatever it is attached to.
+
+### P-25 A customer cannot ask the app to erase them — **open**
+
+- **Evidence.** Erasure is a script an admin runs. A DPDP request arrives by phone and ends up
+  as a database id someone has to find.
+- **Plan.** A portal request for erasure, with two-person approval, that queues the same
+  service call and records who approved it.
+- **Acceptance.** A request raised in the portal appears in an approval queue and, once
+  approved, the record is erased with the requester's name in the audit row.
+
+### P-26 The purge job has no scheduler — **open**
+
+- **Evidence.** `render.yaml` runs the API process. `npm run purge:retention` exists and
+  nothing calls it on a schedule.
+- **Plan.** A cron job in the deployment that runs the purge weekly and alerts if it fails.
+- **Acceptance.** The deployment names the schedule, and a missed run raises an alert.
+
+### P-27 Withdrawing consent deletes nothing, and the interface does not say so — **open**
+
+- **Evidence.** Withdrawal stops outbound messages; the consent record stays as evidence. Both
+  are correct, and neither is visible to the person withdrawing.
+- **Plan.** Say what withdrawal does on the screen that performs it, and record the withdrawal
+  as its own consent event.
+- **Acceptance.** The withdrawal screen names what is kept and why, and the audit trail shows
+  the withdrawal as an event rather than a status flip.
+
 ## Sequencing
 
 | Phase | Items | Why this order |
@@ -308,3 +350,5 @@ Measured on `main` at `a508f905`, not remembered.
 | 2026-12-10 | P-03 | P2 | Signatures, global handlers, app version, one report per signature; the server uses the signature as the fingerprint |
 | 2026-12-10 | P-10 | P2 | 34 call sites in 21 files through `utils/logger.ts`; `no-console` an error outside it |
 | 2026-12-10 | P-19 | P2 | No `TODO`, `eslint-disable`, `@ts-ignore` or `@ts-expect-error` left in client source |
+| 2026-12-10 | P-01 | P3 | 16 tests mount real components through react-native-web; no new dependency |
+| 2026-12-10 | P-09 | P4 | Retention policy in code, a dry-run purge, an erasure that keeps the books, and the data map |
