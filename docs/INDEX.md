@@ -1,6 +1,6 @@
 # Documentation index
 
-There are 63 documents in `docs/` and five markdown files at the repository root
+There are 64 documents in `docs/` and five markdown files at the repository root
 (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`).
 This page is the only entry point: if a document is not listed here, it is history, not guidance.
 
@@ -62,6 +62,7 @@ A generated or refreshed document says so in its own first paragraph, and CI fai
 | [RELEASES.md](RELEASES.md) | A release is a git tag vX.Y.Z whose message is the newest heading in CHANGELOG.md, and the |
 | [RELEASE_AND_ROLLBACK.md](RELEASE_AND_ROLLBACK.md) | This procedure applies to the Render API and Vercel admin frontend described by render.yaml and admin-crm/vercel.json. It is an operator checklist; a… |
 | [REMAINING_ROADMAP.md](REMAINING_ROADMAP.md) | Two tables. The first is what changed, with the evidence. The second is what is still open, with |
+| [REMAINING_ROADMAP_PLAN.md](REMAINING_ROADMAP_PLAN.md) | docs/PROFESSIONALISATION.md holds the roadmap; five items landed in the P14–P17 stack. This |
 | [RESTORE_DRILL.md](RESTORE_DRILL.md) | The backup workflow (encrypted-database-backup.yml) runs daily at 02:17 UTC, |
 | [ROADMAP.md](ROADMAP.md) | One ordered plan from the measured state of 2026-12-10 to pre-production. Each item |
 | [ROLE_WORKSPACES.md](ROLE_WORKSPACES.md) | Three role-specific workspaces on one Expo codebase: the existing office shell, a |
