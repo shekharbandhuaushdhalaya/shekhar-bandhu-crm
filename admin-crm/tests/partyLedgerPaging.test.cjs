@@ -30,7 +30,11 @@ test('a statement does not read a single page of payments and call it complete',
 
 test('a truncated statement says so instead of showing a wrong opening balance', () => {
   for (const [name, source] of [['customer', customerLedger], ['vendor', vendorLedger]]) {
-    assert.match(source, /setStatementTruncated\(paymentStatement\.truncated\)/, `${name} ledger ignores the truncation flag`);
+    assert.match(
+      source,
+      /setStatementTruncated\(paymentStatement\.truncated \|\| invoicesTruncated\)/,
+      `${name} ledger ignores the truncation flag, from payments or from invoices`,
+    );
     assert.match(source, /statementTruncated \? \(/, `${name} ledger does not render the warning`);
     assert.match(source, /more payments than one statement can show/, `${name} ledger warning has no text`);
   }

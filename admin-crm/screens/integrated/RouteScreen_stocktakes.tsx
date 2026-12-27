@@ -44,7 +44,7 @@ function Stocktakes() {
 
   const { data, error, loading, reload } = useRetainedQuery(
     `stocktakes:${status || 'all'}`,
-    useCallback(async () => api.getStocktakes(status ? { status } : {}), [status]),
+    useCallback(async () => api.getStocktakes({ ...(status ? { status } : {}), page: 1, limit: 50 }), [status]),
     'Unable to load stocktakes. Please retry.',
   );
 

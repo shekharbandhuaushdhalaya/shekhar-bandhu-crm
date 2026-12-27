@@ -4,7 +4,9 @@ Batch E of `docs/UI_MINIMALISATION_ROADMAP.md` said: convert the lists whose row
 unbounded, and leave bounded ones alone. This is what that sentence means after measuring
 the tree.
 
-Reproduce: `node admin-crm/scripts/list-window-audit.cjs`. The script reports every file that
+Reproduce: `node admin-crm/scripts/list-window-audit.cjs`. The table below is a contract in both
+directions: `admin-crm/tests/listWindowAudit.test.cjs` fails when a row stops being flagged, so
+fixing a site means removing its row in the same commit. The script reports every file that
 renders inside a `ScrollView` (no `FlatList`, no `DataTable`) and calls a read without naming a
 window — no page, no limit, no date range, no filter argument.
 
@@ -14,8 +16,10 @@ row below carries the verdict, so a reader can check the reasoning rather than t
 
 ## What the audit found
 
-**26 sites, 10 of them unbounded.** The other 16 are a single document, a period, a capped queue,
-or a curated table that does not grow with usage.
+**25 sites, 7 of them unbounded.** The other 18 are a single document, a period, a capped queue, a
+curated table that does not grow with usage, or a read whose domain already sends a page and a limit
+(`getChallans`, `getPartyPayments`) — the audit reads the argument list, not the request, so those
+four are flagged and ruled on below.
 
 The larger finding: the conversion Batch E expected is mostly unnecessary. Where a list really
 is unbounded, the screens already virtualise (`FlatList`) or page (`DataTable`) — `payments`,
@@ -30,20 +34,20 @@ render a summary of it.
 | --- | --- | --- | --- |
 | `admin-crm/app/index.tsx` | `getContacts()`, `getProducts()`, `getCustomers()`, `getVendors()`, `getChallans('', 'all')`, `getSaleInvoices('', 'all')`, `getPurchaseInvoices('', 'all')`, `getCreditNotes()`, `getCampaigns()`, `getConsolidatedInventory()` | The landing screen pulls every master to count them | A server-side dashboard aggregate; the counts are all the screen shows |
 | `admin-crm/app/mr/doctors/[id].tsx` | `getDoctorCalls(id)` | One doctor's call history, unbounded over time | Date range on the read; the screen already shows a recent window |
-| `admin-crm/features/parties/customers/modals/CustomerLedgerModal.tsx` | `getSaleInvoices(name)`, `getChallans('', mode, customerId)` | Every invoice and challan the customer ever had | The modal has a date range control — send it to the server |
-| `admin-crm/features/parties/vendors/modals/VendorLedgerModal.tsx` | `getPurchaseInvoices(name)`, `getPayments(vendorId, 'all', 'Vendor')` | Same, on the vendor side | Same |
 | `admin-crm/screens/integrated/RouteScreen_compliance.tsx` | `getManufacturingDeviations()`, `getStabilityStudies()`, `getRecalls()`, `getVendorQualifications()`, `getQualitySpecifications()` | Compliance registers only ever grow | Page each register; the screen already has a tab per register |
 | `admin-crm/screens/integrated/RouteScreen_incoming-qc.tsx` | `getRawMaterials(undefined, true)` | The full raw-material master | The screen filters by name already — send the filter and a page |
 | `admin-crm/screens/integrated/RouteScreen_rbac.tsx` | `getUsers()` | Every user account | Page the user table |
 | `admin-crm/screens/integrated/RouteScreen_salescrm.tsx` | `getUsers()` | Same read, to label a picker | Reuse the paged user list or a search endpoint |
 | `admin-crm/screens/integrated/RouteScreen_sample-conversions.tsx` | `getSampleConversions({ status })` | Grows with every sample | Page it |
-| `admin-crm/screens/integrated/RouteScreen_stocktakes.tsx` | `getStocktakes({ status })` | Grows with every stocktake | Page it |
 
 ## Bounded — leave alone
 
 | File | Read | Why it is bounded |
 | --- | --- | --- |
 | `admin-crm/app/accounts/index.tsx` | `getGstFilingStatus(month, 'gstr3b')` | One period |
+| `admin-crm/features/parties/customers/modals/CustomerLedgerModal.tsx` | `getSaleInvoices(name, 'all', 1, 200)`, `getPartyPayments(id, 'Customer')`, `getChallans('', mode, customerId)` | The invoice read now asks for a window and says so in the statement banner; `getPartyPayments` answers `{ items, total, truncated }` and `getChallans` pins `page=1&limit=200` inside its domain, so both are capped by the request rather than by the argument list |
+| `admin-crm/features/parties/vendors/modals/VendorLedgerModal.tsx` | Same, on the vendor side | Same |
+| `admin-crm/screens/integrated/RouteScreen_stocktakes.tsx` | `getStocktakes({ status, page: 1, limit: 50 })` | The route validates the window and answers `{ items, total }`; the screen keeps its status filter inside it |
 | `admin-crm/app/ai-analytics/index.tsx` | `getSystemSettings()` | One settings document |
 | `admin-crm/screens/integrated/RouteScreen_erasureRequests.tsx` | `getErasureRequests()` | The route caps the queue at 200 and sorts newest first; a request older than the newest 200 is still reachable by id |
 | `admin-crm/app/approval-centre/index.tsx` | `getWorkspaceApprovalSummary()` | A server-computed summary |

@@ -221,13 +221,28 @@ Measured on `main` at `a508f905`, not remembered.
   a half-translated dictionary is listed by name, an unknown key is visible, an unknown language
   falls back to English, and the toggle offers exactly `en`/`hi`.
 
-### P-12 88 `ScrollView` against 8 `FlatList` — **open**
+### P-12 88 `ScrollView` against 8 `FlatList` — **done (P18)**
 
-- **Evidence.** `grep -rl "<ScrollView"` → 88 files; `grep -rl "<FlatList"` → 8.
-- **Plan.** Convert only the lists whose row count is data-driven and unbounded; record the
-  rest in `docs/LIST_WINDOW_AUDIT.md` with the reason they are bounded.
-- **Acceptance.** The audit names every remaining `ScrollView` and its bound; no new
-  unbounded list is added as a `ScrollView`.
+- **What the measurement said.** The conversion Batch E expected was mostly unnecessary: every list
+  that really grows is already virtualised (`FlatList`) or paged (`DataTable`). What was left is a
+  **read** problem — screens that ask for every row and render a summary of it.
+- **Three fixed here.** `getStocktakes` now sends `page`/`limit` and unwraps `{ items }`, keeping its
+  status filter inside the window; both ledger modals ask for 200 invoices instead of every invoice a
+  party ever had, and the statement banner that already existed for truncated payments now covers a
+  truncated invoice list too — because the balance is derived from those rows, and a hidden
+  truncation is a wrong number presented as an exact one.
+- **The audit became a two-way contract.** `admin-crm/tests/listWindowAudit.test.cjs` fails when a
+  row in `docs/LIST_WINDOW_AUDIT.md`'s unbounded table stops being flagged (a fixed site must lose
+  its row in the same commit), and when a flagged file carries no verdict at all. Before this, the
+  document could only grow.
+- **Four false positives recorded rather than "fixed".** `getChallans` pins `page=1&limit=200` inside
+  its domain and `getPartyPayments` answers `{ items, total, truncated }`; the audit reads argument
+  lists, not requests, so it cannot see either. The document now says so in the bounded table.
+- **Still unbounded, with the fix named row by row:** the RBAC and Sales CRM user reads, five
+  compliance registers, the incoming-QC raw-material master, one doctor's call history, and the
+  landing screen's nine full-collection counts (which wants `GET /dashboard/summary`). These need a
+  window on the server, which is why they are separate work from this item's rendering question;
+  `docs/REMAINING_ROADMAP_PLAN.md` carries the per-site instruction.
 
 ### P-13 Dialog and picker vocabulary — **done (P6)**
 

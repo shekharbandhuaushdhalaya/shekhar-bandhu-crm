@@ -23,6 +23,9 @@ import { messageOf } from '../../../../utils/errorMessage';
 import { WebDateInput } from '../../../../components/WebDateInput';
 import { logger } from '../../../../utils/logger';
 
+// One window per ledger read; the statement banner says so when it is not the whole story.
+const LEDGER_PAGE_SIZE = 200;
+
 /** One line of the ledger: an invoice, a posted challan or a payment, signed by direction. */
 type LedgerRow = {
   _id: string;
@@ -72,15 +75,19 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
     (async () => {
     try {
       const name = customer.company || customer.name || '';
-      const [allInvoices, paymentStatement, allChallans] = await Promise.all([
-        api.getSaleInvoices(name),
+      const [invoiceResult, paymentStatement, allChallans] = await Promise.all([
+        api.getSaleInvoices(name, 'all', 1, LEDGER_PAGE_SIZE),
         // The opening balance is derived by subtracting what was loaded from the party's
         // stored balance, so a first page of 50 payments would silently misstate it.
         api.getPartyPayments(customer._id, 'Customer'),
         api.getChallans('', activeLedgerMode, customer._id)
       ]);
+      const allInvoices = Array.isArray(invoiceResult) ? invoiceResult : invoiceResult.data;
+      // A truncated invoice list would misstate the balance derived from it, so the banner that
+      // already exists for a truncated payment list covers both.
+      const invoicesTruncated = !Array.isArray(invoiceResult) && invoiceResult.total > invoiceResult.data.length;
       const allPayments = paymentStatement.items;
-      setStatementTruncated(paymentStatement.truncated);
+      setStatementTruncated(paymentStatement.truncated || invoicesTruncated);
 
       const filteredInvoices = activeLedgerMode === 'regular'
         ? unwrapList(allInvoices).filter((i) => {

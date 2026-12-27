@@ -15,6 +15,29 @@ test('every flagged read is named in the audit document', () => {
   assert.deepEqual(missing, [], 'add each new file to docs/LIST_WINDOW_AUDIT.md with a verdict');
 });
 
+/** Files the document still calls unbounded. Each must still be flagged, or the document is stale. */
+function unboundedRows() {
+  const start = doc.indexOf('## Unbounded');
+  const end = doc.indexOf('## Bounded');
+  return [...doc.slice(start, end).matchAll(/^\| `admin-crm\/([^`]+)`/gm)].map((match) => match[1]);
+}
+
+test('a row that was fixed is removed, not left claiming to be unbounded', () => {
+  const flagged = new Set(audit().map((entry) => entry.file.replace('admin-crm/', '')));
+  assert.deepEqual(unboundedRows().filter((file) => !flagged.has(file)), []);
+});
+
+test('every flagged file carries a verdict, either unbounded or bounded', () => {
+  const verdicts = new Set([...doc.matchAll(/^\| `admin-crm\/([^`]+)`/gm)].map((match) => match[1]));
+  const unjudged = audit().map((entry) => entry.file.replace('admin-crm/', '')).filter((file) => !verdicts.has(file));
+  assert.deepEqual(unjudged, [], 'a flagged file must be ruled unbounded or bounded, not left out');
+});
+
+test('the stocktakes screen asks for a page instead of the whole register', () => {
+  const source = fs.readFileSync(path.join(root, 'screens', 'integrated', 'RouteScreen_stocktakes.tsx'), 'utf8');
+  assert.match(source, /page: 1, limit: 50/);
+});
+
 test('the payment picker asks for a page instead of the whole party master', () => {
   const source = fs.readFileSync(path.join(root, 'features', 'payments', 'PaymentModals.tsx'), 'utf8');
   assert.doesNotMatch(source, /api\.getCustomers\(\)/, 'no unfiltered customer read');

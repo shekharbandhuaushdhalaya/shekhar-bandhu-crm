@@ -280,7 +280,7 @@ declare module '../client' {
     shipStockTransfer(id: string): Promise<StockTransfer>;
     receiveStockTransfer(id: string): Promise<StockTransfer>;
     cancelStockTransfer(id: string): Promise<StockTransfer>;
-    getStocktakes(filters?: { status?: StocktakeStatus; warehouseId?: string }): Promise<Stocktake[]>;
+    getStocktakes(filters?: { status?: StocktakeStatus; warehouseId?: string; page?: number; limit?: number }): Promise<Stocktake[]>;
     createStocktake(input: StocktakeInput, idempotencyKey?: string): Promise<Stocktake>;
     completeStocktake(id: string): Promise<Stocktake>;
   }
@@ -330,13 +330,20 @@ export type StocktakeInput = {
   notes?: string;
 };
 
-export async function getStocktakes(this: ApiClient, filters: { status?: StocktakeStatus; warehouseId?: string } = {}): Promise<Stocktake[]> {
+export async function getStocktakes(
+  this: ApiClient,
+  filters: { status?: StocktakeStatus; warehouseId?: string; page?: number; limit?: number } = {},
+): Promise<Stocktake[]> {
   const params = new URLSearchParams();
   if (filters.status) params.set('status', filters.status);
   if (filters.warehouseId) params.set('warehouseId', filters.warehouseId);
+  if (filters.page !== undefined) params.set('page', String(filters.page));
+  if (filters.limit !== undefined) params.set('limit', String(filters.limit));
   const query = params.toString() ? `?${params.toString()}` : '';
   const res = await this.request(`${API_BASE}/stocktakes${query}`);
-  return res.json();
+  const body = await res.json();
+  // The route answers `{ items, total }` once a window is asked for, and a bare array otherwise.
+  return Array.isArray(body) ? body : body.items;
 }
 
 export async function createStocktake(this: ApiClient, input: StocktakeInput, idempotencyKey?: string): Promise<Stocktake> {

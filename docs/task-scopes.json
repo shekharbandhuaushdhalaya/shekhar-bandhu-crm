@@ -1,6 +1,6 @@
 {
   "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed. The D0 entry was added by D0 from the go-live brief; its list is copied from that brief.",
-  "base": "origin/ws/p16-alert-dedupe",
+  "base": "origin/ws/p19-design-roles",
   "always": [
     "docs/PROGRAMME_LOG.md",
     "docs/OPERATION_COVERAGE.md",
@@ -1102,6 +1102,26 @@
       ],
       "drafted": [
         "P-11 from the programme brief: a typed dictionary, a fallback, and a list of untranslated keys."
+      ]
+    },
+    "P18": {
+      "title": "The list audit becomes a two-way contract; three reads ask for a window",
+      "allowed": [
+        "README.md",
+        "admin-crm/features/parties/customers/modals/CustomerLedgerModal.tsx",
+        "admin-crm/features/parties/vendors/modals/VendorLedgerModal.tsx",
+        "admin-crm/screens/integrated/RouteScreen_stocktakes.tsx",
+        "admin-crm/tests/listWindowAudit.test.cjs",
+        "admin-crm/tests/partyLedgerPaging.test.cjs",
+        "admin-crm/utils/api/domains/inventory.ts",
+        "docs/LIST_WINDOW_AUDIT.md",
+        "docs/PROFESSIONALISATION.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js"
+      ],
+      "drafted": [
+        "P-12 from the programme brief: convert unbounded lists, record the bounded ones with a reason."
       ]
     }
   }

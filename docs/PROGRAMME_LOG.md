@@ -4762,3 +4762,35 @@ migrate as their screens are touched — the item's own plan.
 |---|---|
 | `tests/i18n.test.cjs` | 6 tests: both languages, no untranslated key, a half-translated dictionary listed by name, unknown key visible, unknown language falls back, the toggle offers exactly `en`/`hi` |
 | Client suite | 671 tests pass |
+
+## P18 — The list audit stops being a document that only grows
+
+**Item:** P-12. The roadmap asked for 88 `ScrollView`s to be investigated. Investigating them found
+that the rendering question was already answered: every list that grows is virtualised or paged. The
+remaining problem was seven reads that ask for every row.
+
+**Fixed.** `getStocktakes` sends `page`/`limit` and unwraps `{ items }`; the customer and vendor
+ledgers ask for 200 invoices and fold a truncated invoice list into the statement banner that already
+warned about truncated payments. That banner matters more than it looks: the ledger derives its
+opening balance by subtracting the rows it loaded from the party's stored balance, so a silently
+truncated page is a wrong number presented as an exact one.
+
+**The ratchet.** The audit document is now a two-way contract. `listWindowAudit.test.cjs` fails when
+a row in the unbounded table stops being flagged — so fixing a site forces its row out — and when a
+flagged file carries no verdict. Before P18 the table could only grow, which is how a document
+becomes a place where problems go to be described instead of fixed.
+
+**Recorded false positives.** `getChallans` pins `page=1&limit=200` in its domain and
+`getPartyPayments` answers `{ items, total, truncated }`. The audit reads argument lists, not
+requests, so it flags both; the bounded table now explains why that is the reader's tool being
+blunt, not the code being wrong.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `node admin-crm/scripts/list-window-audit.cjs` | 25 flagged screens, 7 ruled unbounded (was 26 / 10) |
+| `tests/listWindowAudit.test.cjs` | 6 tests: every flagged file ruled, a fixed row must be removed, the stocktakes screen pages, the payment picker pages, window detection |
+| `tests/partyLedgerPaging.test.cjs` | truncation banner now asserts both sources |
+| Client suite | 674 tests pass |
+| `client:typecheck`, `client:lint` | clean |
