@@ -9,6 +9,8 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
+    "fonts:web": "python3 scripts/build-web-fonts.py",
+    "build:web": "npm run fonts:web && expo export -p web",
     "start-expo": "npx expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",

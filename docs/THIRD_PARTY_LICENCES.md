@@ -22,7 +22,7 @@ The two typefaces ship under the SIL Open Font License 1.1 and are fetched, not 
 | expo-linking | ~8.0.12 | MIT |
 | expo-print | ~15.0.8 | MIT |
 | expo-router | ~6.0.24 | MIT |
-| expo-secure-store | ~15.0.8 | not installed here |
+| expo-secure-store | ~15.0.8 | MIT |
 | expo-sharing | ~14.0.8 | MIT |
 | expo-splash-screen | ~31.0.13 | MIT |
 | expo-status-bar | ~3.0.9 | MIT |

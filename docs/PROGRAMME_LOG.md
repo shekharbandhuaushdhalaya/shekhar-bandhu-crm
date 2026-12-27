@@ -4826,3 +4826,28 @@ only in weight and tracking — the guarantee survives the change instead of bei
 | `tests/typographyScale.test.cjs` | two body roles that differ only in weight |
 | Client suite | 676 tests, 103 test files |
 | `client:typecheck`, `client:lint` | clean |
+
+## P20 — The web build was broken, and nobody could have known
+
+**Item:** P-02, its first blocker. Starting the Playwright harness meant producing a web export to drive,
+and the export failed:
+
+```
+Unable to resolve module ../assets/fonts-web/Manrope_500.woff2
+       from /workspace/wt/p1/admin-crm/constants/fontAssets.web.ts
+```
+
+`assets/fonts-web/` has never existed in this repository. The only font files are `assets/fonts/*.ttf`.
+So `expo export -p web` — and therefore the web target, and therefore any browser-driven end-to-end
+test — could not build. Nothing inside the app imports `fontAssets.web.ts` on the native path, and the
+typecheck only needs the module to exist, so no existing gate could have noticed.
+
+**Fixed the way the file intended.** The comment on `fontAssets.web.ts` says the woff2 faces are
+"generated before each production web export" — and no generator existed, which is how the directory
+went missing. `admin-crm/scripts/build-web-fonts.py` now converts the eight bundled `.ttf` faces to woff2
+(fontTools), the results are committed, and `admin-crm/tests/webAssets.test.cjs` asserts that every
+`require`d asset exists. `npx expo export -p web` prints `Exported: dist` and exits 0.
+
+**Not done here.** The Playwright flow itself. The harness needs the UI's real selectors, which means
+walking login → sale invoice → dispatch → payment → P&L in a browser and naming what each step sees.
+That is the next session's work, and it now starts from a build that exists.
