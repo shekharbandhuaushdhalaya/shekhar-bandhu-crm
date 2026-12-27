@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { AppText as Text } from './AppText';
-import { Radius, Spacing, Typography, withAlpha, Semibold } from '../constants/theme';
+import { Radius, Spacing, Typography, withAlpha } from '../constants/theme';
 import { useTheme } from '../utils/themeContext';
 import { Money } from './Money';
 
@@ -58,6 +58,6 @@ const styles = StyleSheet.create({
  value: { ...Typography.body },
   pill: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.sm },
   total: { borderTopWidth: 1, paddingTop: Spacing.xs, marginTop: Spacing.xs },
-  totalLabel: { ...Typography.body, ...Semibold },
-  totalValue: { ...Typography.body, ...Semibold },
+  totalLabel: { ...Typography.bodyStrong },
+  totalValue: { ...Typography.bodyStrong },
 });

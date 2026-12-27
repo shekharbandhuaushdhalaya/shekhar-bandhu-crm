@@ -5,7 +5,7 @@ import { AppText as Text } from '../../../components/AppText';
 import React from 'react';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography, Semibold, Bold, Regular } from '../../../constants/theme';
+import { Typography, Bold, Regular } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import StockDisplay from './StockDisplay';
 import { DetailCell, DetailText, useDetailTableStyles } from '../../../components/DetailTable';
@@ -42,7 +42,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
   const prodMatch = products.find(p => p._id === item.productId);
   const minReorderVal = prodMatch ? (prodMatch.minReorder || 0) : 0;
   const isLowStock = minReorderVal > 0 ? item.totalBoxes <= minReorderVal : item.totalBoxes <= 0;
-  const stockQtyText = { ...Typography.body, ...Semibold };
+  const stockQtyText = { ...Typography.bodyStrong };
   const warehouseQtyText = { ...Typography.caption, color: colors.text.primary };
 
   if (width < 768) {

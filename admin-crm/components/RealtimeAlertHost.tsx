@@ -11,7 +11,7 @@ import { ALERT_EVENTS, alertForEvent, type AlertTone, type RealtimeAlert } from 
 import { usePermission } from '../utils/permissions';
 import { useStyles, useTheme } from '../utils/themeContext';
 import type { LightColors } from '../constants/theme';
-import { Radius, Spacing, Typography, Semibold } from '../constants/theme';
+import { Radius, Spacing, Typography } from '../constants/theme';
 
 /** Three is enough to notice and few enough to clear; the oldest falls off the end. */
 const MAX_VISIBLE = 3;
@@ -126,7 +126,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   icon: { marginTop: 2 },
   body: { flex: 1, gap: 2 },
-  title: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  title: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   detail: { ...Typography.caption, color: colors.text.secondary },
   dismiss: { marginLeft: Spacing.xs, padding: 2 },
 });

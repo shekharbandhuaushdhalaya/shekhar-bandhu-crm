@@ -12,14 +12,14 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   warningCaption: { ...Typography.caption, color: colors.warning },
   dangerCaption: { ...Typography.caption, color: colors.danger },
   successCaption: { ...Typography.caption, color: colors.success },
-  rowAmount: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  rowAmount: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
 
   actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.primary, 0.251) },
-  actionPillText: { ...Typography.caption, ...Semibold, color: colors.primary },
+  actionPillText: { ...Typography.caption, ...Typography.bodyStrong, color: colors.primary },
 
   intro: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.lg },
   fieldBlock: { marginBottom: Spacing.lg },
-  label: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
+  label: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, marginBottom: Spacing.sm },
 
   totalsCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md },
   totalsLabel: { ...Typography.caption, color: colors.text.muted },
@@ -27,7 +27,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   vendorBlock: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.md, marginTop: Spacing.md },
   vendorRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md },
-  vendorName: { ...Typography.body, ...Semibold, color: colors.text.primary, flex: 1 },
+  vendorName: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary, flex: 1 },
   vendorAmount: { ...Typography.body, ...Bold, color: colors.text.primary },
 
   actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.md },

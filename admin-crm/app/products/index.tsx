@@ -5,7 +5,7 @@ import { Money } from '../../components/Money';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, Image, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Semibold } from '../../constants/theme';
+import { Spacing, Radius, Typography } from '../../constants/theme';
 import { webFixedOverlay } from '../../utils/webOverlay';
 import { api, Product, getImageUrl } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
@@ -148,7 +148,7 @@ export default function ProductsScreen() {
           {item.parentId ? (
             <Ionicons name="git-branch-outline" size={14} color={colors.text.muted} style={styles.marginRightTight} />
           ) : null}
-          <Text style={[detail.cellText, { ...Semibold, flex: 1 }]} numberOfLines={1}>{item.name}</Text>
+          <Text style={[detail.cellText, { ...Typography.bodyStrong, flex: 1 }]} numberOfLines={1}>{item.name}</Text>
         </View>
       )
     },
@@ -179,7 +179,7 @@ export default function ProductsScreen() {
       title: 'Type',
       flex: 1.5,
       hideOnMobile: true,
-      render: (item) => <Text style={[detail.cellText, { color: colors.primary, ...Semibold }]} numberOfLines={1}>{toTitleCase(item.productType)}</Text>
+      render: (item) => <Text style={[detail.cellText, { color: colors.primary, ...Typography.bodyStrong }]} numberOfLines={1}>{toTitleCase(item.productType)}</Text>
     },
     {
       key: 'action',

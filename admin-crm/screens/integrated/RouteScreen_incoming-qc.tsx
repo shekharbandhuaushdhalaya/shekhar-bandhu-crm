@@ -15,7 +15,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { useRetainedList } from '../../utils/useRetainedList';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
-import { LightColors, Spacing, Typography, Radius, Semibold } from '../../constants/theme';
+import { LightColors, Spacing, Typography, Radius } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 import { messageOf } from '../../utils/errorMessage';
@@ -482,7 +482,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   warning: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
   fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, marginBottom: Spacing.xs },
   primaryButton: { minHeight: 38, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  buttonText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
+  buttonText: { ...Typography.body, color: colors.onPrimary, ...Typography.bodyStrong },
   testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginVertical: Spacing.sm, gap: Spacing.sm },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
       });

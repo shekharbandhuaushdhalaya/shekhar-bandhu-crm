@@ -12,7 +12,7 @@ import { Screen } from '../../components/Screen';
 import { Skeleton } from '../../components/Skeleton';
 import { Surface } from '../../components/Surface';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { LightColors, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { formatDate } from '../../utils/format';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { usePermission } from '../../utils/permissions';
@@ -241,14 +241,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   card: { gap: Spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
   cardTitles: { flex: 1, gap: 2 },
-  cardTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cardTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cardMeta: { ...Typography.caption, color: colors.text.muted },
-  cardAmount: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cardAmount: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cardFoot: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   cardNote: { ...Typography.caption, color: colors.text.secondary, flex: 1 },
   actions: { flexDirection: 'row', gap: Spacing.xs, flexWrap: 'wrap' },
   empty: { alignItems: 'center', gap: Spacing.sm },
-  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   emptyBody: { ...Typography.body, color: colors.text.secondary, textAlign: 'center' },
 });
 

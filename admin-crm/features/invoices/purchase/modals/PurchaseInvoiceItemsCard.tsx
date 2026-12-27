@@ -4,7 +4,7 @@ import { Money } from '../../../../components/Money';
 import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
-import { Spacing, Typography, withAlpha, Bold, Semibold } from '../../../../constants/theme';
+import { Spacing, Typography, withAlpha, Bold } from '../../../../constants/theme';
 import { CustomDatePicker } from '../../../../components/CustomDatePicker';
 import { View, ScrollView } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
@@ -106,7 +106,7 @@ export function PurchaseInvoiceItemsCard({ form }: { form: PurchaseInvoiceFormSt
                   {/* Qty (Unit) */}
                   <View style={styles.colUnit}>
                     <TextInput
-                      style={[styles.tableInput, { width: '100%', textAlign: 'center', ...Semibold, paddingRight: row.unit ? 42 : 8 }]}
+                      style={[styles.tableInput, { width: '100%', textAlign: 'center', ...Typography.bodyStrong, paddingRight: row.unit ? 42 : 8 }]}
                       placeholder="0"
                       placeholderTextColor={colors.text.muted}
                       accessibilityLabel={`Quantity for ${lineLabel}`}
@@ -135,7 +135,7 @@ export function PurchaseInvoiceItemsCard({ form }: { form: PurchaseInvoiceFormSt
 
                   {/* Rate */}
                   <TextInput
-                    style={[styles.tableInput, { width: 95, textAlign: 'right', ...Semibold }]}
+                    style={[styles.tableInput, { width: 95, textAlign: 'right', ...Typography.bodyStrong }]}
                     placeholder="0.00"
                     placeholderTextColor={colors.text.muted}
                     accessibilityLabel={`Rate for ${lineLabel}`}
@@ -148,7 +148,7 @@ export function PurchaseInvoiceItemsCard({ form }: { form: PurchaseInvoiceFormSt
 
                   {/* Batch No */}
                   <TextInput
-                    style={[styles.tableInput, { width: 100, ...Semibold }]}
+                    style={[styles.tableInput, { width: 100, ...Typography.bodyStrong }]}
                     placeholder="e.g. B-09"
                     placeholderTextColor={colors.text.muted}
                     accessibilityLabel={`Batch number for ${lineLabel}`}
@@ -180,7 +180,7 @@ export function PurchaseInvoiceItemsCard({ form }: { form: PurchaseInvoiceFormSt
                           setRows(prev => prev.map(r => r.id === row.id ? { ...r, showGstDropdown: !r.showGstDropdown, showProductDropdown: false } : { ...r, showGstDropdown: false }));
                         }}
                       >
-                        <Text style={[styles.tableInputBtnText, { color: colors.primary, ...Semibold }]}>{row.gstRate}%</Text>
+                        <Text style={[styles.tableInputBtnText, { color: colors.primary, ...Typography.bodyStrong }]}>{row.gstRate}%</Text>
                         <Ionicons name={row.showGstDropdown ? "chevron-up" : "chevron-down"} size={12} color={colors.primary} />
                       </TouchableOpacity>
 
@@ -209,7 +209,7 @@ export function PurchaseInvoiceItemsCard({ form }: { form: PurchaseInvoiceFormSt
                      <Money
                        value={totals.total}
                        numberOfLines={1}
-                       style={[styles.tableRowSubtotal, { ...Typography.body, ...Semibold, color: colors.text.primary }]}
+                       style={[styles.tableRowSubtotal, { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary }]}
                      />
                   </View>
 

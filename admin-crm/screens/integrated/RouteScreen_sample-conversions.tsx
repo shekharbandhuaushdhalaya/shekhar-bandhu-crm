@@ -201,14 +201,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   card: { gap: Spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
   cardTitles: { flex: 1, gap: 2 },
-  cardTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cardTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cardMeta: { ...Typography.caption, color: colors.text.muted },
   cardRight: { alignItems: 'flex-end', gap: Spacing.xs },
-  amount: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  amount: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cardFoot: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   cardNote: { ...Typography.caption, color: colors.text.secondary, flex: 1 },
   empty: { alignItems: 'center', gap: Spacing.sm },
-  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   emptyBody: { ...Typography.body, color: colors.text.secondary, textAlign: 'center' },
 });
 

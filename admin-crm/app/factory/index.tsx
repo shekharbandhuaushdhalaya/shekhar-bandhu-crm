@@ -7,7 +7,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../components/WorkspacePrimitives';
 import { api, BatchProduction } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { Screen } from '../../components/Screen';
 
@@ -126,7 +126,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     minHeight: 96,
   },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
-  batchNo: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  batchNo: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   product: { ...Typography.body, color: colors.text.secondary },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xs },
   meta: { ...Typography.caption, color: colors.text.muted },

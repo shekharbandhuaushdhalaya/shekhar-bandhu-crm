@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { FilterChip } from '../../components/FilterChip';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography, withAlpha, Semibold, NumericText } from '../../constants/theme';
+import { Typography, withAlpha, NumericText, Semibold } from '../../constants/theme';
 import { api, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';

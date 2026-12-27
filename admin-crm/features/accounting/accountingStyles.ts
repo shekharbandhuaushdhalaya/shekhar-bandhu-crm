@@ -21,7 +21,7 @@ export const createAccountingStyles = (colors: typeof LightColors) => StyleSheet
   cardHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, marginBottom: Spacing.lg },
 
   cellWrap: { flex: 1, paddingVertical: Spacing.md, justifyContent: 'center' },
-  cellStrong: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cellStrong: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cellCode: { ...Typography.caption, color: colors.text.muted },
 
   totalRow: {
@@ -33,8 +33,8 @@ export const createAccountingStyles = (colors: typeof LightColors) => StyleSheet
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
-  totalLabel: { flex: 1, ...Typography.body, ...Semibold, color: colors.text.primary },
-  totalValue: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  totalLabel: { flex: 1, ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
+  totalValue: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
 
   // The hairline belongs to DetailRow; this keeps the spacing and lets the parent's surface show.
   lineRow: {

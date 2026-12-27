@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from './WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
-import { LightColors, NumericText, Radius, STAGES, Semibold, Spacing, Stage, Typography, getStageColors, withAlpha } from '../constants/theme';
+import { LightColors, NumericText, Radius, STAGES, Spacing, Stage, Typography, getStageColors, withAlpha } from '../constants/theme';
 import { Contact } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
@@ -128,7 +128,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  countText: { ...Typography.body, ...Semibold },
+  countText: { ...Typography.bodyStrong },
   fill: { flex: 1 },
   card: {
     padding: Spacing.lg,
@@ -147,9 +147,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.bg.secondary,
   },
-  avatarText: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  avatarText: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   cardText: { flex: 1, minWidth: 0 },
-  cardName: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  cardName: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   cardCompany: { ...Typography.caption, color: colors.text.secondary },
   dealRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm },
     cardActions: { flexDirection: 'row', justifyContent: 'space-between' },

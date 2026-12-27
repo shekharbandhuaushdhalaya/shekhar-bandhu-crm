@@ -18,7 +18,7 @@ const STATUS_OPTIONS: FilterOption[] = [
 ];
 import type { Campaign } from '../../utils/api';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, withAlpha, Typography } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl, Platform, Switch, Image } from 'react-native';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { useStyles } from '../../utils/themeContext';
@@ -309,7 +309,7 @@ export default function CampaignsScreen() {
             <View style={styles.platformRow}>
               {(Object.keys(PLATFORM_LABELS) as Campaign['platform'][]).map(key => (
                 <TouchableOpacity key={key} style={[styles.platformChip, form.platform === key && { backgroundColor: colors.bg.secondary, borderColor: colors.primary }]} onPress={() => setForm(p => ({ ...p, platform: key }))}>
-                  <Text style={[styles.platformChipText, form.platform === key && { color: colors.primary, ...Semibold }]}>{PLATFORM_LABELS[key]}</Text>
+                  <Text style={[styles.platformChipText, form.platform === key && { color: colors.primary, ...Typography.bodyStrong }]}>{PLATFORM_LABELS[key]}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -368,7 +368,7 @@ export default function CampaignsScreen() {
                             onPress={() => setCampaignSelectedPlatforms(prev => ({ ...prev, [acc.id]: !prev[acc.id] }))}
                           >
                             <Ionicons name={acc.icon} size={14} color={isSelected ? acc.color : colors.text.muted} />
-                            <Text style={[styles.platformSelectorText, isSelected && { color: acc.color, ...Semibold }]}>{acc.name}</Text>
+                            <Text style={[styles.platformSelectorText, isSelected && { color: acc.color, ...Typography.bodyStrong }]}>{acc.name}</Text>
                           </TouchableOpacity>
                         );
                       })}

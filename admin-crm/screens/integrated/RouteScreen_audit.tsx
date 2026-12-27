@@ -15,7 +15,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { api } from '../../utils/api';
-import { Spacing, Radius, LightColors, Typography, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography } from '../../constants/theme';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { AppModal } from '../../components/AppModal';
@@ -284,7 +284,7 @@ export default function AuditLogsScreen() {
                 </View>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Action event</Text>
-                  <Text style={[styles.detailVal, { ...Semibold, color: colors.primary }]}>
+                  <Text style={[styles.detailVal, { ...Typography.bodyStrong, color: colors.primary }]}>
                     {selectedLog.action}
                   </Text>
                 </View>
@@ -337,7 +337,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.xxl,
     paddingBottom: Spacing.xl,
   },
-  logUser: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  logUser: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   logEmail: { ...Typography.caption, color: colors.text.secondary },
  logIp: { ...Typography.body, color: colors.text.secondary },
   actionBadgeText: { ...Typography.caption },
@@ -352,7 +352,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.xl,
   },
-  detailLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary, width: 120 },
+  detailLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, width: 120 },
   detailVal: { ...Typography.body, flex: 1, color: colors.text.primary, textAlign: 'right' },
   jsonContainer: {
     marginTop: Spacing.xl,

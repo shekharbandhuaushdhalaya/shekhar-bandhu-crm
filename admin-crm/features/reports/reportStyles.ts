@@ -75,7 +75,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.xs,
     gap: Spacing.sm,
   },
-  gstLabel: { ...Typography.body, ...Semibold, color: colors.text.muted },
+  gstLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.muted },
   gstValue: { ...Typography.display, ...Semibold },
   gstSubtext: { ...Typography.caption, color: colors.text.secondary },
   itcBanner: {
@@ -86,7 +86,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
   },
-  itcBannerTitle: { ...Typography.body, ...Semibold },
+  itcBannerTitle: { ...Typography.bodyStrong },
   itcBannerValue: { ...Typography.h1, ...Semibold, color: colors.text.primary, marginVertical: Spacing.xs },
   itcBannerDesc: { ...Typography.caption, color: colors.text.secondary },
 
@@ -116,7 +116,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
   },
-  overdueAlertTitle: { ...Typography.body, ...Semibold },
+  overdueAlertTitle: { ...Typography.bodyStrong },
   overdueAlertValue: { ...Typography.h1, ...Semibold, marginVertical: Spacing.xs },
   overdueAlertDesc: { ...Typography.caption, color: colors.text.secondary },
   overdueRow: {
@@ -125,9 +125,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: Spacing.md,
   },
-  overdueRowParty: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  overdueRowParty: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   overdueRowInvNo: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  overdueRowAmt: { ...Typography.body, ...Semibold },
+  overdueRowAmt: { ...Typography.bodyStrong },
   overdueRowDays: { ...Typography.caption, marginTop: Spacing.xs },
 
   // Manufacturing
@@ -178,9 +178,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 10,
     borderRadius: Radius.sm,
   },
-  expiryMaterialName: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  expiryMaterialName: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   expiryBatchInfo: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
-  expiryDate: { ...Typography.body, ...Semibold },
+  expiryDate: { ...Typography.bodyStrong },
   expiryDaysLeft: { ...Typography.caption, marginTop: Spacing.xs },
   rmSearchBox: {
     flexDirection: 'row',
@@ -194,7 +194,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
     minWidth: 180,
   },
-  rmMaterialName: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  rmMaterialName: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   rmSkuLabel: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   reportCellSecondary: { ...Typography.body, color: colors.text.secondary },
   rmLowRow: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.25) },
@@ -223,7 +223,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   emptyNote: { color: colors.text.muted, marginTop: Spacing.sm },
   flex25: { flex: 2.5 },
   width56Center: { width: 56, alignItems: 'center' },
-  reportCellEmphasis: { ...Typography.body, flex: 2.5, ...Semibold, color: colors.primary },
+  reportCellEmphasis: { ...Typography.body, flex: 2.5, ...Typography.bodyStrong, color: colors.primary },
   width56: { width: 56 },
   reportMetaRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.xs },
   height38BorderColorPrimary: { height: 44, borderColor: colors.primary },

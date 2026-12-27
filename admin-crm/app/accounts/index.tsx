@@ -10,7 +10,7 @@ import type { Payment } from '../../utils/api/types';
 import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, NumericText, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
+import { LightColors, NumericText, Radius, Spacing, Typography } from '../../constants/theme';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { Screen } from '../../components/Screen';
@@ -196,9 +196,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-    rowTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
+    rowTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   rowMeta: { ...NumericText, ...Typography.caption, color: colors.text.secondary },
-  rowValue: { ...Typography.body, ...Semibold, ...NumericText, color: colors.text.primary },
+  rowValue: { ...Typography.body, ...Typography.bodyStrong, ...NumericText, color: colors.text.primary },
   action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.lg, minHeight: TOUCH_TARGET },
   actionDot: { width: 8, height: 8, borderRadius: Radius.sm },
 });

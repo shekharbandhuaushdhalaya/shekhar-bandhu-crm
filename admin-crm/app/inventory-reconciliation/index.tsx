@@ -5,7 +5,7 @@ import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceButton, WorkspaceError, WorkspaceLoading } from '../../components/WorkspacePrimitives';
-import { LightColors, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Spacing, Typography } from '../../constants/theme';
 import { api } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import type { InventoryReconciliationReport, StockMovementFeedItem } from '../../utils/api/types';
@@ -215,11 +215,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusTitle: { ...Typography.h3, color: colors.text.primary },
   statusCopy: { ...Typography.body, color: colors.text.secondary, marginTop: Spacing.xs },
   runRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.md },
-  runWhen: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  runWhen: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   runCopy: { ...Typography.body, color: colors.text.muted },
   runAction: { marginTop: Spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  rowTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  rowTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   delta: { ...Typography.h3, minWidth: 54, textAlign: 'right' },
   error: { ...Typography.body, color: colors.danger, padding: Spacing.sm },

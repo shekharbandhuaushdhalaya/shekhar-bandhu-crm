@@ -10,7 +10,7 @@ import { EmptyState } from '../../../components/WorkspacePrimitives';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { DetailText, useDetailTableStyles } from '../../../components/DetailTable';
-import { Semibold } from '../../../constants/theme';
+import { Typography } from '../../../constants/theme';
 import { warehouseTypeLabel } from '../../../constants/warehouses';
 
 interface Props {
@@ -47,7 +47,7 @@ export default function WarehousesTab({
                     flex: 2,
                     render: (item: Warehouse) => (
                       <View>
-                        <Text style={[detail.cellText, { ...Semibold }]}>{item.name}</Text>
+                        <Text style={[detail.cellText, { ...Typography.bodyStrong }]}>{item.name}</Text>
                         <Text style={styles.eyebrowMuted2}>{warehouseTypeLabel(item.type)}</Text>
                         <Text style={styles.eyebrowMuted2}>{item.city}, {item.state}</Text>
                       </View>

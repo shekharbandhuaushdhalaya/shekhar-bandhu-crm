@@ -4794,3 +4794,35 @@ blunt, not the code being wrong.
 | `tests/partyLedgerPaging.test.cjs` | truncation banner now asserts both sources |
 | Client suite | 674 tests pass |
 | `client:typecheck`, `client:lint` | clean |
+
+## P19 — Emphasis becomes two roles, and 498 hand-composed spreads disappear
+
+**Item:** P-08. The roadmap's numbers (406 style bodies, 389 weight spreads) predated the dialog and
+conformance phases; measuring the tree gave **498 hand-composed emphasis styles across 141 files**.
+
+**The decision.** `Typography` gains `bodyStrong` and `captionStrong` — Inter 600, and deliberately the
+same size and line height as `body`/`caption`. Emphasis that changes size is a second body role with a
+new name, which is exactly the drift the item exists to remove.
+
+**The sweep.** 473 bare `...Semibold` spreads became `...Typography.bodyStrong`; 24 became the body
+pair; one caption pair became `captionStrong`. 95 files lost a now-unreferenced import, and
+`commonStyles.fontWeight600` was deleted because it had become a second name for `bodySemibold` — the
+conformance rule "one name per style body" caught it, which is the ratchet working as intended.
+
+**What was not swept, and why.** 92 sites keep `...Semibold`: `{ ...Typography.h3, ...Semibold }` is a
+heading at 600 rather than the role's 700, and that is a per-heading house decision, not an emphasis
+pattern. They are counted, not replaced, and `typographyEmphasis.test.cjs` fails if the count grows or
+if a `body`/`caption` emphasis ever comes back.
+
+**A test had to change, and that is the interesting part.** `typographyScale.test.cjs` asserted
+*exactly one* body role. The decision makes that false, so the test now asserts exactly two that differ
+only in weight and tracking — the guarantee survives the change instead of being deleted with it.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `tests/typographyEmphasis.test.cjs` (new) | 3 tests: no hand-composed body emphasis, residue ≤ 92, both roles exported |
+| `tests/typographyScale.test.cjs` | two body roles that differ only in weight |
+| Client suite | 676 tests, 103 test files |
+| `client:typecheck`, `client:lint` | clean |

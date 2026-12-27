@@ -1,6 +1,6 @@
 import { type StyleProp, type TextStyle } from 'react-native';
 import { AppText as Text } from '../../../components/AppText';
-import { Typography, Semibold } from '../../../constants/theme';
+import { Typography } from '../../../constants/theme';
 import { useTheme } from '../../../utils/themeContext';
 
 type StockDisplayProps = {
@@ -17,7 +17,7 @@ const StockDisplay = ({ qtyBoxes, packing = 1, showSign = false, textStyle }: St
   const sign = isNegative ? '-' : (showSign ? '+' : '');
   const color = isNegative ? colors.danger : (totalPcs === 0 ? colors.text.muted : colors.success);
   return (
-    <Text style={[textStyle, { color, ...Semibold }]}>
+    <Text style={[textStyle, { color, ...Typography.bodyStrong }]}>
       {sign}{totalPcs} <Text style={Typography.caption}>Pcs</Text>
     </Text>
   );

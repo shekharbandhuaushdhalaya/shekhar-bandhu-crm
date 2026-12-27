@@ -12,7 +12,7 @@ import { usePermission } from '../../utils/permissions';
 import { api } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import type { AutoApprovedSummary, DecisionPolicy, DecisionPolicyBand } from '../../utils/api/domains/decisions';
 import { Money } from '../../components/Money';
 
@@ -315,7 +315,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.lg, gap: Spacing.md },
   card: { padding: Spacing.lg, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, gap: Spacing.xs },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
-  cardTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cardTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cardSubtitle: { ...Typography.caption, color: colors.text.muted },
   bandLine: { ...Typography.body, color: colors.text.secondary },
   inactive: { ...Typography.caption, color: colors.text.muted, paddingHorizontal: Spacing.sm, paddingVertical: 2, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },

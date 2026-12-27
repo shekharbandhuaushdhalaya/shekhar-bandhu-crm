@@ -8,7 +8,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { LightColors, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { api } from '../../utils/api';
 import type { Product, Warehouse } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
@@ -208,7 +208,7 @@ const Body = ({ visible, onClose, onSaved }: Props) => {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   lines: { gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.lg },
-  linesHeading: { ...Typography.body, color: colors.text.secondary, ...Semibold },
+  linesHeading: { ...Typography.body, color: colors.text.secondary, ...Typography.bodyStrong },
   line: { gap: Spacing.xs, padding: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
   lineTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   lineProduct: { flex: 1 },

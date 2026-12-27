@@ -138,7 +138,11 @@ export const Typography = {
   h2: { fontFamily: 'Manrope_700', fontSize: 16, lineHeight: 22, fontWeight: '700', letterSpacing: -0.2 },
   h3: { fontFamily: 'Manrope_700', fontSize: 14, lineHeight: 20, fontWeight: '700' },
   body: { fontFamily: 'Inter_500', fontSize: 14, lineHeight: 21, fontWeight: '500' },
+  // Emphasis is a role, not a weight a screen writes by hand. Same size and line
+  // height as the role it emphasises, so bold text never drifts from its sentence.
+  bodyStrong: { fontFamily: 'Inter_600', fontSize: 14, lineHeight: 21, fontWeight: '600' },
   caption: { fontFamily: 'Inter_500', fontSize: 11, lineHeight: 15, fontWeight: '500' },
+  captionStrong: { fontFamily: 'Inter_600', fontSize: 11, lineHeight: 15, fontWeight: '600' },
 } satisfies Record<string, TextStyle>;
 
 // The only place a weight may be written. Style sheets spread one of these

@@ -26,7 +26,7 @@ import { useRetainedList } from '../../utils/useRetainedList';
 import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
-import { LightColors, Semibold } from '../../constants/theme';
+import { LightColors, Typography } from '../../constants/theme';
 import * as appEvents from '../../utils/appEvents';
 import { Screen } from '../../components/Screen';
 
@@ -202,7 +202,7 @@ export default function SaleInvoicesScreen() {
       title: 'Invoice no',
       width: 160,
       render: (item) => (
-        <Text style={[detail.cellText, { ...Semibold }]} numberOfLines={1}>{item.invoiceNo}</Text>
+        <Text style={[detail.cellText, { ...Typography.bodyStrong }]} numberOfLines={1}>{item.invoiceNo}</Text>
       )
     },
     {
@@ -228,7 +228,7 @@ export default function SaleInvoicesScreen() {
       title: 'Amount',
       width: 140,
       render: (item) => (
-        <Money value={item.amount} style={[detail.cellText, { ...Semibold }]} />
+        <Money value={item.amount} style={[detail.cellText, { ...Typography.bodyStrong }]} />
       )
     },
     {

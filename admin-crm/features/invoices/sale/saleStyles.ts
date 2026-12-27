@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, withAlpha, Bold, Semibold } from '../../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha, Bold } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formDateInput: { ...Typography.body, flex: 1, padding: Spacing.sm, color: colors.text.primary },
@@ -9,7 +9,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
 
   formGroup: { marginBottom: Spacing.lg },
-  groupLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
+  groupLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, marginBottom: Spacing.sm },
   statusBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   modeSelector: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs, marginBottom: Spacing.lg },
   modeBtn: { flex: 1, minHeight: 44, paddingVertical: Spacing.md, alignItems: 'center', borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
@@ -21,7 +21,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
         itemCardForm: { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
   itemSublabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.xs },
 
-  sectionTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
+  sectionTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary, marginBottom: Spacing.sm },
   itemsCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.xxl },
   itemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.md },
  itemNameText: { ...Typography.body, color: colors.text.primary },
@@ -41,11 +41,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mutedCaption: { ...Typography.caption, color: colors.text.secondary },
   dispatchPanel: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, marginTop: Spacing.xs, borderWidth: 1, borderColor: colors.border, width: '100%' },
   dispatchHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.sm },
-  dispatchTitle: { ...Typography.body, ...Semibold, color: colors.primary },
+  dispatchTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary },
   dispatchFacts: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, rowGap: 6 },
   factLabel: { ...Typography.body, color: colors.text.secondary },
-  factValue: { ...Semibold, color: colors.text.primary },
-  factValueSuccess: { ...Semibold, color: colors.success },
+  factValue: { ...Typography.bodyStrong, color: colors.text.primary },
+  factValueSuccess: { ...Typography.bodyStrong, color: colors.success },
  trackLinkText: { ...Typography.caption, color: colors.primary, textDecorationLine: 'underline' },
   itemMainColumn: { flex: 2 },
   itemBadgesRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: 3 },
@@ -62,7 +62,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   emptyBody: { ...Typography.body, color: colors.text.secondary, textAlign: 'center' },
   formRow: { flexDirection: 'row', gap: Spacing.md },
   overrideTermsRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.lg, marginTop: Spacing.xs },
-  overrideTermsLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary },
+  overrideTermsLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary },
   overrideTermsFields: { flexDirection: 'row', gap: Spacing.md, marginTop: -8, marginBottom: Spacing.md },
         transportRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.md },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.md, marginBottom: Spacing.sm },

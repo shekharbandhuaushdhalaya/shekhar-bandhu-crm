@@ -4,7 +4,7 @@ import { DataTable } from '../../../components/DataTable';
 import { EmptyState, WorkspaceError } from '../../../components/WorkspacePrimitives';
 import { Money } from '../../../components/Money';
 import { DetailCell, DetailRow, DetailText, useDetailTableStyles } from '../../../components/DetailTable';
-import { Semibold } from '../../../constants/theme';
+import { Typography } from '../../../constants/theme';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import type { DeadStockItem } from '../../../utils/api';
@@ -82,7 +82,7 @@ export function DeadStockTable({ items, error, loading, refreshing, hasMore, loa
             flex: 1.5,
             align: 'right',
             render: (item: DeadStockItem) => (
-              <Money value={item.stockValue} compact style={[detail.cellText, { color: colors.success, ...Semibold }]} />
+              <Money value={item.stockValue} compact style={[detail.cellText, { color: colors.success, ...Typography.bodyStrong }]} />
             )
           },
           {

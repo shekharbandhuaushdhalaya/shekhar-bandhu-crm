@@ -4,7 +4,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { AppText as Text } from '../../../components/AppText';
 import { Platform, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography, Semibold } from '../../../constants/theme';
+import { Spacing, Typography } from '../../../constants/theme';
 import { api, Quotation } from '../../../utils/api';
 import { usePermission } from '../../../utils/permissions';
 import { useTheme, useStyles } from '../../../utils/themeContext';
@@ -158,7 +158,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                   </View>
                 )}
                 <View style={styles.totalsRow}>
-                  <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Nett total</Text>
+                  <Text style={[styles.itemNameText, { ...Typography.bodyStrong }]}>Nett total</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
                     <Money value={(invoice.amount || 0)} />
                   </Text>
@@ -166,7 +166,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
               </View>
             ) : (
               <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.lg, marginTop: Spacing.xs }]}>
-                <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Grand total</Text>
+                <Text style={[styles.itemNameText, { ...Typography.bodyStrong }]}>Grand total</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
                   <Money value={(invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0))} />
                 </Text>

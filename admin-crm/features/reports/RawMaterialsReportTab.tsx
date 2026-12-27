@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
-import { Spacing, Typography, withAlpha, Semibold, Bold, Regular } from '../../constants/theme';
+import { Spacing, Typography, withAlpha, Bold, Regular } from '../../constants/theme';
 import { formatDate, formatNumber } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { createStyles } from './reportStyles';
@@ -145,7 +145,7 @@ export default function RawMaterialsReportTab({
                         <View style={styles.flexFill}>
                           <Text style={styles.expiryMaterialName}> {rmName}</Text>
                           <Text style={styles.expiryBatchInfo}>
-                            Batch: <Text style={styles.fontWeight600}>{alert.batchNo}</Text>
+                            Batch: <Text style={styles.bodySemibold}>{alert.batchNo}</Text>
                             {'  ·  '}Stock: {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' && isIntegerQty(alert.rawMaterialId.unit, alert.rawMaterialId.category) ? formatNumber(alert.qty, { maxDecimals: 0 }) : formatNumber(alert.qty, { minDecimals: 2, maxDecimals: 2 })} {rmUnit}
                           </Text>
                         </View>
@@ -225,7 +225,7 @@ export default function RawMaterialsReportTab({
                               <Text style={styles.rmMaterialName} numberOfLines={1}>{rm.name}</Text>
                               <Text style={styles.rmSkuLabel}>{rm.sku} · {batchCount} batch{batchCount !== 1 ? 'es' : ''}</Text>
                             </View>
-                            <Text style={[styles.reportCellSecondary, { flex: 1, textAlign: 'right', color: isLow ? colors.danger : colors.text.primary, ...Semibold }]}>
+                            <Text style={[styles.reportCellSecondary, { flex: 1, textAlign: 'right', color: isLow ? colors.danger : colors.text.primary, ...Typography.bodyStrong }]}>
                               {isIntegerQty(rm.unit, rm.category) ? formatNumber(stock, { maxDecimals: 0 }) : formatNumber(stock, { minDecimals: 2, maxDecimals: 2 })} {rm.unit}
                             </Text>
                             <Text style={[styles.reportCellSecondary, { flex: 1, textAlign: 'right' }]}>
@@ -234,7 +234,7 @@ export default function RawMaterialsReportTab({
                             <Money
                               value={value}
                               decimals={{ min: 0, max: 0 }}
-                              style={[styles.reportCellSecondary, { flex: 1.3, textAlign: 'right', color: colors.success, ...Semibold }]}
+                              style={[styles.reportCellSecondary, { flex: 1.3, textAlign: 'right', color: colors.success, ...Typography.bodyStrong }]}
                             />
                             <View style={styles.width56Center}>
                               {isLow ? (
@@ -257,7 +257,7 @@ export default function RawMaterialsReportTab({
                         <Money
                           value={totalStockValue}
                           decimals={{ min: 0, max: 0 }}
-                          style={[styles.reportCellSecondary, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, ...Semibold }]}
+                          style={[styles.reportCellSecondary, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, ...Typography.bodyStrong }]}
                         />
                         <View style={styles.width56} />
                       </DetailRow>
@@ -310,7 +310,7 @@ export default function RawMaterialsReportTab({
                                   ) : null}
                                 </View>
                               </View>
-                              <Text style={[styles.reportCellSecondary, { flex: 1, textAlign: 'right', ...Semibold, color: colors.text.primary }]}>
+                              <Text style={[styles.reportCellSecondary, { flex: 1, textAlign: 'right', ...Typography.bodyStrong, color: colors.text.primary }]}>
                                 {entry.rawMaterialId && typeof entry.rawMaterialId === 'object' && isIntegerQty(entry.rawMaterialId.unit, entry.rawMaterialId.category) ? formatNumber(entry.qty, { maxDecimals: 0 }) : formatNumber(entry.qty, { minDecimals: 2, maxDecimals: 2 })} {rmUnit}
                               </Text>
                               <Money
@@ -320,7 +320,7 @@ export default function RawMaterialsReportTab({
                               <Money
                                 value={batchValue}
                                 decimals={{ min: 0, max: 0 }}
-                                style={[styles.reportCellSecondary, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]}
+                                style={[styles.reportCellSecondary, { flex: 1.2, textAlign: 'right', color: colors.success, ...Typography.bodyStrong }]}
                               />
                               <View style={styles.flexFill}>
                                 {expDate ? (

@@ -8,7 +8,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { Screen } from '../../components/Screen';
 import { Skeleton } from '../../components/Skeleton';
 import { Surface } from '../../components/Surface';
-import { LightColors, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { Money } from '../../components/Money';
 import { FilterChipGroup } from '../../components/FilterChip';
@@ -156,7 +156,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.lg, gap: Spacing.md },
   stack: { gap: Spacing.sm },
   breakdown: { gap: Spacing.sm },
-  breakdownHeading: { ...Typography.caption, color: colors.text.muted, ...Semibold, textTransform: 'uppercase' },
+  breakdownHeading: { ...Typography.caption, color: colors.text.muted, ...Typography.bodyStrong, textTransform: 'uppercase' },
   breakdownRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   breakdownLabel: { ...Typography.body, color: colors.text.secondary, width: 110 },
   breakdownBarTrack: { flex: 1, height: 6, borderRadius: Radius.pill, backgroundColor: colors.bg.primary, overflow: 'hidden' },
@@ -165,12 +165,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   card: { gap: 2 },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
   cardTitles: { flex: 1, gap: 2 },
-  cardTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cardTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cardMeta: { ...Typography.caption, color: colors.text.muted },
-  cardAmount: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cardAmount: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cardNote: { ...Typography.caption, color: colors.text.muted },
   empty: { alignItems: 'center', gap: Spacing.sm },
-  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   emptyBody: { ...Typography.body, color: colors.text.secondary, textAlign: 'center' },
 });
 

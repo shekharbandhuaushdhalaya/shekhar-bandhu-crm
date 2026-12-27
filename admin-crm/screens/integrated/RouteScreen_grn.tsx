@@ -15,7 +15,7 @@ import { api, GoodsReceivedNote as Grn } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { messageOf } from '../../utils/errorMessage';
 import { useListState } from '../../utils/useListState';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
@@ -415,23 +415,23 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   listContent: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxl, gap: Spacing.md },
   card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  grnNo: { color: colors.text.primary, ...Typography.body, ...Semibold },
+  grnNo: { color: colors.text.primary, ...Typography.body, ...Typography.bodyStrong },
   vendor: { color: colors.text.secondary, ...Typography.body, marginTop: 3 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Spacing.sm },
   meta: { color: colors.text.muted, ...Typography.caption },
   errorText: { color: colors.danger, paddingHorizontal: Spacing.xxl, ...Typography.body },
   detailCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm, backgroundColor: colors.bg.card },
-  sectionTitle: { color: colors.text.primary, ...Typography.body, ...Semibold, marginBottom: Spacing.xs },
+  sectionTitle: { color: colors.text.primary, ...Typography.body, ...Typography.bodyStrong, marginBottom: Spacing.xs },
   detailLine: { color: colors.text.secondary, ...Typography.body },
   lineCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: 5 },
-  lineName: { color: colors.text.primary, ...Typography.body, ...Semibold },
+  lineName: { color: colors.text.primary, ...Typography.body, ...Typography.bodyStrong },
   actionRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.sm, flexWrap: 'wrap' },
   actionButton: { minHeight: 42, paddingHorizontal: Spacing.lg, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', flex: 1 },
   approveButton: { backgroundColor: colors.success },
   rejectButton: { backgroundColor: colors.danger },
-  actionText: { color: colors.onPrimary, ...Typography.body, ...Semibold },
-  warningText: { color: colors.warning, ...Typography.body, ...Semibold },
+  actionText: { color: colors.onPrimary, ...Typography.body, ...Typography.bodyStrong },
+  warningText: { color: colors.warning, ...Typography.body, ...Typography.bodyStrong },
   disclaimer: { color: colors.text.muted, ...Typography.caption, lineHeight: 18, marginTop: Spacing.md },
-  fieldLabel: { color: colors.text.primary, ...Typography.body, ...Semibold },
+  fieldLabel: { color: colors.text.primary, ...Typography.body, ...Typography.bodyStrong },
   textArea: { minHeight: 76, maxHeight: 140, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.md, color: colors.text.primary, ...Typography.body, textAlignVertical: 'top' },
   });

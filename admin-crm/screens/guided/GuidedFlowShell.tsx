@@ -133,5 +133,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summary: { gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.md },
   summaryLabel: { ...Typography.body, color: colors.text.secondary },
-  summaryValue: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  summaryValue: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
 });

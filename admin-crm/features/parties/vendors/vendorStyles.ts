@@ -12,11 +12,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Modals
   infoIcon: { width: 22, textAlign: 'center' },
  infoLabel: { ...Typography.caption, color: colors.text.muted },
-  infoValue: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  infoValue: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
 
 
   formGroup: { marginBottom: Spacing.lg },
-  groupLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
+  groupLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, marginBottom: Spacing.sm },
 
   trackingRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs },
   typeSelectorBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
@@ -48,7 +48,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   vendorSummary: { gap: Spacing.md, marginTop: Spacing.sm },
   marginVerticalCompact: { marginVertical: Spacing.md },
   outlineChip: { alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
-  bodyPrimaryAccent: { ...Typography.body, color: colors.primary, ...Semibold },
+  bodyPrimaryAccent: { ...Typography.body, color: colors.primary, ...Typography.bodyStrong },
   vendorContacts: { gap: Spacing.sm, marginTop: Spacing.sm },
   listHeader: { flexDirection: 'row', gap: Spacing.md, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   sourceLink: { ...Typography.caption, color: colors.primary, marginTop: 3 },

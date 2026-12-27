@@ -7,7 +7,7 @@ import { Money } from '../../../../components/Money';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography, Semibold, Bold, Regular } from '../../../../constants/theme';
+import { Spacing, Typography, Bold, Regular, Semibold } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
 import { unwrapList } from '../../../../utils/api/core';
 import { useAuth } from '../../../../utils/auth';
@@ -330,7 +330,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                 ]}
               >
                 <Ionicons name="business" size={16} color={activeLedgerMode === 'regular' ? colors.primary : colors.text.muted} />
-                <Text style={[{ ...Typography.body, ...Semibold, color: colors.text.muted }, activeLedgerMode === 'regular' && { color: colors.primary }]}>Invoice (GST) Ledger</Text>
+                <Text style={[{ ...Typography.body, ...Typography.bodyStrong, color: colors.text.muted }, activeLedgerMode === 'regular' && { color: colors.primary }]}>Invoice (GST) Ledger</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setActiveLedgerMode('cash')}
@@ -340,7 +340,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                 ]}
               >
                 <Ionicons name="cash" size={16} color={activeLedgerMode === 'cash' ? colors.warning : colors.text.muted} />
-                <Text style={[{ ...Typography.body, ...Semibold, color: colors.text.muted }, activeLedgerMode === 'cash' && { color: colors.warning }]}>Cash ledger</Text>
+                <Text style={[{ ...Typography.body, ...Typography.bodyStrong, color: colors.text.muted }, activeLedgerMode === 'cash' && { color: colors.warning }]}>Cash ledger</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -401,11 +401,11 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                 {rows.length > 0 && (
                   <View style={[styles.ledgerSummaryBand, { borderBottomWidth: 2, borderBottomColor: colors.border }]}>
                     <Text style={[styles.ledgerCell, { width: 100 }]}></Text>
-                    <Text style={[styles.ledgerCell, { width: 160, ...Semibold, color: colors.text.primary }]}>Closing balance</Text>
+                    <Text style={[styles.ledgerCell, { width: 160, ...Typography.bodyStrong, color: colors.text.primary }]}>Closing balance</Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 140 }]}></Text>
-                    <Text style={[styles.ledgerCell, { ...Typography.body, width: 150, textAlign: 'right', ...Semibold, color: bal.color }]}>
+                    <Text style={[styles.ledgerCell, { ...Typography.body, width: 150, textAlign: 'right', ...Typography.bodyStrong, color: bal.color }]}>
                       {bal.label} <Money value={closingBalance} style={Semibold} />
                     </Text>
                   </View>
@@ -449,7 +449,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                   return (
                     <DetailRow key={row._id} style={styles.ledgerRow}>
                       <Text style={[styles.ledgerCell, { ...Typography.caption, width: 100 }]}>{d}</Text>
-                      <Text style={[styles.ledgerCell, { width: 160, ...Semibold }]} numberOfLines={1}>{row.no}</Text>
+                      <Text style={[styles.ledgerCell, { width: 160, ...Typography.bodyStrong }]} numberOfLines={1}>{row.no}</Text>
                       <View style={[{ width: 80, paddingRight: Spacing.sm, justifyContent: 'center' }]}>
                         <StatusPill tone={row.mode === 'regular' ? 'primary' : 'warning'} label={row.mode === 'regular' ? 'GST' : 'Cash'} />
                       </View>
@@ -465,9 +465,9 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                         value={row.amount}
                         signed
                         tone={row.amount > 0 ? 'negative' : 'positive'}
-                        style={[styles.ledgerCell, { width: 140, textAlign: 'right', ...Semibold }]}
+                        style={[styles.ledgerCell, { width: 140, textAlign: 'right', ...Typography.bodyStrong }]}
                       />
-                      <Text style={[styles.ledgerCell, { width: 150, textAlign: 'right', ...Semibold, color: bDC.color }]}>
+                      <Text style={[styles.ledgerCell, { width: 150, textAlign: 'right', ...Typography.bodyStrong, color: bDC.color }]}>
                         {bDC.label} <Money value={row.balance} style={Semibold} />
                       </Text>
                     </DetailRow>
@@ -481,7 +481,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 140 }]}></Text>
-                  <Text style={[styles.ledgerCell, { width: 150, textAlign: 'right', ...Semibold, color: startBal.color }]}>
+                  <Text style={[styles.ledgerCell, { width: 150, textAlign: 'right', ...Typography.bodyStrong, color: startBal.color }]}>
                     {startBal.label} <Money value={initialBalance} style={Semibold} />
                   </Text>
                 </View>

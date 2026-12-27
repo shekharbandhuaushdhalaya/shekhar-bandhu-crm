@@ -2,7 +2,7 @@ import React, { useId } from 'react';
 import { View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { AppText as Text } from './AppText';
 import { useTheme } from '../utils/themeContext';
-import { Typography, Spacing, Semibold } from '../constants/theme';
+import { Typography, Spacing } from '../constants/theme';
 import { HelpTooltip } from './HelpTooltip';
 
 type A11yInjection = {
@@ -109,11 +109,11 @@ const styles = StyleSheet.create({
   },
   label: {
     ...Typography.body,
-    ...Semibold,
+    ...Typography.bodyStrong,
   },
   asterisk: {
     ...Typography.body,
-    ...Semibold,
+    ...Typography.bodyStrong,
     marginLeft: 2,
   },
   description: {
@@ -126,6 +126,6 @@ const styles = StyleSheet.create({
   error: {
     ...Typography.caption,
     marginTop: 6,
-    ...Semibold,
+    ...Typography.bodyStrong,
   },
 });

@@ -80,7 +80,7 @@ export function OrderDetailDrawer({
         {(order.courierName || order.trackingId || order.adminNotes) ? (
           <View style={styles.courierBox}>
             <Text style={styles.boxTitle}>Courier &amp; Delivery Tracking Details</Text>
-            {order.courierName ? <Text style={styles.courierInfoText}>Courier Service: <Text style={styles.fontWeight600}>{order.courierName}</Text></Text> : null}
+            {order.courierName ? <Text style={styles.courierInfoText}>Courier Service: <Text style={styles.bodySemibold}>{order.courierName}</Text></Text> : null}
             {order.trackingId ? <Text style={styles.courierInfoText}>Tracking / AWB No: <Text style={styles.fontWeight600FontFamilyMonospace}>{order.trackingId}</Text></Text> : null}
             {order.courierLink ? <Text style={[styles.courierInfoText, { color: colors.primary }]} numberOfLines={1}>Link: {order.courierLink}</Text> : null}
             {order.adminNotes ? <Text style={[styles.courierInfoText, { fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs }]}>Notes: {order.adminNotes}</Text> : null}

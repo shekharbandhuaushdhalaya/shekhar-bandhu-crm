@@ -18,7 +18,7 @@ const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.c
   headerIcon: { marginRight: Spacing.sm },
   scrollList: { maxHeight: 240 },
   rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  rowDanger: { ...Typography.body, color: colors.danger, ...Semibold },
+  rowDanger: { ...Typography.body, color: colors.danger, ...Typography.bodyStrong },
   cardHeaderTap: { minHeight: 44, justifyContent: 'center' },
   errorBlock: { gap: Spacing.sm },
   errorText: { ...Typography.body, color: colors.text.secondary },

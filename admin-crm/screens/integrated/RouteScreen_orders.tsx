@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Spacing, getStatusTone, Semibold } from '../../constants/theme';
+import { Spacing, getStatusTone, Typography } from '../../constants/theme';
 import { api, Order } from '../../utils/api';
 import { unwrapPage } from '../../utils/api/core';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -291,7 +291,7 @@ export default function OrdersScreen() {
       width: 120,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Money value={(o.totalAmount || 0)} compact style={[styles.bodyStrong, { color: colors.success, ...Semibold }]} />
+          <Money value={(o.totalAmount || 0)} compact style={[styles.bodyStrong, { color: colors.success, ...Typography.bodyStrong }]} />
         </View>
       )
     },

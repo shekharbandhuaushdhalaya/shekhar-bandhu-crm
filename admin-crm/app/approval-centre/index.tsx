@@ -13,7 +13,7 @@ import { AppTextInput } from '../../components/AppTextInput';
 import { reasonProblem } from '../../utils/approvalDecision';
 import type { ApprovalAction, ApprovalQueue, ApprovalQueueItem } from '../../utils/approvalDecision';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, withAlpha } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
@@ -207,18 +207,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   queueIcon: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
   queueCopy: { flex: 1, gap: 3 },
   countBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), minWidth: 30, height: 30, borderRadius: Radius.md, paddingHorizontal: Spacing.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
-  countText: { ...Typography.body, color: colors.primary, ...Semibold },
-  queueTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  countText: { ...Typography.body, color: colors.primary, ...Typography.bodyStrong },
+  queueTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   queueDescription: { ...Typography.caption, color: colors.text.secondary, lineHeight: 18 },
   recordCard: { gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   recordActions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   actionButton: { minHeight: 44, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
-  actionText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
+  actionText: { ...Typography.body, color: colors.onPrimary, ...Typography.bodyStrong },
   rejectButton: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
   rejectText: { color: colors.text.primary },
   blocked: { ...Typography.caption, color: colors.text.muted, lineHeight: 18 },
   empty: { alignItems: 'center', gap: Spacing.sm, padding: Spacing.xxl, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
-  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   emptyText: { ...Typography.body, color: colors.text.secondary, textAlign: 'center' },
   footer: { ...Typography.caption, color: colors.text.muted, lineHeight: 18 },
 });

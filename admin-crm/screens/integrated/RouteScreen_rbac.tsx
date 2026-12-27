@@ -13,7 +13,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { api, RolePermissionConfig } from '../../utils/api';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { useConfirm } from '../../utils/ConfirmContext';
-import { Semibold } from '../../constants/theme';
+import { Typography } from '../../constants/theme';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { UserDirectoryCard } from './rbac/UserDirectoryCard';
@@ -425,7 +425,7 @@ export default function RbacScreen() {
                       accessibilityState={{ selected: isSelected }}
                     >
                       <View style={styles.roleActions}>
-                        <Text style={[styles.roleSelectorText, { color: isSelected ? roleColor : colors.text.secondary }, isSelected && { ...Semibold }]}>
+                        <Text style={[styles.roleSelectorText, { color: isSelected ? roleColor : colors.text.secondary }, isSelected && { ...Typography.bodyStrong }]}>
                           {config.label || role.toUpperCase()}
                         </Text>
                         {config.isCustom && (

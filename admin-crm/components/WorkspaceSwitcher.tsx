@@ -8,7 +8,7 @@ import { AppText as Text } from './AppText';
 import { usePermission } from '../utils/permissions';
 import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Medium, Semibold } from '../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Medium } from '../constants/theme';
 import { routePillsFor, type RoutePill } from '../utils/workspaceRoutePills';
 import { WorkspaceTabs } from './WorkspacePrimitives';
 
@@ -134,5 +134,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   sheetItemActive: { backgroundColor: colors.bg.cardHover },
   sheetItemText: { ...Typography.body, color: colors.text.secondary, flex: 1 },
-  sheetItemTextActive: { color: colors.text.primary, ...Semibold },
+  sheetItemTextActive: { color: colors.text.primary, ...Typography.bodyStrong },
 });

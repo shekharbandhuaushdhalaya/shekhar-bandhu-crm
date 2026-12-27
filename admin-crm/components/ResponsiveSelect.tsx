@@ -4,7 +4,7 @@ import { AppText as Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { focusRing, suppressFocusRing } from '../utils/focusRing';
-import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors, withAlpha, Semibold } from '../constants/theme';
+import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors, withAlpha } from '../constants/theme';
 
 // The native select is invisible: the value is painted over it. Its box still has to match the
 // app's control height and focus ring, which only exist as React Native styles, so the CSS is
@@ -224,7 +224,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                         <Text style={[
                           styles.optionText,
                           { color: isSelected ? colors.primary : colors.text.primary },
-                          isSelected && { ...Semibold }
+                          isSelected && { ...Typography.bodyStrong }
                         ]}>
                           {opt.label}
                         </Text>
@@ -261,7 +261,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                         <Text style={[
                           styles.optionText,
                           { color: isSelected ? colors.primary : colors.text.primary },
-                          isSelected && { ...Semibold }
+                          isSelected && { ...Typography.bodyStrong }
                         ]}>
                           {item.label}
                         </Text>

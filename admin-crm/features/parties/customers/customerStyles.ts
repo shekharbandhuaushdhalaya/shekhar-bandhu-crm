@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerDateInput: { ...Typography.body, flex: 1, padding: Spacing.sm, color: colors.text.primary },
@@ -21,11 +21,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Modals
   infoIcon: { width: 22, textAlign: 'center' },
  infoLabel: { ...Typography.caption, color: colors.text.muted },
-  infoValue: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  infoValue: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
 
 
   formGroup: { marginBottom: Spacing.lg },
-  groupLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
+  groupLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, marginBottom: Spacing.sm },
 
   // Cash selector additions
   typeSelectorBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
@@ -65,7 +65,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   cdOrderCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm },
   cdOrderBody: { flex: 1 },
-  cdOrderRef: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  cdOrderRef: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   cdOrderMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   cdStatusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1 },
   cdStatusText: { ...Typography.caption },
@@ -77,14 +77,14 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cdLedgerRow: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.md },
   cdLedgerRowDivider: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm },
   cdLedgerLabel: { ...Typography.body, color: colors.text.secondary },
-  cdLedgerLabelStrong: { ...Typography.body, color: colors.text.primary, ...Semibold },
-  cdLedgerValue: { ...Typography.body, color: colors.text.primary, ...Semibold },
-  cdLedgerValueSuccess: { ...Typography.body, color: colors.success, ...Semibold },
+  cdLedgerLabelStrong: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
+  cdLedgerValue: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
+  cdLedgerValueSuccess: { ...Typography.body, color: colors.success, ...Typography.bodyStrong },
   cdLedgerValuePlain: { ...Typography.body, color: colors.text.primary },
   cdLedgerNote: { ...Typography.caption, color: colors.text.muted },
   cdLedgerEntry: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.md },
   cdLedgerEntryBody: { flex: 1 },
-  cdLedgerEntryTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cdLedgerEntryTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cdLedgerEntryDate: { ...Typography.caption, color: colors.text.muted },
 
   cdTimelineRow: { flexDirection: 'row', gap: Spacing.md, alignItems: 'flex-start' },
@@ -92,20 +92,20 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cdTimelineDot: { width: 8, height: 8, borderRadius: Radius.sm, marginTop: Spacing.sm, backgroundColor: colors.primary },
   cdTimelineBody: { flex: 1, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   cdTimelineTop: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm },
-  cdTimelineTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cdTimelineTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cdTimelineDate: { ...Typography.caption, color: colors.text.muted },
   cdTimelineDetail: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
   cdTimelineLink: { ...Typography.caption, color: colors.primary, marginTop: 3 },
 
   cdReturnRow: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.md },
   cdReturnBody: { flex: 1 },
-  cdReturnRef: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cdReturnRef: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cdReturnDate: { ...Typography.caption, color: colors.text.muted },
  cdReturnStatus: { ...Typography.caption, color: colors.text.secondary },
 
   cdPricingRow: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   cdPricingBody: { flex: 1 },
-  cdPricingItem: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cdPricingItem: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cdPricingMeta: { ...Typography.caption, color: colors.text.muted },
   cdPricingActions: { flexDirection: 'row', gap: Spacing.xs },
   cdPricingAdd: { alignSelf: 'flex-start', marginTop: Spacing.sm },

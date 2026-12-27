@@ -5,7 +5,7 @@ import React, { useState, useRef } from 'react';
 import { View, Pressable, Modal, Platform, Dimensions, type GestureResponderEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Radius, Typography, Shadows, Spacing, LightColors, withAlpha, Bold, Heavy, Regular, Semibold } from '../constants/theme';
+import { Radius, Typography, Shadows, Spacing, LightColors, withAlpha, Bold, Heavy, Regular } from '../constants/theme';
 import { StyleSheet } from 'react-native';
 
 interface CustomDatePickerProps {
@@ -278,7 +278,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   calendarHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
   monthButton: { padding: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
-  monthLabel: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  monthLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   weekdayRow: { flexDirection: 'row', marginBottom: Spacing.sm },
  weekdayLabel: { ...Typography.caption, flex: 1, textAlign: 'center', color: colors.text.muted },
   dayGrid: { flexDirection: 'row', flexWrap: 'wrap' },

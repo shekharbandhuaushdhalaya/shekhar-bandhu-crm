@@ -401,16 +401,16 @@ export default function SalesCRMScreen() {
                         )}
                       </View>
                       <Text style={[styles.bodySecondary, { flex: 1, textAlign: 'right' }]}>{ag.invoiceCount}</Text>
-                      <Money value={ag.totalSales} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', color: colors.primary, ...Semibold }]} />
-                      <Money value={ag.commission} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]} />
+                      <Money value={ag.totalSales} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', color: colors.primary, ...Typography.bodyStrong }]} />
+                      <Money value={ag.commission} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', color: colors.success, ...Typography.bodyStrong }]} />
                     </DetailRow>
                   );
                 })}
                 <DetailRow banded style={styles.commissionTotalRow}>
                   <Text style={styles.totalLabel}>TOTAL</Text>
-                  <Text style={[styles.bodySecondary, { flex: 1, textAlign: 'right', ...Semibold, color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
-                  <Money value={commission.agents.reduce((s, a) => s + a.totalSales, 0)} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.primary }]} />
-                  <Money value={commission.agents.reduce((s, a) => s + a.commission, 0)} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.success }]} />
+                  <Text style={[styles.bodySecondary, { flex: 1, textAlign: 'right', ...Typography.bodyStrong, color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
+                  <Money value={commission.agents.reduce((s, a) => s + a.totalSales, 0)} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', ...Typography.bodyStrong, color: colors.primary }]} />
+                  <Money value={commission.agents.reduce((s, a) => s + a.commission, 0)} compact style={[styles.bodySecondary, { flex: 1.2, textAlign: 'right', ...Typography.bodyStrong, color: colors.success }]} />
                 </DetailRow>
               </View>
             )}
@@ -469,7 +469,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statLabel: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   filterChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, color: colors.text.secondary },
-  cardSubTitle: { ...Typography.body, ...Semibold, color: colors.text.secondary },
+  cardSubTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary },
   commissionTotalRow: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.25), borderTopWidth: 2, borderTopColor: colors.primary },
   metaText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   descriptionText: { ...Typography.body, color: colors.text.secondary, marginTop: Spacing.xs },
@@ -495,18 +495,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   sampleItems: { marginTop: Spacing.md, gap: Spacing.xs },
   sampleItemName: { ...Typography.body, color: colors.text.primary, flex: 2 },
   secondaryText: { ...Typography.body, color: colors.text.secondary },
-  sampleItemAmount: { ...Typography.body, color: colors.success, ...Semibold },
+  sampleItemAmount: { ...Typography.body, color: colors.success, ...Typography.bodyStrong },
   sampleStatusChips: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.md, flexWrap: 'wrap' },
   periodBar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, alignItems: 'center', justifyContent: 'space-between' },
   periodControls: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' },
   periodSelect: { minWidth: 120 },
-  periodLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary },
+  periodLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary },
   commissionField: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   reportCaption: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.md },
   progressTrack: { height: 4, backgroundColor: colors.border, borderRadius: Radius.sm, marginTop: Spacing.xs, overflow: 'hidden' },
-  totalLabel: { ...Typography.body, flex: 2, ...Semibold, color: colors.primary },
+  totalLabel: { ...Typography.body, flex: 2, ...Typography.bodyStrong, color: colors.primary },
   targetActions: { flexDirection: 'row', gap: Spacing.md, alignItems: 'center' },
-  targetAmount: { ...Typography.body, ...Semibold, color: colors.primary },
+  targetAmount: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary },
   loadingMoreText: { ...Typography.body, color: colors.text.secondary, textAlign: 'center', padding: Spacing.lg },
     
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderTopWidth: 1, borderTopColor: colors.border },

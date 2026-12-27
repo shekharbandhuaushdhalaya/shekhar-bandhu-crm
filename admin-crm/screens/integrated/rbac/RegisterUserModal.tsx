@@ -3,7 +3,7 @@ import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { ModalFormDialog, type ModalFormField } from '../../../components/ModalForm';
-import { Semibold, withAlpha } from '../../../constants/theme';
+import { withAlpha, Typography } from '../../../constants/theme';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { createRbacStyles, getRoleColor } from './rbacStyles';
 
@@ -77,7 +77,7 @@ export function RegisterUserModal({ visible, onClose, busy, error, draft, availa
                 accessibilityState={{ selected: isSelected }}
               >
                 <View style={[styles.radioDot, isSelected && { backgroundColor: roleColor }]} />
-                <Text style={[styles.modalRoleText, isSelected && { color: roleColor, ...Semibold }]}>{role.toUpperCase()}</Text>
+                <Text style={[styles.modalRoleText, isSelected && { color: roleColor, ...Typography.bodyStrong }]}>{role.toUpperCase()}</Text>
               </TouchableOpacity>
             );
           })}

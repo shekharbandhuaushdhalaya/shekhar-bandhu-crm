@@ -4,7 +4,7 @@ import RawMaterialsReportTab from '../../features/reports/RawMaterialsReportTab'
 import { AppText as Text } from '../../components/AppText';
 import { EmptyState, StatusPill } from '../../components/WorkspacePrimitives';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography, Semibold } from '../../constants/theme';
+import { Spacing, Typography } from '../../constants/theme';
 import { View, ScrollView, StyleSheet, RefreshControl, Pressable } from 'react-native';
 import { webFixedOverlay } from '../../utils/webOverlay';
 import { formatDate, formatMoney } from '../../utils/format';
@@ -443,7 +443,7 @@ export default function ReportsScreen() {
                               Yielded {item.actualYieldQty} / {item.plannedQty} planned units
                             </Text>
                           </View>
-                          <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.body, ...Semibold, color: barColor }} />
+                          <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.body, ...Typography.bodyStrong, color: barColor }} />
                         </View>
                         <View style={styles.progressTrack}>
                           <View style={[styles.barFill, { width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor }]} />

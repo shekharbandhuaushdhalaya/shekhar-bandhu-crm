@@ -15,7 +15,7 @@ import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DetailItem } from '../../components/DetailItem';
 import { createStyles } from '../../features/contacts/contactStyles';
-import { Spacing, STAGES, Stage, getStageColors, Semibold } from '../../constants/theme';
+import { Spacing, STAGES, Stage, getStageColors, Typography } from '../../constants/theme';
 import { api, Contact } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -397,7 +397,7 @@ export default function ContactsScreen() {
                 title: 'Deal value',
                 flex: 1,
                 render: (item) => (
-                  <Money value={item.dealValue} compact style={[detail.cellText, { ...Semibold }]} />
+                  <Money value={item.dealValue} compact style={[detail.cellText, { ...Typography.bodyStrong }]} />
                 )
               },
               {

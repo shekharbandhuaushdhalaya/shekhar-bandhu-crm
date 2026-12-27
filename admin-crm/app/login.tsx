@@ -432,7 +432,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     maxWidth: 440,
   },
   artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onBrand },
-  artSubtitle: { ...Typography.body, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onBrand, opacity: 0.8, marginTop: Spacing.xs },
+  artSubtitle: { ...Typography.bodyStrong, fontFamily: 'NotoSansDevanagari_700', color: colors.onBrand, opacity: 0.8, marginTop: Spacing.xs },
   artDivider: {
     width: 50,
     height: 3,
@@ -490,7 +490,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     maxWidth: 400,
     alignSelf: 'center',
   },
-  eyebrow: { ...Typography.caption, ...Semibold, color: colors.primary, letterSpacing: 1.4, marginBottom: Spacing.md },
+  eyebrow: { ...Typography.caption, ...Typography.bodyStrong, color: colors.primary, letterSpacing: 1.4, marginBottom: Spacing.md },
   heading: { ...Typography.metric, color: colors.text.primary, marginBottom: Spacing.sm },
   lead: { ...Typography.body, color: colors.text.secondary, marginBottom: Spacing.xxl },
   formGroup: {
@@ -528,7 +528,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   backRow: { marginTop: Spacing.lg },
   backLink: { ...Typography.body, color: colors.text.secondary },
   forgotRow: { alignItems: 'flex-end', marginTop: Spacing.sm },
-  forgotLink: { ...Typography.body, ...Semibold, color: colors.primary },
+  forgotLink: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary },
   errorAlert: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -539,7 +539,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.lg,
     marginBottom: Spacing.xl,
   },
-  errorText: { ...Typography.body, color: colors.danger, ...Semibold, flex: 1 },
+  errorText: { ...Typography.body, color: colors.danger, ...Typography.bodyStrong, flex: 1 },
   recoveryNoticeText: { ...Typography.body, color: colors.success, marginBottom: Spacing.md },
   loginFootnote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xl },
 });

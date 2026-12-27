@@ -9,7 +9,7 @@ import { messageOf } from '../../utils/errorMessage';
 import { useToast } from '../../utils/ToastContext';
 import { usePermission } from '../../utils/permissions';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
-import { LightColors, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { useStyles } from '../../utils/themeContext';
 import { CONSENT_CHANNELS, MARKETING_CONSENT_WORDING, consentStanding, withdrawalCopy } from '../../constants/consents';
 
@@ -126,12 +126,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.lg,
     gap: Spacing.sm,
   },
-  title: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  title: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   wording: { ...Typography.caption, color: colors.text.secondary, fontStyle: 'italic' },
   version: { ...Typography.caption, color: colors.text.muted },
   error: { ...Typography.caption, color: colors.danger },
   row: { gap: Spacing.xs, paddingTop: Spacing.xs, borderTopWidth: 1, borderTopColor: colors.border },
   rowHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
-  channel: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  channel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   actions: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
 });

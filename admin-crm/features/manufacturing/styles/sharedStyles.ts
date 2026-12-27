@@ -4,7 +4,7 @@ import { Spacing, Radius, Typography, withAlpha, Semibold, LightColors } from '.
 // Shared shells: page, card, section, empty and error states.
 export const createSharedStyles = (colors: typeof LightColors) => StyleSheet.create({
      loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
-     loadingText: { ...Typography.body, marginTop: Spacing.md, color: colors.text.secondary, ...Semibold },
+     loadingText: { ...Typography.body, marginTop: Spacing.md, color: colors.text.secondary, ...Typography.bodyStrong },
      scrollContent: { padding: Spacing.lg },
      tabContent: { gap: Spacing.lg },
      sectionHeaderRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
@@ -12,15 +12,15 @@ export const createSharedStyles = (colors: typeof LightColors) => StyleSheet.cre
      outlineBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, gap: Spacing.xs },
      primaryBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, gap: Spacing.sm },
      card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg },
-     cardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
-     cardSubTitle: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.xs },
+     cardTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary, marginBottom: Spacing.md },
+     cardSubTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, marginBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.xs },
 
    rmExpiryCard: { borderColor: colors.danger, backgroundColor: colors.bg.card, marginBottom: Spacing.lg },
    rmExpiryHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.sm },
-   rmExpiryHeaderText: { ...Typography.body, color: colors.danger, ...Semibold },
+   rmExpiryHeaderText: { ...Typography.body, color: colors.danger, ...Typography.bodyStrong },
    rmExpiryMeta: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
-   rmExpiryMetaStrong: { ...Semibold },
-   rmExpiryMetaDanger: { color: colors.danger, ...Semibold },
+   rmExpiryMetaStrong: { ...Typography.bodyStrong },
+   rmExpiryMetaDanger: { color: colors.danger, ...Typography.bodyStrong },
 
    rmStatsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginBottom: Spacing.md },
 

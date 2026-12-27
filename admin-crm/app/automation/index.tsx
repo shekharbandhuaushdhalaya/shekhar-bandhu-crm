@@ -12,7 +12,7 @@ import { api } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
 import { formatDateTime } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import type { AutomationRule } from '../../utils/api/domains/automation';
 
 function describeRun(rule: AutomationRule): string {
@@ -177,7 +177,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.lg, gap: Spacing.md },
   card: { padding: Spacing.lg, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, gap: Spacing.xs },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
-  cardTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cardTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cardBody: { ...Typography.body, color: colors.text.secondary },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
   empty: { alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.xl },
@@ -187,7 +187,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   error: { ...Typography.body, color: colors.danger },
   muted: { ...Typography.body, color: colors.text.muted },
   prerequisites: { gap: Spacing.xs, marginTop: Spacing.xs },
-  prerequisiteHeading: { ...Typography.body, color: colors.text.secondary, ...Semibold },
+  prerequisiteHeading: { ...Typography.body, color: colors.text.secondary, ...Typography.bodyStrong },
   prerequisite: { gap: 2 },
   prerequisiteNeed: { ...Typography.body, color: colors.text.primary },
   prerequisiteBecause: { ...Typography.body, color: colors.text.muted },

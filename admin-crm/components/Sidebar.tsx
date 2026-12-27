@@ -6,7 +6,7 @@ import { View, StyleSheet, ScrollView } from 'react-native';
 import { memo, useState } from 'react';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
-import { LightColors, Spacing, Radius, Typography, ControlHeight, Semibold } from '../constants/theme';
+import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../constants/theme';
 import { APP_NAV_GROUPS, APP_ROUTES } from '../constants/routes';
 import { isRouteAllowedForProfile } from '../utils/workspaceProfile';
 import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
@@ -130,7 +130,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       paddingTop: Spacing.xl,
       paddingBottom: Spacing.lg,
     },
-    brandName: { ...Typography.caption, ...Semibold, color: colors.text.primary, letterSpacing: 1.8 },
+    brandName: { ...Typography.caption, ...Typography.bodyStrong, color: colors.text.primary, letterSpacing: 1.8 },
     brandSub: { ...Typography.caption, color: colors.text.muted, letterSpacing: 1.4, marginTop: Spacing.xs },
 
     row: {
@@ -146,7 +146,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     },
     rowHovered: { backgroundColor: colors.bg.cardHover },
     rowText: { ...Typography.body, color: colors.text.secondary, flexShrink: 1 },
-    rowTextActive: { color: colors.primary, ...Semibold },
+    rowTextActive: { color: colors.primary, ...Typography.bodyStrong },
     // Flush to the sidebar edge: a border on the row would draw a second hairline
     // beside the row's own outline, and the accent-bar rule reserves coloured left
     // bars for status cards.

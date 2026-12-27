@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from './AppText';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { InputShell, type InputIcon } from './InputShell';
-import { Radius, Spacing, Typography, Shadows, Semibold } from '../constants/theme';
+import { Radius, Spacing, Typography, Shadows } from '../constants/theme';
 import { useStyles, useTheme } from '../utils/themeContext';
 
 export type SearchableSelectOption = {
@@ -203,7 +203,7 @@ const createStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleShe
     borderBottomColor: colors.border,
   },
   itemTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
-  itemText: { ...Typography.body, ...Semibold, color: colors.text.primary, flexShrink: 1 },
+  itemText: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary, flexShrink: 1 },
   badge: { paddingHorizontal: Spacing.sm, paddingVertical: 2, borderRadius: Radius.sm, borderWidth: 1 },
   badgeWarning: { backgroundColor: colors.bg.secondary, borderColor: colors.warning },
   badgeSuccess: { backgroundColor: colors.bg.secondary, borderColor: colors.success },
@@ -214,5 +214,5 @@ const createStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleShe
   emptyBox: { padding: Spacing.md },
   emptyText: { ...Typography.body, color: colors.text.muted, textAlign: 'center' },
   footer: { borderBottomWidth: 0, backgroundColor: colors.bg.secondary, borderTopWidth: 1, borderTopColor: colors.border },
-  footerText: { ...Typography.body, ...Semibold, color: colors.primary, textAlign: 'center' },
+  footerText: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary, textAlign: 'center' },
 });

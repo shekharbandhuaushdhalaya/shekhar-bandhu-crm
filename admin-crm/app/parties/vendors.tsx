@@ -4,7 +4,7 @@ import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography, withAlpha, Semibold, NumericText } from '../../constants/theme';
+import { Typography, withAlpha, NumericText, Semibold } from '../../constants/theme';
 import { api, Vendor } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';

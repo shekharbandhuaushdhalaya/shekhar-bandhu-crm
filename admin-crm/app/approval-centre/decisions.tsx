@@ -9,7 +9,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { Screen } from '../../components/Screen';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { EmptyState, Panel, StatusPill, WorkspaceError, WorkspaceLoading } from '../../components/WorkspacePrimitives';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { api } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
 import { mergePage } from '../../utils/listEnvelope';
@@ -245,12 +245,12 @@ export default function DecisionInboxScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.lg, gap: Spacing.lg },
   tabs: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
-  notice: { ...Typography.body, color: colors.success, ...Semibold },
+  notice: { ...Typography.body, color: colors.success, ...Typography.bodyStrong },
   error: { ...Typography.body, color: colors.danger },
   card: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.xs, marginBottom: Spacing.sm },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
   flexFill: { flex: 1 },
-  cardTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cardTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cardMeta: { ...Typography.body, color: colors.text.secondary },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm, flexWrap: 'wrap' },
   moreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, paddingTop: Spacing.sm },

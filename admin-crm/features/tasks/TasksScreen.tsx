@@ -21,7 +21,7 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { usePermission } from '../../utils/permissions';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { useStyles, useTheme } from '../../utils/themeContext';
-import { LightColors, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 
 const FILTERS: { id: TaskFilter; label: string; icon: 'time-outline' | 'play-circle-outline' | 'alert-circle-outline' | 'checkmark-circle-outline' }[] = [
   { id: 'pending', label: 'Pending', icon: 'time-outline' },
@@ -317,7 +317,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tableWrap: { flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.lg },
   errorWrap: { paddingHorizontal: Spacing.xxl },
   stacked: { gap: 2 },
-  strong: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  strong: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   text: { ...Typography.body, color: colors.text.secondary },
   muted: { ...Typography.caption, color: colors.text.muted },
   overdue: { ...Typography.caption, color: colors.danger },

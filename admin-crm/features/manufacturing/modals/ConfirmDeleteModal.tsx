@@ -5,7 +5,7 @@ import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { AppModal } from '../../../components/AppModal';
-import { LightColors, Radius, Spacing, withAlpha, Semibold } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, withAlpha } from '../../../constants/theme';
 import { messageOf } from '../../../utils/errorMessage';
 import type { RawMaterial } from '../../../utils/api';
 
@@ -162,21 +162,21 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
 
   bodyPadding: { padding: Spacing.lg },
-  titleStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  titleStrong: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   italicHint: { ...Typography.caption, fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs },
   inlineRowSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginTop: Spacing.sm },
     primaryText: { color: colors.text.primary },
-  dangerStrongFill: { ...Typography.body, ...Semibold, color: colors.danger, flex: 1 },
+  dangerStrongFill: { ...Typography.body, ...Typography.bodyStrong, color: colors.danger, flex: 1 },
   warnRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
   topSpacing: { marginTop: Spacing.xs },
-  dangerStrong: { ...Typography.body, ...Semibold, color: colors.danger },
+  dangerStrong: { ...Typography.body, ...Typography.bodyStrong, color: colors.danger },
   bodySpaced: { ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xs },
-  dangerStrongInline: { ...Semibold, color: colors.danger },
+  dangerStrongInline: { ...Typography.bodyStrong, color: colors.danger },
   italicFootnote: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, fontStyle: 'italic' },
-  warningStrong: { ...Typography.body, ...Semibold, color: colors.warning },
-  strongInline: { ...Semibold },
+  warningStrong: { ...Typography.body, ...Typography.bodyStrong, color: colors.warning },
+  strongInline: { ...Typography.bodyStrong },
 
-  qty: { ...Semibold },
+  qty: { ...Typography.bodyStrong },
   qtyBlocked: { color: colors.danger },
   qtyOk: { color: colors.success },
 });

@@ -10,7 +10,7 @@ import { Skeleton } from '../../components/Skeleton';
 import { StatusPill } from '../../components/WorkspacePrimitives';
 import { Surface } from '../../components/Surface';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { LightColors, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { formatDate } from '../../utils/format';
 import { licenceTypeLabel, standingLabel, standingSentence, summarise } from '../../constants/licences';
 import { useStyles, useTheme } from '../../utils/themeContext';
@@ -149,12 +149,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   card: { gap: Spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Spacing.md },
   cardTitles: { flex: 1, gap: 2 },
-  cardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  cardTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   cardMeta: { ...Typography.caption, color: colors.text.muted },
   cardBottom: { gap: 2 },
   cardNote: { ...Typography.caption, color: colors.text.secondary },
   empty: { alignItems: 'flex-start', gap: Spacing.sm },
-  emptyTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  emptyTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   emptyBody: { ...Typography.caption, color: colors.text.muted, maxWidth: 560 },
   footnote: { ...Typography.caption, color: colors.text.muted, maxWidth: 720 },
 });

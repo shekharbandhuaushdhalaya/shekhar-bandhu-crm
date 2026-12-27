@@ -9,7 +9,7 @@ import { Skeleton } from '../../components/Skeleton';
 import { StatusPill } from '../../components/WorkspacePrimitives';
 import { Surface } from '../../components/Surface';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { Radius, Semibold, Spacing, Typography, LightColors } from '../../constants/theme';
+import { Radius, Spacing, Typography, LightColors } from '../../constants/theme';
 import { formatDate } from '../../utils/format';
 import { messageOf } from '../../utils/errorMessage';
 import { usePermission } from '../../utils/permissions';
@@ -185,14 +185,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   card: { gap: Spacing.xs },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   cardTitles: { flex: 1, gap: 2 },
-  cardTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  cardTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cardMeta: { ...Typography.caption, color: colors.text.muted },
   cardBottom: { gap: 2 },
   cardNote: { ...Typography.body, color: colors.text.secondary },
-  variance: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  variance: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
   empty: { alignItems: 'center', gap: Spacing.sm },
-  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   emptyBody: { ...Typography.body, color: colors.text.secondary, textAlign: 'center' },
 });
 

@@ -21,7 +21,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   offlineBannerText: {
     ...Typography.body,
     color: colors.text.primary,
-    ...Semibold,
+    ...Typography.bodyStrong,
     flex: 1,
   },
   offlineBannerDismiss: {
@@ -101,11 +101,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.04)',
   },
-  headerAvatarText: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  headerAvatarText: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   headerUserInfo: {
     justifyContent: 'center',
   },
-  headerUserName: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
+  headerUserName: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary, marginBottom: Spacing.xs },
   roleText: { ...Typography.caption },
   // A labelled trigger rather than a bare glyph: the palette is the fastest way through
   // 52 pages, so it has to look like the front door it is.
@@ -237,7 +237,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   colCenter: { flexDirection: 'column', justifyContent: 'center' },
   // The block beside the logo wears the logo's own colour, so the emblem and the
   // name read as one mark rather than a picture with a caption.
-  bodyStrong: { ...Typography.caption, ...Semibold, color: colors.primary, letterSpacing: 1.8 },
+  bodyStrong: { ...Typography.caption, ...Typography.bodyStrong, color: colors.primary, letterSpacing: 1.8 },
   brandWordmark: { ...Typography.caption, color: colors.primary, letterSpacing: 1.4, marginTop: 2 },
   fillMinHeight0: { flex: 1, minHeight: 0 }
 });

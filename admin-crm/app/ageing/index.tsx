@@ -254,7 +254,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
     marginBottom: Spacing.lg,
   },
-  filterChipText: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  filterChipText: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   filterChipClear: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, minHeight: 44, paddingHorizontal: Spacing.sm },
  filterChipClearText: { ...Typography.caption, color: colors.text.secondary },
   container: {
@@ -306,10 +306,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border
   },
-  customerName: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  customerOutstanding: { ...NumericText, ...Typography.body, ...Semibold, color: colors.primary },
-  invoiceNo: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  invoiceOut: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  customerName: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
+  customerOutstanding: { ...NumericText, ...Typography.body, ...Typography.bodyStrong, color: colors.primary },
+  invoiceNo: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
+  invoiceOut: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   calculatingNote: { marginTop: Spacing.sm, color: colors.text.muted },
   periodHeader: { gap: Spacing.xs, marginBottom: Spacing.lg },
  periodLabel: { ...Typography.caption, color: colors.text.secondary },

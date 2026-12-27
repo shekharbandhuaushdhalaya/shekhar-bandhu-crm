@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from './AppText';
 import { Skeleton } from './Skeleton';
 import { PressableOpacity } from './PressableOpacity';
-import { LightColors, Semibold, Spacing, Typography } from '../constants/theme';
+import { LightColors, Spacing, Typography } from '../constants/theme';
 import { useStyles, useTheme } from '../utils/themeContext';
 
 export type ListRowProps = {
@@ -82,7 +82,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   leading: { alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, gap: 2 },
-  title: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  title: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   meta: { ...Typography.caption, color: colors.text.secondary },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   expanded: { paddingTop: Spacing.xs, paddingLeft: Spacing.lg },

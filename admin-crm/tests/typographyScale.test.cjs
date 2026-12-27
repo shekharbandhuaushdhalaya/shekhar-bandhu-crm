@@ -32,8 +32,13 @@ test('the scale has no role a screen could confuse with another', () => {
   }
 });
 
-test('there is one body role', () => {
-  assert.deepEqual(Object.keys(roles).filter(name => name.toLowerCase().startsWith('body')), ['body']);
+test('there is one body role, and one emphasised body that differs only in weight', () => {
+  const bodyRoles = Object.keys(roles).filter(name => name.toLowerCase().startsWith('body'));
+  assert.deepEqual(bodyRoles.sort(), ['body', 'bodyStrong'], 'emphasis is a role, not a second size');
+  const { body, bodyStrong } = roles;
+  assert.equal(bodyStrong.fontSize, body.fontSize);
+  assert.equal(bodyStrong.tracking, body.tracking);
+  assert.notEqual(String(bodyStrong.weight), String(body.weight), 'bodyStrong must actually be stronger');
 });
 
 test('no role is another role in disguise', () => {

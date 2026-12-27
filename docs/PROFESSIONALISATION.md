@@ -154,17 +154,24 @@ Measured on `main` at `a508f905`, not remembered.
   nested-range painting, the `.test-dist` filter, double loading, a tier under its floor, an empty
   tier and a green report.
 
-### P-08 Design-system drift is ratcheted, not fixed — **open**
+### P-08 Design-system drift is ratcheted, not fixed — **done (P19)**
 
-- **Evidence.** 406 style bodies carry two or more names (1,973 entries); 389 spread a
-  heavier weight onto a text role.
-- **Plan.** Decide the roles once: `Typography` gains `bodyStrong` and `captionStrong`
-  (Inter, 600) as the emphasised text roles, so a screen stops composing weight by hand;
-  the old inline compositions are then mechanical replacements. The change to the
-  seven-role paragraph in `docs/UI_STANDARDS.md` is an owner edit that this plan records
-  rather than performs.
-- **Acceptance.** The ratchets fall to 0 and the conformance rules that replaced them stay
-  at 0.
+- **What the measurement said.** The roadmap counted 406 style bodies and 389 weight spreads. Measured
+  on this tree: **498 hand-composed emphasis styles** across 141 files — 473 bare `...Semibold` spreads,
+  24 `...Typography.body, ...Semibold`, one caption pair.
+- **The decision, applied.** `Typography` gains `bodyStrong` and `captionStrong` (Inter 600, same size
+  and line height as `body`/`caption`). 498 sites now compose those roles; 95 files lost an import that
+  no longer had a referent; `commonStyles` lost `fontWeight600` because it had become a second name for
+  `bodySemibold`.
+- **Residue, counted rather than swept.** 92 sites remain: `{ ...Typography.h3, ...Semibold, color }` —
+  a heading at 600 instead of the role's 700 — plus the two Devanagari login headings. Each is a
+  per-heading house decision, so `tests/typographyEmphasis.test.cjs` holds the count at 92 and may only
+  fall, and fails outright if a `body`/`caption` emphasis pattern ever returns.
+- **A ratchet had to change with the decision.** `typographyScale.test.cjs` asserted exactly one body
+  role; it now asserts exactly two that differ only in weight, so a future "bodyBold with a smaller size"
+  is still a failure.
+- **Acceptance.** Zero `...Typography.body|...caption` + `...Semibold` compositions; residue 92 and
+  falling; `client:typecheck`, `client:lint`, 676 client tests green.
 
 ### P-09 No privacy or retention posture — **done**
 

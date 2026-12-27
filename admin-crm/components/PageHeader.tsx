@@ -68,7 +68,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   eyebrow: {
     ...Typography.caption,
     color: colors.text.muted,
-    ...Semibold,
+    ...Typography.bodyStrong,
     marginBottom: Spacing.xs,
   },
   breadcrumbsRow: {
@@ -84,7 +84,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   breadcrumbActive: {
     color: colors.primary,
-    ...Semibold,
+    ...Typography.bodyStrong,
   },
   title: {
     ...Typography.h1,

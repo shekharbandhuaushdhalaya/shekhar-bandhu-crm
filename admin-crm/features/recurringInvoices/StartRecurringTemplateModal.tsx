@@ -9,7 +9,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { LightColors, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { api } from '../../utils/api';
 import { unwrapList } from '../../utils/api/core';
 import type { Customer, Product } from '../../utils/api';
@@ -265,7 +265,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   lines: { gap: Spacing.sm },
   line: { gap: Spacing.xs, padding: Spacing.sm, borderRadius: Radius.md, backgroundColor: colors.bg.primary },
   lineHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  lineIndex: { ...Typography.caption, color: colors.text.muted, ...Semibold, flex: 1, textTransform: 'uppercase' },
+  lineIndex: { ...Typography.caption, color: colors.text.muted, ...Typography.bodyStrong, flex: 1, textTransform: 'uppercase' },
   lineFields: { flexDirection: 'row', gap: Spacing.xs },
   total: { ...Typography.body, color: colors.text.secondary, textAlign: 'right' },
 });

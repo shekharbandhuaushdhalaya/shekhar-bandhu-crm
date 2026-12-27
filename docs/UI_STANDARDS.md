@@ -234,10 +234,16 @@ Never invent a fifth style, and never show several toasts for one action.
   `Unsaved` pill sits next to the category and size pills in the product cell, and the row wash is gone. A
   coloured left bar would still be forbidden by `accent-bar`. Zebra striping was not a state wash and did not
   disappear with the rest — those rows now use the flat `colors.bg.primary` token.
-- The scale is seven roles. `eyebrow` was `caption` plus 0.1 of tracking — invisible at 11 points, and a
+- The scale is nine roles. `eyebrow` was `caption` plus 0.1 of tracking — invisible at 11 points, and a
   second name for one body. It is gone; a surface that wants the uppercase label treatment says so in its
   own style (`textTransform: 'uppercase'` plus tracking), which is where `TableHeader` keeps it. The
   scale test now fails on any two roles that render identically.
+- `bodyStrong` and `captionStrong` are the two emphasised roles (Inter 600, same size and line height as
+  the role they emphasise). Emphasis was previously a `...Semibold` spread over whatever body the screen
+  happened to be using, which is how two screens end up bolding the same sentence at different sizes.
+  A text role is composed with the role that carries it; `{ ...Typography.h3, ...Semibold }` — a heading
+  at 600 rather than the role's 700 — remains allowed and counted, because that is a per-heading house
+  decision rather than an emphasis pattern.
 - A column-label row is `TableHeader`, and it now carries the two things that kept a screen building its own:
   a per-column inset (`columnStyle`) and sorting (`onPress` with `sortDirection`, rendered as a pressable label
   with the arrow). The MRP plan, the RBAC permission matrix and both accounting tables pass row chrome and

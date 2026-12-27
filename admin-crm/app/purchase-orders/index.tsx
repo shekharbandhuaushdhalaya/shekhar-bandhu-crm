@@ -15,7 +15,7 @@ import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { api, PurchaseOrder } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { useListState } from '../../utils/useListState';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { rowKey } from '../../utils/listKey';
@@ -146,18 +146,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   card: { padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: Spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   cardTitle: { flex: 1 },
-  poNo: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  poNo: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   vendor: { ...Typography.caption, color: colors.text.secondary },
   metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   meta: { ...Typography.caption, color: colors.text.muted },
-  amount: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  amount: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.xs },
   detailBody: { paddingTop: Spacing.lg, gap: Spacing.lg },
   detailMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xxl },
   metaLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   metaValue: { ...Typography.body, color: colors.text.primary },
-  sectionTitle: { ...Typography.body, color: colors.text.primary, ...Semibold, marginTop: Spacing.sm },
+  sectionTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong, marginTop: Spacing.sm },
   lineItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  lineName: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  lineName: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   marginVerticalLg: { marginVertical: Spacing.xxl },
 });

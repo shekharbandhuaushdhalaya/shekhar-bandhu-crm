@@ -14,7 +14,7 @@ import { api, createMutationKey } from '../../../utils/api';
 import { isRetryableWrite, offlineQueue } from '../../../utils/offlineQueue';
 import { useToast } from '../../../utils/ToastContext';
 import { useStyles } from '../../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
 import { messageOf } from '../../../utils/errorMessage';
 import { Screen } from '../../../components/Screen';
 
@@ -216,6 +216,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginTop: Spacing.sm,
   },
   submitDisabled: { opacity: 0.6 },
-  submitLabel: { ...Typography.body, ...Semibold, color: colors.onPrimary },
+  submitLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.onPrimary },
   offlineNote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.lg, textAlign: 'center' },
 });

@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../components/AppText';
 import { WorkspaceButton } from '../components/WorkspaceButton';
-import { LightColors, Spacing, Typography, Semibold } from '../constants/theme';
+import { LightColors, Spacing, Typography } from '../constants/theme';
 import { api } from './api';
 import * as appEvents from './appEvents';
 import { useAuth } from './auth';
@@ -72,5 +72,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderTopColor: colors.warning,
     backgroundColor: colors.bg.card,
   },
-  bannerText: { ...Typography.body, ...Semibold, color: colors.text.primary, flexShrink: 1 },
+  bannerText: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary, flexShrink: 1 },
 });

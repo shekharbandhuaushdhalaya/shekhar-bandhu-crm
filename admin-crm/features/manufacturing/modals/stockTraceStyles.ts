@@ -1,10 +1,10 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Typography, Radius, LightColors, ControlHeight, withAlpha, Semibold } from '../../../constants/theme';
+import { Spacing, Typography, Radius, LightColors, ControlHeight, withAlpha } from '../../../constants/theme';
 
 export const createStockTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodyStack: { gap: Spacing.lg },
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingLabel: { ...Typography.body, color: colors.text.secondary, marginTop: Spacing.md, ...Semibold },
+  loadingLabel: { ...Typography.body, color: colors.text.secondary, marginTop: Spacing.md, ...Typography.bodyStrong },
 
   frameBanner: {
     backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.063),
@@ -18,7 +18,7 @@ export const createStockTraceStyles = (colors: typeof LightColors) => StyleSheet
     gap: Spacing.sm,
   },
   frameTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  frameTitle: { ...Typography.body, ...Semibold, color: colors.primary },
+  frameTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary },
   skuBadge: {
     backgroundColor: colors.bg.secondary,
     paddingHorizontal: Spacing.sm,

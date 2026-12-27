@@ -5,7 +5,7 @@ import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, withAlpha, Typography } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState, Panel } from '../../components/WorkspacePrimitives';
@@ -212,7 +212,7 @@ export default function DoctorsScreen() {
                         {assignedMrName ? (
                           <View style={styles.detailRow}>
                             <Ionicons name="person-outline" size={14} color={colors.primary} />
-                            <Text style={[styles.detailText, { color: colors.primary, ...Semibold }]}>MR: {assignedMrName}</Text>
+                            <Text style={[styles.detailText, { color: colors.primary, ...Typography.bodyStrong }]}>MR: {assignedMrName}</Text>
                           </View>
                         ) : null}
                         {doc.preferredVisitDay || doc.preferredTime ? (

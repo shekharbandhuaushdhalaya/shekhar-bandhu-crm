@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../utils/themeContext';
 import { useLatestRef } from '../utils/useLatestRef';
 import { useReducedMotionPreference } from '../utils/useReducedMotionPreference';
-import { Radius, Spacing, Shadows, Typography, Motion, withAlpha, Semibold } from '../constants/theme';
+import { Radius, Spacing, Shadows, Typography, Motion, withAlpha } from '../constants/theme';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   icon: {
     marginRight: Spacing.sm,
   },
-  message: { ...Typography.body, flex: 1, ...Semibold },
+  message: { ...Typography.body, flex: 1, ...Typography.bodyStrong },
   closeBtn: {
     marginLeft: 12,
     padding: Spacing.xs,

@@ -13,7 +13,7 @@ import { formatDate, formatTime } from '../../../utils/format';
 import { useToast } from '../../../utils/ToastContext';
 import { useOfflineWrites } from '../../../utils/useOfflineWrites';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { messageOf } from '../../../utils/errorMessage';
@@ -226,10 +226,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.warning,
   },
   queueBody: { flex: 1, gap: Spacing.xs },
-  queueTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  queueTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   queueMeta: { ...Typography.caption, color: colors.text.secondary },
   queueAction: { minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm, paddingHorizontal: Spacing.sm },
-  queueActionLabel: { ...Typography.body, ...Semibold, color: colors.primary },
+  queueActionLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
     summaryValue: { ...Typography.h3, color: colors.text.primary },

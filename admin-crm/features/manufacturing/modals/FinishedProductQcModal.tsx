@@ -10,7 +10,7 @@ import { useAuth } from '../../../utils/auth';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { usePermission } from '../../../utils/permissions';
 import { useToast } from '../../../utils/ToastContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
 import { rowKey } from '../../../utils/listKey';
 import { messageOf } from '../../../utils/errorMessage';
 import { useLatestRef } from '../../../utils/useLatestRef';
@@ -224,7 +224,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  fieldLabel: { ...Typography.caption, color: colors.text.secondary },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
     testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },
-  testTitle: { ...Typography.body, color: colors.text.primary, ...Semibold, flex: 1 },
+  testTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong, flex: 1 },
   input: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
   historyText: { ...Typography.caption, color: colors.text.primary, paddingVertical: Spacing.xs },
 });

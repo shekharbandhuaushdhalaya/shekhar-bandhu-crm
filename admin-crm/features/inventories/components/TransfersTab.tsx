@@ -6,7 +6,7 @@ import { AppText as Text } from '../../../components/AppText';
 import { DataTable } from '../../../components/DataTable';
 import { EmptyState, StatusPill, WorkspaceError } from '../../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { Typography, Semibold } from '../../../constants/theme';
+import { Typography } from '../../../constants/theme';
 import { formatDate } from '../../../utils/format';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
@@ -61,7 +61,7 @@ export default function TransfersTab({
                     flex: 1.2,
                     render: (item: StockTransfer) => (
                       <View>
-                        <Text style={[detail.cellText, { ...Semibold }]}>{item.transferNo}</Text>
+                        <Text style={[detail.cellText, { ...Typography.bodyStrong }]}>{item.transferNo}</Text>
                         <Text style={styles.captionMuted}>
                           {item.createdAt ? formatDate(item.createdAt) : ''}
                         </Text>
@@ -132,7 +132,7 @@ export default function TransfersTab({
                   <View style={styles.gapSm}>
                     <View style={styles.rowBetweenStart}>
                       <View style={styles.flexFill}>
-                        <Text style={[detail.cellText, { ...Semibold, paddingLeft: 0 }]}>{item.transferNo}</Text>
+                        <Text style={[detail.cellText, { ...Typography.bodyStrong, paddingLeft: 0 }]}>{item.transferNo}</Text>
                         <Text style={styles.captionMuted}>
                           {item.createdAt ? formatDate(item.createdAt) : ''}
                         </Text>

@@ -7,7 +7,7 @@ export const createPharmacopoeiaStyles = (colors: typeof LightColors) => StyleSh
   phStack: { gap: Spacing.md },
   phBanner: { backgroundColor: colors.bg.card, padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188), marginHorizontal: Spacing.lg, marginTop: Spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.md },
   phBannerBody: { flex: 1, minWidth: 240 },
-  phBannerTitle: { ...Typography.body, ...Semibold, color: colors.primary },
+  phBannerTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary },
   phBannerText: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
 
   phToolbar: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.sm, flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', alignItems: 'center' },
@@ -27,7 +27,7 @@ export const createPharmacopoeiaStyles = (colors: typeof LightColors) => StyleSh
   phCardHead: { flex: 1, minWidth: 240 },
   phNameRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   phName: { ...Typography.h3, ...Semibold, color: colors.primary },
-  phBotanical: { ...Typography.body, fontStyle: 'italic', ...Semibold, color: colors.text.secondary, marginTop: 3 },
+  phBotanical: { ...Typography.body, fontStyle: 'italic', ...Typography.bodyStrong, color: colors.text.secondary, marginTop: 3 },
 
   phBadge: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1 },
   phBadgePrimary: { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.primary, 0.251) },
@@ -48,7 +48,7 @@ export const createPharmacopoeiaStyles = (colors: typeof LightColors) => StyleSh
 
   phMetaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderRadius: Radius.sm, alignItems: 'center' },
   phMetaText: { ...Typography.caption, color: colors.text.secondary },
-  phMetaStrong: { ...Semibold, color: colors.text.primary },
+  phMetaStrong: { ...Typography.bodyStrong, color: colors.text.primary },
   phRefEdit: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1, minWidth: 220 },
   phRefInput: { ...Typography.caption, flex: 1, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
   phRefBtn: { minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center' },
@@ -64,6 +64,6 @@ export const createPharmacopoeiaStyles = (colors: typeof LightColors) => StyleSh
   phDescription: { ...Typography.caption, color: colors.text.secondary },
 
   phLoadMore: { padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, alignItems: 'center', marginVertical: Spacing.sm },
-  phLoadMoreText: { ...Typography.body, ...Semibold, color: colors.primary },
+  phLoadMoreText: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary },
 });
 

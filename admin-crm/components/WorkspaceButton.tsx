@@ -2,7 +2,7 @@ import React from 'react';
 import { ActivityIndicator, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../utils/themeContext';
-import { Radius, Spacing, Typography, Semibold, withAlpha } from '../constants/theme';
+import { Radius, Spacing, Typography, withAlpha } from '../constants/theme';
 import { AppText } from './AppText';
 import { PressableOpacity } from './PressableOpacity';
 
@@ -52,6 +52,6 @@ export function WorkspaceButton({ label, icon, onPress, variant = 'primary', siz
       opacity: disabled ? 0.5 : 1,
     }, style]}>
     {loading ? <ActivityIndicator color={foreground} size="small" /> : icon ? <Ionicons name={icon} size={scale.icon} color={foreground} /> : null}
-    {label ? <AppText style={[Typography.body, { color: foreground, ...Semibold }, labelStyle]}>{label}</AppText> : null}
+    {label ? <AppText style={[Typography.body, { color: foreground, ...Typography.bodyStrong }, labelStyle]}>{label}</AppText> : null}
   </PressableOpacity>;
 }

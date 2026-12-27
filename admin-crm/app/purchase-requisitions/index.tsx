@@ -10,7 +10,7 @@ import { api, PurchaseRequisition, PurchaseRequisitionItem, SupplierQuotationLis
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
@@ -224,7 +224,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   count: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm },
   list: { gap: Spacing.md, paddingBottom: Spacing.xxl }, card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, gap: Spacing.sm },
   cardTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
-  number: { ...Typography.body, color: colors.text.primary, ...Semibold }, department: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  number: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong }, department: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   meta: { ...Typography.caption, color: colors.text.muted }, body: { ...Typography.body, color: colors.text.primary },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm }, action: { borderWidth: 1, borderColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
  actionText: { ...Typography.caption, color: colors.primary }, rejectAction: { borderColor: colors.danger }, rejectText: { ...Typography.caption, color: colors.danger }, error: { ...Typography.caption, color: colors.danger, marginVertical: Spacing.sm },

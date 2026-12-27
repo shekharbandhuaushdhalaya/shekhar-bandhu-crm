@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Typography, withAlpha, Bold, Regular, Semibold } from '../../constants/theme';
+import { Spacing, Radius, Typography, withAlpha, Bold, Regular } from '../../constants/theme';
 import { LightColors } from '../../constants/theme';
 import type { CommonStyles } from '../../constants/commonStyles';
 
@@ -12,29 +12,29 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   typeSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xs },
   typeBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  typeBtnText: { ...Typography.body, ...Semibold, color: colors.text.secondary },
+  typeBtnText: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary },
 
 
   formGroup: { marginBottom: Spacing.lg },
-  groupLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
+  groupLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, marginBottom: Spacing.sm },
 
   inputWithAddon: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, height: 48, overflow: 'hidden' },
   inputAddon: { backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.lg, height: '100%', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border },
-  inputAddonText: { ...Typography.body, ...Semibold, color: colors.text.secondary },
+  inputAddonText: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary },
 
   statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: Spacing.md },
   statusToggleGroup: { flexDirection: 'row', gap: Spacing.sm },
-  sectionHeading: { ...Typography.body, ...Semibold, color: colors.text.primary, marginTop: Spacing.xl, marginBottom: Spacing.xs },
+  sectionHeading: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary, marginTop: Spacing.xl, marginBottom: Spacing.xs },
   sectionHint: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.md },
   inlineRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm },
   addStageButton: { alignSelf: 'flex-start', marginBottom: Spacing.xl },
   formulaBasisPanel: { backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188), padding: Spacing.md, marginBottom: Spacing.md },
-  panelTitle: { ...Typography.body, ...Semibold, color: colors.primary, marginBottom: Spacing.xs },
+  panelTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary, marginBottom: Spacing.xs },
   panelHint: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.md },
   basisChips: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flexWrap: 'wrap' },
-  bodyStrongSecondary: { ...Typography.body, ...Semibold, color: colors.text.secondary },
-  primaryStrongRight: { ...Typography.body, ...Semibold, color: colors.primary, marginRight: Spacing.sm },
-  primaryStrongShrink: { ...Typography.body, ...Semibold, color: colors.primary, flexShrink: 1 },
+  bodyStrongSecondary: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary },
+  primaryStrongRight: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary, marginRight: Spacing.sm },
+  primaryStrongShrink: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary, flexShrink: 1 },
   mutedShrink: { ...Typography.body, color: colors.text.muted, flexShrink: 1 },
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.xs, marginBottom: Spacing.sm },
   totalChip: {
@@ -58,10 +58,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  rowIndex: { ...Typography.caption, color: colors.primary, marginRight: Spacing.sm, minWidth: 24, textAlign: 'right' },
  rowBadge: { ...Typography.caption, color: colors.primary, marginRight: Spacing.sm },
   addIngredientButton: { alignSelf: 'flex-start', marginBottom: Spacing.lg },
-  subHeading: { ...Typography.body, ...Semibold, color: colors.text.primary, marginTop: Spacing.lg, marginBottom: Spacing.xs },
+  subHeading: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary, marginTop: Spacing.lg, marginBottom: Spacing.xs },
   subHint: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.md },
   jobWorkBlock: { marginBottom: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 0, backgroundColor: 'transparent' },
-  blockTitle: { ...Typography.body, ...Semibold, color: colors.primary, marginBottom: Spacing.sm },
+  blockTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary, marginBottom: Spacing.sm },
  stageBadge: { ...Typography.caption, color: colors.primary, marginRight: Spacing.sm },
   removeRowButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   headerSpacing: { marginBottom: Spacing.xxl },
@@ -70,14 +70,14 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   imageFill: { width: '100%', height: '100%' },
   imagePlaceholder: { width: 100, height: 100, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: colors.border },
   variantsSection: { marginTop: Spacing.xl },
-  sectionTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
+  sectionTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary, marginBottom: Spacing.sm },
   variantTable: { borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   variantHeaderRow: { flexDirection: 'row', backgroundColor: colors.bg.secondary, padding: Spacing.sm },
  colValueWide: { ...Typography.caption, flex: 1.5, color: colors.text.muted },
  colValueMedium: { ...Typography.caption, flex: 1.2, color: colors.text.muted },
  colValueNarrow: { ...Typography.caption, flex: 1, color: colors.text.muted },
   variantRow: { flexDirection: 'row', padding: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, alignItems: 'center' },
-  cellWideStrong: { ...Typography.body, flex: 1.5, color: colors.text.primary, ...Semibold },
+  cellWideStrong: { ...Typography.body, flex: 1.5, color: colors.text.primary, ...Typography.bodyStrong },
   cellMedium: { ...Typography.body, flex: 1.2, color: colors.text.primary },
   footerActions: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg, flexWrap: 'wrap' },
   productThumb: { width: 36, height: 36, borderRadius: Radius.pill },
@@ -109,7 +109,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   coreDetailsRow: { flexDirection: 'row', gap: Spacing.md },
   stepperCompact: { marginBottom: Spacing.xl, paddingHorizontal: Spacing.xs },
  stepperCompactLabel: { ...Typography.caption, color: colors.text.muted },
-  stepperCompactTitle: { ...Typography.body, color: colors.text.primary, ...Semibold, marginTop: Spacing.xs },
+  stepperCompactTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong, marginTop: Spacing.xs },
   stepperCompactTrack: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.md },
   stepperCompactBar: { height: Spacing.xs, flex: 1, borderRadius: Radius.sm },
   stepperBar: { flexDirection: 'row', marginBottom: Spacing.xxxl, alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.md },
@@ -131,7 +131,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bomToggleText: { ...Typography.caption },
   ingredientNameCell: { flex: 2, minWidth: 180 },
 
-  tabLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary },
+  tabLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary },
   tabLabelActive: { color: colors.primary },
 
   variantStock: { ...Typography.body, flex: 1, color: colors.text.primary, ...Regular },

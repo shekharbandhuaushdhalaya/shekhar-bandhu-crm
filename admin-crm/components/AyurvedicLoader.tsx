@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { View, StyleSheet, Animated, Easing } from 'react-native';
 import { useStyles } from '../utils/themeContext';
 import { useReducedMotionPreference } from '../utils/useReducedMotionPreference';
-import { Radius, Typography, Motion, Spacing, LightColors, Semibold } from '../constants/theme';
+import { Radius, Typography, Motion, Spacing, LightColors } from '../constants/theme';
 
 // A sweep that travels the track and returns reads as "working" without a spinning shape, and the
 // segment never leaves the track, so the card stays still.
@@ -78,7 +78,7 @@ const createThemedStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.card,
     borderColor: colors.border,
   },
-  message: { ...Typography.body, ...Semibold, color: colors.text.secondary, textAlign: 'center' },
+  message: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, textAlign: 'center' },
   track: {
     width: TRACK_WIDTH,
     height: 2,

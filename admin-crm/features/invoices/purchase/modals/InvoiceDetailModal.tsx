@@ -3,7 +3,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../../components/Pre
 import { AppText as Text } from '../../../../components/AppText';
 import { View, Platform, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography, Semibold } from '../../../../constants/theme';
+import { Spacing, Typography } from '../../../../constants/theme';
 import { api, Invoice, RawMaterial } from '../../../../utils/api';
 import { usePermission } from '../../../../utils/permissions';
 import { DetailRow } from '../../../../components/DetailTable';
@@ -131,7 +131,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               return (
                 <DetailRow key={rowKey(item, idx)} style={styles.detailTableRow}>
                   <View style={styles.flex35}>
-                    <Text style={[styles.detailTableCell, { ...Semibold, paddingRight: Spacing.xs }]} numberOfLines={2}>{item.name}</Text>
+                    <Text style={[styles.detailTableCell, { ...Typography.bodyStrong, paddingRight: Spacing.xs }]} numberOfLines={2}>{item.name}</Text>
                     {(item.batchNo || item.expiryDate) ? (
                       <Text style={styles.eyebrowSpaced}>
                         {item.batchNo ? `Batch: ${item.batchNo}` : ''}
@@ -143,7 +143,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                   <Text style={[styles.detailTableCell, { flex: 1.2, textAlign: 'center' }]}>{qty} {unitDisplay}</Text>
                   <Money value={rate} style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right' }]} />
                   <Text style={[styles.detailTableCell, { flex: 0.8, textAlign: 'center' }]}>{item.gstRate || 0}%</Text>
-                  <Money value={itemTotal} style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', ...Semibold }]} />
+                  <Money value={itemTotal} style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', ...Typography.bodyStrong }]} />
                 </DetailRow>
               );
             })}

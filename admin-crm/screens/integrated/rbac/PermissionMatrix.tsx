@@ -4,7 +4,7 @@ import { AppText as Text } from '../../../components/AppText';
 import { TableHeader } from '../../../components/TableHeader';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { WorkspaceLoading } from '../../../components/WorkspacePrimitives';
-import { Spacing, Semibold, withAlpha } from '../../../constants/theme';
+import { Spacing, withAlpha, Typography } from '../../../constants/theme';
 import { DetailRow } from '../../../components/DetailTable';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { createRbacStyles } from './rbacStyles';
@@ -76,7 +76,7 @@ export function PermissionMatrix({
                       accessibilityState={{ checked: enabled }}
                     >
                       <Ionicons name={enabled ? 'checkbox' : 'square-outline'} size={18} color={enabled ? colors.primary : colors.text.muted} />
-                      <Text style={[styles.tdActionText, enabled && { color: colors.primary, ...Semibold }]}>{action}</Text>
+                      <Text style={[styles.tdActionText, enabled && { color: colors.primary, ...Typography.bodyStrong }]}>{action}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity

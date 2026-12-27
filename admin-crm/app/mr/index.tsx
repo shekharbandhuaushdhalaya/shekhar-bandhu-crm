@@ -11,7 +11,7 @@ import { usePermission } from '../../utils/permissions';
 import { formatMoneyAuto, formatTime } from '../../utils/format';
 import { useToast } from '../../utils/ToastContext';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
 import { Screen } from '../../components/Screen';
@@ -229,7 +229,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.sm,
     borderRadius: Radius.sm,
   },
-  attendanceLabel: { ...Typography.body, ...Semibold, color: colors.primary },
+  attendanceLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   greeting: { gap: Spacing.xs },
   hello: { ...Typography.h1, color: colors.text.primary },
@@ -244,7 +244,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-    rowTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
+    rowTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   rowMeta: { ...Typography.caption, color: colors.text.secondary },
   coverageHeader: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.sm },
   coverageValue: { ...Typography.display, color: colors.text.primary },

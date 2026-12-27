@@ -59,5 +59,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
   },
   label: { ...Typography.h3, ...Semibold, color: colors.text.primary, textAlign: 'center' },
-  labelHindi: { ...Typography.body, ...Semibold },
+  labelHindi: { ...Typography.bodyStrong },
 });

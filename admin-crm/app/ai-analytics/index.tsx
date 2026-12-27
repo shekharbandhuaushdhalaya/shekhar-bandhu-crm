@@ -4,7 +4,7 @@ import { AppText as Text } from '../../components/AppText';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha } from '../../constants/theme';
 import { api } from '../../utils/api';
 import type { DemandForecastBacktest, MetricDictionary } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -279,11 +279,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricDictionaryCard: { marginTop: Spacing.sm, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: Spacing.md },
  metricDictionaryVersion: { ...Typography.caption, color: colors.text.muted },
   metricDefinition: { paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, gap: Spacing.xs },
-  metricDefinitionTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  metricDefinitionTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   metricDefinitionText: { ...Typography.caption, color: colors.text.secondary },
   metricDefinitionNote: { ...Typography.caption, color: colors.text.muted },
   promptChip: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
-  promptChipText: { ...Typography.body, ...Semibold, color: colors.text.secondary },
+  promptChipText: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary },
 
   msgBubble: { maxWidth: '85%', padding: Spacing.lg, borderRadius: Radius.md },
   userBubble: { alignSelf: 'flex-end', backgroundColor: colors.primary, borderBottomRightRadius: 2 },

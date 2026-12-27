@@ -101,7 +101,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1,
   },
-  footerButtonText: { ...Typography.body, ...Semibold },
+  footerButtonText: { ...Typography.bodyStrong },
 });
 
 // Keyboard users used to stay on the page behind the dialog: Tab walked the

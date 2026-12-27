@@ -2,7 +2,7 @@ import { View, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from './AppText';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
-import { Typography, Spacing, Radius, Shadows, withAlpha, Semibold, LightColors } from '../constants/theme';
+import { Typography, Spacing, Radius, Shadows, withAlpha, LightColors } from '../constants/theme';
 import { useStyles, useTheme } from '../utils/themeContext';
 
 export type FilterOption<T extends string = string> = {
@@ -98,7 +98,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
   },
-  triggerText: { ...Typography.body, ...Semibold, color: colors.text.secondary },
+  triggerText: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary },
   panelScroll: { flexGrow: 0 },
   panel: {
     position: 'absolute',

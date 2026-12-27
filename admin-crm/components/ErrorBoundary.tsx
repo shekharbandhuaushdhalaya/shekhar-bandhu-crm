@@ -81,5 +81,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.primary, paddingHorizontal: Spacing.xl, paddingVertical: Spacing.md,
     borderRadius: Radius.sm, marginTop: Spacing.sm
   },
-  buttonText: { ...Typography.body, color: colors.onPrimary, ...Semibold }
+  buttonText: { ...Typography.body, color: colors.onPrimary, ...Typography.bodyStrong }
 });

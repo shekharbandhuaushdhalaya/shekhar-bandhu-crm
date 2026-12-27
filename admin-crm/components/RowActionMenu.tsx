@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppModal } from './AppModal';
 import { AppText as Text } from './AppText';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 import { useStyles, useTheme } from '../utils/themeContext';
 
 export type RowAction = {
@@ -91,6 +91,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, minHeight: 48, paddingHorizontal: Spacing.xl },
   rowDivided: { borderTopWidth: 1, borderTopColor: colors.border },
   labels: { flex: 1, gap: 2 },
-  label: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  label: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   hint: { ...Typography.caption, color: colors.text.muted },
 });

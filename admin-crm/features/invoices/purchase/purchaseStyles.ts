@@ -6,7 +6,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
 
   formGroup: { marginBottom: Spacing.lg },
-  groupLabel: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
+  groupLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, marginBottom: Spacing.sm },
   statusBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   modeSelector: { flexDirection: 'row', gap: Spacing.md, marginTop: 0, marginBottom: 0 },
   modeBtn: { flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
@@ -18,13 +18,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   
   tableInput: { ...Typography.body, minHeight: 44, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, color: colors.text.primary },
   tableInputBtn: { minHeight: 44, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
-  tableInputBtnText: { ...Typography.body, color: colors.text.primary, ...Semibold },
-  tableRowSubtotal: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  tableInputBtnText: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
+  tableRowSubtotal: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   
 
   rowGstDropdown: { position: 'absolute', top: 40, left: 0, right: 0, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, zIndex: 3000, ...Shadows.floating },
   rowGstDropdownItem: { padding: Spacing.sm, alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowGstDropdownItemText: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  rowGstDropdownItemText: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
 
   detailTable: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   detailTableHeader: { flexDirection: 'row', backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, paddingHorizontal: Spacing.md },
@@ -41,7 +41,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cellWide: { flex: 1.5 },
           tableCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   tableCardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  tableCardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  tableCardTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   lineCountChip: { backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.145) },
   printHeaderRow: {
               flexDirection: 'row',
@@ -68,7 +68,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   sectionSpacer: { marginTop: Spacing.lg, marginBottom: Spacing.md },
   freightPanel: { backgroundColor: colors.bg.secondary, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginTop: Spacing.md, marginBottom: Spacing.md },
   panelTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
-  fieldLabelStrong: { ...Typography.body, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
+  fieldLabelStrong: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, marginBottom: Spacing.sm },
   fieldRowWide: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
   fieldRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
   formRow: { flexDirection: 'row', gap: Spacing.md },
@@ -89,7 +89,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   flex35: { flex: 3.5 },
   eyebrowSpaced: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
   sectionDivider: { gap: Spacing.sm, marginVertical: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.lg },
-  bodyStrong2: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  bodyStrong2: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   detailActions: { gap: Spacing.sm, marginTop: Spacing.xs },
   metaBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
   rowGrowSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1, marginRight: Spacing.sm },

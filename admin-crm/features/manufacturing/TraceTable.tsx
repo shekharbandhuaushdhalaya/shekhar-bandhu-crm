@@ -3,7 +3,7 @@ import { View, ScrollView, StyleSheet } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { TableHeader } from '../../components/TableHeader';
-import { Spacing, Typography, LightColors, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, Typography, LightColors, withAlpha } from '../../constants/theme';
 
 export type TraceColumn = {
   key: string;
@@ -41,7 +41,7 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowDivider: { borderBottomWidth: 0.5, borderBottomColor: colors.border },
   empty: { padding: Spacing.lg, textAlign: 'center', color: colors.text.secondary },
 
-  bannerTitle: { ...Typography.body, ...Semibold },
+  bannerTitle: { ...Typography.bodyStrong },
 });
 
 const createTraceCellStyles = (colors: typeof LightColors) => StyleSheet.create({
@@ -52,7 +52,7 @@ const createTraceCellStyles = (colors: typeof LightColors) => StyleSheet.create(
   success: { color: colors.success },
   warning: { color: colors.warning },
   danger: { color: colors.danger },
-  emphasis: { ...Semibold },
+  emphasis: { ...Typography.bodyStrong },
   note: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   right: { textAlign: 'right' },
   stacked: { marginTop: 1 },

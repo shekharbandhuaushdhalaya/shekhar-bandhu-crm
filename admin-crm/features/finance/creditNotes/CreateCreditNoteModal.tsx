@@ -7,7 +7,7 @@ import { Money } from '../../../components/Money';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { FormField } from '../../../components/FormField';
 import { SearchableSelect } from '../../../components/SearchableSelect';
-import { LightColors, NumericText, Radius, Semibold, Spacing, Typography, withAlpha } from '../../../constants/theme';
+import { LightColors, NumericText, Radius, Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { api } from '../../../utils/api';
 import { formatDate, formatMoneyAuto, formatMoneyCompact } from '../../../utils/format';
 import { useStyles, useTheme } from '../../../utils/themeContext';
@@ -383,7 +383,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterBarTop: { zIndex: 2000, position: 'relative', marginBottom: Spacing.lg },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
   label: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
-    modalError: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), ...Typography.body, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, color: colors.danger, ...Semibold, marginBottom: Spacing.lg },
+    modalError: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), ...Typography.body, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, color: colors.danger, ...Typography.bodyStrong, marginBottom: Spacing.lg },
   mutedBody: { ...Typography.body, color: colors.text.muted },
   mutedCaption: { ...NumericText, ...Typography.caption, color: colors.text.muted },
   panel: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border },
@@ -391,6 +391,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   panelTitle: { ...Typography.caption, color: colors.primary, marginBottom: Spacing.sm },
   summaryRow2: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
   toggleBtn: { flex: 1, height: 40, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing.sm },
-  toggleText: { ...Typography.body, ...Semibold, color: colors.text.secondary, textAlign: 'center' },
-  totalText: { ...Typography.body, ...Semibold },
+  toggleText: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, textAlign: 'center' },
+  totalText: { ...Typography.bodyStrong },
 });

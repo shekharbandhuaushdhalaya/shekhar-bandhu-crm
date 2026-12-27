@@ -4,7 +4,7 @@ import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { Semibold, withAlpha } from '../../../constants/theme';
+import { withAlpha, Typography } from '../../../constants/theme';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { createRbacStyles, formatTimeAgo, getRoleColor } from './rbacStyles';
 import { useNow } from '../../../utils/useNow';
@@ -107,7 +107,7 @@ export function UserDirectoryCard({
                         onPress={() => onRoleChange(item._id, item.role, roleOption)}
                         disabled={actionLoading === item._id}
                       >
-                        <Text style={[styles.roleOptionText, isSelected && { color: optionColor, ...Semibold }]}>
+                        <Text style={[styles.roleOptionText, isSelected && { color: optionColor, ...Typography.bodyStrong }]}>
                           {roleOption.toUpperCase()}
                         </Text>
                       </TouchableOpacity>
@@ -119,7 +119,7 @@ export function UserDirectoryCard({
               {canEdit && (
                 <View style={styles.cashToggleGroup}>
                   <Ionicons name={item.canAccessCash ? 'cash-outline' : 'lock-closed-outline'} size={14} color={item.canAccessCash ? colors.success : colors.text.muted} />
-                  <Text style={[styles.cashToggleLabel, item.canAccessCash && { color: colors.success, ...Semibold }]}>Cash</Text>
+                  <Text style={[styles.cashToggleLabel, item.canAccessCash && { color: colors.success, ...Typography.bodyStrong }]}>Cash</Text>
                   <Switch
                     value={item.canAccessCash}
                     onValueChange={val => onCashToggle(item._id, val)}

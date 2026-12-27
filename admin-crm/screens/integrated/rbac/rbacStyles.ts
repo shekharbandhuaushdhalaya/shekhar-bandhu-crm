@@ -34,7 +34,7 @@ export function getRoleColor(role: string, colors: typeof LightColors): string {
 export const createRbacStyles = (colors: typeof LightColors) =>
   StyleSheet.create({
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
-    loadingText: { ...Typography.body, marginTop: Spacing.md, color: colors.text.secondary, ...Semibold },
+    loadingText: { ...Typography.body, marginTop: Spacing.md, color: colors.text.secondary, ...Typography.bodyStrong },
     scrollContent: { padding: Spacing.lg },
     card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg },
     cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.md },
@@ -44,7 +44,7 @@ export const createRbacStyles = (colors: typeof LightColors) =>
     avatar: { width: 42, height: 42, borderRadius: Radius.pill, borderWidth: 2, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.02)' },
     avatarText: { ...Typography.h3, ...Semibold },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: 3 },
-    userName: { ...Typography.body, ...Semibold, color: colors.text.primary },
+    userName: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
     roleBadge: { borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: 1.5 },
     roleBadgeText: { ...Typography.caption },
     userEmail: { ...Typography.body, color: colors.text.secondary },
@@ -56,7 +56,7 @@ export const createRbacStyles = (colors: typeof LightColors) =>
     cashToggleLabel: { ...Typography.caption, color: colors.text.secondary },
     deleteBtn: { padding: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.125) },
     rowOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.6)', justifyContent: 'center', alignItems: 'center', borderRadius: Radius.md },
-    emptyText: { ...Typography.body, color: colors.text.muted, ...Semibold },
+    emptyText: { ...Typography.body, color: colors.text.muted, ...Typography.bodyStrong },
     helpText: { ...Typography.caption, color: colors.text.muted, marginTop: -12, marginBottom: Spacing.lg },
 
     // --- Permission Styles ---
@@ -65,7 +65,7 @@ export const createRbacStyles = (colors: typeof LightColors) =>
       flexDirection: 'column', alignItems: 'flex-start', paddingVertical: Spacing.lg, paddingHorizontal: Spacing.lg, 
       borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, 
       minWidth: 140, ...Shadows.card, },
-    roleSelectorText: { ...Typography.body, ...Semibold, marginBottom: Spacing.xs },
+    roleSelectorText: { ...Typography.body, ...Typography.bodyStrong, marginBottom: Spacing.xs },
     roleSelectorCount: { ...Typography.caption },
     
     // --- Table Permission Styles ---
@@ -75,10 +75,10 @@ export const createRbacStyles = (colors: typeof LightColors) =>
     // The hairline belongs to DetailRow. The matrix row stretches its chip block to the row height,
     // so it keeps `stretch` where the other converted rows centre their cells.
     tableRow: { alignItems: 'stretch', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, backgroundColor: colors.bg.primary },
-    tdResourceLabel: { ...Typography.body, ...Semibold, color: colors.text.primary, textTransform: 'capitalize', marginBottom: Spacing.xs },
+    tdResourceLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary, textTransform: 'capitalize', marginBottom: Spacing.xs },
  tdCount: { ...Typography.caption, color: colors.text.muted },
     tdCheckboxBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minWidth: 70, paddingVertical: Spacing.xs },
-    tdActionText: { ...Typography.body, ...Semibold, color: colors.text.secondary, textTransform: 'capitalize' },
+    tdActionText: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, textTransform: 'capitalize' },
     
 
     // --- Modal Styles ---
@@ -90,10 +90,10 @@ export const createRbacStyles = (colors: typeof LightColors) =>
     modalRoleText: { ...Typography.caption, color: colors.text.secondary },
     radioDot: { width: 8, height: 8, borderRadius: Radius.sm, backgroundColor: 'rgba(0,0,0,0.1)' },
     modalCashAccessRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
-    modalCashLabel: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
+    modalCashLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary, marginBottom: Spacing.xs },
     modalCashDesc: { ...Typography.caption, color: colors.text.muted },
     errorAlert: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), borderRadius: Radius.md, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, padding: Spacing.md },
-    errorAlertText: { ...Typography.body, color: colors.danger, ...Semibold, flex: 1 },
+    errorAlertText: { ...Typography.body, color: colors.danger, ...Typography.bodyStrong, flex: 1 },
   directoryCardHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
   permHint: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.md },
   roleActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
@@ -115,7 +115,7 @@ export const createRbacStyles = (colors: typeof LightColors) =>
   onlineDot: { width: 6, height: 6, borderRadius: Radius.sm, backgroundColor: colors.text.muted },
   onlineDotOn: { backgroundColor: colors.success },
   onlineLabel: { ...Typography.caption, color: colors.text.muted, ...Regular },
-  onlineLabelOn: { color: colors.success, ...Semibold },
+  onlineLabelOn: { color: colors.success, ...Typography.bodyStrong },
   permRow: { flexDirection: 'row', alignItems: 'center', borderRadius: Radius.sm, paddingRight: Spacing.xs },
   permRowEnabled: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), backgroundColor: colors.bg.secondary },
 });

@@ -5,7 +5,7 @@ import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api, StockMovement } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Spacing, Radius, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Spacing, Radius, Typography } from '../../constants/theme';
 import { DataTable, Column } from '../../components/DataTable';
 import { EmptyState, WorkspaceError, StatusPill, WorkspaceTabs, WorkspaceTransition } from '../../components/WorkspacePrimitives';
 import { ListToolbar } from '../../components/ListToolbar';
@@ -100,6 +100,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tableWrap: { flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.lg },
   errorWrap: { paddingHorizontal: Spacing.xxl },
   text: { ...Typography.body, color: colors.text.secondary },
-  strong: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  strong: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   status: { alignSelf: 'flex-start', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
 });

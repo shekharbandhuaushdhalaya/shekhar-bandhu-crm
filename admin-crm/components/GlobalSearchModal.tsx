@@ -7,7 +7,7 @@ import { AppTextInput as TextInput } from './AppTextInput';
 import { WorkspaceButton } from './WorkspaceButton';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
-import { Typography, Spacing, Radius, Shadows, LightColors, Semibold } from '../constants/theme';
+import { Typography, Spacing, Radius, Shadows, LightColors } from '../constants/theme';
 import { APP_ROUTES } from '../constants/routes';
 import { api } from '../utils/api';
 import { useLatestRef } from '../utils/useLatestRef';
@@ -355,7 +355,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   stateBlock: { padding: Spacing.xxxl, alignItems: 'center' },
   stateHint: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
   stateHintTight: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Typography.bodyStrong },
   listContent: { padding: Spacing.lg },
   sectionHeader: {
     paddingHorizontal: Spacing.lg,
@@ -381,6 +381,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginRight: Spacing.sm,
   },
   resultText: { flex: 1 },
-  resultTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  resultTitle: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   resultLabel: { ...Typography.caption, color: colors.text.muted },
 });

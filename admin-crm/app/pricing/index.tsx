@@ -369,7 +369,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     ...Shadows.header,
   },
-  saveAllBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
+  saveAllBtnText: { ...Typography.body, color: colors.onPrimary, ...Typography.bodyStrong },
 
   statsStrip: {
     flexDirection: 'row',
@@ -396,9 +396,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
 
 
-  productName: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  productName: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   
-  numInput: { ...Typography.body, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, ...Semibold, color: colors.text.primary, textAlign: 'center' },
+  numInput: { ...Typography.body, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, ...Typography.bodyStrong, color: colors.text.primary, textAlign: 'center' },
   discountActive: {
     borderColor: colors.warning,
     color: colors.warning,
@@ -421,7 +421,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: withAlpha(colors.warning, 0.251),
   },
-  readOnlyText: { ...Typography.body, color: colors.warning, ...Semibold },
+  readOnlyText: { ...Typography.body, color: colors.warning, ...Typography.bodyStrong },
   planPriceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xs },
   stickyHeader: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs, marginHorizontal: Spacing.xxl },
   });

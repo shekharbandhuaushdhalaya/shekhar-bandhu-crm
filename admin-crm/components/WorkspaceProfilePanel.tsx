@@ -10,7 +10,7 @@ import { FilterChipGroup } from './FilterChip';
 import { api, type RolePermissionConfig } from '../utils/api';
 import { useToast } from '../utils/ToastContext';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 
 const PROFILES = ['office', 'mr', 'factory', 'accounts'] as const;
 const PROFILE_LABELS: Record<(typeof PROFILES)[number], string> = {
@@ -156,10 +156,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
   },
   toggleOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  toggleLabel: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  toggleLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   disabled: { opacity: 0.6 },
   roleRow: { gap: Spacing.sm, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   roleHeading: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.sm },
-  roleName: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  roleName: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   roleMeta: { ...Typography.caption, color: colors.text.muted },
   });
