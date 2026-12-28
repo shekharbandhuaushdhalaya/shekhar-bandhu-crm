@@ -1,6 +1,6 @@
 # Documentation index
 
-There are 64 documents in `docs/` and five markdown files at the repository root
+There are 65 documents in `docs/` and five markdown files at the repository root
 (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`).
 This page is the only entry point: if a document is not listed here, it is history, not guidance.
 
@@ -34,6 +34,7 @@ A generated or refreshed document says so in its own first paragraph, and CI fai
 | [CODE_ALIGNMENT_AND_UI_REVIEW.md](CODE_ALIGNMENT_AND_UI_REVIEW.md) | Audit of where the client and server disagree with each other, and of the UI work |
 | [CONNECTIVITY_AUDIT.md](CONNECTIVITY_AUDIT.md) | What this repository has built but not connected, measured rather than remembered. |
 | [CONSENT_DESIGN.md](CONSENT_DESIGN.md) | A pharmaceutical distributor messages doctors and chemists on WhatsApp, by SMS and by |
+| [CONSISTENCY_BASELINE.md](CONSISTENCY_BASELINE.md) | The numbers the H programme compares against, each with the command that produced it, measured on |
 | [CREDIT_CONTROL_DESIGN.md](CREDIT_CONTROL_DESIGN.md) | Credit control stops a sale leaving the gate when the party is a credit risk. It is built |
 | [CSP_ENFORCEMENT_RUNBOOK.md](CSP_ENFORCEMENT_RUNBOOK.md) | The product serves a report-only CSP today. Nothing is blocked; the header's only job is |
 | [DATA_RETENTION_AND_PRIVACY.md](DATA_RETENTION_AND_PRIVACY.md) | This is how the application behaves today. It is not legal advice: an owner still has to |

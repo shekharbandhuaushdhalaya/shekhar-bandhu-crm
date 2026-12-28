@@ -1,5 +1,5 @@
 {
-  "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed. The D0 entry was added by D0 from the go-live brief; its list is copied from that brief.",
+  "_note": "Path allow-lists for the go-live programme (T0-T7). scripts/check-task-scope.js reads this file and fails a branch that touches a path its task does not allow. The lists are copied from the programme brief; T6b, T6c and T6d were given no explicit lists in the brief, so theirs are drafted from the work each describes and are marked as such. T13 was added after shipping T3, from three dead ends found while building it; its list is drafted from that work and marked as such. The C0-C9 entries were added by C0 from the connectivity programme brief; each list is copied from that brief, with no path added or removed. The D0 entry was added by D0 from the go-live brief; its list is copied from that brief. The H0-H9 entries were added by H0 from the consistency brief; each list is copied from that brief, with the additions the brief itself grants written into the entry that needs them (docs/INDEX.md wherever a task creates or re-describes a document, and the H5a route list taken from the measurement rather than from the brief's guess).",
   "base": "origin/main",
   "always": [
     "docs/PROGRAMME_LOG.md",
@@ -1662,6 +1662,260 @@
       ],
       "drafted": [
         "Drafted from the 2026-12-27 main run: five red jobs, four open CodeQL alerts."
+      ]
+    },
+    "H0": {
+      "title": "Record every measurement the H programme compares against, with the command that produced it",
+      "allowed": [
+        "docs/CONSISTENCY_BASELINE.md",
+        "docs/INDEX.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "server/__tests__/checkTaskScope.test.js"
+      ],
+      "drafted": [
+        "IN took docs/INDEX.md by owner approval on 2026-12-28: the index is generated from the contents of docs/, so a new document cannot ship without it.",
+        "Measures M1..M11 only; no source file changes."
+      ]
+    },
+    "H1": {
+      "title": "One money module for the readers: three converters that agree on the same paisa",
+      "allowed": [
+        "docs/task-scopes.json",
+        "server/__tests__/money.test.js",
+        "server/__tests__/moneyConsumersParity.test.js",
+        "server/services/gstReturnService.js",
+        "server/services/ledgerReconciliationService.js",
+        "server/services/netSalesReconciliation.js",
+        "server/utils/money.js"
+      ],
+      "drafted": [
+        "IN grants gstReturnService, netSalesReconciliation and ledgerReconciliationService the toPaise/toMinor definition only, as the brief writes. ledgerService.js itself is never edited.",
+        "BLOCKED: server/services/ledger* is in the forbidden list, so ledgerReconciliationService.js fails this scope check until the owner resolves the collision recorded in the H0 report."
+      ]
+    },
+    "H2": {
+      "title": "Rounding in the posting paths: the same paisa as everywhere else",
+      "allowed": [
+        "docs/task-scopes.json",
+        "server/__tests__/**",
+        "server/services/bankReconciliationService.js",
+        "server/services/grnAccrualService.js",
+        "server/services/openingBalanceService.js",
+        "server/services/productionPostingService.js"
+      ],
+      "drafted": [
+        "IN grants the four files their rounding expressions only: no logic, account code or flag changes.",
+        "BLOCKED: server/services/production* is in the forbidden list, so productionPostingService.js fails this scope check until the owner resolves the collision recorded in the H0 report."
+      ]
+    },
+    "H3a": {
+      "title": "A document totals engine, designed and coded, wired to nothing",
+      "allowed": [
+        "docs/TOTALS_DESIGN.md",
+        "docs/INDEX.md",
+        "docs/task-scopes.json",
+        "render.yaml",
+        "server/.env.example",
+        "server/__tests__/documentTotals.test.js",
+        "server/__tests__/documentTotalsGolden.test.js",
+        "server/utils/documentTotals.js",
+        "server/utils/featureFlags.js"
+      ],
+      "drafted": [
+        "IN takes render.yaml and .env.example for DOCUMENT_TOTALS_MODE at its safe default shadow."
+      ]
+    },
+    "H3b": {
+      "title": "The totals engine in shadow: today's numbers kept, tomorrow's logged",
+      "allowed": [
+        "docs/TOTALS_DESIGN.md",
+        "docs/INDEX.md",
+        "docs/task-scopes.json",
+        "server/__tests__/**",
+        "server/routes/inventory/inventories.js",
+        "server/routes/sales/challans.js",
+        "server/routes/sales/recurringInvoices.js",
+        "server/scripts/compare-document-totals.js",
+        "server/utils/documentTotals.js"
+      ],
+      "drafted": [
+        "IN is limited to the totals block at each of the three sites, as the brief writes.",
+        "Gated: refuses to start unless docs/TOTALS_DESIGN.md records decision D-A."
+      ]
+    },
+    "H4": {
+      "title": "Supply type from the firm, never from a defaulted Uttar Pradesh",
+      "allowed": [
+        "docs/SUPPLY_TYPE.md",
+        "docs/INDEX.md",
+        "docs/task-scopes.json",
+        "render.yaml",
+        "server/.env.example",
+        "server/__tests__/**",
+        "server/constants/indianStates.js",
+        "server/routes/inventory/inventories.js",
+        "server/routes/inventory/products.js",
+        "server/routes/sales/challans.js",
+        "server/utils/featureFlags.js",
+        "server/utils/supplyType.js"
+      ],
+      "drafted": [
+        "IN is limited to the three sites the brief names (challans 459-460, inventories 254, products 429) as measured in docs/CONSISTENCY_BASELINE.md.",
+        "records models/DrugLicense.js:13 as a home-state default it does not change."
+      ]
+    },
+    "H5a": {
+      "title": "Accept the same query names everywhere, and keep the old ones working",
+      "allowed": [
+        "docs/API_CONVENTIONS.md",
+        "docs/INDEX.md",
+        "docs/task-scopes.json",
+        "server/__tests__/**",
+        "server/utils/queryParams.js",
+        "server/routes/analytics/analytics.js",
+        "server/routes/finance/creditNotes.js",
+        "server/routes/finance/financialReports.js",
+        "server/routes/finance/generalExpenses.js",
+        "server/routes/finance/payments.js",
+        "server/routes/finance/tally.js",
+        "server/routes/inventory/inventory-entries.js",
+        "server/routes/manufacturing/batchProductions/readViews.js",
+        "server/routes/manufacturing/pharmacopoeia.js",
+        "server/routes/manufacturing/rawMaterials.js",
+        "server/routes/operations/stockMovements.js",
+        "server/routes/portal/portal.js",
+        "server/routes/sales/salesFlex.js",
+        "server/routes/system/system.js"
+      ],
+      "drafted": [
+        "The route list is the 14 files that read an alias from req.query, measured in docs/CONSISTENCY_BASELINE.md, not the nine the brief guessed."
+      ]
+    },
+    "H5b": {
+      "title": "Conventions a scanner can hold: verbs, envelopes, status words, permissions",
+      "allowed": [
+        "docs/API_CONVENTIONS.md",
+        "docs/STATUS_VOCABULARY.md",
+        "docs/INDEX.md",
+        "docs/task-scopes.json",
+        "server/__tests__/apiConventions.test.js",
+        "server/__tests__/apiConventionsBaseline.json"
+      ],
+      "drafted": [
+        "IN changes no existing route, model or permission; every rule is written as proposed until the owner records D-E.",
+        "BLOCKED: server/__tests__/apiConventionsBaseline.json matches the forbidden glob **/*Baseline*, so this entry cannot pass until the owner resolves it."
+      ]
+    },
+    "H6a": {
+      "title": "One state list, generated; one money format on the ageing page",
+      "allowed": [
+        "admin-crm/app/ageing/index.tsx",
+        "admin-crm/constants/indianStates.ts",
+        "admin-crm/scripts/sync-indian-states.js",
+        "admin-crm/tests/**",
+        "docs/task-scopes.json",
+        "admin-crm/features/invoices/purchase/modals/InvoiceDetailModal.tsx",
+        "admin-crm/features/invoices/purchase/modals/useAddPurchaseInvoiceForm.tsx",
+        "admin-crm/features/invoices/sale/modals/useAddSaleInvoiceForm.tsx",
+        "admin-crm/features/manufacturing/modals/ManufacturingUnitModal.tsx",
+        "admin-crm/features/parties/customers/partyConstants.ts",
+        "admin-crm/features/quotations/modals/AddQuotationModal.tsx",
+        "admin-crm/features/quotations/modals/QuotationDetailModal.tsx",
+        "admin-crm/features/sales-workspace/EditDraftChallanModal.tsx",
+        "admin-crm/utils/gst.ts",
+        "admin-crm/utils/invoiceMath.ts"
+      ],
+      "drafted": [
+        "The ten client files are the ones carrying a state list or a Uttar Pradesh default, measured in docs/CONSISTENCY_BASELINE.md."
+      ]
+    },
+    "H6b": {
+      "title": "The client's vocabulary, written down before it is renamed",
+      "allowed": [
+        "admin-crm/constants/roleHome.ts",
+        "admin-crm/constants/terms.ts",
+        "admin-crm/tests/**",
+        "docs/UI_VOCABULARY.md",
+        "docs/INDEX.md",
+        "docs/task-scopes.json"
+      ],
+      "drafted": [
+        "IN writes the vocabulary and mirrors it in constants; it renames a label only if the owner has recorded D-C."
+      ]
+    },
+    "H7a": {
+      "title": "Party deletes fail closed, one escapeRegex, and sub-pipelines that filter by firm",
+      "allowed": [
+        "docs/task-scopes.json",
+        "server/__tests__/**",
+        "server/routes/analytics/analytics.js",
+        "server/routes/finance/generalExpenses.js",
+        "server/routes/finance/payments.js",
+        "server/routes/manufacturing/coa.js",
+        "server/routes/manufacturing/pharmacopoeia.js",
+        "server/routes/operations/dispatches.js",
+        "server/routes/sales/salesReturns.js",
+        "server/services/bmrPharmacopoeiaReadService.js",
+        "server/services/partyLedgerPipeline.js",
+        "server/utils/botanicalLookup.js",
+        "server/utils/escapeRegex.js",
+        "server/utils/inventoryReconciliation.js",
+        "server/utils/partyReferenceCounts.js"
+      ],
+      "drafted": [
+        "The eight call sites are the local escapeRegex definitions minus the shared helper, measured in docs/CONSISTENCY_BASELINE.md; the raw-read sites are the four files there."
+      ]
+    },
+    "H7b": {
+      "title": "Query input through one helper, measured by one scanner",
+      "allowed": [
+        "docs/QUERY_INPUT_AUDIT.md",
+        "docs/INDEX.md",
+        "docs/task-scopes.json",
+        "scripts/scan-query-input.js",
+        "server/__tests__/queryInputBaseline.json",
+        "server/__tests__/queryInputScan.test.js",
+        "server/routes/**",
+        "server/utils/queryInput.js"
+      ],
+      "drafted": [
+        "server/routes/** stands in for \"at most 20 route lines\": the checker counts files, not lines, so the cap and the per-file list in the PR remain the real limit.",
+        "BLOCKED: server/__tests__/queryInputBaseline.json matches the forbidden glob **/*Baseline*, so this entry cannot pass until the owner resolves it."
+      ]
+    },
+    "H8": {
+      "title": "Staging parity and the metadata that says which Node this needs",
+      "allowed": [
+        "admin-crm/package.json",
+        "docs/CONNECTIVITY_AUDIT.md",
+        "docs/PRODUCTION_READINESS_CHECKLIST.md",
+        "docs/STAGING_PARITY.md",
+        "docs/INDEX.md",
+        "docs/task-scopes.json",
+        "render.yaml",
+        "server/__tests__/renderBlueprint.test.js",
+        "server/package-lock.json",
+        "server/package.json"
+      ],
+      "drafted": [
+        "render.yaml changes only the staging service, and only if the owner records D-F.",
+        "engines already exists in both packages, so that clause is already satisfied."
+      ]
+    },
+    "H9": {
+      "title": "Make the drift visible: one report, re-measured",
+      "allowed": [
+        "docs/CONSISTENCY.md",
+        "docs/INDEX.md",
+        "docs/OPERATION_COVERAGE.md",
+        "docs/PROGRAMME_LOG.md",
+        "docs/task-scopes.json",
+        "scripts/consistency-report.js",
+        "server/__tests__/consistencyReport.test.js"
+      ],
+      "drafted": [
+        "IN changes no source file: it measures them."
       ]
     }
   }
