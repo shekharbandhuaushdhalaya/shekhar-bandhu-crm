@@ -15,14 +15,21 @@ const CHANGELOG = [
   '- something else',
 ].join('\n');
 
+// git refuses to write a commit or a tag without a name and an email. The runner that executes
+// this suite has no `~/.gitconfig`, so the identity is passed in rather than inherited: the
+// script spawns its own git, and the release below hands it these same four variables.
+const IDENTITY = {
+  GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.test',
+  GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.test',
+};
+
 function git(cwd, args, env = {}) {
   return execFileSync('git', args, {
     cwd,
     encoding: 'utf8',
     env: {
       ...process.env,
-      GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.test',
-      GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.test',
+      ...IDENTITY,
       ...env,
     },
   });
@@ -70,7 +77,7 @@ describe('release tags', () => {
     git(cwd, ['add', '.']);
     git(cwd, ['commit', '-q', '-m', 'first']);
 
-    const { name, heading } = release('1.0.0', { cwd, changelog: CHANGELOG });
+    const { name, heading } = release('1.0.0', { cwd, changelog: CHANGELOG, env: IDENTITY });
     expect(name).toBe('v1.0.0');
     expect(heading).toBe('2026-12-10 — Erasure requests wait for a second person');
     expect(git(cwd, ['tag', '--list', 'v1.0.0']).trim()).toBe('v1.0.0');

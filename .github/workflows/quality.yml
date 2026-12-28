@@ -60,8 +60,9 @@ jobs:
       - name: Enforce the bundle budget
         run: node scripts/performance-bundle-metrics.cjs --check
 
-  # Prose drifts silently. Both checks are cheap, need no install, and fail on the
-  # specific line that is wrong.
+  # Prose drifts silently. These checks are cheap, need no install, and fail on the
+  # specific line that is wrong. The licence inventory is not one of them: it reads each
+  # licence out of the installed package, so it runs in the `licences` job below.
   docs:
     timeout-minutes: 10
     name: Documentation counts and links
@@ -79,7 +80,34 @@ jobs:
         run: node scripts/check-doc-links.js
       - name: The index lists every document
         run: node scripts/docs-index.cjs --check
-      - name: The licence inventory matches the manifests
+
+  # `third-party-licences.cjs` reads the licence from each dependency's own package.json in
+  # `node_modules`, and writes "not installed here" when it cannot find it. Without an install
+  # the generator disagrees with the committed document on every row, so this job installs both
+  # trees before it compares. The alternative - teaching the checker to guess - would report a
+  # licence it never read.
+  licences:
+    timeout-minutes: 20
+    name: Licence inventory matches the installed trees
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            admin-crm/package-lock.json
+            server/package-lock.json
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci
+      - name: Install admin-crm dependencies
+        working-directory: admin-crm
+        run: npm ci
+      - name: The inventory matches the licences the two trees ship
         run: node scripts/third-party-licences.cjs --check
 
   pr-size:

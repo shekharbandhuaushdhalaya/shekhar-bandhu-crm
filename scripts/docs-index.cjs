@@ -40,7 +40,7 @@ function purpose(file) {
     if (!line || line.startsWith('<!--') || line.startsWith('|') || line.startsWith('#!')) continue;
     if (line.startsWith('#')) { seenTitle = true; continue; }
     if (!seenTitle || line.startsWith('-') || line.startsWith('>')) continue;
-    const text = line.replace(/`([^`]+)`/g, '$1').replace(/\|/g, '\\|');
+    const text = line.replace(/`([^`]+)`/g, '$1').replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
     return text.length > 160 ? `${text.slice(0, 157).replace(/\s+\S*$/, '')}…` : text;
   }
   return '';
