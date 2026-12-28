@@ -16,9 +16,11 @@
 const BASIS = 'document_total_as_recorded';
 const TOLERANCE_PAISE = 1;
 
+const money = require('../utils/money');
+
 const toPaise = value => {
   const number = Number(value);
-  return Number.isFinite(number) ? Math.round(number * 100) : null;
+  return Number.isFinite(number) ? money.toMinor(number) : null;
 };
 const fromPaise = paise => Number((paise / 100).toFixed(2));
 const idOf = value => (value === undefined || value === null ? '' : String(value));

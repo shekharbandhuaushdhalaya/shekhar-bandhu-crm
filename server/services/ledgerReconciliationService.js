@@ -22,7 +22,14 @@ const PURCHASE_KEYS = ['stock_finished_goods', 'stock_raw_material', 'stock_pack
 const OUTPUT_TAX_KEYS = ['output_cgst', 'output_sgst', 'output_igst'];
 const INPUT_TAX_KEYS = ['input_cgst', 'input_sgst', 'input_igst'];
 
-const toMinor = value => Math.round(Number(value || 0) * 100);
+const money = require('../utils/money');
+
+const toMinor = value => {
+  const amount = Number(value || 0);
+  // A non-finite amount used to leave this function as Infinity or NaN; it still does, so
+  // nothing downstream changes shape, and the finite path is the shared converter.
+  return Number.isFinite(amount) ? money.toMinor(amount) : amount;
+};
 const taxMinor = record => ['cgst', 'sgst', 'igst'].reduce((sum, kind) => sum + toMinor(record?.[kind]), 0);
 
 function dateWindow(from, to) {
