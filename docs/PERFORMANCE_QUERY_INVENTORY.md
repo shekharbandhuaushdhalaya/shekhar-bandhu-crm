@@ -239,9 +239,9 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | services/documentPostingService.js | 57 | LedgerAccount | yes | yes | yes | no |
 | services/invoiceService.js | 85 | Warehouse | yes | no | no | no |
 | services/invoiceService.js | 87 | Warehouse | yes | no | no | no |
-| services/ledgerReconciliationService.js | 43 | LedgerAccount | yes | yes | yes | no |
-| services/ledgerReconciliationService.js | 126 | JournalEntry | yes | yes | yes | no |
-| services/ledgerReconciliationService.js | 250 | LedgerAccount | yes | yes | yes | no |
+| services/ledgerReconciliationService.js | 50 | LedgerAccount | yes | yes | yes | no |
+| services/ledgerReconciliationService.js | 133 | JournalEntry | yes | yes | yes | no |
+| services/ledgerReconciliationService.js | 257 | LedgerAccount | yes | yes | yes | no |
 | services/ledgerService.js | 44 | LedgerAccount | yes | yes | no | no |
 | services/ledgerService.js | 275 | LedgerAccount | yes | yes | yes | no |
 | services/ledgerService.js | 285 | LedgerAccount | yes | yes | yes | no |

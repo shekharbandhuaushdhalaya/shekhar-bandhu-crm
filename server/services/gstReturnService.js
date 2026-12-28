@@ -7,9 +7,11 @@
 // explicit: a taxable base that was never recorded is counted, never guessed
 // from the tax-inclusive total, because a fabricated base is a filing error.
 
+const money = require('../utils/money');
+
 const toPaise = value => {
   const amount = Number(value);
-  return Number.isFinite(amount) ? Math.round(amount * 100) : 0;
+  return Number.isFinite(amount) ? money.toMinor(amount) : 0;
 };
 const rupees = paise => paise / 100;
 
