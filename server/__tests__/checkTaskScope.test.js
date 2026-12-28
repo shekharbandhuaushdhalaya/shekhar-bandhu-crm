@@ -20,6 +20,25 @@ describe('task scope lists', () => {
     }
   });
 
+  test('an exception releases the path for its own task only', () => {
+    const granted = { taskId: 'H1', files: ['server/services/ledgerReconciliationService.js'], scopes };
+    expect(evaluate(granted)).toMatchObject({ ok: true, forbidden: [] });
+
+    const otherTask = { taskId: 'H3a', files: ['server/services/ledgerReconciliationService.js'], scopes };
+    expect(evaluate(otherTask).ok).toBe(false);
+
+    const baseline = { taskId: 'H5b', files: ['server/__tests__/apiConventionsBaseline.json'], scopes };
+    expect(evaluate(baseline)).toMatchObject({ ok: true, forbidden: [] });
+
+    const otherBaseline = { taskId: 'H7a', files: ['server/__tests__/apiConventionsBaseline.json'], scopes };
+    expect(evaluate(otherBaseline).ok).toBe(false);
+  });
+
+  test('an exception does not reach past its own path', () => {
+    const sibling = { taskId: 'H1', files: ['server/services/ledgerService.js'], scopes };
+    expect(evaluate(sibling).ok).toBe(false);
+  });
+
   test('the always list is the five paths the programme brief fixes', () => {
     expect(scopes.always).toEqual([
       'docs/PROGRAMME_LOG.md',

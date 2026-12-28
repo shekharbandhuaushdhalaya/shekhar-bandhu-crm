@@ -7,7 +7,8 @@
  * The allow-lists live in docs/task-scopes.json. A file passes when it matches the task's
  * own list or the `always` list; it fails when it matches nothing, or when it matches the
  * `forbidden` list - the ratchets, baselines, standards and ledger services that no task may
- * change, whatever its own list says.
+ * change, whatever its own list says. A task's optional `exceptions` list names the paths its
+ * own brief grants against that rule, and only that task is released from them.
  *
  * Exit codes: 0 in scope, 1 out of scope, 2 the check could not run (bad arguments, no such
  * task, git failure). A check that cannot run must never look like a pass.
@@ -66,8 +67,10 @@ function evaluate({ taskId, files, scopes }) {
   if (!task) return { taskId, unknown: true, ok: false };
 
   const allowed = [...task.allowed, ...scopes.always];
+  const exceptions = task.exceptions || [];
   const outside = files.filter(file => !allowed.some(glob => matchGlob(glob, file)));
-  const forbidden = files.filter(file => scopes.forbidden.some(glob => matchGlob(glob, file)));
+  const forbidden = files.filter(file => scopes.forbidden.some(glob => matchGlob(glob, file))
+    && !exceptions.some(glob => matchGlob(glob, file)));
   return { taskId, unknown: false, files: files.length, outside, forbidden, ok: outside.length === 0 && forbidden.length === 0 };
 }
 

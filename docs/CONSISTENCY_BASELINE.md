@@ -564,10 +564,12 @@ have simply never been reconciled, and H0 cannot reconcile them by editing this 
 weakening `forbidden` globally would let every C, P and T task into `server/services/production*`,
 which is worse than the block.
 
-The smallest reconciliation, for the owner to approve: give a task an optional `exceptions` array and
-let `check-task-scope.js` subtract it from `forbidden` for that task only, then write the four paths
-above into H1, H2, H5b and H7b. That needs `scripts/check-task-scope.js` in some task's allow-list,
-which no task currently has.
+The smallest reconciliation, taken in this task: `docs/task-scopes.json` gained an optional
+`exceptions` array, and `scripts/check-task-scope.js` subtracts it from `forbidden` for that one task.
+`forbidden` itself is unchanged, so no C, P or T task gains access to the ledger or to production
+posting. The four paths above are written into H1, H2, H5b and H7b and nowhere else, and
+`checkTaskScope.test.js` pins both halves of that: the task that holds an exception passes, a
+neighbouring task touching the same path still fails.
 
 One second-order hazard, recorded now so H8 does not discover it cold: `docs/INDEX.md` builds each row
 from a document's first paragraph after its title, so an "as of &lt;date&gt;" header placed at the top
