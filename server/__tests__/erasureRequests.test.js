@@ -88,6 +88,16 @@ describe('a customer asking the portal to forget them', () => {
     expect(queue.body[0]).toMatchObject({ partyType: 'customer', partyLabel: 'Meera Sharma', requestedVia: 'portal', status: 'pending' });
   });
 
+  test('a status the queue does not list returns every request, not an empty screen', async () => {
+    await request(app).post('/api/portal/erasure-request').send({ confirm: true });
+
+    const unknown = await request(app).get('/api/erasure-requests?status=everything');
+
+    expect(unknown.status).toBe(200);
+    expect(unknown.body).toHaveLength(1);
+    expect(unknown.body[0].status).toBe('pending');
+  });
+
   test('the customer can read back what they were told', async () => {
     await request(app).post('/api/portal/erasure-request').send({ confirm: true });
 

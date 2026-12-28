@@ -18,8 +18,8 @@ const CHANGELOG = path.join(ROOT, 'CHANGELOG.md');
 const HEADING = /^## (\d{4}-\d{2}-\d{2}) — (.+)$/;
 const SEMVER = /^v(\d+)\.(\d+)\.(\d+)$/;
 
-function git(args, cwd = ROOT) {
-  const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
+function git(args, cwd = ROOT, env = {}) {
+  const result = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...env } });
   if (result.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${(result.stderr || '').trim()}`);
   return result.stdout.trim();
 }
@@ -68,12 +68,12 @@ function assess({ entries, tags }) {
   return { ok: true, reason: `Newest tag ${newest.name} closes the newest changelog entry (${head.heading}).` };
 }
 
-function release(version, { cwd = ROOT, changelog = fs.readFileSync(CHANGELOG, 'utf8') } = {}) {
+function release(version, { cwd = ROOT, changelog = fs.readFileSync(CHANGELOG, 'utf8'), env = {} } = {}) {
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`release needs a version like 1.2.0, got "${version}"`);
   const [head] = parseEntries(changelog);
   if (!head) throw new Error('CHANGELOG.md has no dated entry to release');
   const name = `v${version}`;
-  git(['tag', '-a', name, '-m', head.heading], cwd);
+  git(['tag', '-a', name, '-m', head.heading], cwd, env);
   return { name, heading: head.heading };
 }
 

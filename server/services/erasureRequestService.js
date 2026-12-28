@@ -128,9 +128,24 @@ async function execute({ id, actor, req }) {
   return { request, result };
 }
 
+/**
+ * The status a caller may ask for, returned as the literal the queue allows rather than the string
+ * that arrived: what reaches the query is one of the four values below, never the request's own.
+ */
+function listedStatus(status) {
+  switch (status) {
+    case 'pending': return 'pending';
+    case 'approved': return 'approved';
+    case 'rejected': return 'rejected';
+    case 'executed': return 'executed';
+    default: return '';
+  }
+}
+
 /** Newest first, capped: the queue is a screen, not an archive. */
 async function listRequests({ status } = {}) {
-  const filter = status && ['pending', 'approved', 'rejected', 'executed'].includes(status) ? { status } : {};
+  const wanted = listedStatus(status);
+  const filter = wanted ? { status: wanted } : {};
   return ErasureRequest.find(filter).sort({ requestedAt: -1 }).limit(200).lean();
 }
 

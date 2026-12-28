@@ -86,16 +86,21 @@ function render(element) {
   return renderToStaticMarkup(element);
 }
 
-/** Strips tags so an assertion can talk about text rather than markup. */
+const ENTITIES = { amp: '&', nbsp: ' ', '#x27': "'", quot: '"', lt: '<', gt: '>' };
+
+/**
+ * Strips tags so an assertion can talk about text rather than markup. Both passes repeat to a
+ * fixed point and the entities are decoded in one pass, so `&lt;script&gt;` stays text and
+ * `&amp;lt;` decodes once rather than twice.
+ */
 function textOf(html) {
-  return html
-    .replace(/<[^>]*>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&#x27;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
+  let text = html;
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>/g, '');
+  } while (text !== previous);
+  return text.replace(/&(amp|nbsp|#x27|quot|lt|gt);/g, (_, name) => ENTITIES[name]);
 }
 
 module.exports = { render, textOf, React };

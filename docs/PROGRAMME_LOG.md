@@ -4851,3 +4851,48 @@ went missing. `admin-crm/scripts/build-web-fonts.py` now converts the eight bund
 **Not done here.** The Playwright flow itself. The harness needs the UI's real selectors, which means
 walking login → sale invoice → dispatch → payment → P&L in a browser and naming what each step sees.
 That is the next session's work, and it now starts from a build that exists.
+
+## P21 — A licence gate that installs what it reads, a release test with its own identity, four alerts closed
+
+**Item:** the run at `06d18040` (2026-12-27), the first push to `main` after the P1–P20 stack landed.
+`main` was green at `a508f905` on 2026-12-25 and has been red since. Five jobs failed for four
+different reasons: two gates that cannot pass on a clean runner, one test that read the machine's git
+identity, and four CodeQL alerts in a query filter, a documentation escaper and the render harness.
+None of them broke a screen or an endpoint, which is why nobody noticed for two days.
+
+**The licence inventory could never pass on a runner.** `scripts/third-party-licences.cjs` reads each
+licence out of `node_modules/<dep>/package.json` and writes `not installed here` when the package is
+absent — and the job that ran `--check` was the `docs` job, which installs nothing. The committed
+document was generated where the tree existed, so the check disagreed with it on all 44 rows. A clean
+`npm ci` of both trees makes the committed document current, which is the proof that the document was
+right and the job was wrong. The check now runs in its own `licences` job, after installing both
+trees; the alternative — teaching the generator to fall back to the lockfile — lost the licence for 25
+of the 44 rows, so it would have reported something it had not read.
+
+**The release-tag test read the machine's git identity.** `release()` spawns its own `git`, and the
+test only gave an identity to the `git` it spawns itself, so `git tag -a` failed on a runner with no
+`~/.gitconfig` and passed on every developer machine. `release()` now takes the environment it should
+tag with, and the test passes the same `GIT_*` variables it commits with. Verified by running the
+suite with `GIT_CONFIG_GLOBAL=/dev/null` and no home directory, which is the runner's situation.
+
+**Four CodeQL alerts were open against a zero-tolerance gate.** `js/sql-injection` on the erasure
+queue's status filter (the value was allow-listed, but what reached the query was the request's own
+string), `js/incomplete-sanitization` on the documentation index's pipe escaping (a backslash in a
+document's first paragraph was not escaped before the pipe was), and two on the render harness's
+`textOf` (`&amp;` was decoded first, so `&amp;lt;` came out as a tag, and one tag-stripping pass left
+a tag that the strip itself had uncovered). The queue now maps the status to a literal, the index
+escapes backslashes first, and `textOf` strips to a fixed point and decodes every entity in one pass.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `server/__tests__/releaseTag.test.js`, no home, no global git config | 7 tests pass (fails before the change) |
+| `server/__tests__/erasureRequests.test.js` | 10 tests, including an unlisted `?status=` returning the whole queue |
+| `admin-crm/tests/renderHarness.test.cjs` (new) | 4 tests: one decode, strip to a fixed point, the renderer's entities, rendered text |
+| `node scripts/third-party-licences.cjs --check` after `npm ci` in both trees | current |
+| `node scripts/docs-index.cjs --check` | current after the escaping change |
+
+**Not done here.** The release tag itself. `Release tag closes the changelog` is red because no
+`vX.Y.Z` tag has ever been cut, and the newest changelog entry predates this stack; that is a version
+number and a moment, which belongs to the maintainer, not to a fix (`docs/RELEASES.md`).
