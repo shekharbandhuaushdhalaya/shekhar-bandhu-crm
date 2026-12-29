@@ -67,11 +67,47 @@ A and B are both defensible; only the accountant can say which the firm has been
 separate change with its own risk: it moves a number the browser has been sending for years.
 
 ```
-Decision D-A:  <not yet recorded>
+Decision D-A:  shadow now, and no answer yet to "which calculator is right" - 2026-12-29,
+               taken by the maintainer's standing "your call" for reversible decisions.
 ```
 
-Write one of `A`, `B` or `C+A`/`C+B` on that line, with the date and who decided. Nothing in the
-programme assumes the answer before it is written; tasks that would have to assume it stop instead.
+**What that means, exactly.** The engine runs in `shadow` at the two sites that write a document
+server-side: `routes/sales/challans.js` (the invoice it creates from a challan) and
+`routes/inventory/inventories.js` (the consignment-settlement draft). Each keeps its own arithmetic
+and calls `observeDocumentTotals`, which computes the engine's answer beside it, compares six fields,
+and writes **one** line when they disagree:
+
+```
+[document-totals] mismatch site=challans.invoice document=CH-000123 grandTotal route=1121 engine=1120
+```
+
+`shadowCounters()` returns `{ comparisons, mismatches, bySite }` for whoever wants it on a dashboard.
+Nothing a customer sees changes: the route's numbers are returned unchanged.
+
+**What it deliberately does not answer.** A and B remain open, and C too. Shadow produces the
+evidence for that decision rather than pre-empting it — the engine's answer is recorded beside the
+old one, never instead of it.
+
+**The strict switch.** `NODE_ENV=staging` turns a disagreement into a thrown error. That is
+for staging, where a difference is cheap to see, and it is off by default because a production sale
+should not fail over a paisa the engine disagrees with.
+
+**`DOCUMENT_TOTALS_MODE=enforce`** would return the engine's numbers instead. It is implemented and
+tested, and it is not switched on: that is decision A or B, not an engineering default.
+
+**The evidence, re-measurable.** `node server/scripts/compare-document-totals.js --baskets 20000`
+generates baskets from a fixed seed and reports how far apart the two calculators are:
+
+```
+baskets: 5000
+differ: 45 (0.90%)
+by field: {"grandTotal":45}
+worst difference: 100 paise
+```
+
+So the disagreement is real, it is confined to the grand total (the halves and the base agree), and
+it is at most one rupee. That is the shape of the question the accountant has to answer, and it is
+why shadow exists before enforce.
 
 ## 5. The engine this task built
 

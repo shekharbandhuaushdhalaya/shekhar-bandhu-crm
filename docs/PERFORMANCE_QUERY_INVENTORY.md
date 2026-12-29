@@ -89,11 +89,11 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/inventory/compliance.js | 39 | InventoryEntry | no | yes | no | no |
 | routes/inventory/compliance.js | 58 | Customer | no | yes | yes | no |
 | routes/inventory/compliance.js | 63 | Vendor | no | yes | yes | no |
-| routes/inventory/inventories.js | 131 | Warehouse | no | yes | no | no |
-| routes/inventory/inventories.js | 134 | InventoryEntry | no | yes | no | no |
-| routes/inventory/inventories.js | 298 | RawMaterialEntry | no | yes | no | no |
-| routes/inventory/inventories.js | 362 | InventoryEntry | no | yes | no | no |
-| routes/inventory/inventories.js | 408 | InventoryEntry | no | yes | no | no |
+| routes/inventory/inventories.js | 132 | Warehouse | no | yes | no | no |
+| routes/inventory/inventories.js | 135 | InventoryEntry | no | yes | no | no |
+| routes/inventory/inventories.js | 313 | RawMaterialEntry | no | yes | no | no |
+| routes/inventory/inventories.js | 377 | InventoryEntry | no | yes | no | no |
+| routes/inventory/inventories.js | 423 | InventoryEntry | no | yes | no | no |
 | routes/inventory/inventory-entries.js | 385 | StockLedger | yes | yes | no | no |
 | routes/inventory/inventory-entries.js | 399 | InventoryEntry | no | yes | no | no |
 | routes/inventory/products.js | 248 | Product | no | no | no | no |

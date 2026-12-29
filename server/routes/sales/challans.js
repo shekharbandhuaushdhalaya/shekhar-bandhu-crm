@@ -2,6 +2,7 @@ const express = require('express');
 const Firm = require('../../models/Firm');
 const { resolveSupplyType, isIntraStateType } = require('../../utils/supplyType');
 const { supplyTypeStrict } = require('../../utils/featureFlags');
+const { observeDocumentTotals, SUPPLY_INTRA, SUPPLY_INTER, MODE_DOCUMENT } = require('../../utils/documentTotals');
 const { z } = require('zod');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
@@ -502,12 +503,22 @@ router.post('/:id/convert', authorize('invoice:create'), idempotency, async (req
       };
     });
 
-    const cgst = isIntraState ? totalTax / 2 : 0;
-    const sgst = isIntraState ? totalTax / 2 : 0;
-    const igst = isIntraState ? 0 : totalTax;
     const rawTotal = totalBase + totalTax;
-    const amount = Math.round(rawTotal);
-    const roundOff = amount - rawTotal;
+    const { cgst, sgst, igst, roundOff, grandTotal: amount } = observeDocumentTotals({
+      site: 'challans.invoice',
+      documentId: challan.challanNo,
+      items: invoiceItems,
+      supplyType: isIntraState ? SUPPLY_INTRA : SUPPLY_INTER,
+      mode: MODE_DOCUMENT,
+      actual: {
+        baseAmount: totalBase,
+        cgst: isIntraState ? totalTax / 2 : 0,
+        sgst: isIntraState ? totalTax / 2 : 0,
+        igst: isIntraState ? 0 : totalTax,
+        grandTotal: Math.round(rawTotal),
+        roundOff: Math.round(rawTotal) - rawTotal,
+      },
+    });
 
     const invoice = await withTransaction(async (session) => {
       const locked = await Challan.findById(challan._id).session(session);
