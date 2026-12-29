@@ -1,3 +1,4 @@
+const { escapeRegex } = require('../../utils/escapeRegex');
 const express = require('express');
 const { readDateRange } = require('../../utils/queryParams');
 const { validate } = require('../../middleware/validate');
@@ -27,10 +28,6 @@ const expenseSchemas = {
 };
 
 const router = express.Router();
-
-function escapeRegex(value) {
-  return String(value).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 // GET /api/general-expenses — List general office expenses
 router.get('/', authorize('report:view'), async (req, res) => {

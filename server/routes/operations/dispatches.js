@@ -1,3 +1,4 @@
+const { escapeRegex } = require('../../utils/escapeRegex');
 const express = require('express');
 const router = express.Router();
 const Dispatch = require('../../models/Dispatch');
@@ -22,10 +23,6 @@ const TRANSITIONS = {
 
 async function nextDispatchNo() {
   return generateAtomicDocumentNumber('dispatchNo', 'DSP-', 5);
-}
-
-function escapeRegex(value) {
-  return String(value || '').slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function logisticsFields(body = {}) {

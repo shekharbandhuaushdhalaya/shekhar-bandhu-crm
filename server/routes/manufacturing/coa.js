@@ -1,3 +1,4 @@
+const { escapeRegex } = require('../../utils/escapeRegex');
 const express = require('express');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
@@ -28,7 +29,6 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
 
-const escapeRegex = value => Array.from(String(value), char => ['.', '*', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', String.fromCharCode(92)].includes(char) ? String.fromCharCode(92) + char : char).join('');
 const isObjectId = value => /^[a-f0-9]{24}$/i.test(String(value || ''));
 
 // GET /api/manufacturing/coa — List / search Certificate of Analysis documents

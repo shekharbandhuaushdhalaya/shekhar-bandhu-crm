@@ -1,3 +1,4 @@
+const { escapeRegex } = require('../../utils/escapeRegex');
 const express = require('express');
 const { readDateRange } = require('../../utils/queryParams');
 const { z } = require('zod');
@@ -62,7 +63,6 @@ router.get('/summary', authorize('payment:view'), async (req, res) => {
     return sendInternalError(error, req, res, { message: 'Unable to load payment summary' });
   }
 });
-
 
 // Read-only current customer/vendor balance reconciliation against all posted financial movements.
 router.get('/reconciliation/party-balances', authorize('payment:view'), async (req, res) => {
@@ -144,10 +144,6 @@ router.get('/reconciliation', authorize('payment:view'), async (req, res) => {
     return sendInternalError(error, req, res, { message: 'Unable to reconcile payment allocations' });
   }
 });
-
-function escapeRegex(value) {
-  return String(value || '').slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 // GET /api/payments/ledger/:partyType/:partyId — read-only customer/vendor statement.
 router.get('/ledger/:partyType/:partyId', authorize('payment:view'), async (req, res) => {

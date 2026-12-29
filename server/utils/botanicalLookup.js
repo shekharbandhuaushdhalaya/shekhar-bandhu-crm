@@ -1,13 +1,9 @@
+const { escapeRegex } = require('./escapeRegex');
 const https = require('https');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const SystemSettings = require('../models/SystemSettings');
 const PharmacopoeiaEntry = require('../models/PharmacopoeiaEntry');
 const { PHARMACOPOEIA_SEED_DATA } = require('./pharmacopoeiaSeedData');
-
-function escapeRegex(str) {
-  if (!str) return '';
-  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 function normalizeKey(str) {
   if (!str) return '';

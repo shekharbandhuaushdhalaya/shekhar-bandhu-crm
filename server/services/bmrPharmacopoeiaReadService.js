@@ -1,7 +1,4 @@
-const REGEX_META_CHARACTERS = '.*+?^${}()|[]\\';
-const escapeRegex = value => value.split('').map(character =>
-  REGEX_META_CHARACTERS.includes(character) ? '\\' + character : character
-).join('');
+const { escapeRegex } = require('../utils/escapeRegex');
 
 function buildNameMatchers(rawMaterials = []) {
   const matchers = new Map();
