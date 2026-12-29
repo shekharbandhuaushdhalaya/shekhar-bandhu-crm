@@ -1,4 +1,7 @@
 const express = require('express');
+const Firm = require('../../models/Firm');
+const { resolveSupplyType, isIntraStateType } = require('../../utils/supplyType');
+const { supplyTypeStrict } = require('../../utils/featureFlags');
 const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const Inventory = require('../../models/Inventory');
@@ -250,8 +253,19 @@ router.post('/consignment/settle', authorize('inventory:edit', 'order:create', '
         });
       }
 
+      const firm = req.user?.firmId
+        ? await Firm.findById(req.user.firmId).select('gstin state stateCode').lean()
+        : null;
       const draft = await createDraftFulfillment(order, { warehouseId: dealerWh._id, items: fulfillmentItems });
-      const isIntra = String(customer.gstin || '').startsWith('09') || ['uttar pradesh','up'].includes(String(customer.state || '').toLowerCase());
+      // The seller is the firm, not an assumed Uttar Pradesh. See docs/SUPPLY_TYPE.md.
+      const supply = resolveSupplyType({
+        sellerGstin: firm?.gstin,
+        sellerState: firm?.state || firm?.stateCode,
+        buyerGstin: customer.gstin,
+        buyerState: customer.state,
+        placeOfSupply: customer.placeOfSupply,
+      });
+      const isIntra = isIntraStateType(supply, { strict: supplyTypeStrict() });
       draft.partyAddress = customer.billingAddress?.street || '';
       draft.partyCity = customer.city || '';
       draft.gstin = customer.gstin || '';

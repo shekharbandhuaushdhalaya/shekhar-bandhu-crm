@@ -120,6 +120,10 @@ services:
       # writing the old number. Nothing reads it until the engine is wired in.
       - key: DOCUMENT_TOTALS_MODE
         value: "shadow"
+      # Unresolvable supply states keep the pre-existing behaviour until an accountant says
+      # otherwise; see docs/SUPPLY_TYPE.md.
+      - key: SUPPLY_TYPE_STRICT
+        value: "false"
       # Error tracking stays off until both values are set: reportError returns
       # early on an empty webhook, so an unconfigured environment just logs.
       - key: ERROR_TRACKING_WEBHOOK
@@ -302,6 +306,10 @@ services:
       # writing the old number. Nothing reads it until the engine is wired in.
       - key: DOCUMENT_TOTALS_MODE
         value: "shadow"
+      # Unresolvable supply states keep the pre-existing behaviour until an accountant says
+      # otherwise; see docs/SUPPLY_TYPE.md.
+      - key: SUPPLY_TYPE_STRICT
+        value: "false"
       - key: ERROR_TRACKING_WEBHOOK
         sync: false
       - key: ERROR_TRACKING_TOKEN

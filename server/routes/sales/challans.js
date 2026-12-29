@@ -1,4 +1,7 @@
 const express = require('express');
+const Firm = require('../../models/Firm');
+const { resolveSupplyType, isIntraStateType } = require('../../utils/supplyType');
+const { supplyTypeStrict } = require('../../utils/featureFlags');
 const { z } = require('zod');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
@@ -456,8 +459,23 @@ router.post('/:id/convert', authorize('invoice:create'), idempotency, async (req
     const pfx = settings.invoicePrefix || 'VP';
     const prefix = `${pfx}/${fy}/`;
     const invoiceNo = await generateAtomicDocumentNumber(`invoiceNo_${prefix}`, prefix, 5);
-    const state = String(challan.stateOfSupply || customer.state || 'Uttar Pradesh').trim();
-    const isIntraState = finalGstin.startsWith('09') || ['uttar pradesh', 'up'].includes(state.toLowerCase());
+    const state = String(challan.stateOfSupply || customer.state || '').trim();
+    // The seller is the firm, so its own state decides; "09" was only ever right for a firm in
+    // Uttar Pradesh. See docs/SUPPLY_TYPE.md.
+    const firm = req.user?.firmId
+      ? await Firm.findById(req.user.firmId).select('gstin state stateCode').lean()
+      : null;
+    const supply = resolveSupplyType({
+      sellerGstin: firm?.gstin,
+      sellerState: firm?.state || firm?.stateCode || settings.stateUtCode,
+      buyerGstin: finalGstin,
+      buyerState: state,
+      placeOfSupply: challan.placeOfSupply,
+    });
+    const isIntraState = isIntraStateType(supply, { strict: supplyTypeStrict() });
+    if (supply.type === 'unknown') {
+      logger.warn(`[supply-type] challan ${challan.challanNo || challan._id}: ${supply.reason}; charged as ${isIntraState ? 'intra' : 'inter'}-state`);
+    }
 
     let totalBase = 0;
     let totalTax = 0;
