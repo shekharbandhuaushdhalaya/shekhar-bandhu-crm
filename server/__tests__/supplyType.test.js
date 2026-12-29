@@ -32,6 +32,13 @@ describe('stateCode', () => {
     expect(stateCode('09-Maharashtra')).toBe('27');
   });
 
+  test('a long run of separators is answered promptly, not parsed to death', () => {
+    const started = Date.now();
+    expect(stateCode('09' + '-'.repeat(5000) + 'x')).toBe(null);
+    expect(stateCode(' '.repeat(5000) + 'Uttar Pradesh')).toBe('09');
+    expect(Date.now() - started).toBeLessThan(200);
+  });
+
   test('names come back from codes', () => {
     expect(stateName('09')).toBe('Uttar Pradesh');
     expect(stateName('zz')).toBe(null);
