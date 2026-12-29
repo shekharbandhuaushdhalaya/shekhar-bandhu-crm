@@ -1,3 +1,5 @@
+const { toMinor } = require('../utils/money');
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const money = value => Number(Number(value || 0).toFixed(2));
 
@@ -39,7 +41,7 @@ function suggestBankStatementMatches({ bankStatements = [], ledgerPayments = [],
   const paymentsByKey = new Map();
   for (const payment of ledgerPayments) {
     if (payment.status !== 'active' || !['receive', 'make'].includes(payment.type)) continue;
-    const key = payment.type + ':' + Math.round(money(payment.amount) * 100);
+    const key = payment.type + ':' + toMinor(money(payment.amount));
     if (!paymentsByKey.has(key)) paymentsByKey.set(key, []);
     paymentsByKey.get(key).push(payment);
   }
@@ -62,7 +64,7 @@ function suggestBankStatementMatches({ bankStatements = [], ledgerPayments = [],
       continue;
     }
 
-    const amountCents = Math.round(direction.amount * 100);
+    const amountCents = toMinor(direction.amount);
     const possiblePayments = [-1, 0, 1].flatMap(offset =>
       paymentsByKey.get(direction.type + ':' + (amountCents + offset)) || []
     );
