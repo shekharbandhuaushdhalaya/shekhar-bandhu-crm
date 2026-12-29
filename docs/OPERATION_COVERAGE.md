@@ -468,3 +468,24 @@ sale is dispatched within credit control, invoiced, e-invoiced, delivered and co
 stockist claim is settled; an MR is paid an incentive; and the month closes with a P&L that
 agrees to the documents underneath it — with every regulated record signed, immutable and
 printable.
+
+---
+
+## 9. What a consistency pass can and cannot change here
+
+The statuses above are about **scope**: whether a module exists, is partial, or is absent. The
+consistency programme (`docs/CONSISTENCY.md`) measures something else — whether the facts a module
+already has are written down once. A module can be `exists` and still have been charging the wrong
+tax split (H4), printing three different money formats (H6a), or refusing a delete for the wrong
+reason (H7a).
+
+So this page is not updated by that programme, with three exceptions worth naming:
+
+| Module | What the programme changed |
+|---|---|
+| Sales — ageing and receivables | one money format on the ageing page; a customer row that reads like the total above it |
+| Parties — customers and vendors | a delete whose reference count could not be read now refuses instead of deleting |
+| Statutory — GST | one state list, generated from the server's; supply type resolved from the firm rather than a defaulted Uttar Pradesh |
+
+None of those moves a module from `partial` to `exists`. They are the difference between a module
+that is in scope and a module whose numbers agree with themselves.
