@@ -70,11 +70,11 @@ const ALIASES = {
 
 const normaliseName = value =>
   String(value || '')
+    .slice(0, 120)
     .toLowerCase()
     .replace(/&/g, ' and ')
     .replace(/[^a-z]+/g, ' ')
-    .trim()
-    .replace(/\s+/g, ' ');
+    .trim();
 
 // "U.P." arrives as three letters and a stop; the spaces the normaliser leaves behind are not
 // a difference between one state and another.
@@ -94,20 +94,22 @@ const CODE_BY_NAME = new Map(
 
 /** The two-digit code for anything that names a state, or null. */
 function stateCode(value) {
-  const text = String(value ?? '').trim();
+  // A state name is short by nature; bounding it keeps every parse below linear in the input.
+  const text = String(value ?? '').trim().slice(0, 120);
   if (!text) return null;
 
-  const codeWithName = text.match(/^(\d{2})\s*-\s*(.+)$/);
-  if (codeWithName) {
+  if (/^\d{2}$/.test(text)) return STATE_NAMES[text] ? text : null;
+
+  // "09-Uttar Pradesh": the code, then whatever names the state. Parsed with slices rather than a
+  // regex with two open-ended quantifiers, which a long run of separators can make quadratic.
+  if (/^\d{2}[\s-]/.test(text)) {
     // A code carrying a name is only usable when the name agrees with it; a name nobody
     // recognises is not a reason to trust the code that came beside it.
-    const code = codeWithName[1];
-    const named = lookupName(codeWithName[2]);
+    const code = text.slice(0, 2);
+    const named = lookupName(text.slice(2).replace(/^[\s-]+/, ''));
     if (!STATE_NAMES[code] || !named || named !== code) return named;
     return code;
   }
-
-  if (/^\d{2}$/.test(text)) return STATE_NAMES[text] ? text : null;
 
   return lookupName(text);
 }
