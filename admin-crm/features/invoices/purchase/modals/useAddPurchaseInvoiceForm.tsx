@@ -1,4 +1,4 @@
-import { addCharges, invoiceTotals, isGstActive as isGstMode, lineAmounts, sumLines } from '../../../../utils/invoiceMath';
+import { addCharges, HOME_STATE, invoiceTotals, isGstActive as isGstMode, isIntraStateSupply, lineAmounts, sumLines } from '../../../../utils/invoiceMath';
 import { api, Invoice, Product, RawMaterial, Vendor, Warehouse, ManufacturingUnit } from '../../../../utils/api';
 import { createStyles } from '../purchaseStyles';
 import { getProductSelectorDisplayName } from '../invoiceFormat';
@@ -31,7 +31,7 @@ export function useAddPurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pic
     invoiceToEdit?.dueDate ? new Date(invoiceToEdit.dueDate).toISOString().split('T')[0] : '',
   );
   const [supplierName, setSupplierName] = useState(invoiceToEdit?.supplierName || '');
-  const [stateOfSupply, setStateOfSupply] = useState(invoiceToEdit?.stateOfSupply || 'Uttar Pradesh');
+  const [stateOfSupply, setStateOfSupply] = useState(invoiceToEdit?.stateOfSupply || HOME_STATE);
   const [status, setStatus] = useState(invoiceToEdit?.status || 'pending');
   const [mode, setMode] = useState<Invoice['mode']>(invoiceToEdit?.mode || 'regular');
   const [freightAmount, setFreightAmount] = useState(
@@ -270,8 +270,7 @@ export function useAddPurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pic
     }));
   };
 
-  const stateCheck = (stateOfSupply || 'Uttar Pradesh').trim().toLowerCase();
-  const isIntraState = stateCheck === 'uttar pradesh' || stateCheck === 'up';
+  const isIntraState = isIntraStateSupply(stateOfSupply);
 
   // Calculations
   const isGstActive = isGstMode(mode);

@@ -1,3 +1,4 @@
+import { HOME_STATE, isIntraStateSupply } from '../../../utils/invoiceMath';
 import { AppModal } from '../../../components/AppModal';
 import { AppText as Text } from '../../../components/AppText';
 import { useCallback, useState } from 'react';
@@ -45,7 +46,7 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
   const [freightAmount, setFreightAmount] = useState(
     invoiceToEdit?.freightAmount ? String(invoiceToEdit.freightAmount) : '',
   );
-  const [customerState, setCustomerState] = useState(invoiceToEdit?.stateOfSupply || 'Uttar Pradesh');
+  const [customerState, setCustomerState] = useState(invoiceToEdit?.stateOfSupply || HOME_STATE);
 
   // Customer & Product lists for selection
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
@@ -107,7 +108,7 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
     const finalName = c.company || c.name;
     setPartyName(finalName);
 
-    setCustomerState(c.state || 'Uttar Pradesh');
+    setCustomerState(c.state || HOME_STATE);
     // Auto-fill billing address
     const addr = c.billingAddress;
     setPartyAddress(addr ? [addr.street, addr.city, addr.state, addr.pin].filter(Boolean).join(', ') : '');
@@ -159,7 +160,7 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
         customerName: customerName.trim() || 'Walk-in Customer',
         partyAddress: partyAddress.trim(),
         shippingAddress: shippingAddress.trim(),
-        stateOfSupply: customerState.trim() || 'Uttar Pradesh',
+        stateOfSupply: customerState.trim() || HOME_STATE,
         gstin: finalGstin,
         warehouseId,
         warehouseName: selectedWarehouse ? selectedWarehouse.name : '',
@@ -189,8 +190,7 @@ function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalPro
     }
   };
 
-  const stateCheck = (customerState || 'Uttar Pradesh').trim().toLowerCase();
-  const isIntraState = stateCheck === 'uttar pradesh' || stateCheck === 'up';
+  const isIntraState = isIntraStateSupply(customerState);
 
   let totalBase = 0;
   let totalTax = 0;

@@ -59,7 +59,7 @@ export default function ManufacturingUnitModal({
           <TextInput style={styles.input} placeholder="e.g. Varanasi" placeholderTextColor={colors.text.muted} value={unitCity} onChangeText={setUnitCity} />
         </FormField>
         <FormField label="State">
-          <TextInput style={styles.input} placeholder="e.g. Uttar Pradesh" placeholderTextColor={colors.text.muted} value={unitState} onChangeText={setUnitState} />
+          <TextInput style={styles.input} placeholder="e.g. Maharashtra" placeholderTextColor={colors.text.muted} value={unitState} onChangeText={setUnitState} />
         </FormField>
         <FormField label="Pincode">
           <TextInput style={styles.input} placeholder="e.g. 221002" placeholderTextColor={colors.text.muted} value={unitPincode} onChangeText={setUnitPincode} keyboardType="numeric" />

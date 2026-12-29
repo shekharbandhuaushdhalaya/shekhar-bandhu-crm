@@ -68,7 +68,20 @@ test('an unset or home state of supply counts as intra-state', () => {
   assert.equal(isIntraStateSupply(undefined), true);
   assert.equal(isIntraStateSupply(' Uttar Pradesh '), true);
   assert.equal(isIntraStateSupply('UP'), true);
+  assert.equal(isIntraStateSupply('09'), true);
   assert.equal(isIntraStateSupply('Maharashtra'), false);
+});
+
+test('the home state is a parameter, so a firm in Bihar is not charged as though it were in UP', () => {
+  assert.equal(isIntraStateSupply('Bihar', 'Bihar'), true);
+  assert.equal(isIntraStateSupply('Bihar', 'Uttar Pradesh'), false);
+  assert.equal(isIntraStateSupply('Uttar Pradesh', 'Bihar'), false);
+  assert.equal(isIntraStateSupply(undefined, 'Bihar'), true);
+});
+
+test('a state nobody can place stays intra-state, which cannot under-collect', () => {
+  assert.equal(isIntraStateSupply('Atlantis'), true);
+  assert.equal(isIntraStateSupply('Bihar', 'Atlantis'), true);
 });
 
 test('totals round to the nearest rupee and keep the difference as round-off', () => {

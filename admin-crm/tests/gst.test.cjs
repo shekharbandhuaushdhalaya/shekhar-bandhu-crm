@@ -59,9 +59,24 @@ test('GSTIN validation rejects incorrect length and invalid character positions'
   assert.equal(validateGstinWithState('09AAAAA1111A1_1').valid, false);
 });
 
-test('state display handles the dotted Uttar Pradesh alias and empty default', () => {
+test('state display handles the dotted Uttar Pradesh alias, codes and an empty default', () => {
   assert.equal(getStateStrWithCode(' U.P. '), 'Uttar Pradesh (09)');
-  assert.equal(getStateStrWithCode(''), 'Uttar Pradesh (09)');
+  assert.equal(getStateStrWithCode('09-Uttar Pradesh'), 'Uttar Pradesh (09)');
+  assert.equal(getStateStrWithCode('09'), 'Uttar Pradesh (09)');
+  assert.equal(getStateStrWithCode(''), '—');
+  assert.equal(getStateStrWithCode(undefined), '—');
+});
+
+test('a state the list does not know prints as it was given, not as the firm', () => {
+  assert.equal(getStateStrWithCode('Atlantis'), 'Atlantis');
+});
+
+test('GSTIN validation compares state codes, so spellings and aliases agree', () => {
+  assert.equal(validateGstinWithState('27AAAAA1111A1Z1', 'Maharashtra').valid, true);
+  assert.equal(validateGstinWithState('27AAAAA1111A1Z1', 'maharashtra ').valid, true);
+  assert.equal(validateGstinWithState('27AAAAA1111A1Z1', '27').valid, true);
+  assert.equal(validateGstinWithState('27AAAAA1111A1Z1', 'Goa').valid, false);
+  assert.equal(validateGstinWithState('27AAAAA1111A1Z1', 'Somewhere Unlisted').valid, true);
 });
 
 test('phone formatting supports a custom default country code and preserves international format', () => {

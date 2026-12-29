@@ -1,3 +1,4 @@
+import { getStateStrWithCode } from '../../../utils/gst';
 import { formatDate, formatMoney } from '../../../utils/format';
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
@@ -89,7 +90,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                 >
                   Base: <Money value={invoice.baseAmount || 0} compact /> | Rate: {invoice.gstRate || 0}%
                 </DetailItem>
-                <DetailItem icon="map-outline" label="State of supply & party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
+                <DetailItem icon="map-outline" label="State of supply & party GSTIN">State: {getStateStrWithCode(invoice.stateOfSupply)} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
               </>
             )}
             <DetailItem icon="calendar" label="Quotation date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
