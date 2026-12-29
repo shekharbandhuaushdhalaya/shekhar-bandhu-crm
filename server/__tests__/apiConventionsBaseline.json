@@ -1,0 +1,169 @@
+{
+  "generated": "2026-12-29",
+  "permissionPattern": "^[a-z][a-z0-9]*:[a-zA-Z][a-zA-Z0-9]*$",
+  "actionVerbs": {
+    "reverse": {
+      "post": 4,
+      "put": 1,
+      "patch": 1
+    },
+    "approve": {
+      "put": 1,
+      "post": 2,
+      "patch": 10
+    },
+    "reject": {
+      "post": 1,
+      "patch": 4
+    },
+    "finalize": {
+      "patch": 5
+    },
+    "cancel": {
+      "patch": 5,
+      "post": 1
+    },
+    "release": {
+      "patch": 2,
+      "post": 1
+    }
+  },
+  "deviations": {
+    "reverse": {
+      "put": 1,
+      "patch": 1
+    },
+    "approve": {
+      "put": 1,
+      "post": 2
+    },
+    "reject": {
+      "post": 1
+    },
+    "cancel": {
+      "post": 1
+    },
+    "release": {
+      "post": 1
+    }
+  },
+  "bareEnvelopes": {
+    "routes/crm/consents.js": 1,
+    "routes/crm/medicalReps/attendance.js": 1,
+    "routes/crm/medicalReps/expenses.js": 1,
+    "routes/crm/medicalReps/visits.js": 1,
+    "routes/crm/mrFieldIntelligence.js": 1,
+    "routes/finance/payments.js": 1,
+    "routes/inventory/inventories.js": 1,
+    "routes/manufacturing/coa.js": 1,
+    "routes/manufacturing/retentionSamples.js": 1,
+    "routes/manufacturing/stabilityStudies.js": 1,
+    "routes/manufacturing/vendorQualifications.js": 1,
+    "routes/operations/dispatches.js": 1,
+    "routes/privacy/erasureRequests.js": 1,
+    "routes/procurement/purchaseOrderGoodsReceived.js": 1,
+    "routes/sales/salesIntelligence.js": 1
+  },
+  "statusVocabulary": [
+    "active",
+    "approved",
+    "auto_approved",
+    "calibration_due",
+    "cancelled",
+    "cancelling",
+    "capa_assigned",
+    "checked_in",
+    "checked_out",
+    "closed",
+    "completed",
+    "contacted",
+    "converted",
+    "dead",
+    "dead_letter",
+    "decommissioned",
+    "delivered",
+    "dispatched",
+    "disposed",
+    "draft",
+    "executed",
+    "expired",
+    "expiring_soon",
+    "fail",
+    "failed",
+    "finalized",
+    "flagged",
+    "follow_up_done",
+    "follow_up_due",
+    "fulfilled",
+    "given",
+    "ignored",
+    "in_production",
+    "in_progress",
+    "in_transit",
+    "initiated",
+    "investigating",
+    "kept",
+    "lost",
+    "matched",
+    "missed",
+    "needs_review",
+    "no_response",
+    "not_tested",
+    "ok",
+    "open",
+    "out_for_delivery",
+    "paid",
+    "partial",
+    "partially_completed",
+    "partially_fulfilled",
+    "partially_received",
+    "pass",
+    "paused",
+    "pending",
+    "pending_approval",
+    "pending_review",
+    "pending_verification",
+    "planned",
+    "posted",
+    "processed",
+    "processing",
+    "qc_hold",
+    "quarantined",
+    "queued",
+    "received",
+    "rejected",
+    "resolved",
+    "resolved_committed",
+    "resolved_not_committed",
+    "returned",
+    "returned_for_correction",
+    "reversed",
+    "revoked",
+    "running",
+    "scheduled",
+    "selected",
+    "sending",
+    "sent",
+    "shipped",
+    "shipping",
+    "skipped",
+    "stored",
+    "submitted",
+    "superseded",
+    "triaged",
+    "under_investigation",
+    "under_maintenance",
+    "unmatched",
+    "used_for_investigation",
+    "valid",
+    "verified"
+  ],
+  "proposedVerbs": {
+    "approve": "patch",
+    "reject": "patch",
+    "cancel": "patch",
+    "finalize": "patch",
+    "release": "patch",
+    "reverse": "post"
+  }
+}
