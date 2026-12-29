@@ -219,6 +219,18 @@ function sessionIdleTimeoutMinutes(env = process.env) {
 }
 
 /**
+ * What a supply of unknown state is charged as. Off (the default) keeps the behaviour the routes
+ * had before the states were resolved properly: an unresolvable state is treated as an intra-state
+ * supply. On treats it as inter-state, which collects IGST and cannot under-collect CGST/SGST.
+ *
+ * Either way the resolution is recorded, so the operator can see which documents were decided by a
+ * missing state rather than by a comparison. See docs/SUPPLY_TYPE.md.
+ */
+function supplyTypeStrict(env = process.env) {
+  return readFlag(env, 'SUPPLY_TYPE_STRICT');
+}
+
+/**
  * Which totals a document writes. "shadow" (the default) computes the engine's answer beside
  * the number the old calculator produces and keeps writing the old one; "enforce" writes the
  * engine's. An unrecognised value falls back to shadow, because a typo in a deployment
@@ -255,4 +267,5 @@ module.exports = {
   sessionIdleTimeoutMinutes,
   DOCUMENT_TOTALS_MODES,
   documentTotalsMode,
+  supplyTypeStrict,
 };

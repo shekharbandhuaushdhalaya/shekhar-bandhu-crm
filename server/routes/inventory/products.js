@@ -426,7 +426,16 @@ router.post('/:id/generate-spc', authorize('product:edit'), idempotency, validat
     const SystemSettings = require('../../models/SystemSettings');
     const settings = await SystemSettings.findOne().lean();
 
-    const stCode = stateCode || (settings ? settings.stateUtCode : 'UP') || 'UP';
+    // A licence number carries the state it was issued in. If neither the caller nor the firm's
+    // settings name one, say so instead of printing "UP" on a licence from elsewhere.
+    const resolveStateCode = require('../../constants/indianStates').stateCode;
+    const stCode = resolveStateCode(stateCode) || resolveStateCode(settings?.stateUtCode);
+    if (!stCode) {
+      return res.status(400).json({
+        error: 'State code is required before a product licence number can be built.',
+        code: 'STATE_CODE_REQUIRED',
+      });
+    }
     const licType = licenceType || 'D';
     const licSerial = licenceSerial || (settings ? settings.licenceSerial : '1234') || '1234';
     const sysMed = systemOfMedicine || (product.category === 'Classical' ? 'Classical' : 'PP');
