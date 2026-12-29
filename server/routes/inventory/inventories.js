@@ -1,4 +1,5 @@
 const express = require('express');
+const { observeDocumentTotals, SUPPLY_INTRA, SUPPLY_INTER, MODE_DOCUMENT } = require('../../utils/documentTotals');
 const Firm = require('../../models/Firm');
 const { resolveSupplyType, isIntraStateType } = require('../../utils/supplyType');
 const { supplyTypeStrict } = require('../../utils/featureFlags');
@@ -270,11 +271,25 @@ router.post('/consignment/settle', authorize('inventory:edit', 'order:create', '
       draft.partyCity = customer.city || '';
       draft.gstin = customer.gstin || '';
       draft.stateOfSupply = customer.state || '';
-      draft.baseAmount = baseAmount;
-      draft.cgst = isIntra ? taxAmount / 2 : 0;
-      draft.sgst = isIntra ? taxAmount / 2 : 0;
-      draft.igst = isIntra ? 0 : taxAmount;
-      draft.nettTotal = baseAmount + taxAmount;
+      const totals = observeDocumentTotals({
+        site: 'inventories.consignment',
+        documentId: order.orderNo,
+        items: draft.items,
+        supplyType: isIntra ? SUPPLY_INTRA : SUPPLY_INTER,
+        mode: MODE_DOCUMENT,
+        actual: {
+          baseAmount,
+          cgst: isIntra ? taxAmount / 2 : 0,
+          sgst: isIntra ? taxAmount / 2 : 0,
+          igst: isIntra ? 0 : taxAmount,
+          grandTotal: baseAmount + taxAmount,
+        },
+      });
+      draft.baseAmount = totals.baseAmount;
+      draft.cgst = totals.cgst;
+      draft.sgst = totals.sgst;
+      draft.igst = totals.igst;
+      draft.nettTotal = totals.grandTotal;
       draft.notes = notes || `Consignment sale settlement from ${dealerWh.name}`;
       await draft.save();
       saleChallan = await postChallanInventory(draft, { userId: req.user?.id, createdBy: req.user?.name || 'System' });

@@ -106,6 +106,8 @@ const MODE_DOCUMENT = 'document';
 // Each flavour keeps its own rounding on purpose: this engine is here to reproduce what the
 // two calculators write today, so that the difference the accountant is asked about is the
 // only difference. Imposing one rounding is what D-A decides, not what this task does.
+const { documentTotalsMode } = require('./featureFlags');
+
 const roundPaise = value => Number(Number(value).toFixed(2));
 
 function numberOr(value, fallback) {
@@ -208,7 +210,82 @@ function calculateDocumentTotals({
   };
 }
 
+/**
+ * D-A, answered: the engine runs in `shadow`. A route computes its numbers as it always did, the
+ * engine computes its own beside them, and a disagreement is written as one structured line plus a
+ * counter. Nothing a customer sees changes; what changes is that the disagreement stops being
+ * invisible.
+ *
+ * In staging (`NODE_ENV=staging`) a disagreement is thrown instead, where the difference is cheap to
+ * see; in production it is a log line, because a sale must not fail over a paisa. `DOCUMENT_TOTALS_MODE=enforce`
+ * (decision D-A's second half, not taken here) would write the engine's numbers instead.
+ */
+const COMPARED_FIELDS = ['baseAmount', 'cgst', 'sgst', 'igst', 'grandTotal', 'roundOff'];
+const shadow = { comparisons: 0, mismatches: 0, bySite: {} };
+
+function resetShadowCounters() {
+  shadow.comparisons = 0;
+  shadow.mismatches = 0;
+  shadow.bySite = {};
+}
+
+function shadowCounters() {
+  return { ...shadow, bySite: { ...shadow.bySite } };
+}
+
+// Staging is where a difference is cheap to see; production is where a sale must not fail over a
+// paisa. `NODE_ENV` is the switch, because it is already documented and already set in both.
+function totalsShadowStrict() {
+  return String(process.env.NODE_ENV || '').trim().toLowerCase() === 'staging';
+}
+
+function observeDocumentTotals({
+  site,
+  documentId = null,
+  items = [],
+  supplyType = SUPPLY_INTRA,
+  mode = MODE_DOCUMENT,
+  actual = {},
+  logger = console,
+} = {}) {
+  let engine;
+  try {
+    engine = calculateDocumentTotals({ items, supplyType, mode });
+  } catch (err) {
+    // An observer that fails a sale is worse than an observation that never happened.
+    logger.warn(`[document-totals] engine could not read ${site}: ${err.message}`);
+    return actual;
+  }
+
+  shadow.comparisons += 1;
+  const differing = COMPARED_FIELDS.filter(field => actual[field] !== undefined
+    && Math.abs(Number(actual[field]) - Number(engine[field])) > 0.005);
+
+  if (differing.length) {
+    shadow.mismatches += 1;
+    shadow.bySite[site] = (shadow.bySite[site] || 0) + 1;
+    const detail = differing.map(field => `${field} route=${actual[field]} engine=${engine[field]}`).join('; ');
+    if (totalsShadowStrict()) {
+      throw Object.assign(new Error(`Document totals disagree at ${site}: ${detail}`), {
+        code: 'TOTALS_SHADOW_MISMATCH',
+      });
+    }
+    logger.warn(`[document-totals] mismatch site=${site} document=${documentId || 'new'} ${detail}`);
+  }
+
+  if (documentTotalsMode() !== 'enforce') return actual;
+  return {
+    ...actual,
+    ...Object.fromEntries(COMPARED_FIELDS.filter(field => engine[field] !== undefined).map(field => [field, engine[field]])),
+  };
+}
+
 module.exports = {
+  observeDocumentTotals,
+  shadowCounters,
+  resetShadowCounters,
+  totalsShadowStrict,
+  COMPARED_FIELDS,
   calculateItemTotals,
   calculateDocumentTotals,
   SUPPLY_INTRA,
