@@ -1,6 +1,6 @@
 # Documentation index
 
-There are 69 documents in `docs/` and five markdown files at the repository root
+There are 70 documents in `docs/` and five markdown files at the repository root
 (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`).
 This page is the only entry point: if a document is not listed here, it is history, not guidance.
 
@@ -71,6 +71,7 @@ A generated or refreshed document says so in its own first paragraph, and CI fai
 | [ROUTE_DECISIONS.md](ROUTE_DECISIONS.md) | docs/API_ROUTE_COVERAGE.md counts the routes the admin app never calls: 275 of 650 |
 | [SIGN_OFF_MATRIX.md](SIGN_OFF_MATRIX.md) | A sign-off is a decision with a name against it, not a meeting. This table is the list of |
 | [SLA.md](SLA.md) | These are **proposed commitments**. They are written from what the deployment can actually do |
+| [STAGING_PARITY.md](STAGING_PARITY.md) | Staging exists to rehearse production, not to be a second development environment. It runs the same |
 | [STATUS_VOCABULARY.md](STATUS_VOCABULARY.md) | Ninety-two words describe the state of a record across 69 enumerations in 62 model files. That |
 | [STOCK_LEVEL_AUDIT.md](STOCK_LEVEL_AUDIT.md) | One field, written by eight paths, read by eleven. The question was which unit it holds. The |
 | [SUPPLY_TYPE.md](SUPPLY_TYPE.md) | Whether a sale is charged CGST and SGST or IGST decides the tax on every document and the columns |

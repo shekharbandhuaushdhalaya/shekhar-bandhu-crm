@@ -109,3 +109,80 @@ describe('render blueprint', () => {
   });
 
 });
+
+// The three keys production declares that change behaviour rather than reaching a service. Staging
+// does not declare them, and that is only parity while production's value is the code's own default:
+// the moment production tunes one, staging starts rehearsing a different session lifetime or worker
+// cadence. This map is the decision (D-F) expressed as a test rather than as a paragraph.
+const BEHAVIOUR_DEFAULTS = {
+  ACCESS_TOKEN_TTL: { pattern: /process\.env\.ACCESS_TOKEN_TTL \|\| '([^']+)'/, why: 'session lifetime' },
+  REFRESH_TOKEN_TTL_DAYS: { pattern: /positiveInt\('REFRESH_TOKEN_TTL_DAYS', (\d+)\)/, why: 'refresh lifetime' },
+  WORKER_POLL_MS: { pattern: /positiveInt\('WORKER_POLL_MS', (\d+)\)/, why: 'worker cadence' },
+};
+
+describe('staging runs what production runs', () => {
+  const productionEnv = envOf(byName('shekhar-bandhu-crm-api'));
+  const stagingEnv = envOf(byName('shekhar-bandhu-crm-api-staging'));
+  const config = fs.readFileSync(path.join(__dirname, '..', 'src', 'config.js'), 'utf8');
+
+  test('the behaviour keys staging omits are the code defaults production repeats', () => {
+    for (const [key, { pattern, why }] of Object.entries(BEHAVIOUR_DEFAULTS)) {
+      expect(stagingEnv[key]).toBeUndefined();
+      const match = config.match(pattern);
+      expect(match).not.toBeNull();
+      // If this fails, production has been tuned away from the code default while staging keeps it:
+      // staging no longer rehearses production, and D-F has to be answered in docs/STAGING_PARITY.md.
+      expect({ key, why, value: productionEnv[key].value }).toEqual({ key, why, value: match[1] });
+    }
+  });
+
+  test('staging declares every key production declares, except the recorded exceptions', () => {
+    const productionKeys = Object.keys(productionEnv);
+    const missing = productionKeys.filter(key => !(key in stagingEnv) && !(key in PRODUCTION_ONLY));
+    expect(missing).toEqual([]);
+    // A key both services declare must carry the same value: staging is not a place to try a flag on.
+    const differing = productionKeys
+      .filter(key => key in stagingEnv && 'value' in productionEnv[key] && productionEnv[key].value !== stagingEnv[key].value)
+      .map(key => [key, productionEnv[key].value, stagingEnv[key].value]);
+    expect(differing).toEqual([]);
+  });
+
+  test('the pre-deploy guard is the one production step staging skips, and that is recorded', () => {
+    const production = byName('shekhar-bandhu-crm-api').preDeployCommand;
+    const staging = byName('shekhar-bandhu-crm-api-staging').preDeployCommand;
+    expect(staging).toBe(production.replace(/^node scripts\/pre-deploy-guard\.js && /, ''));
+    const doc = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'STAGING_PARITY.md'), 'utf8');
+    expect(doc).toContain('pre-deploy-guard');
+  });
+});
+
+describe('the package metadata names the runtime the images actually use', () => {
+  const dockerfile = fs.readFileSync(path.join(__dirname, '..', 'Dockerfile'), 'utf8');
+  const dockerMajor = Number(dockerfile.match(/^FROM node:(\d+)/m)[1]);
+  const ci = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'quality.yml'), 'utf8');
+  const ciMajors = [...ci.matchAll(/node-version:\s*'?"?(\d+)/g)].map(m => Number(m[1]));
+  const serverPkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+  const clientPkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'admin-crm', 'package.json'), 'utf8'));
+
+  test('both packages declare the same runtime range', () => {
+    expect(clientPkg.engines).toEqual(serverPkg.engines);
+  });
+
+  test('the image, CI and the declared range agree on the Node major', () => {
+    const range = serverPkg.engines.node;
+    const [, lower] = range.match(/>=\s*(\d+)/);
+    const upper = range.match(/<\s*(\d+)/)?.[1];
+    expect(Number(lower)).toBe(dockerMajor);
+    expect(Number(upper)).toBe(dockerMajor + 1);
+    expect(ciMajors.length).toBeGreaterThan(0);
+    for (const major of ciMajors) expect(major).toBe(dockerMajor);
+  });
+
+  test('the npm range covers both the CI npm and the npm that ships with this Node', () => {
+    // The lockfile is version 3, which npm 11 writes and npm 12 reads. The range used to stop below
+    // 12, so a developer on the npm that ships with Node 24.22 was outside the declared support
+    // while the whole gate set passed on it.
+    expect(serverPkg.engines.npm).toBe('>=11 <13');
+    expect(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package-lock.json'), 'utf8')).lockfileVersion).toBe(3);
+  });
+});

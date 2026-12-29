@@ -78,7 +78,10 @@ and the repository scaffolding.
   *Evidence:* `render.yaml` — production is `autoDeployTrigger: "off"` (promoted by hand
   from a tag) and `shekhar-bandhu-crm-api-staging` runs the production code path against
   its own database with `ALLOW_MOCK_OTP=false`. `server/__tests__/renderBlueprint.test.js`
-  fails if either flips back.
+  fails if either flips back. What staging does and does not rehearse — nineteen environment
+  keys it omits, and the three behaviour keys it inherits as code defaults — is recorded in
+  `docs/STAGING_PARITY.md`, and the blueprint test fails if production is tuned away from a
+  default staging still inherits.
   *Remaining owner action:* provision the staging service and its database in Render.
 
 - [x] **Make rate limiting shared, or pin the instance count.** `express-rate-limit` uses
