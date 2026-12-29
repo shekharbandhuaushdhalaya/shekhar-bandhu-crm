@@ -1,3 +1,5 @@
+import { stateCodeFor } from '../constants/indianStates';
+
 // Invoice arithmetic shared by the sale and purchase entry forms. Both screens
 // used to re-implement the same base/tax/split/rounding chain, so a change to
 // one silently drifted from the other.
@@ -12,10 +14,18 @@ const CHARGE_GST_RATE = 18;
 
 export const isGstActive = (mode: InvoiceMode): boolean => GST_MODES.includes(mode);
 
-/** Uttar Pradesh is the home state, so an unset place of supply is intra-state. */
-export const isIntraStateSupply = (state?: string | null): boolean => {
-  const normalised = (state || 'Uttar Pradesh').trim().toLowerCase();
-  return normalised === 'uttar pradesh' || normalised === 'up';
+/**
+ * The firm's own state, declared once for the whole client. A document that names no place of supply
+ * is charged against it; when a state cannot be placed at all the supply stays intra-state, which is
+ * the split the server also chooses for an unresolvable state (docs/SUPPLY_TYPE.md).
+ */
+export const HOME_STATE = 'Uttar Pradesh';
+
+export const isIntraStateSupply = (state?: string | null, homeState: string = HOME_STATE): boolean => {
+  const buyer = stateCodeFor(state);
+  const home = stateCodeFor(homeState);
+  if (!buyer || !home) return true;
+  return buyer === home;
 };
 
 export type LineAmounts = { base: number; tax: number; mrpValue: number; discount: number };

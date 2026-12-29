@@ -168,7 +168,7 @@ function Body({ challan, warehouses, onClose, onSaved }: Props & { challan: Chal
           key: 'stateOfSupply',
           label: 'State of supply',
           description: 'Decides CGST+SGST against IGST. Changing it re-splits the same tax; the total holds.',
-          control: <AppTextInput value={stateOfSupply} onChangeText={setStateOfSupply} placeholder="e.g. Uttar Pradesh" accessibilityLabel="State of supply" />,
+          control: <AppTextInput value={stateOfSupply} onChangeText={setStateOfSupply} placeholder="Select state" accessibilityLabel="State of supply" />,
         },
         {
           key: 'gstin',

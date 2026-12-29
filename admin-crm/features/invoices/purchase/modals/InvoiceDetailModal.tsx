@@ -1,3 +1,4 @@
+import { getStateStrWithCode } from '../../../../utils/gst';
 import { formatDate, formatMoney } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
@@ -68,7 +69,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             >
               Base: <Money value={invoice.baseAmount || 0} /> | Rate: {invoice.gstRate || 0}%
             </DetailItem>
-            <DetailItem icon="map-outline" label="State of supply & party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
+            <DetailItem icon="map-outline" label="State of supply & party GSTIN">State: {getStateStrWithCode(invoice.stateOfSupply)} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
           </>
         )}
 

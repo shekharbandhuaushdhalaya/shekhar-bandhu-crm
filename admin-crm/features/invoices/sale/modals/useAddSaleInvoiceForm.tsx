@@ -3,7 +3,7 @@ import { ExtendedInvoiceItem } from '../invoiceFormTypes';
 import { FIRM_DETAILS } from '../../../../constants/firm';
 import { api, Invoice, Customer, InventoryEntry, InvoiceItem } from '../../../../utils/api';
 import { createStyles } from '../saleStyles';
-import { invoiceTotals, isIntraStateSupply, lineAmounts, sumLines } from '../../../../utils/invoiceMath';
+import { HOME_STATE, invoiceTotals, isIntraStateSupply, lineAmounts, sumLines } from '../../../../utils/invoiceMath';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { unwrapList } from '../../../../utils/api/core';
@@ -44,7 +44,7 @@ export function useAddSaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: { onC
   const [internalFreightExpense, setInternalFreightExpense] = useState(
     invoiceToEdit?.internalFreightExpense ? String(invoiceToEdit.internalFreightExpense) : '',
   );
-  const [customerState, setCustomerState] = useState(invoiceToEdit?.stateOfSupply || 'Uttar Pradesh');
+  const [customerState, setCustomerState] = useState(invoiceToEdit?.stateOfSupply || HOME_STATE);
   const [overridePaymentTerms, setOverridePaymentTerms] = useState(!!invoiceToEdit);
 
   // Customer & Product lists for selection
@@ -115,7 +115,7 @@ export function useAddSaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: { onC
     const finalName = c.company || c.name;
     setPartyName(finalName);
 
-    setCustomerState(c.state || 'Uttar Pradesh');
+    setCustomerState(c.state || HOME_STATE);
     // Auto-fill billing address
     const addr = c.billingAddress;
     setPartyAddress(addr ? [addr.street, addr.city, addr.state, addr.pin].filter(Boolean).join(', ') : '');
@@ -290,7 +290,7 @@ export function useAddSaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: { onC
         vehicleNo: vehicleNo.trim(),
         ewayBillNo: ewayBillNo.trim(),
         irn: irn.trim(),
-        stateOfSupply: customerState.trim() || 'Uttar Pradesh',
+        stateOfSupply: customerState.trim() || HOME_STATE,
         gstin: finalGstin,
         warehouseId,
         warehouseName: selectedWarehouse ? selectedWarehouse.name : '',

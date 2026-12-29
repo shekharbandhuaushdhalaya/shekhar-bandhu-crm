@@ -1,4 +1,4 @@
-import { formatDate, formatMoneyAuto, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import { DataTable } from '../../components/DataTable';
 import { EmptyState, WorkspaceError, StatusPill } from '../../components/WorkspacePrimitives';
 import { TableSkeleton } from '../../components/TableSkeleton';
@@ -78,9 +78,9 @@ export default function AgeingScreen() {
     setAllocationModalVisible(true);
   };
 
-  const formatCurrency = (val: number) => {
-    return formatMoneyAuto(Math.round(val));
-  };
+  // One money format on this page: the symbol, Indian grouping and two decimals, the same as every
+  // other ledger figure. Rounding to whole rupees before printing hid the paise a balance is made of.
+  const formatCurrency = (val: number) => formatMoney(val);
 
   if (loading && customers.length === 0) {
     return (
@@ -192,7 +192,7 @@ export default function AgeingScreen() {
               <Text style={styles.mutedCaption}>{cust.invoices.length} outstanding invoices</Text>
             </View>
             <View style={styles.customerActions}>
-              <Text style={styles.customerOutstanding}>DR. {formatNumber(Math.round(cust.totalOutstanding))}</Text>
+              <Text style={styles.customerOutstanding}>DR. {formatCurrency(cust.totalOutstanding)}</Text>
               {cust.partyId ? (
                 <WorkspaceButton
                   label="Statement"
@@ -212,7 +212,7 @@ export default function AgeingScreen() {
             columns={[
               { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: ReceivableAgeingInvoice) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
               { key: 'age', title: 'Age', flex: 1.5, render: (inv: ReceivableAgeingInvoice) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },
-              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: ReceivableAgeingInvoice) => <View><Money value={Math.round(inv.balanceDue)} compact style={styles.invoiceOut} /><Text style={styles.mutedCaption}>of <Money value={Math.round(inv.amount)} compact /></Text></View> }
+              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: ReceivableAgeingInvoice) => <View><Money value={inv.balanceDue} style={styles.invoiceOut} /><Text style={styles.mutedCaption}>of <Money value={inv.amount} /></Text></View> }
             ]} /> : null}
         </View>
       ))}

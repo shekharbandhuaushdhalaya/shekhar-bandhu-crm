@@ -1,59 +1,16 @@
-export const GST_STATE_CODES: { [key: string]: string } = {
-  '01': 'Jammu & Kashmir',
-  '02': 'Himachal Pradesh',
-  '03': 'Punjab',
-  '04': 'Chandigarh',
-  '05': 'Uttarakhand',
-  '06': 'Haryana',
-  '07': 'Delhi',
-  '08': 'Rajasthan',
-  '09': 'Uttar Pradesh',
-  '10': 'Bihar',
-  '11': 'Sikkim',
-  '12': 'Arunachal Pradesh',
-  '13': 'Nagaland',
-  '14': 'Manipur',
-  '15': 'Mizoram',
-  '16': 'Tripura',
-  '17': 'Meghalaya',
-  '18': 'Assam',
-  '19': 'West Bengal',
-  '20': 'Jharkhand',
-  '21': 'Odisha',
-  '22': 'Chhattisgarh',
-  '23': 'Madhya Pradesh',
-  '24': 'Gujarat',
-  '26': 'Dadra & Nagar Haveli and Daman & Diu',
-  '27': 'Maharashtra',
-  '28': 'Andhra Pradesh',
-  '29': 'Karnataka',
-  '30': 'Goa',
-  '31': 'Lakshadweep',
-  '32': 'Kerala',
-  '33': 'Tamil Nadu',
-  '34': 'Puducherry',
-  '35': 'Andaman & Nicobar Islands',
-  '36': 'Telangana',
-  '37': 'Andhra Pradesh',
-  '38': 'Ladakh',
-  '97': 'Other Territory'
-};
+import { GST_STATE_CODES, stateCodeFor } from '../constants/indianStates';
 
+export { GST_STATE_CODES };
+
+/**
+ * "Uttar Pradesh (09)" for anything that names a state, the text itself when it names one we do not
+ * know, and an em dash when nothing was supplied - a document that names no state should not print
+ * the firm's own state as though the buyer had.
+ */
 export const getStateStrWithCode = (stateName?: string) => {
-  if (!stateName) return 'Uttar Pradesh (09)';
-  
-  const cleanState = stateName.trim().toLowerCase();
-  
-  // Handle common aliases
-  if (cleanState === 'up' || cleanState === 'u.p.') return 'Uttar Pradesh (09)';
-
-  for (const [code, name] of Object.entries(GST_STATE_CODES)) {
-    if (name.toLowerCase() === cleanState) {
-      return `${name} (${code})`;
-    }
-  }
-  
-  return stateName; // Fallback if no match
+  if (!stateName || !stateName.trim()) return '—';
+  const code = stateCodeFor(stateName);
+  return code ? `${GST_STATE_CODES[code]} (${code})` : stateName;
 };
 
 /**
@@ -88,23 +45,17 @@ export const validateGstinWithState = (gstin?: string, selectedStateName?: strin
     };
   }
 
-  // 3. Cross-validate state code against selected State Name if provided
-  if (selectedStateName && selectedStateName.trim()) {
-    const normSelected = selectedStateName.trim().toLowerCase();
-    const normExpected = expectedState.toLowerCase();
-
-    // Alias mapping checks
-    const isUpMatch = (normSelected === 'up' || normSelected === 'u.p.' || normSelected === 'uttar pradesh') && stateCode === '09';
-    const isExactMatch = normExpected === normSelected || normSelected.includes(normExpected) || normExpected.includes(normSelected);
-
-    if (!isUpMatch && !isExactMatch) {
-      return {
-        valid: false,
-        stateCode,
-        expectedState,
-        error: `GSTIN state code "${stateCode}" belongs to ${expectedState}, but the state is set to "${selectedStateName}". (e.g. Code "09" is for Uttar Pradesh, not ${selectedStateName}).`
-      };
-    }
+  // 3. Cross-validate state code against the selected state. Both sides resolve to a code, so an
+  //    alias, a spelling and a code compare the same way; text we cannot place is not a reason to
+  //    call the GSTIN wrong.
+  const selectedCode = stateCodeFor(selectedStateName);
+  if (selectedCode && selectedCode !== stateCode) {
+    return {
+      valid: false,
+      stateCode,
+      expectedState,
+      error: `GSTIN state code "${stateCode}" belongs to ${expectedState}, but the state is set to "${selectedStateName}" (state code "${selectedCode}").`
+    };
   }
 
   return {
