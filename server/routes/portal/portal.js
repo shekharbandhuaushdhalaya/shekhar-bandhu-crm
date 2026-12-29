@@ -18,6 +18,7 @@ const { parsePagination } = require('../../utils/pagination');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 const { getInvoiceAgeMetrics } = require('../../services/invoiceAgingService');
 const erasureRequestService = require('../../services/erasureRequestService');
+const { readPagination } = require('../../utils/queryInput');
 
 const portalSchemas = {
   // A person asking to be forgotten has to say yes to the sentence above the button; a request
@@ -170,8 +171,7 @@ router.get('/me', async (req, res) => {
 
 router.get('/catalog', async (req, res) => {
   try {
-    const page = Math.max(1, Number(req.query.page || 1));
-    const limit = Math.min(100, Math.max(1, Number(req.query.limit || 24)));
+    const { page, limit } = readPagination(req.query, { defaultLimit: 24 });
     const searchTerm = readSearch(req.query);
     if (searchTerm !== undefined && (typeof searchTerm !== 'string' || searchTerm.length > 100)) {
       return res.status(400).json({ error: 'Catalog search must be text of at most 100 characters', code: 'INVALID_CATALOG_SEARCH' });

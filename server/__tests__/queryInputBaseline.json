@@ -1,0 +1,305 @@
+{
+  "generated": "2026-12-29",
+  "files": {
+    "server/routes/accounting/index.js": {
+      "pageLimit": 2,
+      "numeric": 2,
+      "date": 2,
+      "search": 0
+    },
+    "server/routes/crm/doctors.js": {
+      "pageLimit": 1,
+      "numeric": 1,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/crm/medicalReps/assignments.js": {
+      "pageLimit": 1,
+      "numeric": 1,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/crm/medicalReps/fieldOps.js": {
+      "pageLimit": 2,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/crm/medicalReps/journeyPlans.js": {
+      "pageLimit": 2,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/crm/medicalReps/master.js": {
+      "pageLimit": 2,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/crm/medicalReps/reports.js": {
+      "pageLimit": 8,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/crm/medicalReps/samples.js": {
+      "pageLimit": 2,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/crm/medicalReps/tourPlans.js": {
+      "pageLimit": 0,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/crm/mrFieldIntelligence.js": {
+      "pageLimit": 0,
+      "numeric": 0,
+      "date": 4,
+      "search": 0
+    },
+    "server/routes/crm/mrIncentives.js": {
+      "pageLimit": 0,
+      "numeric": 1,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/finance/creditNotes.js": {
+      "pageLimit": 4,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/finance/financialReports.js": {
+      "pageLimit": 4,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/finance/gstReturns.js": {
+      "pageLimit": 0,
+      "numeric": 1,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/finance/paymentRuns.js": {
+      "pageLimit": 1,
+      "numeric": 1,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/finance/payments.js": {
+      "pageLimit": 2,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/inventory/compliance.js": {
+      "pageLimit": 0,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/inventory/inventory-entries.js": {
+      "pageLimit": 2,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/inventory/reconciliation.js": {
+      "pageLimit": 3,
+      "numeric": 1,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/inventory/stockLevelAudit.js": {
+      "pageLimit": 2,
+      "numeric": 1,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/inventory/stocktakes.js": {
+      "pageLimit": 6,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/inventory/transfers.js": {
+      "pageLimit": 4,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/manufacturing/batchProductions/listing.js": {
+      "pageLimit": 2,
+      "numeric": 2,
+      "date": 0,
+      "search": 1
+    },
+    "server/routes/manufacturing/batchProductions/planning.js": {
+      "pageLimit": 1,
+      "numeric": 1,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/manufacturing/bom.js": {
+      "pageLimit": 6,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/manufacturing/deviations.js": {
+      "pageLimit": 6,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/manufacturing/equipment.js": {
+      "pageLimit": 6,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/manufacturing/packSerialisation.js": {
+      "pageLimit": 4,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/manufacturing/productionPlans.js": {
+      "pageLimit": 6,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/manufacturing/quarantine.js": {
+      "pageLimit": 2,
+      "numeric": 0,
+      "date": 0,
+      "search": 2
+    },
+    "server/routes/manufacturing/rawMaterialEntries.js": {
+      "pageLimit": 4,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/manufacturing/trainingRecords.js": {
+      "pageLimit": 6,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/operations/complaints.js": {
+      "pageLimit": 4,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/operations/dispatches.js": {
+      "pageLimit": 0,
+      "numeric": 0,
+      "date": 0,
+      "search": 3
+    },
+    "server/routes/operations/samples.js": {
+      "pageLimit": 2,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/portal/portal.js": {
+      "pageLimit": 0,
+      "numeric": 1,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/procurement/purchaseOrderGoodsReceived.js": {
+      "pageLimit": 2,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/procurement/purchaseOrders.js": {
+      "pageLimit": 2,
+      "numeric": 1,
+      "date": 2,
+      "search": 0
+    },
+    "server/routes/procurement/purchaseRequisitions.js": {
+      "pageLimit": 2,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/sales/invoices.js": {
+      "pageLimit": 4,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/sales/orders.js": {
+      "pageLimit": 6,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/sales/quotations.js": {
+      "pageLimit": 6,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/sales/salesFlex.js": {
+      "pageLimit": 4,
+      "numeric": 2,
+      "date": 6,
+      "search": 0
+    },
+    "server/routes/sales/salesIntelligence.js": {
+      "pageLimit": 2,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/sales/salesReturns.js": {
+      "pageLimit": 0,
+      "numeric": 0,
+      "date": 0,
+      "search": 5
+    },
+    "server/routes/system/decisions.js": {
+      "pageLimit": 0,
+      "numeric": 2,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/system/idempotencyReconciliation.js": {
+      "pageLimit": 4,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/system/queries.js": {
+      "pageLimit": 2,
+      "numeric": 0,
+      "date": 0,
+      "search": 3
+    },
+    "server/routes/system/reminderDeliveries.js": {
+      "pageLimit": 2,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    },
+    "server/routes/system/workspaceSummary.js": {
+      "pageLimit": 1,
+      "numeric": 0,
+      "date": 0,
+      "search": 0
+    }
+  }
+}

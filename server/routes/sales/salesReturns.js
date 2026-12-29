@@ -13,6 +13,7 @@ const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { LIST_CAP } = require('../../utils/queryLimits');
 const { safeMessage } = require('../../utils/httpErrors');
+const { readPagination, hasPagination } = require('../../utils/queryInput');
 
 const returnSchemas = {
   create: z.object({
@@ -70,11 +71,11 @@ router.get('/', authorize('salesreturn:view'), async (req, res) => {
       }
     }
     // Callers that do not ask for a page keep getting the plain array (backwards compatible).
-    if (req.query.page === undefined && req.query.limit === undefined) {
+    if (!hasPagination(req.query)) {
       return res.json(await SalesReturn.find(filter).sort({ createdAt: -1 }).limit(LIST_CAP).lean());
     }
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
+    const { page, limit } = readPagination(req.query, { defaultLimit: 25 });
+    
     const [items, total] = await Promise.all([
       SalesReturn.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
       SalesReturn.countDocuments(filter)

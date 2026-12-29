@@ -12,6 +12,7 @@ const { canSeeCampaignAnalytics, stripCampaignAnalytics } = require('../../utils
 const { getFirmId } = require('../../utils/tenantContext');
 const campaignSpendService = require('../../services/campaignSpendService');
 const { respondWithError } = require('../../utils/httpErrors');
+const { readPagination, hasPagination } = require('../../utils/queryInput');
 
 const spendSchemas = {
   record: z.object({
@@ -38,9 +39,9 @@ router.get('/', authorize('campaign:view'), async (req, res) => {
     if (safeSearch) filter.name = { $regex: escapeRegex(safeSearch), $options: 'i' };
     if (typeof status === 'string' && status) filter.status = status;
     if (typeof platform === 'string' && platform) filter.platform = platform;
-    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const paginated = hasPagination(req.query);
+    const { page, limit } = readPagination(req.query, { defaultLimit: 50 });
+    
     const canSeeAnalytics = await canSeeCampaignAnalytics(req);
     const shape = (rows) => (canSeeAnalytics ? rows : stripCampaignAnalytics(rows));
     const query = Campaign.find(filter).populate('createdBy', 'name email').sort({ createdAt: -1 });

@@ -9,6 +9,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { readPagination } = require('../../utils/queryInput');
 
 const queryStatusSchemas = {
   status: z.object({
@@ -29,8 +30,8 @@ const router = express.Router();
 router.get('/', authorize('contact:view'), async (req, res) => {
   try {
     const paginated = req.query.page !== undefined || req.query.limit !== undefined || req.query.search !== undefined || req.query.status !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const { page, limit } = readPagination(req.query, { defaultLimit: 50 });
+    
     const filter = {};
     const allowedStatuses = ['pending', 'contacted', 'converted', 'closed'];
     const status = typeof req.query.status === 'string' ? req.query.status : '';
@@ -125,6 +126,5 @@ router.post('/:id/convert', authorize('contact:create'), validate(schemas.queryC
     sendInternalError(err, req, res, { message: 'Unable to convert query to lead' });
   }
 });
-
 
 module.exports = router;

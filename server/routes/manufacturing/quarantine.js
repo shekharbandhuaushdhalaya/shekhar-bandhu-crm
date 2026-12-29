@@ -1,6 +1,7 @@
 const express = require('express');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
+const { readPagination, readInt, hasPagination } = require('../../utils/queryInput');
 const numeric = z.union([z.number(), z.string()]);
 const quarantineSchemas = {
   create: z.object({
@@ -61,9 +62,9 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
         { botanicalName: { $regex: searchPattern, $options: 'i' } },
       ];
     }
-    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const paginated = hasPagination(req.query);
+    const { page, limit } = readPagination(req.query, { defaultLimit: 50 });
+    
     const query = RawMaterialQuarantine.find(filter).sort({ createdAt: -1 });
     if (!paginated) return res.json(await query.lean());
     const [items, total] = await Promise.all([
@@ -79,7 +80,7 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
 // GET /api/manufacturing/quarantine/near-expiry — Get raw materials nearing expiration date (within <= 60 days)
 router.get('/near-expiry', authorize('inventory:view'), async (req, res) => {
   try {
-    const days = parseInt(req.query.days) || 60;
+    const days = readInt(req.query, ['days'], { fallback: 60, min: 1 });
     const now = new Date();
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() + days);
@@ -375,7 +376,6 @@ router.patch('/:id/release', authorize('quality:approve'), idempotency, validate
     res.status(status).json({ error: safeMessage(err, 'Unable to complete the quarantine operation') });
   }
 });
-
 
  
 
