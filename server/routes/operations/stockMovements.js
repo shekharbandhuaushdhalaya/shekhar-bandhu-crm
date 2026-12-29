@@ -1,4 +1,5 @@
 const express = require('express');
+const { readDateRange } = require('../../utils/queryParams');
 const StockMovement = require('../../models/StockMovement');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { authorize } = require('../../middleware/authorize');
@@ -12,7 +13,8 @@ const router = express.Router();
 // MR Samples, Inventory Compliance write-offs, GRNs and Sales Returns.
 router.get('/', authorize('stockmovement:view'), async (req, res) => {
   try {
-    const { direction, type, status, search, startDate, endDate } = req.query;
+    const { direction, type, status, search } = req.query;
+    const { from: startDate, to: endDate } = readDateRange(req.query);
     const filter = {};
     if (typeof direction === 'string' && direction.length <= 40) filter.direction = direction;
     if (typeof type === 'string' && type.length <= 40) filter.type = type;

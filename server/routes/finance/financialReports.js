@@ -1,4 +1,5 @@
 const express = require('express');
+const { readDateRange } = require('../../utils/queryParams');
 const mongoose = require('mongoose');
 const Invoice = require('../../models/Invoice');
 const CreditNote = require('../../models/CreditNote');
@@ -42,7 +43,8 @@ const NET_SALES_RECORD_LIMIT = 20000;
 // currency whose ledger cannot be fully reconciled; see services/netSalesReconciliation.js.
 router.get('/net-sales-reconciliation', authorize('report:view'), async (req, res) => {
   try {
-    const dateFilter = buildDateFilter(req.query.startDate, req.query.endDate);
+    const range = readDateRange(req.query);
+    const dateFilter = buildDateFilter(range.from, range.to);
     if (dateFilter === null || !Object.keys(dateFilter).length) {
       return res.status(400).json({
         error: 'startDate and/or endDate must be valid YYYY-MM-DD dates and startDate cannot follow endDate',
@@ -85,7 +87,7 @@ router.get('/net-sales-reconciliation', authorize('report:view'), async (req, re
     const result = reconcileNetSales({ invoices, creditNotes, returns, linkedInvoices, returnCreditNotes, cumulativeCreditsByInvoice });
     return res.json({
       ...result,
-      period: { startDate: req.query.startDate || null, endDate: req.query.endDate || null },
+      period: { startDate: range.from || null, endDate: range.to || null },
       notes: [
         'Amounts stay in their own currency and are never converted or summed across currencies.',
         'Net is null where the ledger could not be fully reconciled; see issues.',
@@ -103,7 +105,8 @@ router.get('/net-sales-reconciliation', authorize('report:view'), async (req, re
 // payment, credit-note or accounting adjustments.
 router.get('/sales-fulfillment-reconciliation', authorize('report:view'), async (req, res) => {
   try {
-    const dateFilter = buildDateFilter(req.query.startDate, req.query.endDate);
+    const range = readDateRange(req.query);
+    const dateFilter = buildDateFilter(range.from, range.to);
     if (dateFilter === null) {
       return res.status(400).json({
         error: 'startDate and endDate must be valid YYYY-MM-DD dates and startDate cannot follow endDate',
@@ -237,7 +240,7 @@ const challans = await Challan.find({ invoiceId: { $in: invoiceIds } }).select('
 
     res.json({
       reportBasis: 'read_only_invoice_dispatch_collection_return_reconciliation',
-      period: { startDate: req.query.startDate || null, endDate: req.query.endDate || null },
+      period: { startDate: range.from || null, endDate: range.to || null },
       data, total, page, limit, totalPages: Math.ceil(total / limit),
       limitations: [
         'This report highlights differences; it does not post inventory, payment, refund, credit-note or general-ledger adjustments.',

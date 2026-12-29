@@ -1,4 +1,5 @@
 const express = require('express');
+const { readSearch } = require('../../utils/queryParams');
 const mongoose = require('mongoose');
 const Order = require('../../models/Order');
 const Challan = require('../../models/Challan');
@@ -396,7 +397,7 @@ router.post('/quick-sale', authorize('order:create'), idempotency, validate(flex
 
 router.get('/search', authorize('report:view'), async (req, res) => {
   try {
-    const q = String(req.query.q || '').trim();
+    const q = String(readSearch(req.query) || '').trim();
     if (!q) return res.json({ customers: [], orders: [], challans: [], invoices: [], products: [] });
     const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     const [customers, orders, challans, invoices, products] = await Promise.all([

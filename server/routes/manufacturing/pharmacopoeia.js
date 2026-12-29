@@ -1,4 +1,5 @@
 const express = require('express');
+const { readSearch } = require('../../utils/queryParams');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const mongoose = require('mongoose');
@@ -197,7 +198,7 @@ router.get('/unverified', authorize('manufacturing:view'), async (req, res) => {
 // GET /api/pharmacopoeia/search — Instant search by herb name or alias
 router.get('/search', authorize('manufacturing:view'), async (req, res) => {
   try {
-    const rawQueryTerm = req.query.q ?? req.query.query;
+    const rawQueryTerm = readSearch(req.query);
     if (typeof rawQueryTerm !== 'string' || rawQueryTerm.length > 100) return res.status(400).json({ error: 'Search query parameter q must be plain text' });
     const queryTerm = rawQueryTerm.trim();
     if (!queryTerm) return res.status(400).json({ error: 'Search query parameter q is required' });

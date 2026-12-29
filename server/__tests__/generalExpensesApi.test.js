@@ -85,6 +85,29 @@ describe('GET /api/general-expenses', () => {
     expect(res.body.expenses).toHaveLength(2);
   });
 
+  it('accepts the canonical from/to names for the same window', async () => {
+    const canonical = await request(app)
+      .get('/api/general-expenses')
+      .query({ from: '2026-01-01', to: '2026-01-31' });
+    const legacy = await request(app)
+      .get('/api/general-expenses')
+      .query({ dateFrom: '2026-01-01', dateTo: '2026-01-31' });
+
+    expect(canonical.status).toBe(200);
+    expect(canonical.body.expenses).toHaveLength(2);
+    expect(canonical.body.expenses.map(e => e.expenseNo)).toEqual(legacy.body.expenses.map(e => e.expenseNo));
+  });
+
+  it('prefers the canonical name when both spellings arrive', async () => {
+    const res = await request(app)
+      .get('/api/general-expenses')
+      .query({ from: '2026-02-01', to: '2026-02-28', dateFrom: '2026-01-01', dateTo: '2026-01-31' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.expenses).toHaveLength(1);
+    expect(res.body.expenses[0].expenseNo).toBe('EXP/25-26/00003');
+  });
+
   it('rejects a search string over 100 characters', async () => {
     const res = await request(app).get('/api/general-expenses').query({ search: 'x'.repeat(101) });
 

@@ -1,4 +1,5 @@
 const express = require('express');
+const { readSearch } = require('../../utils/queryParams');
 const { lowStockProducts } = require('../../services/productStockService');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
@@ -29,7 +30,7 @@ if (process.env.GEMINI_API_KEY) {
 
 router.get('/query', authorize('analytics:query'), async (req, res) => {
   try {
-    const rawQuery = req.query.q;
+    const rawQuery = readSearch(req.query);
     if (typeof rawQuery !== 'string' || !rawQuery.trim() || rawQuery.trim().length > 120) {
       return res.status(400).json({ error: 'Analytics query must be 1–120 characters', code: 'INVALID_ANALYTICS_QUERY' });
     }
