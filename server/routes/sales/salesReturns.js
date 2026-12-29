@@ -1,3 +1,4 @@
+const { escapeRegex } = require('../../utils/escapeRegex');
 const express = require('express');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
@@ -24,10 +25,6 @@ const returnSchemas = {
 };
 
 const router = express.Router();
-
-function escapeRegex(value) {
-  return value.split('').map(character => '.^$*+?()[]{}|\\'.includes(character) ? '\\' + character : character).join('');
-}
 
 function actorFrom(req) {
   return { id: req.user?.id || req.user?._id || null, name: req.user?.name || req.user?.email || '' };

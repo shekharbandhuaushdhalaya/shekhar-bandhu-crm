@@ -13,19 +13,29 @@ const SupplierReturn = require('../models/SupplierReturn');
 const SupplierQuotation = require('../models/SupplierQuotation');
 const VendorQualification = require('../models/VendorQualification');
 
+class ReferenceCountUnavailable extends Error {
+  constructor(detail) {
+    super(`Could not count references: ${detail}`);
+    this.name = 'ReferenceCountUnavailable';
+    this.code = 'REFERENCE_COUNT_UNAVAILABLE';
+  }
+}
+
 // Debit notes were a collection of their own until the model and router were removed in
 // favour of CreditNote.type === 'debit_note'. Nothing can write one now, but rows from
 // before that retirement still name a party, so a party delete has to keep seeing them.
 async function countLegacyDebitNotes(partyType, partyId) {
   const db = mongoose.connection.db;
-  if (!db) return 0;
+  // A count that could not be taken is not a count of zero. The delete handlers treat a zero as
+  // permission, so an unreadable collection has to refuse the delete rather than wave it through.
+  if (!db) throw new ReferenceCountUnavailable('no database connection');
   const id = mongoose.Types.ObjectId.isValid(String(partyId))
     ? new mongoose.Types.ObjectId(String(partyId))
     : partyId;
   try {
     return await db.collection('debitnotes').countDocuments({ partyType, partyId: id });
-  } catch {
-    return 0;
+  } catch (err) {
+    throw new ReferenceCountUnavailable(err.message);
   }
 }
 
@@ -63,4 +73,4 @@ function hasReferences(counts) {
   return Object.values(counts).some(count => count > 0);
 }
 
-module.exports = { getCustomerReferenceCounts, getVendorReferenceCounts, hasReferences };
+module.exports = { getCustomerReferenceCounts, getVendorReferenceCounts, hasReferences, ReferenceCountUnavailable };

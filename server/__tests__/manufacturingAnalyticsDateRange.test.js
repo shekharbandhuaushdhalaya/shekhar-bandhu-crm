@@ -119,7 +119,8 @@ describe('Manufacturing dashboard date range', () => {
     expect(BatchProduction.aggregate).toHaveBeenNthCalledWith(3, expect.arrayContaining([
       { $match: batchFilter },
       expect.objectContaining({ $group: expect.objectContaining({ batchCount: { $sum: 1 } }) }),
-      { $lookup: { from: Product.collection.name, localField: '_id', foreignField: '_id', as: 'product' } },
+      // The pipeline form, not localField/foreignField: the lookup has to carry the firm too.
+      expect.objectContaining({ $lookup: expect.objectContaining({ from: Product.collection.name, as: 'product' }) }),
     ]));
     expect(BatchProduction.aggregate).toHaveBeenNthCalledWith(4, expect.arrayContaining([
       { $match: batchFilter },

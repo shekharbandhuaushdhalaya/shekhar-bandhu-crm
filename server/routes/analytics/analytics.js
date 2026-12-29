@@ -1,3 +1,5 @@
+const mongoose = require('mongoose');
+const { getFirmId } = require('../../utils/tenantContext');
 const express = require('express');
 const { readSearch } = require('../../utils/queryParams');
 const { lowStockProducts } = require('../../services/productStockService');
@@ -449,6 +451,8 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
     // Product, facility/team and QC status summaries use the same batch-start
     // cohort as the headline metrics; they describe current batch states.
     const Product = require('../../models/Product');
+    const tenantFirmId = getFirmId();
+    const firmMatch = tenantFirmId ? { firmId: new mongoose.Types.ObjectId(String(tenantFirmId)) } : {};
     const productSummary = await BatchProduction.aggregate([
       { $match: batchStartFilter },
       { $group: {
@@ -458,7 +462,18 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
         totalYield: { $sum: '$actualYieldQty' },
         totalWaste: { $sum: '$wasteQty' }
       } },
-      { $lookup: { from: Product.collection.name, localField: '_id', foreignField: '_id', as: 'product' } },
+      // $lookup with localField/foreignField runs outside the tenant plugin, so a product row from
+      // another firm would be joined if the id ever crossed. The pipeline form matches the id and
+      // the firm both.
+      { $lookup: {
+        from: Product.collection.name,
+        let: { productId: '$_id' },
+        pipeline: [
+          { $match: { $expr: { $eq: ['$_id', '$$productId'] }, ...firmMatch } },
+          { $project: { name: 1, sku: 1 } }
+        ],
+        as: 'product'
+      } },
       { $unwind: { path: '$product', preserveNullAndEmptyArrays: true } },
       { $project: {
         _id: 0,

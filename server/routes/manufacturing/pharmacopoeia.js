@@ -1,3 +1,4 @@
+const { escapeRegex } = require('../../utils/escapeRegex');
 const express = require('express');
 const { readSearch } = require('../../utils/queryParams');
 const { validate } = require('../../middleware/validate');
@@ -19,10 +20,6 @@ const pharmaSchemas = {
 const router = express.Router();
 
 // Helper to escape special characters in regex patterns
-function escapeRegex(str) {
-  if (!str) return '';
-  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 let isSeedSynced = false;
 
