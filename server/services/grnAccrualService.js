@@ -2,6 +2,7 @@ const documentPosting = require('./documentPostingService');
 const PurchaseOrder = require('../models/PurchaseOrder');
 const ledger = require('./ledgerService');
 const { grnAccrualEnabled } = require('../utils/featureFlags');
+const { mulMinor } = require('../utils/money');
 
 /**
  * Goods received, not yet invoiced.
@@ -55,7 +56,7 @@ function buildAccrual(grn, po) {
       uncosted.push({ name: String(item.name || ''), qty, reason: 'NO_ORDER_PRICE' });
       continue;
     }
-    const minor = Math.round(qty * rate * 100);
+    const minor = mulMinor(qty, rate);
     if (!(minor > 0)) continue;
     const key = bucketKeyForItem(item);
     buckets.set(key, (buckets.get(key) || 0) + minor);

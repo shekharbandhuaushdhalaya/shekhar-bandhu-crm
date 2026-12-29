@@ -1,6 +1,7 @@
 const LedgerAccount = require('../models/LedgerAccount');
 const JournalEntry = require('../models/JournalEntry');
 const ledger = require('./ledgerService');
+const { toMinor } = require('../utils/money');
 
 /**
  * A firm that starts using the ledger mid-year already has a balance sheet: money in the
@@ -48,7 +49,7 @@ function minorOrRupees(minor, rupees) {
   const fromMinor = Number(minor);
   if (Number.isFinite(fromMinor) && minor !== undefined && minor !== null) return Math.round(fromMinor);
   const fromRupees = Number(rupees || 0);
-  return Number.isFinite(fromRupees) ? Math.round(fromRupees * 100) : 0;
+  return Number.isFinite(fromRupees) ? toMinor(fromRupees) : 0;
 }
 
 async function listOpeningLines() {

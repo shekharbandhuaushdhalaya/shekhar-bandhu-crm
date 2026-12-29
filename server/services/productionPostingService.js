@@ -2,6 +2,7 @@ const JournalEntry = require('../models/JournalEntry');
 const ledger = require('./ledgerService');
 const documentPosting = require('./documentPostingService');
 const { productionPostingEnabled } = require('../utils/featureFlags');
+const { mulMinor, toMinor } = require('../utils/money');
 
 /**
  * Work-in-progress and finished-goods postings for manufacturing.
@@ -56,7 +57,7 @@ function summariseIssue(consumed = []) {
       continue;
     }
     const key = stockKeyForMaterialType(materialType);
-    byStockKey.set(key, (byStockKey.get(key) || 0) + Math.round(qty * rate * 100));
+    byStockKey.set(key, (byStockKey.get(key) || 0) + mulMinor(qty, rate));
   }
   let costedMinor = 0;
   for (const amount of byStockKey.values()) costedMinor += amount;
@@ -121,7 +122,7 @@ async function postMaterialIssue({ batch, dispensing, lines, date, session = nul
  * see the design, section 6.3.
  */
 async function postReceipt({ batch, date, session = null, postedBy = null, enabled } = {}) {
-  const costedMinor = Math.round(Number(batch?.rawMaterialCost || 0) * 100);
+  const costedMinor = toMinor(Number(batch?.rawMaterialCost || 0));
   const sourceId = String(batch?._id || '');
   const narration = `Finished goods received from batch ${batch?.batchNo || ''}`.trim();
   const projection = {
@@ -197,7 +198,7 @@ function shadowReport({ batches = [], dispensingsByBatch = new Map() } = {}) {
       };
     });
     const { costedMinor, byStockKey, uncosted } = summariseIssue(consumed);
-    const receiptMinor = Math.round(Number(batch.rawMaterialCost || 0) * 100);
+    const receiptMinor = toMinor(Number(batch.rawMaterialCost || 0));
     if (!costedMinor && !uncosted.length && !receiptMinor) continue;
     rows.push({
       batch: batch.batchNo || String(batch._id),

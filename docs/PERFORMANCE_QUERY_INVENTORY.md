@@ -262,9 +262,9 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | services/mrSampleInventoryService.js | 441 | Recall | no | yes | yes | no |
 | services/mrSampleInventoryService.js | 528 | MrSampleBag | no | no | no | no |
 | services/mrSampleInventoryService.js | 731 | BatchProduction | no | no | yes | no |
-| services/openingBalanceService.js | 105 | LedgerAccount | yes | yes | yes | no |
+| services/openingBalanceService.js | 106 | LedgerAccount | yes | yes | yes | no |
 | services/paymentRunService.js | 59 | Invoice | yes | yes | yes | no |
-| services/productionPostingService.js | 166 | JournalEntry | yes | yes | yes | no |
+| services/productionPostingService.js | 167 | JournalEntry | yes | yes | yes | no |
 | services/productStockService.js | 34 | Product | yes | yes | yes | no |
 | services/productStockService.js | 36 | InventoryEntry | yes | yes | yes | no |
 | services/productStockService.js | 97 | Product | yes | yes | yes | no |
