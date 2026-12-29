@@ -20,6 +20,7 @@ const { escapeRegex } = require('../../utils/escapeRegex');
 const { canSeeInventoryValue, stripInventoryValues } = require('../../utils/valueVisibility');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
+const { readPagination, readInt, hasPagination } = require('../../utils/queryInput');
 
 const entryUpdateSchemas = {
   // The handler walks an explicit field whitelist; the schema guards the shape.
@@ -33,9 +34,9 @@ const router = express.Router();
 router.get('/', authorize('inventory:view'), async (req, res) => {
   try {
     const { warehouseId, search, showZero } = req.query;
-    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const paginated = hasPagination(req.query);
+    const { page, limit } = readPagination(req.query, { defaultLimit: 50 });
+    
     const filter = {};
     if (showZero !== 'true') filter.qtyBoxes = { $gt: 0 };
     if (warehouseId !== undefined && warehouseId !== '') {
@@ -75,9 +76,9 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
 router.get('/consolidated', authorize('inventory:view'), async (req, res) => {
   try {
     const { search, showZero } = req.query;
-    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const paginated = hasPagination(req.query);
+    const { page, limit } = readPagination(req.query, { defaultLimit: 50 });
+    
     const matchStage = {};
     if (showZero !== 'true') matchStage.qtyBoxes = { $gt: 0 };
     const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';
@@ -392,7 +393,7 @@ router.get('/ledger/:productId', authorize('inventory:view'), async (req, res) =
 // Returns finished-goods entries nearing expiry
 router.get('/expiry-alerts', authorize('inventory:view'), async (req, res) => {
   try {
-    const days = parseInt(req.query.days) || 30;
+    const days = readInt(req.query, ['days'], { fallback: 30, min: 1 });
     const now = new Date();
 
     const entries = await InventoryEntry.find({

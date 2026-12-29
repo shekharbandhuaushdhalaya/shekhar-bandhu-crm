@@ -24,6 +24,7 @@ const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
+const { readPagination } = require('../../utils/queryInput');
 
 async function nextSampleNo() { return generateAtomicDocumentNumber('sampleNo', 'SMP', 5); }
 function fail(code, message) { const e = new Error(message); e.code = code; return e; }
@@ -83,8 +84,8 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
   try {
     const { status, search } = req.query;
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
+    const { page, limit } = readPagination(req.query, { defaultLimit: 25 });
+    
     const filter = {};
     if (typeof status === 'string' && status !== 'all' && status.length <= 40) filter.status = status;
     const safeSearch = typeof search === 'string' ? search.trim().slice(0, 100) : '';

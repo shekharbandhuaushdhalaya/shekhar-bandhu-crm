@@ -12,6 +12,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
+const { readStrictPagination } = require('../../utils/queryInput');
 
 const auditSchemas = {
   create: z.object({
@@ -78,11 +79,8 @@ router.get('/internal-audits', authorize('manufacturing:audit'), async (req, res
     }
     // The page is always bounded: a caller that omits limit gets the newest 50 rather than the
     // firm's whole audit history.
-    const limit = req.query.limit === undefined ? 50 : Number(req.query.limit);
-    const page = req.query.page === undefined ? 1 : Number(req.query.page);
-    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !Number.isSafeInteger(page) || page < 1) {
-      return res.status(400).json({ error: 'Pagination must use a positive page and a limit from 1 to 100' });
-    }
+    const { page, limit, error } = readStrictPagination(req.query);
+    if (error) return res.status(400).json({ error });
     res.json(await InternalAudit.find(filter).sort({ scheduledDate: -1 }).skip((page - 1) * limit).limit(limit).lean());
   } catch (err) { sendInternalError(err, req, res); }
 });
@@ -167,9 +165,8 @@ router.get('/training-records', authorize('manufacturing:audit'), async (req, re
       const escaped = req.query.topic.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.topic = new RegExp(escaped, 'i');
     }
-    const limit = req.query.limit === undefined ? 50 : Number(req.query.limit);
-    const page = req.query.page === undefined ? 1 : Number(req.query.page);
-    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !Number.isSafeInteger(page) || page < 1) return res.status(400).json({ error: 'Pagination must use a positive page and a limit from 1 to 100' });
+    const { page, limit, error } = readStrictPagination(req.query);
+    if (error) return res.status(400).json({ error });
     res.json(await TrainingRecord.find(filter).sort({ trainedOn: -1 }).skip((page - 1) * limit).limit(limit).lean());
   } catch (err) { sendInternalError(err, req, res); }
 });

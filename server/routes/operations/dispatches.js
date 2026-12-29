@@ -11,6 +11,7 @@ const { authorize } = require('../../middleware/authorize');
 const schemas = require('../../validation/schemas');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const idempotency = require('../../middleware/requiredIdempotency');
+const { readPagination, hasPagination } = require('../../utils/queryInput');
 
 const TRANSITIONS = {
   pending: new Set(['pending', 'dispatched', 'in_transit', 'out_for_delivery', 'delivered', 'returned']),
@@ -230,9 +231,9 @@ router.delete('/:id', authorize('dispatch:delete'), idempotency, async (req, res
 
 router.get('/dead-stock', authorize('inventory:view'), async (req, res) => {
   try {
-    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const paginated = hasPagination(req.query);
+    const { page, limit } = readPagination(req.query, { defaultLimit: 50 });
+    
     const cutoff = new Date(Date.now() - 90 * 86400000);
     const [entries, latestMovements] = await Promise.all([
       InventoryEntry.find({ qtyBoxes: { $gt: 0 }, qcStatus: 'approved' })
