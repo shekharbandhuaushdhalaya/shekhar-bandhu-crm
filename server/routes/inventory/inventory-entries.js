@@ -1,4 +1,5 @@
 const express = require('express');
+const { readDateRange } = require('../../utils/queryParams');
 const { applyProductStockDelta } = require('../../services/productStockService');
 const { z } = require('zod');
 const mongoose = require('mongoose');
@@ -341,7 +342,8 @@ router.patch('/:id', authorize('inventory:edit'), idempotency, validate(entryUpd
 // GET /api/inventory-entries/ledger/:productId — Stock ledger for a product
 router.get('/ledger/:productId', authorize('inventory:view'), async (req, res) => {
   try {
-    const { warehouseId, packing, vendorId, batchNo, startDate, endDate } = req.query;
+    const { warehouseId, packing, vendorId, batchNo } = req.query;
+    const { from: startDate, to: endDate } = readDateRange(req.query);
     if (typeof req.params.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.productId) ||
         (warehouseId !== undefined && (typeof warehouseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(warehouseId))) ||
         (packing !== undefined && (typeof packing !== 'string' || !/^\d{1,6}$/.test(packing))) ||

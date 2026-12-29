@@ -1,4 +1,5 @@
 const express = require('express');
+const { readDateRange } = require('../../utils/queryParams');
 const { z } = require('zod');
 const mongoose = require('mongoose');
 const Payment = require('../../models/Payment');
@@ -31,7 +32,7 @@ const router = express.Router();
 
 router.get('/summary', authorize('payment:view'), async (req, res) => {
   try {
-    const { startDate, endDate } = req.query;
+    const { from: startDate, to: endDate } = readDateRange(req.query);
     if (typeof startDate !== 'string' || typeof endDate !== 'string') {
       return res.status(400).json({ error: 'A valid startDate and endDate are required' });
     }
@@ -106,7 +107,7 @@ router.get('/reconciliation/party-balances', authorize('payment:view'), async (r
 // Read-only reconciliation of selected payment allocations against invoice-side evidence.
 router.get('/reconciliation', authorize('payment:view'), async (req, res) => {
   try {
-    const { startDate, endDate } = req.query;
+    const { from: startDate, to: endDate } = readDateRange(req.query);
     if (typeof startDate !== 'string' || typeof endDate !== 'string') {
       return res.status(400).json({ error: 'A valid startDate and endDate are required' });
     }

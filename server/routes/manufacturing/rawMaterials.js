@@ -1,4 +1,5 @@
 const express = require('express');
+const { readSearch } = require('../../utils/queryParams');
 const { z } = require('zod');
 const mongoose = require('mongoose');
 const RawMaterial = require('../../models/RawMaterial');
@@ -88,7 +89,7 @@ async function findRawMaterialReferences(rawMaterialId) {
 // GET /api/raw-materials/herb-service/lookup & GET /api/raw-materials/botanical-lookup
 router.get(['/botanical-lookup', '/herb-service/lookup'], authorize('manufacturing:view'), async (req, res) => {
   try {
-    const name = req.query.name || req.query.q || req.query.query;
+    const name = readSearch(req.query);
     if (!name) return res.status(400).json({ error: 'Herb name query parameter is required' });
     const info = await resolveHerbDetails(name);
     res.json(info);

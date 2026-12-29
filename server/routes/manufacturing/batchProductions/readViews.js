@@ -1,4 +1,5 @@
 const express = require('express');
+const { readSearch } = require('../../../utils/queryParams');
 const BatchProduction = require('../../../models/BatchProduction');
 const Challan = require('../../../models/Challan');
 const DeviationCapa = require('../../../models/DeviationCapa');
@@ -28,7 +29,8 @@ const router = express.Router();
 // GET /api/batch-productions/genealogy/search — Search genealogy by Finished Goods Batch No or Raw Material Batch No
 router.get('/genealogy/search', authorize('manufacturing:view'), async (req, res) => {
   try {
-    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+    const term = readSearch(req.query);
+    const q = typeof term === 'string' ? term.trim().slice(0, 100) : '';
     if (!q) return res.status(400).json({ error: 'A valid search query is required' });
     const batchNoPattern = new RegExp('^' + escapeRegex(q) + '$', 'i');
     const fb = await BatchProduction.findOne({ batchNo: { $regex: batchNoPattern } })

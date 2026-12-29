@@ -1,4 +1,5 @@
 const express = require('express');
+const { readDateRange } = require('../../utils/queryParams');
 const router = express.Router();
 const Invoice = require('../../models/Invoice');
 const Payment = require('../../models/Payment');
@@ -38,7 +39,7 @@ function csvDate(value) {
 // GET /api/finance/export/tally — Export finalized invoices and active payments.
 router.get('/', authorize('report:view'), async (req, res) => {
   try {
-    const { startDate, endDate } = req.query;
+    const { from: startDate, to: endDate } = readDateRange(req.query);
     let dateFilter = null;
     if (startDate !== undefined || endDate !== undefined) {
       if (typeof startDate !== 'string' || typeof endDate !== 'string') {

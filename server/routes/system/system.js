@@ -1,4 +1,5 @@
 const express = require('express');
+const { readSearch, readDateRange } = require('../../utils/queryParams');
 const { z } = require('zod');
 const { authenticateToken } = require('../auth/auth');
 const SystemSettings = require('../../models/SystemSettings');
@@ -156,7 +157,9 @@ router.post('/diagnostics/test-error', authenticateToken, authorize('settings:ed
 router.get('/audit-logs', authenticateToken, authorize('audit:view'), async (req, res) => {
   try {
 
-    const { search, dateFrom, dateTo, limit = 50, page = 1 } = req.query;
+    const { limit = 50, page = 1 } = req.query;
+    const search = readSearch(req.query);
+    const { from: dateFrom, to: dateTo } = readDateRange(req.query);
     const filter = {};
 
     if (search) {

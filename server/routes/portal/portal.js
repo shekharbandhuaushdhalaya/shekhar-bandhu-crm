@@ -1,4 +1,5 @@
 const express = require('express');
+const { readSearch } = require('../../utils/queryParams');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const Invoice = require('../../models/Invoice');
@@ -171,10 +172,11 @@ router.get('/catalog', async (req, res) => {
   try {
     const page = Math.max(1, Number(req.query.page || 1));
     const limit = Math.min(100, Math.max(1, Number(req.query.limit || 24)));
-    if (req.query.q !== undefined && (typeof req.query.q !== 'string' || req.query.q.length > 100)) {
+    const searchTerm = readSearch(req.query);
+    if (searchTerm !== undefined && (typeof searchTerm !== 'string' || searchTerm.length > 100)) {
       return res.status(400).json({ error: 'Catalog search must be text of at most 100 characters', code: 'INVALID_CATALOG_SEARCH' });
     }
-    const q = String(req.query.q || '').trim();
+    const q = String(searchTerm || '').trim();
     const pattern = q ? escapeRegex(q) : '';
     const filter = q ? { $or: [{ name: { $regex: pattern, $options: 'i' } }, { sku: { $regex: pattern, $options: 'i' } }, { description: { $regex: pattern, $options: 'i' } }] } : {};
     const [products, total] = await Promise.all([Product.find(filter).sort({ name: 1 }).skip((page - 1) * limit).limit(limit).lean(), Product.countDocuments(filter)]);

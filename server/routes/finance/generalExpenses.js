@@ -1,4 +1,5 @@
 const express = require('express');
+const { readDateRange } = require('../../utils/queryParams');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const GeneralExpense = require('../../models/GeneralExpense');
@@ -34,7 +35,8 @@ function escapeRegex(value) {
 // GET /api/general-expenses — List general office expenses
 router.get('/', authorize('report:view'), async (req, res) => {
   try {
-    const { category, search, dateFrom, dateTo } = req.query;
+    const { category, search } = req.query;
+    const { from: dateFrom, to: dateTo } = readDateRange(req.query);
     const filter = {};
     if (category && category !== 'all') filter.category = { $eq: category };
     if (search && String(search).length > 100) return res.status(400).json({ error: 'Search text must be at most 100 characters' });

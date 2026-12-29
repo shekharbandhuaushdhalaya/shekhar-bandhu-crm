@@ -1,4 +1,5 @@
 const express = require('express');
+const { readDateRange } = require('../../utils/queryParams');
 const { z } = require('zod');
 const CreditNote = require('../../models/CreditNote');
 const { escapeRegex } = require('../../utils/escapeRegex');
@@ -142,7 +143,7 @@ router.get('/', authorize('invoice:view'), async (req, res) => {
 // GET /api/credit-notes/reconciliation — read-only integrity check for finalized/cancelled notes.
 router.get('/reconciliation', authorize('invoice:view'), async (req, res) => {
   try {
-    const { startDate, endDate } = req.query;
+    const { from: startDate, to: endDate } = readDateRange(req.query);
     if (typeof startDate !== 'string' || typeof endDate !== 'string') {
       return res.status(400).json({ error: 'A valid startDate and endDate are required' });
     }
