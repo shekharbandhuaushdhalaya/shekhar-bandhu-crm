@@ -218,6 +218,22 @@ function sessionIdleTimeoutMinutes(env = process.env) {
   return Number.isFinite(minutes) && minutes > 0 ? Math.floor(minutes) : 0;
 }
 
+/**
+ * Which totals a document writes. "shadow" (the default) computes the engine's answer beside
+ * the number the old calculator produces and keeps writing the old one; "enforce" writes the
+ * engine's. An unrecognised value falls back to shadow, because a typo in a deployment
+ * variable must not change what a document says it is worth.
+ *
+ * The mode only becomes meaningful when H3b wires the engine in; until then nothing reads it
+ * but the tests, and the design note - docs/TOTALS_DESIGN.md - records what is still open.
+ */
+const DOCUMENT_TOTALS_MODES = ['shadow', 'enforce'];
+
+function documentTotalsMode(env = process.env) {
+  const value = String(env?.DOCUMENT_TOTALS_MODE ?? '').trim().toLowerCase();
+  return DOCUMENT_TOTALS_MODES.includes(value) ? value : 'shadow';
+}
+
 module.exports = {
   LEDGER_FLAGS,
   dltTemplateMode,
@@ -237,4 +253,6 @@ module.exports = {
   mfaEnforcement,
   mfaRequiredRoles,
   sessionIdleTimeoutMinutes,
+  DOCUMENT_TOTALS_MODES,
+  documentTotalsMode,
 };

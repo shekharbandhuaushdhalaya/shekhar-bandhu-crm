@@ -78,6 +78,141 @@ function calculateItemTotals(items = [], isInterstate = false) {
   };
 }
 
+
+/**
+ * The document totals engine.
+ *
+ * Two calculators decide what a document is worth today: the one above, which splits
+ * CGST/SGST per line, and `services/invoiceService.calculateInvoiceTotals`, which sums the
+ * tax first and splits the document total once. They disagree in the paisa on some baskets,
+ * and nothing in the repository says which is right - that is decision D-A in
+ * docs/TOTALS_DESIGN.md.
+ *
+ * So this engine reproduces both, side by side, and picks neither:
+ *
+ *   mode: 'line'      each line's tax is computed and the halves accumulated per line
+ *   mode: 'document'  the tax is summed across the document, then split once
+ *
+ * With the same inputs, 'line' returns the numbers the utility above returns and 'document'
+ * returns the numbers the invoice service returns; documentTotalsGolden.test.js holds both
+ * to that. Nothing calls the engine yet - H3b wires it in shadow.
+ */
+
+const SUPPLY_INTRA = 'intra';
+const SUPPLY_INTER = 'inter';
+const MODE_LINE = 'line';
+const MODE_DOCUMENT = 'document';
+
+// Each flavour keeps its own rounding on purpose: this engine is here to reproduce what the
+// two calculators write today, so that the difference the accountant is asked about is the
+// only difference. Imposing one rounding is what D-A decides, not what this task does.
+const roundPaise = value => Number(Number(value).toFixed(2));
+
+function numberOr(value, fallback) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+function calculateDocumentTotals({
+  items = [],
+  supplyType = SUPPLY_INTRA,
+  mode = MODE_LINE,
+  applyLineDiscount = true,
+  defaultGstRate = 18,
+} = {}) {
+  const interstate = String(supplyType).toLowerCase() === SUPPLY_INTER;
+  if (mode !== MODE_LINE && mode !== MODE_DOCUMENT) {
+    throw Object.assign(new Error(`Unknown totals mode: ${mode}`), { code: 'TOTALS_MODE_INVALID' });
+  }
+
+  let base = 0;
+  let cgst = 0;
+  let sgst = 0;
+  let igst = 0;
+  let tax = 0;
+  let pcs = 0;
+
+  const lines = items.map(item => {
+    const qty = numberOr(item.qty ?? item.boxes ?? item.quantity, 0);
+    const packing = numberOr(item.packing, 1) || 1;
+    const rate = numberOr(item.rate ?? item.unitPrice, 0);
+    const discount = applyLineDiscount ? numberOr(item.discount, 0) : 0;
+    const gstRate = numberOr(item.gstRate ?? item.gstPercentage, defaultGstRate);
+
+    const linePcs = qty * packing;
+    const gross = linePcs * rate;
+    const taxable = gross - (gross * discount) / 100;
+    const lineTax = (taxable * gstRate) / 100;
+
+    pcs += linePcs;
+    base += taxable;
+    tax += lineTax;
+
+    if (mode === MODE_LINE) {
+      if (interstate) igst += lineTax;
+      else { cgst += lineTax / 2; sgst += lineTax / 2; }
+    }
+
+    const half = roundPaise(lineTax / 2);
+    return {
+      ...item,
+      qty,
+      boxes: qty,
+      packing,
+      pcs: linePcs,
+      rate,
+      discount,
+      gstRate,
+      taxableAmount: roundPaise(taxable),
+      cgstAmount: interstate ? 0 : half,
+      sgstAmount: interstate ? 0 : half,
+      igstAmount: interstate ? roundPaise(lineTax) : 0,
+      totalAmount: roundPaise(taxable + lineTax),
+      amount: roundPaise(taxable + lineTax),
+    };
+  });
+
+  const baseAmount = roundPaise(base);
+  let documentCgst;
+  let documentSgst;
+  let documentIgst;
+
+  if (mode === MODE_LINE) {
+    documentCgst = roundPaise(cgst);
+    documentSgst = roundPaise(sgst);
+    documentIgst = roundPaise(igst);
+  } else {
+    documentCgst = interstate ? 0 : roundPaise(tax / 2);
+    documentSgst = interstate ? 0 : roundPaise(tax / 2);
+    documentIgst = interstate ? roundPaise(tax) : 0;
+  }
+
+  // The two calculators also disagree about what the grand total is built from: the utility
+  // adds the unrounded accumulation, the invoice service adds its already-rounded halves.
+  const rawTotal = mode === MODE_LINE
+    ? base + cgst + sgst + igst
+    : base + documentCgst + documentSgst + documentIgst;
+  const grandTotal = Math.round(rawTotal);
+  const roundOff = roundPaise(grandTotal - rawTotal);
+
+  return {
+    items: lines,
+    totalPcs: pcs,
+    baseAmount,
+    cgst: documentCgst,
+    sgst: documentSgst,
+    igst: documentIgst,
+    roundOff,
+    grandTotal,
+    nettTotal: grandTotal,
+  };
+}
+
 module.exports = {
-  calculateItemTotals
+  calculateItemTotals,
+  calculateDocumentTotals,
+  SUPPLY_INTRA,
+  SUPPLY_INTER,
+  MODE_LINE,
+  MODE_DOCUMENT
 };
