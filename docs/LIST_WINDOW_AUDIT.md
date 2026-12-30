@@ -16,7 +16,7 @@ row below carries the verdict, so a reader can check the reasoning rather than t
 
 ## What the audit found
 
-**24 sites, 6 of them unbounded.** The other 18 are a single document, a period, a capped queue, a
+**24 sites, 5 of them unbounded.** The other 19 are a single document, a period, a capped queue, a
 curated table that does not grow with usage, or a read whose domain already sends a page and a limit
 (`getChallans`, `getPartyPayments`) — the audit reads the argument list, not the request, so those
 four are flagged and ruled on below.
@@ -36,7 +36,6 @@ returns the counts, the party balances, the low-stock rows and the challan total
 | `admin-crm/app/index.tsx` | `getSaleInvoices('', 'all')`, `getPurchaseInvoices('', 'all')`, `getCreditNotes()`, `getCampaigns()`, `getFinishedGoodsExpiryAlerts()` | The revenue KPI and the monthly chart are computed from the two invoice books | `GET /dashboard/summary` took the counts, the party balances, the low-stock rows and the challan total; the invoice books need a monthly-revenue aggregate before the screen can stop reading them (the campaign and expiry reads are gated by their own tabs) |
 | `admin-crm/app/mr/doctors/[id].tsx` | `getDoctorCalls(id)` | One doctor's call history, unbounded over time | Date range on the read; the screen already shows a recent window |
 | `admin-crm/screens/integrated/RouteScreen_compliance.tsx` | `getManufacturingDeviations()`, `getStabilityStudies()`, `getRecalls()`, `getVendorQualifications()`, `getQualitySpecifications()` | Compliance registers only ever grow | Page each register; the screen already has a tab per register |
-| `admin-crm/screens/integrated/RouteScreen_incoming-qc.tsx` | `getRawMaterials(undefined, true)` | The full raw-material master | The screen filters by name already — send the filter and a page |
 | `admin-crm/screens/integrated/RouteScreen_rbac.tsx` | `getUsers()` | Every user account | Page the user table |
 | `admin-crm/screens/integrated/RouteScreen_salescrm.tsx` | `getUsers()` | Same read, to label a picker | Reuse the paged user list or a search endpoint |
 
@@ -49,6 +48,7 @@ returns the counts, the party balances, the low-stock rows and the challan total
 | `admin-crm/features/parties/vendors/modals/VendorLedgerModal.tsx` | Same, on the vendor side | Same |
 | `admin-crm/screens/integrated/RouteScreen_stocktakes.tsx` | `getStocktakes({ status, page: 1, limit: 50 })` | The route validates the window and answers `{ items, total }`; the screen keeps its status filter inside it |
 | `admin-crm/app/ai-analytics/index.tsx` | `getSystemSettings()` | One settings document |
+| `admin-crm/screens/integrated/RouteScreen_incoming-qc.tsx` | `getRawMaterials(undefined, true, search, 1, 50)` | The material picker in the specification form is a `SearchableSelect` over a 50-row page, and the typed name goes to the server as `search`; the screen no longer loads the master at all. The audit still flags it because `1` and `50` are positional literals, not named arguments |
 | `admin-crm/screens/integrated/RouteScreen_erasureRequests.tsx` | `getErasureRequests()` | The route caps the queue at 200 and sorts newest first; a request older than the newest 200 is still reachable by id |
 | `admin-crm/app/approval-centre/index.tsx` | `getWorkspaceApprovalSummary()` | A server-computed summary |
 | `admin-crm/app/approval-centre/policies.tsx` | `getDecisionPolicies()` | A curated policy table |
@@ -72,6 +72,12 @@ inventory collections. `GET /api/dashboard/summary` answers the five counts, the
 for a caller holding the permission the screen gates it with. The invoice books stay for now:
 the revenue KPI and the monthly chart are computed from them.
 
+
+`admin-crm/screens/integrated/RouteScreen_incoming-qc.tsx` read the whole raw-material master on
+every visit to fill a chip row of material names in a dialog that creates one specification. The
+chip row is now a `SearchableSelect` that asks for 50 rows at a time with the typed name attached,
+so the screen's load no longer touches the master and a firm with 600 materials can still pick the
+600th.
 
 `admin-crm/screens/integrated/RouteScreen_sample-conversions.tsx` paged its list onto
 `useRetainedList`, and `GET /api/sample-conversions` now answers a window plus `total`. The four

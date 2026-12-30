@@ -8,13 +8,15 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { WorkspaceLoading, WorkspaceError, StatusPill } from '../../components/WorkspacePrimitives';
-import { api, RawMaterialEntry, RawMaterialQualitySpecification, RawMaterialQuarantineLot as QuarantineLot } from '../../utils/api';
+import { api, RawMaterial, RawMaterialEntry, RawMaterialQualitySpecification, RawMaterialQuarantineLot as QuarantineLot } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { useRetainedList } from '../../utils/useRetainedList';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
+import { useDebouncedValue } from '../../utils/useDebouncedValue';
+import { SearchableSelect } from '../../components/SearchableSelect';
 import { LightColors, Spacing, Typography, Radius } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
@@ -88,22 +90,36 @@ export default function IncomingQcScreen() {
   const setup = useRetainedQuery(
     'incoming-qc:setup',
     useCallback(async () => {
-      const [nextSpecs, nextMaterials] = await Promise.all([
-        canViewSpecs ? api.getRawMaterialQualitySpecifications() : Promise.resolve([]),
-        api.getRawMaterials(undefined, true),
-      ]);
-      return {
-        specifications: Array.isArray(nextSpecs) ? nextSpecs : [],
-        materials: Array.isArray(nextMaterials) ? nextMaterials : [],
-      };
+      const nextSpecs = canViewSpecs ? await api.getRawMaterialQualitySpecifications() : [];
+      return { specifications: Array.isArray(nextSpecs) ? nextSpecs : [] };
     }, [canViewSpecs]),
     'Unable to load incoming QC records',
   );
 
+  // The specification form picks one material out of a master that grows, so the picker
+  // asks the server for the rows it is searching rather than loading the whole master.
+  const [materialQuery, setMaterialQuery] = useState('');
+  const [materialOpen, setMaterialOpen] = useState(false);
+  const [materialLabel, setMaterialLabel] = useState('');
+  const debouncedMaterialQuery = useDebouncedValue(materialQuery, 300);
+  const materialSearch = useRetainedQuery(
+    `incoming-qc:materials:${debouncedMaterialQuery}`,
+    useCallback(async () => {
+      const result = await api.getRawMaterials(undefined, true, debouncedMaterialQuery || undefined, 1, 50);
+      const rows: RawMaterial[] = Array.isArray(result) ? result : result.data;
+      return rows;
+    }, [debouncedMaterialQuery]),
+    'Unable to search raw materials',
+  );
+  const materialOptions = (materialSearch.data ?? []).map(material => ({
+    value: String(material._id),
+    label: material.name,
+    sublabel: material.sku || undefined,
+  }));
+
   const lots = lotsList.rows;
   const entries = entriesList.rows;
   const specifications = setup.data?.specifications ?? [];
-  const materials = setup.data?.materials ?? [];
   const lotsTotal = lotsList.extras.total ?? lots.length;
   const entriesTotal = entriesList.extras.total ?? entries.length;
   const lotsLoadingMore = lotsList.loadingMore;
@@ -129,7 +145,8 @@ export default function IncomingQcScreen() {
   ), [entries, lots]);
 
   const openSpecModal = () => {
-    setSpecMaterialId(specMaterialId || String(materials[0]?._id || ''));
+    setMaterialQuery('');
+    setMaterialOpen(false);
     setSpecForm({
       specificationVersion: '', pharmacopoeialStandard: 'API', monographReference: '',
       effectiveDate: new Date().toISOString().slice(0, 10), sourceNote: ''
@@ -290,7 +307,7 @@ export default function IncomingQcScreen() {
               <Text style={styles.sectionTitle}>Material-specific incoming QC specifications</Text>
               <Text style={styles.muted}>Create draft test requirements for each raw material; approval must be independent.</Text>
             </View>
-            {canCreateSpec ? <WorkspaceButton label="New specification" onPress={openSpecModal} variant="primary" disabled={busy || materials.length === 0} /> : null}
+            {canCreateSpec ? <WorkspaceButton label="New specification" onPress={openSpecModal} variant="primary" disabled={busy} /> : null}
           </View>
         </View>
         {canViewSpecs ? (specifications.length ? specifications.map(spec => {
@@ -378,18 +395,29 @@ export default function IncomingQcScreen() {
         size="lg"
         footer={[
           { label: 'Cancel', onPress: () => setSpecModal(false), variant: 'secondary' },
-          { label: 'Save draft', onPress: createSpecification, variant: 'primary', loading: busy, disabled: !materials.length },
+          { label: 'Save draft', onPress: createSpecification, variant: 'primary', loading: busy },
         ]}
         bodyStyle={{ gap: Spacing.lg }}
       >
-        <Text style={styles.fieldLabel}>Raw material</Text>
-        <FilterChipGroup
-          options={materials.map(material => ({ id: String(material._id), label: material.name }))}
-          selectedIds={[String(specMaterialId ?? '')]}
-          onSelect={setSpecMaterialId}
-          size="sm"
-          accessibilityLabel="Raw material"
-        />
+        <FormField label="Raw material">
+          <SearchableSelect
+            options={materialOptions}
+            query={materialQuery}
+            onQueryChange={setMaterialQuery}
+            value={materialLabel}
+            onSelect={(option) => {
+              setSpecMaterialId(option.value);
+              setMaterialLabel(option.label);
+              setMaterialOpen(false);
+            }}
+            open={materialOpen}
+            onToggleOpen={setMaterialOpen}
+            placeholder="Search raw materials by name or SKU"
+            icon="flask-outline"
+            emptyTitle={materialSearch.loading ? 'Searching…' : 'No material matches that search'}
+            accessibilityLabel="Raw material"
+          />
+        </FormField>
         <FormField label="Specification version">
           <TextInput value={specForm.specificationVersion} onChangeText={value => setSpecForm(prev => ({ ...prev, specificationVersion: value }))} placeholder="e.g. 1.0" placeholderTextColor={colors.text.muted} style={styles.input} />
         </FormField>
@@ -480,7 +508,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, flexWrap: 'wrap' },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
   warning: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
-  fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, marginBottom: Spacing.xs },
   primaryButton: { minHeight: 38, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   buttonText: { ...Typography.body, color: colors.onPrimary, ...Typography.bodyStrong },
   testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginVertical: Spacing.sm, gap: Spacing.sm },
