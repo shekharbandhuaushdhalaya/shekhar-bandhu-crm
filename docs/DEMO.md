@@ -35,7 +35,7 @@ EXPO_PUBLIC_API_URL=http://localhost:5000 npm run web   # http://localhost:8081
 
 | Screen | Why it is worth the minute |
 |---|---|
-| Dashboard | The one profit figure, the revenue trend and the two lists that explain it |
+| Dashboard | Revenue and collections for the period, the receivables the seed left open, and the revenue trend |
 | Sales → new invoice | The money path: customer, batch, rate, GST, and the totals `Money` renders |
 | Inventory → stock | The banded table, the drift column and the batch detail |
 | Purchase → receive goods | The batch/expiry capture that feeds the stock screen |
@@ -65,6 +65,11 @@ npm run seed:demo -- --reset           # remove it
 The seed refuses to run twice, so a copy of `.env` pointing at a populated database cannot
 silently double the dashboard. `--reset` removes exactly the marked documents and leaves a
 real customer who happens to be called "Ravi Traders" where they are.
+
+The invoices it writes are finalized, and the customer balances are the ones those invoices and
+their receipts imply, applied through the same function the posting services use — so Sales
+revenue, Collections and Receivables on the dashboard all read a real number. Without that the
+demo showed 53 invoices beside `₹0` of revenue, which is how the gap was found.
 
 What the seed does not do: it writes no ledger entries, no challans and no purchase orders, so
 the accounting screens stay quiet until you post something through the app yourself. The
