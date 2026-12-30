@@ -5169,3 +5169,15 @@ Two gates noticed the change before the tests did: `queryInputScan` counted a `N
 as a hand parse (now `readInt`), and the client's route-coverage document was rebuilt with the new
 operation. The full server suite is 466 suites / 3,258 tests, green once `mongodb-memory-server` is
 given the unpacked binary; the client suite is 682 tests, green.
+
+**Checked against the shipped artefact.** The fixture proves the rules; it does not prove the
+wiring. On the seeded demo firm the endpoint answered `473892` for December, which an independent
+pass over the 53 finalized sales reproduced, and the twelve-month series matched element for
+element. A probe credit note of 500 moved revenue to `473392` and left the chart untouched — the
+asymmetry above, seen on real data. A probe purchase pointed at a sold product gave
+`salesCostEstimate` 672 pieces × 100 = `67200`, clamped `netPurchaseCostEstimate` to zero, and
+contributed nothing until its line carried the model's `productId` rather than `product`, which is
+the join failing closed. Both probe documents were then deleted and the figures returned to their
+baseline. The three Playwright flows pass against the web export, `01-dashboard` among them; the
+period switch reads 2,10,676 for "last month" and 8,93,664 for "this quarter", the October to
+December sum of the same series.
