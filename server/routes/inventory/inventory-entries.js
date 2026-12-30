@@ -29,6 +29,10 @@ const entryUpdateSchemas = {
 
 const router = express.Router();
 
+// The soonest-expiring page the dashboard card shows. The counts beside it cover every batch
+// in the window, so a larger register is a caption, not a silent truncation.
+const ALERT_LIMIT = 200;
+
 // GET /api/inventory-entries?warehouseId=&search=
 // Returns all entries, optionally filtered by warehouse
 router.get('/', authorize('inventory:view'), async (req, res) => {
@@ -389,25 +393,28 @@ router.get('/ledger/:productId', authorize('inventory:view'), async (req, res) =
   }
 });
 
-// GET /api/inventory-entries/expiry-alerts?days=30
-// Returns finished-goods entries nearing expiry
+// The counts come from the collection, so a dashboard that says "12 expired" is not counting the
+// page it was handed.
+// GET /api/inventory-entries/expiry-alerts — the soonest 200 batches in the window, with the window's counts.
 router.get('/expiry-alerts', authorize('inventory:view'), async (req, res) => {
   try {
     const days = readInt(req.query, ['days'], { fallback: 30, min: 1 });
     const now = new Date();
-
-    const entries = await InventoryEntry.find({
+    const cutoff = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+    const match = {
       qtyBoxes: { $gt: 0 },
-      expiryDate: { $exists: true, $ne: null }
-    }).sort({ expiryDate: 1 }).lean();
+      expiryDate: { $exists: true, $ne: null, $lte: cutoff }
+    };
 
-    const alerts = [];
-    for (const entry of entries) {
-      const exp = new Date(entry.expiryDate);
-      const daysToExpiry = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
-      const status = daysToExpiry < 0 ? 'expired' : daysToExpiry <= days ? 'expiring_soon' : 'ok';
-      if (status === 'ok') continue;
-      alerts.push({
+    const counts = await InventoryEntry.aggregate([
+      { $match: match },
+      { $group: { _id: { $lt: ['$expiryDate', now] }, count: { $sum: 1 } } },
+    ]);
+    const entries = await InventoryEntry.find(match).sort({ expiryDate: 1, _id: 1 }).limit(ALERT_LIMIT).lean();
+
+    const alerts = entries.map(entry => {
+      const daysToExpiry = Math.ceil((new Date(entry.expiryDate) - now) / (1000 * 60 * 60 * 24));
+      return {
         _id: entry._id,
         warehouseName: entry.warehouseName,
         productType: entry.productType,
@@ -416,15 +423,19 @@ router.get('/expiry-alerts', authorize('inventory:view'), async (req, res) => {
         qtyBoxes: entry.qtyBoxes,
         expiryDate: entry.expiryDate,
         daysToExpiry,
-        status
-      });
-    }
+        status: daysToExpiry < 0 ? 'expired' : 'expiring_soon'
+      };
+    });
 
+    const countFor = expired => (counts.find(row => row._id === expired)?.count || 0);
+    const expiredCount = countFor(true);
+    const expiringSoonCount = countFor(false);
     res.json({
       alerts,
-      total: alerts.length,
-      expiredCount: alerts.filter(a => a.status === 'expired').length,
-      expiringSoonCount: alerts.filter(a => a.status === 'expiring_soon').length
+      total: expiredCount + expiringSoonCount,
+      expiredCount,
+      expiringSoonCount,
+      limit: ALERT_LIMIT
     });
   } catch (err) {
     sendInternalError(err, req, res);

@@ -35,9 +35,14 @@ stock-value estimate. The screen no longer receives an invoice book at all.
 
 | File | Read | Why it grows | Fix |
 | --- | --- | --- | --- |
-| `admin-crm/app/index.tsx` | `getCampaigns()`, `getFinishedGoodsExpiryAlerts(expiryAlertDays)` | Both return the whole register; neither is windowed by their endpoints | Give each a windowed endpoint, as `/dashboard/financials` did for the invoice books (the reads are gated behind their own tabs, so they no longer block the first paint) |
-| `admin-crm/screens/integrated/RouteScreen_rbac.tsx` | `getUsers()` | Every user account | Page the user table |
-| `admin-crm/screens/integrated/RouteScreen_salescrm.tsx` | `getUsers()` | Same read, to label a picker | Reuse the paged user list or a search endpoint |
+| `admin-crm/app/index.tsx` | `getCampaigns()` | Every campaign the firm has run, and the tab sums budget, spend, leads and revenue over the array — so a page would shrink the tiles | The totals already exist at `GET /campaigns/analytics` (`$group` over every campaign, plus a `byPlatform` block); the tab should read that for its tiles and `getCampaigns(…, 1, 50)` for its table. It is not wired yet because the tab is gated on `campaign:view` and the endpoint requires `campaign:analytics`, so switching the source changes who sees the tab — an owner decision, not an edit. |
+
+The two expiry registers this file used to list are fixed: `GET /inventory-entries/expiry-alerts`
+groups the counts per bucket in the database and returns the 200 soonest-expiring batches with
+`total`/`expiredCount`/`expiringSoonCount` beside them, and the dashboard card prints "Newest 200 of
+N batches" when the window is smaller than the register; `GET /raw-materials/expiry-alerts` now
+goes through `readListWindow`/`sendList` (500 by default, `X-Total-Count` on every answer, an
+envelope when a page is asked for).
 
 ## Bounded — leave alone
 
@@ -47,6 +52,8 @@ stock-value estimate. The screen no longer receives an invoice book at all.
 | `admin-crm/features/parties/customers/modals/CustomerLedgerModal.tsx` | `getSaleInvoices(name, 'all', 1, 200)`, `getPartyPayments(id, 'Customer')`, `getChallans('', mode, customerId)` | The invoice read now asks for a window and says so in the statement banner; `getPartyPayments` answers `{ items, total, truncated }` and `getChallans` pins `page=1&limit=200` inside its domain, so both are capped by the request rather than by the argument list |
 | `admin-crm/features/parties/vendors/modals/VendorLedgerModal.tsx` | Same, on the vendor side | Same |
 | `admin-crm/screens/integrated/RouteScreen_stocktakes.tsx` | `getStocktakes({ status, page: 1, limit: 50 })` | The route validates the window and answers `{ items, total }`; the screen keeps its status filter inside it |
+| `admin-crm/screens/integrated/RouteScreen_rbac.tsx` | `getUsers()` | `GET /auth/users` caps at `MAX_USERS_PER_FIRM` (1,000) before it answers, so this is a licence-seat master with a ceiling, not a register that grows with every transaction. The RBAC table wants a page for readability; the CRM picker and the MR hierarchy tree need the whole list. Page it when a firm's seat count makes 1,000 a real number, and add `search` then — paging now would break the two consumers for no correctness gain. |
+| `admin-crm/screens/integrated/RouteScreen_salescrm.tsx` | `getUsers()` | `GET /auth/users` caps at `MAX_USERS_PER_FIRM` (1,000) before it answers, so this is a licence-seat master with a ceiling, not a register that grows with every transaction. The RBAC table wants a page for readability; the CRM picker and the MR hierarchy tree need the whole list. Page it when a firm's seat count makes 1,000 a real number, and add `search` then — paging now would break the two consumers for no correctness gain. |
 | `admin-crm/app/ai-analytics/index.tsx` | `getSystemSettings()` | One settings document |
 | `admin-crm/screens/integrated/RouteScreen_incoming-qc.tsx` | `getRawMaterials(undefined, true, search, 1, 50)` | The material picker in the specification form is a `SearchableSelect` over a 50-row page, and the typed name goes to the server as `search`; the screen no longer loads the master at all. The audit still flags it because `1` and `50` are positional literals, not named arguments |
 | `admin-crm/screens/integrated/RouteScreen_erasureRequests.tsx` | `getErasureRequests()` | The route caps the queue at 200 and sorts newest first; a request older than the newest 200 is still reachable by id |
@@ -106,18 +113,14 @@ product decision.
 
 ## Order of work
 
-1. The five compliance registers had been next after the doctor's call history, which is now
-   paged: `GET /doctors/:id/calls` takes a window and answers the doctor's whole history in a
-   `summary`, so the tiles still say "Calls: 120" while the screen has read 50 rows. The
-   dashboard's invoice books are answered by `GET /dashboard/financials` as of the last pass;
-   what remains there is a read of `getCampaigns()` and `getFinishedGoodsExpiryAlerts()`, both
-   gated behind their own tabs.
-2. The two ledger modals — the date range control already exists on screen; the request does
-   not use it.
-3. `getUsers()` in `RouteScreen_rbac` and `RouteScreen_salescrm` — the last two reads that ask
-   for every row. Both want one paged user list with a `search`, since the CRM one feeds a picker.
-4. The dashboard's `getCampaigns()` and `getFinishedGoodsExpiryAlerts()`, each gated behind its
-   own tab, so neither blocks the first paint.
+1. Done: the doctor's call history (`GET /doctors/:id/calls` answers a page plus the whole
+   history's `summary`), the five compliance registers (`readListWindow`/`sendList`), and both
+   expiry registers (counted in the database, windowed `find`).
+2. Done: the dashboard's invoice books (`GET /dashboard/financials`).
+3. The dashboard's marketing tab — read `GET /campaigns/analytics` for the tiles and a page of
+   campaigns for the table. The only read left in this file that is both unbounded and summed.
+4. The two ledger modals — the date range control already exists on screen; the request does
+   not use it. Not a register read; a period the client knows and does not send.
 
 Nothing here is a `FlatList` conversion. If a screen must show many rows at once after the read
 is bounded, that is a rendering decision for that screen, not a programme-wide one.

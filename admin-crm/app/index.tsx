@@ -149,16 +149,17 @@ function WorkspaceDashboard() {
   );
   const campaigns = useMemo(() => campaignsQuery.data ?? [], [campaignsQuery.data]);
 
-  const expiryQuery = useRetainedQuery<ExpiryAlert[]>(
+  const expiryQuery = useRetainedQuery<{ alerts: ExpiryAlert[]; total: number }>(
     canViewInventory && activeTab === 'overview' ? `dashboard:expiry:${expiryAlertDays}` : 'dashboard:expiry:none',
     useCallback(async () => {
-      if (!canViewInventory || activeTab !== 'overview') return [];
+      if (!canViewInventory || activeTab !== 'overview') return { alerts: [], total: 0 };
       const result = await api.getFinishedGoodsExpiryAlerts(expiryAlertDays);
-      return result.alerts || [];
+      return { alerts: result.alerts || [], total: result.total ?? (result.alerts || []).length };
     }, [activeTab, canViewInventory, expiryAlertDays]),
     'Expiry alerts could not be loaded. Check your connection and try again.',
   );
-  const expiryAlerts = useMemo(() => expiryQuery.data ?? [], [expiryQuery.data]);
+  const expiryAlerts = useMemo(() => expiryQuery.data?.alerts ?? [], [expiryQuery.data]);
+  const expiryAlertsTotal = expiryQuery.data?.total ?? 0;
   const expiryAlertsLoading = expiryQuery.loading;
 
   const paymentQuery = useRetainedQuery<{ received: number; made: number } | null>(
@@ -344,7 +345,7 @@ function WorkspaceDashboard() {
                             />
                           ))}
                         </View>
-                        <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={expiryQuery.error || undefined} onRetry={reloadExpiryAlerts} />
+                        <ExpiryAlerts alerts={expiryAlerts} total={expiryAlertsTotal} loading={expiryAlertsLoading} error={expiryQuery.error || undefined} onRetry={reloadExpiryAlerts} />
                       </>
                     ) : null}
                   </Panel>

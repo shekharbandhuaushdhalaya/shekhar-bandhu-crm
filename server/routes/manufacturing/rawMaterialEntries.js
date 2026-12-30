@@ -13,6 +13,7 @@ const { calculateRawMaterialCleaning } = require('../../utils/rawMaterialCleanin
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { safeMessage } = require('../../utils/httpErrors');
 const { resolveRawMaterialWarehouse } = require('./rawMaterialWarehouse');
+const { readListWindow, sendList } = require('../../utils/listWindow');
 
 async function listEntries(req, res) {
   try {
@@ -45,17 +46,26 @@ async function listEntries(req, res) {
   }
 }
 
+// A buyer acts on the batches nearest their date first, so the window is sorted by expiry and
+// carries X-Total-Count: a caller that did not ask for a page still receives an array, but the
+// number it was cut from is on the response rather than lost.
 async function listExpiryAlerts(req, res) {
   try {
     const ninetyDays = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
-    const alerts = await RawMaterialEntry.find({
+    const filter = {
       qty: { $gt: 0 },
       expiryDate: { $ne: null, $lte: ninetyDays }
-    })
-    .populate('rawMaterialId', 'name sku unit category')
-    .sort({ expiryDate: 1 })
-    .lean();
-    res.json(alerts);
+    };
+    const window = readListWindow(req, res, { defaultLimit: 500, maxLimit: 1000 });
+    if (!window) return;
+    const alerts = await RawMaterialEntry.find(filter)
+      .populate('rawMaterialId', 'name sku unit category')
+      .sort({ expiryDate: 1, _id: 1 })
+      .skip(window.skip)
+      .limit(window.limit)
+      .lean();
+    const total = await RawMaterialEntry.countDocuments(filter);
+    return sendList(res, { items: alerts, total, window });
   } catch (err) {
     sendInternalError(err, req, res);
   }

@@ -5217,3 +5217,39 @@ totals reads — the party-balance reconciliation and the MR commission ledger, 
 return a smaller, correct-looking, wrong number. The list-window audit is 24 sites and 3 unbounded:
 the dashboard's campaign and expiry registers and `getUsers()` in RBAC and Sales CRM. Full server
 suite 466 suites / 3,264 tests, green; client suite 682, green; `eslint` clean.
+
+## N — the two expiry registers, and a cap that is not a lie
+
+The expiry card on the dashboard read every finished-goods batch the firm had ever made
+(`InventoryEntry.find({ qtyBoxes: { $gt: 0 } })`, no `limit`, filtered in JS) and then counted the
+result twice to fill `expiredCount` and `expiringSoonCount`. Those two numbers were the page — there
+was no page, so they were true, and they would have stayed true only as long as nobody capped the
+read. It now `$group`s the two counts over the collection and returns the 200 soonest-expiring
+batches beside them, and the card prints "Newest 200 of N batches with a date inside the window"
+when the register is larger than the page.
+
+The raw-material register had the mirror-image defect: `GET /raw-materials/expiry-alerts` answered a
+bare array of every batch expiring within 90 days, unbounded, and two surfaces read it. It now goes
+through `readListWindow`/`sendList` like the manufacturing registers — 500 by default, `X-Total-Count`
+on every answer, an envelope when a page is asked for — so the unpaged callers keep the array they
+already handle while the number it was cut from stops being invisible.
+
+**A cap is only honest if it is stated.** `getUsers()` was on the list as the last unbounded read,
+and reading it again it is not one: `GET /auth/users` caps at `MAX_USERS_PER_FIRM` (1,000) before it
+answers, which makes a firm's staff a licence-seat master with a ceiling rather than a register that
+grows with every transaction. Paging it would also break the two consumers that need the whole list —
+the CRM picker and the MR hierarchy tree. So the audit rules it bounded, names the cap, and says what
+would change the answer: page it when a firm's seat count makes 1,000 a real number, and add `search`
+then.
+
+What is left in `docs/LIST_WINDOW_AUDIT.md` is one read, the dashboard's marketing tab, and it needs
+a decision rather than an edit: the tab is gated on `campaign:view`, the totals endpoint
+(`GET /campaigns/analytics`, a `$group` over every campaign) requires `campaign:analytics`, so
+switching the source changes who sees the tab. The tiles cannot simply read a page — the tab sums
+budget, spend, leads and revenue over the array it is given.
+
+The counts: 151 of 261 `find` calls without `limit()` (down from 153), the same two hot-collection
+totals reads, and one list-window site. Full server suite 467 suites / 3,270 tests green; client suite
+682 green; `eslint` clean; `docs/openapi.json`, `docs/CONSISTENCY.md`, the query inventory and the
+README counts regenerated in the same commit.
+

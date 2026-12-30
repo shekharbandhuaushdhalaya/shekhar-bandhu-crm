@@ -2733,7 +2733,7 @@
         "tags": [
           "inventory-entries"
         ],
-        "summary": "Returns finished-goods entries nearing expiry",
+        "summary": "the soonest 200 batches in the window, with the window's counts.",
         "responses": {
           "200": {
             "description": "OK"

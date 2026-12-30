@@ -11,8 +11,8 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 |---|---:|
 | Server source files scanned | 244 |
 | Awaited Model.find calls | 261 |
-| With limit() | 108 |
-| Without limit() | 153 |
+| With limit() | 110 |
+| Without limit() | 151 |
 | With lean() | 233 |
 | With select() | 76 |
 | Inside detected loop bodies | 1 |
@@ -93,8 +93,8 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/inventory/inventories.js | 313 | RawMaterialEntry | no | yes | no | no |
 | routes/inventory/inventories.js | 377 | InventoryEntry | no | yes | no | no |
 | routes/inventory/inventories.js | 423 | InventoryEntry | no | yes | no | no |
-| routes/inventory/inventory-entries.js | 385 | StockLedger | yes | yes | no | no |
-| routes/inventory/inventory-entries.js | 399 | InventoryEntry | no | yes | no | no |
+| routes/inventory/inventory-entries.js | 389 | StockLedger | yes | yes | no | no |
+| routes/inventory/inventory-entries.js | 413 | InventoryEntry | yes | yes | no | no |
 | routes/inventory/products.js | 248 | Product | no | no | no | no |
 | routes/inventory/reconciliation.js | 45 | ReconciliationRun | yes | yes | no | no |
 | routes/inventory/reconciliation.js | 77 | InventoryEntry | yes | yes | yes | no |
@@ -139,8 +139,8 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/manufacturing/qualityAudits.js | 170 | TrainingRecord | yes | yes | no | no |
 | routes/manufacturing/qualitySpecifications.js | 51 | ProductQualitySpecification | yes | yes | no | no |
 | routes/manufacturing/quarantine.js | 88 | RawMaterialQuarantine | no | yes | no | no |
-| routes/manufacturing/rawMaterialEntries.js | 26 | RawMaterialQuarantine | no | yes | yes | no |
-| routes/manufacturing/rawMaterialEntries.js | 51 | RawMaterialEntry | no | yes | no | no |
+| routes/manufacturing/rawMaterialEntries.js | 27 | RawMaterialQuarantine | no | yes | yes | no |
+| routes/manufacturing/rawMaterialEntries.js | 61 | RawMaterialEntry | yes | yes | no | no |
 | routes/manufacturing/rawMaterialPurchases.js | 14 | RawMaterialEntry | no | yes | no | no |
 | routes/manufacturing/rawMaterialQualitySpecifications.js | 44 | RawMaterialQualitySpecification | yes | yes | no | no |
 | routes/manufacturing/rawMaterials.js | 473 | BatchProduction | no | yes | no | no |

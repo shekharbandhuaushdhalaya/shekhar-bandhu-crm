@@ -61,7 +61,7 @@ export function LowStockAlerts({ products }: { products: LowStockProduct[] }) {
   );
 }
 
-export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: ExpiryAlert[]; loading: boolean; error?: string | null; onRetry?: () => void }) {
+export function ExpiryAlerts({ alerts, total, loading, error, onRetry }: { alerts: ExpiryAlert[]; total?: number; loading: boolean; error?: string | null; onRetry?: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createDashboardWidgetStyles);
   const router = useRouter();
@@ -109,6 +109,11 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
               />
             );
           })}
+          {total !== undefined && total > alerts.length ? (
+            <Text style={styles.emptyText}>
+              {`Newest ${alerts.length} of ${total} batches with a date inside the window.`}
+            </Text>
+          ) : null}
         </ScrollView>
       )}
     </View>
