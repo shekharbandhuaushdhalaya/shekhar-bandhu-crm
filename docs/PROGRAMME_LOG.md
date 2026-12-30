@@ -5046,3 +5046,37 @@ an invoice list a screen sums returns a smaller, correct-looking, wrong number.
 | `find()` calls in `routes/analytics/dashboard.js` | 2 | 3, each with an explicit `limit` |
 | Dashboard routes with no client caller | 1 | 0 (`docs/API_ROUTE_COVERAGE.md`: `dashboard` 3/3 reached) |
 | Client test that pinned the client-side sum | `dashboardDrilldowns` | now asserts the server sums the same two fields and that neither side reads `pakkaBalance` |
+
+## J — the first end-to-end flow, and the two defects it found before it asserted anything
+
+P-02 was recorded as "blocked on nothing". It was blocked on a driver decision, and the
+decision was Playwright: the export ships a DOM, and Playwright addresses that DOM's accessible
+names, while Maestro's web support does not. The flows are text and `aria-label` assertions
+against `admin-crm/dist`, so a font rebuild cannot flip them.
+
+Standing the runtime up was the work. A real `mongod`, `npm run seed:demo`, `bootstrap:admin`,
+an Expo web export and a static server are enough to sign in — and signing in found two things
+that every static gate in this repository had passed.
+
+| | Before | After |
+|---|---|---|
+| Seeded firm's dashboard | 53 invoices, `₹0` revenue, `₹0` receivables | `₹4,73,892` revenue, `₹5,75,368.55` receivables |
+| Cause | the demo dataset wrote invoices without `isFinalized` and never applied the balances they imply; `adjustPartyBalance` is the only writer of `regularBalance`/`cashBalance` and the seed never called it | the seed calls the same function the posting services call, and finalizes what it writes |
+| First paint after the seed fix | revenue `₹0`, receivables `₹5,75,368.55` | both correct on the first paint |
+| Cause | both dashboard queries were keyed by a literal, and their loaders read `can*` permissions that arrive after the first render; a retained query only re-runs when its key moves, so the empty answer was kept for the session | `utils/dashboardQueryKeys.ts` puts the permission status in the key, so the arriving answer starts a new question |
+
+The second one is the reason the flow exists. A test that asserted "the tile is visible" passed
+through it; the flow reads the tile's `aria-label` and requires a number greater than zero.
+
+The demo dataset still writes no journals, so P&L and trial balance read zero on demo data. That
+is a property of the fixture, not of the books, and it is stated in `e2e/README.md` rather than
+papered over: the flow that would assert a profit figure needs an invoice created through the UI,
+which posts through `documentPostingService` on the way.
+
+| | Value |
+|---|---|
+| Flows | 2 (`e2e/tests/01-dashboard.spec.ts`, `02-sales-invoices.spec.ts`) |
+| Runtime | Playwright 1.49.1, Chromium, `e2e/scripts/serve-export.cjs` on `127.0.0.1:12001` |
+| CI | `e2e` job in `quality.yml`: `mongo:7` service, `seed-e2e.js`, API health gate, export server, trace upload on failure |
+| Server suite | 463 suites / 3,235 tests, green |
+| Client suite | 107 files, green |

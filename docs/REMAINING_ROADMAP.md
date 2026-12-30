@@ -24,7 +24,7 @@ a check in the gates, and a row marked open does not.
 | 2 | Production or COGS, not both | the accountant picks one (`docs/IMPLEMENTATION_PLAN.md` section 3) | accountant |
 | 3 | Stocktake variance account | 5050, or a dedicated account | accountant |
 | 4 | MR incentive timing | expense on record, or on payment | accountant |
-| 5 | No end-to-end test | one flow on the web export (`docs/REMAINING_ROADMAP_PLAN.md`, P-02) | engineering |
+| 5 | End-to-end tests cover the read path only: sign-in → dashboard money, and the invoice book (`e2e/`, 2 flows). The write path (invoice → dispatch → payment → P&L) is still unbuilt | the write flow, on the same harness (`docs/REMAINING_ROADMAP_PLAN.md`, P-02) | engineering |
 | 6 | Screen-level render tests are thin — primitives mount, screens do not | mount one money screen per surface with a fake API (`docs/PROFESSIONALISATION.md`, P-01) | engineering |
 | 7 | 156 of 260 `find` calls are unbounded on collections that grow with every transaction (`node server/scripts/measure-unbounded-reads.js`; 2 on hot collections, both totals reads) and six screens still ask the server for every row (`docs/LIST_WINDOW_AUDIT.md`; the dashboard now asks `/dashboard/summary` for its counts, balances and low-stock rows) | move each grow-only read to an aggregate; the party-ledger pipeline is the worked example | engineering |
 | 8 | 269 of 650 server routes have no caller in the client (`docs/API_ROUTE_COVERAGE.md`); most are mobile-only, portal or admin, but the list has never been triaged row by row | triage each route and record why it has no screen, or wire it | engineering |

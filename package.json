@@ -9,7 +9,7 @@
     "npm": ">=11 <13"
   },
   "scripts": {
-    "package-manager:check": "node scripts/check-package-manager.cjs package.json && node scripts/check-package-manager.cjs server/package.json && node scripts/check-package-manager.cjs admin-crm/package.json",
+    "package-manager:check": "node scripts/check-package-manager.cjs package.json && node scripts/check-package-manager.cjs server/package.json && node scripts/check-package-manager.cjs admin-crm/package.json && node scripts/check-package-manager.cjs e2e/package.json",
     "docs:check": "node scripts/check-doc-links.js && node scripts/check-coverage-claims.js && node scripts/update-readme-counts.js --check && node scripts/docs-index.cjs --check && node scripts/third-party-licences.cjs --check && node scripts/generate-access-matrix.cjs --check && node scripts/one-off-writes.cjs --check",
     "client:typecheck": "npm --prefix admin-crm run typecheck",
     "client:lint": "npm --prefix admin-crm run lint",
@@ -17,6 +17,7 @@
     "client:test:coverage": "npm --prefix admin-crm run test:ui:coverage",
     "conformance": "node admin-crm/scripts/ui-conformance.cjs",
     "contract": "node admin-crm/scripts/api-contract.cjs",
+    "e2e": "npm --prefix e2e run test",
     "server:lint": "npm --prefix server run lint",
     "server:test": "npm --prefix server run test",
     "verify": "npm run docs:check && npm run client:typecheck && npm run client:lint && npm run client:test && npm run conformance && npm run dialogs && npm run contract && npm run server:lint && npm run server:test",

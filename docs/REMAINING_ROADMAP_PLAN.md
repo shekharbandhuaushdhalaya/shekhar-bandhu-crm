@@ -55,8 +55,10 @@ paragraph in `docs/UI_STANDARDS.md`, which is written.
 
 ## P-02 — one end-to-end flow
 
-No Detox, Maestro, Playwright or Cypress exists. The plan of record is Maestro against the Expo web
-export that CI already builds for the bundle budget, so the flow costs no second build.
+No Detox, Maestro, Playwright or Cypress existed. The plan of record was Maestro; the answer to
+the open question below is Playwright, and the read-path flows are in `e2e/` (see
+`docs/PROFESSIONALISATION.md`, P-02, for what landed and what it found). The write flow sketched
+here is still the target.
 
 ```text
 .maestro/01-sale-to-pnl.yaml
@@ -71,9 +73,9 @@ flow asserts text, not screenshots, because a screenshot test on a moving font b
 the job is required, not `continue-on-error`; and it runs on the web export rather than a device
 because the device is what the export approximates and the export is what ships to Vercel.
 
-Open question the next session must answer first: whether Maestro's web support can drive the export
-in CI, or whether Playwright is the honest tool for a React Native Web app — the flow is identical,
-the driver is not, and choosing wrong costs a rewrite of the assertions.
+Answered: Playwright. Maestro's web support cannot address a React Native Web export's accessible
+names reliably, and the assertions here are text and `aria-label` against the DOM the export ships,
+so they survive a font or bundler change that a screenshot assertion would not.
 
 ## What this plan does not claim
 

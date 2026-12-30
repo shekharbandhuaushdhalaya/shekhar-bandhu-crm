@@ -16,6 +16,7 @@ import { useRetainedQuery } from '../utils/useRetainedQuery';
 import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
 import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
+import { dashboardQueryKeys } from '../utils/dashboardQueryKeys';
 import { messageOf } from '../utils/errorMessage';
 import { MetricTile, QuickActionGrid, Panel, WorkspaceLoading, WorkspaceTabs, WorkspaceTransition, WorkspaceButton } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
@@ -68,9 +69,10 @@ function WorkspaceDashboard() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const router = useRouter();
+  const queryKeys = dashboardQueryKeys(perm.status);
 
   const overviewQuery = useRetainedQuery(
-    'dashboard:overview',
+    queryKeys.overview,
     useCallback(async () => {
       const [s, summary] = await Promise.all([
         canQueryAnalytics ? api.getStats() : Promise.resolve({ totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 }),
@@ -83,7 +85,7 @@ function WorkspaceDashboard() {
 
   // Summaries need the invoice book, so they are asked for separately from the fast tiles.
   const setupQuery = useRetainedQuery(
-    'dashboard:setup',
+    queryKeys.setup,
     useCallback(async () => {
       const [purchsRaw, salesRaw, creditNotes] = await Promise.all([
         canViewInvoices ? api.getPurchaseInvoices('', 'all') : Promise.resolve([] as Invoice[]),

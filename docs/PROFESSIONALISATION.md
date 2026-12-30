@@ -23,7 +23,7 @@ Measured on `main` at `a508f905`, not remembered.
 | Client test files | 91 (`node:test`, compiled from TypeScript) |
 | Client test files that assert on source text | 52 |
 | Client tests that render a component | 0 |
-| End-to-end tests | 0 |
+| End-to-end tests | 2 Playwright flows on the web export (`e2e/`), sign-in and the invoice book |
 | UI conformance rules | 62, all at 0 offenders |
 | Duplicated style bodies (ratcheted) | 406 families / 1,973 entries |
 | Text roles carrying a third weight (ratcheted) | 389 |
@@ -58,14 +58,31 @@ Measured on `main` at `a508f905`, not remembered.
   stubs already, and the next step is a fake `utils/api` so `app/index.tsx` and the five
   money screens render with data.
 
-### P-02 No end-to-end test — **open** (blocked on nothing; the web build works)
+### P-02 End-to-end tests — **partly done** (read path landed; the write path is the next slice)
 
 - **Evidence.** No Detox, Maestro, Playwright or Cypress anywhere.
-- **Plan.** Maestro flows against the Expo web export: login → create a sale invoice →
-  dispatch → receive payment → open the P&L. The export already runs in CI for the bundle
-  budget, so the flows reuse that artefact instead of inventing a second build.
-- **Acceptance.** `maestro test .maestro/` passes against the exported build on a clean
-  database seeded by `npm run reset:dev`; the job is required, not optional.
+- **Driver.** Playwright, not Maestro. Maestro's web support cannot reach a React Native Web
+  export's accessible names reliably, and Playwright drives the same DOM the export ships; the
+  assertions are text and `aria-label`, never screenshots, so a font rebuild cannot flip them.
+- **Landed.** `e2e/` (config, `serve-export.cjs`, two flows, README) and the `e2e` job in
+  `.github/workflows/quality.yml`, which starts a `mongo:7` service, seeds through
+  `server/scripts/seed-e2e.js`, starts the API and the export server, and uploads traces and
+  both logs on failure. Flow 1 signs in and reads the Sales revenue, Receivables and
+  Collections tiles; flow 2 reaches the Sales invoice list by clicking and asserts the paging
+  label, `FINALIZED` rows and a two-decimal rupee amount.
+- **What it found, immediately.** Two defects no static gate could see. The demo dataset
+  wrote invoices without `isFinalized` and never applied the balances those invoices imply, so
+  a seeded firm showed `₹0` revenue and `₹0` receivables against 53 invoices; and the
+  dashboard's retained queries captured permissions before they loaded, so the first paint
+  read `₹0` revenue beside `₹5,75,368.55` of receivables until the screen was re-entered.
+  Both are fixed (`services/demoDataset.js`, `utils/dashboardQueryKeys.ts`).
+- **What is left.** The write path the plan of record named: create a sale invoice →
+  dispatch → receive payment → read the P&L. That chain needs an order and a finalized
+  challan first, and the P&L assertion needs the invoice to post through
+  `documentPostingService`, which the demo dataset deliberately does not do.
+- **Acceptance.** `npx playwright test` in `e2e/` passes against the exported build on a
+  loopback database seeded by `server/scripts/seed-e2e.js`; the job is required, not optional.
+  Met for the two read-path flows.
 
 ### P-03 Frontend errors reach a webhook and stop there — **done**
 

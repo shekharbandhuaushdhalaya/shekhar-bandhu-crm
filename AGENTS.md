@@ -255,6 +255,39 @@ different origin (the static export on `127.0.0.1:12001`, say) never sends it ba
 hard page load therefore lands on the sign-in form and the session lives only in memory —
 sign in once and move between screens with in-app links, not the address bar.
 
+`mongodb-memory-server` works here once it has a binary: it downloads one when the network is
+up, and `MONGOMS_SYSTEM_BINARY=/workspace/.qa/mongodb-linux-x86_64-debian12-7.0.14/bin/mongod`
+makes it use the one already unpacked. With either, the DB-backed suites run and the full
+server suite is green in ~200s; the "Missing required sub-document 'driver'" failures in older
+notes were a missing binary, not a code problem.
+
+## End-to-end flows
+
+`e2e/` drives the Expo web export with Playwright (`npx playwright test` there; `npm run e2e`
+from the root). Setup, what each flow asserts and what it does not cover are in `e2e/README.md`;
+CI runs it in the `e2e` job. Three things bite:
+
+- The export must be rebuilt (`cd admin-crm && npm run build`) before a run: Playwright reads
+  `admin-crm/dist`, so a stale export tests the code you already fixed.
+- Navigate with clicks, never `page.goto` — the access token is in memory, so a hard load is a
+  sign-out. `innerText` of `body` is the honest "what is painted" read, because blurred tab
+  scenes stay mounted and a locator that never asked about visibility will match their text.
+- `server/scripts/seed-e2e.js` is the fixture: demo dataset plus one admin with a known password
+  and `mustChangePassword: false`. It refuses any non-loopback `MONGODB_URI`.
+
+## The demo dataset and the books
+
+`services/demoDataset.js` writes invoices with `isFinalized: true` and applies the balances they
+imply through `paymentPostingService.adjustPartyBalance`, the same function the posting services
+use — otherwise a seeded firm shows 53 invoices and `₹0` receivables. It still posts no
+journals, so P&L and trial balance read zero on demo data. That is the fixture, not the ledger:
+an invoice created through the UI posts through `documentPostingService` on the way.
+
+A dashboard query whose loader reads `can*` permissions must key on the permission status
+(`utils/dashboardQueryKeys.ts`). A retained query only re-runs when its key moves, so a literal
+key keeps the answer the loader gave before permissions arrived — the first paint read `₹0`
+revenue beside `₹5.75L` of receivables until the screen was re-entered.
+
 ## Feature flags and credit control
 
 `server/utils/featureFlags.js` reads each switch from the environment. A boolean switch is on

@@ -14,6 +14,7 @@ const Firm = require('../models/Firm');
 const Warehouse = require('../models/Warehouse');
 const Product = require('../models/Product');
 const InventoryEntry = require('../models/InventoryEntry');
+const { adjustPartyBalance } = require('./paymentPostingService');
 const Customer = require('../models/Customer');
 const Invoice = require('../models/Invoice');
 const Payment = require('../models/Payment');
@@ -258,6 +259,7 @@ async function seedDemo({ now = new Date(), months = 6, force = false, log = () 
           mode: 'regular',
           type: 'sale',
           saleType: 'b2b',
+          isFinalized: true,
           items: totals.items,
           firmId: firm._id,
         };
@@ -310,6 +312,31 @@ async function seedDemo({ now = new Date(), months = 6, force = false, log = () 
       }))
     );
     log(`Created ${savedPayments.length} receipts`);
+
+    // The seed writes documents directly, so it applies the balances those documents imply
+    // with the same function the posting services use. Without this the invoices are paid in
+    // the list and zero in the dashboard, and the party screens show no outstanding at all.
+    const customersById = new Map(customers.map(customer => [String(customer._id), customer]));
+    for (const invoice of savedInvoices) {
+      const customer = customersById.get(String(invoice.customerId));
+      if (customer) {
+        adjustPartyBalance(customer, { partyType: 'Customer', type: 'sale', mode: invoice.mode, amount: invoice.amount });
+      }
+    }
+    for (const payment of savedPayments) {
+      const customer = customersById.get(String(payment.partyId));
+      if (customer) {
+        adjustPartyBalance(customer, { partyType: 'Customer', type: 'receive', mode: payment.mode, amount: payment.amount });
+      }
+    }
+    await Customer.bulkWrite(
+      customers.map(customer => ({
+        updateOne: {
+          filter: { _id: customer._id },
+          update: { $set: { regularBalance: customer.regularBalance || 0, cashBalance: customer.cashBalance || 0 } },
+        },
+      }))
+    );
 
     return {
       skipped: false,
