@@ -118,6 +118,21 @@ export type DashboardSummary = {
   payables: number | null;
 };
 
+/**
+ * What `GET /dashboard/financials` answers: the period revenue, the financial-year monthly
+ * series and the stock-value estimate, computed server-side so the browser never holds the
+ * invoice book. `monthly.values` is April to March, twelve entries.
+ */
+export type DashboardFinancials = {
+  range: { id: 'thisMonth' | 'lastMonth' | 'thisQuarter'; from: string; to: string };
+  revenue: number;
+  monthly: { fy: number; values: number[]; availableFys: number[] };
+  purchaseInvoicesValue: number;
+  salesCostEstimate: number;
+  netPurchaseCostEstimate: number;
+  hasSales: boolean;
+};
+
 export type Customer = {
   _id: string;
   name: string;

@@ -5115,3 +5115,57 @@ What is left in item 7 is unchanged in kind and smaller in count: 154 unbounded 
 of them totals reads on hot collections (`routes/finance/payments.js`, `routes/sales/salesFlex.js`,
 both already paged with `eachPage` and marked `totals-ok`), and six sites in
 `docs/LIST_WINDOW_AUDIT.md` that still ask for every row.
+
+## L — the dashboard stops downloading the invoice book
+
+The landing screen asked for both invoice books by name — `getSaleInvoices('', 'all')`,
+`getPurchaseInvoices('', 'all')` — plus every credit note, and reduced all three in the browser.
+Three customer-facing figures came out of it: the revenue tile, the twelve monthly bars, and a
+stock-value estimate that had already been retired from one tile. On a firm with two years of
+trade the first paint carried thousands of documents, each with its line items, to draw one tile,
+twelve bars and one estimate.
+
+The fix is one endpoint, `GET /api/dashboard/financials?range=&fy=`, because the three answers
+belong to the same question and splitting them would have made three round trips out of one.
+
+| | Before | After |
+|---|---|---|
+| Revenue | `getFinalizedSalesRevenue(periodSales) - notes + notes`, client-side | `$group` over `{type:'sale', isFinalized}` in the period, less customer credit notes, plus customer debit notes, in one `Promise.all` |
+| Monthly bars | `getMonthlySalesByFinancialYear(sales, startYear)` over the book | `$group` by `$dateToString('%m', {timezone:'Asia/Kolkata'})`, mapped April-first |
+| Stock-value estimate | `Math.max(0, purchaseSum - getFinalizedSalesCostEstimate(sales, purchs))` in the screen | the same rule over `_id`-cursor pages, both passes in the service |
+| Chart years | derived on the client from every finalized sale's local `getMonth()` | `$group` by `$dateToString('%Y-%m')`, current year always offered |
+| Period bounds | `new Date(year, month, 1)` — the browser's local month | `utils/istDate` month bounds, IST |
+| Reads on the screen | 3 unbounded (`sales`, `purchases`, `creditNotes`) | 0 |
+| Client modules | `dashboardFinancials.ts`, `dashboardFinancialSummary.ts`, `dashboardCostEstimate.ts`, `dashboardValuation.ts` | deleted, with their four tests |
+
+The estimate is the one that could not become an aggregate: it prices every sale line at the most
+recent purchase rate on or before the sale, an as-of join on `(date, createdAt)` per product.
+`$lookup` per sale line would express it and be far harder to keep equal to the rule, so the
+reduction stayed in JS over cursor pages — peak memory is one page of 500 documents, not the book.
+
+**Parity, not confidence.** The rules were frozen before deletion: the fixture
+(`__tests__/fixtures/dashboardFinancials.fixture.js`) holds a finalized sale, an unfinalized one,
+`baseAmount` present and absent, a null `date` with a `createdAt` fallback, an earlier financial
+year, items whose `qty` does and does not equal `boxes * packing`, a product bought after the sale
+it would have to price, a product never bought, and every credit/debit-note variant. The expected
+numbers in `__tests__/dashboardFinancialsParity.test.js` were produced by running the four retired
+client helpers over that fixture — 940 / 550 / 1840 revenue by period, `[0,0,0,0,0,0,350,500,1000,0,0,0]`
+for FY 2026-27, 2315 purchase value, 970 sold cost, 1345 net. The server answers all of them, and
+a second firm's documents change nothing (the tenant plugin scopes the aggregate and the paged
+`find`).
+
+The first run caught a real defect: `monthStartIST` took a 0-based month while its callers passed
+1-12, so "this quarter" started on 1 November and dropped October. `1840` came back as `1490`. The
+fixture had a document in each month of the quarter, which is why it was visible at all.
+
+**The boundary moved on purpose.** The retired rule used the browser's local month. For an operator
+whose browser ran in UTC, an invoice at 00:30 IST on the 1st landed in the previous month. Period
+bounds are now IST calendar months, and a test pins the 00:30 case.
+
+Also in this pass, the incoming-QC raw-material picker stopped reading the whole material master to
+fill one `SearchableSelect` — it asks for a 50-row page and sends the typed name as `search`.
+
+Two gates noticed the change before the tests did: `queryInputScan` counted a `Number(req.query.fy)`
+as a hand parse (now `readInt`), and the client's route-coverage document was rebuilt with the new
+operation. The full server suite is 466 suites / 3,258 tests, green once `mongodb-memory-server` is
+given the unpacked binary; the client suite is 682 tests, green.

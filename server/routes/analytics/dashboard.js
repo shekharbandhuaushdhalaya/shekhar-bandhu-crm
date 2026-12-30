@@ -9,9 +9,11 @@ const Customer = require('../../models/Customer');
 const Vendor = require('../../models/Vendor');
 const Challan = require('../../models/Challan');
 const { authorize, getRolePermissions } = require('../../middleware/authorize');
+const { readInt } = require('../../utils/queryInput');
 const { hasPermission } = require('../../utils/permissions');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { lowStockProducts } = require('../../services/productStockService');
+const { dashboardFinancials, RANGES } = require('../../services/dashboardFinancialsService');
 
 const router = express.Router();
 
@@ -33,6 +35,28 @@ async function sumPartyBalances(Model) {
   ]);
   return Math.round((row?.total ?? 0) * 100) / 100;
 }
+
+// GET /api/dashboard/financials — period revenue, the monthly series and the stock-value
+// estimate, answered from the invoice book instead of shipping it to the browser.
+router.get('/financials', authorize('invoice:view'), async (req, res) => {
+  try {
+    const range = req.query.range === undefined ? 'thisMonth' : req.query.range;
+    if (typeof range !== 'string' || !RANGES.includes(range)) {
+      return res.status(400).json({ error: `Unsupported dashboard period: ${range}`, code: 'INVALID_DASHBOARD_RANGE' });
+    }
+    const requestedFy = req.query.fy;
+    if (requestedFy !== undefined && !/^\d{4}$/.test(String(requestedFy))) {
+      return res.status(400).json({ error: 'fy must be a four-digit financial-year start', code: 'INVALID_DASHBOARD_FY' });
+    }
+
+    res.json(await dashboardFinancials({
+      range,
+      fy: readInt(req.query, ['fy'], { min: 1900, max: 2199 }),
+    }));
+  } catch (err) {
+    sendInternalError(err, req, res);
+  }
+});
 
 // GET /api/dashboard/stats — aggregate pipeline metrics & e-commerce stats
 router.get('/stats', authorize('analytics:query'), async (req, res) => {

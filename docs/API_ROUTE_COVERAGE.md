@@ -16,10 +16,10 @@ kept out of the gap list, so the gap list stays a list of decisions.
 
 | | Count |
 | --- | --- |
-| Server routes mounted | 675 |
-| Typed client calls | 388 |
-| App surface | 650 |
-| App surface reached by the client | 381 (59%) |
+| Server routes mounted | 676 |
+| Typed client calls | 389 |
+| App surface | 651 |
+| App surface reached by the client | 382 (59%) |
 | **App surface never called** | **269** (41%) |
 | Off-app surface (by design) | 25 |
 
@@ -95,7 +95,7 @@ kept out of the gap list, so the gap list stays a list of decisions.
 | bank-reconciliations | 3 | 3 | 0 | 0% |
 | bom | 4 | 4 | 0 | 0% |
 | complaints | 5 | 5 | 0 | 0% |
-| dashboard | 3 | 3 | 0 | 0% |
+| dashboard | 4 | 4 | 0 | 0% |
 | dispatches | 5 | 5 | 0 | 0% |
 | doctors | 10 | 10 | 0 | 0% |
 | drug-licenses | 3 | 3 | 0 | 0% |

@@ -44,21 +44,28 @@ test('MR analytics date-window controls announce their selected state', () => {
 
 test('monthly sales financial-year selector exposes expanded and selected accessibility state', () => {
   // The trigger and the option rows are FilterDropdown's, so the widget only supplies the year.
-  assert.match(financialWidgets, /<FilterDropdown[\s\S]{0,400}?label=\{activeFY\}[\s\S]{0,400}?selectedId=\{activeFY\}/);
+  // The server answers the year, so the trigger shows its label and the id is the start year.
+  assert.match(financialWidgets, /<FilterDropdown[\s\S]{0,400}?label=\{activeFY\}[\s\S]{0,400}?selectedId=\{String\(fy\)\}/);
   assert.match(financialWidgets, /accessibilityLabel=\{\`Financial year: \$\{activeFY\}\`\}/);
   assert.match(filterDropdownSource, /accessibilityState=\{\{ expanded: open \}\}/);
   assert.match(filterDropdownSource, /accessibilityState=\{\{ selected: isSelected \}\}/);
 });
 
-test('the invoice-derived cost estimate survives only on the stock-value figure', () => {
-  assert.match(source, /assetValue: Math\.max\(0, purchaseInvoiceSum - getFinalizedSalesCostEstimate\(sales, purchs\)\)/);
-  assert.match(source, /dashboardCostEstimate/);
-  assert.doesNotMatch(source, /getLatestPurchaseRates\(purchs\)/);
+test('the invoice-derived cost estimate survives only on the stock-value figure, computed server-side', () => {
+  const service = fs.readFileSync(
+    path.join(__dirname, '../../server/services/dashboardFinancialsService.js'),
+    'utf8',
+  );
+  assert.match(source, /const assetValue = financials\?\.netPurchaseCostEstimate \?\? 0/);
+  assert.match(service, /netPurchaseCostEstimate: round2\(Math\.max\(0, purchaseInvoicesValue - salesCostEstimate\)\)/);
+  // The books never reach the browser: only the estimate does.
+  assert.doesNotMatch(source, /getFinalizedSalesCostEstimate|purchaseInvoiceSum/);
+  assert.doesNotMatch(source, /getPurchaseInvoices\('', 'all'\)/);
 });
 
 test('overview sales revenue filter exposes selected period state', () => {
   assert.match(source, /const \[salesDateRange, setSalesDateRange\] = useState<DashboardDateRange>\('thisMonth'\)/);
-  assert.match(source, /getDashboardFinancialSummary\(allSales, allCreditNotes, salesDateRange\)/);
+  assert.match(source, /api\.getDashboardFinancials\(salesDateRange, chartFy\)/);
   assert.match(source, /accessibilityLabel=\{\`\$\{option\.label\} sales performance window\`\}/);
   assert.match(source, /selected=\{salesDateRange === option\.id\}/);
   assert.match(filterChipSource, /accessibilityState=\{\{ selected, disabled: Boolean\(disabled\) \}\}/);
@@ -84,8 +91,8 @@ test('overlapping dashboard refreshes cannot overwrite newer results', () => {
 });
 
 test('dashboard revenue is period-scoped while stock value remains disclosed as an estimate', () => {
-  assert.match(source, /getDashboardFinancialSummary\(allSales, allCreditNotes, salesDateRange\)/);
-  assert.match(source, /getFinalizedSalesCostEstimate\(sales, purchs\)/);
+  assert.match(source, /api\.getDashboardFinancials\(salesDateRange, chartFy\)/);
+  assert.match(source, /netPurchaseCostEstimate/);
   assert.match(source, /label="Net purchase-cost estimate"/);
   assert.match(source, /All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption/);
 });
@@ -111,11 +118,14 @@ test('the remaining dashboard estimate displays its calculation limitations', ()
 });
 
 test('period revenue applies finalized customer note adjustments only', () => {
-  const summary = fs.readFileSync(path.join(__dirname, '../utils/dashboardFinancialSummary.ts'), 'utf8');
-  assert.match(summary, /sumFinalizedNoteAdjustments\(periodNotes, 'Customer', 'credit_note'\)/);
-  assert.match(summary, /sumFinalizedNoteAdjustments\(periodNotes, 'Customer', 'debit_note'\)/);
+  const service = fs.readFileSync(
+    path.join(__dirname, '../../server/services/dashboardFinancialsService.js'),
+    'utf8',
+  );
+  assert.match(service, /status: 'finalized', partyType: 'Customer', type: 'credit_note'/);
+  assert.match(service, /status: 'finalized', partyType: 'Customer', type: 'debit_note'/);
   // Vendor notes adjusted the retired cost estimate, not revenue.
-  assert.doesNotMatch(summary, /'Vendor'/);
+  assert.doesNotMatch(service, /partyType: 'Vendor'.*totalAmount/);
 });
 
 test('dashboard collections and vendor payments use the selected period and payment permission', () => {

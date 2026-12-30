@@ -1792,6 +1792,20 @@
         "x-permission": "analytics:query"
       }
     },
+    "/dashboard/financials": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "estimate, answered from the invoice book instead of shipping it to the browser.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:view"
+      }
+    },
     "/dashboard/stats": {
       "get": {
         "tags": [

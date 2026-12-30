@@ -13,15 +13,16 @@ const keysSource = fs.readFileSync(path.join(__dirname, '..', 'utils', 'dashboar
 const screen = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.tsx'), 'utf8');
 
 test('the dashboard query keys are a function of the permission status', () => {
-  assert.match(keysSource, /export function dashboardQueryKeys\(status: PermissionStatus\)/);
+  assert.match(keysSource, /export function dashboardQueryKeys\(\s*status: PermissionStatus/);
   assert.match(keysSource, /overview: `dashboard:overview:\$\{status\}`/);
-  assert.match(keysSource, /setup: `dashboard:setup:\$\{status\}`/);
+  // The money summaries are one question per period and chart year, so the key names both.
+  assert.match(keysSource, /financials: \(range, fy\) => `dashboard:financials:\$\{status\}:\$\{range\}:\$\{fy \?\? 'current'\}`/);
 });
 
 test('the dashboard passes those keys to both retained queries', () => {
   assert.match(screen, /const queryKeys = dashboardQueryKeys\(perm\.status\)/);
   assert.match(screen, /useRetainedQuery\(\s*queryKeys\.overview,/);
-  assert.match(screen, /useRetainedQuery\(\s*queryKeys\.setup,/);
+  assert.match(screen, /useRetainedQuery\(\s*queryKeys\.financials\(salesDateRange, chartFy\),/);
   assert.doesNotMatch(screen, /useRetainedQuery\(\s*'dashboard:/);
 });
 

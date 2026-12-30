@@ -7,9 +7,11 @@ import type { PermissionStatus } from './permissions';
  * paint and only fills in after the screen is left and re-entered. The status is part of
  * the key so the answer starts a new question, once, when it arrives.
  */
-export function dashboardQueryKeys(status: PermissionStatus): { overview: string; setup: string } {
+export function dashboardQueryKeys(
+  status: PermissionStatus,
+): { overview: string; financials: (range: string, fy?: number) => string } {
   return {
     overview: `dashboard:overview:${status}`,
-    setup: `dashboard:setup:${status}`,
+    financials: (range, fy) => `dashboard:financials:${status}:${range}:${fy ?? 'current'}`,
   };
 }

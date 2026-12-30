@@ -9,13 +9,13 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 
 | Measure | Count |
 |---|---:|
-| Server source files scanned | 243 |
-| Awaited Model.find calls | 260 |
-| With limit() | 106 |
+| Server source files scanned | 244 |
+| Awaited Model.find calls | 261 |
+| With limit() | 107 |
 | Without limit() | 154 |
-| With lean() | 232 |
-| With select() | 75 |
-| Inside detected loop bodies | 0 |
+| With lean() | 233 |
+| With select() | 76 |
+| Inside detected loop bodies | 1 |
 
 ## Query-level inventory
 
@@ -33,7 +33,7 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/analytics/analytics.js | 526 | BatchProduction | yes | yes | no | no |
 | routes/analytics/customReports.js | 39 | Invoice | no | yes | no | no |
 | routes/analytics/customReports.js | 65 | Product | yes | yes | no | no |
-| routes/analytics/dashboard.js | 162 | Activity | yes | yes | no | no |
+| routes/analytics/dashboard.js | 186 | Activity | yes | yes | no | no |
 | routes/analytics/materialRequirementsPlan.js | 85 | RawMaterial | no | yes | no | no |
 | routes/analytics/materialRequirementsPlan.js | 89 | RawMaterialEntry | no | yes | no | no |
 | routes/auth/auth.js | 370 | UserFirm | yes | yes | no | no |
@@ -227,6 +227,7 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | services/challanInventoryService.js | 126 | Challan | no | yes | no | no |
 | services/challanInventoryService.js | 431 | Challan | no | yes | no | no |
 | services/challanInventoryService.js | 486 | Product | no | no | no | no |
+| services/dashboardFinancialsService.js | 135 | Model | yes | yes | yes | for |
 | services/decisionPolicyValidation.js | 61 | RolePermission | yes | yes | yes | no |
 | services/decisionService.js | 131 | User | yes | yes | yes | no |
 | services/decisionService.js | 244 | Decision | yes | no | no | no |

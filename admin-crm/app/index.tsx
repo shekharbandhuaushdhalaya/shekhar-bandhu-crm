@@ -5,8 +5,7 @@ import { FilterChip } from '../components/FilterChip';
 import { View, ScrollView, RefreshControl, useWindowDimensions, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 
-import { unwrapList } from '../utils/api/core';
-import { api, DashboardStats, Invoice, InvoiceItem, ExpiryAlert, CreditNote } from '../utils/api';
+import { api, DashboardStats, ExpiryAlert, DashboardFinancials } from '../utils/api';
 import type { ManufacturingAnalytics } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
@@ -14,8 +13,6 @@ import { usePermission } from '../utils/permissions';
 import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
 import { useRetainedQuery } from '../utils/useRetainedQuery';
 import type { DashboardDateRange } from '../utils/dashboardDateRanges';
-import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
-import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
 import { dashboardQueryKeys } from '../utils/dashboardQueryKeys';
 import { messageOf } from '../utils/errorMessage';
 import { MetricTile, QuickActionGrid, Panel, WorkspaceLoading, WorkspaceTabs, WorkspaceTransition, WorkspaceButton } from './../components/WorkspacePrimitives';
@@ -31,11 +28,22 @@ import * as appEvents from '../utils/appEvents';
 import { useSimpleHome } from '../hooks/useSimpleHome';
 const SimpleHomeScreen = lazy(() => import('../screens/SimpleHomeScreen').then((m) => ({ default: m.SimpleHomeScreen })));
 
-function getItemTotalPieces(item: Pick<InvoiceItem, 'qty' | 'boxes' | 'packing'>): number {
-  const qty = item.qty || 0;
-  const boxes = item.boxes || 0;
-  const packing = item.packing || 1;
-  return qty === boxes * packing ? qty : qty * packing;
+const NO_MONTHS = Array<number>(12).fill(0);
+
+const EMPTY_FINANCIALS: DashboardFinancials = {
+  range: { id: 'thisMonth', from: '', to: '' },
+  revenue: 0,
+  monthly: { fy: 0, values: NO_MONTHS, availableFys: [] },
+  purchaseInvoicesValue: 0,
+  salesCostEstimate: 0,
+  netPurchaseCostEstimate: 0,
+  hasSales: false,
+};
+
+function currentFinancialYearStart(): number {
+  const now = new Date();
+  const month = now.getMonth();
+  return month >= 3 ? now.getFullYear() : now.getFullYear() - 1;
 }
 
 function WorkspaceDashboard() {
@@ -44,6 +52,8 @@ function WorkspaceDashboard() {
   const chartWidth = isDesktop ? (Math.min(winWidth, 1440) - 240 - 64) * 0.5 - 20 : winWidth - 64;
   const [activeTab, setActiveTab] = useState<'overview' | 'mr_analytics' | 'manufacturing_analytics' | 'marketing_analytics'>('overview');
   const [salesDateRange, setSalesDateRange] = useState<DashboardDateRange>('thisMonth');
+  // Undefined asks the server for the current financial year.
+  const [chartFy, setChartFy] = useState<number | undefined>(undefined);
   const [refreshing, setRefreshing] = useState(false);
   const [expiryAlertDays, setExpiryAlertDays] = useState<30 | 60 | 90>(60);
   const [mfgDateRange, setMfgDateRange] = useState<DashboardDateRange>('thisMonth');
@@ -83,38 +93,13 @@ function WorkspaceDashboard() {
     'Dashboard data could not be loaded. Check your connection and try again.',
   );
 
-  // Summaries need the invoice book, so they are asked for separately from the fast tiles.
-  const setupQuery = useRetainedQuery(
-    queryKeys.setup,
-    useCallback(async () => {
-      const [purchsRaw, salesRaw, creditNotes] = await Promise.all([
-        canViewInvoices ? api.getPurchaseInvoices('', 'all') : Promise.resolve([] as Invoice[]),
-        canViewInvoices ? api.getSaleInvoices('', 'all') : Promise.resolve([] as Invoice[]),
-        canViewInvoices && api.getCreditNotes ? api.getCreditNotes() : Promise.resolve([] as CreditNote[]),
-      ]);
-
-      // These endpoints answer with a bare array when no page is requested.
-      const purchs = unwrapList<Invoice>(purchsRaw);
-      const sales = unwrapList<Invoice>(salesRaw);
-
-      let purchaseInvoiceSum = 0;
-      purchs.forEach((p) => {
-        if (p.isFinalized) {
-          (p.items || []).forEach((item) => {
-            const pcs = getItemTotalPieces(item);
-            const rate = item.rate || 0;
-            purchaseInvoiceSum += pcs * rate;
-          });
-        }
-      });
-
-      return {
-        assetValue: Math.max(0, purchaseInvoiceSum - getFinalizedSalesCostEstimate(sales, purchs)),
-        sales,
-        purchases: purchs,
-        creditNotes,
-      };
-    }, [canViewInvoices]),
+  // The money summaries are one request: the server reads the invoice book, so the screen
+  // no longer holds it. The key names the question — the period and the chart's year.
+  const financialsQuery = useRetainedQuery(
+    queryKeys.financials(salesDateRange, chartFy),
+    useCallback(async () => (
+      canViewInvoices ? api.getDashboardFinancials(salesDateRange, chartFy) : EMPTY_FINANCIALS
+    ), [canViewInvoices, salesDateRange, chartFy]),
     'Some dashboard summaries could not be loaded. Check your connection and retry.',
   );
 
@@ -125,13 +110,16 @@ function WorkspaceDashboard() {
   const challanCount = canViewChallans ? summary?.counts.challans ?? 0 : 0;
   const recInvoice = summary?.receivables ?? 0;
   const payInvoice = summary?.payables ?? 0;
-  const assetValue = setupQuery.data?.assetValue ?? 0;
-  const allSales = useMemo(() => setupQuery.data?.sales ?? [], [setupQuery.data]);
-  const allCreditNotes = useMemo(() => setupQuery.data?.creditNotes ?? [], [setupQuery.data]);
+  const financials = financialsQuery.data;
+  const assetValue = financials?.netPurchaseCostEstimate ?? 0;
+  const salesRevenue = financials?.revenue ?? 0;
+  const monthlySales = financials?.monthly.values ?? NO_MONTHS;
+  const chartFyLabel = financials?.monthly.fy ?? currentFinancialYearStart();
+  const availableFys = financials?.monthly.availableFys ?? [];
   const hasLoadedInitialData = overviewQuery.data !== null;
   const dashboardLoadError = overviewQuery.error || null;
-  const workspaceSetupError = setupQuery.error || null;
-  const hasLoadedWorkspaceSetupData = setupQuery.data !== null;
+  const workspaceSetupError = financialsQuery.error || null;
+  const hasLoadedWorkspaceSetupData = financials !== null;
 
   const mfgQuery = useRetainedQuery(
     canViewManufacturingAnalytics && activeTab === 'manufacturing_analytics'
@@ -187,7 +175,7 @@ function WorkspaceDashboard() {
 
   const { reload: reloadExpiryAlerts } = expiryQuery;
   const { reload: reloadOverview } = overviewQuery;
-  const { reload: reloadSetup } = setupQuery;
+  const { reload: reloadSetup } = financialsQuery;
   const { reload: reloadMfg } = mfgQuery;
   const { reload: reloadCampaigns } = campaignsQuery;
   const reloadAll = useCallback(
@@ -232,10 +220,7 @@ function WorkspaceDashboard() {
     ...(canViewMarketingAnalytics ? [{ id: 'marketing_analytics' as const, label: 'Marketing ROI', icon: 'megaphone-outline' as const }] : []),
   ];
 
-  const financialSummary = useMemo(
-    () => getDashboardFinancialSummary(allSales, allCreditNotes, salesDateRange),
-    [allSales, allCreditNotes, salesDateRange]
-  );
+
   const salesPeriodLabel = salesDateRange === 'thisMonth' ? 'this month' : salesDateRange === 'lastMonth' ? 'last month' : 'this quarter';
   const greetingName = user?.name?.split(' ')[0] || 'Team';
   const todayLabel = formatDate(new Date(), 'longWeekday');
@@ -276,7 +261,7 @@ function WorkspaceDashboard() {
                 <WorkspaceButton label="Retry summaries" variant="secondary" onPress={() => { void reloadAll(); }} style={styles.alignSelfFlexstart} />
               </Panel>
             ) : null}
-            {hasLoadedInitialData && hasLoadedWorkspaceSetupData && (summary?.counts.products ?? 0) === 0 && (summary?.counts.contacts ?? 0) === 0 && allSales.length === 0 && challanCount === 0 ? (
+            {hasLoadedInitialData && hasLoadedWorkspaceSetupData && (summary?.counts.products ?? 0) === 0 && (summary?.counts.contacts ?? 0) === 0 && financials?.hasSales !== true && challanCount === 0 ? (
               <Panel
                 title="Get your workspace ready"
                 subtitle="Start with the essentials. You can add more details and invite your team as your business grows."
@@ -313,7 +298,7 @@ function WorkspaceDashboard() {
               </View>
             ) : null}
             <View style={styles.tileGrid}>
-              {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={formatMoneyAuto(financialSummary.revenue)} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
+              {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={formatMoneyAuto(salesRevenue)} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Collections" value={paymentSummary ? formatMoneyAuto(paymentSummary.received) : '—'} helper={paymentSummaryError || `Active customer receipts · ${salesPeriodLabel}`} icon="wallet-outline" tone="success" onPress={() => router.push('/payments')} /> : null}
               {canViewReports && canViewCustomers && canViewPayments ? <MetricTile label="Receivables" value={formatMoneyAuto(recInvoice)} helper="Current outstanding customer balances" icon="wallet-outline" tone={recInvoice > 0 ? 'warning' : 'success'} onPress={() => router.push('/ageing')} /> : null}
             </View>
@@ -335,7 +320,7 @@ function WorkspaceDashboard() {
             <View style={styles.chartsFeedRow}>
               {canViewReports && canViewInvoices ? (
                 <View style={styles.chartWrapper}>
-                  <MonthlySalesWidget width={chartWidth} sales={allSales} />
+                  <MonthlySalesWidget width={chartWidth} values={monthlySales} fy={chartFyLabel} availableFys={availableFys} onSelectFy={setChartFy} />
                 </View>
               ) : null}
               {(canViewProducts || canViewInventory) ? (

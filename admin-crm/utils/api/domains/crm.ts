@@ -2,7 +2,7 @@ import { authStorage } from '../../storage';
 import { Platform } from 'react-native';
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
-import type { Activity, Contact, ContactSummary, Paginated, Task, DashboardStats, DashboardSummary, Customer, Vendor, Product, ProductQuery, Order, AiAnalyticsAnswer, SupplierScorecardResponse, SocialAccount, SocialPublishError, SocialPublishResult, DocumentAttachment, OrderUpdatePayload, ManuallyAssignableOrderStatus, VendorActivityTimeline } from '../types';
+import type { Activity, Contact, ContactSummary, Paginated, Task, DashboardStats, DashboardSummary, DashboardFinancials, Customer, Vendor, Product, ProductQuery, Order, AiAnalyticsAnswer, SupplierScorecardResponse, SocialAccount, SocialPublishError, SocialPublishResult, DocumentAttachment, OrderUpdatePayload, ManuallyAssignableOrderStatus, VendorActivityTimeline } from '../types';
 import * as appEvents from '../../../utils/appEvents';
 import { logger } from '../../logger';
 
@@ -93,6 +93,17 @@ export async function getStats(this: ApiClient): Promise<DashboardStats> {
 
 export async function getDashboardSummary(this: ApiClient): Promise<DashboardSummary> {
   const res = await this.request(`${API_BASE}/dashboard/summary`);
+  return res.json();
+}
+
+export async function getDashboardFinancials(
+  this: ApiClient,
+  range: DashboardFinancials['range']['id'],
+  fy?: number,
+): Promise<DashboardFinancials> {
+  const params = new URLSearchParams({ range });
+  if (fy !== undefined) params.set('fy', String(fy));
+  const res = await this.request(`${API_BASE}/dashboard/financials?${params.toString()}`);
   return res.json();
 }
 
@@ -630,6 +641,7 @@ declare module '../client' {
     deleteTask(id: string): Promise<boolean>;
     getStats(): Promise<DashboardStats>;
     getDashboardSummary(): Promise<DashboardSummary>;
+    getDashboardFinancials(range: DashboardFinancials['range']['id'], fy?: number): Promise<DashboardFinancials>;
     getActivities(): Promise<Activity[]>;
     askAiAnalytics(prompt: string): Promise<AiAnalyticsAnswer>;
     getCustomers(search?: string, mode?: string, page?: number, limit?: number, segment?: 'all' | 'b2c' | 'b2b' | 'doctor'): Promise<Customer[] | Paginated<Customer>>;
@@ -684,6 +696,7 @@ export const crmMethods = {
   deleteTask,
   getStats,
   getDashboardSummary,
+  getDashboardFinancials,
   getActivities,
   askAiAnalytics,
   getCustomers,

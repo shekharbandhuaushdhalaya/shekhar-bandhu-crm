@@ -10,7 +10,7 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - Server tests: `cd server && npx jest <path>` for a single suite, `npx jest --forceExit` for all
 
 ## Gotchas
-- The suites that start `mongodb-memory-server` (the `mr*` ones, `*integration`, `challanConcurrency`) need a cached Mongo binary. Point `MONGOMS_DOWNLOAD_DIR` at a directory that has one (this workspace keeps it under `/workspace/.qa`) or they fail with `MongoServerSelectionError: Missing required sub-document 'driver'`. That failure is environmental; on a machine with the binary all 463 suites pass.
+- The suites that start `mongodb-memory-server` (the `mr*` ones, `*integration`, `challanConcurrency`) need a Mongo binary. `MONGOMS_SYSTEM_BINARY=/workspace/.qa/mongodb-linux-x86_64-debian12-7.0.14/bin/mongod` uses the unpacked one and is the form that works here; `MONGOMS_DOWNLOAD_DIR` alone still fails with `MongoServerSelectionError: Missing required sub-document 'driver'` when the cached download is a build that rejects that option. With the system binary all 466 suites pass (~200s).
 - Mongoose 9: `schema._indexes` is an array of `[fields, options]`, so `schema.removeIndex('name_1')` silently does nothing. Pass the field spec (`schema.removeIndex({ a: 1 })`). Inline `unique: true` is synthesised from the path and is only retired by clearing `schema.path(name)._index`.
 - `utils/tenantPlugin.js` rewrites unique indexes to `firmId + fields`; `__tests__/tenantIndexScope.test.js` fails if a global unique business index reappears.
 - All money/date formatting goes through `admin-crm/utils/format.ts`; a `toLocale*` call in a screen fails the conformance test.
@@ -355,6 +355,27 @@ call `creditControlService.assessDispatch`; none of them re-implements the rules
 dispatch answers `409` with `code: 'CREDIT_BLOCKED'` and a `reasons` array; the client turns
 that into one sentence through `admin-crm/utils/creditBlock.ts` rather than showing
 "Request failed".
+
+## The dashboard's money is one request
+
+`GET /api/dashboard/financials` (`services/dashboardFinancialsService.js`) answers the period
+revenue, the financial-year monthly series, the stock-value estimate and `hasSales`. Before it
+existed the screen read both invoice books and the credit-note register and reduced them in the
+browser, so the first paint cost grew with history.
+
+- Revenue and the monthly series are aggregates. The stock-value estimate is not: it prices each
+  sale line at the most recent purchase rate on or before that sale — an as-of join on
+  `(date, createdAt)` per product. That reduction stays in JS over `_id`-cursor pages (see
+  `eachPage`), so peak memory is one page. An `$lookup` per sale line would express it and be far
+  harder to keep equal to the rule.
+- The rules were frozen before the move: `__tests__/fixtures/dashboardFinancials.fixture.js` holds
+  the documents, and the expected numbers in `__tests__/dashboardFinancialsParity.test.js` were
+  produced by running the retired client helpers over it. Do not "simplify" the fixture.
+- Period bounds are IST calendar months via `utils/istDate`. The retired browser rule used the
+  browser's local month, which put an invoice at 00:30 IST on the 1st in the previous month
+  whenever the browser ran in UTC. A test pins that boundary.
+- The monthly chart deliberately does not net credit notes; revenue does. That asymmetry is
+  pinned by the fixture, not an oversight.
 
 ## Reading less: the two read ratchets
 

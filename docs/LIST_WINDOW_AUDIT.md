@@ -25,15 +25,17 @@ The larger finding: the conversion Batch E expected is mostly unnecessary. Where
 is unbounded, the screens already virtualise (`FlatList`) or page (`DataTable`) — `payments`,
 `orders`, `leads`, `contacts`, `quotations`, `purchase-requisitions`, `stockmovements`, `grn`,
 `credit-notes`, `inventorydispatch` all pass a page and a limit today. What is left is not a
-rendering problem. It is a **read** problem: seven places ask the server for every row and then
-render a summary of it. The dashboard is now partly answered by `GET /dashboard/summary`, which
-returns the counts, the party balances, the low-stock rows and the challan total.
+rendering problem. It is a **read** problem: five places ask the server for every row and then
+render a summary of it. The dashboard is now answered entirely by the server: `GET /dashboard/summary`
+returns the counts, the party balances, the low-stock rows and the challan total, and
+`GET /dashboard/financials` returns the period revenue, the financial-year monthly series and the
+stock-value estimate. The screen no longer receives an invoice book at all.
 
 ## Unbounded — ask the server for a window
 
 | File | Read | Why it grows | Fix |
 | --- | --- | --- | --- |
-| `admin-crm/app/index.tsx` | `getSaleInvoices('', 'all')`, `getPurchaseInvoices('', 'all')`, `getCreditNotes()`, `getCampaigns()`, `getFinishedGoodsExpiryAlerts()` | The revenue KPI and the monthly chart are computed from the two invoice books | `GET /dashboard/summary` took the counts, the party balances, the low-stock rows and the challan total; the invoice books need a monthly-revenue aggregate before the screen can stop reading them (the campaign and expiry reads are gated by their own tabs) |
+| `admin-crm/app/index.tsx` | `getCampaigns()`, `getFinishedGoodsExpiryAlerts(expiryAlertDays)` | Both return the whole register; neither is windowed by their endpoints | Give each a windowed endpoint, as `/dashboard/financials` did for the invoice books (the reads are gated behind their own tabs, so they no longer block the first paint) |
 | `admin-crm/app/mr/doctors/[id].tsx` | `getDoctorCalls(id)` | One doctor's call history, unbounded over time | Date range on the read; the screen already shows a recent window |
 | `admin-crm/screens/integrated/RouteScreen_compliance.tsx` | `getManufacturingDeviations()`, `getStabilityStudies()`, `getRecalls()`, `getVendorQualifications()`, `getQualitySpecifications()` | Compliance registers only ever grow | Page each register; the screen already has a tab per register |
 | `admin-crm/screens/integrated/RouteScreen_rbac.tsx` | `getUsers()` | Every user account | Page the user table |
@@ -93,9 +95,10 @@ product decision.
 
 ## Order of work
 
-1. `app/index.tsx` — the dashboard is the first screen every user sees, and it currently pulls
-   ten masters to display counts. A server aggregate removes the most traffic for the least
-   risk.
+1. `app/mr/doctors/[id].tsx` — one doctor's call history, then the five compliance registers.
+   The dashboard's invoice books are answered by `GET /dashboard/financials` as of the last
+   pass; what remains there is a read of `getCampaigns()` and `getFinishedGoodsExpiryAlerts()`,
+   both gated behind their own tabs.
 2. The two ledger modals — the date range control already exists on screen; the request does
    not use it.
 3. The five registers in `RouteScreen_compliance` and the two masters in `RouteScreen_rbac`,
