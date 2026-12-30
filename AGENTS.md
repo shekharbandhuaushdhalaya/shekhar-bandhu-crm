@@ -434,6 +434,11 @@ Markers, on the line above the `find`:
 - `// totals-ok: <reason>` — a totals read whose reduction happens in a service, so the shape test cannot see
   it. Keeps it in the totals count.
 
+`admin-crm/scripts/list-window-audit.cjs` reads each call's arguments by name, so a site that windows
+with positional literals — `getRawMaterials(undefined, true, search, 1, 50)` — still counts as
+unbounded. Move its row from the unbounded table to the bounded one with the reason written down;
+deleting the row fails `tests/listWindowAudit.test.cjs`, which compares the doc against the scan.
+
 When a list is windowed, its sort must end with `_id`. Sorting by a non-unique key lets `$skip`/`$limit` put a
 row on two pages or on none, and nothing reports it.
 
