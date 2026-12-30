@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,7 +6,7 @@ import { AppText as Text } from '../../../components/AppText';
 import { PageHeader } from '../../../components/PageHeader';
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../../components/WorkspacePrimitives';
 import { usePermission } from '../../../utils/permissions';
-import { api, Doctor, MrVisit } from '../../../utils/api';
+import { api, Doctor, DoctorCallHistory, MrVisit } from '../../../utils/api';
 import { formatDate, formatTime } from '../../../utils/format';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, NumericText, Radius, Spacing, Typography } from '../../../constants/theme';
@@ -41,6 +41,9 @@ const PURPOSE_LABEL: Record<string, string> = {
   other: 'Other',
 };
 
+const CALL_PAGE_SIZE = 50;
+const EMPTY_SUMMARY: DoctorCallHistory['summary'] = { calls: 0, orders: 0, value: 0, lastCall: '' };
+
 const mrName = (visit: MrVisit): string => {
   const mr = visit.mrId;
   return typeof mr === 'string' ? '' : mr?.name || '';
@@ -53,6 +56,8 @@ export default function MrDoctorDetail() {
   const { can } = usePermission();
   const [doctor, setDoctor] = useState<Doctor | null>(null);
   const [calls, setCalls] = useState<MrVisit[]>([]);
+  const [history, setHistory] = useState<DoctorCallHistory | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -65,9 +70,10 @@ export default function MrDoctorDetail() {
     if (isRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     try {
-      const [record, history] = await Promise.all([api.getDoctor(id), api.getDoctorCalls(id)]);
+      const [record, page] = await Promise.all([api.getDoctor(id), api.getDoctorCalls(id, 1, CALL_PAGE_SIZE)]);
       setDoctor(record);
-      setCalls(Array.isArray(history) ? history : []);
+      setHistory(page);
+      setCalls(Array.isArray(page.items) ? page.items : []);
     } catch (e) {
       setError(messageOf(e, 'Could not load this doctor.'));
     } finally {
@@ -80,12 +86,24 @@ export default function MrDoctorDetail() {
     void load();
   }, [load]));
 
-  const summary = useMemo(() => ({
-    calls: calls.length,
-    orders: calls.filter(call => call.orderTaken).length,
-    value: calls.reduce((sum, call) => sum + Number(call.orderAmount || 0), 0),
-    lastCall: calls[0]?.date || '',
-  }), [calls]);
+  const loadMore = useCallback(async () => {
+    if (!id || !history || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const next = await api.getDoctorCalls(id, history.page + 1, CALL_PAGE_SIZE);
+      setHistory(next);
+      setCalls(current => {
+        const seen = new Set(current.map(call => call._id));
+        return [...current, ...next.items.filter(call => !seen.has(call._id))];
+      });
+    } catch (e) {
+      setError(messageOf(e, 'Could not load more calls.'));
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [history, id, loadingMore]);
+
+  const summary = history?.summary ?? EMPTY_SUMMARY;
 
   const subtitle = [doctor?.specialization, doctor?.clinicName, doctor?.city].filter(Boolean).join(' · ');
 
@@ -178,6 +196,15 @@ export default function MrDoctorDetail() {
               </View>
             ))
           )}
+
+          {history && calls.length < history.total ? (
+            <WorkspaceButton
+              label={loadingMore ? 'Loading…' : `Load more (${calls.length} of ${history.total})`}
+              onPress={() => void loadMore()}
+              variant="secondary"
+              loading={loadingMore}
+            />
+          ) : null}
         </ScrollView>
       )}
     </Screen>

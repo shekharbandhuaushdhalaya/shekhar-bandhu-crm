@@ -45,6 +45,21 @@ type ComplianceItem = ComplianceData[keyof ComplianceData][number];
 
 const EMPTY_COMPLIANCE: ComplianceData = { eq: [], dev: [], st: [], rec: [], vq: [], spec: [] };
 
+/** How many rows of a register the screen reads. The card prints the register's own total. */
+const REGISTER_PAGE = 50;
+
+type ComplianceTotals = Record<ModuleKey, number>;
+
+const EMPTY_TOTALS: ComplianceTotals = { equipment: 0, deviations: 0, stability: 0, recalls: 0, vendors: 0, specifications: 0 };
+
+type RegisterPage<T> = { items: T[]; total: number };
+
+const pageRows = <T,>(result: PromiseSettledResult<RegisterPage<T>>): T[] =>
+  result.status === 'fulfilled' && Array.isArray(result.value?.items) ? result.value.items : [];
+
+const pageTotal = <T,>(result: PromiseSettledResult<RegisterPage<T>>): number =>
+  result.status === 'fulfilled' && typeof result.value?.total === 'number' ? result.value.total : 0;
+
 /** `manufacturingUnitId` is a populated Warehouse on the list route and a bare id elsewhere. */
 const unitNameOf = (unit: ManufacturingEquipment['manufacturingUnitId']): string =>
   typeof unit === 'object' && unit ? (unit.name || 'Main Plant') : 'Main Plant';
@@ -79,17 +94,25 @@ export default function ComplianceScreen() {
     useCallback(async () => {
       const results = await Promise.allSettled([
         api.getManufacturingEquipment(),
-        api.getManufacturingDeviations(),
-        api.getStabilityStudies(),
-        api.getRecalls(),
-        api.getVendorQualifications(),
-        api.getQualitySpecifications(),
+        api.getManufacturingDeviations(1, REGISTER_PAGE),
+        api.getStabilityStudies(1, REGISTER_PAGE),
+        api.getRecalls(1, REGISTER_PAGE),
+        api.getVendorQualifications(1, REGISTER_PAGE),
+        api.getQualitySpecifications(undefined, 1, REGISTER_PAGE),
       ]);
       const rowsOf = <T,>(result: PromiseSettledResult<T[]>): T[] =>
         result.status === 'fulfilled' && Array.isArray(result.value) ? result.value : [];
       const [eq, dev, st, rec, vq, spec] = results;
       return {
-        rows: { eq: rowsOf(eq), dev: rowsOf(dev), st: rowsOf(st), rec: rowsOf(rec), vq: rowsOf(vq), spec: rowsOf(spec) },
+        rows: { eq: rowsOf(eq), dev: pageRows(dev), st: pageRows(st), rec: pageRows(rec), vq: pageRows(vq), spec: pageRows(spec) },
+        totals: {
+          equipment: rowsOf(eq).length,
+          deviations: pageTotal(dev),
+          stability: pageTotal(st),
+          recalls: pageTotal(rec),
+          vendors: pageTotal(vq),
+          specifications: pageTotal(spec),
+        },
         partial: results.some(result => result.status === 'rejected'),
       };
     }, []),
@@ -101,6 +124,7 @@ export default function ComplianceScreen() {
     'Failed to load manufacturing units',
   );
   const data: ComplianceData = complianceData?.rows ?? EMPTY_COMPLIANCE;
+  const totals: ComplianceTotals = complianceData?.totals ?? EMPTY_TOTALS;
   const warehouses: Warehouse[] = unitsData ?? [];
   const loadError = complianceData?.partial
     ? 'Some compliance records could not be loaded. Select Retry to fetch the missing categories.'
@@ -289,7 +313,9 @@ export default function ComplianceScreen() {
         visible={!!activeCategory}
         onClose={() => setActiveCategory(null)}
         title={title}
-        subtitle={`${items.length} Total Records`}
+        subtitle={items.length < (totals[activeCategory] ?? items.length)
+          ? `Newest ${items.length} of ${totals[activeCategory]} records`
+          : `${items.length} Total Records`}
         size="xl"
         bodyPadding="tight"
         toolbar={activeCategory === 'equipment' ? (
@@ -453,7 +479,7 @@ export default function ComplianceScreen() {
                 key={key}
                 last={index === cards.length - 1}
                 title={title}
-                meta={`${Array.isArray(items) ? items.length : 0} records · ${desc}`}
+                meta={`${totals[key]} records${items.length < totals[key] ? ` (newest ${items.length} loaded)` : ''} · ${desc}`}
                 leading={<Ionicons name={iconName} size={18} color={colors.primary} />}
                 onPress={() => setActiveCategory(key)}
                 accessibilityLabel={`Open ${title}`}

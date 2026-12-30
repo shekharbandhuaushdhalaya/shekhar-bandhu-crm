@@ -16,7 +16,7 @@ row below carries the verdict, so a reader can check the reasoning rather than t
 
 ## What the audit found
 
-**24 sites, 5 of them unbounded.** The other 19 are a single document, a period, a capped queue, a
+**24 sites, 3 of them unbounded.** The other 21 are a single document, a period, a capped queue, a
 curated table that does not grow with usage, or a read whose domain already sends a page and a limit
 (`getChallans`, `getPartyPayments`) — the audit reads the argument list, not the request, so those
 four are flagged and ruled on below.
@@ -36,8 +36,6 @@ stock-value estimate. The screen no longer receives an invoice book at all.
 | File | Read | Why it grows | Fix |
 | --- | --- | --- | --- |
 | `admin-crm/app/index.tsx` | `getCampaigns()`, `getFinishedGoodsExpiryAlerts(expiryAlertDays)` | Both return the whole register; neither is windowed by their endpoints | Give each a windowed endpoint, as `/dashboard/financials` did for the invoice books (the reads are gated behind their own tabs, so they no longer block the first paint) |
-| `admin-crm/app/mr/doctors/[id].tsx` | `getDoctorCalls(id)` | One doctor's call history, unbounded over time | Date range on the read; the screen already shows a recent window |
-| `admin-crm/screens/integrated/RouteScreen_compliance.tsx` | `getManufacturingDeviations()`, `getStabilityStudies()`, `getRecalls()`, `getVendorQualifications()`, `getQualitySpecifications()` | Compliance registers only ever grow | Page each register; the screen already has a tab per register |
 | `admin-crm/screens/integrated/RouteScreen_rbac.tsx` | `getUsers()` | Every user account | Page the user table |
 | `admin-crm/screens/integrated/RouteScreen_salescrm.tsx` | `getUsers()` | Same read, to label a picker | Reuse the paged user list or a search endpoint |
 
@@ -55,6 +53,8 @@ stock-value estimate. The screen no longer receives an invoice book at all.
 | `admin-crm/app/approval-centre/index.tsx` | `getWorkspaceApprovalSummary()` | A server-computed summary |
 | `admin-crm/app/approval-centre/policies.tsx` | `getDecisionPolicies()` | A curated policy table |
 | `admin-crm/app/automation/index.tsx` | `getAutomationRules()` | A curated rule table |
+| `admin-crm/screens/integrated/RouteScreen_compliance.tsx` | `getManufacturingEquipment()` | The equipment roster is a firm's machines — dozens, not thousands. The five growing registers beside it now ask for a page of 50 and take their counts from the response |
+| `admin-crm/app/mr/doctors/[id].tsx` | `getDoctor(id)` | One document; the call history beside it now asks for a page of 50 and takes the doctor's totals from the response |
 | `admin-crm/app/mr/visits/index.tsx` | `getMrVisits(mrId, today, today)` | One day |
 | `admin-crm/app/purchase-requisitions/index.tsx` | `getSupplierQuotations(requisitionId)` | One requisition |
 | `admin-crm/features/compliance/SmsTemplateRegister.tsx` | `getSmsTemplates()` | A curated template table |
@@ -74,7 +74,6 @@ inventory collections. `GET /api/dashboard/summary` answers the five counts, the
 for a caller holding the permission the screen gates it with. The invoice books stay for now:
 the revenue KPI and the monthly chart are computed from them.
 
-
 `admin-crm/screens/integrated/RouteScreen_incoming-qc.tsx` read the whole raw-material master on
 every visit to fill a chip row of material names in a dialog that creates one specification. The
 chip row is now a `SearchableSelect` that asks for 50 rows at a time with the typed name attached,
@@ -87,6 +86,18 @@ numbers on the summary bar moved into one `$group` over the filter, so the conve
 "25 of 80" while page one draws two rows; a rate computed from the page would have changed as the
 reader scrolled. `docs/LIST_WINDOW_AUDIT.md`'s own count fell from 25 sites to 24.
 
+`admin-crm/app/mr/doctors/[id].tsx` asked for a doctor's call history and then counted it: the tiles
+summed whatever page the endpoint returned, so "Calls: 200" meant "we stopped at 200". `GET
+/api/doctors/:id/calls` now takes a page and answers the doctor's whole history in a `summary`, and
+the screen reads 50 visits at a time with a "Load more" that says how many of how many.
+
+`admin-crm/screens/integrated/RouteScreen_compliance.tsx` read five registers in full — and the
+recalls endpoint answered with the whole table, the one register on a hot collection with no
+`limit()` at all. All four growing registers now take a page and report a total (`readListWindow`
+and `sendList`, so an unpaged caller still receives the array it used to, capped as before), and
+the screen asks for 50 rows of each and prints the register's own count on its card. The modal says
+"Newest 50 of 412 records" when there is more, rather than implying the register ends there.
+
 `admin-crm/features/payments/PaymentModals.tsx` loaded the entire customer or vendor master to
 fill a picker that shows eight rows, and did it again on every open. It now asks for a page of
 50 with the typed name attached, and reads the one pinned party by id when a caller passes
@@ -95,15 +106,18 @@ product decision.
 
 ## Order of work
 
-1. `app/mr/doctors/[id].tsx` — one doctor's call history, then the five compliance registers.
-   The dashboard's invoice books are answered by `GET /dashboard/financials` as of the last
-   pass; what remains there is a read of `getCampaigns()` and `getFinishedGoodsExpiryAlerts()`,
-   both gated behind their own tabs.
+1. The five compliance registers had been next after the doctor's call history, which is now
+   paged: `GET /doctors/:id/calls` takes a window and answers the doctor's whole history in a
+   `summary`, so the tiles still say "Calls: 120" while the screen has read 50 rows. The
+   dashboard's invoice books are answered by `GET /dashboard/financials` as of the last pass;
+   what remains there is a read of `getCampaigns()` and `getFinishedGoodsExpiryAlerts()`, both
+   gated behind their own tabs.
 2. The two ledger modals — the date range control already exists on screen; the request does
    not use it.
-3. The five registers in `RouteScreen_compliance` and the two masters in `RouteScreen_rbac`,
-   `RouteScreen_incoming-qc`, `RouteScreen_salescrm`, `RouteScreen_sample-conversions`,
-   `RouteScreen_stocktakes` — page each one; none of them needs a design change.
+3. `getUsers()` in `RouteScreen_rbac` and `RouteScreen_salescrm` — the last two reads that ask
+   for every row. Both want one paged user list with a `search`, since the CRM one feeds a picker.
+4. The dashboard's `getCampaigns()` and `getFinishedGoodsExpiryAlerts()`, each gated behind its
+   own tab, so neither blocks the first paint.
 
 Nothing here is a `FlatList` conversion. If a screen must show many rows at once after the read
 is bounded, that is a rendering decision for that screen, not a programme-wide one.

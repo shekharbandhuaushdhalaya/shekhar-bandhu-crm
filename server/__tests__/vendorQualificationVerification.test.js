@@ -196,14 +196,33 @@ describe('Independent supplier qualification verification', () => {
     const records = [{ _id: '507f1f77bcf86cd799439014' }];
     const lean = jest.fn().mockResolvedValue(records);
     const limit = jest.fn().mockReturnValue({ lean });
-    const sort = jest.fn().mockReturnValue({ limit });
+    const skip = jest.fn().mockReturnValue({ limit });
+    const sort = jest.fn().mockReturnValue({ skip });
     VendorQualification.find.mockReturnValue({ sort });
+    VendorQualification.countDocuments.mockResolvedValue(records.length);
     const response = await request(app).get('/api/vendor-qualifications?vendorId=507f1f77bcf86cd799439011&status=approved');
     expect(response.status).toBe(200);
     expect(response.body).toEqual(records);
     expect(VendorQualification.find).toHaveBeenCalledWith({ vendorId: expect.any(require('mongoose').Types.ObjectId), qualificationStatus: 'approved' });
-    expect(sort).toHaveBeenCalledWith({ auditDate: -1 });
+    expect(sort).toHaveBeenCalledWith({ auditDate: -1, _id: -1 });
     expect(limit).toHaveBeenCalledWith(100);
+  });
+
+  test('pages the qualification register and reports its total', async () => {
+    const records = [{ _id: '507f1f77bcf86cd799439014' }];
+    const lean = jest.fn().mockResolvedValue(records);
+    const limit = jest.fn().mockReturnValue({ lean });
+    const skip = jest.fn().mockReturnValue({ limit });
+    const sort = jest.fn().mockReturnValue({ skip });
+    VendorQualification.find.mockReturnValue({ sort });
+    VendorQualification.countDocuments.mockResolvedValue(230);
+
+    const response = await request(app).get('/api/vendor-qualifications?page=2&limit=50');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ items: records, total: 230, page: 2, limit: 50, totalPages: 5 });
+    expect(skip).toHaveBeenCalledWith(50);
+    expect(response.headers['x-total-count']).toBe('230');
   });
 
 });

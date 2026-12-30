@@ -22,6 +22,7 @@ import type {
   MrSampleStock,
   MrTransferResult,
   MrVisit,
+  DoctorCallHistory,
 } from '../types';
 
 
@@ -151,8 +152,8 @@ export async function getDoctor(this: ApiClient, id: string): Promise<Doctor> {
   return res.json();
 }
 
-export async function getDoctorCalls(this: ApiClient, id: string): Promise<MrVisit[]> {
-  const res = await this.request(`${API_BASE}/doctors/${id}/calls`);
+export async function getDoctorCalls(this: ApiClient, id: string, page = 1, limit = 50): Promise<DoctorCallHistory> {
+  const res = await this.request(`${API_BASE}/doctors/${id}/calls?page=${page}&limit=${limit}`);
   return res.json();
 }
 
@@ -504,7 +505,7 @@ declare module '../client' {
     decideDoctorApproval(requestId: string, decision: 'approve' | 'reject' | 'return', comments?: string): Promise<DoctorApprovalRequest>;
     reviewDoctorDuplicate(requestId: string, outcome: 'distinct' | 'duplicate', comments: string): Promise<DoctorApprovalRequest>;
     getDoctor(id: string): Promise<Doctor>;
-    getDoctorCalls(id: string): Promise<MrVisit[]>;
+    getDoctorCalls(id: string, page?: number, limit?: number): Promise<DoctorCallHistory>;
     createDoctor(data: Partial<Doctor>): Promise<Doctor>;
     updateDoctor(id: string, data: Partial<Doctor>): Promise<Doctor>;
     deleteDoctor(id: string): Promise<void>;

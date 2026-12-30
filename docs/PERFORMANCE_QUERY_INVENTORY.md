@@ -11,8 +11,8 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 |---|---:|
 | Server source files scanned | 244 |
 | Awaited Model.find calls | 261 |
-| With limit() | 107 |
-| Without limit() | 154 |
+| With limit() | 108 |
+| Without limit() | 153 |
 | With lean() | 233 |
 | With select() | 76 |
 | Inside detected loop bodies | 1 |
@@ -43,7 +43,7 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/crm/contacts.js | 178 | Contact | no | yes | no | no |
 | routes/crm/doctors.js | 75 | SalesHierarchyNode | no | yes | yes | no |
 | routes/crm/doctors.js | 132 | Doctor | no | yes | no | no |
-| routes/crm/doctors.js | 311 | MrVisit | yes | yes | no | no |
+| routes/crm/doctors.js | 328 | MrVisit | yes | yes | no | no |
 | routes/crm/medicalReps/assignments.js | 77 | MrAssignment | no | yes | no | no |
 | routes/crm/medicalReps/doctorMatrix.js | 20 | Doctor | no | yes | no | no |
 | routes/crm/medicalReps/doctorMatrix.js | 72 | Doctor | no | yes | no | no |
@@ -137,7 +137,7 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/manufacturing/qualityAudits.js | 55 | User | yes | yes | yes | no |
 | routes/manufacturing/qualityAudits.js | 84 | InternalAudit | yes | yes | no | no |
 | routes/manufacturing/qualityAudits.js | 170 | TrainingRecord | yes | yes | no | no |
-| routes/manufacturing/qualitySpecifications.js | 47 | ProductQualitySpecification | yes | yes | no | no |
+| routes/manufacturing/qualitySpecifications.js | 51 | ProductQualitySpecification | yes | yes | no | no |
 | routes/manufacturing/quarantine.js | 88 | RawMaterialQuarantine | no | yes | no | no |
 | routes/manufacturing/rawMaterialEntries.js | 26 | RawMaterialQuarantine | no | yes | yes | no |
 | routes/manufacturing/rawMaterialEntries.js | 51 | RawMaterialEntry | no | yes | no | no |
@@ -147,16 +147,16 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/manufacturing/rawMaterials.js | 545 | RawMaterialEntry | no | no | no | no |
 | routes/manufacturing/rawMaterialWarehouse.js | 19 | Warehouse | yes | no | no | no |
 | routes/manufacturing/rawMaterialWarehouse.js | 21 | Warehouse | yes | no | no | no |
-| routes/manufacturing/recalls.js | 68 | Recall | no | yes | no | no |
-| routes/manufacturing/recalls.js | 110 | Invoice | no | yes | no | no |
-| routes/manufacturing/recalls.js | 143 | Challan | no | yes | no | no |
-| routes/manufacturing/recalls.js | 192 | InventoryEntry | no | yes | yes | no |
-| routes/manufacturing/recalls.js | 234 | Complaint | no | yes | yes | no |
-| routes/manufacturing/recalls.js | 390 | SalesReturn | no | yes | yes | no |
+| routes/manufacturing/recalls.js | 72 | Recall | yes | yes | no | no |
+| routes/manufacturing/recalls.js | 114 | Invoice | no | yes | no | no |
+| routes/manufacturing/recalls.js | 147 | Challan | no | yes | no | no |
+| routes/manufacturing/recalls.js | 196 | InventoryEntry | no | yes | yes | no |
+| routes/manufacturing/recalls.js | 238 | Complaint | no | yes | yes | no |
+| routes/manufacturing/recalls.js | 394 | SalesReturn | no | yes | yes | no |
 | routes/manufacturing/retentionSamples.js | 46 | RetentionSample | no | yes | no | no |
 | routes/manufacturing/retentionSamples.js | 99 | RetentionSample | no | yes | no | no |
-| routes/manufacturing/stabilityStudies.js | 61 | StabilityStudy | yes | yes | no | no |
-| routes/manufacturing/vendorQualifications.js | 61 | VendorQualification | yes | yes | no | no |
+| routes/manufacturing/stabilityStudies.js | 65 | StabilityStudy | yes | yes | no | no |
+| routes/manufacturing/vendorQualifications.js | 65 | VendorQualification | yes | yes | no | no |
 | routes/marketing/dripCampaigns.js | 27 | DripCampaign | no | yes | no | no |
 | routes/marketing/smsTemplates.js | 37 | SmsTemplate | yes | yes | no | no |
 | routes/marketing/social.js | 179 | SocialIntegration | no | no | yes | no |

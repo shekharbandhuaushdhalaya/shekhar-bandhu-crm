@@ -24,7 +24,7 @@ They move only when someone edits the baseline on purpose.
 | Rule | Recorded |
 |---|---|
 | Routes off the proposed verb | 8 |
-| Bare list responses | 15 |
+| Bare list responses | 13 |
 | Status words across enumerations | 92 |
 
 `docs/API_CONVENTIONS.md` states 7 for the first row and the baseline records 8: every recorded

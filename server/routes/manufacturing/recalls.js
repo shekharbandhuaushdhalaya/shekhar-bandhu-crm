@@ -15,6 +15,7 @@ const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
+const { readListWindow, sendList } = require('../../utils/listWindow');
 
 const numeric = z.union([z.number(), z.string()]);
 const recallSchemas = {
@@ -65,8 +66,11 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       if (typeof status !== 'string' || status.length > 30) return res.status(400).json({ error: 'Invalid recall status filter' });
       filter.status = { $eq: status };
     }
-    const recalls = await Recall.find(filter).sort({ createdAt: -1 }).lean();
-    res.json(recalls);
+    const window = readListWindow(req, res, { defaultLimit: 50, maxLimit: 200 });
+    if (!window) return;
+    const total = await Recall.countDocuments(filter);
+    const recalls = await Recall.find(filter).sort({ createdAt: -1, _id: -1 }).skip(window.skip).limit(window.limit).lean();
+    return sendList(res, { items: recalls, total, window });
   } catch (err) {
     sendInternalError(err, req, res);
   }

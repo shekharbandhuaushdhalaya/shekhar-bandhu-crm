@@ -298,22 +298,54 @@ router.get('/:id', authorize('mr:view'), async (req, res) => {
   }
 });
 
-// GET /api/doctors/:id/calls — the visit history behind a doctor's relationship,
-// newest first. The MR workspace shows it under the doctor so a rep can see what
-// was promised last time without leaving the record.
+// The MR workspace shows a doctor's visits under the doctor, newest first.
+//
+// The window and the summary answer different questions: the page is what the rep
+// scrolls, the summary is the doctor's whole history. Summing the page would make
+// "Calls: 200" mean "we stopped at 200".
+// GET /api/doctors/:id/calls — one page of visits, newest first, with the doctor's totals.
 router.get('/:id/calls', authorize('mr:view'), async (req, res) => {
   try {
     const doctor = await Doctor.findById(req.params.id).select('assignedMrId name').lean();
     if (!doctor) return res.status(404).json({ error: 'Doctor not found' });
     if (!await canAccessDoctor(req, doctor)) return res.status(403).json({ error: 'Access denied' });
 
-    const limit = Math.min(Number(req.query.limit) || 50, 200);
-    const calls = await MrVisit.find({ doctorId: { $eq: doctor._id } })
-      .sort({ date: -1 })
-      .limit(limit)
+    const window = readListWindow(req, res, { defaultLimit: 50, maxLimit: 200 });
+    if (!window) return;
+    const match = { doctorId: { $eq: doctor._id } };
+    const totals = await MrVisit.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: null,
+          calls: { $sum: 1 },
+          orders: { $sum: { $cond: ['$orderTaken', 1, 0] } },
+          value: { $sum: { $ifNull: ['$orderAmount', 0] } },
+          lastCall: { $max: '$date' },
+        },
+      },
+    ]);
+    const items = await MrVisit.find(match)
+      .sort({ date: -1, _id: -1 })
+      .skip(window.skip)
+      .limit(window.limit)
       .populate('mrId', 'name code')
       .lean();
-    res.json(calls);
+    const summary = totals[0] || { calls: 0, orders: 0, value: 0, lastCall: null };
+    res.set('X-Total-Count', String(summary.calls));
+    res.json({
+      items,
+      total: summary.calls,
+      page: window.page,
+      limit: window.limit,
+      totalPages: Math.ceil(summary.calls / window.limit),
+      summary: {
+        calls: summary.calls,
+        orders: summary.orders,
+        value: summary.value,
+        lastCall: summary.lastCall || '',
+      },
+    });
   } catch (err) {
     sendInternalError(err, req, res);
   }

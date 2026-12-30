@@ -2106,7 +2106,7 @@
         "tags": [
           "doctors"
         ],
-        "summary": "was promised last time without leaving the record.",
+        "summary": "one page of visits, newest first, with the doctor's totals.",
         "responses": {
           "200": {
             "description": "OK"

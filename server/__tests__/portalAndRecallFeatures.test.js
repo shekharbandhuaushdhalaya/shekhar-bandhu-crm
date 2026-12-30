@@ -289,6 +289,24 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
       );
     });
 
+    test('GET /api/recalls pages the register instead of answering with every recall', async () => {
+      const rows = [{ _id: 'recall_1', recallNo: 'REC-2026-001' }];
+      const lean = jest.fn().mockResolvedValue(rows);
+      const limit = jest.fn().mockReturnValue({ lean });
+      const skip = jest.fn().mockReturnValue({ limit });
+      const sort = jest.fn().mockReturnValue({ skip });
+      Recall.find.mockReturnValue({ sort });
+      Recall.countDocuments.mockResolvedValue(61);
+
+      const response = await request(app).get('/api/recalls?page=2&limit=25');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({ items: rows, total: 61, page: 2, limit: 25, totalPages: 3 });
+      expect(sort).toHaveBeenCalledWith({ createdAt: -1, _id: -1 });
+      expect(skip).toHaveBeenCalledWith(25);
+      expect(response.headers['x-total-count']).toBe('61');
+    });
+
     test('GET /api/recalls/:id/audit-report generates an internal traceability report without claiming statutory status', async () => {
       Recall.findById.mockReturnValue({
         lean: jest.fn().mockResolvedValue({

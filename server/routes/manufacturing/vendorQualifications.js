@@ -9,6 +9,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
+const { readListWindow, sendList } = require('../../utils/listWindow');
 
 const numeric = z.union([z.number(), z.string()]);
 const qualificationSchemas = {
@@ -32,7 +33,7 @@ const router = express.Router();
 // GET /api/vendor-qualifications — List supplier qualification audit records.
 router.get('/', authorize('manufacturing:view'), async (req, res) => {
   try {
-    const allowedKeys = new Set(['vendorId', 'status', 'rawMaterialId']);
+    const allowedKeys = new Set(['vendorId', 'status', 'rawMaterialId', 'page', 'limit']);
     if (Object.keys(req.query).some(key => !allowedKeys.has(key))) {
       return res.status(400).json({ error: 'Unsupported supplier qualification filter' });
     }
@@ -58,8 +59,11 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     }
     if (rawMaterialId) filter.rawMaterialIds = new mongoose.Types.ObjectId(rawMaterialId);
     // Preserve the legacy array response while bounding the amount of audit history returned.
-    const list = await VendorQualification.find(filter).sort({ auditDate: -1 }).limit(100).lean();
-    res.json(list);
+    const window = readListWindow(req, res, { defaultLimit: 100, maxLimit: 200 });
+    if (!window) return;
+    const total = await VendorQualification.countDocuments(filter);
+    const list = await VendorQualification.find(filter).sort({ auditDate: -1, _id: -1 }).skip(window.skip).limit(window.limit).lean();
+    return sendList(res, { items: list, total, window });
   } catch (err) {
     sendInternalError(err, req, res);
   }

@@ -196,6 +196,21 @@ export interface MrMyDay {
   focusProducts: FocusProduct[];
 }
 
+/** `GET /doctors/:id/calls`: one page of visits, and the doctor's whole history in `summary`. */
+export interface DoctorCallHistory {
+  items: MrVisit[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  summary: {
+    calls: number;
+    orders: number;
+    value: number;
+    lastCall: string;
+  };
+}
+
 /** `GET /mr-field/:mrId/coverage`: this month unless `from`/`to` are supplied. */
 export interface MrCoverage {
   from: string;

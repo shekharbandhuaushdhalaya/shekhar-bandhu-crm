@@ -17,7 +17,8 @@ function chain(value) {
   return {
     sort() { return this; },
     select() { return this; },
-    limit() { return this; },
+    limit: jest.fn(function limit() { return this; }),
+    skip: jest.fn(function skip() { return this; }),
     populate() { return this; },
     lean: jest.fn().mockResolvedValue(value),
   };
@@ -53,12 +54,62 @@ describe('Doctor call history', () => {
   it('returns the visit history for a doctor the caller can see', async () => {
     const calls = [{ _id: 'v1', date: '2026-01-02T00:00:00.000Z', outcome: 'interested', purpose: 'promotion' }];
     jest.spyOn(MrVisit, 'find').mockReturnValue(chain(calls));
+    jest.spyOn(MrVisit, 'aggregate').mockResolvedValue([
+      { _id: null, calls: 3, orders: 2, value: 1500.5, lastCall: '2026-01-02T00:00:00.000Z' },
+    ]);
 
     const response = await request(createApp(fieldUser)).get(`/api/doctors/${DOCTOR_ID}/calls`);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual(calls);
+    expect(response.body.items).toEqual(calls);
+    expect(response.body.total).toBe(3);
+    expect(response.body.page).toBe(1);
+    expect(response.body.summary).toEqual({
+      calls: 3,
+      orders: 2,
+      value: 1500.5,
+      lastCall: '2026-01-02T00:00:00.000Z',
+    });
+    expect(response.headers['x-total-count']).toBe('3');
     expect(MrVisit.find).toHaveBeenCalledWith({ doctorId: { $eq: DOCTOR_ID } });
+  });
+
+  it('summarises the whole history, not the page it returned', async () => {
+    const find = jest.spyOn(MrVisit, 'find').mockReturnValue(chain([{ _id: 'v1' }]));
+    jest.spyOn(MrVisit, 'aggregate').mockResolvedValue([{ _id: null, calls: 120, orders: 40, value: 9000, lastCall: '2026-02-01T00:00:00.000Z' }]);
+
+    const response = await request(createApp(fieldUser)).get(`/api/doctors/${DOCTOR_ID}/calls?page=2&limit=50`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.items).toHaveLength(1);
+    expect(response.body.total).toBe(120);
+    expect(response.body.totalPages).toBe(3);
+    expect(response.body.summary.calls).toBe(120);
+    expect(find).toHaveBeenCalledTimes(1);
+    const query = find.mock.results[0].value;
+    expect(query.limit).toHaveBeenCalledWith(50);
+    expect(query.skip).toHaveBeenCalledWith(50);
+  });
+
+  it('answers an empty history with a zero summary rather than no summary', async () => {
+    jest.spyOn(MrVisit, 'find').mockReturnValue(chain([]));
+    jest.spyOn(MrVisit, 'aggregate').mockResolvedValue([]);
+
+    const response = await request(createApp(fieldUser)).get(`/api/doctors/${DOCTOR_ID}/calls`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.total).toBe(0);
+    expect(response.body.summary).toEqual({ calls: 0, orders: 0, value: 0, lastCall: '' });
+  });
+
+  it('rejects a page size the endpoint will not serve', async () => {
+    const find = jest.spyOn(MrVisit, 'find').mockReturnValue(chain([]));
+
+    const response = await request(createApp(fieldUser)).get(`/api/doctors/${DOCTOR_ID}/calls?limit=500`);
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('INVALID_PAGINATION');
+    expect(find).not.toHaveBeenCalled();
   });
 
   it('refuses a doctor assigned to another representative', async () => {

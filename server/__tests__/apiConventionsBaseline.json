@@ -57,8 +57,6 @@
     "routes/inventory/inventories.js": 1,
     "routes/manufacturing/coa.js": 1,
     "routes/manufacturing/retentionSamples.js": 1,
-    "routes/manufacturing/stabilityStudies.js": 1,
-    "routes/manufacturing/vendorQualifications.js": 1,
     "routes/operations/dispatches.js": 1,
     "routes/privacy/erasureRequests.js": 1,
     "routes/procurement/purchaseOrderGoodsReceived.js": 1,

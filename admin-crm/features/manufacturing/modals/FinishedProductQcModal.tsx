@@ -47,9 +47,9 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
     let active = true;
     setLoading(true);
     setLoadError('');
-    api.getQualitySpecifications(productId).then((result) => {
+    api.getQualitySpecifications(productId).then((page) => {
       if (!active) return;
-      const approved = (Array.isArray(result) ? result : []).filter(spec => spec.status === 'approved');
+      const approved = page.items.filter(spec => spec.status === 'approved');
       setSpecifications(approved);
       setSelectedSpecId(batchRef.current?.qcSpecificationId || approved[0]?._id || '');
       setQaNotes('');

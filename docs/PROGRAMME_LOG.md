@@ -5181,3 +5181,39 @@ the join failing closed. Both probe documents were then deleted and the figures 
 baseline. The three Playwright flows pass against the web export, `01-dashboard` among them; the
 period switch reads 2,10,676 for "last month" and 8,93,664 for "this quarter", the October to
 December sum of the same series.
+
+## M — two registers that counted a page, and the ratchet that noticed
+
+The dashboard's invoice book was the largest read in the tree, but it was not the one that lied.
+`GET /api/doctors/:id/calls` answered a doctor's whole visit history, the MR workspace read all of
+it and drew "Calls: 200" from `visits.length` — a number that meant "we stopped at 200" and would
+have kept meaning that as the history grew. The screen now reads 50 visits at a time with a "Load
+more" that says "142 of 387", and the totals (calls, orders, value, last call) come from one
+`$group` over the whole history, so the tiles hold still while the list pages.
+
+The five manufacturing registers were the other half. Four of them were capped at 100 rows in the
+wrong place: `Recall.find(filter)` had no `limit()` at all and answered a recall register that only
+grows, while stability, supplier qualification and quality specifications each capped at 100 and
+silently dropped the rest — no count, no "more", nothing a reader could see. All four now go through
+`readListWindow`/`sendList`: an unpaged caller still receives the array it always did (capped where
+it was capped), and a paged one receives the page, the `total` and `X-Total-Count`. The compliance
+screen asks for 50 rows of each register, prints the register's own count on its card, and the
+detail modal says "Newest 50 of 412 records" rather than implying the register ends at 50.
+
+**Four gates read the shape of the change.** `queryBoundsRatchet` failed first, in the direction
+that is easy to miss: the count fell from 154 to 153 because the recalls read is now windowed, and
+a paydown that is not written into the constant is a paydown that comes back. The bare-list
+baseline had recorded `stabilityStudies` and `vendorQualifications` at one bare response each; both
+now answer through `sendList`, so the entries were removed (`docs/CONSISTENCY.md` 15 → 13).
+`docs/PERFORMANCE_QUERY_INVENTORY.md` regenerated at 108 with `limit()` — I had first written the
+page and the count into one `Promise.all`, which hides the `find` from a scanner that looks for
+`await Model.find(`, so the two statements are sequential and visible instead. The OpenAPI summary
+for the calls route was the fifth thing to move: only the line directly above a `router.<verb>` is
+read, and a two-paragraph comment above it put "was promised last time without leaving the record"
+into the spec.
+
+The counts now: 153 of 261 `find` calls have no `limit()`, two of them on hot collections and both
+totals reads — the party-balance reconciliation and the MR commission ledger, where a cap would
+return a smaller, correct-looking, wrong number. The list-window audit is 24 sites and 3 unbounded:
+the dashboard's campaign and expiry registers and `getUsers()` in RBAC and Sales CRM. Full server
+suite 466 suites / 3,264 tests, green; client suite 682, green; `eslint` clean.

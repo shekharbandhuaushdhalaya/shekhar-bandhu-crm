@@ -1,5 +1,6 @@
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
+import type { NormalizedPage } from '../core';
 import type {
   MrSampleIssuance,
   RawMaterialStockAdjustment,
@@ -319,9 +320,10 @@ export async function getBMRReport(this: ApiClient, id: string): Promise<BMRRepo
   return res.json();
 }
 
-export async function getQualitySpecifications(this: ApiClient, productId?: string): Promise<ProductQualitySpecification[]> {
-  const q = productId ? `?productId=${encodeURIComponent(productId)}` : '';
-  const res = await this.request(`${API_BASE}/manufacturing/quality-specifications${q}`); return res.json();
+export async function getQualitySpecifications(this: ApiClient, productId?: string, page = 1, limit = 50): Promise<NormalizedPage<ProductQualitySpecification>> {
+  const q = `${productId ? `productId=${encodeURIComponent(productId)}&` : ''}page=${page}&limit=${limit}`;
+  const res = await this.request(`${API_BASE}/manufacturing/quality-specifications?${q}`);
+  return normalizePaginatedArray<ProductQualitySpecification>(await res.json(), page, limit);
 }
 
 export async function getDrugLicences(this: ApiClient): Promise<DrugLicence[]> {
@@ -356,7 +358,7 @@ export async function calibrateEquipment(this: ApiClient, id: string, data: Equi
   return res.json();
 }
 
-export async function getManufacturingDeviations(this: ApiClient): Promise<ManufacturingDeviation[]> { const res=await this.request(`${API_BASE}/manufacturing/deviations`); return res.json(); }
+export async function getManufacturingDeviations(this: ApiClient, page = 1, limit = 50): Promise<NormalizedPage<ManufacturingDeviation>> { const res=await this.request(`${API_BASE}/manufacturing/deviations?page=${page}&limit=${limit}`); return normalizePaginatedArray<ManufacturingDeviation>(await res.json(), page, limit); }
 
 export async function resolveManufacturingDeviation(this: ApiClient, id: string, data: { rootCause: string; correctiveAction: string; preventiveAction: string }): Promise<ManufacturingDeviation> {
   const res = await this.request(`${API_BASE}/manufacturing/deviations/${id}/signoff`, {
@@ -372,11 +374,11 @@ export async function verifyManufacturingDeviationClosure(this: ApiClient, id: s
   return res.json();
 }
 
-export async function getStabilityStudies(this: ApiClient): Promise<StabilityStudy[]> { const res=await this.request(`${API_BASE}/stability-studies`); return res.json(); }
+export async function getStabilityStudies(this: ApiClient, page = 1, limit = 50): Promise<NormalizedPage<StabilityStudy>> { const res=await this.request(`${API_BASE}/stability-studies?page=${page}&limit=${limit}`); return normalizePaginatedArray<StabilityStudy>(await res.json(), page, limit); }
 
-export async function getRecalls(this: ApiClient): Promise<ProductRecall[]> { const res=await this.request(`${API_BASE}/recalls`); return res.json(); }
+export async function getRecalls(this: ApiClient, page = 1, limit = 50): Promise<NormalizedPage<ProductRecall>> { const res=await this.request(`${API_BASE}/recalls?page=${page}&limit=${limit}`); return normalizePaginatedArray<ProductRecall>(await res.json(), page, limit); }
 
-export async function getVendorQualifications(this: ApiClient): Promise<VendorQualification[]> { const res=await this.request(`${API_BASE}/vendor-qualifications`); return res.json(); }
+export async function getVendorQualifications(this: ApiClient, page = 1, limit = 50): Promise<NormalizedPage<VendorQualification>> { const res=await this.request(`${API_BASE}/vendor-qualifications?page=${page}&limit=${limit}`); return normalizePaginatedArray<VendorQualification>(await res.json(), page, limit); }
 
 export async function getBatchCoA(this: ApiClient, id: string): Promise<CertificateOfAnalysis> {
   const res = await this.request(`${API_BASE}/batch-productions/${id}/coa`);
@@ -711,18 +713,18 @@ declare module '../client' {
     getDrugLicences(): Promise<DrugLicence[]>;
     createDrugLicence(data: DrugLicenceInput): Promise<DrugLicence>;
     updateDrugLicence(id: string, data: DrugLicenceUpdate): Promise<DrugLicence>;
-    getQualitySpecifications(productId?: string): Promise<ProductQualitySpecification[]>;
+    getQualitySpecifications(productId?: string, page?: number, limit?: number): Promise<NormalizedPage<ProductQualitySpecification>>;
     createQualitySpecification(data: QualitySpecificationInput): Promise<ProductQualitySpecification>;
     approveQualitySpecification(id: string): Promise<ProductQualitySpecification>;
     getManufacturingEquipment(): Promise<ManufacturingEquipment[]>;
     createManufacturingEquipment(data: ManufacturingEquipmentInput): Promise<ManufacturingEquipment>;
     calibrateEquipment(id: string, data: EquipmentCalibrationInput): Promise<ManufacturingEquipment>;
-    getManufacturingDeviations(): Promise<ManufacturingDeviation[]>;
+    getManufacturingDeviations(page?: number, limit?: number): Promise<NormalizedPage<ManufacturingDeviation>>;
     resolveManufacturingDeviation(id: string, data: { rootCause: string; correctiveAction: string; preventiveAction: string }): Promise<ManufacturingDeviation>;
     verifyManufacturingDeviationClosure(id: string, data: { effectivenessCheck: string; effectivenessEvidenceRef: string }): Promise<ManufacturingDeviation>;
-    getStabilityStudies(): Promise<StabilityStudy[]>;
-    getRecalls(): Promise<ProductRecall[]>;
-    getVendorQualifications(): Promise<VendorQualification[]>;
+    getStabilityStudies(page?: number, limit?: number): Promise<NormalizedPage<StabilityStudy>>;
+    getRecalls(page?: number, limit?: number): Promise<NormalizedPage<ProductRecall>>;
+    getVendorQualifications(page?: number, limit?: number): Promise<NormalizedPage<VendorQualification>>;
     getBatchCoA(id: string): Promise<CertificateOfAnalysis>;
     getPharmacopoeia(search?: string, standard?: string, options?: { all?: boolean; page?: number; limit?: number }): Promise<PharmacopoeiaEntry[]>;
     searchPharmacopoeia(query: string): Promise<PharmacopoeiaEntry[]>;

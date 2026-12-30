@@ -9,6 +9,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
+const { readListWindow, sendList } = require('../../utils/listWindow');
 
 const numeric = z.union([z.number(), z.string()]);
 const stabilitySchemas = {
@@ -30,7 +31,7 @@ const stabilitySchemas = {
 
 const router = express.Router();
 const STUDY_TYPES = ['accelerated', 'real_time'];
-const LIST_FILTERS = new Set(['productId', 'studyType', 'status']);
+const LIST_FILTERS = new Set(['productId', 'studyType', 'status', 'page', 'limit']);
 
 function validDate(value) {
   if (value === undefined || value === null || value === '') return null;
@@ -58,13 +59,17 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       filter.status = status;
     }
 
+    const window = readListWindow(req, res, { defaultLimit: 100, maxLimit: 200 });
+    if (!window) return;
+    const total = await StabilityStudy.countDocuments(filter);
     const list = await StabilityStudy.find(filter)
       .populate('productId', 'name sku')
       .populate('batchId', 'batchNo')
-      .sort({ createdAt: -1 })
-      .limit(100)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(window.skip)
+      .limit(window.limit)
       .lean();
-    res.json(list);
+    return sendList(res, { items: list, total, window });
   } catch (err) {
     sendInternalError(err, req, res);
   }

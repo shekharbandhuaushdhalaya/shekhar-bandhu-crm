@@ -54,14 +54,37 @@ describe('Stability study lifecycle safeguards', () => {
     const records = [{ _id: studyId }];
     const lean = jest.fn().mockResolvedValue(records);
     const limit = jest.fn().mockReturnValue({ lean });
-    const sort = jest.fn().mockReturnValue({ limit });
+    const skip = jest.fn().mockReturnValue({ limit });
+    const sort = jest.fn().mockReturnValue({ skip });
     const populateBatch = jest.fn().mockReturnValue({ sort });
     const populateProduct = jest.fn().mockReturnValue({ populate: populateBatch });
     StabilityStudy.find.mockReturnValue({ populate: populateProduct });
+    StabilityStudy.countDocuments.mockResolvedValue(1);
     const response = await request(app).get('/api/stability-studies');
     expect(response.status).toBe(200);
     expect(response.body).toEqual(records);
+    expect(sort).toHaveBeenCalledWith({ createdAt: -1, _id: -1 });
     expect(limit).toHaveBeenCalledWith(100);
+    expect(skip).toHaveBeenCalledWith(0);
+  });
+
+  test('answers a page and the register total when the caller asks for one', async () => {
+    const records = [{ _id: studyId }];
+    const lean = jest.fn().mockResolvedValue(records);
+    const limit = jest.fn().mockReturnValue({ lean });
+    const skip = jest.fn().mockReturnValue({ limit });
+    const sort = jest.fn().mockReturnValue({ skip });
+    const populateBatch = jest.fn().mockReturnValue({ sort });
+    const populateProduct = jest.fn().mockReturnValue({ populate: populateBatch });
+    StabilityStudy.find.mockReturnValue({ populate: populateProduct });
+    StabilityStudy.countDocuments.mockResolvedValue(140);
+
+    const response = await request(app).get('/api/stability-studies?page=3&limit=50');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ items: records, total: 140, page: 3, limit: 50, totalPages: 3 });
+    expect(skip).toHaveBeenCalledWith(100);
+    expect(response.headers['x-total-count']).toBe('140');
   });
 
   test('rejects malformed study values before product lookup', async () => {
