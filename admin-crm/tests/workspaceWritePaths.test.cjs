@@ -49,3 +49,14 @@ test('the visit log reads the whole field team and can cancel a visit with a rea
   assert.match(hook, /api\.deleteMrVisit\(/);
   assert.match(hook, /reason\.length < 10/);
 });
+
+test('acting on a challan refreshes the list the row lives in, not only the overview', () => {
+  const source = read('screens/integrated/RouteScreen_sales-workspace.tsx');
+  const act = source.slice(source.indexOf('const actOnChallan'));
+  const body = act.slice(0, act.indexOf('const k: Partial<SalesDashboard'));
+  // `load()` is the overview reload. The row is rendered from `challansList`, so finalize and
+  // convert both have to ask that list again or the row keeps its pre-action label.
+  const reloads = body.match(/await challansList\.reload\(\)/g) || [];
+  assert.ok(reloads.length >= 2, 'finalize/convert and reverse must each reload the challan list');
+  assert.match(body, /await load\(\);/);
+});

@@ -34,7 +34,7 @@ this programme touches those files except `admin-crm/app/_layout.tsx` (C1, mount
 | UI conformance | `cd admin-crm && node scripts/ui-conformance.cjs` | 12 rules, every one `0 in 0 files`, `conformance exit=0` |
 | Server lint | `cd server && npm run lint` | no output, `lint exit=0` |
 | Read bounding | `cd server && npx jest __tests__/queryBoundsRatchet.test.js` | `Tests: 1 passed, 1 total` |
-| `UNBOUNDED_READS` | `grep -n "UNBOUNDED_READS = " server/__tests__/queryBoundsRatchet.test.js` | `10:const UNBOUNDED_READS = 156;` |
+| `UNBOUNDED_READS` | `grep -n "UNBOUNDED_READS = " server/__tests__/queryBoundsRatchet.test.js` | `10:const UNBOUNDED_READS = 155;` |
 | Server audit | `cd server && npm audit --omit=dev` | `found 0 vulnerabilities` |
 | Client audit | `cd admin-crm && npm audit --omit=dev` | `found 0 vulnerabilities` |
 

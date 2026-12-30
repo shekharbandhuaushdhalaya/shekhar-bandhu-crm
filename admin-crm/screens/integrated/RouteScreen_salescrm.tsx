@@ -5,7 +5,6 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { AppText as Text } from '../../components/AppText';
 import { useState, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold, NumericText } from '../../constants/theme';
 import { api, Complaint, Sample } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
@@ -223,14 +222,10 @@ export default function SalesCRMScreen() {
                   </View>
                   <View style={styles.cardActions}>
                     {(cmp.status === 'open' || cmp.status === 'in_progress') && (
-                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.success, 0.251) }]} onPress={() => setResolvingCmp(cmp)} accessibilityRole="button" accessibilityLabel="Resolve complaint">
-                        <Ionicons name="checkmark-circle-outline" size={16} color={colors.success} />
-                      </TouchableOpacity>
+                      <WorkspaceButton size="icon" variant="secondary" color={colors.success} icon="checkmark-circle-outline" accessibilityLabel="Resolve complaint" onPress={() => setResolvingCmp(cmp)} />
                     )}
                     {perm.can('quality:approve') && (
-                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteComplaint(cmp._id)} accessibilityRole="button" accessibilityLabel="Delete complaint">
-                        <Ionicons name="trash-outline" size={16} color={colors.danger} />
-                      </TouchableOpacity>
+                      <WorkspaceButton size="icon" variant="secondary" color={colors.danger} icon="trash-outline" accessibilityLabel="Delete complaint" onPress={() => handleDeleteComplaint(cmp._id)} />
                     )}
                   </View>
                 </View>
@@ -293,9 +288,11 @@ export default function SalesCRMScreen() {
                   <View style={styles.amountColumn}>
                     <Money value={smp.totalMrpValue} compact style={[styles.bodyStrong, { color: colors.success }]} />
                     {perm.can('inventory:delete') && (
-                    <TouchableOpacity 
-                      style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} 
-                      accessibilityRole="button"
+                    <WorkspaceButton
+                      size="icon"
+                      variant="secondary"
+                      color={colors.danger}
+                      icon="trash-outline"
                       accessibilityLabel="Delete sample record"
                       onPress={() => {
                         confirm({
@@ -310,9 +307,7 @@ export default function SalesCRMScreen() {
                           }
                         });
                       }}
-                    >
-                      <Ionicons name="trash-outline" size={14} color={colors.danger} />
-                    </TouchableOpacity>
+                    />
                     )}
                   </View>
                 </View>
@@ -428,9 +423,7 @@ export default function SalesCRMScreen() {
                     <View style={styles.targetActions}>
                       <Money value={t.targetAmount} compact style={styles.targetAmount} />
                       {perm.can('settings:edit') && (
-                      <TouchableOpacity onPress={async () => { await api.deleteSalesTarget(t._id); load(); }} accessibilityRole="button" accessibilityLabel="Delete target">
-                        <Ionicons name="trash-outline" size={14} color={colors.danger} />
-                      </TouchableOpacity>
+                      <WorkspaceButton size="icon" variant="secondary" color={colors.danger} icon="trash-outline" accessibilityLabel="Delete target" onPress={async () => { await api.deleteSalesTarget(t._id); load(); }} />
                       )}
                     </View>
                   </View>
@@ -476,7 +469,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   badgeText: { ...Typography.caption },
   dateText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
   resolutionBox: { padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, marginTop: Spacing.sm },
-  iconBtn: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
     smallInput: { ...Typography.body, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, color: colors.text.primary, width: 100 },
   // Modal styles

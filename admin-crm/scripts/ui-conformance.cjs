@@ -416,6 +416,42 @@ const RULES = {
   // screen decided again, and that unevenness is what a reader sees before they can name it.
   // The role is Spacing.md; a row that is deliberately tighter says `compact` in its name, so
   // the exception is visible at the definition rather than inferred from the value.
+  // The 44-point target was a document (docs/TOUCH_TARGETS.md) and nothing failed when a new
+  // control was smaller. Two rules were also blind to it: `icon-button-unlabelled` counts a
+  // pressable whose body is an Ionicon, so an icon button with a label was invisible, and a
+  // 30-point `iconBtn` in a dense row read as a styling choice. A pressable that fixes its own
+  // height below 44 is a control a thumb misses; `hitSlop` is the sanctioned way to keep a small
+  // visual, so it exempts the tag.
+  'touch-target-small': {
+    message: 'A pressable is at least 44 points tall: use minHeight 44, or declare hitSlop for a smaller visual.',
+    extensions: ['.tsx'],
+    count: (t, rel) => {
+      const short = { ...(SHORT_HEIGHTS.get(rel) || {}) };
+      for (const { key, body } of sheetEntries(t)) {
+        const m = body.match(/(?:^|[,{\s])(?:minHeight|height):\s*(\d+)/);
+        if (m && Number(m[1]) < 44) short[key] = Number(m[1]);
+      }
+      for (const m of t.matchAll(/from\s+'(\.[^']+)'/g)) {
+        for (const ext of ['', '.ts', '.tsx']) {
+          const key = path.relative(ROOT, path.resolve(path.dirname(path.join(ROOT, rel)), m[1] + ext)).split(path.sep).join('/');
+          Object.assign(short, SHORT_HEIGHTS.get(key) || {});
+        }
+      }
+      let n = 0;
+      for (const m of t.matchAll(/<(?:PressableOpacity|TouchableOpacity|Pressable|TouchableHighlight)\b/g)) {
+        const end = t.indexOf('>', m.index);
+        if (end < 0) continue;
+        const tag = t.slice(m.index, end);
+        if (/hitSlop/.test(tag)) continue;
+        if (Object.keys(short).some(k => new RegExp(`styles\\.${k}\\b`).test(tag))) n++;
+        else if (/(?:^|[,{\s])(?:minHeight|height):\s*(\d+)/.test(tag)) {
+          const inline = tag.match(/(?:minHeight|height):\s*(\d+)/);
+          if (inline && Number(inline[1]) < 44) n++;
+        }
+      }
+      return n;
+    },
+  },
   'row-density-drift': {
     message: 'A row is Spacing.md (12) tall; a row that is tighter says `compact` (or `grid`, `chip`, `banner`) in its name.',
     extensions: ['.ts', '.tsx'],
@@ -739,6 +775,10 @@ function styleSheetKeys(text) {
   return [...body.matchAll(/^\s{2}([A-Za-z0-9_]+):\s*\{/gm)].map(m => m[1]);
 }
 
+// A control below 44 points is hard to hit with a thumb. The visual can be smaller than the
+// target only when the element says so with `hitSlop`, which the rule honours.
+const SHORT_HEIGHTS = new Map();
+
 function buildStyleKeyIndex(files, read) {
   STYLE_KEY_INDEX.clear();
   const sheets = files.filter(f => f.endsWith('Styles.ts'));
@@ -775,6 +815,14 @@ function buildStyleKeyIndex(files, read) {
   const opaque = [...texts.values()]
     .filter(t => /\bstyles\./.test(t) && !/from\s+['"][^'"]*Styles['"]/.test(t))
     .join('\n');
+  for (const sheet of sheets) {
+    const short = {};
+    for (const { key, body } of sheetEntries(texts.get(sheet))) {
+      const m = body.match(/(?:^|[,{\s])(?:minHeight|height):\s*(\d+)/);
+      if (m && Number(m[1]) < 44) short[key] = Number(m[1]);
+    }
+    SHORT_HEIGHTS.set(path.relative(ROOT, sheet).split(path.sep).join('/'), short);
+  }
   for (const sheet of sheets) {
     const used = importers.get(sheet).join('\n') + opaque;
     STYLE_KEY_INDEX.set(

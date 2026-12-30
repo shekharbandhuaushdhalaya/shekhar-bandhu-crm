@@ -390,7 +390,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   panelFooter: { marginTop: Spacing.xs, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   panelTitle: { ...Typography.caption, color: colors.primary, marginBottom: Spacing.sm },
   summaryRow2: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
-  toggleBtn: { flex: 1, height: 40, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing.sm },
+  toggleBtn: { flex: 1, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing.sm },
   toggleText: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, textAlign: 'center' },
   totalText: { ...Typography.bodyStrong },
 });

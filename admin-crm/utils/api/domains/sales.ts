@@ -2,6 +2,7 @@ import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type {
   Challan,
+  ChallanPage,
   CommissionReport,
   CreditNote,
   CustomerPricingInput,
@@ -37,7 +38,7 @@ export async function getChallansPage(this: ApiClient,
     page = 1,
     limit = 30,
     filters: { challanType?: string; status?: string; inventoryPostingStatus?: string } = {}
-  ): Promise<{ data: Challan[]; pagination: { page: number; limit: number; total: number; pages: number } }> {
+  ): Promise<ChallanPage> {
   const params = new URLSearchParams({ search, mode: modeFilter, page: String(page), limit: String(limit) });
   if (filters.challanType) params.set('challanType', filters.challanType);
   if (filters.status) params.set('status', filters.status);
@@ -47,6 +48,7 @@ export async function getChallansPage(this: ApiClient,
   return {
     data: Array.isArray(body) ? body : (body.data || []),
     pagination: body.pagination || { page, limit, total: Array.isArray(body) ? body.length : (body.data || []).length, pages: 1 },
+    counts: body.counts,
   };
 }
 
@@ -424,7 +426,7 @@ export async function setRecurringInvoiceStatus(this: ApiClient, id: string, sta
 declare module '../client' {
   interface ApiClient {
     getChallans(search?: string, modeFilter?: string, customerId?: string): Promise<Challan[]>;
-    getChallansPage(search?: string, modeFilter?: string, page?: number, limit?: number, filters?: { challanType?: string; status?: string; inventoryPostingStatus?: string }): Promise<{ data: Challan[]; pagination: { page: number; limit: number; total: number; pages: number } }>;
+    getChallansPage(search?: string, modeFilter?: string, page?: number, limit?: number, filters?: { challanType?: string; status?: string; inventoryPostingStatus?: string }): Promise<ChallanPage>;
     getChallan(id: string): Promise<Challan>;
     createChallan(data: Partial<Challan>): Promise<Challan>;
     updateChallan(id: string, data: Partial<Challan>): Promise<Challan>;

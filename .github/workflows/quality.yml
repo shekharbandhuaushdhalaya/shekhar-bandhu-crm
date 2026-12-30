@@ -234,12 +234,16 @@ jobs:
       E2E_ADMIN_EMAIL: admin@demo.example
       E2E_ADMIN_PASSWORD: E2ePassw0rd-long
       E2E_BASE_URL: http://127.0.0.1:12001
+    # Single-node replica set, not a standalone: finalizing a challan posts stock and the
+    # ledger in one transaction, and a standalone refuses transaction numbers with a 500 —
+    # the flow would stop at its most important step.
     services:
       mongo:
         image: mongo:7
         ports:
           - 27017:27017
         options: >-
+          --replSet rs0
           --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
           --health-interval 10s
           --health-timeout 5s
@@ -265,6 +269,29 @@ jobs:
       - name: Install server dependencies
         working-directory: server
         run: npm ci
+      - name: Initiate the single-node replica set
+        working-directory: server
+        run: |
+          node -e '
+          const { MongoClient } = require("mongodb");
+          (async () => {
+            const client = new MongoClient("mongodb://127.0.0.1:27017/?directConnection=true");
+            await client.connect();
+            const admin = client.db("admin");
+            try {
+              await admin.command({ replSetInitiate: { _id: "rs0", members: [{ _id: 0, host: "127.0.0.1:27017" }] } });
+            } catch (error) {
+              if (!/already initialized/.test(String(error.message))) throw error;
+            }
+            const deadline = Date.now() + 60_000;
+            while (Date.now() < deadline) {
+              const hello = await admin.command({ hello: 1 });
+              if (hello.isWritablePrimary) { await client.close(); return; }
+              await new Promise((r) => setTimeout(r, 1000));
+            }
+            throw new Error("the replica set did not elect a primary");
+          })().catch((error) => { console.error(error.message); process.exit(1); });
+          '
       - name: Install client dependencies
         working-directory: admin-crm
         run: npm ci

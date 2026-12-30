@@ -116,7 +116,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   label: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary, marginBottom: Spacing.xs },
   catSelectBtn: {
     flex: 1,
-    height: 34,
+    minHeight: 44,
     borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: colors.border,

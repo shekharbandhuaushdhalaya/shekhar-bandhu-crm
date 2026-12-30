@@ -57,6 +57,18 @@ async function toApiError(res: Response): Promise<ApiError> {
   return new ApiError(errMsg, { status: res.status, code: errCode, requestId: errRequestId, issues: errIssues });
 }
 
+// Write router -> the read routers whose cached lists it makes stale. Invalidation is by URL
+// segment, so without this a screen that writes through one router keeps serving the other's
+// cached list for the rest of its TTL.
+const RELATED_CACHE_DOMAINS: Record<string, string[]> = {
+  'sales-workflow': ['challans', 'orders', 'invoices', 'sales-returns'],
+  challans: ['orders', 'invoices'],
+  orders: ['challans', 'invoices'],
+  invoices: ['orders', 'challans'],
+  inventory: ['products', 'warehouses'],
+  procurement: ['products', 'vendors'],
+};
+
 // Transport layer: auth token lifecycle, SWR cache, in-flight dedupe and the
 // single fetch path every domain module calls through `this.request`.
 export class ApiClient {
@@ -138,6 +150,9 @@ export class ApiClient {
     const apiPath = url.replace(/^https?:\/\/[^/]+/i, '').replace(/^\/api\//, '');
     const firstSegment = apiPath.split(/[/?#]/)[0].toLowerCase();
     if (firstSegment) this.clearCache(firstSegment);
+    // A write names its own router, but the document it creates is read from another one:
+    // a quick sale answers under /sales-workflow and lands in the challan and order lists.
+    for (const related of RELATED_CACHE_DOMAINS[firstSegment] || []) this.clearCache(related);
     // Dashboard aggregates depend on most business mutations. Invalidate only
     // those small, high-value aggregates rather than every cached endpoint.
     this.clearCache('/dashboard');

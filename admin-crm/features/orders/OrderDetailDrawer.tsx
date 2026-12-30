@@ -1,11 +1,9 @@
 import { View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { StatusNote } from '../../components/StatusNote';
 import { useRouter } from 'expo-router';
 import { AppModal } from '../../components/AppModal';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { StatusPill } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { usePermission } from '../../utils/permissions';
@@ -110,14 +108,17 @@ export function OrderDetailDrawer({
 
           {order.hasInvoice ? (
             <StatusNote icon="checkmark-done" text={`Invoice created (${order.invoiceNo})`} style={styles.actionNote} />
-          ) : (
-            <TouchableOpacity
-              style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
+          ) : order.hasChallan ? (
+            <WorkspaceButton
+              label="Create invoice from challan"
               onPress={() => { onClose(); onCreateInvoice(); router.push('/sales-workspace?tab=challans'); }}
-            >
-              <Ionicons name="document-text-outline" size={14} color={colors.onPrimary} />
-              <Text style={styles.primaryActionBtnText}>{order.hasChallan ? 'Create Invoice from Challan' : 'Invoice follows Challan'}</Text>
-            </TouchableOpacity>
+              variant="primary"
+              color={colors.info}
+              icon="document-text-outline"
+              style={styles.flexOne}
+            />
+          ) : (
+            <StatusNote icon="information-circle-outline" text="Finalize a challan first — the invoice follows it." style={styles.actionNote} />
           )}
 
           {!['fulfilled', 'cancelled', 'delivered'].includes(order.status) && canEditOrder && (

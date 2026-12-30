@@ -3,6 +3,7 @@
  * Prepares a database the end-to-end flow can sign in to and read a known number from.
  *
  *   MONGODB_URI=mongodb://127.0.0.1:27017/sb_crm_e2e node scripts/seed-e2e.js
+ *   ... node scripts/seed-e2e.js --force   # replace an existing demo dataset
  *
  * It seeds the demo dataset (safe to re-run: `seedDemo` skips when its marks are present),
  * then creates the E2E user with a password the flow knows and `mustChangePassword: false`,
@@ -32,7 +33,11 @@ const password = process.env.E2E_ADMIN_PASSWORD || 'E2ePassw0rd-long';
 
   await mongoose.connect(MONGODB_URI);
   try {
-    const seeded = await seedDemo({ log: (line) => console.log(line) });
+    const argv = process.argv.slice(2);
+    const seeded = await seedDemo({
+      force: argv.includes('--force') || argv.includes('--reset'),
+      log: (line) => console.log(line),
+    });
     if (seeded.skipped) console.log(`demo data: ${seeded.reason}`);
 
     const firm = await Firm.findOne({}).sort({ createdAt: 1 });

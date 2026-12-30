@@ -415,7 +415,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   gpsNoticeTitle: { ...Typography.caption, marginBottom: Spacing.xs },
   gpsNoticeTitleReady: { color: colors.success },
   gpsNoticeTitlePending: { color: colors.primary },
-  gpsButton: { height: 40, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary },
+  gpsButton: { minHeight: 44, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary },
   gpsButtonReady: { backgroundColor: colors.success },
   orderTakenLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   orderTakenLabelOn: { color: colors.onPrimary },

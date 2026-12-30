@@ -96,11 +96,13 @@ router.get('/', authorize('challan:view'), async (req, res) => {
     if (!Number.isSafeInteger(pageNum) || !Number.isSafeInteger(limitNum) || limitNum > 200) {
       return res.status(400).json({ error: 'Invalid Challan pagination', code: 'INVALID_CHALLAN_PAGINATION' });
     }
-    const [challans, total] = await Promise.all([
+    const [challans, total, drafts] = await Promise.all([
       Challan.find(filter).sort({ date: -1, challanNo: -1 }).skip((pageNum - 1) * limitNum).limit(limitNum).lean(),
-      Challan.countDocuments(filter)
+      Challan.countDocuments(filter),
+      // The tab badge counts drafts for the firm, not drafts on the page it happens to hold.
+      Challan.countDocuments({ status: 'draft' })
     ]);
-    res.json({ data: challans, pagination: { page: pageNum, limit: limitNum, total, pages: Math.ceil(total / limitNum) } });
+    res.json({ data: challans, pagination: { page: pageNum, limit: limitNum, total, pages: Math.ceil(total / limitNum) }, counts: { draft: drafts } });
   } catch (err) {
     sendInternalError(err, req, res);
   }

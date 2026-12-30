@@ -1,4 +1,4 @@
-import { formatDate } from '../../utils/format';
+import { formatDate, formatQty } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { View, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -49,8 +49,8 @@ export function LowStockAlerts({ products }: { products: LowStockProduct[] }) {
               meta={`SKU: ${p.sku}`}
               trailing={(
                 <>
-                  <Text style={styles.rowDanger}>{p.stockLevel} in stock</Text>
-                  <Text style={styles.rowMeta}>Min required: {p.minReorder || 0}</Text>
+                  <Text style={styles.rowDanger}>{formatQty(p.stockLevel)} pcs in stock</Text>
+                  <Text style={styles.rowMeta}>Reorder at {formatQty(p.minReorder || 0)} pcs</Text>
                 </>
               )}
             />

@@ -28,7 +28,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.md },
  itemNameText: { ...Typography.body, color: colors.text.primary },
   itemInput: { ...Typography.body, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 40, color: colors.text.primary },
-  itemRemoveBtn: { width: 40, height: 40, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), alignItems: 'center', justifyContent: 'center' },
+  itemRemoveBtn: { width: 44, height: 44, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), alignItems: 'center', justifyContent: 'center' },
   headerRow: { flexDirection: 'row', gap: Spacing.md },
         sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.md, marginBottom: Spacing.sm },
   amountCell: { flex: 1.5, minWidth: 90, alignItems: 'flex-end', justifyContent: 'center', minHeight: 40, marginTop: Spacing.md },

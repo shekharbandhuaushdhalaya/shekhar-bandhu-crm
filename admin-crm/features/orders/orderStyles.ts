@@ -29,8 +29,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   totalLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.primary },
   totalValue: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary },
   
-  primaryActionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
-  primaryActionBtnText: { ...Typography.body, color: colors.onPrimary, ...Typography.bodyStrong },
+  flexOne: { flex: 1 },
 
 
   // Edit Modal Styles

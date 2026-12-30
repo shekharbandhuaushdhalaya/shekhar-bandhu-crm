@@ -7,6 +7,7 @@ const Order = require('../models/Order');
 const ProductQuery = require('../models/ProductQuery');
 const Activity = require('../models/Activity');
 const Product = require('../models/Product');
+const InventoryEntry = require('../models/InventoryEntry');
 const Customer = require('../models/Customer');
 const Vendor = require('../models/Vendor');
 const Challan = require('../models/Challan');
@@ -141,16 +142,24 @@ describe('GET /api/dashboard/summary', () => {
     jest.spyOn(Challan, 'countDocuments').mockResolvedValue(9);
     jest.spyOn(Customer, 'aggregate').mockResolvedValue([{ _id: null, total: 1200.005 }]);
     jest.spyOn(Vendor, 'aggregate').mockResolvedValue([{ _id: null, total: 450 }]);
-    const lowStockQuery = {
+    const productQuery = {
       select: jest.fn().mockReturnThis(),
-      sort: jest.fn().mockReturnThis(),
       limit: jest.fn().mockReturnThis(),
       lean: jest.fn().mockResolvedValue([
-        { _id: 'p1', name: 'Ashwagandha 100g', sku: 'ASH-100', stockLevel: 2, minReorder: 10, packing: 1 },
-        { _id: 'p2', name: 'Brahmi 50g', sku: 'BRH-50', stockLevel: 0, minReorder: 0, packing: 1 },
+        { _id: 'p1', name: 'Ashwagandha 100g', sku: 'ASH-100', stockLevel: 999, minReorder: 10, packing: 1 },
+        { _id: 'p2', name: 'Brahmi 50g', sku: 'BRH-50', stockLevel: 999, minReorder: 20, packing: 1 },
       ]),
     };
-    jest.spyOn(Product, 'find').mockReturnValue(lowStockQuery);
+    jest.spyOn(Product, 'find').mockReturnValue(productQuery);
+    // Stock comes from the approved lots, so the panel cannot report the legacy cache.
+    const lotQuery = {
+      limit: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue([
+        { productId: 'p1', qtyBoxes: 2, packing: 1 },
+        { productId: 'p2', qtyBoxes: 4, packing: 10 },
+      ]),
+    };
+    jest.spyOn(InventoryEntry, 'find').mockReturnValue(lotQuery);
   });
 
   afterEach(() => {
@@ -162,9 +171,10 @@ describe('GET /api/dashboard/summary', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.counts).toEqual({ contacts: 12, products: 40, customers: 7, vendors: 3, challans: 9 });
+    // p1 holds 2 pieces against a reorder point of 10; p2 holds 40 against 20, so only p1 is low.
+    // The 999 on both products is the cache, and the answer ignores it.
     expect(res.body.lowStock).toEqual([
-      { id: 'p1', name: 'Ashwagandha 100g', sku: 'ASH-100', stockLevel: 2, minReorder: 10, packing: 1 },
-      { id: 'p2', name: 'Brahmi 50g', sku: 'BRH-50', stockLevel: 0, minReorder: 0, packing: 1 },
+      { id: 'p1', name: 'Ashwagandha 100g', sku: 'ASH-100', stockLevel: 2, minReorder: 10 },
     ]);
     expect(res.body.receivables).toBe(1200.01);
     expect(res.body.payables).toBe(450);
@@ -188,19 +198,16 @@ describe('GET /api/dashboard/summary', () => {
     expect(Customer.aggregate).not.toHaveBeenCalled();
   });
 
-  it('keeps the low-stock query bounded and sorted, and filters on the same rule the screen used', async () => {
+  it('keeps both reads bounded and counts stock from the lots the reorder rule reads', async () => {
     await request(app).get('/api/dashboard/summary');
 
-    const query = Product.find.mock.results[0].value;
-    expect(query.limit).toHaveBeenCalledWith(20);
-    expect(query.sort).toHaveBeenCalledWith({ stockLevel: 1 });
-    expect(Product.find).toHaveBeenCalledWith({
-      $expr: {
-        $and: [
-          { $isNumber: '$minReorder' },
-          { $lte: [{ $ifNull: ['$stockLevel', 0] }, '$minReorder'] },
-        ],
-      },
+    expect(Product.find).toHaveBeenCalledWith({ minReorder: { $gt: 0 } });
+    expect(Product.find.mock.results[0].value.limit).toHaveBeenCalledWith(500);
+    expect(Product.find.mock.results[0].value.select).toHaveBeenCalledWith('name sku stockLevel minReorder category');
+    expect(InventoryEntry.find).toHaveBeenCalledWith({
+      productId: { $in: ['p1', 'p2'] },
+      qcStatus: 'approved',
+      marketReleased: true,
     });
   });
 });

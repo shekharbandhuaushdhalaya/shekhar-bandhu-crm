@@ -216,6 +216,9 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                         onChange(opt.value);
                         setIsOpen(false);
                       }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      accessibilityLabel={opt.description ? `${opt.label}, ${opt.description}` : opt.label}
                     >
                       <View style={styles.optionInner}>
                         {opt.icon && (
@@ -253,6 +256,9 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                         onChange(item.value);
                         setIsOpen(false);
                       }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      accessibilityLabel={item.description ? `${item.label}, ${item.description}` : item.label}
                     >
                       <View style={styles.optionInner}>
                         {item.icon && (

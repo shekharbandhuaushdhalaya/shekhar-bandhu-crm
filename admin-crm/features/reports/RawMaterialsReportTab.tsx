@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
 import { Spacing, Typography, withAlpha, Bold, Regular } from '../../constants/theme';
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatCount, formatDate, formatNumber } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { createStyles } from './reportStyles';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
@@ -99,7 +99,7 @@ export default function RawMaterialsReportTab({
                   <View style={[styles.previewCell, lowStockCount > 0 && { borderColor: colors.danger, borderWidth: 1 }]}>
                     <Text style={styles.previewCellLabel}>Low stock</Text>
                     <Text style={[styles.previewCellValue, { color: lowStockCount > 0 ? colors.danger : colors.success }]}>
-                      {lowStockCount} items
+                      {formatCount(lowStockCount, 'item')}
                     </Text>
                   </View>
                   <View style={[styles.previewCell, expiryAlerts.length > 0 && { borderColor: colors.warning, borderWidth: 1 }]}>

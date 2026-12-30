@@ -64,10 +64,15 @@ This dictionary records the current implemented definitions and their known limi
 
 ## Products at or below minimum reorder
 
-- **Source:** `Product.stockLevel` and `Product.minReorder`.
-- **Calculation:** Count products where `stockLevel <= minReorder`; legacy missing thresholds use the schema fallback of 5.
-- **Unit:** Products (count only).
-- **Limitations:** Product schema does not define a common stock unit. Validate physical stock-ledger semantics before using this count to automate replenishment.
+- **Source:** `InventoryEntry` lots (approved and market-released) and `Product.minReorder`, through
+  `services/productStockService#lowStockProducts` — the same helper the reorder rule, the compliance
+  dashboard, the digest and `/inventories/alerts/reorder` use.
+- **Calculation:** Sum each product's lots in pieces (`qtyBoxes × packing`); a product is at or below
+  its reorder point when `pieces <= minReorder`. `Product.stockLevel` is not read: it is a cache and
+  it drifted (see `docs/STOCK_LEVEL_AUDIT.md`).
+- **Unit:** Pieces. `minReorder` is in pieces, which is why the demo dataset states it in packing sizes.
+- **Limitations:** A lot whose packing size is unknown cannot be converted and is left out, so a
+  product made only of such lots reads as zero.
 
 ## Completed batch yield anomaly
 

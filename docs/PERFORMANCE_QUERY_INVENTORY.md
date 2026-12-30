@@ -10,10 +10,10 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | Measure | Count |
 |---|---:|
 | Server source files scanned | 243 |
-| Awaited Model.find calls | 260 |
-| With limit() | 104 |
-| Without limit() | 156 |
-| With lean() | 232 |
+| Awaited Model.find calls | 261 |
+| With limit() | 106 |
+| Without limit() | 155 |
+| With lean() | 233 |
 | With select() | 75 |
 | Inside detected loop bodies | 0 |
 
@@ -33,7 +33,7 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/analytics/analytics.js | 526 | BatchProduction | yes | yes | no | no |
 | routes/analytics/customReports.js | 39 | Invoice | no | yes | no | no |
 | routes/analytics/customReports.js | 65 | Product | yes | yes | no | no |
-| routes/analytics/dashboard.js | 169 | Activity | yes | yes | no | no |
+| routes/analytics/dashboard.js | 162 | Activity | yes | yes | no | no |
 | routes/analytics/materialRequirementsPlan.js | 85 | RawMaterial | no | yes | no | no |
 | routes/analytics/materialRequirementsPlan.js | 89 | RawMaterialEntry | no | yes | no | no |
 | routes/auth/auth.js | 370 | UserFirm | yes | yes | no | no |
@@ -193,7 +193,7 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/sales/salesFlex.js | 334 | CommissionRule | yes | yes | no | no |
 | routes/sales/salesFlex.js | 342 | Order | no | yes | yes | no |
 | routes/sales/salesFlex.js | 345 | CommissionRule | no | yes | no | no |
-| routes/sales/salesFlex.js | 381 | InventoryEntry | no | yes | no | no |
+| routes/sales/salesFlex.js | 383 | InventoryEntry | yes | yes | no | no |
 | routes/sales/salesIntelligence.js | 66 | Invoice | no | yes | yes | no |
 | routes/sales/salesIntelligence.js | 143 | PaymentPromise | no | yes | no | no |
 | routes/sales/salesIntelligence.js | 290 | LostSale | no | yes | no | no |
@@ -275,8 +275,9 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | services/rules/licenceRenewal.js | 151 | Task | yes | no | no | no |
 | services/rules/paymentRun.js | 41 | Invoice | yes | yes | no | no |
 | services/rules/reorder.js | 38 | InventoryEntry | yes | yes | no | no |
-| services/salesOrderService.js | 259 | InventoryEntry | yes | yes | no | no |
-| services/salesOrderService.js | 271 | InventoryEntry | no | yes | no | no |
+| services/salesOrderService.js | 227 | InventoryEntry | yes | yes | no | no |
+| services/salesOrderService.js | 280 | InventoryEntry | yes | yes | no | no |
+| services/salesOrderService.js | 292 | InventoryEntry | no | yes | no | no |
 | services/salesPricingService.js | 31 | SalesScheme | no | yes | no | no |
 | services/salesPricingService.js | 58 | Invoice | no | yes | yes | no |
 | services/uomService.js | 19 | Uom | yes | yes | no | no |

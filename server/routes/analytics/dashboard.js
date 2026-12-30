@@ -11,6 +11,7 @@ const Challan = require('../../models/Challan');
 const { authorize, getRolePermissions } = require('../../middleware/authorize');
 const { hasPermission } = require('../../utils/permissions');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { lowStockProducts } = require('../../services/productStockService');
 
 const router = express.Router();
 
@@ -125,20 +126,10 @@ router.get('/summary', authorize(), async (req, res) => {
         can('customer:view') ? Customer.countDocuments() : null,
         can('vendor:view') ? Vendor.countDocuments() : null,
         can('challan:view') ? Challan.countDocuments() : null,
-        can('product:view')
-          ? Product.find({
-              $expr: {
-                $and: [
-                  { $isNumber: '$minReorder' },
-                  { $lte: [{ $ifNull: ['$stockLevel', 0] }, '$minReorder'] },
-                ],
-              },
-            })
-              .select('name sku stockLevel minReorder packing')
-              .sort({ stockLevel: 1 })
-              .limit(20)
-              .lean()
-          : null,
+        // The one low-stock definition (`services/productStockService`): approved, market-released
+        // lots in pieces. This panel read the `Product.stockLevel` cache instead and reported
+        // "0 in stock" for a product holding 45 boxes, while the reorder rule said otherwise.
+        can('product:view') ? lowStockProducts() : null,
         can('customer:view') ? sumPartyBalances(Customer) : null,
         can('vendor:view') ? sumPartyBalances(Vendor) : null,
       ]);
@@ -146,14 +137,16 @@ router.get('/summary', authorize(), async (req, res) => {
     res.json({
       counts: { contacts: contactCount, products: productCount, customers: customerCount, vendors: vendorCount, challans: challanCount },
       lowStock: lowStock
-        ? lowStock.map(product => ({
-            id: String(product._id),
-            name: product.name,
-            sku: product.sku ?? '',
-            stockLevel: product.stockLevel ?? 0,
-            minReorder: product.minReorder,
-            packing: product.packing ?? null,
-          }))
+        ? lowStock
+            .sort((a, b) => a.stockLevel - b.stockLevel)
+            .slice(0, 20)
+            .map(product => ({
+              id: String(product._id),
+              name: product.name,
+              sku: product.sku ?? '',
+              stockLevel: product.stockLevel ?? 0,
+              minReorder: product.minReorder,
+            }))
         : null,
       receivables,
       payables,

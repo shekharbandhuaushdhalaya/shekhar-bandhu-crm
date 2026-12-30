@@ -378,7 +378,9 @@ router.get('/availability/:productId', authorize('inventory:view'), async (req, 
     }
     const filter = { productId: new mongoose.Types.ObjectId(req.params.productId), qtyBoxes: { $gt: 0 }, qcStatus: 'approved', ...nonExpiredFilter() };
     if (req.query.warehouseId) filter.warehouseId = new mongoose.Types.ObjectId(req.query.warehouseId);
-    const rows = await InventoryEntry.find(filter).sort({ expiryDate: 1, mfgDate: 1, createdAt: 1 }).lean();
+    // FEFO order, capped: the picker offers the soonest-expiring lots, and a product that has
+    // accumulated years of lots must not answer with all of them.
+    const rows = await InventoryEntry.find(filter).sort({ expiryDate: 1, mfgDate: 1, createdAt: 1, _id: 1 }).limit(LIST_CAP).lean();
     res.json(rows.map(r => ({ _id: r._id, warehouseId: r.warehouseId, warehouseName: r.warehouseName, batchNo: r.batchNo || '', qtyBoxes: r.qtyBoxes, packing: r.packing || 1, mfgDate: r.mfgDate, expiryDate: r.expiryDate, qcStatus: r.qcStatus, vendorId: r.vendorId || '', vendorName: r.vendorName || '' })));
   } catch (error) { sendInternalError(error, req, res); }
 });
@@ -389,7 +391,20 @@ router.post('/quick-sale', authorize('order:create'), idempotency, validate(flex
     if (order.approvalRequired) {
       return res.status(202).json({ order, challan: null, credit, policy, message: 'Order created and sent for approval. Challan will be prepared after approval.' });
     }
-    const fulfillmentItems = order.items.map((item) => ({ productId: item.productId, qty: Number(item.qty || 0) + Number(item.freeQty || 0), packing: Number((req.body.items || []).find(r => String(r.productId) === String(item.productId))?.packing || 1), batchNo: (req.body.items || []).find(r => String(r.productId) === String(item.productId))?.batchNo, vendorId: (req.body.items || []).find(r => String(r.productId) === String(item.productId))?.vendorId, inventoryEntryId: (req.body.items || []).find(r => String(r.productId) === String(item.productId))?.inventoryEntryId }));
+    const requestedByProduct = new Map((req.body.items || []).map(row => [String(row.productId), row]));
+    const fulfillmentItems = order.items.map((item) => {
+      const requested = requestedByProduct.get(String(item.productId)) || {};
+      // No pack of its own: the service issues the pack of the lot FEFO would pick.
+      const packing = Number(requested.packing || 0);
+      return {
+        productId: item.productId,
+        qty: Number(item.qty || 0) + Number(item.freeQty || 0),
+        ...(packing > 0 ? { packing } : {}),
+        batchNo: requested.batchNo,
+        vendorId: requested.vendorId,
+        inventoryEntryId: requested.inventoryEntryId,
+      };
+    });
     const challan = await createDraftFulfillment(order, { warehouseId: req.body.warehouseId, items: fulfillmentItems });
     res.status(201).json({ order, challan, credit, policy, message: 'Quick Sale prepared. Review and finalize the Challan to move stock.' });
   } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the sales request', code: 'QUICK_SALE_FAILED' }); }

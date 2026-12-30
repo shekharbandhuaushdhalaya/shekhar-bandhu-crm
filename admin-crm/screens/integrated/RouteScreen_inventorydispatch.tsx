@@ -4,7 +4,6 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { AppText as Text } from '../../components/AppText';
 import { useState, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
 import { api, createMutationKey, Dispatch, Challan } from '../../utils/api';
 import { submitOrQueue } from '../../utils/offlineQueue';
@@ -315,14 +314,10 @@ export default function InventoryDispatchScreen() {
                   {/* Actions */}
                   <View style={styles.actionRow}>
                     {perm.can('dispatch:edit') && (
-                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251) }]} onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }} accessibilityRole="button" accessibilityLabel="Update dispatch status">
-                        <Ionicons name="create-outline" size={16} color={colors.primary} />
-                      </TouchableOpacity>
+                      <WorkspaceButton size="icon" variant="secondary" color={colors.primary} icon="create-outline" accessibilityLabel="Update dispatch status" onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }} />
                     )}
                     {perm.can('dispatch:delete') && (
-                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteDispatch(disp._id)} accessibilityRole="button" accessibilityLabel="Delete dispatch">
-                        <Ionicons name="trash-outline" size={16} color={colors.danger} />
-                      </TouchableOpacity>
+                      <WorkspaceButton size="icon" variant="secondary" color={colors.danger} icon="trash-outline" accessibilityLabel="Delete dispatch" onPress={() => handleDeleteDispatch(disp._id)} />
                     )}
                   </View>
                 </View>
@@ -487,7 +482,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dateText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
   detailsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.sm, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm },
   detailsItem: { ...Typography.body, color: colors.text.secondary, width: '45%' },
-  iconBtn: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
     modalForm: { padding: Spacing.lg, maxHeight: 420 },
   modalError: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), ...Typography.body, margin: Spacing.md, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, color: colors.danger, ...Typography.bodyStrong },
   inputLabel: { ...Typography.body, ...Typography.bodyStrong, color: colors.text.secondary, marginBottom: Spacing.sm },

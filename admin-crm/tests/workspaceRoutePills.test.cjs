@@ -73,3 +73,20 @@ test('every workspace with two or more pages gets a row on its landing page', ()
     assert.equal(bar.groupKey, group.key);
   }
 });
+
+test('every workspace landing page resolves back to its own workspace', () => {
+  // The row is the only sibling navigation a page has, so a group whose landing page
+  // falls into another group would leave that page with the wrong row. A group with a
+  // single readable page has no row at all, which is the rule above.
+  for (const group of APP_NAV_GROUPS) {
+    const bar = routePillsFor(group.defaultPath, office);
+    if (!bar) continue;
+    assert.equal(bar.groupKey, group.key, group.defaultPath);
+  }
+});
+
+test('the dashboard and unlisted paths have no row', () => {
+  assert.equal(routePillsFor('/', office), null);
+  assert.equal(routePillsFor('', office), null);
+  assert.equal(routePillsFor('/nowhere', office), null);
+});

@@ -158,7 +158,20 @@ the select itself only handles clicks and keyboard.
 - Alpha comes from `withAlpha(color, alpha)`, never `colors.x + '14'`: 302 sites still concatenate, and the suffix breaks as soon as a token is an `rgba()` string or a dark-mode value that is not six-digit hex.
 - A nested table renders `DetailRow` / `DetailCell` / `DetailHeaderCell` / `DetailText` from `components/DetailTable.tsx`. Those four own the header fill, the row divider, the padding and the number alignment; a local `tableCellContainer`-style key is what `hand-table-chrome` counts, and 44 of them have been deleted. `DataTable` stays the paged ledger.
 - Every `fontWeight` comes from `constants/theme.ts`: spread `Regular`, `Medium`, `Semibold`, `Bold` or `Heavy`, or use a `Typography` role that already carries the weight. `font-weight-literal` counts a literal outside the theme, and 993 sites were converted. `Bold`/`Heavy` are display-only — 600 stays the working ceiling for UI text.
-- A labelled action is `<WorkspaceButton label="…" onPress={…} variant="…" />`, never a `TouchableOpacity` plus two style keys. Variants are `primary`, `secondary`, `ghost`, `danger` and `tint`; `size="sm"` is the inline row action, `icon` prefixes a glyph, `labelStyle` overrides the label colour, `loading` shows the busy state. `size="icon"` plus `accessibilityLabel` is the icon-only form for a header that collapses on phones, so the rule now has no allowance at all. Rows, chips, tabs and steppers are *not* buttons and stay as they are.
+- `touch-target-small` in `scripts/ui-conformance.cjs` is the gate behind `docs/TOUCH_TARGETS.md`. It
+  resolves `styles.*` through the file's own sheet and every sheet it imports and fails a pressable
+  whose own height is fixed below 44 — inline or by key — unless the tag declares `hitSlop`. The
+  document had been the only audit, and six controls (two 30×30 `iconBtn` families, a 40-point GPS
+  button, a 42-point upload, a 40-point remove, a 34-point category selector) had drifted under it.
+  The 24-point MR stepper stays 24 and carries `hitSlop={10}`: three sit in one row of a dense card.
+- A labelled action is `<WorkspaceButton label="…" onPress={…} variant="…" />`, never a `TouchableOpacity` plus two style keys.
+Two sales-workspace row actions sat outside that rule for exactly the reason it is easy to miss: the
+`hand-action-button` count requires the block to declare `accessibilityRole="button"`, and a bare
+`PressableOpacity` does not, so the rule read zero while `Finalize` and `Create Invoice` were
+hand-built. Converting them also surfaced what the hand-built pair hid — `title-case-label` only
+reads `label` props, so the label came out `Create Invoice` and had to become `Create invoice`, and
+`dead-style-key` caught `primarySmallButton` the moment nothing rendered it. A rule that reads zero is
+not proof when the element it looks for was never there. Variants are `primary`, `secondary`, `ghost`, `danger` and `tint`; `size="sm"` is the inline row action, `icon` prefixes a glyph, `labelStyle` overrides the label colour, `loading` shows the busy state. `size="icon"` plus `accessibilityLabel` is the icon-only form for a header that collapses on phones, so the rule now has no allowance at all. Rows, chips, tabs and steppers are *not* buttons and stay as they are.
 - `screen`, `flexFill`, `cardTitle`, `sectionTitle`, `emptyText`, `emptyContainer`, `searchInput` and `searchBar` come from `constants/commonStyles.ts`, which `useStyles()` merges *under* the screen's own sheet. A local definition still wins while it exists, so delete a copy only when it is byte-identical to the shared one.
 - A dialog that collects values is `<ModalFormDialog title fields footer busy error note />`; the shell owns the two-column grid, the error strip and the explanatory note. `ModalForm` alone is the body if the dialog already renders its own `AppModal`. `columns` forces one or two; `wide` makes a field span both; `section` starts a titled group above that field; `error` is the field-level message; `layer` is the stacking order a field needs when its control opens an absolutely positioned panel (`AddStockModal` has three, at 1010/1000/990). All five inventory dialogs and the vendor dialog are converted.
 - Row height is a preference, not a decision: `useTheme().density` is `comfortable` or `compact`, persisted under `vp_crm_density`, and `DetailCell` and `DataTable`'s row already honour it. Do not add a third row height to a new table.
@@ -170,6 +183,12 @@ the select itself only handles clicks and keyboard.
 - Amounts render `<Money value={…} />`, never `{formatMoney(x)}` in JSX; `hand-money-node` counts the latter, and `money-format-import` ratchets the files that still import a formatter for a string context (print HTML, toast copy, `<option>` text, chart labels, `value` props). `Money` prints tabular figures, so it is also what makes a column of amounts line up; `signed` adds the leading `+` a ledger's debit/credit column needs. `InvoiceTotals` takes numbers, not formatted strings, so both invoice dialogs get the node for free.
 - Dead style keys cannot be found by name alone: every `*Styles.ts` module exports the generic `createStyles`, so a corpus-wide `.key` scan marks a key live if *any* module's copy is used. `scripts/ui-conformance.cjs` attributes per sheet by following imports, and treats a file that reads `styles.foo` without importing a sheet as a consumer of all of them — its styles arrive as an `any` prop or from a hook's return value (`AddInvoiceModal` gets them from `useAddPurchaseInvoiceForm`). That rule is now a gate and reads zero. `styles[GROW_STYLE[grow]]` in `CompanySettingsTab` is the one string-indexed access, so a quoted mention counts as a use.
 - The detector is a filter, not a proof. Delete a batch of keys, run `tsc`: it names every property still read, so restore what it lists and what remains is provably unused. 237 keys went that way, and the inline sheet in `app/_layout.tsx` — invisible to a rule that only scans `*Styles.ts` — gave up 14 more after the split into `features/shell`.
+- One row answers "which page inside this workspace": `components/WorkspaceSwitcher.tsx`, mounted by
+  `app/_layout.tsx` and folding its tail into "More" on a phone. A `SectionNav` component was a
+  second copy inside `Screen`, so every office page drew its siblings twice (both resolved
+  `APP_NAV_GROUPS` for the same path). It, `Screen`'s `sectionNav` prop and `findNavigationGroup`
+  are gone; a page's own tabs (`WorkspaceTabs` for Overview / Orders / Challans) are a different
+  question and stay.
 - `app/_layout.tsx` owns the provider stack and the desktop/mobile shell only. The header is `features/shell/TopHeader.tsx`, the phone tab bar `features/shell/MobileTabBar.tsx`, and their sheet `features/shell/shellStyles.ts`; `tests/layoutShell.test.cjs` reads all three. Header props are `UserProfile` and `BottomTabBarProps`, not `any`.
 - `DataTable` already renders `TableSkeleton` when `isLoading && !isRefreshing`; a screen does not import the skeleton itself, it passes `isLoading` and avoids an early return above the table.
 - A filter panel over a table is `<FilterDropdown icon label options onSelect />` (`components/FilterDropdown.tsx`), not a hand-built `position: absolute` panel. Two panels in the inventories screen had drifted to 250 and 280 points wide with different right offsets; the shared one anchors to its trigger.
@@ -177,6 +196,9 @@ the select itself only handles clicks and keyboard.
 - Splitting a file that is over the ceiling: take the cohesive sub-block with its own name — a report view (`DeadStockTable`), an address group (`CustomerAddressFields`), a terms override (`InvoiceTermsOverride`) — not an arbitrary line range. `RouteScreen_inventories` went 914 → 717, `AddEditCustomerModal` 623 → 591 and `AddInvoiceModal` 619 → 553 that way.
 - A ternary chain that ends in a final `: ( <View/> )` cannot lose that branch without also losing its `? (`: `a ? x : b ? y : c ? z` is a syntax error, so the merged branch becomes the `else`. Check the paren count after deleting a branch — `tsc` reports `':' expected` at the closing line, which reads as the wrong line.
 - A `<select>` on web is a DOM node, so CSS-only properties (`outlineWidth`, `cursor`) belong in a style factory exported from the feature style module (`webSelectStyle(colors)`), not in a `StyleSheet.create` entry and not in an array style, which does not type-check against `CSSProperties`.
+- A count beside a noun goes through `formatCount(n, 'item')` (`utils/format.ts`), not
+  `` `${n} items` ``: "1 items" read in the challan row, the order row, the returns panel and the raw
+  material report.
 - A `key={index}` in a mapped row is replaced with `key={rowKey(item, index)}` from `utils/listKey.ts`: it reads `id`/`_id`/`key` off the row and falls back to the position, so local editor rows keep today's behaviour while fetched rows stop re-associating state when the list reorders. 60 sites converted; a new `.map` starts from `rowKey`.
 - `parseInt` always takes the radix. 18 sites had none, and `parseInt('08')`-style input is a real risk on a numeric text field.
 - A hook dep array may only gain a *provably stable* value (`showToast`/`hideToast` are `useCallback([])`, `set*` is a React setter, `*Ref` is a ref). That fixed 25 `react-hooks/exhaustive-deps` warnings without a single behaviour change; the last 48 were stale-closure decisions that needed the call site read, and all of them are now fixed. `npm run lint` runs at `--max-warnings 0` with no suppressions file, and `tests/lintGate.test.cjs` fails on the first new warning.
@@ -273,7 +295,18 @@ CI runs it in the `e2e` job. Three things bite:
   sign-out. `innerText` of `body` is the honest "what is painted" read, because blurred tab
   scenes stay mounted and a locator that never asked about visibility will match their text.
 - `server/scripts/seed-e2e.js` is the fixture: demo dataset plus one admin with a known password
-  and `mustChangePassword: false`. It refuses any non-loopback `MONGODB_URI`.
+  and `mustChangePassword: false`. It refuses any non-loopback `MONGODB_URI`. `--force` re-runs the
+  demo dataset over an existing one.
+- The mongod must be a **replica set**, even one node (`--replSet rs0` + `rs.initiate`): a challan
+  finalize posts stock, ledger and order link in one transaction, and a standalone mongod answers
+  `Transaction numbers are only allowed on a replica set member or mongos`. The flow then fails at
+  finalize with a `500` that looks like a code bug.
+- Address a row by its own id, not by a text filter. `locator('div', { hasText: 'CH-00016' })`
+  matches every ancestor, and `.last()` picks whichever ancestor happens to hold one copy of the
+  label — with two posted challans on the page that is the panel, so the assertion reads
+  "Ready for invoice" off a *different* row and passes while the row under test never moved. The
+  challan rows carry `testID={'challan-row-' + challanNo}`; a text-filter locator here hid a real
+  bug for a whole pass.
 
 ## The demo dataset and the books
 
@@ -282,6 +315,18 @@ imply through `paymentPostingService.adjustPartyBalance`, the same function the 
 use — otherwise a seeded firm shows 53 invoices and `₹0` receivables. It still posts no
 journals, so P&L and trial balance read zero on demo data. That is the fixture, not the ledger:
 an invoice created through the UI posts through `documentPostingService` on the way.
+
+`Product.stockLevel` is a pieces cache and the lots are the record, so the demo dataset computes the
+cache from the lots it just inserted (`approved` only). Seeded at `0` it disagreed with 45 boxes on
+the shelf: the dashboard's reorder panel said "0 in stock, min 5" for every product, and the first
+challan dispatch died on the dispatcher's non-negative guard (`PRODUCT_STOCK_CONFLICT`). `minReorder`
+is in pieces too, so the demo states it in packing sizes (`packing * 10`), and one product keeps a
+point above its stock so the panel has a real row.
+
+`/api/dashboard/summary` was the one low-stock reader that still read the cache: W17 moved the
+reorder rule, the compliance dashboard, the digest and `/inventories/alerts/reorder` onto
+`productStockService#lowStockProducts` and missed it. It now calls the same helper, so the panel and
+the alerts endpoint cannot disagree; the payload dropped `packing`, which no product has.
 
 A dashboard query whose loader reads `can*` permissions must key on the permission status
 (`utils/dashboardQueryKeys.ts`). A retained query only re-runs when its key moves, so a literal
@@ -422,3 +467,32 @@ Two ratchets catch a new service that looks reasonable:
 
 `npm test` in `server/` takes about nine minutes; run it in the background
 (`npx jest > /tmp/log 2>&1 &`) and poll, rather than blocking the terminal.
+
+## A write invalidates its own router, and that is not enough
+
+`ApiClient.invalidateMutation` keys on the first URL segment, so a `POST /sales-workflow/quick-sale`
+dropped the `sales-workflow` and dashboard entries and left `/challans?...` cached for the rest of
+its 45 s TTL. The Sales workspace reloaded after the sale and repainted the pre-sale list: the
+document it had just created was missing from its own screen, and the tab badge disagreed with the
+"n results" chip beside it. `RELATED_CACHE_DOMAINS` in `utils/api/client.ts` now names the read
+routers each write router makes stale, and `tests/apiCache.test.cjs` pins the cross-router case.
+A new write path that lands a document in another router's list belongs in that map.
+
+Corollary: `useRetainedQuery.reload()` does not bypass the transport cache. A screen that writes and
+then reloads only sees its own document if the write invalidated the key it reloads.
+
+## A bounded read is bounded at the query, not at the reduce
+
+`resolveIssuePacking` picked the FEFO lot with `InventoryEntry.find(filter).lean()` and sorted in
+JS. Correct, and `queryBoundsRatchet` still counted it: the ratchet reads the `find` call, not the
+intent. `.sort({ expiryDate: 1, mfgDate: 1, _id: 1 }).limit(50)` keeps the same answer — the
+earliest lot is inside any window of the soonest-expiring ones — and the count stays at 156.
+Regenerate `docs/PERFORMANCE_QUERY_INVENTORY.md` with `--write` in the same commit.
+
+## e2e: one command for the environment
+
+`node e2e/scripts/run-local.cjs` seeds, starts the API and the export server on 5000/12001, runs
+Playwright and kills both. It refuses to run while either port is busy, so stop the dev API first.
+`e2e/tests/03-quick-sale.spec.ts` is the write flow: it asserts the `201`, the toast's challan number,
+and that the challan is in the Challans tab afterwards — the assertion that catches the stale-cache
+bug above.

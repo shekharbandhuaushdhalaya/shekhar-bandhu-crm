@@ -113,7 +113,6 @@ export type DashboardSummary = {
     sku: string;
     stockLevel: number;
     minReorder: number;
-    packing: number | null;
   }> | null;
   receivables: number | null;
   payables: number | null;
@@ -276,6 +275,8 @@ export type Challan = {
 export type ChallanPage = {
   data: Challan[];
   pagination: { page: number; limit: number; total: number; pages: number };
+  /** Firm-wide draft count, so a tab badge does not depend on which page is loaded. */
+  counts?: { draft: number };
 };
 
 /** One row of the GST filing queue: a period, a return type, and its evidence state. */

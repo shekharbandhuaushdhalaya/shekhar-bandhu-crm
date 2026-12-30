@@ -89,7 +89,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   inlineInput: { flex: 1, marginBottom: 0 },
   termsInput: { ...Typography.body, minHeight: 100 },
   keyStatus: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
-  qrUploadBtn: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm },
+  qrUploadBtn: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.md, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm },
   qrUploadText: { ...Typography.body, ...Typography.bodyStrong, color: colors.primary },
   qrPreviewCol: { alignItems: 'flex-start' },
   qrPreviewRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },

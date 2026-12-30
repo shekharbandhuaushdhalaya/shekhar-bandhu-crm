@@ -94,6 +94,11 @@ export function formatQty(value: number | null | undefined, unit?: string): stri
   return unit ? `${formatNumber(value)} ${unit}` : formatNumber(value);
 }
 
+/** "1 item" / "3 items" — a count beside a noun has to agree with it. */
+export function formatCount(value: number | null | undefined, singular: string, plural = `${singular}s`): string {
+  return `${formatNumber(value)} ${value === 1 ? singular : plural}`;
+}
+
 export function formatPercent(value: number | null | undefined, maxDecimals = 1): string {
   if (!isFiniteNumber(value)) return EMPTY;
   return `${value.toLocaleString(LOCALE, { maximumFractionDigits: maxDecimals })}%`;

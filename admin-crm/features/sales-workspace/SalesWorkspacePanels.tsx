@@ -1,3 +1,4 @@
+import { formatCount } from '../../utils/format';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
@@ -259,7 +260,7 @@ export function ReturnsPanel({ returns, loadingMore }: { returns: ReturnRow[]; l
           key={r._id}
           last={index === returns.length - 1}
           title={r.returnNo}
-          meta={`${r.customerName} • ${r.resolution} • ${r.items?.length || 0} items`}
+          meta={`${r.customerName} • ${r.resolution} • ${formatCount(r.items?.length || 0, 'item')}`}
           trailing={(
             <>
               <StatusPill label={r.status || 'draft'} status={r.status || 'draft'} />

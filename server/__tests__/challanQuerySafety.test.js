@@ -36,3 +36,28 @@ describe('Challan query input validation', () => {
     expect(response.status).toBe(400);
   });
 });
+
+describe('Challan list draft count', () => {
+  const app = express();
+
+  beforeAll(() => {
+    app.use(express.json());
+    app.use('/api/challans', router);
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    Challan.find.mockReturnValue({
+      sort: () => ({ skip: () => ({ limit: () => ({ lean: async () => [] }) }) }),
+    });
+    Challan.countDocuments.mockImplementation(async (filter) => (filter.status === 'draft' ? 7 : 30));
+  });
+
+  test('the badge count is the firm-wide draft count, not the drafts on the page', async () => {
+    const response = await request(app).get('/api/challans?page=1&limit=5');
+    expect(response.status).toBe(200);
+    expect(response.body.pagination.total).toBe(30);
+    expect(response.body.counts).toEqual({ draft: 7 });
+    expect(Challan.countDocuments).toHaveBeenCalledWith({ status: 'draft' });
+  });
+});

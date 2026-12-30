@@ -129,6 +129,21 @@ test('invalidates only the mutated domain and shared dashboard aggregates', asyn
   assert.equal(calls, 4);
 });
 
+// A quick sale answers under /sales-workflow but lands in the challan list. Invalidation used to
+// key on the write's own router, so the sales workspace repainted the pre-sale challans for the
+// rest of the cache TTL and the document it had just created was missing from its own screen.
+test('a write through one router invalidates the list its document lands in', async () => {
+  let calls = 0;
+  global.fetch = async (url, options = {}) => jsonResponse({ url, method: options.method || 'GET', call: ++calls });
+
+  await api.requestJson('/challans?page=1&limit=10');
+  await api.requestJson('/sales-workflow/quick-sale', { method: 'POST', body: '{}' });
+  const challans = await api.requestJson('/challans?page=1&limit=10');
+
+  assert.equal(challans.method, 'GET');
+  assert.equal(challans.call, 3, 'the challan list should be re-read after a sales-workflow write');
+});
+
 test('clears cached business data when the authentication token changes', async () => {
   let calls = 0;
   global.fetch = async () => jsonResponse({ call: ++calls });

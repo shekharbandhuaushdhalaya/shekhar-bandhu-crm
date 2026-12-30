@@ -208,6 +208,27 @@ function allocateBillingAcrossLots(lots, { paidRemaining, freeRemaining }) {
   });
 }
 
+// Stock is recorded per pack (12, 20, 24 to a box), and the order line carries no pack of its
+// own, so a caller that does not name one gets the pack of the lot FEFO would issue anyway.
+async function resolveIssuePacking({ requestRow, warehouse, product }) {
+  const requested = Number(requestRow.packing || 0);
+  if (requested > 0) return requested;
+  const filter = {
+    warehouseId: warehouse._id,
+    productId: product._id,
+    qcStatus: 'approved',
+    marketReleased: { $ne: false },
+    qtyBoxes: { $gt: 0 },
+    ...nonExpiredFilter(),
+  };
+  if (requestRow.inventoryEntryId) filter._id = { $eq: requestRow.inventoryEntryId };
+  if (requestRow.batchNo) filter.batchNo = requestRow.batchNo;
+  // The earliest lot decides the pack, so a window of the soonest-expiring ones is enough.
+  const lots = await InventoryEntry.find(filter).sort({ expiryDate: 1, mfgDate: 1, _id: 1 }).limit(50).lean();
+  const earliest = sortInventoryEntriesFefo(lots)[0];
+  return earliest ? Number(earliest.packing || 1) : 1;
+}
+
 async function resolveRequestedLots({ orderItem, requestRow, warehouse, product, prior }) {
   const physicalRemaining = Math.max(
     0,
@@ -223,7 +244,7 @@ async function resolveRequestedLots({ orderItem, requestRow, warehouse, product,
   }
 
   if (!product) throw salesOrderError('PRODUCT_NOT_FOUND', `Product not found: ${orderItem.name}`, 404);
-  const packing = Number(requestRow.packing || 1);
+  const packing = await resolveIssuePacking({ requestRow, warehouse, product });
   const base = {
     productId: product._id,
     name: orderItem.name,
@@ -308,7 +329,11 @@ async function createDraftFulfillment(order, payload) {
   const warehouse = await Warehouse.findOne({ _id: { $eq: warehouseId } });
   if (!warehouse) throw salesOrderError('WAREHOUSE_NOT_FOUND', 'Warehouse not found', 404);
 
-  const requestRows = payload.items || [];
+  // Callers pass the id straight off `order.items`, where Mongoose hands back an ObjectId.
+  const requestRows = (payload.items || []).map((row) => ({
+    ...row,
+    productId: row.productId === undefined || row.productId === null ? '' : String(row.productId),
+  }));
   const orderItemsByProductId = new Map((order.items || []).map(item => [String(item.productId), item]));
   const productIds = [...new Set(requestRows.map(row => {
     if (typeof row.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(row.productId)) throw salesOrderError('INVALID_PRODUCT_ID', 'Every fulfillment line requires a valid product identifier');

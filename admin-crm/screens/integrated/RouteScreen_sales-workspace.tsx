@@ -1,5 +1,4 @@
-import { formatMoneyAuto, formatNumber } from '../../utils/format';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
+import { formatCount, formatMoneyAuto, formatNumber } from '../../utils/format';
 import { AppText as Text } from '../../components/AppText';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
@@ -78,11 +77,16 @@ export default function SalesWorkspace() {
     },
     'Unable to load sales orders',
   );
-  const challansList = useRetainedList<Challan>(
+  const challansList = useRetainedList<Challan, { draftCount: number }>(
     'sales-workspace:challans',
     async (page) => {
       const result = await api.getChallansPage('', 'all', page, pageSize);
-      return { data: result.data, page: result.pagination.page, totalPages: result.pagination.pages };
+      return {
+        data: result.data,
+        page: result.pagination.page,
+        totalPages: result.pagination.pages,
+        extras: result.counts ? { draftCount: result.counts.draft } : undefined,
+      };
     },
     'Unable to load challans',
   );
@@ -225,7 +229,7 @@ export default function SalesWorkspace() {
         body: JSON.stringify({
           customerId: qsCustomer,
           warehouseId: qsWarehouse,
-          items: [{ productId: qsProduct, qty: quantity, packing: 1, batchNo: qsBatch || '' }],
+          items: [{ productId: qsProduct, qty: quantity, batchNo: qsBatch || '' }],
         }),
       });
       setShowQuickSale(false);
@@ -233,6 +237,7 @@ export default function SalesWorkspace() {
       setQsQty('1');
       setQsBatch('');
       await load();
+      await challansList.reload();
       showToast(`Quick Sale: Draft Challan ${out.challan?.challanNo || ''} created. Finalize the Challan to move stock.`, 'success');
     } catch (error: unknown) {
       showToast(`Quick Sale: ${messageOf(error, 'Request failed')}`, 'error');
@@ -247,7 +252,6 @@ export default function SalesWorkspace() {
         .map((item) => ({
           productId: item.productId,
           qty: Math.max(0, Number(item.qty || 0) + Number(item.freeQty || 0) - Number(item.fulfilledQty || 0)),
-          packing: 1,
         }))
         .filter((item) => item.qty > 0);
       if (!items.length) return showToast(`Fulfillment: This order is already fully fulfilled.`, 'warning');
@@ -257,6 +261,7 @@ export default function SalesWorkspace() {
         body: JSON.stringify({ warehouseId: order.warehouseId || qsWarehouse, items }),
       });
       await load();
+      await challansList.reload();
       showToast(`Challan prepared: ${out.challan.challanNo} is a draft. Review and finalize it to move stock.`, 'success');
     } catch (error: unknown) {
       showToast(isCreditBlock(error) ? creditBlockMessage(error, 'This dispatch is on hold.') : `Fulfillment: ${messageOf(error, 'Request failed')}`, 'error');
@@ -303,7 +308,7 @@ export default function SalesWorkspace() {
               <StatusPill label={(order.status || 'draft').replaceAll('_', ' ')} tone={pendingApproval ? 'warning' : getStatusTone(order.status)} />
             </View>
             <Text style={styles.customerName}>{order.name || 'Customer'}</Text>
-            <Text style={styles.rowSub}>{order.items?.length || 0} items • {order.sourcePersonName || order.mrName || order.sourceType || 'Direct'}</Text>
+            <Text style={styles.rowSub}>{formatCount(order.items?.length || 0, 'item')} • {order.sourcePersonName || order.mrName || order.sourceType || 'Direct'}</Text>
           </View>
           <Money value={order.totalAmount} compact style={styles.orderAmount} />
         </View>
@@ -336,11 +341,15 @@ export default function SalesWorkspace() {
           onConfirm: async () => {
             await api.reverseChallan(challan._id);
             await load();
+            await challansList.reload();
           }
         });
         return;
       }
+      // `load()` refreshes the overview; the row itself lives in the retained challan list, so it
+      // keeps saying "No stock moved yet" until that list is asked again.
       await load();
+      await challansList.reload();
       showToast(`Challan: ${action === 'finalize' ? 'Challan finalized.' : 'Sale Invoice created from Challan.'}`, 'success');
     } catch (error: unknown) { showToast(`Challan: ${messageOf(error, `Unable to ${action} Challan`)}`, 'error'); }
     finally { setBusyAction(''); }
@@ -350,11 +359,11 @@ export default function SalesWorkspace() {
   const tabs = useMemo(() => [
     { id: 'dashboard' as Tab, label: 'Overview', icon: 'grid-outline' as const },
     { id: 'orders' as Tab, label: 'Orders', icon: 'cart-outline' as const, badge: Number(k.pendingApprovals || 0) },
-    { id: 'challans' as Tab, label: 'Challans', icon: 'document-text-outline' as const, badge: challans.filter((x) => x.status === 'draft').length },
+    { id: 'challans' as Tab, label: 'Challans', icon: 'document-text-outline' as const, badge: challansList.extras.draftCount ?? challans.filter((x) => x.status === 'draft').length },
     { id: 'schemes' as Tab, label: 'Schemes', icon: 'pricetags-outline' as const },
     { id: 'returns' as Tab, label: 'Returns', icon: 'return-down-back-outline' as const },
     { id: 'commissions' as Tab, label: 'Commissions', icon: 'cash-outline' as const },
-  ], [k.pendingApprovals, challans]);
+  ], [k.pendingApprovals, challans, challansList.extras.draftCount]);
 
   const asSearchRows = (rows: readonly unknown[]) => rows as unknown as SearchRow[];
   const searchGroups: [string, SearchRow[]][] = searchResults
@@ -493,7 +502,7 @@ export default function SalesWorkspace() {
               const posted = ch.status === 'finalized' && ch.inventoryPostingStatus === 'posted';
               const sale = (ch.challanType || 'sale') === 'sale';
               return (
-                <View style={[styles.orderCard, String(params.viewChallanId || '') === String(ch._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.bg.secondary } : null]} key={ch._id}>
+                <View testID={`challan-row-${ch.challanNo}`} style={[styles.orderCard, String(params.viewChallanId || '') === String(ch._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.bg.secondary } : null]} key={ch._id}>
                   <View style={styles.orderTop}>
                     <View style={styles.fillMinWidth220}>
                       <View style={styles.orderTitleRow}>
@@ -502,7 +511,7 @@ export default function SalesWorkspace() {
                         <StatusPill label={(ch.challanType || 'sale').replaceAll('_', ' ')} tone="neutral" />
                       </View>
                       <Text style={styles.customerName}>{ch.partyName || 'Internal transfer'}</Text>
-                      <Text style={styles.rowSub}>{ch.items?.length || 0} items • {ch.warehouseName || 'Source warehouse'}{ch.destinationWarehouseName ? ` → ${ch.destinationWarehouseName}` : ''}</Text>
+                      <Text style={styles.rowSub}>{formatCount(ch.items?.length || 0, 'item')} • {ch.warehouseName || 'Source warehouse'}{ch.destinationWarehouseName ? ` → ${ch.destinationWarehouseName}` : ''}</Text>
                     </View>
                     <Money value={ch.nettTotal} compact style={styles.orderAmount} />
                   </View>
@@ -510,8 +519,8 @@ export default function SalesWorkspace() {
                     <Text style={styles.fulfillmentText}>{ch.invoiceNo ? `Invoice ${ch.invoiceNo}` : posted && sale ? 'Ready for invoice' : posted ? 'Inventory posted' : 'No stock moved yet'}</Text>
                     <View style={styles.rowActions}>
                       {ch.status === 'draft' && perm.can('challan:edit') ? <WorkspaceButton label="Edit" onPress={() => setEditingChallan(ch)} variant="secondary" disabled={!!busyAction} /> : null}
-                      {ch.status === 'draft' && perm.can('challan:finalize') ? <TouchableOpacity disabled={!!busyAction} style={styles.primarySmallButton} onPress={() => actOnChallan(ch, 'finalize')}><Text style={styles.primarySmallButtonText}>{busyAction === `finalize:${ch._id}` ? 'Finalizing…' : 'Finalize'}</Text></TouchableOpacity> : null}
-                      {posted && sale && !ch.invoiceId && !ch.convertedToInvoice && perm.can('invoice:create') ? <TouchableOpacity disabled={!!busyAction} style={styles.primarySmallButton} onPress={() => actOnChallan(ch, 'convert')}><Text style={styles.primarySmallButtonText}>{busyAction === `convert:${ch._id}` ? 'Creating…' : 'Create Invoice'}</Text></TouchableOpacity> : null}
+                      {ch.status === 'draft' && perm.can('challan:finalize') ? <WorkspaceButton size="sm" label="Finalize" disabled={!!busyAction} loading={busyAction === `finalize:${ch._id}`} onPress={() => actOnChallan(ch, 'finalize')} testID={`challan-finalize-${ch.challanNo}`} /> : null}
+                      {posted && sale && !ch.invoiceId && !ch.convertedToInvoice && perm.can('invoice:create') ? <WorkspaceButton size="sm" label="Create invoice" disabled={!!busyAction} loading={busyAction === `convert:${ch._id}`} onPress={() => actOnChallan(ch, 'convert')} testID={`challan-invoice-${ch.challanNo}`} /> : null}
                       {posted && !ch.invoiceId && perm.can('challan:delete') ? <WorkspaceButton label="Reverse" onPress={() => actOnChallan(ch, 'reverse')} variant="secondary" disabled={!!busyAction} /> : null}
                     </View>
                   </View>

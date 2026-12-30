@@ -136,7 +136,10 @@ async function seedDemo({ now = new Date(), months = 6, force = false, log = () 
         hsnCode: '30049011',
         gstRate: product.gstRate,
         stockLevel: 0,
-        minReorder: 5,
+        // `minReorder` is in pieces (see docs/STOCK_LEVEL_AUDIT.md), so it is stated in packing
+        // sizes: ten boxes is the reorder point, and the first product keeps a hundred, which is
+        // above its stock and gives the dashboard's low-stock panel a real row.
+        minReorder: product.packing * (index === 0 ? 100 : 10),
         size: product.name.match(/\d+\s?(g|ml|tabs)$/)?.[0] || '',
         firmId: firm._id,
       }))
@@ -157,6 +160,9 @@ async function seedDemo({ now = new Date(), months = 6, force = false, log = () 
           batchNo: `${MARKS.batchPrefix}${String(batches.length + 1).padStart(3, '0')}`,
           mfgDate: new Date(now.getTime() - (variant === 0 ? 180 : 60) * 86400000),
           expiryDate: new Date(now.getTime() + (variant === 0 ? 540 : 660) * 86400000),
+          // The older lot is sellable so the demo can prepare and finalize a challan; the newer
+          // one is still in QC, which is what the factory and incoming-QC screens are for.
+          qcStatus: variant === 0 ? 'approved' : 'under_test',
           purchaseRate: Math.round(product.price * 0.62),
           purchaseRateBasis: 'per_box',
           firmId: firm._id,
@@ -165,6 +171,21 @@ async function seedDemo({ now = new Date(), months = 6, force = false, log = () 
     }
     const entries = await InventoryEntry.insertMany(batches);
     log(`Created ${entries.length} batches`);
+
+    // `Product.stockLevel` is a cache in pieces — the unit every writer subtracts, including the
+    // challan dispatcher's non-negative guard. Seeded at 0 it disagreed with the lots, so the
+    // first dispatch of a product holding 45 boxes answered PRODUCT_STOCK_CONFLICT.
+    const stockByProduct = new Map();
+    for (const batch of batches) {
+      if (batch.qcStatus !== 'approved') continue;
+      const key = String(batch.productId);
+      stockByProduct.set(key, (stockByProduct.get(key) || 0) + batch.qtyBoxes * (batch.packing || 1));
+    }
+    await Product.bulkWrite(
+      [...stockByProduct].map(([id, stockLevel]) => ({
+        updateOne: { filter: { _id: id }, update: { $set: { stockLevel } } },
+      }))
+    );
 
     const customers = await Customer.insertMany(
       CUSTOMERS.map((customer, index) => ({

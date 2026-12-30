@@ -11,6 +11,7 @@ const {
   formatMoneyCompact,
   formatNumber,
   formatPercent,
+  formatCount,
   formatQty,
   formatTime,
 } = require('../.test-dist/utils/format.js');
@@ -44,6 +45,13 @@ test('counts use the same grouping without a currency symbol', () => {
   assert.equal(formatQty(120, 'Pcs'), '120 Pcs');
   assert.equal(formatQty(120), '120');
   assert.equal(formatPercent(12.34), '12.3%');
+});
+
+test('a count beside a noun agrees with it', () => {
+  assert.equal(formatCount(1, 'item'), '1 item');
+  assert.equal(formatCount(0, 'item'), '0 items');
+  assert.equal(formatCount(1234, 'item'), '1,234 items');
+  assert.equal(formatCount(2, 'batch', 'batches'), '2 batches');
 });
 
 test('compact labels keep the Indian scale for axis and chips', () => {

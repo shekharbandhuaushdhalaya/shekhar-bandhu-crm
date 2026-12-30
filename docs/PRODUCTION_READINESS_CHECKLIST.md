@@ -96,9 +96,9 @@ and the repository scaffolding.
 
 - [ ] **Bound collection reads.** *(partial: the portal lists are paged; 104 of the 260
   awaited `find` calls are windowed or carry an `unbounded-ok:`/`totals-ok:` reason.)*
-  156 `await Model.find(` calls in `routes/` and `services/` have no `limit()`.
+  155 `await Model.find(` calls in `routes/` and `services/` have no `limit()`.
   *Evidence:* `docs/PERFORMANCE_QUERY_INVENTORY.md`; the ratchet in
-  `server/__tests__/queryBoundsRatchet.test.js` holds the count at 156, and it may only
+  `server/__tests__/queryBoundsRatchet.test.js` holds the count at 155, and it may only
   fall; `docs/QUERY_BOUNDS.md` names the two remaining hot-collection totals.
   *Change:* a default `.limit()` in the query helpers, then pay the rest down per route.
 

@@ -289,12 +289,13 @@ visitsScope, setVisitsScope, openVisitCancellation, closeVisitCancellation, conf
                   <View key={rowKey(s, idx)} style={styles.addedSampleRow}>
                     <Text style={styles.addedSampleName}>{s.name}</Text>
                     <View style={styles.qtyControls}>
-                      <TouchableOpacity style={styles.qtyButton} onPress={() => handleUpdateSampleQty(s.productId, -1)} accessibilityRole="button" accessibilityLabel={`Reduce sample quantity for ${s.name}`}>
+                      <TouchableOpacity style={styles.qtyButton} hitSlop={10} onPress={() => handleUpdateSampleQty(s.productId, -1)} accessibilityRole="button" accessibilityLabel={`Reduce sample quantity for ${s.name}`}>
                         <Ionicons name="remove" size={14} color={colors.text.primary} />
                       </TouchableOpacity>
                       <Text style={styles.qtyValue}>{s.qty}</Text>
                       <TouchableOpacity
                         style={styles.qtyButton}
+                        hitSlop={10}
                         onPress={() => handleUpdateSampleQty(s.productId, 1)}
                         accessibilityRole="button"
                         accessibilityLabel={`Increase sample quantity for ${s.name}`}
