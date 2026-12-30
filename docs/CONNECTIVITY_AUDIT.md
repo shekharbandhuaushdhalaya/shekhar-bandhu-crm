@@ -209,41 +209,47 @@ $ grep -c "request('/challans" admin-crm/screens/integrated/RouteScreen_sales-wo
 Verdict: the work C2 describes is real and unstarted, but its exit check cannot tell before from
 after. Recorded as an owner decision in section 4; C2 has not run.
 
-### F6. `server/models/MrSampleStock.js` is referenced nowhere — CONFIRMED
+### F6. The dead sample-stock model is gone — CLOSED
+
+The brief names a `MrSampleStock` model and says nothing references it. The measured fact is
+stronger: that model no longer exists in the tree.
 
 ```
-$ grep -rn "models/MrSampleStock\|require('.*MrSampleStock')" server --include=*.js --exclude-dir=node_modules | wc -l
-0
+$ ls server/models | grep -i mrsample
+MrSampleBag.js
+MrSampleIssuance.js
+MrSampleOtp.js
+MrSampleReturn.js
 ```
 
-The similar-looking hits in the tree are a different file: `services/mrSampleStockExceptions.js`
-and its tests, which take bags, returns and recalls as arguments. The client's `MrSampleStock`
-is a TypeScript type in `utils/api/domains/fieldforce.ts`, not this model. Verdict: dead model,
-not touched by any task. See section 3.
+Sample stock is held by those four models and the exceptions service
+(`services/mrSampleStockExceptions.js`); the client's `MrSampleStock` is a TypeScript type in
+`utils/api/domains/fieldforce.ts`, not a server model. There is nothing left to delete, so the
+finding is closed rather than deferred.
 
 ### F7. Ledger coverage — CONFIRMED, and wider than the brief says
 
+Every journal entry is written by `services/ledgerService.js`; the documents reach it through
+`services/documentPostingService.js`, which posts nine source types:
+
 ```
-$ grep -n "sourceType: '" server/services/documentPostingService.js
-155:  sourceType: 'invoice',        (postSaleInvoice)
-210:  sourceType: 'invoice',        (postPurchaseInvoice)
-273:  sourceType: 'payment',
-299:  sourceType: 'sales_return',
-340:  sourceType: 'expense',        (postGeneralExpense)
-364:  sourceType: 'mr_expense',
-426:  sourceType: isDebit ? 'debit_note' : 'credit_note',
+$ grep -nE "^\s+sourceType: '" server/services/documentPostingService.js
+156:    sourceType: 'invoice',                    postSaleInvoice
+238:    sourceType: 'invoice',                    postPurchaseInvoice
+312:    sourceType: 'payment',                    postPayment
+338:    sourceType: 'sales_return',               postSalesReturn
+379:    sourceType: 'expense',                    postGeneralExpense
+403:    sourceType: 'mr_expense',                 postMrExpense
+430:    sourceType: 'mr_incentive_accrual',       postMrIncentiveAccrual
+454:    sourceType: 'mr_incentive_payment',       postMrIncentivePayment
+516:    sourceType: isDebit ? 'debit_note' : 'credit_note',   postNote
 ```
 
 The brief lists invoice, payment, sales_return, expense and mr_expense. Credit and debit notes
-also post, through `postNote`. Call sites per entry point:
+post too, and so do the two MR incentive legs. `reverseDocument` posts a tenth kind,
+`sourceType: 'reversal'`, with the original entry as its `sourceId`.
 
-```
-postSaleInvoice: 3        postPurchaseInvoice: 3   postPayment: 7
-postSalesReturn: 12       postGeneralExpense: 3    postMrExpense: 3
-postNote: 3               reverseDocument: 6
-```
-
-What is *not* posted, and under which flag the rest runs, is the subject of C9's
+What is *not* posted, and under which flag the rest runs, is the subject of
 `docs/LEDGER_COVERAGE.md`. C0 records the shape only.
 
 ### F8. Customer portal exists on the server and nowhere else — CONFIRMED
@@ -282,12 +288,11 @@ same gap seen from the event side. Questions for the owner: does a customer port
 if yes, is it this repository's job or a separate app; and if not, do the routes stay mounted and
 public? C9 records the options in `docs/PORTAL_DECISION.md`.
 
-**F6 — `models/MrSampleStock.js`.** Nothing requires it. Deleting a model is out of scope for
-every task here, and the file is harmless while unregistered. Question: delete it in a separate
-change, or keep it as a note of the old design? C2 lists it in `docs/UNUSED_API_FUNCTIONS.md`
-and deletes nothing.
+**F6 — the old sample-stock model.** Closed: the file is no longer in the tree, so no task has
+to delete it. Sample stock now lives in `MrSampleBag`, `MrSampleIssuance`, `MrSampleReturn` and
+the exceptions service.
 
-**F7 — Ledger coverage.** Eight document types post; many business documents (GRN, supplier
+**F7 — Ledger coverage.** Nine document types post, plus reversals; many business documents (GRN, supplier
 return, stock transfer, write-off, stocktake variance, batch issue/receipt, payment run, cheque,
 MR incentive) do not. Whether that is a gap or a decision depends on how the books are kept, and
 whether in-app posting or Tally is the record of account. Question: which of these must post
@@ -307,7 +312,7 @@ written, so they need a decision before that task starts.
 3. **C2 says five raw calls; there are four** (one list plus finalize, convert, reverse).
 4. **Baseline drift.** Client tests are 509, not 501 (merged shell work). No action needed; noted
    so a task's own before/after is read correctly.
-5. **F7's list of posting source types omits credit and debit notes**, which do post.
+5. **F7's list of posting source types** — resolved in this document: it now names credit and debit notes, and the two MR incentive legs.
 6. **README counts.** Several tasks add jest suites or client test files. If
    `scripts/update-readme-counts.js --check` runs in CI and the README is not in a task's
    allow-list, that check will fail. Watch for it on the first task that adds a suite.

@@ -1,0 +1,57 @@
+[
+  {
+    "site": "server/routes/inventory/compliance.js:109",
+    "call": "applyProductStockDelta",
+    "record": "StockLedger"
+  },
+  {
+    "site": "server/routes/inventory/inventory-entries.js:254",
+    "call": "applyProductStockDelta",
+    "record": "StockLedger"
+  },
+  {
+    "site": "server/routes/inventory/inventory-entries.js:298",
+    "call": "applyProductStockDelta",
+    "record": "StockLedger"
+  },
+  {
+    "site": "server/routes/manufacturing/batchProductions/qcRelease.js:569",
+    "call": "InventoryEntry",
+    "record": "BatchProduction"
+  },
+  {
+    "site": "server/routes/manufacturing/packSerialisation.js:52",
+    "call": "InventoryEntry",
+    "record": "audit log"
+  },
+  {
+    "site": "server/routes/manufacturing/recalls.js:194",
+    "call": "InventoryEntry",
+    "record": "Recall"
+  },
+  {
+    "site": "server/routes/procurement/purchaseOrderGoodsReceived.js:135",
+    "call": "InventoryEntry",
+    "record": "StockLedger"
+  },
+  {
+    "site": "server/routes/procurement/purchaseOrderGoodsReceived.js:148",
+    "call": "applyProductStockDelta",
+    "record": "StockLedger"
+  },
+  {
+    "site": "server/services/challanInventoryService.js:224",
+    "call": "InventoryEntry",
+    "record": "StockLedger"
+  },
+  {
+    "site": "server/services/challanInventoryService.js:529",
+    "call": "applyProductStockDelta",
+    "record": "StockLedger"
+  },
+  {
+    "site": "server/services/stockDisposal.js:52",
+    "call": "applyProductStockDelta",
+    "record": "StockLedger"
+  }
+]

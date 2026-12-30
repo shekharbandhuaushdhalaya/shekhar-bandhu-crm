@@ -11,13 +11,15 @@ be signed.
 | 3 | Production or COGS, not both | Accountant | one of the two flags chosen; `LEDGER_COVERAGE.md` updated | open |
 | 4 | Stocktake variance account | Accountant | 5050, or a new account seeded first | open |
 | 5 | MR incentive timing | Accountant | expense on record, or on payment | open |
-| 6 | No money or stock moves without a record | Owner | `docs/ONE_OFF_WRITES.md`; the six owed findings closed | D2a, D2b |
+| 6 | No money or stock moves without a record | Owner | `docs/ONE_OFF_WRITES.md`: 11 stock writes, each with its record, and `node scripts/one-off-writes.cjs --check` green | D2a, D2b |
 | 7 | The app opens fast enough on a phone | Owner | `npm run bundle` prints the entry size; `npm run budget` passes | D3 |
 | 8 | The app is usable with a thumb | Owner | the touch-target audit table; no element under 44 × 44 that a user must hit | D4 |
-| 9 | The documents describe the system that exists | Owner | every number in `docs/` is true of the tree; doc links and claims pass | D5 |
-| 10 | A complaint becomes a ticket | Owner | D6 merged; a pilot user raised one and saw it | D6 |
-| 11 | The doctor's pilot is accepted | Owner | `docs/pilots/d6.md` says `Status: accepted` | D7 |
-| 12 | The accountant's pilot is accepted | Owner | `docs/pilots/d7.md` says `Status: accepted` | D8 |
+| 9 | The documents describe the system that exists | Owner | `npm run docs:check` green (links, citations, index, README counts, access matrix, one-off writes); the open rows in `REMAINING_ROADMAP.md` are the only gaps | D5 |
+| 10 | A complaint becomes a ticket | Owner | `docs/pilots/d6.md` says `Status: accepted` | D6 |
+| 11 | The doctor, the MR and the accountant accept their flows | Owner | `docs/pilots/d7.md` says `Status: accepted` | D7 |
+| 12 | The matrix is complete and every row above is signed | Owner | no row above reads `open` | D8 |
+| 13 | A crash in the field is diagnosable | Ops | `CLIENT_ERROR_REPORTING` sink configured and one synthetic error seen in it | open |
+| 14 | Support has a named person for each duty | Owner | `docs/SUPPORT_MATRIX.md` filled, not placeholders | open |
 
 ## What "signed" means
 

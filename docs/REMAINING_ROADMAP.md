@@ -1,8 +1,8 @@
 # Remaining roadmap: what is left after this programme
 
 Two tables. The first is what changed, with the evidence. The second is what is still open, with
-the decision or the work that closes it. Nothing here is aspirational: a row marked delivered
-has a pull request, and a row marked open does not.
+the work that closes it and who can do it. Nothing here is aspirational: a row marked delivered has
+a check in the gates, and a row marked open does not.
 
 ## 1. Before and after
 
@@ -10,32 +10,42 @@ has a pull request, and a row marked open does not.
 |---|---|---|---|
 | Deployment blueprint | env entries with no value; a key missing from one service | every entry carries a value; staging carries no production-only key; a test keeps it that way | D0, `server/__tests__/renderBlueprint.test.js` |
 | Money paths | campaign spend changed a number on a campaign and posted nothing | spend is a document; it posts only behind `LEDGER_CAMPAIGN_SPEND_POSTING_ENABLED`; every posting path is classified by a parity test | D1, `server/__tests__/ledgerFlagSafety.test.js` |
-| One-off writes | unknown — nobody had listed them | 25 routes listed, 6 owed a voucher, 3 closed with code and tests | D2a, D2b |
-| Ledger flags | six, undocumented in one place | six, each with a default, an owner question and an account mapping | `CHARTERED_ACCOUNTS.md` |
-| Access | roles known in code only | every permission and every role default in one table, generated from the same file | `ACCESS_MATRIX.md` |
-| Screens | known by walking the app | 51 screens with what each moves and who it is for | `FEATURE_MATRIX.md` |
-| Documents | scattered | nine documents and a machine-readable baseline | this folder |
+| One-off writes | unknown — nobody had listed them | 11 stock writes, each with the record it leaves; money has one writer (`server/services/ledgerService.js`); the set is ratcheted | D2a, D2b, `docs/ONE_OFF_WRITES.md`, `node scripts/one-off-writes.cjs --check` |
+| Ledger flags | six, undocumented in one place | six, each with a default, an owner question and an account mapping | `docs/CHARTERED_ACCOUNTS.md` |
+| Access | roles known in code only | every permission and every role default in one table, generated from the catalogue | `docs/ACCESS_MATRIX.md`, `node scripts/generate-access-matrix.cjs --check` |
+| Screens | known by walking the app | 55 top-level routes with what each moves and who it is for | `docs/FEATURE_MATRIX.md` |
+| Documents | scattered | the documents in this folder and a generated index | `docs/INDEX.md` |
 
 ## 2. Still open
 
-| # | Item | Closes it | Blocks |
+| # | Item | Closes it | Owner |
 |---|---|---|---|
-| 1 | Entry bundle above 720 KiB | code-splitting the shell until `npm run bundle` prints ≤ 737,280 B | D3, and the phone experience |
-| 2 | Interactive elements below 44 × 44 | style fixes plus the audit table | D4, and use with a thumb |
-| 3 | No feedback path from a pilot user | a `Feedback` model, routes and a screen | D6, and the pilot |
-| 4 | Production or COGS, not both | the accountant picks one | turning either flag on |
-| 5 | Stocktake variance account | 5050, or a new account | turning `LEDGER_STOCKTAKE_POSTING_ENABLED` on |
-| 6 | MR incentive timing | expense on record, or on payment | turning `LEDGER_MR_INCENTIVE_POSTING_ENABLED` on |
-| 7 | Per-warehouse stock accounts | a decision, then a migration | nothing today; it is a preference, not a defect |
-| 8 | The 19 remaining one-off writes that are already recorded | nothing — each leaves a record; they are listed so the list cannot grow | nothing |
+| 1 | Entry bundle is 735,601 B gzip against a 600 KiB target (the 737,280 B ceiling is met) | code-splitting the shell further; `npm run bundle` prints the size and `npm run budget` is the gate | engineering |
+| 2 | Production or COGS, not both | the accountant picks one (`docs/IMPLEMENTATION_PLAN.md` section 3) | accountant |
+| 3 | Stocktake variance account | 5050, or a dedicated account | accountant |
+| 4 | MR incentive timing | expense on record, or on payment | accountant |
+| 5 | No end-to-end test | one flow on the web export (`docs/REMAINING_ROADMAP_PLAN.md`, P-02) | engineering |
+| 6 | Screen-level render tests are thin — primitives mount, screens do not | mount one money screen per surface with a fake API (`docs/PROFESSIONALISATION.md`, P-01) | engineering |
+| 7 | 156 `await Model.find(` calls with no `limit()`; 2 on hot collections; 7 unbounded screen reads | window each read; the dashboard aggregate removes ten at once | engineering |
+| 8 | 269 of 649 server routes have no caller in the client (`docs/API_ROUTE_COVERAGE.md`); most are mobile-only, portal or admin, but the list has never been triaged row by row | triage each route and record why it has no screen, or wire it | engineering |
+| 9 | The 44 × 44 touch-target rule is a document, not a gate (`docs/TOUCH_TARGETS.md`); nothing fails when a new control is smaller | a conformance rule over pressable styles with a measured hit area, at baseline 0 | engineering |
+| 10 | Support matrix is placeholders | the owner fills the names and numbers (`docs/SUPPORT_MATRIX.md`) | owner |
+| 11 | Customer portal exists on the server and nowhere else | a decision: ship the app, or unmount the routes (`docs/PORTAL_DECISION.md`) | owner |
+| 12 | Realtime events are emitted and never heard; DLT templates are not enforced on send; automation rules are seeded off; eleven mounts have no client reference | one connectivity slice per finding (`docs/CONNECTIVITY_AUDIT.md`, F1–F4) | engineering |
+| 13 | 48 typed API functions have no caller | delete, or wire the screen that needs them (`docs/UNUSED_API_FUNCTIONS.md`) | engineering |
+| 14 | Client error reporting has no sink configured | set the endpoint, or accept that the phone's crashes go nowhere | ops |
+| 15 | Pilots D6 (feedback) and D7 (doctor/MR/accountant) have not run | run them and move the Status line (`docs/pilots/d6.md`, `docs/pilots/d7.md`) | owner |
+| 16 | Per-warehouse stock accounts | a decision, then a migration | accountant |
 
 ## 3. The order that costs least
 
-1. Items 4, 5 and 6 — they are decisions, not work, and they unblock the flags.
-2. Item 1 — the bundle, because it is measurable and it is the slowest thing a user feels.
-3. Item 2 — the touch targets, because it is the cheapest visible improvement.
-4. Item 3 — feedback, because the pilot needs it to be useful.
-5. Items 7 and 8 — whenever, or never.
+1. Items 2, 3 and 4 — decisions, not work; they unblock every ledger flag.
+2. Item 14 — one environment variable, and it turns a silent failure into a diagnosable one.
+3. Item 7 — the dashboard aggregate first, because it removes ten reads rather than paging them.
+4. Item 5 — one end-to-end flow, because it is the only thing that would catch a broken
+   sign-in-to-ledger path.
+5. Items 1, 6, 8, 9, 12, 13 — engineering, in the order each surface is next touched.
+6. Items 10, 11, 15, 16 — owner work, whenever the owner is ready.
 
 ## 4. What this programme did not do
 

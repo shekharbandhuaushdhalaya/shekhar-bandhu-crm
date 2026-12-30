@@ -5,7 +5,7 @@ commit. Counts are reproducible with the grep or script named in the evidence.
 
 Tick an item only when the change is merged and the gate that proves it is green.
 
-Landed on `fix/audit-hardening` (this PR): the migrations and index gate, F1, F2
+Landed: the migrations and index gate, F1, F2
 through all nine remaining print builders, F3, F4, F5's responder and ratchet,
 F6's confirmation, the integration-key check, the instance pin, the logging seam,
 the environment guard, the read ratchet, the coverage floor, the bundle budget,
@@ -13,14 +13,15 @@ and the repository scaffolding.
 
 ## Blockers
 
-- [x] **Run migrations on deploy.** `render.yaml` has no `preDeployCommand`;
-  `npm run migrate:production` and `npm run verify:indexes` are manual, and
-  `/api/ready` only checks the connection, so a deploy can serve traffic against a
-  half-migrated schema and still report ready.
+- [x] **Run migrations on deploy.** `render.yaml` gave neither service a
+  `preDeployCommand`, so `npm run migrate:production` and `npm run verify:indexes` were
+  manual and `/api/ready` only checked the connection. Both services now carry one
+  (`render.yaml:18` and `:208`); the staging service omits the pre-deploy guard.
   *Evidence:* `render.yaml`, `server/scripts/migrate-production.js`,
   `server/utils/healthChecks.js`.
-  *Change:* add `preDeployCommand: npm run migrate:production && npm run verify:indexes`
-  to the Render service; fail the deploy on error.
+  *Change (done):* `preDeployCommand: node scripts/pre-deploy-guard.js && npm run migrate:production
+  && npm run verify:indexes` on the API service and the same minus the guard on staging;
+  the deploy fails on error.
 
 - [x] **Stop purchase invoices accepting payment state (F1).** `POST /purchases`
   builds `data = { ...req.body, vendorId, type, invoiceNo, isFinalized: false, firmDetails }`
@@ -93,12 +94,12 @@ and the repository scaffolding.
 
 ## High
 
-- [ ] **Bound collection reads.** *(partial: the portal lists are paged and 92 sites
-  are ratcheted; the rest need a window or an `unbounded-ok:` reason.)* 179 `await Model.find(` calls in `routes/` have no
-  `limit()`.
+- [ ] **Bound collection reads.** *(partial: the portal lists are paged; 104 of the 260
+  awaited `find` calls are windowed or carry an `unbounded-ok:`/`totals-ok:` reason.)*
+  156 `await Model.find(` calls in `routes/` and `services/` have no `limit()`.
   *Evidence:* `docs/PERFORMANCE_QUERY_INVENTORY.md`; the ratchet in
-  `server/__tests__/queryBoundsRatchet.test.js` holds the count at 157 (it was 179), and it
-  may only fall.
+  `server/__tests__/queryBoundsRatchet.test.js` holds the count at 156, and it may only
+  fall; `docs/QUERY_BOUNDS.md` names the two remaining hot-collection totals.
   *Change:* a default `.limit()` in the query helpers, then pay the rest down per route.
 
 - [x] **Stop the courier webhook crossing firms (F4).** After verifying the global HMAC,

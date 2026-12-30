@@ -176,3 +176,15 @@ test('every coverage claim holds against the tree', () => {
   const { check } = require('../../scripts/check-coverage-claims.js');
   assert.deepEqual(check(), []);
 });
+
+test('the access matrix matches the permission catalogue', () => {
+  const { render } = require('../../scripts/generate-access-matrix.cjs');
+  const committed = fs.readFileSync(path.join(ROOT, 'docs', 'ACCESS_MATRIX.md'), 'utf8');
+  assert.equal(committed, render(), 'run node scripts/generate-access-matrix.cjs --write');
+});
+
+test('every stock write in the tree leaves a document record', () => {
+  const { scan } = require('../../scripts/one-off-writes.cjs');
+  const unrecorded = scan().filter(site => site.record === 'NONE');
+  assert.deepEqual(unrecorded, [], 'a stock write that leaves no record is a quantity nobody can explain');
+});

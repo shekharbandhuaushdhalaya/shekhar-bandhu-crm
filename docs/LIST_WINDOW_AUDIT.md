@@ -25,7 +25,7 @@ The larger finding: the conversion Batch E expected is mostly unnecessary. Where
 is unbounded, the screens already virtualise (`FlatList`) or page (`DataTable`) — `payments`,
 `orders`, `leads`, `contacts`, `quotations`, `purchase-requisitions`, `stockmovements`, `grn`,
 `credit-notes`, `inventorydispatch` all pass a page and a limit today. What is left is not a
-rendering problem. It is a **read** problem: ten places ask the server for every row and then
+rendering problem. It is a **read** problem: seven places ask the server for every row and then
 render a summary of it.
 
 ## Unbounded — ask the server for a window

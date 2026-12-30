@@ -10,7 +10,7 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - Server tests: `cd server && npx jest <path>` for a single suite, `npx jest --forceExit` for all
 
 ## Gotchas
-- About nine server suites (`mr*`, `*integration`, `challanConcurrency`) start `mongodb-memory-server`, which fails in this sandbox with `MongoServerSelectionError: Missing required sub-document 'driver'`. Those failures are environmental, not code.
+- The suites that start `mongodb-memory-server` (the `mr*` ones, `*integration`, `challanConcurrency`) need a cached Mongo binary. Point `MONGOMS_DOWNLOAD_DIR` at a directory that has one (this workspace keeps it under `/workspace/.qa`) or they fail with `MongoServerSelectionError: Missing required sub-document 'driver'`. That failure is environmental; on a machine with the binary all 463 suites pass.
 - Mongoose 9: `schema._indexes` is an array of `[fields, options]`, so `schema.removeIndex('name_1')` silently does nothing. Pass the field spec (`schema.removeIndex({ a: 1 })`). Inline `unique: true` is synthesised from the path and is only retired by clearing `schema.path(name)._index`.
 - `utils/tenantPlugin.js` rewrites unique indexes to `firmId + fields`; `__tests__/tenantIndexScope.test.js` fails if a global unique business index reappears.
 - All money/date formatting goes through `admin-crm/utils/format.ts`; a `toLocale*` call in a screen fails the conformance test.
@@ -127,7 +127,7 @@ the select itself only handles clicks and keyboard.
 - Resolve the profile only through `server/utils/workspaceProfiles.js#resolveWorkspaceProfile` and `admin-crm/utils/workspaceProfile.ts`. Do not read the stored value directly: the flag-off fallback and the unknown-value fallback live there.
 - `APP_ROUTES` entries without `profiles` are office-only. Adding a route to an MR/factory shell means adding `profiles` plus a permission guard; `tests/workspaceProfile.test.cjs` asserts the registry only names known profiles.
 - Cost fields are stripped server-side by `utils/valueVisibility.js` for roles without `inventory:viewValue`. It fails closed when `getRolePermissions` is absent, so middleware stubs in tests cannot leak values.
-- Role bundles are seeded by `server/scripts/seed-workspace-roles.js` (dry-run unless `--apply`). Design notes and the deferred row-scoping work are in `docs/ROLE_WORKSPACES.md`; the wider gap list is `docs/PROJECT_GAP_ANALYSIS.md`.
+- Role bundles are seeded by `server/scripts/seed-workspace-roles.js` (dry-run unless `--apply`). Design notes and the deferred row-scoping work are in `docs/ROLE_WORKSPACES.md`; the wider gap list is `docs/archive/PROJECT_GAP_ANALYSIS.md`.
 
 ## Client structure (2026-12)
 - `admin-crm/utils/api.ts` is a barrel. Transport lives in `utils/api/client.ts`, shared helpers in `utils/api/core.ts`, and each surface in `utils/api/domains/*.ts`. A domain file both exports `this: ApiClient` functions and augments the `ApiClient` interface at the bottom; adding a method means editing both, and `tests/apiRegistry.test.cjs` fails if a domain method bypasses the shared `request`.
@@ -164,7 +164,7 @@ the select itself only handles clicks and keyboard.
 - Row height is a preference, not a decision: `useTheme().density` is `comfortable` or `compact`, persisted under `vp_crm_density`, and `DetailCell` and `DataTable`'s row already honour it. Do not add a third row height to a new table.
 - A dialog body's inset is `bodyPadding`, never padding inside `bodyStyle`: `normal` (32, matching the footer's horizontal padding so a field and the button under it share a left edge), `compact` (24/16/24), `tight` (16), `none` (default). `bodyStyle` stays for layout that is not an inset — `flex: 1` for a body that scrolls itself, `gap` for a stack. `hand-modal-body-padding` counts the violation.
 - A dialog footer is an `AppModalAction[]`, never a hand-built row: `AppModal` decides the order (secondary left, primary right), the spinner, the disabled treatment and the icon. `hand-modal-footer` counts the node form. Extract a multi-step handler into `handleAdvance` rather than inlining the branch inside the footer.
-- Screen- and component-level `any` is ratcheted per file by `tests/anyRatchet.test.cjs` against `tests/any-baseline.json`, written by `node scripts/any-baseline.cjs`; the count covers annotations, casts and generic arguments, and `components/` is included because an `any` prop there is inherited by every caller. One ratchet, one baseline — `tests/screenAnyRatchet.test.cjs` was a second, unrunnable copy and is gone. Type the file you are touching; a file that grows fails, and a file that improves must have its baseline lowered in the same commit. The baseline is now empty: any new `any` in `app`, `features`, `screens` or `components` fails the test. `eslint-suppressions.json` is gone as well — the 443 messages it parked were fixed at the source, so `npm run lint` runs at `--max-warnings 0` with no allowance and `tests/lintGate.test.cjs` fails on the first new warning.
+- Screen- and component-level `any` is ratcheted per file by `tests/anyRatchet.test.cjs` against `tests/any-baseline.json`, written by `node scripts/any-baseline.cjs`; the count covers annotations, casts and generic arguments, and `components/` is included because an `any` prop there is inherited by every caller. One ratchet, one baseline — a second, unrunnable copy of this test has since been deleted. Type the file you are touching; a file that grows fails, and a file that improves must have its baseline lowered in the same commit. The baseline is now empty: any new `any` in `app`, `features`, `screens` or `components` fails the test. `eslint-suppressions.json` is gone as well — the 443 messages it parked were fixed at the source, so `npm run lint` runs at `--max-warnings 0` with no allowance and `tests/lintGate.test.cjs` fails on the first new warning.
 - A certificate of analysis states only what was recorded: `features/manufacturing/coaResults.ts` turns a missing reading into `Not tested` and gives a row a `PASS`/`FAIL` only when a reading exists. `x || 5.2` in a print template is a fabricated measurement on a controlled document, not a default. `tests/coaResults.test.cjs` holds that shape.
 - `FormField` owns every control label, its required marker and its `aria-describedby`. A label above a *group* of controls (a segmented selector, a gallery) stays plain text under `groupLabel`; the two names must not merge. `tight` drops the field's own bottom margin inside a spaced row, `layer` sets the stacking order a dropdown needs, and the shared row shims live in `constants/layout.ts` as `FieldLayout`.
 - Amounts render `<Money value={…} />`, never `{formatMoney(x)}` in JSX; `hand-money-node` counts the latter, and `money-format-import` ratchets the files that still import a formatter for a string context (print HTML, toast copy, `<option>` text, chart labels, `value` props). `Money` prints tabular figures, so it is also what makes a column of amounts line up; `signed` adds the leading `+` a ledger's debit/credit column needs. `InvoiceTotals` takes numbers, not formatted strings, so both invoice dialogs get the node for free.
@@ -172,7 +172,7 @@ the select itself only handles clicks and keyboard.
 - The detector is a filter, not a proof. Delete a batch of keys, run `tsc`: it names every property still read, so restore what it lists and what remains is provably unused. 237 keys went that way, and the inline sheet in `app/_layout.tsx` — invisible to a rule that only scans `*Styles.ts` — gave up 14 more after the split into `features/shell`.
 - `app/_layout.tsx` owns the provider stack and the desktop/mobile shell only. The header is `features/shell/TopHeader.tsx`, the phone tab bar `features/shell/MobileTabBar.tsx`, and their sheet `features/shell/shellStyles.ts`; `tests/layoutShell.test.cjs` reads all three. Header props are `UserProfile` and `BottomTabBarProps`, not `any`.
 - `DataTable` already renders `TableSkeleton` when `isLoading && !isRefreshing`; a screen does not import the skeleton itself, it passes `isLoading` and avoids an early return above the table.
-- A filter panel over a table is `<FilterDropdown icon label options onSelect />` (`features/inventories/components/FilterDropdown.tsx`), not a hand-built `position: absolute` panel. Two panels in the inventories screen had drifted to 250 and 280 points wide with different right offsets; the shared one anchors to its trigger.
+- A filter panel over a table is `<FilterDropdown icon label options onSelect />` (`components/FilterDropdown.tsx`), not a hand-built `position: absolute` panel. Two panels in the inventories screen had drifted to 250 and 280 points wide with different right offsets; the shared one anchors to its trigger.
 - A picker inside a form is one of three shared controls, never a local panel: `InlineSelect` for a fixed list, `SearchableSelect` (`components/SearchableSelect.tsx`) for a type-to-filter list, and `FilterDropdown` over a table. `SearchableSelect` owns the input, the filtered panel, the empty row and the optional `footer` row ("use the typed name", "close list"); the caller passes `options`, `query`, `onSelect`, `open` and `onToggleOpen`, so the screen keeps only its side effects. The eight panels it replaced in the invoice, quotation and stock forms each carried their own `customSelectPanel`/`customSelectItem*` keys, and those keys are gone — a new one fails `dead-style-key`.
 - Splitting a file that is over the ceiling: take the cohesive sub-block with its own name — a report view (`DeadStockTable`), an address group (`CustomerAddressFields`), a terms override (`InvoiceTermsOverride`) — not an arbitrary line range. `RouteScreen_inventories` went 914 → 717, `AddEditCustomerModal` 623 → 591 and `AddInvoiceModal` 619 → 553 that way.
 - A ternary chain that ends in a final `: ( <View/> )` cannot lose that branch without also losing its `? (`: `a ? x : b ? y : c ? z` is a syntax error, so the merged branch becomes the `else`. Check the paren count after deleting a branch — `tsc` reports `':' expected` at the closing line, which reads as the wrong line.
@@ -185,7 +185,7 @@ the select itself only handles clicks and keyboard.
 - Scheduled work is elected, not assumed single-instance: `withSchedulerLock(name, ttlMs, task)` (`utils/schedulerLock.js`) takes a conditional-upsert lease in `schedulerlocks` and the loser skips the tick. Overdue reminders, expiry alerts and the daily digest all run through it, so a second instance or a rolling deploy does not double-send. `INSTANCE_ID` names the holder in `.env.example`.
 - `authenticateJWT` caches the user document and the firm membership for 5s keyed `userId|firmId`, which collapses the three reads a page-load burst used to repeat. Anything that revokes access calls `invalidateAuthCache(userId)` — role change, removal from a firm, password change, profile update, and a role deletion (which clears the whole cache). A new revocation path must call it too, or the cache keeps the old answer for up to 5s.
 - `utils/api/types/session.ts` holds the shapes `routes/auth/*` and `routes/system/*` return: `AuthUser`, `MeProfile`, `LoginResponse`, `FirmSummary`, `SystemSettings`, `AuditLogPage`. Field optionality mirrors the route, not the screen — `canAccessCash` is optional because `GET /auth/users` may omit it, and a screen that assumed otherwise now has to narrow.
-- A screen-local duplicate of an API shape is drift waiting to happen: `rbac/types.ts` declared its own `UserItem` with a required `canAccessCash` and two fields the route never sends. Import the API type instead.
+- A screen-local duplicate of an API shape is drift waiting to happen: `screens/integrated/rbac/types.ts` declared its own `UserItem` with a required `canAccessCash` and two fields the route never sends. Import the API type instead.
 - `Radius` is three steps: `sm` (6, controls), `md` (12, surfaces), `pill`. A literal radius is either 0 (a square edge) or above 20 (a circle, which is `Radius.pill`); everything else was drift, and `radius-literal` in `scripts/ui-conformance.cjs` now exempts only 0, 6 and 12.
 - A stage in a sequence carries no hue. `getStageColors` returns `text.secondary` for lead/contacted/proposal/negotiation and only `success`/`danger` for won/lost, so the palette no longer has a `pipeline` block: column order and the label say which stage a card is in, and the two outcomes are the only stages a reader acts on.
 - Numerals align with `NumericText` (`fontVariant: ['tabular-nums']`), spread into the cell style rather than wrapped per call site — `DataTable` applies it to every `align: 'right'` column, `Money` and the metric tiles carry it, and the ledger print templates set `font-variant-numeric: tabular-nums` on `td`. Proportional digits in a money column are the most dated-looking detail in the app.
@@ -247,10 +247,18 @@ sign in once and move between screens with in-app links, not the address bar.
 
 ## Feature flags and credit control
 
-`server/utils/featureFlags.js` reads each switch from the environment, and a switch is on
-only for an exact value — a typo leaves the feature off rather than half on. The live ones:
-`LEDGER_COGS_ENABLED` and `CREDIT_CONTROL_MODE` (`off` | `warn` | `block`, default `off`);
-`LEDGER_PRODUCTION_POSTING_ENABLED` arrives with the production-posting PR.
+`server/utils/featureFlags.js` reads each switch from the environment. A boolean switch is on
+only for the exact value `true` — a typo leaves the feature off rather than half on. The six
+ledger switches (`LEDGER_COGS_ENABLED`, `LEDGER_PRODUCTION_POSTING_ENABLED`,
+`LEDGER_STOCKTAKE_POSTING_ENABLED`, `LEDGER_GRN_ACCRUAL_ENABLED`,
+`LEDGER_MR_INCENTIVE_ENABLED`, `LEDGER_CAMPAIGN_SPEND_POSTING_ENABLED`) and
+`PAYMENT_RUN_ENABLED` all default off; `ledgerSafety()` names the one unsafe combination
+(COGS on without production) and the production preflight refuses it. The mode switches
+(`CREDIT_CONTROL_MODE`, `CONSENT_ENFORCEMENT_MODE`, `THREE_WAY_MATCH_MODE`, `DLT_TEMPLATE_MODE`,
+`MFA_ENFORCEMENT`, `DOCUMENT_TOTALS_MODE`) each state their default and their fallback for an
+unrecognised value, and the fallbacks differ on purpose: a typo must not remove a control, and
+must not start refusing documents either. `CLIENT_ERROR_REPORTING` is the exception — on
+unless the value is exactly `false`, because it is the only crash signal in the field.
 
 Credit control has three entry points that must stay in step: challan creation, the Sales
 Workspace fulfil path (`salesOrderService.createDraftFulfillment`), and challan finalize —
@@ -295,7 +303,7 @@ to be visible in the code.
 
 ## Gates
 
-Run the full server suite, not a handful of suites: `npx jest --silent` (~100s, 378 suites).
+Run the full server suite, not a handful of suites: `npx jest --silent` (~175s, 463 suites).
 `__tests__/massAssignmentRatchet.test.js` failed on a phase whose gates ran four suites and
 passed, and only surfaced when the full run happened two phases later.
 

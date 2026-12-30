@@ -208,9 +208,9 @@ Never invent a fifth style, and never show several toasts for one action.
   `ledgerSummaryBand` so the body rows could hand their hairline over. `ageingStyles.allocRow` lost its
   divider instead: it is a tinted card with a margin and a radius, so the hairline was a third separator
   on a block that already had two.
-- Three files still use a raw `Modal`: the customer and vendor full-screen sheets (three each) and the product
-  editor. These are page-level surfaces with their own breadcrumb header, not dialogs, so `AppModal` would
-  regress them; the seven deviations sit in `tests/ui-conformance-baseline.json` and may only go down.
+- The customer and vendor full-screen sheets and the product editor used to render a raw `Modal`. All three
+  now render `AppModal` with their own header inside it, so `raw-modal` reads zero outside the components that
+  *are* the control (`PRIMITIVE_ALLOWANCE`), and the baseline holds no entries for it.
 - Everything else uses `AppModal`: contacts, campaigns, quotations, payments, medical reps, profile (manufacturing
   unit, MFA setup and disable), the four inventory stock dialogs plus purchase-cost, the manufacturing stage
   sheet and the BMR report, the finished-product QC sheet, the manufacturing dialogs (BOM, CoA, LaunchBatch,
@@ -449,12 +449,12 @@ minimal one, and it is enforced by rules rather than by habit.
 
 ## The changes still worth making, in order
 
-1. **Retire the 13 hand-drawn row dividers.** They are the last baselined deviation:
-   `features/invoices/purchase/purchaseStyles.ts` (3), `features/parties/customers/customerStyles.ts`
-   and `screens/integrated/rbac/rbacStyles.ts` (2 each), and one each in accounting, ageing,
-   campaigns, inventories, manufacturing and vendors. Each is a `borderBottomWidth` a shared
-   list row already draws, so removing them is a deletion, not a redesign — and the baseline
-   can then be emptied and the rule turned from a ratchet into a gate.
+1. **Retire the last six hand-drawn row dividers.** Seven of the thirteen are gone and the baseline is
+   empty; the six that remain are named one by one under "Known exceptions" above, because each is a
+   row the shared component cannot draw (an editable grid, a zebra block, a timeline rail, a
+   wrapping directory card, a picker option, a definition line). Retiring one means changing the
+   surface so a `DetailRow` fits, not deleting a `borderBottomWidth` — which is why the rule is an
+   allowance rather than a baseline entry.
 2. **Give the two bootstrap-only spinner uses a skeleton.** `app/_layout.tsx` uses the branded
    loader for the first paint, which is right, and for the workspace load after sign-in, which
    is a data wait: a skeleton there would remove the only place the app still says "waiting"

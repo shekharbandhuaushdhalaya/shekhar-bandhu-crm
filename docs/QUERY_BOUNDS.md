@@ -16,7 +16,12 @@ on any new one. A totals read cannot reach zero — a reconciliation has to see 
 movement, and a commission ledger has to cover every order — so each one carries
 `// totals-ok: <reason>` on the line above, and the ratchet fails if the reason is missing.
 
-## The four remaining sites
+## The hot-collection reads, and how each is bounded
+
+`measure-unbounded-reads.js` reports **2** of them today, both in the totals bucket — the
+allocation reconciliation and the commission ledger — because their bound is the caller's
+date range rather than a `.limit()` on the statement. The two party-balance reads stream
+through `utils/pageThrough.js`, which the detector recognises. The list bucket is zero.
 
 | Site | Why it reads everything | Bounded how |
 |---|---|---|

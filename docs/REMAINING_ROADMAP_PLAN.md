@@ -1,21 +1,22 @@
 # What is left, and the exact change each item needs
 
-`docs/PROFESSIONALISATION.md` holds the roadmap; five items landed in the P14–P17 stack. This
-document is the handover for the three that remain, with the measurements as they stood when it was
-written, the file each change touches, and the reason the change is that size. It exists so the work
+`docs/PROFESSIONALISATION.md` holds the roadmap; five items landed in the P14–P17 stack and P-08
+landed with the typography sweep. This document is the handover for the two that remain — P-12 and
+P-02 — with the measurements as they stand, the file each change touches, and the reason the change
+is that size. It exists so the work
 does not have to be re-derived from a grep.
 
 Reproduce the numbers:
 
 ```bash
-node admin-crm/scripts/list-window-audit.cjs            # 26 screens, 10 unbounded reads
+node admin-crm/scripts/list-window-audit.cjs            # 25 screens, 7 unbounded reads
 grep -rho "\.\.\.Semibold" admin-crm --include=*.tsx --include=*.ts | wc -l   # 590 weight spreads
 ```
 
-## P-12 — the ten unbounded reads
+## P-12 — the seven unbounded reads
 
 The rendering half of this item is already done: the audit found that every list which really grows
-is virtualised (`FlatList`) or paged (`DataTable`). What remains is ten **reads** that ask for every
+is virtualised (`FlatList`) or paged (`DataTable`). What remains is seven **reads** that ask for every
 row and then render a summary. They are cheap individually and independent of each other, which is
 why this item can be finished in slices rather than one sweep.
 
@@ -46,29 +47,11 @@ why this item can be finished in slices rather than one sweep.
 flagged — because it was fixed — fails until it is removed. That turns the audit into a two-way
 contract instead of an allowlist that only grows.
 
-## P-08 — the design-system sweep
+## P-08 — the design-system sweep (landed)
 
-Measured on this tree: **590 `...Semibold` spreads across 140 files**, and 307 `...Typography.body`
-plus 226 `...Typography.caption` compositions. The roadmap's original counts (406 style bodies,
-389 weight spreads) were taken before the dialog and conformance phases landed; the shape is the
-same, the size is larger than the item says.
-
-1. **`constants/theme.ts`** gains `bodyStrong` and `captionStrong` (Inter 600, same size and line
-   height as `body`/`caption`). This is the decision; everything after it is mechanical.
-2. **`docs/UI_STANDARDS.md`**: the seven-role paragraph becomes nine. **This is an owner edit** —
-   the roadmap records it rather than performing it, because it changes the house style.
-3. **The replacement itself**, in this order, one commit per rule so a reviewer can read the diff:
-   - `{...Typography.body, fontWeight: '600'}` → `Typography.bodyStrong`
-   - `{...Typography.caption, fontWeight: '600'}` → `Typography.captionStrong`
-   - the same two with `fontFamily: Semibold` instead of `fontWeight`
-   - the remaining hand-composed pairs go to `docs/UI_STANDARDS.md`'s table for a human decision.
-4. **The ratchets**: `scripts/ui-conformance.cjs` currently counts the deviations. Add
-   `weight-spread` and `style-body-two-names` rules so the count can only fall, and set both to 0
-   when the sweep lands.
-
-The sweep is 400-plus files of string replacement, and each replacement needs someone to look at the
-rendered screen once. That is why it is a separate PR with no behaviour change: if it is ever
-reviewed only by a compiler, it will quietly change a heading's weight somewhere.
+`Typography.bodyStrong` and `captionStrong` exist, the emphasis ratchet reads zero, and
+`constants/commonStyles.ts` keeps one name per body. The remaining owner edit was the nine-role
+paragraph in `docs/UI_STANDARDS.md`, which is written.
 
 ## P-02 — one end-to-end flow
 
@@ -94,5 +77,4 @@ the driver is not, and choosing wrong costs a rewrite of the assertions.
 
 ## What this plan does not claim
 
-Nothing here is done. The five items in P14–P17 are; these three are the remainder, and each has a
-size that matches its line count rather than its ambition.
+P-08 is done; P-12 and P-02 are not. Each keeps the size it had when it was first measured.

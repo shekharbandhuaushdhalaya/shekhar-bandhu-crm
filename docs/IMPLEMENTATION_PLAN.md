@@ -21,8 +21,9 @@ before it is merged, because each one changes the baseline the next one measures
 The steps above are the ones the brief fixes. Three of them depend on a person, not on code:
 
 - D3 needs a build to measure, and the build is the slowest thing in the repository.
-- D7 and D8 need a pilot the owner runs with real users. Until `docs/pilots/d6.md` exists with a
-  `Status: accepted` line, D7 does not start, and until `docs/pilots/d7.md` does, neither does D8.
+- D7 and D8 need a pilot the owner runs with real users. `docs/pilots/d6.md` and
+  `docs/pilots/d7.md` exist and read `Status: pending`; D7 starts when the first reads
+  `accepted`, and D8 when the second does.
 
 ## 2. Order inside a step
 

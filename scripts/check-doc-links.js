@@ -90,14 +90,27 @@ function markdownFiles(directory) {
 }
 
 // Documents that claim to describe the current tree. A path they cite must exist.
+// The front-door documents are included on purpose: a dead path in the README or in
+// AGENTS.md is the one a new reader hits first, and nothing else checks it.
 const CURRENT_CLAIM_DOCS = [
+  'AGENTS.md',
+  'README.md',
+  'docs/INDEX.md',
   'docs/OPERATION_COVERAGE.md',
   'docs/DECISION_COVERAGE.md',
   'docs/LEDGER_PRODUCTION_DESIGN.md',
   'docs/LEDGER_COSTING_DESIGN.md',
   'docs/UI_STANDARDS.md',
   'docs/ROADMAP.md',
-  'README.md',
+  'docs/SIGN_OFF_MATRIX.md',
+  'docs/IMPLEMENTATION_PLAN.md',
+  'docs/REMAINING_ROADMAP.md',
+  'docs/REMAINING_ROADMAP_PLAN.md',
+  'docs/PROFESSIONALISATION.md',
+  'docs/PRODUCTION_READINESS_CHECKLIST.md',
+  'docs/CONNECTIVITY_AUDIT.md',
+  'docs/QUERY_BOUNDS.md',
+  'docs/LIST_WINDOW_AUDIT.md',
 ];
 
 function expand(documents) {

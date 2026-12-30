@@ -1,12 +1,15 @@
 # Feature matrix: every screen, what it moves, who it is for
 
-51 screens under `admin-crm/app`. The middle column says what the screen can move: a
+55 top-level routes under `admin-crm/app` (76 page files once detail screens are counted; a group
+with detail pages — `/mr/doctors/[id]`, `/factory/batch/[id]`, `/verify/*` — is one row here). The
+middle column says what the screen can move: a
 journal posting, a stock quantity, a document, master data, or nothing. The right column is the
 screen-level guard, where the screen has one; the API enforces the same permission again, so a
 screen without a guard is still closed to a role that lacks the endpoint permission.
 
 | Screen | Moves | Screen guard |
 |---|---|---|
+| `/` | read | — |
 | `/accounting` | read | — |
 | `/accounts` | read | `payment:view`, `report:view` |
 | `/ageing` | read | — |
@@ -20,6 +23,7 @@ screen without a guard is still closed to a role that lacks the endpoint permiss
 | `/credit-notes` | posts | — |
 | `/doctors` | master data | — |
 | `/factory` | posts (flag) | `manufacturing:view` |
+| `/feedback` | document | — |
 | `/general-expenses` | posts | — |
 | `/grn` | posts | — |
 | `/gst-returns` | read | — |
@@ -30,6 +34,7 @@ screen without a guard is still closed to a role that lacks the endpoint permiss
 | `/invoices` | posts | — |
 | `/leads` | master data | `contact:create` |
 | `/licences` | read | — |
+| `/login` | — | — |
 | `/manufacturing` | posts (flag) | — |
 | `/medicalreps` | master data | — |
 | `/mr` | work | `mr:attendance`, `mr:view`, `mr:visits` |
@@ -40,6 +45,7 @@ screen without a guard is still closed to a role that lacks the endpoint permiss
 | `/payments` | posts | — |
 | `/pipeline` | master data | — |
 | `/pricing` | master data | `product:editPricing` |
+| `/privacy` | master data | `privacy:view`, `privacy:manage` |
 | `/products` | master data | `product:create`, `product:viewPricing` |
 | `/profile` | settings | — |
 | `/purchase-orders` | document | `vendor:view` |

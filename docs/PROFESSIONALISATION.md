@@ -58,7 +58,7 @@ Measured on `main` at `a508f905`, not remembered.
   stubs already, and the next step is a fake `utils/api` so `app/index.tsx` and the five
   money screens render with data.
 
-### P-02 No end-to-end test — **open** (blocked on: nothing, now that the web build works) — **open**
+### P-02 No end-to-end test — **open** (blocked on nothing; the web build works)
 
 - **Evidence.** No Detox, Maestro, Playwright or Cypress anywhere.
 - **Plan.** Maestro flows against the Expo web export: login → create a sale invoice →

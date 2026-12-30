@@ -1,12 +1,14 @@
 # Access matrix: every permission and who has it by default
 
-Generated from `server/utils/permissions.js` — the same file the server reads. A "yes" is the
-default for a newly created account of that role; an administrator can grant or revoke any
-permission per account through RBAC, and the effective set is what the API enforces.
+Generated from `server/utils/permissions.js` by `node scripts/generate-access-matrix.cjs`, the same
+file the server reads. A "yes" is the default for a newly created account of that role;
+an administrator can grant or revoke any permission per account through RBAC, and the effective
+set is what the API enforces. Editing this file by hand fails `docs:check`; change the catalogue
+instead and run `node scripts/generate-access-matrix.cjs --write`.
 
 - Roles with defaults: `admin` (everything, plus the wildcard), `manager`, `agent`, `mr`.
 - Any other role gets no permissions by default, which means no screen and no endpoint.
-- Resources: 30. Permissions: 120.
+- Resources: 31. Permissions: 122.
 
 | Permission | admin | manager | agent | mr |
 |---|---|---|---|---|
@@ -85,6 +87,8 @@ permission per account through RBAC, and the effective set is what the API enfor
 | `quality:approve` | yes | yes |  |  |
 | `consent:view` | yes | yes |  | yes |
 | `consent:manage` | yes | yes |  | yes |
+| `privacy:view` | yes | yes |  |  |
+| `privacy:manage` | yes |  |  |  |
 | `sms:view` | yes | yes |  |  |
 | `sms:manage` | yes | yes |  |  |
 | `sms:approve` | yes |  |  |  |
