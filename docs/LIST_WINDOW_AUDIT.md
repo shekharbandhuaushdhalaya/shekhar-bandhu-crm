@@ -16,7 +16,7 @@ row below carries the verdict, so a reader can check the reasoning rather than t
 
 ## What the audit found
 
-**25 sites, 7 of them unbounded.** The other 18 are a single document, a period, a capped queue, a
+**24 sites, 6 of them unbounded.** The other 18 are a single document, a period, a capped queue, a
 curated table that does not grow with usage, or a read whose domain already sends a page and a limit
 (`getChallans`, `getPartyPayments`) — the audit reads the argument list, not the request, so those
 four are flagged and ruled on below.
@@ -39,7 +39,6 @@ returns the counts, the party balances, the low-stock rows and the challan total
 | `admin-crm/screens/integrated/RouteScreen_incoming-qc.tsx` | `getRawMaterials(undefined, true)` | The full raw-material master | The screen filters by name already — send the filter and a page |
 | `admin-crm/screens/integrated/RouteScreen_rbac.tsx` | `getUsers()` | Every user account | Page the user table |
 | `admin-crm/screens/integrated/RouteScreen_salescrm.tsx` | `getUsers()` | Same read, to label a picker | Reuse the paged user list or a search endpoint |
-| `admin-crm/screens/integrated/RouteScreen_sample-conversions.tsx` | `getSampleConversions({ status })` | Grows with every sample | Page it |
 
 ## Bounded — leave alone
 
@@ -73,6 +72,12 @@ inventory collections. `GET /api/dashboard/summary` answers the five counts, the
 for a caller holding the permission the screen gates it with. The invoice books stay for now:
 the revenue KPI and the monthly chart are computed from them.
 
+
+`admin-crm/screens/integrated/RouteScreen_sample-conversions.tsx` paged its list onto
+`useRetainedList`, and `GET /api/sample-conversions` now answers a window plus `total`. The four
+numbers on the summary bar moved into one `$group` over the filter, so the conversion rate stays
+"25 of 80" while page one draws two rows; a rate computed from the page would have changed as the
+reader scrolled. `docs/LIST_WINDOW_AUDIT.md`'s own count fell from 25 sites to 24.
 
 `admin-crm/features/payments/PaymentModals.tsx` loaded the entire customer or vendor master to
 fill a picker that shows eight rows, and did it again on every open. It now asks for a page of

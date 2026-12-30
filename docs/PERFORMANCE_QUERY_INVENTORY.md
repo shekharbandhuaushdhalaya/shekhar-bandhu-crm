@@ -10,10 +10,10 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | Measure | Count |
 |---|---:|
 | Server source files scanned | 243 |
-| Awaited Model.find calls | 261 |
+| Awaited Model.find calls | 260 |
 | With limit() | 106 |
-| Without limit() | 155 |
-| With lean() | 233 |
+| Without limit() | 154 |
+| With lean() | 232 |
 | With select() | 75 |
 | Inside detected loop bodies | 0 |
 
@@ -70,7 +70,6 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/crm/mrIncentives.js | 61 | MedicalRepresentative | no | yes | no | no |
 | routes/crm/mrIncentives.js | 299 | CommissionRule | yes | yes | no | no |
 | routes/crm/mrIncentives.js | 329 | CommissionRule | no | yes | no | no |
-| routes/crm/sampleConversions.js | 38 | SampleConversion | no | yes | no | no |
 | routes/finance/creditNotes.js | 156 | CreditNote | no | yes | yes | no |
 | routes/finance/financialReports.js | 144 | Challan | no | yes | yes | no |
 | routes/finance/generalExpenses.js | 53 | GeneralExpense | no | yes | no | no |

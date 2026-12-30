@@ -46,6 +46,8 @@ export type SampleConversionRecord = {
 
 export type SampleConversionList = {
   records: SampleConversionRecord[];
+  /** Records matching the filter, not the size of `records`. */
+  total: number;
   totalSamplesGiven: number;
   totalConverted: number;
   conversionRatePercent: number;
@@ -65,13 +67,16 @@ export type SampleConversionInput = {
 export async function getSampleConversions(
   this: ApiClient,
   filters: { mrId?: string; doctorId?: string; status?: SampleConversionStatus } = {},
-): Promise<SampleConversionList> {
+  page = 1,
+  limit = 50,
+): Promise<SampleConversionList & { page: number; limit: number; hasMore: boolean }> {
   const params = new URLSearchParams();
   if (filters.mrId) params.set('mrId', filters.mrId);
   if (filters.doctorId) params.set('doctorId', filters.doctorId);
   if (filters.status) params.set('status', filters.status);
-  const query = params.toString() ? `?${params.toString()}` : '';
-  const res = await this.request(`${API_BASE}/sample-conversions${query}`);
+  params.set('page', String(page));
+  params.set('limit', String(limit));
+  const res = await this.request(`${API_BASE}/sample-conversions?${params.toString()}`);
   return res.json();
 }
 
@@ -514,7 +519,7 @@ declare module '../client' {
     approveCommissionPolicy(id: string): Promise<{ policy: CommissionPolicy; message: string }>;
     rejectCommissionPolicy(id: string, reason: string): Promise<{ policy: CommissionPolicy; message: string }>;
     transferMedicalRep(mrId: string, data: { territory?: string; territories?: string[]; reportingTo?: string | null; reason: string; doctorAssignments?: Array<{ doctorId: string; action: 'retain' | 'assign' | 'unassign'; targetMrId?: string }> }): Promise<MrTransferResult>;
-    getSampleConversions(filters?: { mrId?: string; doctorId?: string; status?: SampleConversionStatus }): Promise<SampleConversionList>;
+    getSampleConversions(filters?: { mrId?: string; doctorId?: string; status?: SampleConversionStatus }, page?: number, limit?: number): Promise<SampleConversionList & { page: number; limit: number; hasMore: boolean }>;
     createSampleConversion(input: SampleConversionInput, idempotencyKey?: string): Promise<SampleConversionRecord>;
     convertSample(id: string, payload?: { resultingInvoiceId?: string; prescriptionOrderAmount?: number }, idempotencyKey?: string): Promise<SampleConversionRecord>;
     getMRs(search?: string, active?: string, page?: number, limit?: number): Promise<MedicalRepresentative[] | { items: MedicalRepresentative[]; total: number; page: number; limit: number; totalPages: number }>;

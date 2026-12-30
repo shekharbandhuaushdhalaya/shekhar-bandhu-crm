@@ -5080,3 +5080,38 @@ which posts through `documentPostingService` on the way.
 | CI | `e2e` job in `quality.yml`: `mongo:7` service, `seed-e2e.js`, API health gate, export server, trace upload on failure |
 | Server suite | 463 suites / 3,235 tests, green |
 | Client suite | 107 files, green |
+
+## K — one endpoint that both lists and totals, moved in one piece
+
+`GET /api/sample-conversions` returned every sample record the firm had ever recorded and reduced
+that array into four numbers. The screen drew the array inside a `ScrollView`, so the list grew with
+the firm's sample history and so did the four numbers' denominator.
+
+Paging it alone would have been the wrong half of the fix. The conversion rate is
+`converted / total`, so a page of two rows would have reported "1 of 2 converted" while the real
+answer was "25 of 80" — a correct-looking number that changes as the reader scrolls. Both halves
+moved together:
+
+| | Before | After |
+|---|---|---|
+| The list | `find(filter).sort({ givenDate: -1 })` | `readListWindow` (default 50, max 200), `sort({ givenDate: -1, _id: -1 })`, `skip`, `limit` |
+| The summary | `records.reduce(...)` over whatever was read | one `$group` over the same filter, in the same `Promise.all` |
+| The rate's denominator | `records.length` | `total`, which the route now sends |
+| `headline()` | "1 of 2 converted" on a page of two | "25 of 80 converted", whatever page is drawn |
+| `X-Total-Count` | absent | the true count |
+| `unbounded Model.find` pin | 155 of 261 | 154 of 261 |
+
+Verified against a real `mongod`, not only a mock: 80 records for the firm under test and 10 for a
+second firm — the tenant plugin scoped both the `find` and the `aggregate`, so `total` read 80 and
+`totalSamplesGiven` 160 rather than 90/180. `?page=1&limit=2` drew two rows and still reported
+31.3% of 80; `?page=2&limit=50` drew 30 with `hasMore: false`; `?status=converted` reported 25 at
+100%; `?limit=0` answered `400 INVALID_PAGINATION`.
+
+`__tests__/sampleConversionsWindow.test.js` holds the shape with the model mocked (7 tests), and
+`tests/sampleConversions.test.cjs` holds the denominator rule on the client, where a second test
+now fails if the rate is ever computed from `records.length`.
+
+What is left in item 7 is unchanged in kind and smaller in count: 154 unbounded `find` calls, two
+of them totals reads on hot collections (`routes/finance/payments.js`, `routes/sales/salesFlex.js`,
+both already paged with `eachPage` and marked `totals-ok`), and six sites in
+`docs/LIST_WINDOW_AUDIT.md` that still ask for every row.

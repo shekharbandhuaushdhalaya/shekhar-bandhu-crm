@@ -1,9 +1,9 @@
 /**
  * C8: the sample conversion screen exists, and repeats the server's own arithmetic.
  *
- * `GET /api/sample-conversions` computes the conversion rate over every record it returns and
- * also returns the per-status counts; a client that recomputed a friendlier rate would disagree
- * with the report managers read. The model's `no_conversion` status is in the enum and no route
+ * `GET /api/sample-conversions` computes the conversion rate with one `$group` over the filter and
+ * also returns the record count; a client that recomputed a friendlier rate — or took the
+ * denominator from the page it happens to hold — would disagree with the report managers read. The model's `no_conversion` status is in the enum and no route
  * sets it: the screen says so rather than hiding the filter.
  *
  * Pure functions live in features/sampleConversions/sampleCopy.ts.
@@ -49,12 +49,26 @@ test('age is counted in whole days and never goes negative', () => {
 });
 
 test('the headline shows the rate with the denominator the server used', () => {
-  const list = { records: [record(), record({ _id: 's2', conversionStatus: 'converted' })], totalSamplesGiven: 8, totalConverted: 1, conversionRatePercent: 50, totalPrescriptionRevenue: 1500 };
+  const list = { records: [record(), record({ _id: 's2', conversionStatus: 'converted' })], total: 2, totalSamplesGiven: 8, totalConverted: 1, conversionRatePercent: 50, totalPrescriptionRevenue: 1500 };
   assert.equal(copy.headline(list, (value) => `₹${value}`), '50.0% converted (1 of 2 converted), ₹1500 in prescriptions');
   const noRevenue = { ...list, totalPrescriptionRevenue: 0 };
   assert.equal(copy.headline(noRevenue, (value) => `₹${value}`), '50.0% converted (1 of 2 converted)');
-  assert.equal(copy.headline({ records: [], totalSamplesGiven: 0, totalConverted: 0, conversionRatePercent: 0, totalPrescriptionRevenue: 0 }, (v) => String(v)), 'No samples recorded for this filter');
+  assert.equal(copy.headline({ records: [], total: 0, totalSamplesGiven: 0, totalConverted: 0, conversionRatePercent: 0, totalPrescriptionRevenue: 0 }, (v) => String(v)), 'No samples recorded for this filter');
   assert.equal(copy.headline(null, (v) => String(v)), 'No samples recorded for this filter');
+});
+
+test('the denominator is every record the filter matched, not the page on screen', () => {
+  // 25 of 80 converted, and page one draws two of them: the rate must read 80, because a
+  // rate over the visible page would change as the reader scrolls.
+  const page = {
+    records: [record(), record({ _id: 's2', conversionStatus: 'converted' })],
+    total: 80,
+    totalSamplesGiven: 320,
+    totalConverted: 25,
+    conversionRatePercent: 31.3,
+    totalPrescriptionRevenue: 0,
+  };
+  assert.equal(copy.headline(page, (value) => `₹${value}`), '31.3% converted (25 of 80 converted)');
 });
 
 test('the row says the product, how many, and how long ago', () => {

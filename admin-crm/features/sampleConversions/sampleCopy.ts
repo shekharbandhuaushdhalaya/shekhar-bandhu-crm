@@ -8,8 +8,9 @@ import type {
  * The words and arithmetic for sample conversions: samples handed to a doctor, and the
  * prescription that followed. Two facts keep this honest:
  *
- * 1. The server computes the conversion rate over *every* record, converted or not, and the
- *    screen repeats that rather than a friendlier denominator of its own.
+ * 1. The server computes the conversion rate over *every* record the filter matched, converted or
+ *    not, and returns that count as `total`; the screen repeats it rather than a friendlier
+ *    denominator of its own — and never `records.length`, which is one page.
  * 2. `no_conversion` exists in the model's enum and no route ever sets it. The filter offers
  *    it because the server accepts it; a record that is not converted reads as pending.
  */
@@ -55,7 +56,7 @@ export function ageLabel(givenDate: string | Date, today: Date = new Date()): st
 export function headline(list: SampleConversionList | null, formatMoney: (value: number) => string): string {
   if (!list || !list.records.length) return 'No samples recorded for this filter';
   const rate = list.conversionRatePercent.toFixed(1);
-  const converted = `${list.totalConverted} of ${list.records.length} converted`;
+  const converted = `${list.totalConverted} of ${list.total} converted`;
   const revenue = list.totalPrescriptionRevenue > 0
     ? `, ${formatMoney(list.totalPrescriptionRevenue)} in prescriptions`
     : '';

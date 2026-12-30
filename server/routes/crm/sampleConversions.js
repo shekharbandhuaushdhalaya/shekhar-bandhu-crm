@@ -5,6 +5,7 @@ const SampleConversion = require('../../models/SampleConversion');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { readListWindow } = require('../../utils/listWindow');
 const { respondWithError } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
@@ -26,28 +27,68 @@ const conversionSchemas = {
 
 const router = express.Router();
 
+// The summary is a $group over the whole filter, not a reduction of the page: paging
+// the list must not turn "42 of 80 converted" into "42 of 50".
+async function summarise(filter) {
+  const [row] = await SampleConversion.aggregate([
+    { $match: filter },
+    {
+      $group: {
+        _id: null,
+        total: { $sum: 1 },
+        samplesGiven: { $sum: { $ifNull: ['$samplesQtyGiven', 0] } },
+        converted: { $sum: { $cond: [{ $eq: ['$conversionStatus', 'converted'] }, 1, 0] } },
+        prescriptionRevenue: {
+          $sum: {
+            $cond: [
+              { $eq: ['$conversionStatus', 'converted'] },
+              { $ifNull: ['$prescriptionOrderAmount', 0] },
+              0,
+            ],
+          },
+        },
+      },
+    },
+  ]);
+  const total = row?.total ?? 0;
+  const converted = row?.converted ?? 0;
+  return {
+    total,
+    totalSamplesGiven: row?.samplesGiven ?? 0,
+    totalConverted: converted,
+    conversionRatePercent: total > 0 ? Number(((converted / total) * 100).toFixed(1)) : 0,
+    totalPrescriptionRevenue: row?.prescriptionRevenue ?? 0,
+  };
+}
+
 // GET /api/sample-conversions — List sample-to-prescription conversion records
 router.get('/', authorize('mr:view'), async (req, res) => {
   try {
+    const window = readListWindow(req, res, { defaultLimit: 50, maxLimit: 200 });
+    if (!window) return;
+
     const { mrId, doctorId, status } = req.query;
     const filter = {};
     if (mrId) filter.mrId = { $eq: mrId };
     if (doctorId) filter.doctorId = { $eq: doctorId };
     if (status) filter.conversionStatus = { $eq: status };
 
-    const records = await SampleConversion.find(filter).sort({ givenDate: -1 }).lean();
+    const [records, summary] = await Promise.all([
+      SampleConversion.find(filter)
+        .sort({ givenDate: -1, _id: -1 })
+        .skip(window.skip)
+        .limit(window.limit)
+        .lean(),
+      summarise(filter),
+    ]);
 
-    const totalSamplesGiven = records.reduce((sum, r) => sum + r.samplesQtyGiven, 0);
-    const convertedRecords = records.filter(r => r.conversionStatus === 'converted');
-    const totalPrescriptionRevenue = convertedRecords.reduce((sum, r) => sum + r.prescriptionOrderAmount, 0);
-    const conversionRatePercent = records.length > 0 ? Number(((convertedRecords.length / records.length) * 100).toFixed(1)) : 0;
-
+    res.set('X-Total-Count', String(summary.total));
     res.json({
       records,
-      totalSamplesGiven,
-      totalConverted: convertedRecords.length,
-      conversionRatePercent,
-      totalPrescriptionRevenue
+      ...summary,
+      page: window.page,
+      limit: window.limit,
+      hasMore: window.page * window.limit < summary.total,
     });
   } catch (err) {
     sendInternalError(err, req, res);

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
@@ -14,12 +14,12 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { LightColors, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
 import { formatDate, formatMoney } from '../../utils/format';
 import { usePermission } from '../../utils/permissions';
-import { useRetainedQuery } from '../../utils/useRetainedQuery';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { api } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
-import type { SampleConversionRecord, SampleConversionStatus } from '../../utils/api/domains/fieldforce';
+import type { SampleConversionList, SampleConversionRecord, SampleConversionStatus } from '../../utils/api/domains/fieldforce';
 import RecordSampleModal from '../../features/sampleConversions/RecordSampleModal';
 import ConvertSampleModal from '../../features/sampleConversions/ConvertSampleModal';
 import {
@@ -39,30 +39,54 @@ function SampleConversions() {
   const [status, setStatus] = useState<SampleConversionStatus | 'all'>('all');
   const [recordOpen, setRecordOpen] = useState(false);
   const [converting, setConverting] = useState<SampleConversionRecord | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
 
-  const { data, error, loading, reload } = useRetainedQuery(
+  // The summary comes from the server's $group over the whole filter, so a page of
+  // records never changes the rate it is judged against.
+  const {
+    rows: records,
+    extras,
+    error,
+    loading,
+    reload,
+    refresh: onRefresh,
+    refreshing,
+    loadMoreOnScroll,
+  } = useRetainedList<SampleConversionRecord, Omit<SampleConversionList, 'records'>>(
     `sample-conversions:${status}`,
-    useCallback(
-      () => api.getSampleConversions({ status: status === 'all' ? undefined : status }),
-      [status],
-    ),
+    useCallback(async (page: number) => {
+      const result = await api.getSampleConversions(
+        { status: status === 'all' ? undefined : status },
+        page,
+      );
+      return {
+        data: result.records,
+        page: result.page,
+        totalPages: Math.max(1, Math.ceil(result.total / result.limit)),
+        extras: {
+          total: result.total,
+          totalSamplesGiven: result.totalSamplesGiven,
+          totalConverted: result.totalConverted,
+          conversionRatePercent: result.conversionRatePercent,
+          totalPrescriptionRevenue: result.totalPrescriptionRevenue,
+        },
+      };
+    }, [status]),
     'Unable to load sample conversions. Please retry.',
   );
 
-  const records = data?.records ?? [];
+  const listed = useMemo<SampleConversionList>(
+    () => ({
+      records,
+      total: extras.total ?? records.length,
+      totalSamplesGiven: extras.totalSamplesGiven ?? 0,
+      totalConverted: extras.totalConverted ?? 0,
+      conversionRatePercent: extras.conversionRatePercent ?? 0,
+      totalPrescriptionRevenue: extras.totalPrescriptionRevenue ?? 0,
+    }),
+    [records, extras],
+  );
   const canCreate = can('mr:create');
   const canConvert = can('mr:edit');
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      api.clearCache();
-      await reload();
-    } finally {
-      setRefreshing(false);
-    }
-  }, [reload]);
 
   const reminder = useCallback(async (record: SampleConversionRecord) => {
     try {
@@ -87,13 +111,15 @@ function SampleConversions() {
       header={(
         <PageHeader
           title="Samples"
-          subtitle={loading && !data ? 'Loading sample records…' : headline(data, formatMoney)}
+          subtitle={loading && !records.length ? 'Loading sample records…' : headline(listed, formatMoney)}
           actions={canCreate ? [{ label: 'Record samples', icon: 'add', variant: 'primary', onPress: () => setRecordOpen(true) }] : []}
         />
       )}
     >
       <ScrollView
         contentContainerStyle={styles.content}
+        onScroll={loadMoreOnScroll}
+        scrollEventThrottle={16}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
         {error ? <InlineAlert tone="danger" message={error} /> : null}
@@ -105,18 +131,18 @@ function SampleConversions() {
           accessibilityLabel="Conversion status filter"
         />
 
-        {data && data.records.length ? (
+        {records.length ? (
           <Surface tone="card" padded="lg" style={styles.summary}>
             <View style={styles.summaryCell}>
-              <Text style={styles.summaryValue}>{data.totalSamplesGiven}</Text>
+              <Text style={styles.summaryValue}>{listed.totalSamplesGiven}</Text>
               <Text style={styles.summaryLabel}>samples given</Text>
             </View>
             <View style={styles.summaryCell}>
-              <Text style={styles.summaryValue}>{data.conversionRatePercent.toFixed(1)}%</Text>
+              <Text style={styles.summaryValue}>{listed.conversionRatePercent.toFixed(1)}%</Text>
               <Text style={styles.summaryLabel}>converted</Text>
             </View>
             <View style={styles.summaryCell}>
-              <Money value={data.totalPrescriptionRevenue} style={styles.summaryValue} />
+              <Money value={listed.totalPrescriptionRevenue} style={styles.summaryValue} />
               <Text style={styles.summaryLabel}>prescriptions</Text>
             </View>
           </Surface>

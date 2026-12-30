@@ -410,6 +410,13 @@ Never cap a list that a client sums. The dashboard derives purchase and sales to
 `/invoices/sales` and `/invoices/purchases`, so both still answer in full; the fix is a summary endpoint that
 sums in the database, not a smaller page.
 
+An endpoint that both returns rows and reports a total over them needs both halves moved at once:
+`GET /api/sample-conversions` pages the list (`readListWindow`, sort ends with `_id`) and answers the
+four summary numbers from one `$group` over the same filter, so the conversion rate reads "25 of 80"
+while page one draws two rows. The client then reads the denominator from `total`, never from
+`records.length` — `headline()` in `features/sampleConversions/sampleCopy.ts` is the place that rule
+is written down, and `tests/sampleConversions.test.cjs` holds it.
+
 ## Unbounded reads
 
 `scripts/measure-unbounded-reads.js` counts `.find()` on collections that grow with every transaction. Run it
