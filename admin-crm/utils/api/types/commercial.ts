@@ -95,6 +95,30 @@ export type DashboardStats = {
   webQueriesCount?: number;
 };
 
+/**
+ * What `GET /dashboard/summary` answers. A block the caller is not permitted to see is
+ * null, so a screen gates on permission and falls back to a placeholder, not to zero.
+ */
+export type DashboardSummary = {
+  counts: {
+    contacts: number | null;
+    products: number | null;
+    customers: number | null;
+    vendors: number | null;
+    challans: number | null;
+  };
+  lowStock: Array<{
+    id: string;
+    name: string;
+    sku: string;
+    stockLevel: number;
+    minReorder: number;
+    packing: number | null;
+  }> | null;
+  receivables: number | null;
+  payables: number | null;
+};
+
 export type Customer = {
   _id: string;
   name: string;

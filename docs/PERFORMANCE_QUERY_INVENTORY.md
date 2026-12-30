@@ -33,7 +33,7 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/analytics/analytics.js | 526 | BatchProduction | yes | yes | no | no |
 | routes/analytics/customReports.js | 39 | Invoice | no | yes | no | no |
 | routes/analytics/customReports.js | 65 | Product | yes | yes | no | no |
-| routes/analytics/dashboard.js | 88 | Activity | yes | yes | no | no |
+| routes/analytics/dashboard.js | 169 | Activity | yes | yes | no | no |
 | routes/analytics/materialRequirementsPlan.js | 85 | RawMaterial | no | yes | no | no |
 | routes/analytics/materialRequirementsPlan.js | 89 | RawMaterialEntry | no | yes | no | no |
 | routes/auth/auth.js | 370 | UserFirm | yes | yes | no | no |

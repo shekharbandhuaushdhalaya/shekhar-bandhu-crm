@@ -6,6 +6,10 @@ const Task = require('../models/Task');
 const Order = require('../models/Order');
 const ProductQuery = require('../models/ProductQuery');
 const Activity = require('../models/Activity');
+const Product = require('../models/Product');
+const Customer = require('../models/Customer');
+const Vendor = require('../models/Vendor');
+const Challan = require('../models/Challan');
 const RolePermission = require('../models/RolePermission');
 
 const app = express();
@@ -117,4 +121,86 @@ describe('Dashboard Analytics Aggregation API', () => {
     expect(JSON.stringify(res.body)).not.toContain('sensitive database detail');
   }, 15000);
 
+});
+
+describe('GET /api/dashboard/summary', () => {
+  const limitedApp = express();
+  limitedApp.use(express.json());
+  limitedApp.use((req, res, next) => {
+    req.user = { id: 'limited-user', role: 'warehouse-only' };
+    next();
+  });
+  limitedApp.use('/api/dashboard', dashboardRouter);
+
+  beforeEach(() => {
+    jest.spyOn(RolePermission, 'getEffectivePermissions').mockResolvedValue({ permissions: ['*'] });
+    jest.spyOn(Contact, 'countDocuments').mockResolvedValue(12);
+    jest.spyOn(Product, 'countDocuments').mockResolvedValue(40);
+    jest.spyOn(Customer, 'countDocuments').mockResolvedValue(7);
+    jest.spyOn(Vendor, 'countDocuments').mockResolvedValue(3);
+    jest.spyOn(Challan, 'countDocuments').mockResolvedValue(9);
+    jest.spyOn(Customer, 'aggregate').mockResolvedValue([{ _id: null, total: 1200.005 }]);
+    jest.spyOn(Vendor, 'aggregate').mockResolvedValue([{ _id: null, total: 450 }]);
+    const lowStockQuery = {
+      select: jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue([
+        { _id: 'p1', name: 'Ashwagandha 100g', sku: 'ASH-100', stockLevel: 2, minReorder: 10, packing: 1 },
+        { _id: 'p2', name: 'Brahmi 50g', sku: 'BRH-50', stockLevel: 0, minReorder: 0, packing: 1 },
+      ]),
+    };
+    jest.spyOn(Product, 'find').mockReturnValue(lowStockQuery);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('answers the counts, the low-stock rows and the party balances without reading whole collections', async () => {
+    const res = await request(app).get('/api/dashboard/summary');
+
+    expect(res.status).toBe(200);
+    expect(res.body.counts).toEqual({ contacts: 12, products: 40, customers: 7, vendors: 3, challans: 9 });
+    expect(res.body.lowStock).toEqual([
+      { id: 'p1', name: 'Ashwagandha 100g', sku: 'ASH-100', stockLevel: 2, minReorder: 10, packing: 1 },
+      { id: 'p2', name: 'Brahmi 50g', sku: 'BRH-50', stockLevel: 0, minReorder: 0, packing: 1 },
+    ]);
+    expect(res.body.receivables).toBe(1200.01);
+    expect(res.body.payables).toBe(450);
+    const contactFind = jest.spyOn(Contact, 'find');
+    const customerFind = jest.spyOn(Customer, 'find');
+    expect(contactFind).not.toHaveBeenCalled();
+    expect(customerFind).not.toHaveBeenCalled();
+  });
+
+  it('answers null, not zero, for a block the caller may not see', async () => {
+    RolePermission.getEffectivePermissions.mockResolvedValue({ permissions: ['contact:view'] });
+
+    const res = await request(limitedApp).get('/api/dashboard/summary');
+
+    expect(res.status).toBe(200);
+    expect(res.body.counts).toEqual({ contacts: 12, products: null, customers: null, vendors: null, challans: null });
+    expect(res.body.lowStock).toBeNull();
+    expect(res.body.receivables).toBeNull();
+    expect(res.body.payables).toBeNull();
+    expect(Product.find).not.toHaveBeenCalled();
+    expect(Customer.aggregate).not.toHaveBeenCalled();
+  });
+
+  it('keeps the low-stock query bounded and sorted, and filters on the same rule the screen used', async () => {
+    await request(app).get('/api/dashboard/summary');
+
+    const query = Product.find.mock.results[0].value;
+    expect(query.limit).toHaveBeenCalledWith(20);
+    expect(query.sort).toHaveBeenCalledWith({ stockLevel: 1 });
+    expect(Product.find).toHaveBeenCalledWith({
+      $expr: {
+        $and: [
+          { $isNumber: '$minReorder' },
+          { $lte: [{ $ifNull: ['$stockLevel', 0] }, '$minReorder'] },
+        ],
+      },
+    });
+  });
 });

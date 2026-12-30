@@ -5021,3 +5021,28 @@ the declared range together.
 | 8 routes are off the proposed verb, 15 lists return a bare array | D-E is the owner's; the ratchet holds them at today's count |
 | `docs/API_CONVENTIONS.md` says 7 for the verb row, the baseline records 8 | the baseline is what the scanner enforces; the prose is one short and is not edited here |
 | The supply-state order is GSTIN → place of supply → state | D-B/D-D; it is one line and its tests, once somebody decides |
+
+## I — route triage: the landing screen stops reading the masters
+
+Roadmap item 8 asks for all 269 unconsumed routes to be triaged. The triage starts where the
+biggest read was, not at the top of the alphabetical list: `GET /api/dashboard/stats` was already
+called, `GET /api/dashboard/activities` has a client method, and `GET /api/dashboard/summary` was
+the one route in that router with no caller — while `app/index.tsx` read ten unbounded collections
+to compute what it answers.
+
+The screen now asks the server. `GET /api/dashboard/summary` returns the five counts
+(contacts, customers, vendors, products, challans), the party balances as one `$sum` over
+`regularBalance + cashBalance`, and at most 20 rows at or below reorder level, already sorted.
+Each block is answered only for a caller holding the permission the screen gated it with, and a
+hidden block is `null`, not `0`, so the client can tell "nothing to show" from "not yours to see".
+
+What the screen still reads is the two invoice books and the credit notes, because the revenue KPI
+and the twelve-month chart are computed from them. That is the next aggregate, not a cap: capping
+an invoice list a screen sums returns a smaller, correct-looking, wrong number.
+
+| | Before | After |
+|---|---|---|
+| Collections the landing screen reads whole | 10 | 5 (`/dashboard/summary` answers 6 of the 10) |
+| `find()` calls in `routes/analytics/dashboard.js` | 2 | 3, each with an explicit `limit` |
+| Dashboard routes with no client caller | 1 | 0 (`docs/API_ROUTE_COVERAGE.md`: `dashboard` 3/3 reached) |
+| Client test that pinned the client-side sum | `dashboardDrilldowns` | now asserts the server sums the same two fields and that neither side reads `pakkaBalance` |

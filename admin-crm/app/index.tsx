@@ -6,7 +6,7 @@ import { View, ScrollView, RefreshControl, useWindowDimensions, ActivityIndicato
 import { useRouter } from 'expo-router';
 
 import { unwrapList } from '../utils/api/core';
-import { api, DashboardStats, Invoice, InvoiceItem, Challan, ConsolidatedInventory, ExpiryAlert, CreditNote, Customer, Vendor } from '../utils/api';
+import { api, DashboardStats, Invoice, InvoiceItem, ExpiryAlert, CreditNote } from '../utils/api';
 import type { ManufacturingAnalytics } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
@@ -16,7 +16,6 @@ import { useRetainedQuery } from '../utils/useRetainedQuery';
 import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
 import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
-import { sumPartyBalances } from '../utils/dashboardFinancials';
 import { messageOf } from '../utils/errorMessage';
 import { MetricTile, QuickActionGrid, Panel, WorkspaceLoading, WorkspaceTabs, WorkspaceTransition, WorkspaceButton } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
@@ -56,12 +55,12 @@ function WorkspaceDashboard() {
   const canViewReports = perm.can('report:view');
   const canViewContacts = perm.can('contact:view');
   const canViewProducts = perm.can('product:view');
+  const canViewChallans = perm.can('challan:view');
   const canViewCustomers = perm.can('customer:view');
   const canViewVendors = perm.can('vendor:view');
   const canViewInvoices = perm.can('invoice:view');
   const canViewOrders = perm.can('order:view');
   const canViewPayments = perm.can('payment:view');
-  const canViewChallans = perm.can('challan:view');
   const canViewInventory = perm.can('inventory:view');
   const canViewMrAnalytics = perm.can('mr:view');
   const canViewManufacturingAnalytics = perm.can('manufacturing:view');
@@ -73,19 +72,12 @@ function WorkspaceDashboard() {
   const overviewQuery = useRetainedQuery(
     'dashboard:overview',
     useCallback(async () => {
-      const [s, c, prods] = await Promise.all([
+      const [s, summary] = await Promise.all([
         canQueryAnalytics ? api.getStats() : Promise.resolve({ totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 }),
-        canViewContacts ? api.getContacts() : Promise.resolve([]),
-        canViewProducts ? api.getProducts() : Promise.resolve([]),
+        api.getDashboardSummary(),
       ]);
-      const productList = unwrapList(prods);
-      return {
-        stats: s,
-        contacts: unwrapList(c),
-        products: productList,
-        lowStockProds: canViewProducts ? productList.filter(p => typeof p.minReorder === 'number' && (p.stockLevel ?? 0) <= p.minReorder) : [],
-      };
-    }, [canQueryAnalytics, canViewContacts, canViewProducts]),
+      return { stats: s, summary };
+    }, [canQueryAnalytics]),
     'Dashboard data could not be loaded. Check your connection and try again.',
   );
 
@@ -93,19 +85,13 @@ function WorkspaceDashboard() {
   const setupQuery = useRetainedQuery(
     'dashboard:setup',
     useCallback(async () => {
-      const [custsRaw, vendsRaw, invs, purchsRaw, salesRaw, challans, creditNotes] = await Promise.all([
-        canViewCustomers ? api.getCustomers() : Promise.resolve([] as Customer[]),
-        canViewVendors ? api.getVendors() : Promise.resolve([] as Vendor[]),
-        canViewInventory ? api.getConsolidatedInventory() : Promise.resolve([] as ConsolidatedInventory[]),
+      const [purchsRaw, salesRaw, creditNotes] = await Promise.all([
         canViewInvoices ? api.getPurchaseInvoices('', 'all') : Promise.resolve([] as Invoice[]),
         canViewInvoices ? api.getSaleInvoices('', 'all') : Promise.resolve([] as Invoice[]),
-        canViewChallans ? api.getChallans('', 'all') : Promise.resolve([] as Challan[]),
         canViewInvoices && api.getCreditNotes ? api.getCreditNotes() : Promise.resolve([] as CreditNote[]),
       ]);
 
       // These endpoints answer with a bare array when no page is requested.
-      const custs = unwrapList<Customer>(custsRaw);
-      const vends = unwrapList<Vendor>(vendsRaw);
       const purchs = unwrapList<Invoice>(purchsRaw);
       const sales = unwrapList<Invoice>(salesRaw);
 
@@ -121,30 +107,25 @@ function WorkspaceDashboard() {
       });
 
       return {
-        recInvoice: sumPartyBalances(custs),
-        payInvoice: sumPartyBalances(vends),
         assetValue: Math.max(0, purchaseInvoiceSum - getFinalizedSalesCostEstimate(sales, purchs)),
-        consolidatedInv: invs,
         sales,
         purchases: purchs,
         creditNotes,
-        challans,
       };
-    }, [canViewCustomers, canViewVendors, canViewInventory, canViewInvoices, canViewChallans]),
+    }, [canViewInvoices]),
     'Some dashboard summaries could not be loaded. Check your connection and retry.',
   );
 
   const stats: DashboardStats = overviewQuery.data?.stats
     ?? { totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 };
-  const contacts = useMemo(() => overviewQuery.data?.contacts ?? [], [overviewQuery.data]);
-  const products = useMemo(() => overviewQuery.data?.products ?? [], [overviewQuery.data]);
-  const lowStockProds = useMemo(() => overviewQuery.data?.lowStockProds ?? [], [overviewQuery.data]);
-  const recInvoice = setupQuery.data?.recInvoice ?? 0;
-  const payInvoice = setupQuery.data?.payInvoice ?? 0;
+  const summary = overviewQuery.data?.summary ?? null;
+  const lowStockProds = useMemo(() => summary?.lowStock ?? [], [summary]);
+  const challanCount = canViewChallans ? summary?.counts.challans ?? 0 : 0;
+  const recInvoice = summary?.receivables ?? 0;
+  const payInvoice = summary?.payables ?? 0;
   const assetValue = setupQuery.data?.assetValue ?? 0;
   const allSales = useMemo(() => setupQuery.data?.sales ?? [], [setupQuery.data]);
   const allCreditNotes = useMemo(() => setupQuery.data?.creditNotes ?? [], [setupQuery.data]);
-  const allChallans = useMemo(() => setupQuery.data?.challans ?? [], [setupQuery.data]);
   const hasLoadedInitialData = overviewQuery.data !== null;
   const dashboardLoadError = overviewQuery.error || null;
   const workspaceSetupError = setupQuery.error || null;
@@ -293,7 +274,7 @@ function WorkspaceDashboard() {
                 <WorkspaceButton label="Retry summaries" variant="secondary" onPress={() => { void reloadAll(); }} style={styles.alignSelfFlexstart} />
               </Panel>
             ) : null}
-            {hasLoadedInitialData && hasLoadedWorkspaceSetupData && products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
+            {hasLoadedInitialData && hasLoadedWorkspaceSetupData && (summary?.counts.products ?? 0) === 0 && (summary?.counts.contacts ?? 0) === 0 && allSales.length === 0 && challanCount === 0 ? (
               <Panel
                 title="Get your workspace ready"
                 subtitle="Start with the essentials. You can add more details and invite your team as your business grows."

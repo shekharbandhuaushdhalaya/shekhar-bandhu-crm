@@ -91,8 +91,13 @@ test('dashboard revenue is period-scoped while stock value remains disclosed as 
 });
 
 test('dashboard receivables and payables use maintained regular and cash ledger fields', () => {
-  assert.match(source, /sumPartyBalances\(custs\)/);
-  assert.match(source, /sumPartyBalances\(vends\)/);
+  // The sum moved into GET /dashboard/summary so the screen stops reading both party
+  // masters; the fields it adds are still the maintained pair, never the retired one.
+  const route = fs.readFileSync(path.join(__dirname, '../../server/routes/analytics/dashboard.js'), 'utf8');
+  assert.match(route, /\$ifNull: \['\$regularBalance', 0\]/);
+  assert.match(route, /\$ifNull: \['\$cashBalance', 0\]/);
+  assert.doesNotMatch(route, /pakkaBalance/);
+  assert.match(source, /api\.getDashboardSummary\(\)/);
   assert.doesNotMatch(source, /\.pakkaBalance/);
 });
 

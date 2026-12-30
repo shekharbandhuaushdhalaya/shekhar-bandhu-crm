@@ -26,8 +26,8 @@ a check in the gates, and a row marked open does not.
 | 4 | MR incentive timing | expense on record, or on payment | accountant |
 | 5 | No end-to-end test | one flow on the web export (`docs/REMAINING_ROADMAP_PLAN.md`, P-02) | engineering |
 | 6 | Screen-level render tests are thin — primitives mount, screens do not | mount one money screen per surface with a fake API (`docs/PROFESSIONALISATION.md`, P-01) | engineering |
-| 7 | 156 `await Model.find(` calls with no `limit()`; 2 on hot collections; 7 unbounded screen reads | window each read; the dashboard aggregate removes ten at once | engineering |
-| 8 | 269 of 649 server routes have no caller in the client (`docs/API_ROUTE_COVERAGE.md`); most are mobile-only, portal or admin, but the list has never been triaged row by row | triage each route and record why it has no screen, or wire it | engineering |
+| 7 | 156 of 260 `find` calls are unbounded on collections that grow with every transaction (`node server/scripts/measure-unbounded-reads.js`; 2 on hot collections, both totals reads) and six screens still ask the server for every row (`docs/LIST_WINDOW_AUDIT.md`; the dashboard now asks `/dashboard/summary` for its counts, balances and low-stock rows) | move each grow-only read to an aggregate; the party-ledger pipeline is the worked example | engineering |
+| 8 | 269 of 650 server routes have no caller in the client (`docs/API_ROUTE_COVERAGE.md`); most are mobile-only, portal or admin, but the list has never been triaged row by row | triage each route and record why it has no screen, or wire it | engineering |
 | 9 | The 44 × 44 touch-target rule is a document, not a gate (`docs/TOUCH_TARGETS.md`); nothing fails when a new control is smaller | a conformance rule over pressable styles with a measured hit area, at baseline 0 | engineering |
 | 10 | Support matrix is placeholders | the owner fills the names and numbers (`docs/SUPPORT_MATRIX.md`) | owner |
 | 11 | Customer portal exists on the server and nowhere else | a decision: ship the app, or unmount the routes (`docs/PORTAL_DECISION.md`) | owner |

@@ -8,7 +8,7 @@ import { PressableOpacity as TouchableOpacity } from '../PressableOpacity';
 import { EmptyState, StatusPill } from '../WorkspacePrimitives';
 import { ListRow } from '../ListRow';
 import { Spacing, Typography, LightColors, Semibold } from '../../constants/theme';
-import type { Product, ExpiryAlert } from '../../utils/api';
+import type { DashboardSummary, ExpiryAlert } from '../../utils/api';
 import { WorkspaceButton } from '../WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 
@@ -25,7 +25,9 @@ const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.c
   emptyText: { color: colors.text.muted },
 });
 
-export function LowStockAlerts({ products }: { products: Product[] }) {
+type LowStockProduct = NonNullable<DashboardSummary['lowStock']>[number];
+
+export function LowStockAlerts({ products }: { products: LowStockProduct[] }) {
   const { colors } = useTheme();
   const styles = useStyles(createDashboardWidgetStyles);
   

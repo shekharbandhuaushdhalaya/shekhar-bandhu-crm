@@ -26,13 +26,14 @@ is unbounded, the screens already virtualise (`FlatList`) or page (`DataTable`) 
 `orders`, `leads`, `contacts`, `quotations`, `purchase-requisitions`, `stockmovements`, `grn`,
 `credit-notes`, `inventorydispatch` all pass a page and a limit today. What is left is not a
 rendering problem. It is a **read** problem: seven places ask the server for every row and then
-render a summary of it.
+render a summary of it. The dashboard is now partly answered by `GET /dashboard/summary`, which
+returns the counts, the party balances, the low-stock rows and the challan total.
 
 ## Unbounded — ask the server for a window
 
 | File | Read | Why it grows | Fix |
 | --- | --- | --- | --- |
-| `admin-crm/app/index.tsx` | `getContacts()`, `getProducts()`, `getCustomers()`, `getVendors()`, `getChallans('', 'all')`, `getSaleInvoices('', 'all')`, `getPurchaseInvoices('', 'all')`, `getCreditNotes()`, `getCampaigns()`, `getConsolidatedInventory()` | The landing screen pulls every master to count them | A server-side dashboard aggregate; the counts are all the screen shows |
+| `admin-crm/app/index.tsx` | `getSaleInvoices('', 'all')`, `getPurchaseInvoices('', 'all')`, `getCreditNotes()`, `getCampaigns()`, `getFinishedGoodsExpiryAlerts()` | The revenue KPI and the monthly chart are computed from the two invoice books | `GET /dashboard/summary` took the counts, the party balances, the low-stock rows and the challan total; the invoice books need a monthly-revenue aggregate before the screen can stop reading them (the campaign and expiry reads are gated by their own tabs) |
 | `admin-crm/app/mr/doctors/[id].tsx` | `getDoctorCalls(id)` | One doctor's call history, unbounded over time | Date range on the read; the screen already shows a recent window |
 | `admin-crm/screens/integrated/RouteScreen_compliance.tsx` | `getManufacturingDeviations()`, `getStabilityStudies()`, `getRecalls()`, `getVendorQualifications()`, `getQualitySpecifications()` | Compliance registers only ever grow | Page each register; the screen already has a tab per register |
 | `admin-crm/screens/integrated/RouteScreen_incoming-qc.tsx` | `getRawMaterials(undefined, true)` | The full raw-material master | The screen filters by name already — send the filter and a page |
@@ -65,6 +66,13 @@ render a summary of it.
 | `admin-crm/screens/integrated/RouteScreen_profile.tsx` | `getSystemSettings()`, `getManufacturingUnits()`, `getFirms()`, `getSocialAccounts()` | Settings and small masters |
 
 ## Fixed by this change
+
+`app/index.tsx` no longer reads the contact, product, customer, vendor, challan or consolidated
+inventory collections. `GET /api/dashboard/summary` answers the five counts, the party balances
+(one `$sum` over `regularBalance + cashBalance`), and at most 20 low-stock rows, each block only
+for a caller holding the permission the screen gates it with. The invoice books stay for now:
+the revenue KPI and the monthly chart are computed from them.
+
 
 `admin-crm/features/payments/PaymentModals.tsx` loaded the entire customer or vendor master to
 fill a picker that shows eight rows, and did it again on every open. It now asks for a page of

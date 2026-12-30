@@ -1806,6 +1806,19 @@
         "x-permission": "analytics:query"
       }
     },
+    "/dashboard/summary": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "the counts, party balances and low-stock rows behind the landing screen's tiles",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/decisions": {
       "get": {
         "tags": [
