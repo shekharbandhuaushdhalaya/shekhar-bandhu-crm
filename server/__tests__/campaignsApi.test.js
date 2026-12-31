@@ -10,6 +10,7 @@ require('../models/User');
 jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) => next() }));
 jest.mock('../middleware/idempotency', () => (req, res, next) => next());
 
+const schemas = require('../validation/schemas');
 const campaignRoutes = require('../routes/marketing/campaigns');
 
 let mongoServer;
@@ -56,6 +57,18 @@ describe('GET /api/campaigns', () => {
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ total: 2, page: 1, limit: 1, totalPages: 2 });
     expect(res.body.items).toHaveLength(1);
+  });
+
+  it('carries the totals the dashboard tiles print, not just the page', async () => {
+    // The marketing tab prints budget and spend across every campaign; a client that sums its
+    // page would report the page's total as the firm's total once there are more than 50.
+    await Campaign.create({ name: 'Third Wave SMS', platform: 'sms', status: 'running', budget: 300, spent: 100 });
+
+    const res = await request(app).get('/api/campaigns').query({ page: 1, limit: 1 });
+
+    expect(res.status).toBe(200);
+    expect(res.body.items).toHaveLength(1);
+    expect(res.body.totals).toEqual({ campaigns: 3, budget: 6500, spent: 100 });
   });
 
   it('filters by status and platform', async () => {
@@ -149,5 +162,58 @@ describe('campaign lifecycle', () => {
 
     const second = await request(app).delete(`/api/campaigns/${created.body._id}`);
     expect(second.status).toBe(404);
+  });
+});
+
+describe('the create schema and the model agree', () => {
+  it('accepts every status and platform the model stores', () => {
+    const statuses = Campaign.schema.path('status').enumValues;
+    const platforms = Campaign.schema.path('platform').enumValues;
+
+    for (const status of statuses) {
+      const res = schemas.campaignSchema.safeParse({ name: 'X', status });
+      expect(res.success).toBe(true);
+    }
+    for (const platform of platforms) {
+      const res = schemas.campaignSchema.safeParse({ name: 'X', platform });
+      expect(res.success).toBe(true);
+    }
+  });
+
+  it('rejects a status the model would throw on, so it answers 400 rather than 500', async () => {
+    expect(schemas.campaignSchema.safeParse({ name: 'X', status: 'active' }).success).toBe(false);
+
+    const res = await request(app).post('/api/campaigns').send({ name: 'X', status: 'active' });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('keeps the platform, audience, copy and a null date the form sends', async () => {
+    const res = await request(app).post('/api/campaigns').send({
+      name: '  Monsoon Immunity Push  ',
+      platform: 'whatsapp',
+      status: 'running',
+      startDate: null,
+      endDate: null,
+      budget: 5000,
+      targetAudience: 'Doctors in Pune',
+      content: 'Buy one, get one',
+      notes: 'Approved by the owner',
+      analytics: { impressions: 4000, clicks: 180, leads: 24, conversions: 5, revenue: 9000 },
+    });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({
+      name: 'Monsoon Immunity Push',
+      platform: 'whatsapp',
+      status: 'running',
+      startDate: null,
+      endDate: null,
+      budget: 5000,
+      targetAudience: 'Doctors in Pune',
+      content: 'Buy one, get one',
+      notes: 'Approved by the owner',
+      analytics: { impressions: 4000, clicks: 180, leads: 24, conversions: 5, revenue: 9000 },
+    });
   });
 });

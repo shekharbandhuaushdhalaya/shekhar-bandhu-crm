@@ -46,11 +46,24 @@ router.get('/', authorize('campaign:view'), async (req, res) => {
     const shape = (rows) => (canSeeAnalytics ? rows : stripCampaignAnalytics(rows));
     const query = Campaign.find(filter).populate('createdBy', 'name email').sort({ createdAt: -1 });
     if (!paginated) return res.json(shape(await query.lean()));
-    const [items, total] = await Promise.all([
+    const [items, total, sums] = await Promise.all([
       query.skip((page - 1) * limit).limit(limit).lean(),
       Campaign.countDocuments(filter),
+      // The dashboard's marketing tab prints budget and spend for every campaign, so the sums
+      // travel with the page: a client that adds up its page reports a smaller, wrong total.
+      Campaign.aggregate([
+        { $match: filter },
+        { $group: { _id: null, budget: { $sum: '$budget' }, spent: { $sum: '$spent' } } },
+      ]),
     ]);
-    res.json({ items: shape(items), total, page, limit, totalPages: Math.ceil(total / limit) });
+    res.json({
+      items: shape(items),
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+      totals: { campaigns: total, budget: sums[0]?.budget || 0, spent: sums[0]?.spent || 0 },
+    });
   } catch (err) {
     sendInternalError(err, req, res);
   }
@@ -127,7 +140,7 @@ router.get('/:id', authorize('campaign:view'), async (req, res) => {
 // POST /api/campaigns — Create campaign
 router.post('/', authorize('campaign:create'), validate(schemas.campaignSchema), idempotency, async (req, res) => {
   try {
-    const { name, platform, status, startDate, endDate, budget, targetAudience, content, notes } = req.body;
+    const { name, platform, status, startDate, endDate, budget, targetAudience, content, notes, analytics } = req.body;
     if (!name || !name.trim()) {
       return res.status(400).json({ error: 'Campaign name is required' });
     }
@@ -141,6 +154,9 @@ router.post('/', authorize('campaign:create'), validate(schemas.campaignSchema),
       targetAudience: targetAudience || '',
       content: content || '',
       notes: notes || '',
+      // A campaign imported with its history keeps the readings it was imported with; the
+      // update route already accepts the same block.
+      ...(analytics ? { analytics } : {}),
       createdBy: req.user.id,
     });
     const populated = await Campaign.findById(campaign._id)

@@ -1032,14 +1032,31 @@ const taskSchema = z.object({
 });
 
 // ── Campaign ─────────────────────────────────────────────────
+// Mirrors models/Campaign.js: the same platform and status sets, and every field the create
+// form sends. `description` and `type` used to sit here and the model never had them, while
+// `platform`, `targetAudience`, `content` and `notes` were stripped on the way in — so a
+// campaign created through the API always came out social_media with empty copy. A null date is
+// what an empty date field sends. `spent` stays out: it is the sum of the campaign's spend
+// lines, never a number a caller types.
+const campaignAnalyticsSchema = z.object({
+  impressions: z.coerce.number().min(0).optional(),
+  clicks: z.coerce.number().min(0).optional(),
+  leads: z.coerce.number().min(0).optional(),
+  conversions: z.coerce.number().min(0).optional(),
+  revenue: z.coerce.number().min(0).optional(),
+});
+
 const campaignSchema = z.object({
-  name: z.string().min(1),
-  description: z.string().default(''),
-  type: z.string().default(''),
-  startDate: z.string().or(z.date()).optional(),
-  endDate: z.string().or(z.date()).optional(),
-  budget: z.number().default(0),
-  status: z.enum(['draft', 'active', 'paused', 'completed']).default('draft'),
+  name: z.string().trim().min(1).max(200),
+  platform: z.enum(['social_media', 'email', 'sms', 'whatsapp', 'google', 'other']).optional(),
+  status: z.enum(['draft', 'scheduled', 'running', 'paused', 'completed', 'cancelled']).optional(),
+  startDate: z.string().or(z.date()).nullable().optional(),
+  endDate: z.string().or(z.date()).nullable().optional(),
+  budget: z.coerce.number().min(0).max(1000000000).optional(),
+  targetAudience: z.string().max(2000).optional(),
+  content: z.string().max(20000).optional(),
+  notes: z.string().max(5000).optional(),
+  analytics: campaignAnalyticsSchema.optional(),
 });
 
 // ── Complaint ────────────────────────────────────────────────
