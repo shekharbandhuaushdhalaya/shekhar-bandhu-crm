@@ -17,10 +17,10 @@ kept out of the gap list, so the gap list stays a list of decisions.
 | | Count |
 | --- | --- |
 | Server routes mounted | 676 |
-| Typed client calls | 389 |
+| Typed client calls | 390 |
 | App surface | 651 |
-| App surface reached by the client | 382 (59%) |
-| **App surface never called** | **269** (41%) |
+| App surface reached by the client | 383 (59%) |
+| **App surface never called** | **268** (41%) |
 | Off-app surface (by design) | 25 |
 
 ## Off-app surface
@@ -67,7 +67,6 @@ kept out of the gap list, so the gap list stays a list of decisions.
 | production-plans | 3 | 0 | 3 | 100% |
 | products | 9 | 6 | 3 | 33% |
 | tasks | 9 | 6 | 3 | 33% |
-| campaigns | 12 | 10 | 2 | 17% |
 | challans | 10 | 8 | 2 | 20% |
 | consents | 4 | 2 | 2 | 50% |
 | contacts | 8 | 6 | 2 | 25% |
@@ -78,6 +77,7 @@ kept out of the gap list, so the gap list stays a list of decisions.
 | stability-studies | 3 | 1 | 2 | 67% |
 | vendor-qualifications | 3 | 1 | 2 | 67% |
 | workspace | 4 | 2 | 2 | 50% |
+| campaigns | 12 | 11 | 1 | 8% |
 | client-errors | 1 | 0 | 1 | 100% |
 | csp-report | 1 | 0 | 1 | 100% |
 | customer-pricing | 6 | 5 | 1 | 17% |
@@ -448,11 +448,6 @@ and each line is a small decision: build the screen, or delete the route.
 - GET /api/tasks/reminder-policy
 - PUT /api/tasks/reminder-policy
 
-### campaigns — 2 unreached of 12
-
-- POST /api/campaigns/:id/spend/:spendId/reverse
-- GET /api/campaigns/analytics
-
 ### challans — 2 unreached of 10
 
 - DELETE /api/challans/:id/documents
@@ -502,6 +497,10 @@ and each line is a small decision: build the screen, or delete the route.
 
 - GET /api/workspace/reminder-deliveries
 - PATCH /api/workspace/reminder-deliveries/:id/requeue
+
+### campaigns — 1 unreached of 12
+
+- POST /api/campaigns/:id/spend/:spendId/reverse
 
 ### client-errors — 1 unreached of 1
 

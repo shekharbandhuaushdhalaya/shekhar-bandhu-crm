@@ -2,7 +2,9 @@ import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type {
   Campaign,
+  CampaignPerformance,
   CampaignSpendLine,
+  CampaignTotals,
   CommissionPolicy,
   CommissionPolicyInput,
   Doctor,
@@ -392,8 +394,8 @@ export async function getMrDashboard(this: ApiClient, from?: string, to?: string
 
 // ─── Campaigns ───
 export async function getCampaigns(this: ApiClient, search?: string, status?: string, platform?: string): Promise<Campaign[]>;
-export async function getCampaigns(this: ApiClient, search: string | undefined, status: string | undefined, platform: string | undefined, page: number, limit: number): Promise<{ items: Campaign[]; total: number; page: number; limit: number; totalPages: number }>;
-export async function getCampaigns(this: ApiClient, search?: string, status?: string, platform?: string, page?: number, limit?: number): Promise<Campaign[] | { items: Campaign[]; total: number; page: number; limit: number; totalPages: number }> {
+export async function getCampaigns(this: ApiClient, search: string | undefined, status: string | undefined, platform: string | undefined, page: number, limit: number): Promise<{ items: Campaign[]; total: number; page: number; limit: number; totalPages: number; totals?: CampaignTotals }>;
+export async function getCampaigns(this: ApiClient, search?: string, status?: string, platform?: string, page?: number, limit?: number): Promise<Campaign[] | { items: Campaign[]; total: number; page: number; limit: number; totalPages: number; totals?: CampaignTotals }> {
   const params = new URLSearchParams();
   if (search) params.set('search', search);
   if (status) params.set('status', status);
@@ -404,6 +406,11 @@ export async function getCampaigns(this: ApiClient, search?: string, status?: st
   const res = await this.request(`${API_BASE}/campaigns${query}`);
   const payload = await res.json();
   return page !== undefined ? normalizePaginatedArray<Campaign>(payload, page, limit || 50) : payload;
+}
+
+export async function getCampaignAnalytics(this: ApiClient): Promise<CampaignPerformance> {
+  const res = await this.request(`${API_BASE}/campaigns/analytics`);
+  return res.json();
 }
 
 export async function getCampaign(this: ApiClient, id: string): Promise<Campaign> {
@@ -548,8 +555,9 @@ declare module '../client' {
     getAllMrExpenses(from?: string, to?: string, status?: string): Promise<MrExpense[]>;
     getMrDashboard(from?: string, to?: string, mrId?: string): Promise<MrDashboardSummary>;
     getCampaigns(search?: string, status?: string, platform?: string): Promise<Campaign[]>;
-    getCampaigns(search: string | undefined, status: string | undefined, platform: string | undefined, page: number, limit: number): Promise<{ items: Campaign[]; total: number; page: number; limit: number; totalPages: number }>;
-    getCampaigns(search?: string, status?: string, platform?: string, page?: number, limit?: number): Promise<Campaign[] | { items: Campaign[]; total: number; page: number; limit: number; totalPages: number }>;
+    getCampaigns(search: string | undefined, status: string | undefined, platform: string | undefined, page: number, limit: number): Promise<{ items: Campaign[]; total: number; page: number; limit: number; totalPages: number; totals?: CampaignTotals }>;
+    getCampaigns(search?: string, status?: string, platform?: string, page?: number, limit?: number): Promise<Campaign[] | { items: Campaign[]; total: number; page: number; limit: number; totalPages: number; totals?: CampaignTotals }>;
+    getCampaignAnalytics(): Promise<CampaignPerformance>;
     getCampaign(id: string): Promise<Campaign>;
     createCampaign(data: Partial<Campaign>): Promise<Campaign>;
     updateCampaign(id: string, data: Partial<Campaign>): Promise<Campaign>;
@@ -616,6 +624,7 @@ export const fieldforceMethods = {
   getAllMrExpenses,
   getMrDashboard,
   getCampaigns,
+  getCampaignAnalytics,
   getCampaign,
   createCampaign,
   updateCampaign,

@@ -28,7 +28,7 @@ a check in the gates, and a row marked open does not.
 | 4 | MR incentive timing | expense on record, or on payment | accountant |
 | 5 | End-to-end tests cover the read path (sign-in → dashboard money, the invoice book), the whole sales write path — quick sale → draft challan → finalize → invoice → finalize invoice → revenue on the P&L — the settlement half, where a receipt moves the Payments total, both dashboard tiles and the trial balance by exactly its amount, and the purchase half, where a bill recorded from the Purchasing screen finalizes and raises the trial balance by its gross (`e2e/`, 5 flows). Payment runs, credit notes and the factory write path are unbuilt | the same harness on the payment-run and note paths (`docs/REMAINING_ROADMAP_PLAN.md`, P-02) | engineering |
 | 6 | Screen-level render tests are thin — primitives mount, screens do not | mount one money screen per surface with a fake API (`docs/PROFESSIONALISATION.md`, P-01) | engineering |
-| 7 | 151 of 261 `find` calls have no `limit()` (`node server/scripts/measure-unbounded-reads.js`; 2 on hot collections, both totals reads: the party-balance reconciliation and the MR commission ledger) and one site still asks the server for every row (`docs/LIST_WINDOW_AUDIT.md`: the dashboard's campaign tab, which sums the array it reads; `getUsers()` is capped at 1,000 seats server-side and is recorded as bounded). The dashboard's invoice books, both expiry registers, the sample-conversion list, the incoming-QC raw-material picker, one doctor's call history and the five compliance registers are done | the campaign tab wants `GET /campaigns/analytics` for its tiles and a page for its table; the two totals reads already stream the register through `eachPage` in pages of 1,000 and carry `totals-ok` markers, so neither holds it in memory; what is left is moving the reduction itself (the balance reconciler, the slab-rate commission) into an aggregation. `GET /api/dashboard/financials`, the party-ledger pipeline and `GET /api/doctors/:id/calls` are the worked examples | engineering |
+| 7 | 151 of 261 `find` calls have no `limit()` (`node server/scripts/measure-unbounded-reads.js`; 2 on hot collections, both totals reads: the party-balance reconciliation and the MR commission ledger) and no screen asks the server for every row any more (`docs/LIST_WINDOW_AUDIT.md` reads zero unbounded; `getUsers()` is capped at 1,000 seats server-side and is recorded as bounded). The dashboard's invoice books and campaign book, both expiry registers, the sample-conversion list, the incoming-QC raw-material picker, one doctor's call history and the five compliance registers are done | the two totals reads already stream the register through `eachPage` in pages of 1,000 and carry `totals-ok` markers, so neither holds it in memory; what is left is moving the reduction itself (the balance reconciler, the slab-rate commission) into an aggregation. `GET /api/dashboard/financials`, the party-ledger pipeline and `GET /api/doctors/:id/calls` are the worked examples | engineering |
 | 8 | 269 of 650 server routes have no caller in the client (`docs/API_ROUTE_COVERAGE.md`); most are mobile-only, portal or admin, but the list has never been triaged row by row | triage each route and record why it has no screen, or wire it | engineering |
 | 9 | Support matrix is placeholders | the owner fills the names and numbers (`docs/SUPPORT_MATRIX.md`) | owner |
 | 10 | Customer portal exists on the server and nowhere else | a decision: ship the app, or unmount the routes (`docs/PORTAL_DECISION.md`) | owner |
@@ -42,11 +42,12 @@ a check in the gates, and a row marked open does not.
 
 1. Items 2, 3 and 4 — decisions, not work; they unblock every ledger flag.
 2. Item 13 — one environment variable, and it turns a silent failure into a diagnosable one.
-3. Item 7 — the dashboard aggregate, the paged registers and both expiry registers are done
-   (`GET /api/dashboard/financials`, `GET /api/doctors/:id/calls`, the four manufacturing registers,
-   `GET /inventory-entries/expiry-alerts`, `GET /raw-materials/expiry-alerts`). What is left is the
-   marketing tab (`GET /campaigns/analytics` already answers its tiles) and the two totals reads,
-   which want a `$group` over the period rather than a cap.
+3. Item 7 — every screen read is bounded now: the dashboard aggregate, the paged registers, both
+   expiry registers and the marketing tab (`GET /api/dashboard/financials`,
+   `GET /api/doctors/:id/calls`, the four manufacturing registers,
+   `GET /inventory-entries/expiry-alerts`, `GET /raw-materials/expiry-alerts`, and the campaign page
+   with its totals envelope). What is left is the two totals reads, which want a `$group` over the
+   period rather than a cap.
 4. Item 5 — one end-to-end flow, because it is the only thing that would catch a broken
    sign-in-to-ledger path.
 5. Items 1, 6, 8, 11, 12 — engineering, in the order each surface is next touched.

@@ -459,6 +459,16 @@ passed, and only surfaced when the full run happened two phases later.
 asked for it. Screens that page use `useRetainedList` and pass `page`/`limit`; screens that do not get a bare
 array and no count, so migrate them rather than widening the default.
 
+A page that feeds a firm-wide tile must carry that total in its envelope. The dashboard's
+marketing tab prints budget, spend and a campaign count for the whole firm, so
+`GET /campaigns?page=1&limit=50` answers `totals: { campaigns, budget, spent }` summed in the
+database over the same filter; the client prints `items` and reads the tiles from `totals`, and
+`tests/listWindowAudit.test.cjs` fails if the tab reduces the page it was given. A number summed
+from a page is right until the firm has 51 campaigns and wrong after that, with nothing to
+report it. Revenue, leads and the per-channel block come from `GET /campaigns/analytics`, which
+needs `campaign:analytics`; the list route strips `analytics` from every row, so a
+`campaign:view`-only reader sees those figures as a `StatusNote`, not as zeroes.
+
 Put the window on the `find` statement. `let q = X.find(f); if (paged) q = q.skip().limit()` is windowed, but
 the ratchet cannot see it, and the version with an `if (!paged) return res.json(await q.lean())` branch is
 genuinely unbounded. `.limit()` before `.skip()` is fine - Mongo applies them as separate fields.

@@ -46,6 +46,14 @@ test('the payment picker asks for a page instead of the whole party master', () 
   assert.match(source, /getVendors\(partySearch, 1, PARTY_PAGE_SIZE\)/);
 });
 
+test('the marketing tab pages its table and takes its tiles from the server', () => {
+  const screen = fs.readFileSync(path.join(root, 'app', 'index.tsx'), 'utf8');
+  assert.doesNotMatch(screen, /api\.getCampaigns\(\)/, 'no unfiltered campaign read');
+  assert.match(screen, /getCampaigns\(undefined, undefined, undefined, 1, CAMPAIGN_PAGE_SIZE\)/);
+  const tab = fs.readFileSync(path.join(root, 'features', 'dashboard', 'DashboardMarketingAnalyticsTab.tsx'), 'utf8');
+  assert.doesNotMatch(tab, /campaigns\.reduce\(/, 'a tile summed from the page reports the page, not the firm');
+});
+
 test('a window argument is recognised, a bare call is not', () => {
   assert.equal(isWindowed(''), false);
   assert.equal(isWindowed("'gstr1', month, year"), false);

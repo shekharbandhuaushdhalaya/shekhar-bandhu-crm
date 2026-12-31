@@ -24,6 +24,7 @@ const FullMrAnalyticsTab = lazy(() => import('../features/dashboard/FullMrAnalyt
 const FullManufacturingAnalyticsTab = lazy(() => import('../features/dashboard/FullManufacturingAnalyticsTab'));
 const DashboardMarketingAnalyticsTab = lazy(() => import('../features/dashboard/DashboardMarketingAnalyticsTab'));
 import { createStyles } from '../features/dashboard/dashboardStyles';
+import { CAMPAIGN_PAGE_SIZE } from '../features/dashboard/dashboardConstants';
 import * as appEvents from '../utils/appEvents';
 import { useSimpleHome } from '../hooks/useSimpleHome';
 const SimpleHomeScreen = lazy(() => import('../screens/SimpleHomeScreen').then((m) => ({ default: m.SimpleHomeScreen })));
@@ -76,6 +77,7 @@ function WorkspaceDashboard() {
   const canViewMrAnalytics = perm.can('mr:view');
   const canViewManufacturingAnalytics = perm.can('manufacturing:view');
   const canViewMarketingAnalytics = perm.can('campaign:view');
+  const canViewCampaignAnalytics = perm.can('campaign:analytics');
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const router = useRouter();
@@ -140,14 +142,29 @@ function WorkspaceDashboard() {
   );
   const mfgAnalytics = mfgQuery.data ?? null;
 
+  // The tab prints one page of campaigns plus the firm-wide totals the server sums, so the
+  // dashboard never downloads the whole campaign book. The performance block is a second
+  // question with its own permission, and it is only asked when the viewer may read it.
   const campaignsQuery = useRetainedQuery(
     canViewMarketingAnalytics && activeTab === 'marketing_analytics' ? 'dashboard:campaigns' : 'dashboard:campaigns:none',
-    useCallback(async () => (
-      canViewMarketingAnalytics && activeTab === 'marketing_analytics' ? api.getCampaigns() : []
-    ), [activeTab, canViewMarketingAnalytics]),
+    useCallback(async () => {
+      if (!canViewMarketingAnalytics || activeTab !== 'marketing_analytics') {
+        return { campaigns: [], total: 0, totals: null, performance: null };
+      }
+      const [page, performance] = await Promise.all([
+        api.getCampaigns(undefined, undefined, undefined, 1, CAMPAIGN_PAGE_SIZE),
+        canViewCampaignAnalytics ? api.getCampaignAnalytics() : Promise.resolve(null),
+      ]);
+      return {
+        campaigns: page.items,
+        total: page.total,
+        totals: page.totals ?? null,
+        performance,
+      };
+    }, [activeTab, canViewMarketingAnalytics, canViewCampaignAnalytics]),
     'Marketing analytics could not be loaded. Check your connection and try again.',
   );
-  const campaigns = useMemo(() => campaignsQuery.data ?? [], [campaignsQuery.data]);
+  const campaignRows = campaignsQuery.data?.campaigns ?? [];
 
   const expiryQuery = useRetainedQuery<{ alerts: ExpiryAlert[]; total: number }>(
     canViewInventory && activeTab === 'overview' ? `dashboard:expiry:${expiryAlertDays}` : 'dashboard:expiry:none',
@@ -374,7 +391,15 @@ function WorkspaceDashboard() {
                 }}
               />
             ) : (
-              <DashboardMarketingAnalyticsTab campaigns={campaigns} error={campaignsQuery.error || null} onRetry={reloadCampaigns} />
+              <DashboardMarketingAnalyticsTab
+                campaigns={campaignRows}
+                total={campaignsQuery.data?.total ?? 0}
+                totals={campaignsQuery.data?.totals ?? null}
+                performance={campaignsQuery.data?.performance ?? null}
+                canSeeAnalytics={canViewCampaignAnalytics}
+                error={campaignsQuery.error || null}
+                onRetry={reloadCampaigns}
+              />
             )}
           </Suspense>
         )}

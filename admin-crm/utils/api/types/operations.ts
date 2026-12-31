@@ -407,6 +407,25 @@ export type CampaignAnalytics = {
   revenue: number;
 };
 
+/** Visible to every `campaign:view` holder: the document's own budget and spend, summed. */
+export type CampaignTotals = { campaigns: number; budget: number; spent: number };
+
+/** `GET /campaigns/analytics` — needs `campaign:analytics`, because it reads `analytics.*`.
+ *  `ctr` and `conversionRate` are percentages; `returnOnSpend` is a ratio (revenue per rupee
+ *  spent), so it prints as a multiple, not with a percent sign. */
+export type CampaignPerformance = {
+  totals: CampaignAnalytics & {
+    campaigns: number;
+    budget: number;
+    spent: number;
+    ctr: number;
+    conversionRate: number;
+    returnOnSpend: number;
+  };
+  byPlatform: { platform: string; campaigns: number; spent: number; leads: number; revenue: number }[];
+  generatedAt: string;
+};
+
 export type Campaign = {
   _id: string;
   name: string;

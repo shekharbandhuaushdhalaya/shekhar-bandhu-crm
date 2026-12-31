@@ -16,26 +16,31 @@ row below carries the verdict, so a reader can check the reasoning rather than t
 
 ## What the audit found
 
-**24 sites, 3 of them unbounded.** The other 21 are a single document, a period, a capped queue, a
-curated table that does not grow with usage, or a read whose domain already sends a page and a limit
-(`getChallans`, `getPartyPayments`) — the audit reads the argument list, not the request, so those
-four are flagged and ruled on below.
+**24 sites, none of them unbounded.** Each is a single document, a period, a capped queue, a
+curated table that does not grow with usage, a summary the server aggregates, or a read whose
+domain already sends a page and a limit (`getChallans`, `getPartyPayments`) — the audit reads the
+argument list, not the request, so those four are flagged and ruled on below.
 
 The larger finding: the conversion Batch E expected is mostly unnecessary. Where a list really
 is unbounded, the screens already virtualise (`FlatList`) or page (`DataTable`) — `payments`,
 `orders`, `leads`, `contacts`, `quotations`, `purchase-requisitions`, `stockmovements`, `grn`,
-`credit-notes`, `inventorydispatch` all pass a page and a limit today. What is left is not a
-rendering problem. It is a **read** problem: five places ask the server for every row and then
-render a summary of it. The dashboard is now answered entirely by the server: `GET /dashboard/summary`
-returns the counts, the party balances, the low-stock rows and the challan total, and
-`GET /dashboard/financials` returns the period revenue, the financial-year monthly series and the
-stock-value estimate. The screen no longer receives an invoice book at all.
+`credit-notes`, `inventorydispatch` all pass a page and a limit today. What was left was not a
+rendering problem but a **read** problem: five places asked the server for every row and then
+rendered a summary of it. All five are gone. The dashboard is answered entirely by the server:
+`GET /dashboard/summary` returns the counts, the party balances, the low-stock rows and the challan
+total, `GET /dashboard/financials` returns the period revenue, the financial-year monthly series
+and the stock-value estimate, and the marketing tab reads one page of campaigns with the firm-wide
+totals beside it. The screen no longer receives an invoice book or a campaign book at all.
 
 ## Unbounded — ask the server for a window
 
-| File | Read | Why it grows | Fix |
-| --- | --- | --- | --- |
-| `admin-crm/app/index.tsx` | `getCampaigns()` | Every campaign the firm has run, and the tab sums budget, spend, leads and revenue over the array — so a page would shrink the tiles | The totals already exist at `GET /campaigns/analytics` (`$group` over every campaign, plus a `byPlatform` block); the tab should read that for its tiles and `getCampaigns(…, 1, 50)` for its table. It is not wired yet because the tab is gated on `campaign:view` and the endpoint requires `campaign:analytics`, so switching the source changes who sees the tab — an owner decision, not an edit. |
+None. The last one, the dashboard's campaign tab, now pages its table and takes its tiles from two
+answers that are already summaries: `GET /campaigns?page=1&limit=50` carries `totals` (campaign
+count, budget and spend, summed in the database over the same filter) so the budget and spend
+tiles stay firm-wide, and `GET /campaigns/analytics` supplies revenue, leads and the per-channel
+block. The analytics answer needs `campaign:analytics`, so the tab reads it only when the viewer
+holds that permission and otherwise says so; a `campaign:view` holder never saw those figures
+before either, because the list route strips `analytics` from every row.
 
 The two expiry registers this file used to list are fixed: `GET /inventory-entries/expiry-alerts`
 groups the counts per bucket in the database and returns the 200 soonest-expiring batches with
@@ -48,6 +53,7 @@ envelope when a page is asked for).
 
 | File | Read | Why it is bounded |
 | --- | --- | --- |
+| `admin-crm/app/index.tsx` | `getStats()`, `getDashboardSummary()`, `getDashboardFinancials(salesDateRange, chartFy)`, `getCampaignAnalytics()`, `getFinishedGoodsExpiryAlerts(expiryAlertDays)` | Each answers a summary rather than a register: counts and balances, one period's revenue series, one `$group` over the campaign book (plus 20 platform rows), and a 200-row expiry window with its own totals. The campaign *list* the tab prints is paged (`1, 50`) and its totals travel in the page envelope. |
 | `admin-crm/app/accounts/index.tsx` | `getGstFilingStatus(month, 'gstr3b')` | One period |
 | `admin-crm/features/parties/customers/modals/CustomerLedgerModal.tsx` | `getSaleInvoices(name, 'all', 1, 200)`, `getPartyPayments(id, 'Customer')`, `getChallans('', mode, customerId)` | The invoice read now asks for a window and says so in the statement banner; `getPartyPayments` answers `{ items, total, truncated }` and `getChallans` pins `page=1&limit=200` inside its domain, so both are capped by the request rather than by the argument list |
 | `admin-crm/features/parties/vendors/modals/VendorLedgerModal.tsx` | Same, on the vendor side | Same |

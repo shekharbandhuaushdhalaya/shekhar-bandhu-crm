@@ -104,6 +104,12 @@ export function formatPercent(value: number | null | undefined, maxDecimals = 1)
   return `${value.toLocaleString(LOCALE, { maximumFractionDigits: maxDecimals })}%`;
 }
 
+/** A ratio such as return on ad spend: 3 means three rupees back per rupee spent. */
+export function formatMultiple(value: number | null | undefined, maxDecimals = 1): string {
+  if (!isFiniteNumber(value)) return EMPTY;
+  return `${value.toLocaleString(LOCALE, { maximumFractionDigits: maxDecimals })}×`;
+}
+
 function trimTrailingZero(text: string): string {
   return text.replace(/\.0$/, '');
 }
