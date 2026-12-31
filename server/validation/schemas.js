@@ -133,7 +133,6 @@ const invoiceItem = z.object({
 
 const invoiceSchema = z.object({
   type: z.enum(['sale', 'purchase']).default('sale'),
-  purchaseType: z.enum(['finished_goods', 'raw_materials']).default('finished_goods'),
   invoiceNo: z.string().optional(),
   customerName: z.string().default(''),
   supplierName: z.string().default(''),
@@ -164,17 +163,12 @@ const invoiceSchema = z.object({
   warehouseName: z.string().default(''),
   deductInventory: z.boolean().default(false),
   isFinalized: z.boolean().default(false),
-  agentId: objectId.optional(),
-  agentName: z.string().default(''),
   items: z.array(invoiceItem).default([]),
   paymentTransactionId: z.string().default(''),
   paymentGatewayData: z.any().optional(),
   cartageAmount: z.number().default(0),
-  subTotal: z.number().default(0),
-  grandTotal: z.number().default(0),
-  partyGstin: z.string().default(''),
-  qrCode: z.string().default(''),
-  reference: objectId.optional(),
+  // models/Invoice.js keeps a free-text reference (a supplier's bill number), not an id.
+  reference: z.string().trim().max(200).default(''),
 }).passthrough();
 
 // ── Quote ────────────────────────────────────────────────────
@@ -325,6 +319,8 @@ const userSchema = z.object({
 const loginSchema = z.object({
   email: z.string().email('Valid email required'),
   password: z.string().min(1, 'Password required'),
+  // A user in more than one firm can name the one to sign in to; the handler reads this.
+  firmId: z.string().optional(),
 });
 
 const changePasswordSchema = z.object({
@@ -369,10 +365,19 @@ const vendorSchema = z.object({
 });
 
 // ── InventoryEntry ───────────────────────────────────────────
+// Mirrors models/InventoryEntry.js and the receipt/adjustment handlers. warehouseName is
+// resolved from the Warehouse document, so it is not required from the caller; reference,
+// note, createdBy, createdAt and type are what the handlers read, and a closed schema used to
+// strip them, so every manual receipt and adjustment answered 400 for a missing reason.
 const inventoryEntrySchema = z.object({
   warehouseId: requiredObjectId,
-  warehouseName: z.string().min(1),
+  warehouseName: z.string().optional().default(''),
   productId: requiredObjectId,
+  reference: z.string().max(200).optional().default(''),
+  note: z.string().max(2000).optional().default(''),
+  createdBy: z.string().max(160).optional().default(''),
+  createdAt: z.string().or(z.date()).optional(),
+  type: z.enum(['IN', 'OUT', 'ADJUSTMENT']).optional(),
   productType: z.string().default(''),
   size: z.string().default(''),
   colour: z.string().default(''),
@@ -647,20 +652,29 @@ const bomSchema = z.object({
 });
 
 // ── Contact ──────────────────────────────────────────────────
+// Mirrors models/Contact.js. The contact form sends stage, dealValue, city, leadSource,
+// estimatedVolume and productInterest; the closed schema named none of them, so a new contact
+// arrived as a lead with no value and a stage change through PUT changed nothing at all.
 const contactSchema = z.object({
   name: z.string().min(1),
   email,
   phone,
   company: z.string().default(''),
-  role: z.string().default(''),
-  notes: z.string().default(''),
+  stage: z.enum(['lead', 'contacted', 'proposal', 'negotiation', 'won', 'lost']).optional(),
+  dealValue: z.number().min(0).optional(),
+  productInterest: z.array(z.string()).optional(),
+  estimatedVolume: z.string().optional(),
+  city: z.string().optional(),
+  leadSource: z.enum(['IndiaMart', 'JustDial', 'TradeIndia', 'WhatsApp', 'Reference', 'Website', 'Direct Walk-in', 'Cold Call']).optional(),
+  areaName: z.string().optional(),
   latitude: z.number().optional(),
   longitude: z.number().optional(),
 });
 
+// The model's interaction subdocument stores note; the handler reads note.
 const interactionSchema = z.object({
   type: z.string().min(1),
-  notes: z.string().default(''),
+  note: z.string().default(''),
   date: z.string().or(z.date()).optional(),
 });
 
@@ -730,11 +744,9 @@ const mrVisitSchema = z.object({
   doctorId: objectId.optional().nullable(),
   doctorRefModel: z.enum(['Contact', 'Customer', 'Doctor']).optional().default('Contact'),
   doctorName: z.string().min(1),
-  clinic: z.string().default(''),
   clinicName: z.string().optional().default(''),
   specialization: z.string().optional().default(''),
   city: z.string().optional().default(''),
-  location: z.string().default(''),
   notes: z.string().default(''),
   purpose: z.enum(['promotion','sampling','collection','followup','meeting','chemist','stockist','institution','other']).optional().default('promotion'),
   visitType: z.enum(['doctor','chemist','stockist','hospital','distributor','followup','collection','other']).optional().default('doctor'),
@@ -765,7 +777,9 @@ const mrVisitSchema = z.object({
 const mrExpenseSchema = z.object({
   category: z.string().min(1),
   amount: z.number().positive(),
-  notes: z.string().default(''),
+  // models/MrExpense.js stores description, and it is what the field app's form sends; the
+  // schema used to name notes, so validate() stripped the note off every claim.
+  description: z.string().max(5000).default(''),
   date: z.string().or(z.date()).optional(),
 });
 
@@ -1102,7 +1116,9 @@ const dispatchSchema = z.object({
   courierName: z.string().default(''),
   trackingId: z.string().default(''),
   trackingUrl: z.string().default(''),
-  date: z.string().or(z.date()).optional(),
+  // logisticsFields() copies dispatchDate and the model stores it; the schema named neither
+  // it nor anything else the date could arrive in, so a supplied date was always dropped.
+  dispatchDate: z.string().or(z.date()).optional(),
   notes: z.string().default(''),
   totalBoxes: z.number().default(0),
   totalWeight: z.string().default(''),
@@ -1211,6 +1227,7 @@ const salesTargetSchema = z.object({
   month: z.string().min(1),
   year: z.number().int(),
   targetAmount: z.number().positive(),
+  notes: z.string().max(2000).optional().default(''),
 });
 
 // ── Feedback ──────────────────────────────────────────────────

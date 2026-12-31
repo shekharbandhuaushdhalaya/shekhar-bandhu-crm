@@ -106,3 +106,63 @@ describe('GET /api/contacts/:id', () => {
     expect(res.body.name).toBe('Kashi Herbals');
   });
 });
+
+describe('POST /api/contacts', () => {
+  it('keeps the fields the contact form sends', async () => {
+    const res = await request(app).post('/api/contacts').send({
+      name: 'Ganga Distributors',
+      company: 'Ganga',
+      email: 'ganga@example.com',
+      phone: '9876500000',
+      stage: 'proposal',
+      dealValue: 25000,
+      city: 'Varanasi',
+      estimatedVolume: '20k pcs',
+      leadSource: 'IndiaMart',
+      productInterest: ['Chyawanprash'],
+    });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({
+      stage: 'proposal',
+      dealValue: 25000,
+      city: 'Varanasi',
+      estimatedVolume: '20k pcs',
+      leadSource: 'IndiaMart',
+      productInterest: ['Chyawanprash'],
+    });
+  });
+
+  it('rejects a stage the model does not have', async () => {
+    const res = await request(app).post('/api/contacts').send({ name: 'Bad Stage', stage: 'closed' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('VALIDATION_ERROR');
+  });
+});
+
+describe('PUT /api/contacts/:id', () => {
+  it('moves the contact to the requested stage and records the move', async () => {
+    const contact = await Contact.findOne({ name: 'Kashi Herbals' });
+
+    const res = await request(app).put(`/api/contacts/${contact._id}`).send({ stage: 'won' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.stage).toBe('won');
+    expect(res.body.company).toBe('Kashi');
+    expect(res.body.interactions[0].note).toBe("Stage changed from 'negotiation' to 'won'");
+  });
+});
+
+describe('POST /api/contacts/:id/interactions', () => {
+  it('stores the note the caller logged', async () => {
+    const contact = await Contact.findOne({ name: 'Sarnath Clinic' });
+
+    const res = await request(app)
+      .post(`/api/contacts/${contact._id}/interactions`)
+      .send({ type: 'Call', note: 'Asked for the January rate list' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.interactions[0]).toMatchObject({ type: 'Call', note: 'Asked for the January rate list' });
+  });
+});
