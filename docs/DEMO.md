@@ -50,6 +50,9 @@ EXPO_PUBLIC_API_URL=http://localhost:5000 npm run web   # http://localhost:8081
 | Customers | 8, one in Mumbai so IGST appears | email `@demo.example` |
 | Invoices | roughly 53 over six months | `invoiceNo` `DEMO-0001` onwards |
 | Receipts | one per paid or part-paid invoice | allocation to a `DEMO-` invoice |
+| Vendors | 2, GST-registered | name `Sahyadri Herb Suppliers` onwards |
+| Raw materials | 4, including one packaging item | SKU `DEMO-RM-001` onwards |
+| Manufacturing unit | 1, with its production-house warehouse | code `DEMO-MFG` |
 
 Every fifth invoice is left unpaid and every fifth is part-paid, so the receivables screens
 have something to chase. Two runs with the same date produce the same money: the random
@@ -71,9 +74,13 @@ their receipts imply, applied through the same function the posting services use
 revenue, Collections and Receivables on the dashboard all read a real number. Without that the
 demo showed 53 invoices beside `₹0` of revenue, which is how the gap was found.
 
-What the seed does not do: it writes no ledger entries, no challans and no purchase orders, so
-the accounting screens stay quiet until you post something through the app yourself. The
-invoices are the sales history, not a closed set of books.
+The buying masters exist so the purchase screens can be filled in: without a vendor, a raw
+material and a unit, the purchase form's three pickers are empty. A bill you record there lands
+in that unit's production house, which is where the batch stock and the finished goods live.
+
+What the seed does not do: it writes no ledger entries, no challans, no purchase orders and no
+purchase bills, so the accounting screens stay quiet until you post something through the app
+yourself. The invoices are the sales history, not a closed set of books.
 
 ## 5. Resetting
 
