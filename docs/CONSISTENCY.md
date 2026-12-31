@@ -27,9 +27,8 @@ They move only when someone edits the baseline on purpose.
 | Bare list responses | 13 |
 | Status words across enumerations | 92 |
 
-`docs/API_CONVENTIONS.md` states 7 for the first row and the baseline records 8: every recorded
-deviation is on a verb other than the proposed one, so 8 is what the scanner enforces. The prose
-is one short of the ratchet.
+The prose in `docs/API_CONVENTIONS.md` quotes the same three numbers, so the two cannot drift
+apart without one of them being edited on purpose.
 
 ## What is left
 

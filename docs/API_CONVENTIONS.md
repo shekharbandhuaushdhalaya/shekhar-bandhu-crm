@@ -64,8 +64,8 @@ is only allowed to change on purpose:
 
 | Rule | Recorded debt |
 |---|---|
-| approve/reject/cancel/finalize/release use PATCH; reverse uses POST | 7 routes off the proposed verb |
-| list endpoints return `{ items, total, page, limit, totalPages }`, never a bare array | 15 bare list responses in 15 files |
+| approve/reject/cancel/finalize/release use PATCH; reverse uses POST | 8 routes off the proposed verb |
+| list endpoints return `{ items, total, page, limit, totalPages }`, never a bare array | 13 bare list responses in 13 files |
 | a model's status words stay inside the recorded vocabulary | 92 words across 69 enumerations |
 
 `docs/STATUS_VOCABULARY.md` carries the vocabulary in prose; the JSON is the copy the scanner reads.
