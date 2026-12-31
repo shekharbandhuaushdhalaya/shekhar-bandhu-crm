@@ -7,6 +7,10 @@
  * the money they paid — deterministically, so two runs with the same date produce the same
  * numbers.
  *
+ * It also builds the buying masters. The purchase screens read vendors and the material
+ * master, so a dataset with neither leaves "Purchase → receive goods" a form that cannot be
+ * filled and the purchase-invoice picker with nothing to pick.
+ *
  * Everything it creates is marked, so `resetDemo` removes exactly this and nothing else.
  */
 
@@ -16,6 +20,9 @@ const Product = require('../models/Product');
 const InventoryEntry = require('../models/InventoryEntry');
 const { adjustPartyBalance } = require('./paymentPostingService');
 const Customer = require('../models/Customer');
+const Vendor = require('../models/Vendor');
+const RawMaterial = require('../models/RawMaterial');
+const ManufacturingUnit = require('../models/ManufacturingUnit');
 const Invoice = require('../models/Invoice');
 const Payment = require('../models/Payment');
 const { calculateInvoiceTotals } = require('./invoiceService');
@@ -28,6 +35,9 @@ const MARKS = {
   batchPrefix: 'DEMO-B',
   emailDomain: 'demo.example',
   warehouseName: 'Demo Warehouse',
+  materialPrefix: 'DEMO-RM-',
+  unitName: 'Demo Manufacturing Unit',
+  unitCode: 'DEMO-MFG',
 };
 
 const PRODUCTS = [
@@ -54,6 +64,31 @@ const CUSTOMERS = [
   { name: 'Ganesh Medical Store', city: 'Satara', gstin: '27AAGCG2345P1Z1' },
   { name: 'Sunrise Chemist', city: 'Mumbai', gstin: '29AAHCS6789Q1Z6' },
   { name: 'Deccan Health Mart', city: 'Solapur', gstin: '27AAICD1234R1Z3' },
+];
+
+const VENDORS = [
+  { name: 'Sahyadri Herb Suppliers', city: 'Pune', gstin: '27AAJCS1122A1Z1', category: 'Raw Material' },
+  { name: 'Konkan Packaging Works', city: 'Ratnagiri', gstin: '27AAKCK3344B1Z9', category: 'Packaging Material' },
+];
+
+const RAW_MATERIALS = [
+  {
+    name: 'Ashwagandha Root', sku: 'DEMO-RM-001', unit: 'kg', category: 'Dry Herb',
+    botanicalName: 'Withania somnifera', partUsed: 'Root', minReorder: 25,
+  },
+  {
+    name: 'Brahmi Panchang', sku: 'DEMO-RM-002', unit: 'kg', category: 'Fresh Herb',
+    botanicalName: 'Bacopa monnieri', partUsed: 'Whole plant', minReorder: 10,
+  },
+  {
+    name: 'Cow Ghee', sku: 'DEMO-RM-003', unit: 'kg', category: 'Animal Source',
+    botanicalName: '', partUsed: '', minReorder: 20,
+  },
+  {
+    name: 'Amber Glass Bottle 100ml', sku: 'DEMO-RM-004', unit: 'unit', category: 'Packaging',
+    botanicalName: '', partUsed: '', minReorder: 200,
+    materialType: 'packaging', packagingType: 'bottle',
+  },
 ];
 
 const FIRM_STATE = 'Maharashtra';
@@ -145,6 +180,56 @@ async function seedDemo({ now = new Date(), months = 6, force = false, log = () 
       }))
     );
     log(`Created ${products.length} products`);
+
+    const vendors = await Vendor.insertMany(
+      VENDORS.map(vendor => ({
+        name: vendor.name,
+        company: vendor.name,
+        registeredName: vendor.name,
+        email: `vendor${VENDORS.indexOf(vendor) + 1}@${MARKS.emailDomain}`,
+        phone: `98230${String(20000 + VENDORS.indexOf(vendor) * 311).slice(0, 5)}`,
+        gstin: vendor.gstin,
+        state: FIRM_STATE,
+        addressCity: vendor.city,
+        productCategory: vendor.category,
+        paymentTerms: 'Net 30',
+        firmId: firm._id,
+      }))
+    );
+    log(`Created ${vendors.length} vendors`);
+
+    const materials = await RawMaterial.insertMany(
+      RAW_MATERIALS.map(material => ({
+        ...material,
+        materialType: material.materialType || 'raw_material',
+        specification: '',
+        firmId: firm._id,
+      }))
+    );
+    log(`Created ${materials.length} raw materials`);
+
+    // The purchase-invoice form asks for a destination manufacturing unit and offers nothing
+    // else, so a firm without one cannot record a bill at all. `manufacturingUnitSetupService`
+    // writes the pair inside a transaction; a seed has to run on a standalone mongod too, where
+    // that transaction cannot start, so it writes the same two documents directly.
+    const unit = await ManufacturingUnit.create({
+      name: MARKS.unitName,
+      code: MARKS.unitCode,
+      city: 'Pune',
+      state: FIRM_STATE,
+      pincode: '411002',
+      firmId: firm._id,
+    });
+    await Warehouse.create({
+      name: `${unit.name} Production House`,
+      type: 'manufacturing',
+      manufacturingUnitId: unit._id,
+      city: unit.city,
+      state: unit.state,
+      pincode: unit.pincode,
+      firmId: firm._id,
+    });
+    log(`Created manufacturing unit ${unit.name}`);
 
     const batches = [];
     for (const product of products) {
@@ -366,6 +451,9 @@ async function seedDemo({ now = new Date(), months = 6, force = false, log = () 
       products: products.length,
       batches: entries.length,
       customers: customers.length,
+      vendors: vendors.length,
+      rawMaterials: materials.length,
+      manufacturingUnits: 1,
       invoices: savedInvoices.length,
       payments: savedPayments.length,
       months,
@@ -386,9 +474,12 @@ async function resetDemo() {
   removed.invoices = (await Invoice.deleteMany({ invoiceNo: { $regex: `^${MARKS.invoicePrefix}` } })).deletedCount || 0;
   removed.inventoryEntries = (await InventoryEntry.deleteMany({ batchNo: { $regex: `^${MARKS.batchPrefix}` } })).deletedCount || 0;
   removed.customers = (await Customer.deleteMany({ email: { $regex: `@${MARKS.emailDomain}$` } })).deletedCount || 0;
+  removed.vendors = (await Vendor.deleteMany({ email: { $regex: `@${MARKS.emailDomain}$` } })).deletedCount || 0;
+  removed.rawMaterials = (await RawMaterial.deleteMany({ sku: { $regex: `^${MARKS.materialPrefix}` } })).deletedCount || 0;
   removed.products = (await Product.deleteMany({ sku: { $regex: `^${MARKS.skuPrefix}` } })).deletedCount || 0;
-  removed.warehouses = (await Warehouse.deleteMany({ name: MARKS.warehouseName })).deletedCount || 0;
+  removed.warehouses = (await Warehouse.deleteMany({ name: { $in: [MARKS.warehouseName, `${MARKS.unitName} Production House`] } })).deletedCount || 0;
+  removed.manufacturingUnits = (await ManufacturingUnit.deleteMany({ code: MARKS.unitCode })).deletedCount || 0;
   return removed;
 }
 
-module.exports = { seedDemo, resetDemo, isSeeded, MARKS, PRODUCTS, CUSTOMERS };
+module.exports = { seedDemo, resetDemo, isSeeded, MARKS, PRODUCTS, CUSTOMERS, VENDORS, RAW_MATERIALS };

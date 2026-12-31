@@ -16,6 +16,9 @@ const Invoice = require('../models/Invoice');
 const Payment = require('../models/Payment');
 const InventoryEntry = require('../models/InventoryEntry');
 const Warehouse = require('../models/Warehouse');
+const Vendor = require('../models/Vendor');
+const RawMaterial = require('../models/RawMaterial');
+const ManufacturingUnit = require('../models/ManufacturingUnit');
 const Firm = require('../models/Firm');
 
 let mongoServer;
@@ -39,6 +42,9 @@ beforeEach(async () => {
     Payment.deleteMany({}),
     InventoryEntry.deleteMany({}),
     Warehouse.deleteMany({}),
+    Vendor.deleteMany({}),
+    RawMaterial.deleteMany({}),
+    ManufacturingUnit.deleteMany({}),
     Firm.deleteMany({}),
   ]);
 });
@@ -51,6 +57,9 @@ describe('the seed', () => {
     expect(summary.products).toBe(12);
     expect(summary.batches).toBe(24);
     expect(summary.customers).toBe(8);
+    expect(summary.vendors).toBe(2);
+    expect(summary.rawMaterials).toBe(4);
+    expect(summary.manufacturingUnits).toBe(1);
     expect(summary.months).toBe(6);
     expect(summary.invoices).toBeGreaterThanOrEqual(48);
     expect(summary.payments).toBeGreaterThan(0);
@@ -59,6 +68,39 @@ describe('the seed', () => {
     expect(await Product.countDocuments({ sku: /^DEMO-/ })).toBe(12);
     expect(await InventoryEntry.countDocuments({ batchNo: /^DEMO-B/ })).toBe(24);
     expect(await Customer.countDocuments({ email: /@demo\.example$/ })).toBe(8);
+    expect(await Vendor.countDocuments({ email: /@demo\.example$/ })).toBe(2);
+    expect(await RawMaterial.countDocuments({ sku: /^DEMO-RM-/ })).toBe(4);
+  });
+
+  test('the buying masters are a form the purchase screens can fill', async () => {
+    await seedDemo({ now: NOW });
+
+    // A purchase invoice line needs a material with a unit and a category; the picker and the
+    // unit column read both. A vendor needs a name and a state, or the invoice cannot decide
+    // the place of supply.
+    const materials = await RawMaterial.find({ sku: /^DEMO-RM-/ }).lean();
+    expect(materials.length).toBe(4);
+    for (const material of materials) {
+      expect(material.name).toBeTruthy();
+      expect(material.unit).toBeTruthy();
+      expect(material.category).toBeTruthy();
+    }
+    expect(materials.some(material => material.materialType === 'packaging')).toBe(true);
+
+    // The purchase-invoice form's only destination is a manufacturing unit, so the dataset has
+    // to carry one — with the production-house warehouse the unit setup service would pair it
+    // with, or the factory screens have a unit that can hold no stock.
+    const unit = await ManufacturingUnit.findOne({ code: 'DEMO-MFG' }).lean();
+    expect(unit).toBeTruthy();
+    expect(await Warehouse.countDocuments({ manufacturingUnitId: unit._id, type: 'manufacturing' })).toBe(1);
+
+    const vendors = await Vendor.find({ email: /@demo\.example$/ }).lean();
+    expect(vendors.length).toBe(2);
+    for (const vendor of vendors) {
+      expect(vendor.name).toBeTruthy();
+      expect(vendor.state).toBe('Maharashtra');
+      expect(vendor.gstin).toMatch(/^27/);
+    }
   });
 
   test('the invoices add up the way the app adds them up', async () => {
@@ -143,8 +185,12 @@ describe('the reset', () => {
 
     expect(removed.products).toBe(12);
     expect(removed.customers).toBe(8);
+    expect(removed.vendors).toBe(2);
+    expect(removed.rawMaterials).toBe(4);
+    expect(removed.manufacturingUnits).toBe(1);
     expect(removed.invoices).toBeGreaterThan(0);
-    expect(removed.warehouses).toBe(1);
+    // The demo warehouse and the manufacturing unit's production house.
+    expect(removed.warehouses).toBe(2);
     expect(await isSeeded()).toBe(false);
     expect(await Invoice.countDocuments({})).toBe(0);
     expect(await Customer.findById(realCustomer._id)).toBeTruthy();

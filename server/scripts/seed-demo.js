@@ -61,6 +61,8 @@ async function main(argv = process.argv.slice(2)) {
     console.log(`  products          ${summary.products} (SKU ${MARKS.skuPrefix}001 onwards)`);
     console.log(`  batches           ${summary.batches} (${MARKS.batchPrefix}001 onwards)`);
     console.log(`  customers         ${summary.customers} (@${MARKS.emailDomain})`);
+    console.log(`  vendors           ${summary.vendors} (@${MARKS.emailDomain})`);
+    console.log(`  raw materials     ${summary.rawMaterials} (SKU ${MARKS.materialPrefix}001 onwards)`);
     console.log(`  invoices          ${summary.invoices} over ${summary.months} months, ₹${summary.invoicedTotal.toLocaleString('en-IN')}`);
     console.log(`  receipts          ${summary.payments}`);
     console.log('\nOpen the dashboard: three of every five invoices are paid, one part-paid, one open.');
