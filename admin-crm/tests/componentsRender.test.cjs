@@ -49,6 +49,15 @@ test('MetricTile prints the label and the figure it is given', () => {
   assert.match(text, /₹1,20,000/);
 });
 
+test('a MetricTile that is still loading prints no figure at all', () => {
+  // A statement that has not answered yet is not zero. The books screens used to pass
+  // `0` through to the tile, and a finance page briefly stated a total it did not have.
+  const html = render(h(MetricTile, { label: 'Income', value: '₹0.00', loading: true }));
+  const text = textOf(html);
+  assert.doesNotMatch(text, /0\.00/);
+  assert.match(html, /Income: loading/);
+});
+
 test('StatusPill renders its label', () => {
   const html = render(h(StatusPill, { label: 'Paid', status: 'paid' }));
   assert.match(textOf(html), /Paid/);

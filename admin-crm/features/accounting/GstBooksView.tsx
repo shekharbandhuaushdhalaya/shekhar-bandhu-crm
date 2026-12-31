@@ -61,6 +61,7 @@ export function GstBooksView({ from, to }: { from?: string; to?: string }) {
           icon={net >= 0 ? 'arrow-up-circle-outline' : 'arrow-down-circle-outline'}
           tone={net >= 0 ? 'danger' : 'success'}
           helper="Output tax posted, less input credit taken, straight from the journals"
+          loading={loading && !data}
         />
       </View>
 

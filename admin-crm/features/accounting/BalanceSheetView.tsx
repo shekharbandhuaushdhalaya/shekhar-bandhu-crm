@@ -62,9 +62,9 @@ export function BalanceSheetView({ asOf }: { asOf: string }) {
   return (
     <View style={styles.stack}>
       <View style={styles.statRow}>
-        <MetricTile label="Assets" value={formatMoneyAuto(fromMinor(data?.assetsMinor || 0))} icon="business-outline" tone="primary" />
-        <MetricTile label="Liabilities" value={formatMoneyAuto(fromMinor(data?.liabilitiesMinor || 0))} icon="arrow-down-circle-outline" tone="warning" />
-        <MetricTile label="Equity" value={formatMoneyAuto(fromMinor(data?.equityMinor || 0))} icon="pie-chart-outline" tone="info" />
+        <MetricTile label="Assets" value={formatMoneyAuto(fromMinor(data?.assetsMinor || 0))} icon="business-outline" tone="primary" loading={loading && !data} />
+        <MetricTile label="Liabilities" value={formatMoneyAuto(fromMinor(data?.liabilitiesMinor || 0))} icon="arrow-down-circle-outline" tone="warning" loading={loading && !data} />
+        <MetricTile label="Equity" value={formatMoneyAuto(fromMinor(data?.equityMinor || 0))} icon="pie-chart-outline" tone="info" loading={loading && !data} />
       </View>
 
       {error ? <WorkspaceError message={error} onRetry={reload} /> : null}

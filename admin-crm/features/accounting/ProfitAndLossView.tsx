@@ -50,13 +50,14 @@ export function ProfitAndLossView({ from, to }: { from?: string; to?: string }) 
   return (
     <View style={styles.stack}>
       <View style={styles.statRow}>
-        <MetricTile label="Income" value={formatMoneyAuto(fromMinor(income))} icon="trending-up" tone="primary" helper="Booked in this window" />
-        <MetricTile label="Expenditure" value={formatMoneyAuto(fromMinor(data?.expenseMinor || 0))} icon="trending-down" tone="warning" helper="Booked in this window" />
+        <MetricTile label="Income" value={formatMoneyAuto(fromMinor(income))} icon="trending-up" tone="primary" helper="Booked in this window" loading={loading && !data} />
+        <MetricTile label="Expenditure" value={formatMoneyAuto(fromMinor(data?.expenseMinor || 0))} icon="trending-down" tone="warning" helper="Booked in this window" loading={loading && !data} />
         <MetricTile
           label={net >= 0 ? 'Net profit' : 'Net loss'}
           value={formatMoneyAuto(fromMinor(Math.abs(net)))}
           icon="cash-outline"
           tone={net >= 0 ? 'success' : 'danger'}
+          loading={loading && !data}
           helper={margin === null ? 'No income booked in this window' : `${margin.toFixed(1)}% of income`}
         />
       </View>

@@ -184,7 +184,7 @@ export function MetricTile({ label, value, icon, tone = 'primary', helper, loadi
     </>
   );
   const tileStyle = [styles.metric, quiet && styles.metricQuiet, flat && styles.metricFlat];
-  const labelText = accessibilityLabel ?? `${label}: ${value}`;
+  const labelText = accessibilityLabel ?? (loading ? `${label}: loading` : `${label}: ${value}`);
   return onPress ? (
     <TouchableOpacity style={tileStyle} onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={labelText} accessibilityState={{ busy: loading }}>
       {content}

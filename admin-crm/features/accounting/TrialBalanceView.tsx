@@ -65,14 +65,15 @@ export function TrialBalanceView({ from, to }: { from?: string; to?: string }) {
   return (
     <View style={styles.stack}>
       <View style={styles.statRow}>
-        <MetricTile label="Total debit" value={formatMoneyAuto(fromMinor(data?.totalDebitMinor || 0))} icon="arrow-up-circle-outline" tone="primary" />
-        <MetricTile label="Total credit" value={formatMoneyAuto(fromMinor(data?.totalCreditMinor || 0))} icon="arrow-down-circle-outline" tone="primary" />
+        <MetricTile label="Total debit" value={formatMoneyAuto(fromMinor(data?.totalDebitMinor || 0))} icon="arrow-up-circle-outline" tone="primary" loading={loading && !data} />
+        <MetricTile label="Total credit" value={formatMoneyAuto(fromMinor(data?.totalCreditMinor || 0))} icon="arrow-down-circle-outline" tone="primary" loading={loading && !data} />
         <MetricTile
           label="Out of balance by"
           value={formatMoneyAuto(fromMinor(difference))}
           icon={difference === 0 ? 'checkmark-circle-outline' : 'alert-circle-outline'}
           tone={difference === 0 ? 'success' : 'danger'}
           helper={difference === 0 ? 'Debits equal credits' : 'Debits and credits disagree'}
+          loading={loading && !data}
         />
       </View>
 
