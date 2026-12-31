@@ -5,12 +5,12 @@
     "record": "StockLedger"
   },
   {
-    "site": "server/routes/inventory/inventory-entries.js:254",
+    "site": "server/routes/inventory/inventory-entries.js:258",
     "call": "applyProductStockDelta",
     "record": "StockLedger"
   },
   {
-    "site": "server/routes/inventory/inventory-entries.js:298",
+    "site": "server/routes/inventory/inventory-entries.js:302",
     "call": "applyProductStockDelta",
     "record": "StockLedger"
   },
@@ -25,7 +25,7 @@
     "record": "audit log"
   },
   {
-    "site": "server/routes/manufacturing/recalls.js:194",
+    "site": "server/routes/manufacturing/recalls.js:198",
     "call": "InventoryEntry",
     "record": "Recall"
   },
