@@ -5253,3 +5253,34 @@ totals reads, and one list-window site. Full server suite 467 suites / 3,270 tes
 682 green; `eslint` clean; `docs/openapi.json`, `docs/CONSISTENCY.md`, the query inventory and the
 README counts regenerated in the same commit.
 
+## O — a receipt, and the three screens it has to move
+
+The roadmap's item 5 said the chain stopped at the invoice. It now stops one document later:
+`e2e/tests/04-receipt-and-books.spec.ts` signs in, records a ₹100 receipt from the Payments screen,
+and holds three separate readers to the same number.
+
+The payment list is the easy one — the new row is the newest, and the screen's `TOTAL RECEIVED`
+tile moves by exactly 100. The dashboard is the interesting one: `COLLECTIONS` must rise by 100 and
+`RECEIVABLES` must fall by the same 100, which cannot both happen unless the mutation invalidated
+the retained query. That is the same class of failure as the original `₹0` revenue — a tile reading
+a cached answer after the thing it counts has changed — and a test that only checked the payment
+list would have missed it. The third reader is the trial balance: total debit and total credit each
+rise by 100 and still agree, which is what proves the receipt posted a balanced journal
+(`Dr Cash in hand / Cr Sundry debtors`) rather than only writing a row.
+
+Every assertion is a delta measured in the same session, so reseeding the fixture moves the
+baseline and not the expectation.
+
+Two things the flow will not assert, both recorded rather than worked around. The P&L: the seeded
+invoices are written straight into the database and post nothing, so trial balance and P&L start at
+zero, and a profit figure would be asserted against zero. And the invoice's own journal: **Create
+invoice** on a finalized challan saves a *draft*, and only `finalizeSaleInvoice` posts — so the
+sale half needs a flow that opens the row menu, picks `Finalize invoice`, and then reads revenue off
+the P&L. That is the next slice, not a defect: a draft is a reviewable document, and auto-finalizing
+on create would post a journal for every mis-click.
+
+The environment earned its keep in the writing: the rupee glyph in a regex did not match the glyph
+the page paints, and `₹0` has no decimals, so the totals are parsed with `\D*([\d,]+(?:\.\d{1,2})?)`.
+`PLAYWRIGHT_BROWSERS_PATH=/workspace/.qa/pw` is what a reaped `/home/openhands/.cache` needs.
+
+All four flows pass against the current export: 4 passed (34.8s).

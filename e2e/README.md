@@ -17,6 +17,7 @@ flow below is what would have caught the symptom.
 | `tests/01-dashboard.spec.ts` | Sign-in lands on the dashboard and the Sales revenue, Receivables and Collections tiles read numbers greater than zero. |
 | `tests/02-sales-invoices.spec.ts` | The Sales invoice list pages (`n of n results`), every row is `FINALIZED`, and amounts render with the rupee sign and two decimals. |
 | `tests/03-quick-sale.spec.ts` | A quick sale from the Sales workspace creates a draft challan, the challan appears in the Challans tab without a reload, **Finalize** posts it (stock and ledger in one transaction) and **Create Invoice** turns it into `INV-…`. |
+| `tests/04-receipt-and-books.spec.ts` | A receipt of ₹100 recorded from the Payments screen appears as the newest row, moves the Payments total by exactly 100, moves the dashboard's Collections and Receivables tiles by 100 each way, and is in the trial balance: total debit and total credit both rise by 100 and still agree. |
 
 Reaching a screen mid-flow is always a click, never `page.goto`: the web build keeps the
 access token in memory, so a hard load lands on the sign-in form. That is real behaviour, not
@@ -64,12 +65,16 @@ must name the export's origin and not the API's.
 
 ## What it does not cover yet
 
-- **Payment and P&L.** The chain stops at the invoice. Recording a receipt against it, and
-  reading the profit back off the ledger, is the next slice: the demo dataset writes its invoices
-  directly, so the posting services are exercised only by the challan half.
-- **The ledger.** The demo dataset writes invoices and receipts directly, so it does not post
-  journals: P&L and trial balance read zero on demo data. That is a property of the fixture,
-  not a bug in the books, and it is why no flow asserts a profit figure.
+- **The invoice's own journal.** `Create invoice` on a finalized challan saves a **draft**
+  (`status: 'draft'`, `isFinalized: false`), and only `finalizeSaleInvoice` posts the sale journal.
+  So flow 03's invoice has no ledger entry until someone opens it and picks **Finalize invoice**
+  from the row menu, which is a separate action on a separate screen. Flow 04 therefore asserts the
+  ledger on a receipt, which posts the moment it is saved.
+- **The P&L read-back.** The seeded invoices are written straight into the database and post
+  nothing, so P&L and trial balance start at zero on demo data — that is a property of the fixture,
+  not a bug in the books. Until a flow drives `Finalize invoice`, no revenue reaches the ledger and
+  a profit figure would be asserted against zero. The trial balance is the invariant flow 04 can
+  hold today: it must agree, before and after, whatever the fixture holds.
 
 ## In CI
 

@@ -55,6 +55,11 @@ goods that production posting is what debits, so the combination drives account 
 | Material issued to a batch | `productionPostingService.postMaterialIssue` | `LEDGER_PRODUCTION_POSTING_ENABLED` |
 | Batch received into finished goods | `productionPostingService.postReceipt` | `LEDGER_PRODUCTION_POSTING_ENABLED` |
 
+An invoice raised from a finalized challan is saved as a **draft** (`status: 'draft'`,
+`isFinalized: false`) and posts nothing until **Finalize invoice** is chosen; the challan's stock
+movement has already happened by then, so between the two actions the goods have left and the books
+have not noticed. `e2e/tests/04-receipt-and-books.spec.ts` holds the receipt half of that chain.
+
 Verified by reading `sourceType` at each projection: `invoice` (twice), `payment`,
 `sales_return`, `expense`, `mr_expense`, `credit_note`/`debit_note` in
 `documentPostingService.js`; `challan_cogs`, `sales_return_cogs`, `write_off_cogs` in

@@ -277,6 +277,17 @@ different origin (the static export on `127.0.0.1:12001`, say) never sends it ba
 hard page load therefore lands on the sign-in form and the session lives only in memory —
 sign in once and move between screens with in-app links, not the address bar.
 
+The Playwright browser cache under `/home/openhands/.cache` is reaped too, so run the flows with
+`PLAYWRIGHT_BROWSERS_PATH=/workspace/.qa/pw` (`npx playwright install` writes there). `mongod` must
+already be a one-node replica set on 27017; `node e2e/scripts/run-local.cjs` seeds, starts the API
+on 5000 and the export on 12001, runs the flows and kills both. It refuses to seed over existing
+data, so `dropDatabase()` on `sb_crm_e2e` first when a flow should start from the fixture. The
+export must be rebuilt (`cd admin-crm && npm run build`) after any client change, or the flows read
+the previous bundle and pass on code that no longer exists.
+
+A money figure on screen has no fixed shape: `₹0` prints without decimals, so a total is parsed
+with `\D*([\d,]+(?:\.\d{1,2})?)`, never with a `₹([\d,]+\.\d{2})` that assumes two of them.
+
 `mongodb-memory-server` works here once it has a binary: it downloads one when the network is
 up, and `MONGOMS_SYSTEM_BINARY=/workspace/.qa/mongodb-linux-x86_64-debian12-7.0.14/bin/mongod`
 makes it use the one already unpacked. With either, the DB-backed suites run and the full
@@ -332,6 +343,15 @@ A dashboard query whose loader reads `can*` permissions must key on the permissi
 (`utils/dashboardQueryKeys.ts`). A retained query only re-runs when its key moves, so a literal
 key keeps the answer the loader gave before permissions arrived — the first paint read `₹0`
 revenue beside `₹5.75L` of receivables until the screen was re-entered.
+
+## The invoice a challan creates is a draft
+
+`Create invoice` on a finalized sale challan writes an invoice with `status: 'draft'` and
+`isFinalized: false`. Nothing posts until **Finalize invoice** is chosen from the invoice row's
+menu, which is also what adds the amount to the customer's balance — so between the two actions the
+goods have left and the books have noticed neither the revenue nor the receivable. `e2e/tests/04-*`
+asserts the ledger on a receipt (which posts on save) for that reason. Auto-finalizing on create
+would post a journal for every mis-click, so this is a workflow choice to keep, not a bug to fix.
 
 ## Feature flags and credit control
 
