@@ -93,8 +93,8 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/inventory/inventories.js | 313 | RawMaterialEntry | no | yes | no | no |
 | routes/inventory/inventories.js | 377 | InventoryEntry | no | yes | no | no |
 | routes/inventory/inventories.js | 423 | InventoryEntry | no | yes | no | no |
-| routes/inventory/inventory-entries.js | 389 | StockLedger | yes | yes | no | no |
-| routes/inventory/inventory-entries.js | 413 | InventoryEntry | yes | yes | no | no |
+| routes/inventory/inventory-entries.js | 390 | StockLedger | yes | yes | no | no |
+| routes/inventory/inventory-entries.js | 414 | InventoryEntry | yes | yes | no | no |
 | routes/inventory/products.js | 248 | Product | no | no | no | no |
 | routes/inventory/reconciliation.js | 45 | ReconciliationRun | yes | yes | no | no |
 | routes/inventory/reconciliation.js | 77 | InventoryEntry | yes | yes | yes | no |

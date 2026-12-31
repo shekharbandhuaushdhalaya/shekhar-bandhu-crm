@@ -98,7 +98,10 @@ router.post('/write-off', authorize('inventory:edit'), idempotency, validate(wri
         !(qty > 0)) return res.status(400).json({ error: 'Valid productId, warehouseId, batch number and positive qtyBoxes are required' });
 
     const posted = await withTransaction(async (session) => {
-      const [product, warehouse] = await Promise.all([Product.findById(new mongoose.Types.ObjectId(productId)).session(session), Warehouse.findById(new mongoose.Types.ObjectId(warehouseId)).session(session)]);
+      // Sequenced: two session-bound reads racing as the transaction's first commands
+      // both send startTransaction and the loser fails with 117.
+      const product = await Product.findById(new mongoose.Types.ObjectId(productId)).session(session);
+      const warehouse = await Warehouse.findById(new mongoose.Types.ObjectId(warehouseId)).session(session);
       if (!product) throw Object.assign(new Error('Product not found'), { code: 'PRODUCT_NOT_FOUND' });
       if (!warehouse) throw Object.assign(new Error('Warehouse not found'), { code: 'WAREHOUSE_NOT_FOUND' });
       const query = { productId, warehouseId, packing: Number(packing) || 1, batchNo: String(batchNo || '').trim() };

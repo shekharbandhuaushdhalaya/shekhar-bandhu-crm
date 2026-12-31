@@ -199,9 +199,10 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
       }
       const warehouseObjectId = new mongoose.Types.ObjectId(warehouseId);
       const productObjectId = new mongoose.Types.ObjectId(productId);
-      const [warehouse, product] = await Promise.all([
-        Warehouse.findById(warehouseObjectId).session(session), Product.findById(productObjectId).session(session),
-      ]);
+      // Sequenced, not Promise.all: two session-bound reads racing to open the same
+      // transaction both send startTransaction and the loser fails with 117.
+      const warehouse = await Warehouse.findById(warehouseObjectId).session(session);
+      const product = await Product.findById(productObjectId).session(session);
       if (!warehouse) throw Object.assign(new Error('Warehouse not found'), { code: 'WAREHOUSE_NOT_FOUND' });
       if (!product) throw Object.assign(new Error('Product not found'), { code: 'PRODUCT_NOT_FOUND' });
 

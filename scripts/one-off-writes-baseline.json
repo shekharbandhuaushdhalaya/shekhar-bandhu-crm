@@ -1,16 +1,16 @@
 [
   {
-    "site": "server/routes/inventory/compliance.js:109",
+    "site": "server/routes/inventory/compliance.js:112",
     "call": "applyProductStockDelta",
     "record": "StockLedger"
   },
   {
-    "site": "server/routes/inventory/inventory-entries.js:258",
+    "site": "server/routes/inventory/inventory-entries.js:259",
     "call": "applyProductStockDelta",
     "record": "StockLedger"
   },
   {
-    "site": "server/routes/inventory/inventory-entries.js:302",
+    "site": "server/routes/inventory/inventory-entries.js:303",
     "call": "applyProductStockDelta",
     "record": "StockLedger"
   },
