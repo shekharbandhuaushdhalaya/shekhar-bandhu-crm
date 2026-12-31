@@ -10,6 +10,7 @@ const { clearPermissionCache } = require('../middleware/authorize');
 
 const Firm = require('../models/Firm');
 const Warehouse = require('../models/Warehouse');
+const ManufacturingUnit = require('../models/ManufacturingUnit');
 const Vendor = require('../models/Vendor');
 const Product = require('../models/Product');
 const RawMaterial = require('../models/RawMaterial');
@@ -257,6 +258,54 @@ describe('purchase invoice posting', () => {
 
     const product = await asFirm(firmA._id, () => Product.findById(productA._id).lean());
     expect(product.stockLevel).toBe(0);
+  });
+
+  test('a destination that names a manufacturing unit receives into that unit\'s production house', async () => {
+    // The purchase form's only destination is a manufacturing unit, and it used to send the
+    // unit's id as warehouseId, so every bill created there failed finalization with
+    // WAREHOUSE_NOT_FOUND. The unit's production house is where the stock belongs.
+    const { unit, productionHouse } = await asFirm(firmA._id, async () => {
+      const createdUnit = await ManufacturingUnit.create({ name: 'Varanasi Unit', code: 'MFG-VNS' });
+      const house = await Warehouse.create({ name: 'Varanasi Unit Production House', type: 'manufacturing', manufacturingUnitId: createdUnit._id });
+      return { unit: createdUnit, productionHouse: house };
+    });
+
+    const created = await request(app)
+      .post('/api/invoices/purchases')
+      .set('x-test-firm', String(firmA._id))
+      .send(purchasePayload({ warehouseId: String(unit._id), vendorId: String(vendorA._id) }));
+
+    const finalized = await request(app)
+      .patch(`/api/invoices/purchases/${created.body._id}/finalize`)
+      .set('x-test-firm', String(firmA._id))
+      .send({});
+
+    expect(finalized.status).toBe(200);
+    expect(finalized.body.warehouseName).toBe(productionHouse.name);
+
+    const entries = await asFirm(firmA._id, () => InventoryEntry.find({ warehouseId: productionHouse._id }).lean());
+    expect(entries).toHaveLength(1);
+    expect(entries[0].qtyBoxes).toBe(10);
+  });
+
+  test('a unit with no production house says so instead of reporting a missing warehouse', async () => {
+    const unit = await asFirm(firmA._id, () => ManufacturingUnit.create({ name: 'Bare Unit', code: 'MFG-BARE' }));
+
+    const created = await request(app)
+      .post('/api/invoices/purchases')
+      .set('x-test-firm', String(firmA._id))
+      .send(purchasePayload({ warehouseId: String(unit._id), vendorId: String(vendorA._id) }));
+
+    const finalized = await request(app)
+      .patch(`/api/invoices/purchases/${created.body._id}/finalize`)
+      .set('x-test-firm', String(firmA._id))
+      .send({});
+
+    // WAREHOUSE_NOT_FOUND is the route's 404, and the message names the unit so the fix
+    // ("give it a production house") is visible in the response.
+    expect(finalized.status).toBe(404);
+    expect(finalized.body.code).toBe('WAREHOUSE_NOT_FOUND');
+    expect(finalized.body.error).toMatch(/no production-house warehouse/);
   });
 
   test('posts a raw material line into the batch stock without touching product stock', async () => {

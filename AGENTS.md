@@ -339,6 +339,19 @@ reorder rule, the compliance dashboard, the digest and `/inventories/alerts/reor
 `productStockService#lowStockProducts` and missed it. It now calls the same helper, so the panel and
 the alerts endpoint cannot disagree; the payload dropped `packing`, which no product has.
 
+The dataset carries the buying side too: two vendors, four raw materials (`DEMO-RM-001..004`) and
+one manufacturing unit with its production house. Without them the purchase form's pickers are
+empty and a bill cannot be filled at all. `manufacturingUnitSetupService` creates that unit and
+warehouse in a transaction, so the seed writes the two documents directly rather than borrowing the
+request path it is meant to exercise.
+
+A purchase bill's destination is a manufacturing unit, but `Invoice.warehouseId` must name a
+warehouse: finalization posts stock against it, and a unit id there answered `WAREHOUSE_NOT_FOUND`
+for every bill the app wrote. `utils/purchaseDestination.ts` resolves the choice to the unit's
+production house (`warehouse.manufacturingUnitId === unit._id`) and refuses a unit that has none
+before the draft is written; `resolvePurchaseWarehouse` repeats the same resolution so bills
+already stored with a unit id stay finalizable. Do not "fix" either half alone.
+
 A dashboard query whose loader reads `can*` permissions must key on the permission status
 (`utils/dashboardQueryKeys.ts`). A retained query only re-runs when its key moves, so a literal
 key keeps the answer the loader gave before permissions arrived — the first paint read `₹0`

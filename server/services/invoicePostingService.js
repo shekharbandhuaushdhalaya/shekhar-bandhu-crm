@@ -3,6 +3,7 @@ const Challan = require('../models/Challan');
 const Customer = require('../models/Customer');
 const Vendor = require('../models/Vendor');
 const Warehouse = require('../models/Warehouse');
+const ManufacturingUnit = require('../models/ManufacturingUnit');
 const Product = require('../models/Product');
 const RawMaterial = require('../models/RawMaterial');
 const RawMaterialEntry = require('../models/RawMaterialEntry');
@@ -98,8 +99,20 @@ async function resolvePurchaseWarehouse(invoice, session) {
     throw businessError('WAREHOUSE_REQUIRED', 'Select the receiving warehouse before finalizing a purchase invoice');
   }
   const warehouse = await Warehouse.findById(invoice.warehouseId).session(session);
-  if (!warehouse) throw businessError('WAREHOUSE_NOT_FOUND', 'Receiving warehouse not found');
-  return warehouse;
+  if (warehouse) return warehouse;
+
+  // A draft written by the purchase form before it resolved the destination stored the
+  // manufacturing unit's own id here (the form's only destination choice is a unit). The
+  // goods still belong in that unit's production house, so a unit id resolves to it rather
+  // than failing a bill the user can neither edit nor delete their way out of.
+  const unit = await ManufacturingUnit.findById(invoice.warehouseId).session(session);
+  if (unit) {
+    const productionHouse = await Warehouse.findOne({ manufacturingUnitId: unit._id }).session(session);
+    if (productionHouse) return productionHouse;
+    throw businessError('WAREHOUSE_NOT_FOUND', `${unit.name} has no production-house warehouse to receive this stock`);
+  }
+
+  throw businessError('WAREHOUSE_NOT_FOUND', 'Receiving warehouse not found');
 }
 
 async function resolvePurchaseVendor(invoice, session) {

@@ -5319,3 +5319,41 @@ carries one of `FINALIZED`, `DRAFT` or `CANCELLED`.
 
 Four flows, green twice: 4 passed (40.7s) on a fresh seed and (40.3s) on the database the first run
 left behind, which is the state an operator's machine is in.
+
+## Q — the purchase path, where the destination was never a warehouse
+
+Every flow so far wrote sales. Purchasing had no flow, and the reason turned out to be that it
+could not finish: a bill created in the app was a draft that could never be finalized.
+
+The form's destination field offers a **manufacturing unit** — that is what a purchase bill
+is filed against in this business — and the payload put that unit's `_id` in `warehouseId`.
+Finalization resolves `warehouseId` to a warehouse, found a unit, and answered
+`404 WAREHOUSE_NOT_FOUND: Receiving warehouse not found`. Nothing reached stock or the ledger,
+and the message named neither the bill nor the fix.
+
+The seeded dataset could not show this because it had no unit, no vendor and no raw material:
+the picker was empty, so the form could not be filled at all. `services/demoDataset.js` now
+seeds two vendors, four raw materials (`DEMO-RM-001..004`) and one manufacturing unit with its
+production house, and the reset removes them in the same order it creates them.
+`services/manufacturingUnitSetupService.js` creates that pair in a transaction, so the seed
+writes the two documents directly — a seed cannot borrow the request path it is meant to test.
+
+The fix has two halves, and both are needed:
+
+- `utils/purchaseDestination.ts` resolves the picker's choice. A unit becomes its production
+  house (`warehouse.manufacturingUnitId === unit._id`), a warehouse stays itself, and a unit
+  with no production house is refused at save with a sentence that names the unit and where to
+  add one — rather than a draft that dies later with "warehouse not found".
+- `resolvePurchaseWarehouse` falls back to the same production house when `warehouseId` names
+  a unit. That is not a convenience: every bill already written by the app is in that state,
+  and the repair is what makes them finalizable instead of permanently stuck.
+
+`__tests__/invoicePosting.test.js` holds both cases (a unit id finalizes into its production
+house and lands the stock there; a unit without one answers `WAREHOUSE_NOT_FOUND` naming it),
+and `admin-crm/tests/purchaseDestination.test.cjs` holds the four resolutions.
+
+Flow 05 is the proof that the two halves meet: it signs in, records a bill from the Purchasing
+screen against the seeded vendor and material, watches the row arrive as a `DRAFT`, finalizes
+it from the detail dialog, and asserts the trial balance rose by exactly the row's amount on
+both sides. Five flows, green twice: 5 passed (54.1s) on a fresh seed and (53.7s) on the
+database the first run left behind.

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { messageOf } from '../../../../utils/errorMessage';
+import { resolvePurchaseDestination } from '../../../../utils/purchaseDestination';
 
 export type PurchaseInvoicePickers = {
   vendors: Vendor[];
@@ -306,7 +307,15 @@ export function useAddPurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pic
       return;
     }
 
-    if (!warehouseId) {
+    const destination = resolvePurchaseDestination(warehouseId, warehouses, manufacturingUnits);
+    if (destination.missingProductionHouse) {
+      showToast(
+        `${destination.missingProductionHouse} has no production-house warehouse to receive stock. Add one under Inventory → Warehouses, then create the bill.`,
+        'error',
+      );
+      return;
+    }
+    if (!destination.warehouseId) {
       showToast('Please select a destination warehouse.', 'error');
       return;
     }
@@ -366,8 +375,7 @@ export function useAddPurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pic
     // Find vendor's GSTIN and State from CRM seeds
     const finalGstin = targetVend?.gstin || '';
 
-    const targetWh = warehouses.find(w => w._id === warehouseId);
-    const warehouseName = targetWh ? targetWh.name : '';
+    const { warehouseName } = destination;
 
 
     try {
@@ -395,7 +403,7 @@ export function useAddPurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pic
         type: 'purchase',
         stateOfSupply: stateOfSupply.trim() || undefined,
         gstin: finalGstin,
-        warehouseId,
+        warehouseId: destination.warehouseId,
         warehouseName,
         items: finalItems
       };
