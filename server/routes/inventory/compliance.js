@@ -8,7 +8,8 @@ const writeOffSchemas = {
   writeOff: z.object({
     productId: z.string().optional(),
     warehouseId: z.string().optional(),
-    packing: z.string().optional(),
+    // The receipt path types packing as a number; accept both so one field has one contract.
+    packing: z.union([z.string(), z.number()]).optional(),
     batchNo: z.string().optional(),
     reason: z.string().optional(),
     qtyBoxes: numeric.optional(),

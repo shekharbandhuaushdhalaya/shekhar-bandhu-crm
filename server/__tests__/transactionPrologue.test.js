@@ -75,7 +75,7 @@ test('a manual receipt records the entry, the stock and the ledger row', async (
   expect(ledger.qtyBoxes).toBe(2);
 });
 
-test('a write-off moves the lot out of stock and writes the ledger row', async () => {
+test.each([12, '12'])('a write-off moves the lot out of stock and writes the ledger row (packing %p)', async (packing) => {
   await InventoryEntry.create({
     firmId, warehouseId, warehouseName: 'Main Store', productId, qtyBoxes: 10, packing: 12,
     qcStatus: 'approved', batchNo: 'B-1', purchaseRate: 100, purchaseRateBasis: 'per_box',
@@ -83,8 +83,8 @@ test('a write-off moves the lot out of stock and writes the ledger row', async (
 
   const res = await request(app)
     .post('/api/inventory/compliance/write-off')
-    .set('Idempotency-Key', 'writeoff-prologue-1')
-    .send({ productId: String(productId), warehouseId: String(warehouseId), packing: '12', batchNo: 'B-1', qtyBoxes: 1, reason: 'damaged' });
+    .set('Idempotency-Key', `writeoff-prologue-${typeof packing}`)
+    .send({ productId: String(productId), warehouseId: String(warehouseId), packing, batchNo: 'B-1', qtyBoxes: 1, reason: 'damaged' });
 
   expect(res.body.code).toBeUndefined();
   expect(res.status).toBe(200);
