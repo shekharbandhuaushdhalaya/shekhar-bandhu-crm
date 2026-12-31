@@ -17,7 +17,7 @@
     "client:test:coverage": "npm --prefix admin-crm run test:ui:coverage",
     "conformance": "node admin-crm/scripts/ui-conformance.cjs",
     "contract": "node admin-crm/scripts/api-contract.cjs",
-    "e2e": "npm --prefix e2e run test",
+    "e2e": "node e2e/scripts/run-local.cjs",
     "server:lint": "npm --prefix server run lint",
     "server:test": "npm --prefix server run test",
     "verify": "npm run docs:check && npm run client:typecheck && npm run client:lint && npm run client:test && npm run conformance && npm run dialogs && npm run contract && npm run server:lint && npm run server:test",

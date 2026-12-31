@@ -46,11 +46,15 @@ node e2e/scripts/serve-export.cjs 12001
 cd e2e && npm ci && npx playwright install chromium && npx playwright test
 ```
 
-`npm run e2e` from the repository root runs step 5 only; steps 1–4 are the environment.
-`node e2e/scripts/run-local.cjs` runs steps 2–5 as one command: it seeds, starts the API and
-the export server on ports it owns (5000 and 12001), runs the flows and kills both. It refuses
-to start if either port is busy, so stop your dev API first. Pass `--no-seed` to reuse the
-database as it is.
+`npm run e2e` from the repository root is `node e2e/scripts/run-local.cjs`: it runs steps 2–5 as
+one command — it seeds, starts the API and the export server on ports it owns (5000 and 12001),
+runs the flows and kills both. It refuses to start if either port is busy, so stop your dev API
+first, and it says which piece of the environment is missing rather than letting five flows fail
+on `ERR_CONNECTION_REFUSED`. Pass `--no-seed` to reuse the database as it is, and a spec path to
+run one flow (`npm run e2e -- tests/03-quick-sale.spec.ts`).
+
+Running step 5 on its own (`cd e2e && npx playwright test`) is still how CI does it, with steps
+1–4 started by the workflow.
 
 The mongod must be a replica set even though it is one node. Finalizing a challan posts the
 stock movement, the ledger entry and the invoice link inside one transaction, and a standalone
