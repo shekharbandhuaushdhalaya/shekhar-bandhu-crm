@@ -7,7 +7,7 @@ import { signIn, openNav } from './helpers';
  * shell's in-memory session: a hard load lands on the sign-in form, which is the behaviour
  * an operator sees when they paste a URL.
  */
-test('the sales invoice list pages, and every row is a finalized document', async ({ page }) => {
+test('the sales invoice list pages, shows every invoice type, and every row carries a document status', async ({ page }) => {
   await signIn(page);
 
   await openNav(page, 'Sales');
@@ -20,9 +20,17 @@ test('the sales invoice list pages, and every row is a finalized document', asyn
   await expect(rows.first()).toBeVisible();
   expect(await rows.count()).toBeGreaterThan(5);
 
-  const statuses = page.getByText(/^(FINALIZED|DRAFT)$/);
-  const first = await statuses.first().innerText();
-  expect(first).toBe('FINALIZED');
+  // The book is the whole book. The screen used to ask only for `regular` invoices, and an
+  // invoice raised from a challan inherits the challan's `pakka` mode — so the document the
+  // app had just made was missing from the screen that lists it, which also hid the only
+  // control that finalizes it.
+  await expect(page.getByText('All types', { exact: true })).toBeVisible();
+
+  const statuses = page.getByText(/^(FINALIZED|DRAFT|CANCELLED)$/);
+  expect(await statuses.count()).toBeGreaterThan(5);
+  const labels = await statuses.allInnerTexts();
+  expect(labels.filter(label => label === 'FINALIZED').length).toBeGreaterThan(0);
+  expect(labels.every(label => ['FINALIZED', 'DRAFT', 'CANCELLED'].includes(label))).toBe(true);
 
   // An amount is printed with the tabular money node, so it always carries the rupee sign
   // and two decimals. A blank amount column is the failure this catches.

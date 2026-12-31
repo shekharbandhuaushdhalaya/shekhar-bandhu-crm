@@ -5284,3 +5284,38 @@ the page paints, and `₹0` has no decimals, so the totals are parsed with `\D*(
 `PLAYWRIGHT_BROWSERS_PATH=/workspace/.qa/pw` is what a reaped `/home/openhands/.cache` needs.
 
 All four flows pass against the current export: 4 passed (34.8s).
+
+## P — the invoice book was hiding the invoices the app had just written
+
+Writing flow 04 turned up something a unit test could not: after a quick sale, the Sales invoices
+screen showed `50 of 53 results` while the database held **55** sale invoices. The two missing ones
+were the drafts the previous flows had created, and the reason was one line:
+
+```ts
+const modeFilter = 'regular';
+```
+
+The list asked the server for `mode=regular`. An invoice raised from a challan inherits the
+challan's mode, and a quick sale is `pakka`, so **every invoice the application itself produces was
+absent from the screen that lists invoices**. The row is also the only route to the detail dialog,
+and the dialog owns the one *Finalize invoice* control — so a challan-created invoice could not be
+finalized, printed, shared or paid from the app at all. It posts nothing until it is finalized,
+which is why the ledger looked like it had simply stopped at the challan: nothing had ever reached
+the finalize step. The dashboard's sales tile read 53 because it sums the same list.
+
+The fix is the filter the endpoint already supported: the screen now starts at `All types` and
+offers Regular, Pakka, Cash and Non-GST beside the financial-year chip, remembering the choice in
+`useListState` like every other list filter. `admin-crm/tests/invoiceTypeFilter.test.cjs` holds the
+default and the option list, and the reason is written above the assertion so nobody re-pins it to
+one mode as an optimisation.
+
+Flow 03 now carries the chain to its end, which is what makes the fix provable: after *Create
+invoice* it opens the invoice book, asserts the invoice is there as a `DRAFT`, finalizes it from the
+dialog, waits for the row to read `FINALIZED`, and only then reads the P&L — income must rise, by
+no more than the invoice's gross (revenue books net of GST), and the `Sales - goods` account has to
+appear. Flow 02 stopped asserting "every row is finalized" — that was true only while the book was
+filtered — and asserts what actually matters instead: the type chip reads `All types`, and every row
+carries one of `FINALIZED`, `DRAFT` or `CANCELLED`.
+
+Four flows, green twice: 4 passed (40.7s) on a fresh seed and (40.3s) on the database the first run
+left behind, which is the state an operator's machine is in.

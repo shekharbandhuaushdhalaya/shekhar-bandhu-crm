@@ -30,6 +30,14 @@ import { LightColors, Typography } from '../../constants/theme';
 import * as appEvents from '../../utils/appEvents';
 import { Screen } from '../../components/Screen';
 
+const INVOICE_TYPES = [
+  { id: 'all', label: 'All types' },
+  { id: 'regular', label: 'Regular' },
+  { id: 'pakka', label: 'Pakka' },
+  { id: 'cash', label: 'Cash' },
+  { id: 'non_gst', label: 'Non-GST' },
+];
+
 let invoicePrintModule: Promise<typeof import('../../utils/printInvoiceTemplate')> | null = null;
 
 const loadInvoicePrintModule = () => {
@@ -140,6 +148,7 @@ export default function SaleInvoicesScreen() {
   const [detailVisible, setDetailVisible] = useState(false);
   const [addVisible, setAddVisible] = useState(false);
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
+  const [showModeDropdown, setShowModeDropdown] = useState(false);
 
   const limit = 50;
 
@@ -149,7 +158,8 @@ export default function SaleInvoicesScreen() {
   const styles = useStyles(createStyles);
   const detail = useDetailTableStyles();
 
-  const modeFilter = 'regular';
+  const [modeFilter, setModeFilter] = useListState('sales_invoice_type', 'all');
+  const modeLabel = INVOICE_TYPES.find(type => type.id === modeFilter)?.label ?? 'All types';
 
   const list = useRetainedList<Invoice, { customers: Customer[]; total: number }>(
     `sale-invoices:${modeFilter}:${debouncedSearch}`,
@@ -289,13 +299,13 @@ export default function SaleInvoicesScreen() {
   return (
     <Screen>
         <View style={styles.aboveOverlay}>
-          {showFilterDropdown && (
+          {(showFilterDropdown || showModeDropdown) && (
             <Pressable
               style={[
                 StyleSheet.absoluteFill,
                 webFixedOverlay(900)
               ]}
-              onPress={() => setShowFilterDropdown(false)}
+              onPress={() => { setShowFilterDropdown(false); setShowModeDropdown(false); }}
             />
           )}
           <ListToolbar
@@ -310,6 +320,22 @@ export default function SaleInvoicesScreen() {
               onPress: () => router.push('/sales-workspace?tab=challans')
             } : undefined}
             renderFilters={() => (
+              <>
+              <FilterDropdown
+                variant="bordered"
+                label={modeLabel}
+                accessibilityLabel="Filter invoices by type"
+                open={showModeDropdown}
+                onToggle={() => setShowModeDropdown(!showModeDropdown)}
+                selectedId={modeFilter}
+                onSelect={id => {
+                  setModeFilter(id);
+                  setShowModeDropdown(false);
+                }}
+                width={200}
+                maxHeight={220}
+                options={INVOICE_TYPES}
+              />
               <FilterDropdown
                 variant="bordered"
                 label={fyFilter === 'All' ? 'All FYs' : `FY ${fyFilter}`}
@@ -328,6 +354,7 @@ export default function SaleInvoicesScreen() {
                   label: fy === 'All' ? 'All financial years' : `FY ${fy}`,
                 }))}
               />
+              </>
             )}
           />
         </View>

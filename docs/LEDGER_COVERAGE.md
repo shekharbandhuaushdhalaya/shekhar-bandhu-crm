@@ -56,9 +56,14 @@ goods that production posting is what debits, so the combination drives account 
 | Batch received into finished goods | `productionPostingService.postReceipt` | `LEDGER_PRODUCTION_POSTING_ENABLED` |
 
 An invoice raised from a finalized challan is saved as a **draft** (`status: 'draft'`,
-`isFinalized: false`) and posts nothing until **Finalize invoice** is chosen; the challan's stock
-movement has already happened by then, so between the two actions the goods have left and the books
-have not noticed. `e2e/tests/04-receipt-and-books.spec.ts` holds the receipt half of that chain.
+`isFinalized: false`) and posts nothing until **Finalize invoice** is chosen from its detail
+dialog; the challan's stock movement has already happened by then, so between the two actions the
+goods have left and the books have not noticed. That dialog is the only control that finalizes a
+sale invoice, and it opens from the invoice book — which, until the type filter was fixed, listed
+only `regular` invoices while every challan-created invoice is `pakka`, so the dialog was
+unreachable for exactly the documents that needed it. `e2e/tests/03-quick-sale.spec.ts` drives the
+sale half to `FINALIZED` and revenue on the P&L; `e2e/tests/04-receipt-and-books.spec.ts` holds the
+receipt half.
 
 Verified by reading `sourceType` at each projection: `invoice` (twice), `payment`,
 `sales_return`, `expense`, `mr_expense`, `credit_note`/`debit_note` in

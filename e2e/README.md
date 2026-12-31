@@ -15,8 +15,8 @@ flow below is what would have caught the symptom.
 | File | Asserts |
 | --- | --- |
 | `tests/01-dashboard.spec.ts` | Sign-in lands on the dashboard and the Sales revenue, Receivables and Collections tiles read numbers greater than zero. |
-| `tests/02-sales-invoices.spec.ts` | The Sales invoice list pages (`n of n results`), every row is `FINALIZED`, and amounts render with the rupee sign and two decimals. |
-| `tests/03-quick-sale.spec.ts` | A quick sale from the Sales workspace creates a draft challan, the challan appears in the Challans tab without a reload, **Finalize** posts it (stock and ledger in one transaction) and **Create Invoice** turns it into `INV-…`. |
+| `tests/02-sales-invoices.spec.ts` | The Sales invoice list pages (`n of n results`), the type chip reads `All types` (the book is the whole book, not one invoice mode), every row carries a document status, and amounts render with the rupee sign and two decimals. |
+| `tests/03-quick-sale.spec.ts` | A quick sale from the Sales workspace creates a draft challan, the challan appears in the Challans tab without a reload, **Finalize** posts it (stock and ledger in one transaction), **Create Invoice** turns it into `INV-…`, that invoice is in the invoice book as a `DRAFT`, and **Finalize invoice** on it makes the row `FINALIZED` and books revenue — the P&L's income rises by no more than the gross, net of tax, and the `Sales - goods` account appears. |
 | `tests/04-receipt-and-books.spec.ts` | A receipt of ₹100 recorded from the Payments screen appears as the newest row, moves the Payments total by exactly 100, moves the dashboard's Collections and Receivables tiles by 100 each way, and is in the trial balance: total debit and total credit both rise by 100 and still agree. |
 
 Reaching a screen mid-flow is always a click, never `page.goto`: the web build keeps the
@@ -65,16 +65,15 @@ must name the export's origin and not the API's.
 
 ## What it does not cover yet
 
-- **The invoice's own journal.** `Create invoice` on a finalized challan saves a **draft**
-  (`status: 'draft'`, `isFinalized: false`), and only `finalizeSaleInvoice` posts the sale journal.
-  So flow 03's invoice has no ledger entry until someone opens it and picks **Finalize invoice**
-  from the row menu, which is a separate action on a separate screen. Flow 04 therefore asserts the
-  ledger on a receipt, which posts the moment it is saved.
-- **The P&L read-back.** The seeded invoices are written straight into the database and post
-  nothing, so P&L and trial balance start at zero on demo data — that is a property of the fixture,
-  not a bug in the books. Until a flow drives `Finalize invoice`, no revenue reaches the ledger and
-  a profit figure would be asserted against zero. The trial balance is the invariant flow 04 can
-  hold today: it must agree, before and after, whatever the fixture holds.
+- **The seeded invoices.** They are written straight into the database and post nothing, so P&L
+  and trial balance start at zero on a fresh fixture — a property of the demo dataset, not a bug in
+  the books. That is why flow 03 measures revenue as a delta across the invoice it finalizes, and
+  flow 04 measures the trial balance the same way.
+- **Expense and purchase posting.** The chain is covered on the sales side. A purchase invoice's
+  finalize, a payment run and a credit note each post through their own service and none is driven
+  by a flow yet.
+- **The GST returns, ageing and reconciliation tabs.** They read the same ledger and are not
+  asserted.
 
 ## In CI
 

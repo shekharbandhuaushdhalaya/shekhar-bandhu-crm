@@ -347,7 +347,10 @@ revenue beside `₹5.75L` of receivables until the screen was re-entered.
 ## The invoice a challan creates is a draft
 
 `Create invoice` on a finalized sale challan writes an invoice with `status: 'draft'` and
-`isFinalized: false`. Nothing posts until **Finalize invoice** is chosen from the invoice row's
+`isFinalized: false`, inheriting the challan's `mode` — a quick sale is `pakka`. The invoice book
+must therefore ask for every mode: it once pinned `mode=regular` and hid every invoice the app
+itself produced, along with the detail dialog that owns the only Finalize control
+(`tests/invoiceTypeFilter.test.cjs` holds the default). Nothing posts until **Finalize invoice** is chosen from the invoice row's
 menu, which is also what adds the amount to the customer's balance — so between the two actions the
 goods have left and the books have noticed neither the revenue nor the receivable. `e2e/tests/04-*`
 asserts the ledger on a receipt (which posts on save) for that reason. Auto-finalizing on create
