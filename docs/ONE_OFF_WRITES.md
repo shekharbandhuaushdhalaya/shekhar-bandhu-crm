@@ -16,21 +16,28 @@ cache write (`applyProductStockDelta`) — and reports the nearest document writ
 file. A reviewer confirms each row. What the check guarantees is that a new stock write appears
 in the diff with a record beside it, or the build stops.
 
+The table names files, not lines: `scripts/one-off-writes-baseline.json` keys a site on its
+file, its call and which call it is in that file, so an edit above a write does not read as a
+new write. `node scripts/one-off-writes.cjs` prints the current line for each one.
+
 ## Stock: 11 sites, 0 without a record
 
 | Site | Mutator | Record |
 | --- | --- | --- |
-| `server/routes/inventory/compliance.js:109` | `applyProductStockDelta` | `StockLedger` row `WRITE-OFF`, with the reason in the note and COGS posted when the flag is on |
-| `server/routes/inventory/inventory-entries.js:254` | `applyProductStockDelta` | `StockLedger` row plus `INVENTORY_RECEIPT_CREATED` in the audit log |
-| `server/routes/inventory/inventory-entries.js:298` | `applyProductStockDelta` | `StockLedger` row plus `INVENTORY_ENTRY_ADJUSTED` in the audit log |
-| `server/routes/manufacturing/batchProductions/qcRelease.js:569` | `InventoryEntry.updateMany` | `BatchProduction.releasedBy/releasedAt` on the same transaction |
-| `server/routes/manufacturing/packSerialisation.js:52` | `InventoryEntry.updateMany` | audit log; the backfill only links a receipt to its batch |
-| `server/routes/manufacturing/recalls.js:194` | `InventoryEntry.updateMany` | `Recall` document; the write only withdraws the market release |
-| `server/routes/procurement/purchaseOrderGoodsReceived.js:135` | `InventoryEntry.findOneAndUpdate` | `Grn` document plus `GRN_GATE_ENTRY_RECORDED` |
-| `server/routes/procurement/purchaseOrderGoodsReceived.js:148` | `applyProductStockDelta` | same `Grn` transaction |
-| `server/services/challanInventoryService.js:224` | `InventoryEntry.findOneAndUpdate` | `Challan` document; the lot is consumed by a finalised challan |
-| `server/services/challanInventoryService.js:529` | `applyProductStockDelta` | same `Challan` transaction |
-| `server/services/stockDisposal.js:52` | `applyProductStockDelta` | `StockLedger` row plus `DecisionLog`; only an approved `Decision` reaches it |
+| `server/routes/inventory/compliance.js` | `applyProductStockDelta` | `StockLedger` row `WRITE-OFF`, with the reason in the note and COGS posted when the flag is on |
+| `server/routes/inventory/inventory-entries.js` | `applyProductStockDelta` | `StockLedger` row plus `INVENTORY_RECEIPT_CREATED` in the audit log |
+| `server/routes/inventory/inventory-entries.js` | `applyProductStockDelta` | `StockLedger` row plus `INVENTORY_ENTRY_ADJUSTED` in the audit log |
+| `server/routes/manufacturing/batchProductions/qcRelease.js` | `InventoryEntry.updateMany` | `BatchProduction.releasedBy/releasedAt` on the same transaction |
+| `server/routes/manufacturing/packSerialisation.js` | `InventoryEntry.updateMany` | audit log; the backfill only links a receipt to its batch |
+| `server/routes/manufacturing/recalls.js` | `InventoryEntry.updateMany` | `Recall` document; the write only withdraws the market release |
+| `server/routes/procurement/purchaseOrderGoodsReceived.js` | `InventoryEntry.findOneAndUpdate` | `Grn` document plus `GRN_GATE_ENTRY_RECORDED` |
+| `server/routes/procurement/purchaseOrderGoodsReceived.js` | `applyProductStockDelta` | same `Grn` transaction |
+| `server/services/challanInventoryService.js` | `InventoryEntry.findOneAndUpdate` | `Challan` document; the lot is consumed by a finalised challan |
+| `server/services/challanInventoryService.js` | `applyProductStockDelta` | same `Challan` transaction |
+| `server/services/stockDisposal.js` | `applyProductStockDelta` | `StockLedger` row plus `DecisionLog`; only an approved `Decision` reaches it |
+
+The disposal job has two writers. The approval screen calls `executeDisposal` through `POST /system/decisions/:id/execute`, so that is the path a user's click reaches; `POST /inventory/compliance/write-off` is the direct API form of the same job and no client calls it, which is why a defect that broke every call there (a transaction prologue that started twice, mongod error 117) went unnoticed until a router test posted to it.
+
 
 The two writes that are *state* rather than *quantity* — a batch release and a recall hold —
 are in the list because they change what can be sold. Both name the person who did it.

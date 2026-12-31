@@ -1,56 +1,78 @@
 [
   {
-    "site": "server/routes/inventory/compliance.js:112",
+    "site": "server/routes/inventory/compliance.js:113",
+    "file": "server/routes/inventory/compliance.js",
+    "ordinal": 1,
     "call": "applyProductStockDelta",
     "record": "StockLedger"
   },
   {
     "site": "server/routes/inventory/inventory-entries.js:259",
+    "file": "server/routes/inventory/inventory-entries.js",
+    "ordinal": 1,
     "call": "applyProductStockDelta",
     "record": "StockLedger"
   },
   {
     "site": "server/routes/inventory/inventory-entries.js:303",
+    "file": "server/routes/inventory/inventory-entries.js",
+    "ordinal": 2,
     "call": "applyProductStockDelta",
     "record": "StockLedger"
   },
   {
     "site": "server/routes/manufacturing/batchProductions/qcRelease.js:569",
+    "file": "server/routes/manufacturing/batchProductions/qcRelease.js",
+    "ordinal": 1,
     "call": "InventoryEntry",
     "record": "BatchProduction"
   },
   {
     "site": "server/routes/manufacturing/packSerialisation.js:52",
+    "file": "server/routes/manufacturing/packSerialisation.js",
+    "ordinal": 1,
     "call": "InventoryEntry",
     "record": "audit log"
   },
   {
     "site": "server/routes/manufacturing/recalls.js:198",
+    "file": "server/routes/manufacturing/recalls.js",
+    "ordinal": 1,
     "call": "InventoryEntry",
     "record": "Recall"
   },
   {
     "site": "server/routes/procurement/purchaseOrderGoodsReceived.js:135",
+    "file": "server/routes/procurement/purchaseOrderGoodsReceived.js",
+    "ordinal": 1,
     "call": "InventoryEntry",
     "record": "StockLedger"
   },
   {
     "site": "server/routes/procurement/purchaseOrderGoodsReceived.js:148",
+    "file": "server/routes/procurement/purchaseOrderGoodsReceived.js",
+    "ordinal": 1,
     "call": "applyProductStockDelta",
     "record": "StockLedger"
   },
   {
     "site": "server/services/challanInventoryService.js:224",
+    "file": "server/services/challanInventoryService.js",
+    "ordinal": 1,
     "call": "InventoryEntry",
     "record": "StockLedger"
   },
   {
     "site": "server/services/challanInventoryService.js:529",
+    "file": "server/services/challanInventoryService.js",
+    "ordinal": 1,
     "call": "applyProductStockDelta",
     "record": "StockLedger"
   },
   {
     "site": "server/services/stockDisposal.js:52",
+    "file": "server/services/stockDisposal.js",
+    "ordinal": 1,
     "call": "applyProductStockDelta",
     "record": "StockLedger"
   }

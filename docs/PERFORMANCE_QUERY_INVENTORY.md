@@ -85,9 +85,9 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/finance/payments.js | 124 | Payment | no | yes | yes | no |
 | routes/finance/tallySync.js | 47 | Customer | yes | no | no | no |
 | routes/finance/tdsTcs.js | 35 | Vendor | yes | yes | yes | no |
-| routes/inventory/compliance.js | 39 | InventoryEntry | no | yes | no | no |
-| routes/inventory/compliance.js | 58 | Customer | no | yes | yes | no |
-| routes/inventory/compliance.js | 63 | Vendor | no | yes | yes | no |
+| routes/inventory/compliance.js | 40 | InventoryEntry | no | yes | no | no |
+| routes/inventory/compliance.js | 59 | Customer | no | yes | yes | no |
+| routes/inventory/compliance.js | 64 | Vendor | no | yes | yes | no |
 | routes/inventory/inventories.js | 132 | Warehouse | no | yes | no | no |
 | routes/inventory/inventories.js | 135 | InventoryEntry | no | yes | no | no |
 | routes/inventory/inventories.js | 313 | RawMaterialEntry | no | yes | no | no |

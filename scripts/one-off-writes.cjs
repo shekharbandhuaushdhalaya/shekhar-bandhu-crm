@@ -71,9 +71,13 @@ function scan() {
       for (const mutator of MUTATORS) {
         mutator.pattern.lastIndex = 0;
         let match;
+        let ordinal = 0;
         while ((match = mutator.pattern.exec(source)) !== null) {
+          ordinal += 1;
           sites.push({
             site: `${rel}:${lineAt(source, match.index)}`,
+            file: rel,
+            ordinal,
             call: mutator.name,
             record: record ? record.name : 'NONE',
           });
@@ -84,8 +88,11 @@ function scan() {
   return sites.sort((a, b) => a.site.localeCompare(b.site));
 }
 
+// Keyed on file, call and which call it is — not on the line. A line above a write moves
+// whenever anyone edits the file, and a ratchet that fires on that teaches people to rewrite
+// the baseline without reading it.
 function key(site) {
-  return `${site.site}|${site.call}|${site.record}`;
+  return `${site.file}|${site.call}#${site.ordinal}|${site.record}`;
 }
 
 function main() {
