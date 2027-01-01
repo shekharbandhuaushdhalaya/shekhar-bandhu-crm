@@ -5002,6 +5002,12 @@ equality and names the key when it stops being true. **D-F answered: leave `rend
 gate set passed on it. It is `>=11 <13`, and a test holds the image major, every CI job's major and
 the declared range together.
 
+The note and the baseline had drifted while nothing read the note: it said 15 bare lists against
+its own table's 13, and 28 responses opening with `{ items` against today's 31. Both are corrected,
+and `apiConventions.test.js` now reads `docs/API_CONVENTIONS.md` and fails when any of its seven
+counts (route files, both envelope counts, verb debt, bare-response files, vocabulary, enumerations)
+stops matching what the scanner measured.
+
 ### Decisions
 
 | Decision | Question | State |
@@ -5018,8 +5024,7 @@ the declared range together.
 |---|---|
 | The totals engine is not wired | D-A is the owner's; shadow mode already computes the answer beside the old one |
 | Status words are still many | D-C is the owner's; the vocabulary is recorded, not invented |
-| 8 routes are off the proposed verb, 15 lists return a bare array | D-E is the owner's; the ratchet holds them at today's count |
-| `docs/API_CONVENTIONS.md` says 7 for the verb row, the baseline records 8 | the baseline is what the scanner enforces; the prose is one short and is not edited here |
+| 8 routes are off the proposed verb, 13 lists return a bare array | D-E is the owner's; the ratchet holds them at today's count |
 | The supply-state order is GSTIN → place of supply → state | D-B/D-D; it is one line and its tests, once somebody decides |
 
 ## I — route triage: the landing screen stops reading the masters

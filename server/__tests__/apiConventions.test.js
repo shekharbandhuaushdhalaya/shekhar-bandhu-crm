@@ -225,6 +225,41 @@ describe('status vocabulary', () => {
   });
 });
 
+describe('the conventions note quotes what the scanner measured', () => {
+  // docs/API_CONVENTIONS.md states these counts in prose. Nothing read that page, so its two
+  // "measured across" numbers had drifted (28 -> 31 responses opening with `{ items`, and 15
+  // against its own table's 13 bare lists). `verify` printed a claim that the prose and the
+  // baseline cannot disagree; this is that claim, made true.
+  const note = fs.readFileSync(path.join(SERVER_DIR, '..', 'docs', 'API_CONVENTIONS.md'), 'utf8');
+  const stated = (pattern, what, group = 1) => {
+    const match = note.match(pattern);
+    if (!match) throw new Error(`docs/API_CONVENTIONS.md no longer states ${what}`);
+    return Number(match[group]);
+  };
+  const sum = byVerb => Object.values(byVerb).reduce((total, verbs) =>
+    total + Object.values(verbs).reduce((inner, count) => inner + count, 0), 0);
+  const totalOf = counts => Object.values(counts).reduce((total, count) => total + count, 0);
+
+  test('the route-file and envelope counts in the section 2 sentence are current', () => {
+    const files = routeFiles();
+    const envelopeOpens = files.reduce((total, file) =>
+      total + [...fs.readFileSync(file, 'utf8').matchAll(/res\.json\(\{\s*items\b/g)].length, 0);
+    expect(stated(/Measured across the (\d+) route files/, 'the route-file count')).toBe(files.length);
+    expect(stated(/(\d+) responses open with `\{ items`/, 'the `{ items` response count')).toBe(envelopeOpens);
+    expect(stated(/(\d+) return a bare\s+`items`/, 'the bare-array count')).toBe(totalOf(bareEnvelopes()));
+  });
+
+  test('the three ratchet numbers in the table are the baseline', () => {
+    expect(stated(/(\d+) routes off the proposed verb/, 'the verb debt')).toBe(sum(baseline.deviations));
+    expect(stated(/(\d+) bare list responses in (\d+) files/, 'the bare-response files')).toBe(
+      Object.keys(baseline.bareEnvelopes).length);
+    expect(stated(/(\d+) words across (\d+) enumerations/, 'the vocabulary size')).toBe(
+      baseline.statusVocabulary.length);
+    const enumerations = Object.values(statusVocabulary().fields).reduce((total, count) => total + count, 0);
+    expect(stated(/(\d+) words across (\d+) enumerations/, 'the enumeration count', 2)).toBe(enumerations);
+  });
+});
+
 if (process.env.UPDATE_API_CONVENTIONS === '1') {
   const next = {
     ...current,

@@ -35,7 +35,7 @@ maximum is the maximum - but the defaults differ where the route already had one
 
 ## 2. Response envelopes
 
-Measured across the 144 route files: 28 responses open with `{ items`, 15 return a bare
+Measured across the 144 route files: 31 responses open with `{ items`, 13 return a bare
 `items`/`rows`/`results`/`list`, and the rest return a domain object of their own shape. A list
 endpoint that paginates returns:
 
