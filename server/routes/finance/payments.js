@@ -15,7 +15,7 @@ const schemas = require('../../validation/schemas');
 const { createPaymentAndAllocate, allocateExistingPayment, reversePayment } = require('../../services/paymentPostingService');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { runInvoiceAgingReport } = require('../../services/invoiceAgingPipeline');
-const { reconcilePaymentAllocations } = require('../../services/paymentAllocationReconciliation');
+const { createPaymentAllocationReconciler } = require('../../services/paymentAllocationReconciliation');
 const { createPartyBalanceReconciler } = require('../../services/partyBalanceReconciliation');
 const { eachPage } = require('../../utils/pageThrough');
 const { sendInternalError } = require('../../utils/sendInternalError');
@@ -120,18 +120,26 @@ router.get('/reconciliation', authorize('payment:view'), async (req, res) => {
     const match = { status: { $ne: 'reversed' }, date: { $gte: from, $lte: to } };
     if (!req.user || !req.user.canAccessCash) match.mode = 'regular';
 
-    // totals-ok: allocated within the requested period, then reduced per invoice.
-    const payments = await Payment.find(match)
-      .select('_id amount status unallocatedAmount allocations')
-      .lean();
-    const invoiceIds = [...new Set(payments.flatMap(payment =>
-      (payment.allocations || []).map(allocation => String(allocation.invoiceId || '')).filter(Boolean)
-    ))];
-    const invoices = invoiceIds.length
-      ? await require('../../models/Invoice').find({ _id: { $in: invoiceIds } }).select('_id payments').lean()
-      : [];
+    // Every payment in the period has to be read — the answer is a reconciliation, and a cap
+    // would report fewer discrepancies than exist — but not all at once. Each page is folded
+    // into the rule set and dropped, the way the party-balance check above does it.
+    const reconciler = createPaymentAllocationReconciler();
+    // totals-ok: every payment in the period, a page of 1000 at a time.
+    await eachPage(
+      Payment.find(match).select('_id amount status unallocatedAmount allocations'),
+      page => reconciler.addPayments(page),
+    );
 
-    const result = reconcilePaymentAllocations(payments, invoices);
+    const invoiceIds = reconciler.invoiceIds();
+    if (invoiceIds.length) {
+      // totals-ok: only the invoices the payments point at, paged the same way.
+      await eachPage(
+        require('../../models/Invoice').find({ _id: { $in: invoiceIds } }).select('_id payments'),
+        page => reconciler.addInvoices(page),
+      );
+    }
+
+    const result = reconciler.finish();
     return res.json({
       reconciled: result.reconciled,
       paymentCount: result.paymentCount,

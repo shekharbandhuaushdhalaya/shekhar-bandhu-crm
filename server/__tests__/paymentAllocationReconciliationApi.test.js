@@ -23,21 +23,27 @@ describe('Payment allocation reconciliation API', () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it('returns aggregate reconciliation evidence without exposing invoice or party details', async () => {
+  // The route reads through `utils/pageThrough`, which clones the query and takes a page at
+  // a time; this answers the chain so the paging code itself is exercised.
+  function pagedQuery(pages) {
+    const remaining = [...pages];
+    const query = {};
+    for (const method of ['select', 'sort', 'limit', 'where', 'gt']) query[method] = jest.fn(() => query);
+    query.clone = jest.fn(() => query);
+    query.lean = jest.fn(async () => remaining.shift() || []);
+    return query;
+  }
+
+  it('pages the allocation evidence and reports it without exposing invoice or party details', async () => {
     const payment = {
       _id: '507f1f77bcf86cd799439011', status: 'active', amount: 100, unallocatedAmount: 25,
       allocations: [{ invoiceId: '507f1f77bcf86cd799439022', amountApplied: 75 }]
     };
-    const paymentQuery = { select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([payment]) };
-    const invoiceQuery = {
-      select: jest.fn().mockReturnThis(),
-      lean: jest.fn().mockResolvedValue([{
-        _id: '507f1f77bcf86cd799439022',
-        payments: [{ paymentId: payment._id, amountApplied: 75 }]
-      }])
-    };
-    const paymentFind = jest.spyOn(Payment, 'find').mockReturnValue(paymentQuery);
-    const invoiceFind = jest.spyOn(Invoice, 'find').mockReturnValue(invoiceQuery);
+    const paymentFind = jest.spyOn(Payment, 'find').mockReturnValue(pagedQuery([[payment]]));
+    const invoiceFind = jest.spyOn(Invoice, 'find').mockReturnValue(pagedQuery([[{
+      _id: '507f1f77bcf86cd799439022',
+      payments: [{ paymentId: payment._id, amountApplied: 75 }]
+    }]]));
 
     const response = await request(createApp(false))
       .get('/api/payments/reconciliation')

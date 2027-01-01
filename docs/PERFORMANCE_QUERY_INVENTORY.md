@@ -10,11 +10,11 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | Measure | Count |
 |---|---:|
 | Server source files scanned | 244 |
-| Awaited Model.find calls | 261 |
+| Awaited Model.find calls | 260 |
 | With limit() | 110 |
-| Without limit() | 151 |
-| With lean() | 233 |
-| With select() | 76 |
+| Without limit() | 150 |
+| With lean() | 232 |
+| With select() | 75 |
 | Inside detected loop bodies | 1 |
 
 ## Query-level inventory
@@ -82,7 +82,6 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/finance/gstReturns.js | 223 | GstFiling | no | yes | no | no |
 | routes/finance/gstReturns.js | 324 | Invoice | no | yes | no | no |
 | routes/finance/paymentRuns.js | 64 | PaymentRun | yes | yes | yes | no |
-| routes/finance/payments.js | 124 | Payment | no | yes | yes | no |
 | routes/finance/tallySync.js | 47 | Customer | yes | no | no | no |
 | routes/finance/tdsTcs.js | 35 | Vendor | yes | yes | yes | no |
 | routes/inventory/compliance.js | 40 | InventoryEntry | no | yes | no | no |

@@ -517,6 +517,14 @@ with positional literals — `getRawMaterials(undefined, true, search, 1, 50)` �
 unbounded. Move its row from the unbounded table to the bounded one with the reason written down;
 deleting the row fails `tests/listWindowAudit.test.cjs`, which compares the doc against the scan.
 
+A read that must see every row (`/payments/reconciliation`, the party-balance check) is not a list
+read, so it is not capped — it is paged: `utils/pageThrough.eachPage` pulls 1000 at a time and the
+reducer folds each page and drops it (`createPaymentAllocationReconciler` in
+`services/paymentAllocationReconciliation.js`, `createPartyBalanceReconciler` next to it). The
+measurer counts a cursor handed to `eachPage` as bounded, so a site that really is paged leaves the
+count; `__tests__/paymentAllocationReconciliationPaging.test.js` is the parity proof across page
+boundaries.
+
 When a list is windowed, its sort must end with `_id`. Sorting by a non-unique key lets `$skip`/`$limit` put a
 row on two pages or on none, and nothing reports it.
 

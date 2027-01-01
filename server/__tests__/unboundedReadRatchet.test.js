@@ -65,7 +65,7 @@ describe('unbounded read ratchet', () => {
     // A guard on the classifier, not on the code: if it ever filed everything as
     // list reads, the totals baseline would empty out and nobody would notice.
     expect(summarise(buckets.totals)).toBeGreaterThan(0);
-    expect(buckets.totals['routes/finance/payments.js']).toBeGreaterThan(0);
+    expect(buckets.totals['routes/sales/salesFlex.js']).toBeGreaterThan(0);
   });
 
   test('a cursor handed to eachPage is bounded, and is not counted', () => {
