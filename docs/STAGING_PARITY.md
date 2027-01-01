@@ -112,5 +112,14 @@ developer on a current Node was outside the declared support while the full gate
 npm. The range now names both ends that are actually exercised: npm 11 in CI, npm 12 in the
 development container. The lockfile is version 3, which both write and read.
 
+`scripts/check-package-manager.cjs` reads this range rather than comparing majors with the
+`packageManager` pin, which is what made a supported npm 12 fail the check while the declared
+support said it was fine. The pin names the npm that wrote the lockfile and is printed when it
+differs; the range is the contract and is what the check enforces, in both packages and at the
+root. When the range moved to `<13` the two lockfile mirror entries did not move with it
+(`admin-crm` still said `<12`, `server` had no entry at all), so a `--package-lock-only` run under
+npm 12 rewrote them; the diff was the engines block and nothing else, which is the evidence that
+the two npm majors resolve the same tree.
+
 `renderBlueprint.test.js` holds this: the image major, every CI job's major and the declared range
 must agree, and both packages must declare the same range.
