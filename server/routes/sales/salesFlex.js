@@ -13,6 +13,8 @@ const CommissionRule = require('../../models/CommissionRule');
 const SystemSettings = require('../../models/SystemSettings');
 const { authorize } = require('../../middleware/authorize');
 const { money, getSalesPolicy } = require('../../services/salesPricingService');
+const { commissionLedger } = require('../../services/commissionLedger');
+const { readListWindow } = require('../../utils/listWindow');
 const { createSalesOrder, createDraftFulfillment } = require('../../services/salesOrderService');
 const { createSplitPayments } = require('../../services/paymentPostingService');
 const { createSalesReturn, postSalesReturn, reverseSalesReturn } = require('../../services/salesReturnService');
@@ -337,23 +339,19 @@ router.get('/commissions', authorize('report:view'), async (req, res) => {
   try {
     const from = req.query.from ? new Date(req.query.from) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     const to = req.query.to ? new Date(req.query.to) : new Date();
-    // totals-ok: the ledger's total must cover every order in the period, and the
-    // rate comes from per-person slab rules that a cap would silently truncate
-    const orders = await Order.find({ createdAt: { $gte: from, $lte: to }, status: { $nin: ['draft','cancelled'] }, sourcePersonId: { $ne: null } })
-      .select('orderNo sourcePersonId sourcePersonName mrName totalAmount')
-      .lean();
-    const rules = await CommissionRule.find({ active: true, validFrom: { $lte: to }, $or: [{ validUntil: null }, { validUntil: { $gte: from } }] }).lean();
-    const rows = orders.map(order => {
-      let rate = 0;
-      const rule = rules.find(r => (!r.personId || String(r.personId) === String(order.sourcePersonId)) && r.basis === 'net_sales');
-      if (rule) {
-        rate = Number(rule.percent || 0);
-        const slab = (rule.slabs || []).find(s => Number(order.totalAmount) >= Number(s.min || 0) && (s.max == null || Number(order.totalAmount) <= Number(s.max)));
-        if (slab) rate = Number(slab.percent || rate);
-      }
-      return { orderId: order._id, orderNo: order.orderNo, personId: order.sourcePersonId, personName: order.sourcePersonName || order.mrName, netSales: order.totalAmount, rate, commission: money(Number(order.totalAmount) * rate / 100) };
+    const window = readListWindow(req, res, { defaultLimit: 25, maxLimit: 100 });
+    if (!window) return;
+    // One row per order is the report's body, so the rows are a windowed list; the money
+    // total covers the whole period and is summed by the database, so paging never
+    // changes what `total` means (`services/commissionLedger`).
+    const { rows, total, totalCount } = await commissionLedger({ from, to, page: window.page, limit: window.limit });
+    res.set('X-Total-Count', String(totalCount));
+    res.json({
+      from, to, rows, total,
+      page: window.page, limit: window.limit,
+      totalPages: Math.max(1, Math.ceil(totalCount / window.limit)),
+      totalCount,
     });
-    res.json({ from, to, rows, total: money(rows.reduce((sum, row) => sum + row.commission, 0)) });
   } catch (error) { sendInternalError(error, req, res); }
 });
 

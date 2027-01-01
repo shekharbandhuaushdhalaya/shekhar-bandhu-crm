@@ -525,6 +525,13 @@ measurer counts a cursor handed to `eachPage` as bounded, so a site that really 
 count; `__tests__/paymentAllocationReconciliationPaging.test.js` is the parity proof across page
 boundaries.
 
+A report whose *rows* are the payload is a list, even when it also states a total: the commission
+ledger (`services/commissionLedger.js`) windows the orders with `readListWindow` and sums the period's
+money in the aggregation, so a page never changes what `total` means. The per-order rate is built
+into the pipeline as one `$switch` over the rules in the order the query returned them, which is how
+the JS mapper picked a rule ("first match wins", global before personal) — `__tests__/commissionLedgerParity.test.js`
+holds the mapper as the specification, including a slab boundary at exactly `min`.
+
 When a list is windowed, its sort must end with `_id`. Sorting by a non-unique key lets `$skip`/`$limit` put a
 row on two pages or on none, and nothing reports it.
 

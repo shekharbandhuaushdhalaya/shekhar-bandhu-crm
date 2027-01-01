@@ -24,7 +24,7 @@ import { ListRow } from '../../components/ListRow';
 import { useAuth } from '../../utils/auth';
 import { EditDraftChallanModal } from '../../features/sales-workspace/EditDraftChallanModal';
 import { createStyles } from '../../features/sales-workspace/salesWorkspaceStyles';
-import type { Challan, Customer, Order, Paginated, Product, SalesCommissionReport, SalesDashboard, SalesReturn, SalesReturnPage, SalesScheme, SalesWorkspaceSearch, Warehouse } from '../../utils/api';
+import type { Challan, Customer, Order, Paginated, Product, SalesCommissionReport, SalesCommissionRow, SalesDashboard, SalesReturn, SalesReturnPage, SalesScheme, SalesWorkspaceSearch, Warehouse } from '../../utils/api';
 import { useLatestRef } from '../../utils/useLatestRef';
 import { Screen } from '../../components/Screen';
 import { usePermission } from '../../utils/permissions';
@@ -103,10 +103,27 @@ export default function SalesWorkspace() {
     },
     'Unable to load sales returns',
   );
+  const commissionsList = useRetainedList<SalesCommissionRow, { total: number }>(
+    'sales-workspace:commissions',
+    async (page) => {
+      const report = await request<SalesCommissionReport>(`/sales-workflow/commissions?page=${page}&limit=${pageSize}`);
+      return {
+        data: report.rows,
+        page: report.page,
+        totalPages: report.totalPages,
+        extras: { total: report.total },
+      };
+    },
+    'Unable to load commissions',
+    (row) => String(row.orderId),
+  );
   const orders = ordersList.rows;
   const challans = challansList.rows;
   const returns = returnsList.rows;
-  const loadingMore = tab === 'orders' ? ordersList.loadingMore : tab === 'challans' ? challansList.loadingMore : tab === 'returns' ? returnsList.loadingMore : false;
+  const loadingMore = tab === 'orders' ? ordersList.loadingMore
+    : tab === 'challans' ? challansList.loadingMore
+      : tab === 'returns' ? returnsList.loadingMore
+        : tab === 'commissions' ? commissionsList.loadingMore : false;
   const challanRows = challansList.rows;
   const replaceChallanRows = challansList.replaceRows;
   const setChallans = useCallback((update: (previous: Challan[]) => Challan[]) => {
@@ -122,10 +139,9 @@ export default function SalesWorkspace() {
   const overview = useRetainedQuery(
     'sales-workspace:overview',
     useCallback(async () => {
-      const [d, s, c, cu, pr, wh] = await Promise.all([
+      const [d, s, cu, pr, wh] = await Promise.all([
         request<SalesDashboard>('/sales-workflow/dashboard'),
         request<SalesScheme[]>('/sales-workflow/schemes'),
-        request<SalesCommissionReport>('/sales-workflow/commissions'),
         api.fetchAllRows<Customer>('/customers', 'customers'),
         api.fetchAllRows<Product>('/products', 'products'),
         api.fetchAllRows<Warehouse>('/warehouses', 'warehouses'),
@@ -133,7 +149,6 @@ export default function SalesWorkspace() {
       return {
         dashboard: d,
         schemes: Array.isArray(s) ? s : [],
-        commissions: c,
         customers: cu,
         products: pr,
         warehouses: wh,
@@ -141,8 +156,8 @@ export default function SalesWorkspace() {
     }, []),
     'Unable to load Sales Workspace',
   );
-  const { dashboard, schemes, commissions, customers, products, warehouses } = overview.data ?? {
-    dashboard: null, schemes: [], commissions: null, customers: [], products: [], warehouses: [],
+  const { dashboard, schemes, customers, products, warehouses } = overview.data ?? {
+    dashboard: null, schemes: [], customers: [], products: [], warehouses: [],
   };
   const load = overview.reload;
   const initialLoading = overview.loading;
@@ -152,7 +167,9 @@ export default function SalesWorkspace() {
     ? ordersList.loadMoreOnScroll
     : tab === 'challans'
       ? challansList.loadMoreOnScroll
-      : returnsList.loadMoreOnScroll;
+      : tab === 'commissions'
+        ? commissionsList.loadMoreOnScroll
+        : returnsList.loadMoreOnScroll;
 
   // A deep link chooses the tab once; after that the operator's clicks win, because the
   // applied link is remembered instead of being re-imposed on every render.
@@ -455,7 +472,7 @@ export default function SalesWorkspace() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
         onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-          if ((tab === 'challans' || tab === 'returns') && contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) handleLoadMoreSalesRecords();
+          if ((tab === 'challans' || tab === 'returns' || tab === 'commissions') && contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) handleLoadMoreSalesRecords();
         }}
         scrollEventThrottle={300}
       ><WorkspaceTransition value={tab}>
@@ -548,7 +565,13 @@ export default function SalesWorkspace() {
 
         {tab === 'returns' ? <ReturnsPanel returns={returns} loadingMore={loadingMore} /> : null}
 
-        {tab === 'commissions' ? <CommissionsPanel report={commissions} loadingMore={loadingMore} /> : null}
+        {tab === 'commissions' ? (
+          <CommissionsPanel
+            report={commissionsList.loading && !commissionsList.rows.length ? null : { rows: commissionsList.rows, total: commissionsList.extras.total ?? 0 }}
+            loading={commissionsList.loading}
+            loadingMore={loadingMore}
+          />
+        ) : null}
 
         {tab === 'commissions' && perm.can('commission:view') ? <CommissionPoliciesPanel currentUserId={user?.id} /> : null}
       </WorkspaceTransition></ScrollView>

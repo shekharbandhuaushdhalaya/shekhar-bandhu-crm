@@ -9,11 +9,11 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 
 | Measure | Count |
 |---|---:|
-| Server source files scanned | 244 |
-| Awaited Model.find calls | 260 |
+| Server source files scanned | 245 |
+| Awaited Model.find calls | 259 |
 | With limit() | 110 |
-| Without limit() | 150 |
-| With lean() | 232 |
+| Without limit() | 149 |
+| With lean() | 231 |
 | With select() | 75 |
 | Inside detected loop bodies | 1 |
 
@@ -186,12 +186,10 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/sales/orders.js | 47 | Challan | no | yes | yes | no |
 | routes/sales/quotations.js | 219 | Customer | yes | no | no | no |
 | routes/sales/recurringInvoices.js | 44 | RecurringInvoice | no | yes | no | no |
-| routes/sales/salesFlex.js | 121 | Challan | no | yes | no | no |
-| routes/sales/salesFlex.js | 182 | SalesScheme | yes | yes | no | no |
-| routes/sales/salesFlex.js | 334 | CommissionRule | yes | yes | no | no |
-| routes/sales/salesFlex.js | 342 | Order | no | yes | yes | no |
-| routes/sales/salesFlex.js | 345 | CommissionRule | no | yes | no | no |
-| routes/sales/salesFlex.js | 383 | InventoryEntry | yes | yes | no | no |
+| routes/sales/salesFlex.js | 123 | Challan | no | yes | no | no |
+| routes/sales/salesFlex.js | 184 | SalesScheme | yes | yes | no | no |
+| routes/sales/salesFlex.js | 336 | CommissionRule | yes | yes | no | no |
+| routes/sales/salesFlex.js | 381 | InventoryEntry | yes | yes | no | no |
 | routes/sales/salesIntelligence.js | 66 | Invoice | no | yes | yes | no |
 | routes/sales/salesIntelligence.js | 143 | PaymentPromise | no | yes | no | no |
 | routes/sales/salesIntelligence.js | 290 | LostSale | no | yes | no | no |
@@ -226,6 +224,7 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | services/challanInventoryService.js | 126 | Challan | no | yes | no | no |
 | services/challanInventoryService.js | 431 | Challan | no | yes | no | no |
 | services/challanInventoryService.js | 486 | Product | no | no | no | no |
+| services/commissionLedger.js | 64 | CommissionRule | no | yes | yes | no |
 | services/dashboardFinancialsService.js | 135 | Model | yes | yes | yes | for |
 | services/decisionPolicyValidation.js | 61 | RolePermission | yes | yes | yes | no |
 | services/decisionService.js | 131 | User | yes | yes | yes | no |

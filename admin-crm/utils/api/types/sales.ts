@@ -152,12 +152,20 @@ export interface SalesCommissionRow {
   commission: number;
 }
 
-/** `GET /sales-workflow/commissions`: current month unless `from`/`to` are supplied. */
+/**
+ * `GET /sales-workflow/commissions`: current month unless `from`/`to` are supplied.
+ * `rows` is one page of orders; `total` covers the whole period, so paging never
+ * changes what it means.
+ */
 export interface SalesCommissionReport {
   from: string;
   to: string;
   rows: SalesCommissionRow[];
   total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  totalCount: number;
 }
 
 /** `GET /sales-workflow/search`: ten rows per collection, matched by regex. */

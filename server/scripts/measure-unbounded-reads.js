@@ -133,4 +133,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { measure, summarise, isPaged, HOT_COLLECTIONS };
+module.exports = { measure, summarise, isPaged, isTotalsHandler, isTotalsMarked, HOT_COLLECTIONS };

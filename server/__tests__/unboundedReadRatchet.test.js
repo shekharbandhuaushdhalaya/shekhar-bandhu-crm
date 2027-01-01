@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { measure, summarise } = require('../scripts/measure-unbounded-reads');
+const { measure } = require('../scripts/measure-unbounded-reads');
 
 // A find() on a collection that grows with every transaction reads more rows as
 // the firm ages: the endpoint gets slower each month and eventually exhausts
@@ -60,12 +60,19 @@ describe('unbounded read ratchet', () => {
     expect(unreasoned).toEqual([]);
   });
 
-  test('the totals bucket is the one a cap would break', () => {
+  test('both buckets are empty, and the classifier can still tell them apart', () => {
     const { buckets } = measure();
-    // A guard on the classifier, not on the code: if it ever filed everything as
-    // list reads, the totals baseline would empty out and nobody would notice.
-    expect(summarise(buckets.totals)).toBeGreaterThan(0);
-    expect(buckets.totals['routes/sales/salesFlex.js']).toBeGreaterThan(0);
+    // The end state: every hot-collection read in `routes/` is windowed, paged, or
+    // computed by the database. A new unbounded one lands in a bucket and fails above.
+    expect(buckets.list).toEqual({});
+    expect(buckets.totals).toEqual({});
+
+    // A guard on the classifier, not on the code: if it ever filed every read as a list
+    // read, the totals baseline would empty out and nobody would notice.
+    const { isTotalsHandler, isTotalsMarked } = require('../scripts/measure-unbounded-reads');
+    expect(isTotalsHandler('const rows = await Payment.find(match).lean(); const total = rows.reduce((sum, row) => sum + row.amount, 0);')).toBe(true);
+    expect(isTotalsHandler('const rows = await Payment.find(match).limit(25).lean(); res.json(rows);')).toBe(false);
+    expect(isTotalsMarked('// totals-ok: a reconciliation reads every movement')).toBe(true);
   });
 
   test('a cursor handed to eachPage is bounded, and is not counted', () => {

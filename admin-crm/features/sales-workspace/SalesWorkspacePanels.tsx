@@ -274,12 +274,14 @@ export function ReturnsPanel({ returns, loadingMore }: { returns: ReturnRow[]; l
   );
 }
 
-export function CommissionsPanel({ report, loadingMore }: { report: CommissionReportView | null; loadingMore: boolean }) {
+export function CommissionsPanel({ report, loading, loadingMore }: { report: CommissionReportView | null; loading: boolean; loadingMore: boolean }) {
   const styles = useStyles(createStyles);
 
   return (
     <Panel title="MR / salesperson commissions" subtitle="Calculated from attributed business, not the operator who entered the order.">
-      {!report?.rows?.length ? <EmptyState icon="cash-outline" title="No commission rows yet" /> : report.rows.map((row, index) => (
+      {loading ? <WorkspaceLoading title="Loading commissions…" /> : null}
+      {!loading && !report?.rows?.length ? <EmptyState icon="cash-outline" title="No commission rows yet" /> : null}
+      {!loading && report?.rows?.length ? report.rows.map((row, index) => (
         <ListRow
           key={row.orderId}
           last={index === (report.rows?.length ?? 0) - 1}
@@ -287,11 +289,14 @@ export function CommissionsPanel({ report, loadingMore }: { report: CommissionRe
           meta={<>{row.orderNo} • <Money value={row.netSales} compact /> × {row.rate}%</>}
           trailing={<Money value={row.commission} compact style={styles.money} />}
         />
-      ))}
-      <View style={styles.totalRow}>
-        <Text style={styles.totalLabel}>Total commission</Text>
-        <Money value={report?.total} compact style={styles.totalValue} />
-      </View>
+      )) : null}
+      {/* The total covers the whole period, so it is drawn only once a page has answered. */}
+      {!loading && report ? (
+        <View style={styles.totalRow}>
+          <Text style={styles.totalLabel}>Total commission</Text>
+          <Money value={report.total} compact style={styles.totalValue} />
+        </View>
+      ) : null}
       {loadingMore ? <WorkspaceLoading title="Loading more commissions…" /> : null}
     </Panel>
   );
