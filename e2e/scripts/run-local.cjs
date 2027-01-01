@@ -91,6 +91,20 @@ function run(command, args, options) {
     console.error('No export at admin-crm/dist. Run "npm --prefix admin-crm run build" first.');
     process.exit(1);
   }
+  // The browser lives in a cache outside the repository, so a fresh container or a reaped cache
+  // makes every flow fail on "Executable doesn't exist" with the stack pointing at the test.
+  // Launching is the only honest check: `chromium.executablePath()` names the headed build even
+  // when only the headless shell is installed, which is the common case.
+  try {
+    const browser = await require('playwright').chromium.launch();
+    await browser.close();
+  } catch (error) {
+    console.error(
+      `Playwright cannot start chromium (${error.message.split('\n')[0]}).\n` +
+      'Run: cd e2e && npx playwright install --with-deps chromium',
+    );
+    process.exit(1);
+  }
   if (await portOpen(API_PORT)) {
     console.error(`Port ${API_PORT} is already in use; stop that server so the run owns the API.`);
     process.exit(1);
@@ -112,7 +126,7 @@ function run(command, args, options) {
 
   if (seed) {
     console.log(`Seeding ${MONGODB_URI}`);
-    run(process.execPath, ['scripts/seed-e2e.js'], { cwd: path.join(ROOT, 'server'), env });
+    run(process.execPath, ['scripts/seed-e2e.js', '--force'], { cwd: path.join(ROOT, 'server'), env });
   }
 
   console.log(`Starting the API on ${API_PORT}`);

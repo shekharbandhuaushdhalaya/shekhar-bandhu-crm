@@ -297,8 +297,16 @@ async function seedDemo({ now = new Date(), months = 6, force = false, log = () 
       for (let n = 0; n < count; n += 1) {
         invoiceCounter += 1;
         const customer = customers[invoiceCounter % customers.length];
-        const dayOffset = monthBack * 30 + between(rng, 0, 27);
-        const date = new Date(now.getTime() - dayOffset * 86400000);
+        // Calendar months, not 30-day steps: a dataset seeded on the 1st must still fill the
+        // month it is seeded in, because the dashboard and the sales list open on this month.
+        const monthStart = new Date(now.getFullYear(), now.getMonth() - monthBack, 1);
+        const lastDay = monthBack === 0
+          ? now.getDate()
+          : new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate();
+        const candidate = new Date(monthStart.getFullYear(), monthStart.getMonth(), between(rng, 1, lastDay), between(rng, 9, 18), between(rng, 0, 59));
+        // A dataset seeded before 09:00 must not date an invoice into the rest of today: the
+        // dashboard reads this month up to `now`, and a future invoice would leave it empty.
+        const date = candidate > now ? new Date(now.getTime() - 60000) : candidate;
         const itemCount = between(rng, 1, 4);
         const chosen = new Set();
         const items = [];

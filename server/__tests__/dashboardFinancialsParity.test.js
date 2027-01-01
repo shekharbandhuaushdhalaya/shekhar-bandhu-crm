@@ -163,7 +163,11 @@ describe('GET /api/dashboard/financials', () => {
   test('answers the whole overview payload in one request', async () => {
     const res = await get('?range=thisQuarter&fy=2026');
     expect(res.status).toBe(200);
-    expect(res.body.revenue).toBeCloseTo(EXPECTED.revenue.thisQuarter, 2);
+    // The route reads the real clock, so this compares the two answers for *today*; the parity
+    // with the retired client helper is the fixture-dated test above. Pinning the number here
+    // made the suite fail on the first day of a quarter, when the fixture holds no sales.
+    const { revenue } = await inTenant(() => revenueFor('thisQuarter'));
+    expect(res.body.revenue).toBeCloseTo(revenue, 2);
     expect(res.body.monthly).toEqual({ fy: 2026, values: EXPECTED.monthly[2026], availableFys: [2026, 2025] });
     expect(res.body.netPurchaseCostEstimate).toBeCloseTo(EXPECTED.netPurchaseCostEstimate, 2);
     expect(res.body.hasSales).toBe(true);

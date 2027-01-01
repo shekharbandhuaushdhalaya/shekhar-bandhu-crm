@@ -50,7 +50,14 @@ cd e2e && npm ci && npx playwright install chromium && npx playwright test
 one command — it seeds, starts the API and the export server on ports it owns (5000 and 12001),
 runs the flows and kills both. It refuses to start if either port is busy, so stop your dev API
 first, and it says which piece of the environment is missing rather than letting five flows fail
-on `ERR_CONNECTION_REFUSED`. Pass `--no-seed` to reuse the database as it is, and a spec path to
+on `ERR_CONNECTION_REFUSED`. It also refuses to start when Playwright cannot launch chromium, so a
+reaped browser cache names the one command that fixes it instead of failing five flows.
+
+The seed replaces the demo dataset (`--force`) on every run. The flows read *this* month — the
+dashboard's revenue tile and the sales list both open on it — so a dataset left over from an
+earlier month made the gate depend on the calendar. The generator fills the month it is seeded in,
+and `server/__tests__/demoDataset.test.js` holds that on the first of a month. Pass `--no-seed` to
+reuse the database as it is (and accept that its dates are as old as they are), and a spec path to
 run one flow (`npm run e2e -- tests/03-quick-sale.spec.ts`).
 
 Running step 5 on its own (`cd e2e && npx playwright test`) is still how CI does it, with steps

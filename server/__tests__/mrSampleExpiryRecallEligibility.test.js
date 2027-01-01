@@ -28,7 +28,12 @@ function setupRecalls(recalls) {
   });
 }
 
-function makeBag({ productId = PRODUCT_ID, batchNo = 'BATCH-A', qty = 1, expiryDate = new Date('2027-12-31T00:00:00.000Z') } = {}) {
+// Expiry is read against the real clock (`expiryDate: { $gte: new Date() }`), so the fixture
+// dates are offsets from today. Absolute dates made the suite expire with them: on 2027-01-01 the
+// "earlier" lot was a few hours old and the bag held 2 of the 4 the flow asked for.
+const inDays = days => new Date(Date.now() + days * 86400000);
+
+function makeBag({ productId = PRODUCT_ID, batchNo = 'BATCH-A', qty = 1, expiryDate = inDays(365) } = {}) {
   return {
     productId, batchNo, qty, expiryDate,
     sourceAllocations: [{
@@ -93,8 +98,8 @@ describe('MR sample expiry and recall eligibility', () => {
   });
 
   test('batches bag and recall reads across products while retaining FEFO consumption order', async () => {
-    const later = makeBag({ batchNo: 'LOT-LATE', qty: 2, expiryDate: new Date('2028-06-01T00:00:00.000Z') });
-    const earlier = makeBag({ batchNo: 'LOT-EARLY', qty: 2, expiryDate: new Date('2027-01-01T00:00:00.000Z') });
+    const later = makeBag({ batchNo: 'LOT-LATE', qty: 2, expiryDate: inDays(400) });
+    const earlier = makeBag({ batchNo: 'LOT-EARLY', qty: 2, expiryDate: inDays(30) });
     const otherProduct = makeBag({ productId: OTHER_PRODUCT_ID, batchNo: 'OTHER-LOT', qty: 1 });
     setupBags([earlier, later, otherProduct]);
     setupRecalls([]);

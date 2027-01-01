@@ -11,6 +11,17 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 
 ## Gotchas
 - The suites that start `mongodb-memory-server` (the `mr*` ones, `*integration`, `challanConcurrency`) need a Mongo binary. `MONGOMS_SYSTEM_BINARY=/workspace/.qa/mongodb-linux-x86_64-debian12-7.0.14/bin/mongod` uses the unpacked one and is the form that works here; `MONGOMS_DOWNLOAD_DIR` alone still fails with `MongoServerSelectionError: Missing required sub-document 'driver'` when the cached download is a build that rejects that option. With the system binary all 466 suites pass (~200s).
+- A test fixture dated with a literal expires with it. Two suites broke on 2027-01-01 with no
+  code change: `dashboardFinancialsParity`'s route test asserted a quarterly revenue the fixture
+  no longer held on the first day of a quarter (compare the route against `revenueFor` with the
+  real clock; the fixture-dated parity test is the one that pins the number), and
+  `mrSampleExpiryRecallEligibility` compared a `2027-01-01` expiry against `$gte: new Date()`.
+  Date a fixture from `Date.now()`; a literal is safe only when the suite also pins the clock it
+  is measured against.
+- The e2e gate reads *this* month — the dashboard's revenue and collections tiles and the sales
+  list all open on it — so `run-local` reseeds with `--force` and `demoDataset` fills calendar
+  months rather than 30-day steps from the seed day. A dataset seeded in an earlier month made
+  `npm run e2e` fail on the calendar; `demoDataset.test.js` holds it on the first of a month.
 - Mongoose 9: `schema._indexes` is an array of `[fields, options]`, so `schema.removeIndex('name_1')` silently does nothing. Pass the field spec (`schema.removeIndex({ a: 1 })`). Inline `unique: true` is synthesised from the path and is only retired by clearing `schema.path(name)._index`.
 - `utils/tenantPlugin.js` rewrites unique indexes to `firmId + fields`; `__tests__/tenantIndexScope.test.js` fails if a global unique business index reappears.
 - All money/date formatting goes through `admin-crm/utils/format.ts`; a `toLocale*` call in a screen fails the conformance test.

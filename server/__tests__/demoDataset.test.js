@@ -156,6 +156,29 @@ describe('the seed', () => {
     }
   });
 
+  test('a dataset seeded on the first of the month still fills that month', async () => {
+    // The dashboard and the sales list open on the current month. Seed dates were 30-day steps
+    // back from `now`, so a seed run on the 1st left the month it was seeded in nearly empty and
+    // the end-to-end gate failed on the calendar instead of on the code.
+    const firstOfMonth = new Date('2027-01-01T02:30:00.000Z');
+    await resetDemo();
+    await seedDemo({ now: firstOfMonth });
+
+    const inMonth = await Invoice.countDocuments({
+      type: 'sale', date: { $gte: new Date('2027-01-01T00:00:00.000Z') },
+    });
+    expect(inMonth).toBeGreaterThan(5);
+
+    const future = await Invoice.countDocuments({ date: { $gt: firstOfMonth } });
+    expect(future).toBe(0);
+
+    const receipts = await Payment.countDocuments({
+      status: { $ne: 'reversed' },
+      date: { $gte: new Date('2027-01-01T00:00:00.000Z') },
+    });
+    expect(receipts).toBeGreaterThan(0);
+  });
+
   test('two runs with the same date produce the same money', async () => {
     const first = await seedDemo({ now: NOW });
     await resetDemo();
